@@ -1,0 +1,111 @@
+// 6. Quanto de cada Fiagro é rastreável até o devedor: small multiples, um painel por fundo, mesma escala (0 a
+// 100% do PL) e mesmas competências. Coluna = % do PL rastreável; a parte de crédito embaixo, a de cotas em cima.
+import { h, Figura, Tabela, Texto, caminhoColuna, useIdGrafico } from './figura.mjs';
+import { competencia, competenciaCurta, linear, numero, pct } from './base.mjs';
+
+const SEM_NUMERO = { LEITURA_RECUSADA: 'leitura recusada', DOCUMENTO_AUSENTE: 'sem documento', AUSENTE: 'sem número' };
+
+/** Células por fundo, na ordem das competências; sem número fica null (a coluna não é desenhada). */
+export function porFundo(fundos, competencias) {
+  return (fundos ?? []).map(f => ({
+    ...f,
+    celulas: (competencias ?? []).map(c => {
+      const cel = (c.fundos ?? []).find(x => x.ticker === f.ticker) ?? null;
+      const total = Number.isFinite(cel?.percentualDoPl) ? cel.percentualDoPl : null;
+      const credito = Number.isFinite(cel?.percentualCreditoDoPl) ? cel.percentualCreditoDoPl : null;
+      return { competencia: c.competencia, comparavel: c.comparavel, total, credito,
+        cotas: total !== null && credito !== null ? Math.max(0, total - credito) : null,
+        situacao: cel?.situacao ?? 'AUSENTE', motivo: cel?.motivo ?? null };
+    }),
+  }));
+}
+
+/**
+ * @param {object} props
+ * @param {Array<{ticker: string, nome?: string, gestora?: string}>} props.fundos como /api/comparador/rastreabilidade
+ * @param {Array<{competencia: string, comparavel: boolean, fundos: Array<{ticker, percentualDoPl, percentualCreditoDoPl,
+ *   situacao, motivo}>}>} props.competencias idem
+ */
+export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte, nota, mostrarTitulo = true }) {
+  const id = useIdGrafico('comparador');
+  const comps = [...(competencias ?? [])].sort((a, b) => a.competencia.localeCompare(b.competencia));
+  const paineis = porFundo(fundos, comps);
+  if (paineis.length === 0 || comps.length === 0) return null;
+  const descricao = `% do PL rastreável até o devedor, por fundo e competência, na mesma escala de 0% a 100%: `
+    + paineis.map(p => `${p.ticker}: ` + p.celulas.map(c => `${competencia(c.competencia)} ${c.total === null ? 'sem número'
+      : `${pct(c.total)} (crédito ${pct(c.credito)})`}`).join(', ')).join('; ') + '.';
+
+  const desenho = (largura) => {
+    const compacto = largura < 500;
+    const porLinha = compacto ? 1 : paineis.length;
+    const vao = 24;
+    const larguraPainel = (largura - vao * (porLinha - 1)) / porLinha;
+    const alturaPlot = compacto ? 120 : 160;
+    const cab = 40, rodape = 36;
+    const alturaPainel = cab + alturaPlot + rodape;
+    const conteudo = [];
+    // legenda única para os painéis
+    conteudo.push(h('rect', { key: 'l1', x: 0, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-1)' }));
+    conteudo.push(h(Texto, { key: 'l1t', x: 18, y: 10, tam: 12 }, 'crédito com devedor'));
+    conteudo.push(h('rect', { key: 'l2', x: 150, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-2)' }));
+    conteudo.push(h(Texto, { key: 'l2t', x: 168, y: 10, tam: 12 }, 'cotas de FIDC/Fiagro com nome'));
+    const y0 = 30;
+    paineis.forEach((p, k) => {
+      const px = (k % porLinha) * (larguraPainel + vao);
+      const py = y0 + Math.floor(k / porLinha) * (alturaPainel + 12);
+      const base = py + cab + alturaPlot;
+      const sy = linear([0, 100], [base, py + cab]);
+      const esquerda = px + 30;
+      const sx = i => esquerda + (i + 0.5) * ((larguraPainel - 30) / comps.length);
+      const larguraColuna = Math.min(24, ((larguraPainel - 30) / comps.length) * 0.55);
+      // com colunas estreitas o rótulo vai sem casa decimal (a tabela tem duas casas)
+      const apertado = (larguraPainel - 30) / comps.length < 46;
+      conteudo.push(h(Texto, { key: 'tt' + k, x: px, y: py + 10, tam: 15, peso: 600 }, p.ticker));
+      if (p.gestora) conteudo.push(h(Texto, { key: 'tg' + k, x: px + 64, y: py + 10, tam: 12, classe: 'gf-t2' }, p.gestora));
+      [0, 50, 100].forEach(v => {
+        conteudo.push(h('line', { key: `g${k}-${v}`, x1: esquerda, x2: px + larguraPainel, y1: sy(v), y2: sy(v),
+          stroke: v === 0 ? 'var(--cor-texto-2)' : 'var(--cor-filete)', strokeWidth: 1 }));
+        conteudo.push(h(Texto, { key: `gt${k}-${v}`, x: esquerda - 4, y: sy(v), tam: 12, ancora: 'end', classe: 'gf-t2' }, v + '%'));
+      });
+      p.celulas.forEach((c, i) => {
+        const x = sx(i) - larguraColuna / 2;
+        const [mes, ano] = competenciaCurta(c.competencia).split('/');
+        conteudo.push(h(Texto, { key: `x${k}-${i}`, x: sx(i), y: base + 12, tam: 12, ancora: 'middle', classe: 'gf-t2' }, mes));
+        if (i === 0 || p.celulas[i - 1].competencia.slice(0, 4) !== c.competencia.slice(0, 4))
+          conteudo.push(h(Texto, { key: `a${k}-${i}`, x: sx(i), y: base + 27, tam: 12, ancora: 'middle', classe: 'gf-t2' }, ano));
+        if (c.total === null) {
+          // falta escrita em pé, para caber na coluna; o motivo inteiro está na tabela
+          const texto = SEM_NUMERO[c.situacao] ?? 'sem número';
+          conteudo.push(h(Texto, { key: `s${k}-${i}`, x: sx(i), y: base - 6, tam: 12, ancora: 'start', classe: 'gf-t2', base: 'central',
+            transform: `rotate(-90 ${sx(i)} ${base - 6})` }, texto));
+          return;
+        }
+        const hCred = sy(0) - sy(c.credito ?? 0);
+        const hTot = sy(0) - sy(c.total);
+        const dCred = caminhoColuna(x, base, larguraColuna, hCred, c.cotas > 0 ? 0 : 4);
+        if (dCred) conteudo.push(h('path', { key: `c${k}-${i}`, d: dCred, fill: 'var(--cor-dado-1)', 'data-marca': 'credito' },
+          h('title', null, `${p.ticker} ${competencia(c.competencia)}: crédito ${pct(c.credito)} do PL`)));
+        if (c.cotas > 0) {
+          const dCot = caminhoColuna(x, base - hCred - 2, larguraColuna, hTot - hCred - 2);
+          if (dCot) conteudo.push(h('path', { key: `q${k}-${i}`, d: dCot, fill: 'var(--cor-dado-2)', 'data-marca': 'cotas' },
+            h('title', null, `${p.ticker} ${competencia(c.competencia)}: cotas ${pct(c.cotas)} do PL`)));
+        }
+        conteudo.push(h(Texto, { key: `v${k}-${i}`, x: sx(i), y: sy(c.total) - 9, tam: 12, peso: 600, ancora: 'middle' },
+          numero(c.total, apertado ? 0 : 1) + '%'));
+      });
+    });
+    const linhasDePaineis = Math.ceil(paineis.length / porLinha);
+    return { altura: Math.ceil(y0 + linhasDePaineis * (alturaPainel + 12)), conteudo };
+  };
+
+  const linhas = paineis.flatMap(p => p.celulas.map(c => [`${p.ticker} · ${competencia(c.competencia)}`,
+    c.total === null ? '–' : pct(c.total), c.credito === null ? '–' : pct(c.credito),
+    c.cotas === null ? '–' : pct(c.cotas), c.comparavel ? 'sim' : 'não',
+    c.total === null ? (c.motivo ?? c.situacao) : '–']));
+  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, fonte,
+    cabecalho: `${comps.map(c => competenciaCurta(c.competencia)).join(', ')} · mesma escala nos ${paineis.length} painéis · CDA e Relatório Gerencial ativos de cada fundo`,
+    nota: [nota, 'Cotas = rastreável total menos crédito. Sem preço de bolsa, rentabilidade ou retorno.'].filter(Boolean).join(' '),
+    tabela: h(Tabela, { legenda: `${titulo} (% do PL)`, linhas,
+      colunas: [{ titulo: 'Fundo e competência' }, { titulo: 'Rastreável', numero: true }, { titulo: 'Crédito', numero: true },
+        { titulo: 'Cotas', numero: true }, { titulo: 'Comparável' }, { titulo: 'Motivo sem número' }] }) });
+}
