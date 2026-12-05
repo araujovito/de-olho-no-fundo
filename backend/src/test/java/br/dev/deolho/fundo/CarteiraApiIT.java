@@ -1,5 +1,9 @@
 package br.dev.deolho.fundo;
 
+import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,10 +16,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-
-import static org.hamcrest.Matchers.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
  * A API da carteira contra um PostgreSQL real, com linhas gravadas como o importador grava. O que se confere é o
@@ -38,8 +38,11 @@ class CarteiraApiIT {
 
     private static final String SHA = "a".repeat(64);
 
-    @Autowired MockMvc http;
-    @Autowired JdbcTemplate banco;
+    @Autowired
+    MockMvc http;
+
+    @Autowired
+    JdbcTemplate banco;
 
     @BeforeEach
     void gravarCarteiras() {
@@ -52,39 +55,59 @@ class CarteiraApiIT {
         documento(101, "2026-09-01", 2, "AC", "2026-10-20 10:00-03");
         documento(90, "2026-06-01", 1, "AC", "2026-07-15 10:00-03");
         // CDA de outro fundo não aparece na ficha do RURA11
-        banco.update("""
+        banco.update(
+                """
                 insert into documento_fundosnet(id,cnpj_fundo,categoria,tipo,data_referencia_texto,competencia,data_entrega,
                   versao,status,fonte_url,arquivo_sha256,tamanho_bytes,formato,coletado_em,arquivo)
                 values (200,'11111111000191','Informes Periódicos','Composição da Carteira (CDA)','10/2026',date '2026-10-01',
-                  now(),1,'AC','https://example.invalid',?,1,'XML',now(),'\\x00'::bytea)""", SHA);
-        banco.update("insert into carteira_cda values (200,'11111111000191',date '2026-10-01',date '2026-11-01',1,now())");
-        for (long id : new long[]{100, 101, 90}) {
-            banco.update("insert into carteira_cda values (?,?,(select competencia from documento_fundosnet where id=?),"
-                    + "date '2026-10-09',?,now())", id, InformeCvm.CNPJ, id, id == 90 ? 1600 : 1645);
-            banco.update("""
+                  now(),1,'AC','https://example.invalid',?,1,'XML',now(),'\\x00'::bytea)""",
+                SHA);
+        banco.update(
+                "insert into carteira_cda values (200,'11111111000191',date '2026-10-01',date '2026-11-01',1,now())");
+        for (long id : new long[] {100, 101, 90}) {
+            banco.update(
+                    "insert into carteira_cda values (?,?,(select competencia from documento_fundosnet where id=?),"
+                            + "date '2026-10-09',?,now())",
+                    id,
+                    InformeCvm.CNPJ,
+                    id,
+                    id == 90 ? 1600 : 1645);
+            banco.update(
+                    """
                     insert into posicao_cda(documento_id,ordem,bloco,caminho_xml,emissor_cnpj,emissor_nome,vencimento,
                       remuneracao,indexador,percentual_indexador,spread,dias_confidencialidade,quantidade,valor,natureza)
                     values (?,1,'TIT_AGRO_CRED_PRIV','LISTA_ATIV/TIT_AGRO_CRED_PRIV[1]','33333333000191',null,date '2027-12-29',
-                      'POS_FIXADA','DI1',100,null,0,16800,450.00,'ATIVO')""", id);
-            banco.update("""
+                      'POS_FIXADA','DI1',100,null,0,16800,450.00,'ATIVO')""",
+                    id);
+            banco.update(
+                    """
                     insert into posicao_cda(documento_id,ordem,bloco,caminho_xml,cnpj_fundo_investido,dias_confidencialidade,
                       quantidade,valor,natureza)
-                    values (?,2,'COTAS','LISTA_ATIV/COTAS[1]','22222222000191',0,null,300.00,'ATIVO')""", id);
+                    values (?,2,'COTAS','LISTA_ATIV/COTAS[1]','22222222000191',0,null,300.00,'ATIVO')""",
+                    id);
         }
-        banco.update("""
+        banco.update(
+                """
                 insert into verificacao_documento values
                   (101,'saldo-contra-pl','INFORMATIVA',false,'ativos − a pagar − PL = R$ 17,3 mi',now()),
                   (101,'cnpj-do-fundo','BLOQUEANTE',true,'ok',now())""");
     }
 
     private void documento(long id, String competencia, int versao, String status, String entrega) {
-        banco.update("""
+        banco.update(
+                """
                 insert into documento_fundosnet(id,cnpj_fundo,categoria,tipo,data_referencia_texto,competencia,data_entrega,
                   versao,status,fonte_url,arquivo_sha256,tamanho_bytes,formato,coletado_em,arquivo)
                 values (?,?,'Informes Periódicos','Composição da Carteira (CDA)',?,?::date,?::timestamptz,?,?,
                   'https://example.invalid/download',?,1,'XML',now(),'\\x00'::bytea)""",
-                id, InformeCvm.CNPJ, competencia.substring(5, 7) + "/" + competencia.substring(0, 4), competencia, entrega,
-                versao, status, SHA);
+                id,
+                InformeCvm.CNPJ,
+                competencia.substring(5, 7) + "/" + competencia.substring(0, 4),
+                competencia,
+                entrega,
+                versao,
+                status,
+                SHA);
     }
 
     @Test

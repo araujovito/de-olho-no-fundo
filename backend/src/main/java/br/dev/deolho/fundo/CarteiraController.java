@@ -1,12 +1,11 @@
 package br.dev.deolho.fundo;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 /** Carteira do RURA11 como a CDA a declara. Sem devedor: a ligação com o devedor é trabalho da conciliação. */
 @RestController
@@ -14,15 +13,21 @@ import java.util.List;
 class CarteiraController {
     private final CarteirasImportadas carteiras;
 
-    CarteiraController(CarteirasImportadas carteiras) { this.carteiras = carteiras; }
+    CarteiraController(CarteirasImportadas carteiras) {
+        this.carteiras = carteiras;
+    }
 
     @GetMapping
-    List<CarteirasImportadas.Resumo> listar() { return carteiras.vigentes(InformeCvm.CNPJ); }
+    List<CarteirasImportadas.Resumo> listar() {
+        return carteiras.vigentes(InformeCvm.CNPJ);
+    }
 
     @GetMapping("/atual")
     CarteirasImportadas.Carteira atual() {
-        return carteiras.atual(InformeCvm.CNPJ)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sem CDA aceita para a competência mais recente conhecida"));
+        return carteiras
+                .atual(InformeCvm.CNPJ)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Sem CDA aceita para a competência mais recente conhecida"));
     }
 
     @GetMapping("/{competencia}")
@@ -35,7 +40,9 @@ class CarteiraController {
         } catch (DateTimeParseException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use AAAA-MM");
         }
-        return carteiras.vigente(InformeCvm.CNPJ, mes)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sem CDA importada nesta competência"));
+        return carteiras
+                .vigente(InformeCvm.CNPJ, mes)
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sem CDA importada nesta competência"));
     }
 }
