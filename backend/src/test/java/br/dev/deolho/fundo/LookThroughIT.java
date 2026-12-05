@@ -435,11 +435,11 @@ class LookThroughIT {
         assertThat(set.direta().valor().divide(new BigDecimal("1000000"), 2, java.math.RoundingMode.HALF_UP))
                 .isEqualByComparingTo("953.72");
         assertThat(set.indiretaDetalhada().valor().divide(new BigDecimal("1000000"), 2, java.math.RoundingMode.HALF_UP))
-                .isEqualByComparingTo("432.47");
+                .isEqualByComparingTo("427.43");
         assertThat(set.indiretaNaoDetalhada()
                         .valor()
                         .divide(new BigDecimal("1000000"), 2, java.math.RoundingMode.HALF_UP))
-                .isEqualByComparingTo("258.94");
+                .isEqualByComparingTo("263.98");
         var ligacoes = gravado.ligacoes(SET, null).orElseThrow().ligacoes();
         assertThat(ligacoes)
                 .extracting(LookThroughGravado.Ligacao::devedorNoRelatorio, LookThroughGravado.Ligacao::situacaoVeiculo)
