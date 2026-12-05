@@ -11,8 +11,8 @@ que nenhum teste confere.
 - **PITest 1.30.2** (`pitest-maven`) com **pitest-junit5-plugin 1.2.3**. O plugin roda qualquer engine da JUnit
   Platform, então os testes de propriedade do **jqwik** entram na análise normalmente; nada foi excluído por causa
   dele. O `junit-platform-launcher` entra como dependência de teste porque o plugin usa o do projeto.
-- **Classes mutadas:** `carteira.cda.*`, `carteira.relatorio.*`, `carteira.conciliacao.*` e `carteira.Verificacao`
-  (pacote `br.dev.deolho.fundo`).
+- **Classes mutadas:** `carteira.cda.*`, `carteira.relatorio.*`, `carteira.conciliacao.*`, `carteira.lookthrough.*`
+  (com `lookthrough.coleta`) e `carteira.Verificacao` (pacote `br.dev.deolho.fundo`).
 - **Mutadores:** `DEFAULTS` (fronteira de condição, condição negada ou removida, operações matemáticas, incremento,
   chamada `void` removida e retornos trocados por vazio, nulo, zero, `true` ou `false`).
 - **Testes usados:** os de `carteira.*`.
@@ -25,6 +25,8 @@ que nenhum teste confere.
 | `ConciliacaoDocumentosOficiaisTest`, `CalibracaoTest` | Leem os documentos oficiais de `FUNDO_FIXTURES`, que não ficam no repositório e o CI não tem. |
 | Métodos com a tag `documentos-oficiais` (em `LeitorCdaTest` e `ExtratorRelatorioGerencialTest`) | O mesmo: numa máquina com os documentos, matariam mutantes que o CI não mata, e o score dependeria da máquina. |
 | `*IT` | Testes de integração com banco (Testcontainers). |
+| `ColetaLookThroughCli` (e a classe anônima dela) | Só liga o `ClienteFundosNet` real ao disco e imprime; a lógica da coleta está no `ColetorLookThrough`, testado com um Fundos.NET em memória. |
+| `LookThroughDocumentosOficiaisTest` | Lê a coleta de `FUNDOSNET_LOOKTHROUGH`, fora do repositório. |
 
 ### Por que DEFAULTS e não STRONGER
 
@@ -83,6 +85,26 @@ fontes padrão do PDFBox, sem precisar de um PDF real. Nenhum defeito novo apare
   quem chamar o extrator esperando a recusa, como o `ProcessadorCda` faz com a CDA, não registra a verificação e deixa a
   exceção subir. Teste: `ExtratorRelatorioGerencialLimitesTest.cabecalhoSemColunaDoPerfilRecusaODocumento`,
   desativado com `@Disabled("defeito: ...")` até a correção. Hoje nenhum código de produção chama o extrator.
+
+### Terceira rodada: look-through
+
+O pacote `carteira.lookthrough` (Fase 5, ver `docs/lookthrough.md`) entrou no escopo com o mesmo limite. Na primeira
+medição com ele, o total caiu para 88% (855/968): o pacote tinha 25 mutantes não mortos de 286, e a linha de comando
+ainda contava. Com a linha de comando fora e os testes novos (dígito verificador com resto 2, caractere que não é dígito
+com os mesmos verificadores, limite de tamanho incluído, código e emissor vazios, nome do emissor nas duas ordens, raiz
+com PL zero e com diferença entre PL e posições, último nível sem leitura, versão maior em qualquer ordem):
+
+| Pacote | Score |
+| --- | ---: |
+| `carteira.lookthrough` | 96,7% (176/182) |
+| `carteira.lookthrough.coleta` | 98,0% (100/102) |
+| **Total do módulo** | **94,0% (908/966)** |
+
+Os 8 que ficam: os 5 de `LeitorCarteiraInvestida.fabricaSegura`, equivalentes pelo mesmo motivo dos de
+`LeitorCda.fabricaSegura`; a fronteira `<=` na escolha do nome do emissor (`ResultadoLookThrough.acumular`), equivalente
+porque nomes iguais dão o mesmo nome; a fronteira `>=` na escolha da versão em `CarteirasEmDisco`, que só muda algo com
+duas CDAs ativas da mesma versão na mesma competência, o que o Fundos.NET não publica; e o `interrupt()` de
+`CarteirasEmDisco.motivoDaFalta`, sem cobertura porque exigiria interromper a thread no meio de uma leitura de disco.
 
 ## Os 46 sobreviventes
 
