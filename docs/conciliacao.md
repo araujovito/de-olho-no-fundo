@@ -2,7 +2,7 @@
 
 O Relatório Gerencial (PDF da gestora) diz **quem deve** ao fundo, mas não traz CNPJ. A CDA (XML entregue à CVM) traz **o que o fundo tem**, com o CNPJ da securitizadora, mas não diz quem é o devedor. Não há chave comum. A conciliação liga uma linha do relatório a uma posição da CDA pela combinação de taxa, valor e %PL, e registra onde os dois documentos não dizem a mesma coisa.
 
-Código: `backend/src/main/java/br/dev/deolho/fundo/carteira/conciliacao/`. Entrada: uma `CarteiraCda` e um `RelatorioGerencial` da mesma data e, opcionalmente, o `HistoricoDePares` dos trimestres anteriores (ver [Ligação entre trimestres](#ligação-entre-trimestres)). Saída: `ResultadoConciliacao`, imutável.
+Código: `backend/src/main/java/br/dev/deolho/fundo/carteira/conciliacao/` (gravação e API em [Persistência e API](#persistência-e-api-fase-4-parte-do-backend)). Entrada: uma `CarteiraCda` e um `RelatorioGerencial` da mesma data e, opcionalmente, o `HistoricoDePares` dos trimestres anteriores (ver [Ligação entre trimestres](#ligação-entre-trimestres)). Saída: `ResultadoConciliacao`, imutável.
 
 ## O que o resultado traz
 
@@ -182,13 +182,97 @@ O motor foi aplicado sem reajuste às CDAs e aos relatórios da Kinea (KNCA11) e
 - **Crédito fora de `TIT_AGRO_CRED_PRIV` é decidido pelo código de aplicação (48 e 152)**, não por ter emissor: compromissada e depósito a prazo têm emissor e não são crédito ao agro, e o CRI que a XP declara só com o código (`DEMAIS_CODIF`) não tem emissor.
 - **Cota rotulada "FIDC" passa pela mesma etapa da rotulada "FIAGRO"**: as duas são `COTAS` na CDA.
 
+## Persistência e API (Fase 4, parte do backend)
+
+Os pares e o livro de divergências deixaram de existir só nos testes: viram dado gravado (migração `V8__relatorio_gerencial_e_conciliacao.sql`) e servido pela API, com a mesma proveniência que o motor já carregava.
+
+**1. Extração dos relatórios guardados** (`RelatoriosGerenciaisImportados`). Cada Relatório Gerencial em `documento_fundosnet` é lido pelo extrator (perfil `itau-asset-rural`) e gravado como o `ProcessadorCda` grava a CDA: numa transação, ou o relatório entra inteiro (`relatorio_gerencial` com a linha de total e onde ela está; `linha_relatorio` com cada linha, página e retângulo), ou entram só as verificações que explicam a recusa. As verificações (aprovadas ou não, com o detalhe) vão para `verificacao_documento`, inclusive o TOTAL contra o PL da CDA vigente do mesmo mês. A conferência do %PL gera uma verificação por linha incoerente; a segunda em diante ganha o número da ocorrência (`percentual-coerente #2`), porque a regra é chave no banco. Extrair de novo dá o mesmo SHA-256 e não grava nada; um SHA diferente (extrator corrigido) substitui as linhas.
+
+Não é um `ProcessadorDocumento` da coleta, de propósito: a coleta termina com erro quando um documento é recusado, e um relatório antigo de outro layout não deve impedir a importação das CDAs. É um passo do comando de conciliação.
+
+**2. Conciliação por competência trimestral, em versões** (`ConciliacoesGravadas`). Para cada competência com CDA vigente e aceita (status `AC`, maior versão) e Relatório Gerencial vigente e aceito do mesmo mês, da mais antiga à mais recente: relê a CDA do XML guardado, monta o relatório pelas linhas gravadas e concilia com o histórico dos trimestres anteriores **montado na mesma passada** (não lido do banco). O resultado vira linhas planas (`carteira.devedor.ConciliacaoPlana`, domínio sem Spring nem JDBC) e é gravado como versão:
+
+| Tabela | O que guarda |
+|---|---|
+| `conciliacao_versao` | competência, versão, regra em texto (etapas, tolerâncias, competências do histórico), tolerâncias, ids dos dois documentos, PL da CDA, TOTAL do relatório, valor conciliável e conciliado, fração, `conteudo_sha256`, data da gravação |
+| `conciliacao_par` | etapa, confiança, candidatos, concordância com o histórico, regra, erro normalizado, os dois lados (R$, %PL, taxa) e a posição |
+| `conciliacao_linha` | cópia de cada linha do relatório (página e retângulo) com a situação: no par, sobra (motivo e detalhe) ou caixa |
+| `conciliacao_posicao` | cópia de cada posição da CDA (nó do XML, emissor declarado, fundo investido, remuneração como declarada, valor, %PL) com a situação: no par ou sobra (motivo e detalhe) |
+| `conciliacao_divergencia` | tipo, o que o relatório informa, o que a CDA informa, a redação neutra, as linhas e a posição |
+
+O SHA-256 cobre tudo, inclusive os ids dos documentos e o histórico. Conciliar de novo com o mesmo resultado não grava nada; resultado diferente (regra nova, documento novo, trimestre antigo que ganhou documento e muda a cadeia) vira a versão seguinte, e a anterior continua consultável por `?versao=N`. Como no look-through (V7), as tabelas da versão não apontam para `documento_fundosnet` por chave estrangeira: guardam os ids e a própria cópia das linhas e posições, e continuam conferíveis mesmo que o relatório seja extraído de novo.
+
+**3. Comando.** `./scripts/importar-conciliacao.sh` (depois de `importar-carteira.sh`): extrai todos os relatórios guardados e concilia todos os trimestres. Não vai ao Fundos.NET. Termina com erro se o relatório vigente de um trimestre com CDA foi recusado (aquele trimestre fica sem conciliação), depois de processar o resto.
+
+**4. API** (`DevedoresController`, `/api/fundos/rura11`). Em todo número: o documento do Fundos.NET (id, link de visualização, competência, versão, entrega, **data de coleta** e SHA-256); em cada linha do relatório, página e retângulo; em cada posição da CDA, o nó do XML. Sem `?versao`, a mais recente.
+
+| Endpoint | O que devolve |
+|---|---|
+| `GET /relatorios-gerenciais` | um relatório por mês (o vigente): aceito ou recusado, linhas, TOTAL, se o mês tem CDA, verificações e as outras versões |
+| `GET /conciliacoes` | competências conciliadas: % conciliado, pares por etapa e por confiança, divergências por tipo, documentos e versões |
+| `GET /conciliacoes/{AAAA-MM}[?versao=N]` | pares (etapa, confiança, evidência, linhas e posição), sobras dos dois lados com motivo, linhas de caixa |
+| `GET /divergencias/{AAAA-MM}[?versao=N]` | o livro, cada entrada com a redação e os dois lados: linhas do relatório (página, retângulo, link) e posição da CDA (nó do XML, link), cada lado com a sua fonte |
+| `GET /exposicao/{AAAA-MM}` | exposição por devedor (R$, %PL, setor, região, garantia, instrumento, e os ativos ligados: etapa, confiança, posição, securitizadora) e concentração top 5 e top 10 |
+| `GET /devedores` | todo devedor de algum relatório aceito, com a chave, a primeira e a última aparição |
+| `GET /devedores/{chave}/linha-do-tempo` | valor e %PL por mês, em que relatório (e página), quando entrou e quando saiu |
+
+Regras da resposta:
+
+- **Securitizadora não é devedor.** A posição da CDA traz `emissorDeclarado`; o par e o ativo ligado trazem `securitizadora` só quando o instrumento das linhas é CRA ou CRI (numa CPR o emissor pode ser o próprio produtor; numa cota, o ativo é o fundo investido, `cnpjFundoInvestido`). O aviso vai na resposta.
+- **Exposição por devedor** agrupa as linhas pelo nome normalizado (o mesmo critério do histórico) e soma R$ e %PL como impressos; `percentualDoTotal` é a conta R$ ÷ TOTAL, para conferência. "Consentini" (CRA, até jun/2026) e "Fiagro Consentini" (cota, desde set/2026) são devedores diferentes para a API: o relatório os escreve diferente, e juntá-los seria uma ligação sem documento.
+- **Mês sem CDA.** As linhas, R$, %PL, setor, região e garantia são as do relatório do mês. A ligação ao ativo é a da conciliação vigente do último trimestre com CDA, no campo `ligacao.competenciaCda`, com `mesmoMes: false` e o aviso. É uma ligação por devedor (as posições a que o devedor foi ligado no trimestre), não por linha: casar a linha de outubro com a posição de setembro seria adivinhar. Devedor que entrou depois do trimestre fica sem ativo ligado.
+- **Linha do tempo.** Só decide com relatório aceito: mês sem relatório (ou com o vigente recusado) é `SEM_RELATORIO`, não ausência, e vem com o motivo. A entrada vem com o último mês em que o devedor não estava (`ausenteAntesEm`); se ele já está no primeiro relatório da série, `entradaObservada: false`. A saída é o primeiro mês com relatório em que ele não está.
+- **Provisão: pendente.** O extrator lê só a tabela de devedores; o texto sobre provisões não é extraído. A linha do tempo traz `provisao: null` e a pendência escrita em `pendencias`.
+
+### Resultado servido nos documentos oficiais
+
+`DevedoresDocumentosOficiaisIT` (opcional: `COMPARADOR_FIXTURES` com a coleta do comparador e, se houver, `FUNDOSNET_LOOKTHROUGH` para o relatório de out/2026) grava os documentos com os ids reais, processa, concilia e confere pela API. As respostas ficam em `backend/target/devedores-oficial/`. Medido em 05/12/2026:
+
+| Competência | CDA (id) | Relatório (id) | Conciliado | Pares por etapa (1/2/3/4/5) | Divergências entre as fontes | Desempate histórico | Histórico usado |
+|---|---|---|---|---|---|---|---|
+| dez/2025 | 1078776 | 1082759 | **100,00%** (1.426,9 de 1.426,9) | 43/7/10/4/0 | 12 | 0 | nenhum |
+| mar/2026 | 1157777 | 1164713 | **100,00%** (1.422,4 de 1.422,4) | 40/8/11/4/0 | 19 | 2 | dez |
+| jun/2026 | 1243612 | 1244447 | **94,54%** (1.311,3 de 1.387,1) | 41/7/11/4/0 | 14 | 0 | dez, mar |
+| set/2026 | 1348746 | 1350030 | **99,99%** (1.324,8 de 1.324,9) | 39/8/14/3/1 | 22 | 2 | dez, mar, jun |
+
+Os mesmos números da tabela de resultado acima; nenhum "nome trocado entre trimestres". Sobras do relatório: Consentini em jun/2026 e Copagri em set/2026. Conciliar de novo não grava nenhuma versão.
+
+Concentração (o relatório imprime o %PL com uma casa): set/2026, 55 devedores, top 5 R$ 332,8 mi (20,2% somando o impresso; 20,23% do TOTAL de R$ 1.645,1 mi), top 10 R$ 554,5 mi (33,7%). Out/2026, sem CDA, 57 devedores: top 5 R$ 330,3 mi (20,2%), top 10 R$ 552,9 mi (33,8%); a ligação vem de set/2026, e dois devedores que entraram depois (Usina Batatais e Fiagro Green Place) ficam sem ativo ligado.
+
+Exemplo, `GET /api/fundos/rura11/divergencias/2026-09` (uma entrada, resumida):
+
+```json
+{
+  "ordem": 8,
+  "tipo": "VALOR_DIVERGE",
+  "redacao": "o relatório informa R$ 19,4 mi para Leal (linha 24); a CDA informa R$ 27,77 mi em LISTA_ATIV/TIT_AGRO_CRED_PRIV[14] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2031-09-29) (diferença de R$ 8,37 mi)",
+  "relatorio": {
+    "linhas": [{ "devedor": "Leal", "valorMilhoes": 19.4, "percentualPl": 1.7, "situacao": "PAR", "par": 24,
+      "origem": { "documentoId": 1350030, "pagina": 11, "x0": 16.392, "y0": 408.07, "x1": 523.92, "y1": 411.55,
+        "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030" } }],
+    "fonte": { "documentoId": 1350030, "competencia": "2026-09", "entregueEm": "2026-10-14T22:14:00Z",
+      "coletadoEm": "2026-12-05T12:12:11.084615Z" }
+  },
+  "cda": {
+    "posicao": { "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]", "valor": 27770152.77, "percentualPl": 1.688,
+      "emissorDeclarado": { "cnpj": "02773542000122", "nome": "OPEA SECURITIZADORA S.A." },
+      "remuneracao": "OUT 100% + 4,75%", "documentoId": 1348746 },
+    "fonte": { "documentoId": 1348746, "competencia": "2026-09", "coletadoEm": "2026-12-05T12:12:08.359442Z" }
+  }
+}
+```
+
+A linha do tempo da Leal (`GET /devedores/leal/linha-do-tempo`) mostra o que a coleta de teste tem: R$ 23,3 mi (1,4%) em dez/2025, 24,7 em mar, 23,0 em jun, **19,4 (1,7%) em set** e 28,2 (1,7%) em out/2026, com os meses intermediários como `SEM_RELATORIO` (a coleta de teste só tem os relatórios trimestrais e o de outubro; com os 54 relatórios guardados pela coleta completa, a série fica mensal).
+
 ## Pendências
 
-1. **Ligação entre trimestres: feita, com o histórico passado em memória** (`HistoricoDePares`). Fica para o P.O.: onde o histórico é guardado quando houver banco (e se guarda os pares já desempatados, como hoje, ou os do valor sozinho); e se a escolha de quais tranches de cota somar (etapas 3 e 4) deve considerar o histórico, o que hoje não acontece. dez/2025, o primeiro trimestre, não tem histórico e continua com Biotrop e Ponto Rural de confiança baixa.
-2. ~~Auditoria contra a Demonstração Financeira de jun/2026~~ feita: `docs/auditoria-df-2026-06.md`. Nenhum par de jun/2026 contradito; a DF confirma que o par Ponto Rural de set/2026 estava trocado sem histórico (corrigido pela ligação entre trimestres) e indica que a Consentini é a devedora do CRA da Canal de R$ 72,22 mi, com diferença de valor entre relatório e CDA. A troca TerraMagna × Goplan de mar/2026 ainda não foi auditada contra uma terceira fonte.
-3. **Margem da tolerância de cotas.** A diferença de avaliação das maiores cotas cresce a cada trimestre (4,2% em set/2026 contra 6,5% de tolerância). Rever quando chegar dez/2026, sem reabrir a escolha a cada trimestre: a regra é a mesma, e o resultado fora da amostra é o que conta.
-4. **jun/2026 passa raspando** (94,54% para um patamar de 94%) por causa de um único crédito, o Consentini. Se o patamar subir, este trimestre reprova, e não há regra honesta para ligá-lo.
-5. **Mutação (PITest)** no pacote de conciliação e limite no CI, previstos no roteiro, não foram configurados.
+1. **Ligação entre trimestres: feita.** O histórico é montado na passada da conciliação gravada, do primeiro trimestre conciliável ao último, com os pares já desempatados; cada versão grava as competências do histórico que usou. Com a coleta completa, a cadeia começa no primeiro trimestre com CDA e relatório aceitos (jun/2025, se o relatório daquele mês passar no extrator), e os pares de dez/2025 podem ganhar histórico; isso vira versão nova, sem mudar o valor conciliado (por construção). Fica para o P.O. se a escolha de quais tranches de cota somar (etapas 3 e 4) deve considerar o histórico, o que hoje não acontece.
+2. **Texto de provisão do Relatório Gerencial**: não extraído. A linha do tempo serve `provisao: null` e a pendência; extrair exige localizar e delimitar o texto no PDF, com o mesmo cuidado de proveniência da tabela.
+3. **Relatórios fora dos quatro trimestres**: a passada real com os 54 relatórios guardados ainda não foi feita neste ambiente (só os 5 do RURA11 que estão nas coletas locais). Relatórios antigos com outro layout serão recusados com o motivo em `verificacao_documento` e aparecem como `RECUSADO` em `/relatorios-gerenciais`.
+4. ~~Auditoria contra a Demonstração Financeira de jun/2026~~ feita: `docs/auditoria-df-2026-06.md`. Nenhum par de jun/2026 contradito; a DF confirma que o par Ponto Rural de set/2026 estava trocado sem histórico (corrigido pela ligação entre trimestres) e indica que a Consentini é a devedora do CRA da Canal de R$ 72,22 mi, com diferença de valor entre relatório e CDA. A troca TerraMagna × Goplan de mar/2026 ainda não foi auditada contra uma terceira fonte.
+5. **Margem da tolerância de cotas.** A diferença de avaliação das maiores cotas cresce a cada trimestre (4,2% em set/2026 contra 6,5% de tolerância). Rever quando chegar dez/2026, sem reabrir a escolha a cada trimestre: a regra é a mesma, e o resultado fora da amostra é o que conta.
+6. **jun/2026 passa raspando** (94,54% para um patamar de 94%) por causa de um único crédito, o Consentini. Se o patamar subir, este trimestre reprova, e não há regra honesta para ligá-lo.
+7. **Mutação (PITest)** no pacote de conciliação e limite no CI, previstos no roteiro, não foram configurados.
 
 ## Como reproduzir
 
