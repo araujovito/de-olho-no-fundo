@@ -147,10 +147,10 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 
 ### Fase 7: Publicação e portfólio (v2, Fase 5)
 **Responsáveis:** DevOps + P.O. + QA
-- [ ] Condições de reutilização e atribuição de cada fonte registradas antes de publicar.
+- [x] Condições de reutilização e atribuição de cada fonte registradas antes de publicar. **Feito:** `docs/fontes.md`, "Condições de reutilização e atribuição" (consultadas em 05/12/2026: ODbL da CVM com o texto de atribuição, que está no rodapé e na seção de fontes da página; Fundos.NET sem licença declarada, tratado pela leitura mais restrita) e "Preço de bolsa" (B3 não permite publicar).
 - [ ] Publicação na AWS reaproveitando o desenho do De Olho no Deputado (Terraform, EC2 pequena com Compose, CloudFront). Avaliar se os dois projetos cabem na mesma instância. Plano gratuito e alerta de orçamento não travam a cobrança.
-- [ ] README com diagrama, a tabela de conciliação por trimestre, o livro de divergências como exemplo e evidência do CI.
-- [ ] Demo de entrevista em 5 minutos: (1) reimportar sem duplicar; (2) extrair o PDF e mostrar a autoverificação barrando um layout quebrado; (3) a conciliação ligando "Hohl" a um CRA da True Securitizadora; (4) uma divergência com os dois documentos lado a lado.
+- [x] README com diagrama, a tabela de conciliação por trimestre, o livro de divergências como exemplo e evidência do CI. **Feito:** `README.md`, seção "Arquitetura" (selo do workflow `ci.yml` e diagrama em Mermaid), "Conciliação por trimestre: Relatório Gerencial × CDA" e "Exemplo do livro de divergências".
+- [ ] Demo de entrevista em 5 minutos: (1) reimportar sem duplicar; (2) extrair o PDF e mostrar a autoverificação barrando um layout quebrado; (3) a conciliação ligando "Hohl" a um CRA da True Securitizadora; (4) uma divergência com os dois documentos lado a lado. **Roteiro escrito** no `README.md` ("Demo de entrevista (5 minutos)"); falta o Vitor ensaiar e apresentar.
 - [ ] Post no LinkedIn só após aprovação do rascunho pelo Vitor.
 - **Pronto quando:** o site está no ar, o Vitor compartilha o link e o post sai.
 
