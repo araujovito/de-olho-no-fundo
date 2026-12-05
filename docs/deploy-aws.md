@@ -207,3 +207,12 @@ O Terraform deste repositório cria instância própria e não deve ser aplicado
    do ar), sem substituí-la.
 
 São mudanças no projeto que está publicado e ficam para o dono decidir.
+
+### Teste da pilha sem AWS
+
+Com Docker Compose, curl e jq, rode `bash scripts/testar-pilha-aws.sh`. O teste usa
+as imagens de produção e um banco descartável com dados sintéticos. Só a página é
+publicada, em `127.0.0.1:18799` (ajustável com `FUNDO_SMOKE_PORT`). Confere a ficha
+sem dados e depois com a CDA, a série de dois regimes pela API e a exclusão de uma
+posição restrita. O volume de teste é removido ao final. O GitHub Actions roda o
+mesmo teste no job `pilha-aws`. Isso não valida EC2, CloudFront nem custos.
