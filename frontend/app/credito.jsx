@@ -1,25 +1,62 @@
+'use client';
+
+import { useState } from 'react';
 import { brl, dia } from './dados.mjs';
-import { evidenciaHohl as e } from './evidencia.mjs';
+import { conciliarEvidencia, posicoesDocumentadas } from './evidencia.mjs';
+
+const inicial = posicoesDocumentadas[0];
+const mensagens = {
+  CODIGO_INVALIDO: 'Digite o código completo do CRA, por exemplo CRA02300LWZ.',
+  AMBIGUO: 'Há mais de um registro para este código na data-base. Vínculo não confirmado.',
+  NAO_CONFIRMADO: 'Código não confirmado neste recorte. Isso não significa que o título não exista ou que não esteja em carteira.',
+};
+
+function descricaoGarantia(garantia, ambigua) {
+  if (ambigua) return 'Não confirmada: mais de uma nota corresponde à posição.';
+  if (!garantia) return 'Não localizada nas notas verificadas.';
+  if (garantia.estado === 'SEM_GARANTIA_DECLARADA') return 'A nota declara que a operação não conta com garantias.';
+  if (garantia.estado === 'SEM_DETALHE') return 'A nota informa que há garantias, sem descrever quais.';
+  return garantia.tipos.join(' · ');
+}
 
 export default function CreditoDocumentado() {
+  const [busca, setBusca] = useState(inicial.codigo);
+  const [resultado, setResultado] = useState(() => conciliarEvidencia(inicial.codigo));
+  const { linha, garantia, quadro } = resultado;
   return <section id="credito" className="secao" aria-labelledby="titulo-credito">
     <div className="section-head">
-      <div><div className="rotulo">03 / Evidência de crédito</div><h2 id="titulo-credito">Um CRA documentado</h2></div>
-      <span className="selo">Histórico · {dia(e.competenciaDf)}</span>
+      <div><div className="rotulo">03 / Evidência de crédito</div><h2 id="titulo-credito">Consultar CRA por código</h2></div>
+      <span className="selo">Histórico · {dia(inicial.dataBase)}</span>
     </div>
-    <p className="muted">Amostra verificada manualmente na demonstração financeira. Não é uma atribuição às posições da carteira trimestral exibida acima.</p>
-    <div className="table-wrap" tabIndex={0} role="region" aria-label="Evidência do CRA">
+    <p className="muted">Recorte de {posicoesDocumentadas.length} títulos da demonstração financeira. Não atribui devedores às posições da CDA acima.</p>
+    <form className="tools" onSubmit={e => { e.preventDefault(); setResultado(conciliarEvidencia(busca)); }}>
+      <div><label htmlFor="codigo-cra">Código do título</label>
+        <input id="codigo-cra" type="search" list="codigos-cra" maxLength={32}
+          spellCheck={false} autoCapitalize="characters" value={busca} onChange={e => setBusca(e.target.value)} />
+        <datalist id="codigos-cra">
+          {posicoesDocumentadas.map(p => <option key={p.codigo} value={p.codigo}>{p.devedor}</option>)}
+        </datalist>
+      </div>
+      <button type="submit" className="credito-buscar">Consultar</button>
+    </form>
+    <div aria-live="polite">
+    {!linha ? <p className="notice">{mensagens[resultado.estado]}</p> : <>
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={'Evidência de ' + linha.codigo}>
       <table><tbody>
-        <tr><th scope="row">Título</th><td>{e.codigo} · {e.emissao}ª emissão, série {e.serie}</td></tr>
-        <tr><th scope="row">Emissor na demonstração</th><td>{e.emissorNaDf}</td></tr>
-        <tr><th scope="row">Devedora na demonstração</th><td>{e.devedoraNaDf}</td></tr>
-        <tr><th scope="row">Valor na data-base</th><td>{brl.format(e.valorNaDf)} <small>(publicado em milhares de reais)</small></td></tr>
-        <tr><th scope="row">Vencimento informado</th><td>{dia(e.vencimento)}</td></tr>
-        <tr><th scope="row">Garantias em documento histórico</th><td>{e.garantiasHistoricas.join(' e ')}</td></tr>
+        <tr><th scope="row">Título</th><td>{linha.codigo}{quadro && ' · ' + quadro.emissao + 'ª emissão, série ' + quadro.serie}</td></tr>
+        <tr><th scope="row">Emissor na demonstração</th><td>{linha.emissor}</td></tr>
+        <tr><th scope="row">Devedor na demonstração</th><td>{linha.devedor}</td></tr>
+        <tr><th scope="row">Valor na data-base</th><td>{brl.format(linha.valor)} <small>(publicado em milhares de reais)</small></td></tr>
+        <tr><th scope="row">Vencimento informado</th><td>{dia(linha.vencimento)}</td></tr>
+        <tr><th scope="row">Garantias na nota</th><td>{descricaoGarantia(garantia, resultado.garantiaAmbigua)}</td></tr>
       </tbody></table>
     </div>
-    <p className="muted legenda"><a href={e.fonteDf} target="_blank" rel="noreferrer">Demonstração do fundo, página 22</a>
-      {' · '}<a href={e.fonteGarantias} target="_blank" rel="noreferrer">Quadro histórico da emissora, página 177</a></p>
+    <p className="muted legenda"><a href={linha.fonte} target="_blank" rel="noreferrer">Demonstração do fundo, posição {linha.nota}</a>
+      {garantia && <> · <a href={garantia.fonte} target="_blank" rel="noreferrer">Nota sobre garantias, item {garantia.nota}</a></>}
+      {quadro && <> · <a href={quadro.fonte} target="_blank" rel="noreferrer">Quadro histórico da emissora, emissão e série</a></>}</p>
+    {resultado.quadroAmbiguo && <p className="notice">Emissão e série não confirmadas no quadro consultado.</p>}
     <p className="muted legenda">O registro não confirma vigência, suficiência ou valor atual das garantias, nem é uma nota de crédito.</p>
+    </>}
+    </div>
   </section>;
 }

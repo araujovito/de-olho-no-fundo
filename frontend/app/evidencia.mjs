@@ -1,15 +1,62 @@
-// Transcrição mínima, revisada manualmente. Não é resultado do motor de conciliação.
-export const evidenciaHohl = Object.freeze({
-  codigo: 'CRA02300LWZ',
-  competenciaDf: '2026-06-30',
-  emissorNaDf: 'True Securitizadora S.A.',
-  devedoraNaDf: 'Höhl Máquinas Agrícolas Ltda.',
-  valorNaDf: 66117000,
-  vencimento: '2029-10-18',
-  fonteDf: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=22',
-  emissao: 74,
-  serie: 1,
-  garantiasHistoricas: Object.freeze(['Alienação fiduciária de imóvel', 'Aval de terceiros']),
-  fonteGarantias: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=671448#page=177',
-  estado: 'DOCUMENTADO_NA_DF',
+// Transcrição revisada de um recorte da DF. Valores originais em milhares de reais.
+const df = 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258';
+const dataBase = '2026-06-30';
+const posicao = (codigo, nota, pagina, emissor, devedor, vencimento, valorMil) => Object.freeze({
+  codigo, nota, documento: df, dataBase, emissor, devedor, vencimento,
+  valor: valorMil * 1000, fonte: df + '#page=' + pagina,
 });
+export const posicoesDocumentadas = Object.freeze([
+  posicao('CRA02300LWZ', 2, 22, 'True Securitizadora S.A.', 'Höhl Máquinas Agrícolas Ltda.', '2029-10-18', 66117),
+  posicao('CRA02300A6P', 3, 22, 'Virgo Companhia de Securitização', 'Mineração Morro Verde Ltda.', '2030-11-19', 52811),
+  posicao('CRA024006HE', 6, 22, 'Virgo Companhia de Securitização', 'Avivar Alimentos S.A.', '2030-06-19', 37856),
+  posicao('CRA02300I7L', 7, 22, 'Eco Securitizadora de Direitos Creditórios do Agronegócio S.A.', 'Vale Grande Indústria e Comércio de Alimentos S.A.', '2029-12-10', 37669),
+  posicao('CRA026001JL', 9, 22, 'Eco Securitizadora de Direitos Creditórios do Agronegócio S.A.', 'Lar Cooperativa Agroindustrial', '2031-03-17', 35640),
+  posicao('CRA021005QS', 43, 23, 'Vert Companhia Securitizadora', 'Usinas Itamarati S.A.', '2027-12-28', 2424),
+]);
+
+const notaDf = (nota, pagina, estado, tipos = []) => Object.freeze({
+  nota, documento: df, dataBase, fonte: df + '#page=' + pagina, estado, tipos: Object.freeze(tipos),
+});
+const notas = Object.freeze([
+  notaDf(2, 25, 'DESCRITA', ['Aval', 'Alienação fiduciária']),
+  notaDf(3, 25, 'DESCRITA', ['Aval', 'Garantias reais (sem detalhamento)']),
+  notaDf(6, 25, 'DESCRITA', ['Aval', 'Cessão fiduciária']),
+  notaDf(7, 25, 'SEM_DETALHE'),
+  notaDf(9, 25, 'SEM_GARANTIA_DECLARADA'),
+  notaDf(43, 29, 'DESCRITA', ['Aval', 'Penhor', 'Alienação fiduciária']),
+]);
+
+const anexo = 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=671448#page=177';
+const quadros = Object.freeze([
+  Object.freeze({ codigo: 'CRA02300LWZ', emissao: 74, serie: 1, vencimento: '2029-10-18', fonte: anexo }),
+  Object.freeze({ codigo: 'CRA02300M2H', emissao: 74, serie: 2, vencimento: '2033-10-18', fonte: anexo }),
+]);
+
+// Sem substring, aliases, troca de caracteres ou ligação por nome/valor.
+function codigoNormalizado(valor) {
+  if (typeof valor !== 'string' || !/^CRA[0-9A-Za-z]{8}$/i.test(valor.trim())) return null;
+  return valor.trim().toUpperCase();
+}
+
+export function conciliarEvidencia(codigo, competencia = dataBase, base = {
+  posicoes: posicoesDocumentadas, notas, quadros,
+}) {
+  const chave = codigoNormalizado(codigo);
+  if (!chave) return { estado: 'CODIGO_INVALIDO' };
+  const linhas = base.posicoes.filter(p => p.dataBase === competencia && p.codigo === chave);
+  if (linhas.length > 1) return { estado: 'AMBIGUO' };
+  if (linhas.length === 0) return { estado: 'NAO_CONFIRMADO' };
+  const [linha] = linhas;
+  const notasDaLinha = base.notas.filter(n =>
+    n.documento === linha.documento && n.dataBase === linha.dataBase && n.nota === linha.nota);
+  const quadrosDoCodigo = base.quadros.filter(q => q.codigo === chave);
+  const quadro = quadrosDoCodigo.length === 1 && quadrosDoCodigo[0].vencimento === linha.vencimento
+    ? quadrosDoCodigo[0] : null;
+  return {
+    estado: 'DOCUMENTADO_NA_DF', linha,
+    garantia: notasDaLinha.length === 1 ? notasDaLinha[0] : null,
+    garantiaAmbigua: notasDaLinha.length > 1,
+    quadro,
+    quadroAmbiguo: quadrosDoCodigo.length > 0 && !quadro,
+  };
+}
