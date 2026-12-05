@@ -20,6 +20,7 @@ Um porquê curto para cada escolha (ROTEIRO, seção 6). As decisões sobre os d
 | **Testcontainers** | Os testes de integração (`*IT`) usam um PostgreSQL de verdade, descartável, em vez de um banco em memória com outro dialeto. |
 | **jqwik** | Propriedades que valem para qualquer entrada: permutar linhas não muda o resultado, nenhum ativo da CDA é usado duas vezes, histórico vazio dá o mesmo que um trimestre só. |
 | **ArchUnit** | As fronteiras entre coleta, leitura, domínio e API viram teste: cruzá-las quebra o build. Detalhes em [ArchUnit](#archunit-fronteiras-entre-módulos-como-teste). |
+| **Spotless + palantir-java-format** | Formatação conferida no CI só nos arquivos que cada branch altera, para não reformatar o repositório de uma vez com vários branches abertos. Detalhes em [Formatação](#formatação-palantir-java-format-só-nos-arquivos-alterados). |
 | **PITest** | Mede se os testes conferem o comportamento, não só se passam pela linha. Limite de 91% no CI do `main` ([qualidade.md](qualidade.md)). |
 | **Next.js 16 / React 19** | A página lê a API pelo servidor Next: o navegador não fala com a API, e um erro dela aparece como erro, sem troca silenciosa pela amostra. |
 | **Docker Compose** | O mesmo arquivo sobe o projeto em casa, no CI e, com `compose.aws.yaml`, em produção. As importações rodam como `docker compose run` da mesma imagem. |
