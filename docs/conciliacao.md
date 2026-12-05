@@ -119,7 +119,7 @@ Contagem no livro: dez 12, mar 19, jun 14, set 22 (taxa 23, valor 28, linhas som
 ## Pendências
 
 1. **Ligação entre trimestres pelo CNPJ do fundo investido.** Resolveria a troca Biotrop × Ponto Rural de set/2026 e alimentaria a divergência "nome trocado entre trimestres" do roteiro. Não entrou porque o motor recebe um trimestre por vez; precisa de decisão do P.O. sobre onde fica o histórico.
-2. **Auditoria contra a Demonstração Financeira de jun/2026** (terceira fonte, roteiro da Fase 3) para medir pares falsos, começando pelos de confiança baixa.
+2. ~~Auditoria contra a Demonstração Financeira de jun/2026~~ feita: `docs/auditoria-df-2026-06.md`. Nenhum par de jun/2026 contradito; a DF confirma que o par Ponto Rural de set/2026 está trocado (pendência 1) e indica que a Consentini é a devedora do CRA da Canal de R$ 72,22 mi, com diferença de valor entre relatório e CDA.
 3. **Margem da tolerância de cotas.** A diferença de avaliação das maiores cotas cresce a cada trimestre (4,2% em set/2026 contra 6,5% de tolerância). Rever quando chegar dez/2026, sem reabrir a escolha a cada trimestre: a regra é a mesma, e o resultado fora da amostra é o que conta.
 4. **jun/2026 passa raspando** (94,54% para um patamar de 94%) por causa de um único crédito, o Consentini. Se o patamar subir, este trimestre reprova, e não há regra honesta para ligá-lo.
 5. **Mutação (PITest)** no pacote de conciliação e limite no CI, previstos no roteiro, não foram configurados.
