@@ -1,26 +1,37 @@
 package br.dev.deolho.fundo.carteira.relatorio;
 
+import static org.assertj.core.api.Assertions.*;
+
 import br.dev.deolho.fundo.carteira.Verificacao;
 import br.dev.deolho.fundo.carteira.relatorio.PalavraPdf.Retangulo;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 /** As regras de {@link RelatorioGerencial#verificar} nas fronteiras, sem passar pelo PDF. */
 class RelatorioGerencialTest {
     private static final Retangulo ORIGEM = new Retangulo(1, 0, 0, 1, 1);
 
     private static RelatorioGerencial.Linha linha(int ordem, String valor, String pct) {
-        return new RelatorioGerencial.Linha(ordem, Optional.of("Devedor " + ordem), "Setor", "UF", "Clean",
-                Optional.of("CRA"), "CRA", "CDI+", new BigDecimal("2.00"), new BigDecimal(valor), new BigDecimal(pct), ORIGEM);
+        return new RelatorioGerencial.Linha(
+                ordem,
+                Optional.of("Devedor " + ordem),
+                "Setor",
+                "UF",
+                "Clean",
+                Optional.of("CRA"),
+                "CRA",
+                "CDI+",
+                new BigDecimal("2.00"),
+                new BigDecimal(valor),
+                new BigDecimal(pct),
+                ORIGEM);
     }
 
-    private static RelatorioGerencial relatorio(String total, List<String> incompletas, RelatorioGerencial.Linha... linhas) {
+    private static RelatorioGerencial relatorio(
+            String total, List<String> incompletas, RelatorioGerencial.Linha... linhas) {
         return new RelatorioGerencial("teste", Arrays.asList(linhas), new BigDecimal(total), ORIGEM, incompletas);
     }
 
@@ -43,15 +54,40 @@ class RelatorioGerencialTest {
     void somaNoLimiteExatoDoArredondamentoEhAprovada() {
         // duas linhas: limite de 0,05 × (2 + 1) = 0,15
         var noLimite = relatorio("29.85", List.of(), linha(1, "10.0", "33.5"), linha(2, "20.0", "67.0"));
-        assertThat(regra(noLimite.verificar(Optional.empty()), "soma-contra-total").aprovada()).isTrue();
+        assertThat(regra(noLimite.verificar(Optional.empty()), "soma-contra-total")
+                        .aprovada())
+                .isTrue();
         var alem = relatorio("29.84", List.of(), linha(1, "10.0", "33.5"), linha(2, "20.0", "67.0"));
-        assertThat(regra(alem.verificar(Optional.empty()), "soma-contra-total").bloqueia()).isTrue();
+        assertThat(regra(alem.verificar(Optional.empty()), "soma-contra-total").bloqueia())
+                .isTrue();
+    }
+
+    @Test
+    void tabelaEmReaisNaoPassaPorMilhoes() {
+        // relatório de jun/2025 (id 943896): soma e total batem, mas na unidade errada
+        var emReais = relatorio("47764218", List.of(), linha(1, "24911097", "52.2"), linha(2, "22853121", "47.8"));
+        var escala = regra(emReais.verificar(Optional.empty()), "escala-em-milhoes");
+        assertThat(escala.bloqueia()).isTrue();
+        assertThat(escala.detalhe()).contains("em reais");
+        assertThat(regra(emReais.verificar(Optional.empty()), "soma-contra-total")
+                        .aprovada())
+                .isTrue();
+
+        var noTeto = relatorio("999999.9", List.of(), linha(1, "999999.9", "100.0"));
+        assertThat(regra(noTeto.verificar(Optional.empty()), "escala-em-milhoes")
+                        .aprovada())
+                .isTrue();
+        var linhaEmReais = relatorio("10.0", List.of(), linha(1, "1000000", "100.0"));
+        assertThat(regra(linhaEmReais.verificar(Optional.empty()), "escala-em-milhoes")
+                        .bloqueia())
+                .isTrue();
     }
 
     @Test
     void totalContraPlDaCdaAteMeioDecimo() {
         var rel = relatorio("100.0", List.of(), linha(1, "100.0", "100.0"));
-        assertThat(regra(rel.verificar(Optional.of(new BigDecimal("100050000.00"))), "total-contra-pl-da-cda").aprovada())
+        assertThat(regra(rel.verificar(Optional.of(new BigDecimal("100050000.00"))), "total-contra-pl-da-cda")
+                        .aprovada())
                 .isTrue();
         var longe = regra(rel.verificar(Optional.of(new BigDecimal("100060000.00"))), "total-contra-pl-da-cda");
         assertThat(longe.aprovada()).isFalse();
