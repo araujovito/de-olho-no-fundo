@@ -106,7 +106,7 @@ export default function Sobre() {
       <section id="numeros" className="secao" aria-labelledby="t-numeros">
         <div className="secao-cab"><h2 id="t-numeros">Números do projeto</h2>
           <span className="data-base">Importação de 05/12/2026</span></div>
-        <TabelaDados rotulo="Números do projeto">
+        <TabelaDados rotulo="Tabela dos números do projeto, com o detalhe de cada um">
           <thead><tr><th scope="col">Item</th><th scope="col" className="numero">Número</th><th scope="col">Detalhe</th></tr></thead>
           <tbody>{NUMEROS.map(n => <tr key={n.pt}><th scope="row">{n.pt}</th><td className="numero">{n.valor}</td>
             <td>{n.detalhePt}</td></tr>)}</tbody>

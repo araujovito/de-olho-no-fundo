@@ -41,7 +41,7 @@ export default function Carteira({ carteira, busca = '', ordem = 'maior', codigo
       {busca && <a className="limpar" href="/carteira#carteira">Limpar filtro</a>}
     </form>
     <p className="result">{linhas.length} de {itens.length} posições {amostra ? 'na amostra' : 'divulgadas neste recorte'}{busca && <> com &quot;{busca}&quot;</>}</p>
-    {linhas.length === 0 ? <Aviso>{itens.length ? 'Nenhuma posição corresponde à busca.' : 'Sem posições divulgadas neste recorte.'}</Aviso> : <TabelaDados rotulo="Posições de crédito na CDA">
+    {linhas.length === 0 ? <Aviso>{itens.length ? 'Nenhuma posição corresponde à busca.' : 'Sem posições divulgadas neste recorte.'}</Aviso> : <TabelaDados rotulo="Tabela das posições, com emissor, vencimento, valor e % do PL">
         <thead><tr><th scope="col">Emissor declarado</th><th scope="col" className="detail-col">Devedor</th><th scope="col" className="detail-col">Vencimento</th><th scope="col" className="numero">Valor na CDA (R$)</th><th scope="col" className="numero">% do PL da CDA</th><th scope="col">Fonte</th></tr></thead>
         <tbody>{linhas.map(p => <tr key={p.id}>
           <th scope="row"><span>{p.nome}</span><small>{p.tipo} · {p.papel}</small></th>

@@ -109,7 +109,7 @@ export default function About() {
       <section id="figures" className="secao" aria-labelledby="t-figures">
         <div className="secao-cab"><h2 id="t-figures">Project figures</h2>
           <span className="data-base">Import of 5 December 2026</span></div>
-        <TabelaDados rotulo="Project figures">
+        <TabelaDados rotulo="Table of project figures, with the detail of each">
           <thead><tr><th scope="col">Item</th><th scope="col" className="numero">Figure</th><th scope="col">Detail</th></tr></thead>
           <tbody>{NUMEROS.map(n => <tr key={n.en}><th scope="row">{n.en}</th><td className="numero">{valorEn(n.valor)}</td>
             <td>{n.detalheEn}</td></tr>)}</tbody>
