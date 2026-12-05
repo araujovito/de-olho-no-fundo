@@ -2,6 +2,7 @@ package br.dev.deolho.fundo.lookthrough;
 
 import br.dev.deolho.fundo.carteira.lookthrough.LookThrough;
 import br.dev.deolho.fundo.carteira.lookthrough.Sucessao;
+import br.dev.deolho.fundo.carteira.relatorio.PerfilTabela;
 import br.dev.deolho.fundo.fundosnet.ArquivoBaixado;
 import br.dev.deolho.fundo.fundosnet.DocumentoListado;
 import java.io.IOException;
@@ -103,6 +104,11 @@ public final class LookThroughDoDisco {
                 },
                 cnpj -> nomes.computeIfAbsent(cnpj, this::nomeNoCadastro).orElse(null),
                 sucessoes);
+    }
+
+    /** Os devedores dos fundos investidos, pelo mesmo diretório e pelos perfis dados. */
+    public DevedoresDosInvestidos devedoresDosInvestidos(Map<String, PerfilTabela> perfis) {
+        return new DevedoresDosInvestidos(arquivo, perfis);
     }
 
     /** O nome do fundo na listagem guardada; vazio se o fundo não foi listado ou a listagem não traz nome. */

@@ -19,9 +19,11 @@ import org.springframework.web.server.ResponseStatusException;
 class LookThroughController {
     private static final int LIMITE_MAXIMO = 100;
     private final LookThroughGravado gravado;
+    private final LookThroughPorDevedor porDevedor;
 
-    LookThroughController(LookThroughGravado gravado) {
+    LookThroughController(LookThroughGravado gravado, LookThroughPorDevedor porDevedor) {
         this.gravado = gravado;
+        this.porDevedor = porDevedor;
     }
 
     /** Competências com look-through gravado, com as versões de cada uma. */
@@ -52,6 +54,20 @@ class LookThroughController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ordem: total, direta ou indireta");
         }
         return existe(gravado.emissores(mes(competencia), versao, o, limite));
+    }
+
+    /**
+     * Exposição por devedor somando direta e indireta, com as parcelas sem devedor (direta sem par, indireta só até o
+     * emissor, não detalhada) e o motivo de cada uma. Sem {@code limite}, todos os devedores.
+     */
+    @GetMapping("/{competencia}/devedores")
+    LookThroughPorDevedor.Resposta devedores(
+            @PathVariable String competencia,
+            @RequestParam(required = false) Integer versao,
+            @RequestParam(required = false) Integer limite) {
+        if (limite != null && (limite < 1 || limite > LIMITE_MAXIMO))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limite entre 1 e " + LIMITE_MAXIMO);
+        return existe(porDevedor.consultar(mes(competencia), versao, limite));
     }
 
     /** Cada parcela não detalhada, com o motivo e o nó do documento de onde saiu. */
