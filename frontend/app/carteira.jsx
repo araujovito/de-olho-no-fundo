@@ -21,7 +21,7 @@ export default function Carteira({ carteira }) {
   const linhas = selecionar(itens, busca, ordem);
   return <section id="carteira" className="secao" aria-labelledby="titulo-carteira">
     <div className="section-head">
-      <div><div className="rotulo">02 / Carteira trimestral</div><h2 id="titulo-carteira">Posições de crédito</h2></div>
+      <div><div className="rotulo">05 / Carteira trimestral</div><h2 id="titulo-carteira">Posições de crédito</h2></div>
       {disponivel && <span className="selo">{amostra ? 'Amostra oficial · 09/2026' : 'CDA importada · ' + mes(dados.competencia)}</span>}
     </div>
     <p className="muted">{amostra ? 'Amostra de três posições oficiais, não a carteira inteira.' : 'Recorte de crédito privado e agronegócio divulgado na CDA.'} Emissor não é devedor.</p>

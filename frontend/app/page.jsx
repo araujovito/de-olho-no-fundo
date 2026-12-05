@@ -1,6 +1,11 @@
 import Carteira from './carteira';
 import CreditoDocumentado from './credito';
+import Devedores from './devedores';
+import Divergencias from './divergencias';
+import LookThrough from './lookthrough';
+import { consultar } from './api.mjs';
 import { amostra, brl, fontes, mes, ptInt, validos, adaptarCarteira } from './dados.mjs';
+import { competenciaValida, exposicaoValida } from './devedores.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,8 +39,29 @@ async function carregarCarteira() {
   }
 }
 
-export default async function Fundo() {
-  const [{ series, modo }, carteira] = await Promise.all([carregarInformes(), carregarCarteira()]);
+// Relatório escolhido (ou o mais recente aceito), o livro e o look-through do trimestre com CDA usado na ligação.
+async function carregarDevedores(pedida) {
+  const relatorios = await consultar('/api/fundos/rura11/relatorios-gerenciais');
+  if (relatorios.modo !== 'api') return { estado: relatorios.modo, meses: [] };
+  const meses = (Array.isArray(relatorios.dados) ? relatorios.dados : [])
+    .filter(r => r?.situacao === 'ACEITO' && competenciaValida(r.competencia))
+    .sort((a, b) => b.competencia.localeCompare(a.competencia));
+  const selecionada = meses.some(m => m.competencia === pedida) ? pedida : meses[0]?.competencia;
+  if (!selecionada) return { estado: 'ausente', meses };
+  const exposicao = await consultar('/api/fundos/rura11/exposicao/' + selecionada);
+  if (exposicao.modo !== 'api') return { estado: exposicao.modo, meses, selecionada };
+  if (!exposicaoValida(exposicao.dados)) return { estado: 'erro', meses, selecionada };
+  const cda = exposicao.dados.ligacao?.competenciaCda;
+  const [livro, lookthrough] = competenciaValida(cda) ? await Promise.all([
+    consultar('/api/fundos/rura11/divergencias/' + cda), consultar('/api/fundos/rura11/lookthrough/' + cda),
+  ]) : [{ modo: 'ausente' }, { modo: 'ausente' }];
+  return { estado: 'api', meses, selecionada, exposicao: exposicao.dados, livro, lookthrough };
+}
+
+export default async function Fundo({ searchParams }) {
+  const pedida = (await searchParams)?.competencia;
+  const [{ series, modo }, carteira, devedores] = await Promise.all([
+    carregarInformes(), carregarCarteira(), carregarDevedores(typeof pedida === 'string' ? pedida : null)]);
   const atual = series[0];
   return <>
     <a className="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -50,7 +76,7 @@ export default async function Fundo() {
           <div className="ident"><span>CNPJ da classe</span><strong>42.479.593/0001-60</strong></div>
         </div>
       </div>
-      <nav aria-label="Seções da ficha"><a href="#panorama">Visão geral</a><a href="#carteira">Carteira</a><a href="#credito">Crédito</a><a href="#fontes">Fontes e limites</a></nav>
+      <nav aria-label="Seções da ficha"><a href="#panorama">Visão geral</a><a href="#devedores">Devedores</a><a href="#divergencias">Divergências</a><a href="#carteira">Carteira</a><a href="#credito">Crédito</a><a href="#fontes">Fontes e limites</a></nav>
       <section id="panorama" className="secao" aria-labelledby="titulo-panorama">
         <div className="section-head">
           <div><div className="rotulo">01 / Informe mensal</div><h2 id="titulo-panorama">Visão patrimonial</h2></div>
@@ -62,7 +88,7 @@ export default async function Fundo() {
             <div><dt>Cota patrimonial</dt><dd>{brl.format(atual.valorPatrimonialCota)}</dd></div>
             <div><dt>Cotistas</dt><dd>{ptInt.format(atual.numeroCotistas)}</dd></div>
           </dl>
-          <div className="meta"><span>Cota patrimonial não é preço de bolsa. {modo === 'amostra' && 'Recorte fixo, sem atualização automática.'}</span><a href={atual.fonteUrl} target="_blank" rel="noreferrer">Abrir informe oficial</a></div>
+          <div className="meta"><span>Competência {mes(atual.competencia)}, Informe Mensal entregue à CVM. Cota patrimonial não é preço de bolsa: o site não mostra preço. {modo === 'amostra' && 'Recorte fixo, sem atualização automática.'}</span><a href={atual.fonteUrl} target="_blank" rel="noreferrer">Abrir informe oficial</a></div>
           <details className="historico"><summary>Ver histórico patrimonial ({series.length} {series.length === 1 ? 'mês' : 'meses'})</summary>
             <div className="table-wrap" tabIndex={0} role="region" aria-label="Histórico patrimonial">
               <table><thead><tr><th scope="col">Competência</th><th scope="col" className="numero">Patrimônio</th><th scope="col" className="numero">Cota patrimonial</th><th scope="col" className="numero">Cotistas</th></tr></thead>
@@ -71,18 +97,26 @@ export default async function Fundo() {
           </details>
         </> : <p className="notice">{modo === 'erro' ? 'Não foi possível consultar a API patrimonial agora. Tente recarregar.' : 'Ainda não há informes importados. Nenhum valor foi estimado.'}</p>}
       </section>
+      <Devedores estado={devedores.estado} exposicao={devedores.exposicao} livro={devedores.livro?.dados}
+        meses={devedores.meses} selecionada={devedores.selecionada} />
+      <Divergencias estado={devedores.livro?.modo ?? devedores.estado} livro={devedores.livro?.dados}
+        competenciaExposicao={devedores.exposicao?.competencia} />
+      <LookThrough estado={devedores.lookthrough?.modo ?? devedores.estado} dados={devedores.lookthrough?.dados} />
       <Carteira carteira={carteira} />
       <CreditoDocumentado />
       <section id="fontes" className="secao" aria-labelledby="titulo-fontes">
-        <div className="rotulo">04 / Proveniência</div><h2 id="titulo-fontes">Fontes e limites</h2>
+        <div className="rotulo">07 / Proveniência</div><h2 id="titulo-fontes">Fontes e limites</h2>
         <div className="sources">
           <div><a href={fontes.outubro}>Informe Mensal FIAGRO</a><p>Patrimônio, cota patrimonial e cotistas. Competência mensal.</p></div>
           <div><a href={carteira.dados?.fonteUrl ?? "https://fnet.bmfbovespa.com.br/fnet/publico/abrirGerenciadorDocumentosCVM"}>CDA no Fundos.NET</a><p>Posições e valores conforme a competência identificada no bloco da carteira.</p></div>
           <div><a href={fontes.csv}>Acervo aberto da CVM</a><p>Conferência independente de valores e tipos de ativos.</p></div>
         </div>
-        <p className="muted">Esta ficha não atribui devedor sem evidência e não é recomendação de investimento.</p>
+        <p className="muted">Esta ficha não atribui devedor sem evidência e não é recomendação de investimento nem avaliação de crédito: não dá nota de risco, só mostra o que os documentos declaram, com a fonte.</p>
+        <p className="muted">Cota patrimonial é o patrimônio líquido dividido pelo número de cotas, informada pelo administrador à CVM uma vez por mês. O preço é quanto a cota foi negociada na bolsa num dia; os dois costumam diferir, e o site mostra só a cota patrimonial (a licença da B3 não permite publicar o preço).</p>
+        <p className="muted">Rastreabilidade comparada com outros Fiagros de crédito: <a href="/comparador">comparador</a>.</p>
+        <p className="atribuicao">Contém dados do <a href="https://dados.cvm.gov.br/">Portal de Dados Abertos da CVM</a>, disponibilizados sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. Documentos do Fundos.NET (CDA e Relatório Gerencial) são do administrador e da gestora do fundo; o site mostra números derivados e aponta para o original, sem servir o arquivo.</p>
       </section>
     </main>
-    <footer><div className="shell footer"><strong>De Olho no Fundo</strong><span>Dados públicos · Projeto independente</span></div></footer>
+    <footer><div className="shell footer"><strong>De Olho no Fundo</strong><span>Dados públicos · Projeto independente · Não é recomendação de investimento · Contém dados da CVM sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></span></div></footer>
   </>;
 }
