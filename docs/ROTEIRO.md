@@ -121,11 +121,12 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 
 ### Fase 4: Página do RURA11 | MVP
 **Responsáveis:** Frontend + Backend + QA
-- [ ] Página mobile primeiro: PL, cota patrimonial, **exposição por devedor** (R$, %PL, setor, região, garantia, instrumento, securitizadora), concentração (top 5, top 10), competência de cada bloco e fonte.
-- [ ] **Proveniência visível:** tocar em um número abre o documento oficial na página certa, com o trecho destacado (retângulo guardado na Fase 2).
-- [ ] **Linha do tempo do devedor:** quando entrou, como o valor mudou, quando passou a ter provisão (texto do relatório), quando saiu.
-- [ ] **Selo de divergência** onde as fontes discordam, com os dois lados.
-- [ ] Meses sem CDA mostram só o relatório, com o aviso de que a ligação ao ativo vem do último trimestre.
+- [x] **Backend: os pares e o livro de divergências viram dado servido** (05/12/2026). Migração `V8__relatorio_gerencial_e_conciliacao.sql`; os Relatórios Gerenciais guardados são extraídos com página e retângulo e as verificações gravadas (aceitos ou recusados, com o motivo); cada trimestre com CDA é conciliado com o histórico dos anteriores e gravado em versões (mesmo conteúdo não grava; regra ou documento novo vira versão nova, a anterior continua consultável); `scripts/importar-conciliacao.sh` reprocessa; API em `/api/fundos/rura11` (`relatorios-gerenciais`, `conciliacoes[/{AAAA-MM}]`, `divergencias/{AAAA-MM}`, `exposicao/{AAAA-MM}`, `devedores[/{chave}/linha-do-tempo]`). Nos documentos oficiais, os números servidos são os da Fase 3: 100,00 / 100,00 / 94,54 / 99,99%. Ver `docs/conciliacao.md`, "Persistência e API".
+- [ ] Página mobile primeiro: PL, cota patrimonial, **exposição por devedor** (R$, %PL, setor, região, garantia, instrumento, securitizadora), concentração (top 5, top 10), competência de cada bloco e fonte. *API pronta* (`exposicao/{AAAA-MM}`, com etapa e confiança do par); falta a tela.
+- [ ] **Proveniência visível:** tocar em um número abre o documento oficial na página certa, com o trecho destacado (retângulo guardado na Fase 2). *API pronta*: cada linha traz documento, link, página e retângulo; cada posição da CDA, o nó do XML; falta a tela.
+- [ ] **Linha do tempo do devedor:** quando entrou, como o valor mudou, quando passou a ter provisão (texto do relatório), quando saiu. *API pronta para entrada, valor e saída* (`devedores/{chave}/linha-do-tempo`); **o texto de provisão não é extraído** (pendência registrada na resposta e em `docs/conciliacao.md`); falta a tela.
+- [ ] **Selo de divergência** onde as fontes discordam, com os dois lados. *API pronta* (`divergencias/{AAAA-MM}`, os dois lados com fonte e página); falta a tela.
+- [ ] Meses sem CDA mostram só o relatório, com o aviso de que a ligação ao ativo vem do último trimestre. *API pronta* (`ligacao.competenciaCda`, `mesmoMes: false` e o aviso); falta a tela.
 - **Pronto quando:** o Vitor, no celular e sem ajuda, encontra os cinco maiores devedores, diz de quando é o dado, abre o documento de origem de um deles e acha uma divergência, tudo em 30 segundos cada. Thoth revisa e demonstra antes do aceite.
 
 ### Fase 5: *Look-through*, abrir os Fiagros dentro do Fiagro

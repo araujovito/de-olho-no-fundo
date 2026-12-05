@@ -152,6 +152,32 @@ Versão cancelada, recusada ou indisponível não é substituída silenciosament
 A carteira mostra o recorte divulgado de crédito; associações de devedores exigem evidência
 e não são inferidas a partir do emissor. O XML original não é redistribuído pela API.
 
+### Devedores, pares e divergências pela API
+
+Depois de `importar-carteira.sh`, o comando abaixo extrai a tabela de devedores de todos os Relatórios Gerenciais
+guardados e concilia cada trimestre com CDA, com o histórico dos anteriores. Não vai ao Fundos.NET.
+
+```sh
+./scripts/importar-conciliacao.sh
+./scripts/importar-conciliacao.sh  # esperado: relatórios IGUAL, conciliações "já gravada com o mesmo conteúdo"
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/relatorios-gerenciais     # um por mês: aceito ou recusado, com o motivo
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/conciliacoes              # % conciliado e versões por trimestre
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/conciliacoes/2026-09      # pares (etapa, confiança, evidência) e sobras
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/divergencias/2026-09      # livro de divergências, os dois lados
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/exposicao/2026-09         # por devedor, top 5 e top 10
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/exposicao/2026-10         # mês sem CDA: ligação do último trimestre
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/devedores
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/devedores/leal/linha-do-tempo
+```
+
+Cada número sai com o documento do Fundos.NET (link, competência, entrega, data de coleta e SHA-256); cada linha do
+relatório, com a página e o retângulo; cada posição da CDA, com o nó do XML. O emissor da CDA aparece como
+`emissorDeclarado` e só é chamado de `securitizadora` num CRA ou CRI: nunca como devedor. Em mês sem CDA, a ligação ao
+ativo vem do último trimestre com CDA, em `ligacao.competenciaCda`, com aviso. Conciliar de novo com o mesmo resultado
+não grava nada; regra ou documento novos viram versão nova (`?versao=N` consulta a anterior). O texto de provisão do
+relatório ainda não é extraído. Detalhes e números servidos nos quatro trimestres em
+[Conciliação](docs/conciliacao.md#persistência-e-api-fase-4-parte-do-backend).
+
 ## Arquitetura
 
 [![Testes e build](https://github.com/araujovito/de-olho-no-fundo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/araujovito/de-olho-no-fundo/actions/workflows/ci.yml)
@@ -170,13 +196,13 @@ flowchart LR
     AUTO -->|passou| CON[Conciliação<br/>5 etapas, algoritmo húngaro,<br/>histórico entre trimestres]
     CON --> LIV[Pares com evidência<br/>e livro de divergências]
     CRU --> API[API Spring Boot]
-    LIV -.->|em andamento| API
+    LIV --> API
     API --> PAG[Página Next.js]
 ```
 
-Hoje a API serve o informe mensal, a série longa, as carteiras da CDA, o *look-through* e o comparador de
-rastreabilidade; os pares e o livro de divergências da conciliação rodam sobre os documentos oficiais nos testes
-(`ConciliacaoDocumentosOficiaisTest`) e ainda não são servidos pela API (linha tracejada). Publicação na AWS:
+Hoje a API serve o informe mensal, a série longa, as carteiras da CDA, o *look-through*, o comparador de
+rastreabilidade e, desde a Fase 4, os pares e o livro de divergências da conciliação, gravados em versões, com a
+exposição por devedor e a linha do tempo de cada devedor. Publicação na AWS:
 [docs/deploy-aws.md](docs/deploy-aws.md). Por que cada ferramenta: [docs/decisoes.md](docs/decisoes.md).
 
 ## Conciliação por trimestre: Relatório Gerencial × CDA
