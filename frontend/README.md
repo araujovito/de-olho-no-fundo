@@ -21,15 +21,41 @@ Para produção local: `npm run build && npm start -- --port 3000`.
 
 | Rota | O que mostra | API |
 |---|---|---|
-| `/` | Visão geral (PL, cota patrimonial, cotistas, competência, ficha técnica, histórico) | `informes-mensais` |
-| `/` · Exposição por devedor | Relatório escolhido (`?competencia=AAAA-MM`; padrão, o mais recente aceito): concentração top 5 e top 10, tabela por devedor com R$, %PL, setor, região, garantia, instrumento, securitizadora/emissor da CDA, página e posição da linha no PDF, nó do XML, etapa e confiança | `relatorios-gerenciais`, `exposicao/{AAAA-MM}` |
-| `/` · Divergências | Livro do trimestre com CDA usado na ligação, os dois lados com documento, página ou nó | `divergencias/{AAAA-MM}` |
-| `/` · Look-through | Direta, indireta detalhada e não detalhada, somando o PL | `lookthrough/{AAAA-MM}` |
-| `/` · Sua posição | Quantidade de cotas guardada só no navegador; valor patrimonial da posição e a parte proporcional dos 5 maiores devedores e da parcela não detalhada | nenhuma (usa os dados da ficha) |
-| `/lookthrough` | Por competência (`?competencia=AAAA-MM`; padrão, a mais recente publicada): resumo somando o PL, não detalhado por motivo, maiores emissores declarados com a indireta por fundo investido, cada parcela não detalhada com motivo, detalhe, CDA e nó do XML, casos de recuperação com evidências e lacunas. A exposição por devedor (`lookthrough/{AAAA-MM}/devedores`) só aparece quando a API a servir; 404 esconde a seção | `lookthrough`, `lookthrough/{AAAA-MM}[/emissores\|/nao-detalhado\|/ligacoes-de-recuperacao\|/devedores]` |
-| `/` · Carteira e Crédito | Recorte de crédito da CDA e consulta de CRA por código (inalterados) | `carteiras/atual` |
-| `/devedor/{chave}` | Linha do tempo: valor e %PL por mês, entrada, saída, meses sem relatório aceito e provisão como não extraída | `devedores/{chave}/linha-do-tempo` |
-| `/comparador` | % do PL rastreável de RURA11, KNCA11 e XPAG11 por competência | `/api/comparador/rastreabilidade` |
+| `/` | A ficha como sequência de perguntas (docs/design/briefing.md, "Páginas"): identificação e faixa de indicadores com data; **Quem deve ao fundo?** (número-resposta, barras dos 10 maiores, tabela com sparkline de %PL por trimestre e "ver origem"); **Quanto está com os maiores?** (top 5 e top 10); **Como o PL se divide?** (decomposição da última CDA, com a nota de que a indireta para no emissor); **O que mudou desde o trimestre anterior?** (slope entre os dois últimos trimestres com CDA, com os nomes que mudaram de grafia apontados); **Onde as fontes divergem?** (dumbbell e o livro inteiro); **De onde vem cada número?** (documentos, método, licença e a ficha técnica num `details`). Depois: histórico (série longa), sua posição, carteira e consulta de CRA. `?competencia=AAAA-MM` escolhe o relatório | `informes-mensais`, `relatorios-gerenciais`, `exposicao/{AAAA-MM}` (o mês, os fins de trimestre da sparkline e os dois trimestres comparados), `divergencias/{AAAA-MM}`, `lookthrough/{AAAA-MM}[/devedores]`, `serie-longa`, `carteiras/atual` |
+| `/devedores` | Todos os devedores do relatório, com a mesma tabela da home (a home mostra os 10 maiores e liga para cá, para o HTML do celular ficar leve) | as mesmas da exposição |
+| `/devedor/{chave}` | Linha do tempo em degraus (mês sem relatório aceito quebra a linha) e a tabela mês a mês com a origem de cada número | `devedores/{chave}/linha-do-tempo` |
+| `/lookthrough` | Divisão do PL em R$ e em % por competência (todas as publicadas), resumo, não detalhado por motivo, emissores declarados, parcelas não detalhadas e casos de recuperação | `lookthrough`, `lookthrough/{AAAA-MM}[/devedores\|/emissores\|/nao-detalhado\|/ligacoes-de-recuperacao]` |
+| `/comparador` | Small multiples de % do PL rastreável de RURA11, KNCA11 e XPAG11, na mesma escala, e a tabela com os documentos | `/api/comparador/rastreabilidade` |
+| `/sobre`, `/en/about` | Página de case (PT e EN): problema, tese, método, decisões, números do projeto (`app/case.mjs`) e créditos | nenhuma |
+| 404 | Mensagem neutra e os caminhos que existem (`app/not-found.jsx`) | nenhuma |
+
+Cada página tem título, descrição, Open Graph e Twitter (`app/metadados.mjs`). As imagens de compartilhamento são PNG
+de 1200 × 630 em `public/og/`, desenhadas pelos mesmos componentes de gráfico com as amostras reais de
+`scripts/amostras/` (`scripts/imagens-og.sh`). O ícone (`app/icon.svg` e `app/favicon.ico`) sai de
+`scripts/icones.mjs`. Em produção, `FUNDO_SITE_URL` (endereço público, com https) precisa estar definida no build e no
+servidor, para as URLs do Open Graph e o `canonical` saírem absolutas; sem ela, apontam para `http://127.0.0.1:3000`.
+
+**Estados.** A página é montada no servidor e só chega com os números: não há esqueleto de carregamento nem bloco
+vazio. Cada bloco tem o seu aviso neutro para API não configurada, competência sem documento e falha de consulta
+(timeout de 2,5 a 4 s), e `app/error.jsx` cobre um erro inesperado ao montar a página. Um `loading.jsx` foi testado e
+retirado: com ele, o React manda a página inteira escondida e depende de JavaScript para mostrá-la.
+
+**Desempenho (medido em 05/12/2026, `next start`, primeira visita sem cache, `scripts/capturas-paginas.sh`).**
+
+| Rota | JS transferido (gzip) | HTML transferido (gzip) |
+|---|---|---|
+| `/` | 144,8 KB | 73,3 KB |
+| `/devedores` | 136,7 KB | 39,1 KB |
+| `/devedor/hohl` | 136,7 KB | 15,2 KB |
+| `/lookthrough` | 136,7 KB | 39,1 KB |
+| `/comparador` | 136,7 KB | 20,9 KB |
+| `/sobre`, `/en/about` | 136,7 KB | 9,0 KB, 9,5 KB |
+
+Os 136,7 KB são o piso do Next 16 com App Router (React DOM, roteador e runtime), iguais em toda rota. O código
+próprio no cliente é de 8,1 KB gzip, só na home: `posicao.jsx` (a quantidade de cotas fica no navegador), `carteira.jsx`
+(filtro), `credito.jsx` (consulta de CRA) e `error.jsx`. Os gráficos não mandam JS. A meta do briefing (JS da home
+≤ 70 KB gzip) não é alcançável com o Next 16: o piso do framework já passa dela. O HTML da home fica abaixo de 100 KB
+gzip; cerca de 41 KB dele é o payload do React Server Components, que repete o conteúdo.
 
 Regras que a tela segue (ROTEIRO, seção 7):
 

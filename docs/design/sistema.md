@@ -226,8 +226,19 @@ A ordem das âncoras segue a ordem das seções na página.
 (exceção prevista no briefing). Nada anima sozinho. `prefers-reduced-motion: reduce` zera animações e transições
 e troca a rolagem suave por instantânea.
 
-## 6. Pendências para o cargo de Páginas
+## 6. Páginas (entregue em 05/12/2026)
 
-Ver o relatório da entrega e a seção "Páginas" do briefing: número-resposta da home com `--tam-36`, reordenar a
-narrativa (ficha técnica depois do bloco 6 ou em `details`), estados de carregamento e 404, favicon (o navegador
-pede `/favicon.ico` e recebe 404), página `/sobre`.
+Feito: número-resposta com `--tam-36` (`.num-resposta`) em cada pergunta da home; narrativa na ordem do briefing, com a
+ficha técnica num `details` em "De onde vem cada número?"; favicon (`app/icon.svg` e `app/favicon.ico`, mesmo
+desenho: três barras ordenadas na cor da marca); Open Graph e Twitter por página; 404; `/sobre` e `/en/about`.
+Mudanças no sistema:
+
+- **Cabeçalho no celular.** A faixa deixou de ser fixa abaixo de 760 px e quebra em duas linhas (marca; navegação),
+  para "Comparador" e "Sobre" não serem cortados; só a barra de âncoras fica fixa (`.ancoras` agora é irmã do
+  `<header>`, com `position: sticky` própria). O `scroll-padding-top` no celular passou a contar só a barra.
+- **Tabela de devedores.** Ordem: devedor, valor, % do PL, % do PL por trimestre (sparkline), origem no relatório,
+  divergência, securitizadora/emissor, setor, região, garantia. A origem entra na primeira tela do computador (1366 px).
+- **Figuras** ficam com no máximo 760 px de largura dentro das seções (`.secao .gf`), para o texto do SVG não crescer
+  além do corpo.
+- Classes novas: `.pergunta` (48 px entre blocos da narrativa; 24 no celular), `.resposta`, `.num-resposta`, `.mais`,
+  `.lista-metodo`, `.lista-case`, `.texto-case`, `td.spark`.
