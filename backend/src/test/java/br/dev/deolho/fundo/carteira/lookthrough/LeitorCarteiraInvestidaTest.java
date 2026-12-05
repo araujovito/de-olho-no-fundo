@@ -224,6 +224,8 @@ class LeitorCarteiraInvestidaTest {
         assertThat(LeitorCarteiraInvestida.cnpjValido("99962283038860")).isFalse();
         // os 14 primeiros formam um CNPJ válido, mas são 15 dígitos
         assertThat(LeitorCarteiraInvestida.cnpjValido("424795930001600")).isFalse();
+        // ';' é '0' + 11: com os mesmos dígitos verificadores, só a regra "só dígitos" recusa
+        assertThat(LeitorCarteiraInvestida.cnpjValido("06175696;00173")).isFalse();
         assertThat(LeitorCarteiraInvestida.cpfValido("52998224725")).isTrue();
         assertThat(LeitorCarteiraInvestida.cpfValido("11144477735")).isTrue();
         assertThat(LeitorCarteiraInvestida.cpfValido("52998224724")).isFalse();
