@@ -1,6 +1,6 @@
 import Carteira from './carteira';
 import CreditoDocumentado from './credito';
-import { amostra, brl, fontes, mes, ptInt, validos, carteiraValida } from './dados.mjs';
+import { amostra, brl, fontes, mes, ptInt, validos, adaptarCarteira } from './dados.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,12 +22,12 @@ async function carregarCarteira() {
   const base = process.env.FUNDO_API_URL;
   if (!base) return { modo: 'amostra' };
   try {
-    const resposta = await fetch(new URL('/api/fundos/rura11/carteira', base),
+    const resposta = await fetch(new URL('/api/fundos/rura11/carteiras/atual', base),
       { cache: 'no-store', signal: AbortSignal.timeout(2500) });
     if (resposta.status === 404) return { modo: 'sem-cda' };
     if (!resposta.ok) throw new Error('Carteira indisponível');
-    const dados = await resposta.json();
-    if (!carteiraValida(dados)) throw new Error('Carteira inválida');
+    const dados = adaptarCarteira(await resposta.json());
+    if (!dados) throw new Error('Carteira inválida');
     return { modo: 'api', dados };
   } catch {
     return { modo: 'erro' };

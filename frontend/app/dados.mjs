@@ -41,7 +41,7 @@ export function carteiraValida(dados) {
     && Number.isSafeInteger(dados.documentoId) && dados.documentoId > 0
     && dados.fonteUrl === 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=' + dados.documentoId
     && Number.isSafeInteger(dados.versao) && dados.versao > 0
-    && Number.isSafeInteger(dados.posicoesRestritas) && dados.posicoesRestritas >= 0
+    && typeof dados.temRestricoes === 'boolean'
     && Number.isFinite(dados.patrimonioLiquido) && dados.patrimonioLiquido > 0
     && Array.isArray(dados.posicoes) && dados.posicoes.every(p => p && Number.isSafeInteger(p.ordem)
       && p.ordem > 0 && typeof p.caminhoXml === 'string' && p.caminhoXml.length > 0
@@ -50,4 +50,24 @@ export function carteiraValida(dados) {
       && (p.vencimento === null || (typeof p.vencimento === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.vencimento)))
       && Number.isFinite(p.valor) && p.estadoDevedor === 'NAO_CONFIRMADO')
     && new Set(dados.posicoes.map(p => p.ordem)).size === dados.posicoes.length;
+}
+
+export function adaptarCarteira(resposta) {
+  const resumo = resposta?.resumo;
+  const doc = resumo?.documento;
+  if (doc?.status !== 'AC' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(doc.competencia)
+      || typeof doc.arquivoSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(doc.arquivoSha256)
+      || !Array.isArray(resposta.posicoes)
+      || resposta.posicoes.some(p => !p || p.diasConfidencialidade !== 0)) return null;
+  const dados = {
+    competencia: doc.competencia + '-01', documentoId: doc.id,
+    versao: doc.versao, fonteUrl: doc.fonteUrl, patrimonioLiquido: resumo.patrimonioLiquido,
+    temRestricoes: resumo.temRestricoes,
+    posicoes: resposta.posicoes.filter(p => p.bloco === 'TIT_AGRO_CRED_PRIV' && p.natureza === 'ATIVO').map(p => ({
+      ordem: p.ordem, caminhoXml: p.caminhoXml, vencimento: p.vencimento, valor: p.valor,
+      emissorNome: p.emissor?.nome ?? null, emissorCnpj: p.emissor?.cnpj ?? null,
+      estadoDevedor: 'NAO_CONFIRMADO',
+    })),
+  };
+  return carteiraValida(dados) ? dados : null;
 }

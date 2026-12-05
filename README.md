@@ -88,9 +88,19 @@ repetição espaçada (ver [Fontes e decisões](docs/fontes.md)).
 Passada de 04/12/2026: 304 documentos listados; 6 CDAs (jun/2025 a set/2026) e 54 relatórios
 gerenciais guardados; as 6 CDAs aceitas, com 78, 77, 71, 71, 73 e 73 posições.
 
+Depois da importação, a carteira fica disponível para a ficha, uma competência por CDA:
+
+```sh
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/carteiras          # vigente por competência
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/carteiras/2026-09  # posições e verificações
+```
+
+Cada posição traz o documento de origem (link do Fundos.NET, SHA-256 e caminho no XML). Campo que a
+CDA não traz sai `null`, e `outrasVersoes` lista os identificadores das demais versões conhecidas. As posições com prazo de confidencialidade positivo ficam de fora até confirmação de divulgação; a API não presume liberação pela passagem do tempo.
+
 O extrator PDF e a conciliação entre fontes estão descritos em [Conciliação](docs/conciliacao.md).
-O próximo marco da interface é ligar a ficha à carteira importada sem atribuir devedores
-por inferência não validada. Ver [Roteiro](docs/ROTEIRO.md).
+A ficha consome a CDA importada. A conciliação entre posição e devedor continua pendente
+quando não há identificação suficiente. Ver [Roteiro](docs/ROTEIRO.md).
 
 Veja o [primeiro caso documental de crédito](docs/evidencias-credito.md), com data e fontes próprias, separado da conciliação da carteira.
 
@@ -99,13 +109,13 @@ Veja o [primeiro caso documental de crédito](docs/evidencias-credito.md), com d
 Depois de importar os informes e a CDA conforme acima:
 
 ```sh
-curl -fsS 'http://127.0.0.1:8797/api/fundos/rura11/carteira?competencia=2026-09'
+curl -fsS 'http://127.0.0.1:8797/api/fundos/rura11/carteiras/atual'
 cd frontend
 npm ci
 FUNDO_API_URL=http://127.0.0.1:8797 npm run dev
 ```
 
-Abra http://127.0.0.1:3000. Sem a competência, a API procura a CDA mais recente conhecida.
+Abra http://127.0.0.1:3000. A rota `/carteiras/atual` procura a CDA mais recente conhecida.
 Versão cancelada, recusada ou indisponível não é substituída silenciosamente por uma antiga.
 A carteira mostra o recorte divulgado de crédito; associações de devedores exigem evidência
 e não são inferidas a partir do emissor. O XML original não é redistribuído pela API.

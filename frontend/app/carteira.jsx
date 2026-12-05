@@ -26,7 +26,7 @@ export default function Carteira({ carteira }) {
     </div>
     <p className="muted">{amostra ? 'Amostra de três posições oficiais, não a carteira inteira.' : 'Recorte de crédito privado e agronegócio divulgado na CDA.'} Emissor não é devedor.</p>
     {!disponivel ? <p className="notice">{modo === 'sem-cda' ? 'Nenhuma CDA vigente e validada disponível na base.' : 'Não foi possível consultar a carteira. Nenhuma amostra foi usada no lugar.'}</p> : <>
-    {(!amostra && dados.posicoesRestritas > 0) && <p className="notice">Posições com restrição não são exibidas no recorte.</p>}
+    {(!amostra && dados.temRestricoes) && <p className="notice">Posições com restrição não são exibidas no recorte.</p>}
     <div className="tools">
       <div><label htmlFor="filtro">Filtrar posições</label><input id="filtro" type="search" placeholder="Ex.: VERT ou CRA" value={busca} onChange={e => buscar(e.target.value)} /></div>
       <div><label htmlFor="ordem">Ordenar por valor</label><select id="ordem" value={ordem} onChange={e => ordenar(e.target.value)}><option value="maior">Maior primeiro</option><option value="menor">Menor primeiro</option></select></div>
