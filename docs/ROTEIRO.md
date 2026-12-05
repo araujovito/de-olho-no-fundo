@@ -163,7 +163,7 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 | Fundos.NET, CDA | Posição por ativo: securitizadora, taxa, vencimento, valor; cotas por CNPJ | XML `urn:cda` | Trimestral, até 45 dias | Fase 2 |
 | Fundos.NET, Relatório Gerencial | Devedor, setor, região, garantia, taxa, R$, %PL; texto sobre provisões | PDF | Mensal | Fase 2 |
 | Fundos.NET, Demonstrações Financeiras | Lista anual auditada de ativos | PDF | Anual (jun) | Fase 3 (gabarito) |
-| B3, COTAHIST | Preço de fechamento | TXT | Diária | Fase 6, licença a verificar |
+| B3, COTAHIST | Preço de fechamento | TXT | Diária | **Não usar**: licença não permite publicação (ver `docs/decisoes.md`) |
 
 **Não usar:** API paga da ANBIMA; dados em tempo real; robô em site sem condições de uso registradas.
 

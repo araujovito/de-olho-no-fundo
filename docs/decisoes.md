@@ -107,3 +107,27 @@ funciona nos dois casos.
 **Base no CI.** Num pull request, o branch de destino; num push a outro branch, o `origin/main`; num push ao `main`,
 o commit anterior ao push (`github.event.before`), porque ali o `origin/main` já é o próprio commit e nada seria
 conferido. O checkout usa `fetch-depth: 0` para essas bases existirem.
+
+# Decisões de produto e de dados
+
+Registro das decisões de produto e de dados que mudam o que o site mostra. Cada uma com a data, o que foi decidido, por quê e o que faria a decisão mudar.
+
+## 05/12/2026 | Sem preço de bolsa no site; só a cota patrimonial
+
+**Decisão.** O site não importa nem exibe preço de fechamento (nem variação de preço, ágio/deságio ou retorno total). A página mostra apenas a **cota patrimonial** do Informe Mensal da CVM, com competência e fonte.
+
+**Por quê.** As condições da B3 consultadas em 05/12/2026 (citações e links em [`fontes.md`](fontes.md#preço-de-bolsa-licença-consultada-em-05122026)) não permitem a um site público e gratuito republicar o fechamento obtido no site da B3, e a única permissão gratuita encontrada vale para quem já recebe os dados por contrato:
+
+1. A página da série histórica COTAHIST diz que os dados são de propriedade exclusiva da B3, destinam-se estritamente à consulta informativa e que a coleta automatizada é vedada para quaisquer finalidades, comerciais ou não.
+2. Os termos de uso do site vedam reprodução, publicação e distribuição do conteúdo sem consentimento por escrito, e limitam o uso dos dados do site ao uso pessoal.
+3. O FAQ de distribuidores diz que dados de fim de dia e históricos de D-1 **obtidos pelas plataformas de Market Data da B3** podem ser distribuídos gratuitamente **por distribuidores ou redistribuidores**. O projeto não é distribuidor e não recebe dados por essas plataformas; o arquivo do site institucional não é uma delas. No melhor caso, a situação é ambígua, e a regra do roteiro é não publicar no ambíguo.
+
+**Cota patrimonial × preço (texto que a página usa).** A cota patrimonial é o patrimônio líquido do fundo dividido pelo número de cotas, informada pelo administrador à CVM uma vez por mês. O preço é quanto a cota foi negociada na bolsa num dia. Os dois costumam diferir (ágio ou deságio) e o site mostra só o primeiro. A variação da cota patrimonial também não é o retorno do cotista: não inclui os rendimentos distribuídos, e o site não tem proventos validados para somá-los.
+
+**O que mudaria a decisão.** Uma autorização por escrito da B3, a contratação de um distribuidor autorizado que permita exibição pública, ou uma fonte pública com licença aberta para o fechamento (nenhuma encontrada). Até lá, a Fase 6 fica sem preço; o item do roteiro registra o motivo.
+
+**Fora de escopo por consequência:** robô no site da B3 (vedado pela própria página), preço "para uso pessoal" guardado no servidor, e qualquer cálculo de retorno total.
+
+## 05/12/2026 | Comparador de rastreabilidade: fundos escolhidos por regra fixada antes de olhar os resultados
+
+Ver [`comparador.md`](comparador.md). A regra de escolha (os dois maiores PL de crédito entre os 37 Fiagros abertos ao público geral e negociados em bolsa, com CDA em XML e Relatório Gerencial nos mesmos trimestres do RURA11) foi aplicada ao informe de 10/2026 antes de baixar qualquer relatório. Fundo cujo relatório não tem tabela por devedor fica com 0% e o motivo; não é trocado por outro.
