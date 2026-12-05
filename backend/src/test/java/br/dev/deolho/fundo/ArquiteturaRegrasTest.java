@@ -1,5 +1,8 @@
 package br.dev.deolho.fundo;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import br.dev.deolho.fundo.carteira.conciliacao.MotorConciliacao;
 import br.dev.deolho.fundo.carteira.modulofalso.RegraQueGrava;
 import br.dev.deolho.fundo.fundosnet.ColetorFundosNet;
@@ -7,9 +10,6 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.bind.annotation.RestController;
-
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** As regras de {@link ArquiteturaTest} pegam o que deveriam: diante de um exemplo que a viola, cada uma falha. */
 class ArquiteturaRegrasTest {
@@ -34,13 +34,16 @@ class ArquiteturaRegrasTest {
     @Test
     void controllerQueImportaAColetaViolaARegraDaApi() {
         var classes = new ClassFileImporter().importClasses(ControllerQueColeta.class, ColetorFundosNet.class);
-        assertThat(ArquiteturaTest.apiNaoChamaAColeta.evaluate(classes).hasViolation()).isTrue();
+        assertThat(ArquiteturaTest.apiNaoChamaAColeta.evaluate(classes).hasViolation())
+                .isTrue();
     }
 
     @Test
     void classeQueDependeDeUmControllerViolaARegra() {
-        var classes = new ClassFileImporter().importClasses(ServicoQueChamaOController.class, ControllerQueColeta.class);
-        assertThat(ArquiteturaTest.nadaDependeDosControllers.evaluate(classes).hasViolation()).isTrue();
+        var classes =
+                new ClassFileImporter().importClasses(ServicoQueChamaOController.class, ControllerQueColeta.class);
+        assertThat(ArquiteturaTest.nadaDependeDosControllers.evaluate(classes).hasViolation())
+                .isTrue();
     }
 
     @Test
@@ -53,9 +56,11 @@ class ArquiteturaRegrasTest {
 
     @Test
     void oMotorDeConciliacaoPassaNasRegrasDoDominio() {
-        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+        var classes = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
                 .importPackagesOf(MotorConciliacao.class);
-        assertThat(ArquiteturaTest.dominioNaoDependeDeSpring.evaluate(classes).hasViolation()).isFalse();
+        assertThat(ArquiteturaTest.dominioNaoDependeDeSpring.evaluate(classes).hasViolation())
+                .isFalse();
     }
 
     /**
@@ -64,10 +69,15 @@ class ArquiteturaRegrasTest {
      */
     @Test
     void aExcecaoDoProcessadorCdaContinuaNecessaria() {
-        var classes = new ClassFileImporter().withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+        var classes = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
                 .importPackages("br.dev.deolho.fundo.carteira.cda");
-        var semExcecao = noClasses().that().resideInAPackage("br.dev.deolho.fundo.carteira.cda..")
-                .should().dependOnClassesThat().resideInAnyPackage("org.springframework.jdbc..", "br.dev.deolho.fundo.fundosnet..");
+        var semExcecao = noClasses()
+                .that()
+                .resideInAPackage("br.dev.deolho.fundo.carteira.cda..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("org.springframework.jdbc..", "br.dev.deolho.fundo.fundosnet..");
         var resultado = semExcecao.evaluate(classes);
         assertThat(resultado.hasViolation()).isTrue();
         assertThat(resultado.getFailureReport().getDetails()).allMatch(d -> d.contains("ProcessadorCda"));

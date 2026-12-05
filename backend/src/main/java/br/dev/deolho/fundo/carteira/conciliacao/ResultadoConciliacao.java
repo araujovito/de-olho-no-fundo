@@ -2,7 +2,6 @@ package br.dev.deolho.fundo.carteira.conciliacao;
 
 import br.dev.deolho.fundo.carteira.cda.PosicaoCda;
 import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial.Linha;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.YearMonth;
@@ -13,9 +12,14 @@ import java.util.*;
  *
  * @param linhasDeCaixa linhas sem devedor ("Caixa, contas a pagar, e outros"), que ficam fora da conciliação
  */
-public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancias, List<Par> pares,
-                                   List<SobraRelatorio> sobrasRelatorio, List<SobraCda> sobrasCda,
-                                   List<Linha> linhasDeCaixa, List<Divergencia> divergencias) {
+public record ResultadoConciliacao(
+        YearMonth competencia,
+        Tolerancias tolerancias,
+        List<Par> pares,
+        List<SobraRelatorio> sobrasRelatorio,
+        List<SobraCda> sobrasCda,
+        List<Linha> linhasDeCaixa,
+        List<Divergencia> divergencias) {
 
     public ResultadoConciliacao {
         pares = List.copyOf(pares);
@@ -53,7 +57,9 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
      * mais que o valor seja único. Sem histórico, é só a contagem de candidatos.
      */
     public enum Confianca {
-        ALTA, MEDIA, BAIXA;
+        ALTA,
+        MEDIA,
+        BAIXA;
 
         static Confianca deCandidatos(int candidatos) {
             return candidatos <= 1 ? ALTA : candidatos == 2 ? MEDIA : BAIXA;
@@ -74,7 +80,11 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
      * estava ligado a esta mesma posição (pelo {@link IdentificadorEstavel}); CONTRARIA se a posição estava ligada a
      * outro devedor; SEM_HISTORICO nos outros casos, inclusive devedor que ganhou posição nova.
      */
-    public enum ConcordanciaHistorico { CONFIRMA, SEM_HISTORICO, CONTRARIA }
+    public enum ConcordanciaHistorico {
+        CONFIRMA,
+        SEM_HISTORICO,
+        CONTRARIA
+    }
 
     /**
      * Os dois lados do par, lado a lado.
@@ -86,18 +96,29 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
      * @param erroNormalizado        erro da regra da etapa dividido pela tolerância dela (0 = exato, 1 = no limite)
      * @param regra                  a regra que aceitou o par, com a tolerância usada
      */
-    public record Evidencia(BigDecimal valorRelatorioMilhoes, BigDecimal valorCdaMilhoes,
-                            BigDecimal percentualPlRelatorio, BigDecimal percentualPlCda,
-                            Optional<Taxa> taxaRelatorio, Optional<Taxa> taxaCda, double erroNormalizado,
-                            String regra) {
+    public record Evidencia(
+            BigDecimal valorRelatorioMilhoes,
+            BigDecimal valorCdaMilhoes,
+            BigDecimal percentualPlRelatorio,
+            BigDecimal percentualPlCda,
+            Optional<Taxa> taxaRelatorio,
+            Optional<Taxa> taxaCda,
+            double erroNormalizado,
+            String regra) {
         public BigDecimal diferencaMilhoes() {
             return valorCdaMilhoes.subtract(valorRelatorioMilhoes);
         }
     }
 
     /** Uma ou mais linhas do relatório ligadas a uma posição da CDA. */
-    public record Par(Etapa etapa, List<Linha> linhas, PosicaoCda posicao, Evidencia evidencia, int candidatos,
-                      ConcordanciaHistorico historico, Confianca confianca) {
+    public record Par(
+            Etapa etapa,
+            List<Linha> linhas,
+            PosicaoCda posicao,
+            Evidencia evidencia,
+            int candidatos,
+            ConcordanciaHistorico historico,
+            Confianca confianca) {
         public Par {
             linhas = List.copyOf(linhas);
         }
@@ -108,7 +129,10 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
     }
 
     public enum TipoDivergencia {
-        TAXA_DIVERGE, VALOR_DIVERGE, PERCENTUAL_INCOERENTE, LINHAS_SOMADAS,
+        TAXA_DIVERGE,
+        VALOR_DIVERGE,
+        PERCENTUAL_INCOERENTE,
+        LINHAS_SOMADAS,
         /** A mesma posição (mesmo {@link IdentificadorEstavel}) ligada a devedores diferentes em trimestres consecutivos. */
         NOME_TROCADO_ENTRE_TRIMESTRES,
         /** Para auditoria: o par não é o de menor erro; o histórico desempatou dentro do arredondamento do relatório. */
@@ -124,20 +148,28 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
      * (linha 2, p. 3); em set/2026, de Y (linha 4, p. 3)"); {@code linhas} são as do trimestre atual, e as do
      * anterior estão no {@link HistoricoDePares.Registro} correspondente.
      */
-    public record Divergencia(TipoDivergencia tipo, List<Linha> linhas, Optional<PosicaoCda> posicao,
-                              String relatorioInforma, String cdaInforma) {
+    public record Divergencia(
+            TipoDivergencia tipo,
+            List<Linha> linhas,
+            Optional<PosicaoCda> posicao,
+            String relatorioInforma,
+            String cdaInforma) {
         public Divergencia {
             linhas = List.copyOf(linhas);
         }
 
         public String redacao() {
             var relatorio = tipo == TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES
-                    ? relatorioInforma : "o relatório informa " + relatorioInforma;
+                    ? relatorioInforma
+                    : "o relatório informa " + relatorioInforma;
             return relatorio + "; a CDA informa " + cdaInforma;
         }
     }
 
-    public enum MotivoSobraRelatorio { SEM_POSICAO_NAS_TOLERANCIAS, TIPO_NAO_RECONHECIDO }
+    public enum MotivoSobraRelatorio {
+        SEM_POSICAO_NAS_TOLERANCIAS,
+        TIPO_NAO_RECONHECIDO
+    }
 
     public record SobraRelatorio(Linha linha, MotivoSobraRelatorio motivo, String detalhe) {}
 
@@ -175,7 +207,10 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
         var resumo = new ArrayList<ResumoEtapa>();
         for (var etapa : Etapa.values()) {
             var daEtapa = pares.stream().filter(p -> p.etapa() == etapa).toList();
-            resumo.add(new ResumoEtapa(etapa, daEtapa.stream().mapToInt(p -> p.linhas().size()).sum(), daEtapa.size(),
+            resumo.add(new ResumoEtapa(
+                    etapa,
+                    daEtapa.stream().mapToInt(p -> p.linhas().size()).sum(),
+                    daEtapa.size(),
                     daEtapa.stream().map(Par::valorRelatorioMilhoes).reduce(BigDecimal.ZERO, BigDecimal::add)));
         }
         return resumo;

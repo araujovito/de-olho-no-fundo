@@ -11,7 +11,9 @@ import java.util.Locale;
 final class Formato {
     private static final DecimalFormatSymbols BR = DecimalFormatSymbols.getInstance(Locale.of("pt", "BR"));
 
-    private static final String[] MESES = {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"};
+    private static final String[] MESES = {
+        "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"
+    };
 
     private Formato() {}
 

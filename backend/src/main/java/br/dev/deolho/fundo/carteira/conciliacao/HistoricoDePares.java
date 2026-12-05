@@ -2,7 +2,6 @@ package br.dev.deolho.fundo.carteira.conciliacao;
 
 import br.dev.deolho.fundo.carteira.conciliacao.ResultadoConciliacao.ConcordanciaHistorico;
 import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial.Linha;
-
 import java.text.Normalizer;
 import java.time.YearMonth;
 import java.util.*;
@@ -29,8 +28,12 @@ public final class HistoricoDePares {
      * @param linhas  as linhas do relatório daquele trimestre neste par (página e retângulo de
      *                cada uma em {@link Linha#origem()}), para a proveniência do lado antigo no livro de divergências
      */
-    public record Registro(YearMonth competencia, String devedor, IdentificadorEstavel identificador, String caminho,
-                           List<Linha> linhas) {
+    public record Registro(
+            YearMonth competencia,
+            String devedor,
+            IdentificadorEstavel identificador,
+            String caminho,
+            List<Linha> linhas) {
         public Registro {
             linhas = List.copyOf(linhas);
         }
@@ -81,8 +84,11 @@ public final class HistoricoDePares {
             var id = IdentificadorEstavel.de(par.posicao());
             if (id.isEmpty()) continue;
             // todas as linhas de um par têm o mesmo devedor (o motor só soma linhas do mesmo devedor)
-            par.linhas().stream().map(l -> l.devedor().orElseThrow()).distinct()
-                    .forEach(d -> novos.add(new Registro(competencia, d, id.get(), par.posicao().caminho(), par.linhas())));
+            par.linhas().stream()
+                    .map(l -> l.devedor().orElseThrow())
+                    .distinct()
+                    .forEach(d -> novos.add(
+                            new Registro(competencia, d, id.get(), par.posicao().caminho(), par.linhas())));
         }
         return new HistoricoDePares(novos);
     }
@@ -118,10 +124,13 @@ public final class HistoricoDePares {
         var chave = normalizar(devedor);
         var id = identificador.get().chave();
         var doDevedor = maisRecente(atual, r -> r.chaveDevedor().equals(chave));
-        var mesmos = doDevedor.stream().filter(r -> r.identificador().chave().equals(id)).toList();
+        var mesmos = doDevedor.stream()
+                .filter(r -> r.identificador().chave().equals(id))
+                .toList();
         if (!mesmos.isEmpty()) return new Avaliacao(ConcordanciaHistorico.CONFIRMA, mesmos);
         var doIdentificador = maisRecente(atual, r -> r.identificador().chave().equals(id));
-        if (!doIdentificador.isEmpty() && doIdentificador.stream().noneMatch(r -> r.chaveDevedor().equals(chave)))
+        if (!doIdentificador.isEmpty()
+                && doIdentificador.stream().noneMatch(r -> r.chaveDevedor().equals(chave)))
             return new Avaliacao(ConcordanciaHistorico.CONTRARIA, doIdentificador);
         return Avaliacao.SEM;
     }
@@ -131,23 +140,35 @@ public final class HistoricoDePares {
      * se o identificador aparece nele. Vazio se o histórico não tem trimestre anterior ou o identificador não aparece.
      */
     List<Registro> noTrimestreAnterior(YearMonth atual, IdentificadorEstavel identificador) {
-        var anterior = registros.stream().map(Registro::competencia).filter(c -> c.isBefore(atual))
+        var anterior = registros.stream()
+                .map(Registro::competencia)
+                .filter(c -> c.isBefore(atual))
                 .max(Comparator.naturalOrder());
         if (anterior.isEmpty()) return List.of();
-        return registros.stream().filter(r -> r.competencia().equals(anterior.get()))
-                .filter(r -> r.identificador().chave().equals(identificador.chave())).toList();
+        return registros.stream()
+                .filter(r -> r.competencia().equals(anterior.get()))
+                .filter(r -> r.identificador().chave().equals(identificador.chave()))
+                .toList();
     }
 
     private List<Registro> maisRecente(YearMonth atual, java.util.function.Predicate<Registro> filtro) {
-        var candidatos = registros.stream().filter(r -> r.competencia().isBefore(atual)).filter(filtro).toList();
+        var candidatos = registros.stream()
+                .filter(r -> r.competencia().isBefore(atual))
+                .filter(filtro)
+                .toList();
         var ultima = candidatos.stream().map(Registro::competencia).max(Comparator.naturalOrder());
-        return ultima.map(u -> candidatos.stream().filter(r -> r.competencia().equals(u)).toList()).orElse(List.of());
+        return ultima.map(u -> candidatos.stream()
+                        .filter(r -> r.competencia().equals(u))
+                        .toList())
+                .orElse(List.of());
     }
 
     /** "FIAGRO Ponto Rural", "Fiagro  Ponto-Rural" e "fiagro ponto rural" viram "fiagropontorural". */
     static String normalizar(String nome) {
-        return Normalizer.normalize(nome, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return Normalizer.normalize(nome, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]", "");
     }
 
     @Override
@@ -162,6 +183,7 @@ public final class HistoricoDePares {
 
     @Override
     public String toString() {
-        return "HistoricoDePares" + registros.stream().map(Registro::competencia).distinct().toList();
+        return "HistoricoDePares"
+                + registros.stream().map(Registro::competencia).distinct().toList();
     }
 }

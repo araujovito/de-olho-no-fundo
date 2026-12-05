@@ -2,10 +2,9 @@ package br.dev.deolho.fundo.carteira.conciliacao;
 
 import br.dev.deolho.fundo.carteira.cda.CarteiraCda;
 import br.dev.deolho.fundo.carteira.cda.PosicaoCda;
+import br.dev.deolho.fundo.carteira.conciliacao.ResultadoConciliacao.*;
 import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial;
 import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial.Linha;
-import br.dev.deolho.fundo.carteira.conciliacao.ResultadoConciliacao.*;
-
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -89,12 +88,12 @@ public class MotorConciliacao {
         return conciliar(cda, relatorio, Tolerancias.CALIBRADAS, historico);
     }
 
-    public ResultadoConciliacao conciliar(CarteiraCda cda, RelatorioGerencial relatorio, Tolerancias tolerancias,
-                                          HistoricoDePares historico) {
+    public ResultadoConciliacao conciliar(
+            CarteiraCda cda, RelatorioGerencial relatorio, Tolerancias tolerancias, HistoricoDePares historico) {
         historico.ultimaCompetencia().ifPresent(ultima -> {
             if (!ultima.isBefore(cda.competencia()))
-                throw new IllegalArgumentException("o histórico vai até " + ultima + " e a CDA é de " + cda.competencia()
-                        + ": só trimestres anteriores servem de evidência");
+                throw new IllegalArgumentException("o histórico vai até " + ultima + " e a CDA é de "
+                        + cda.competencia() + ": só trimestres anteriores servem de evidência");
         });
         return new Execucao(cda, relatorio, tolerancias, historico).executar();
     }
@@ -102,8 +101,10 @@ public class MotorConciliacao {
     /** A posição com o caminho no XML, para o leitor conferir no documento. */
     static String descrever(PosicaoCda p) {
         return switch (p) {
-            case PosicaoCda.CreditoPrivado c -> c.caminho() + " (emissor CNPJ " + c.emissor().cnpj()
-                    + (c.emissor().nome() == null ? "" : ", " + c.emissor().nome()) + ", vencimento " + c.vencimento() + ")";
+            case PosicaoCda.CreditoPrivado c ->
+                c.caminho() + " (emissor CNPJ " + c.emissor().cnpj()
+                        + (c.emissor().nome() == null ? "" : ", " + c.emissor().nome()) + ", vencimento "
+                        + c.vencimento() + ")";
             case PosicaoCda.CotaDeFundo c -> c.caminho() + " (cotas do fundo CNPJ " + c.cnpjFundo() + ")";
             case PosicaoCda.OutroAtivo o -> o.caminho() + " (" + o.descricao() + ")";
             case PosicaoCda.TituloPublico tp -> tp.caminho() + " (título público " + tp.codigoSelic() + ")";
@@ -150,36 +151,62 @@ public class MotorConciliacao {
         }
 
         ResultadoConciliacao executar() {
-            casar(Etapa.TAXA_E_VALOR, unitarias(this::credito), filtrar(this::credito), (ls, p) -> {
-                var l = ls.getFirst();
-                if (!mesmaTaxa(l, p)) return Double.NaN;
-                return dentro(diferenca(l.valorMilhoes(), p).abs(), meiaUnidade(l.valorMilhoes()));
-            }, ls -> 1.0, "mesma taxa e |R$ relatório − R$ CDA| ≤ meia unidade da última casa impressa");
+            casar(
+                    Etapa.TAXA_E_VALOR,
+                    unitarias(this::credito),
+                    filtrar(this::credito),
+                    (ls, p) -> {
+                        var l = ls.getFirst();
+                        if (!mesmaTaxa(l, p)) return Double.NaN;
+                        return dentro(diferenca(l.valorMilhoes(), p).abs(), meiaUnidade(l.valorMilhoes()));
+                    },
+                    ls -> 1.0,
+                    "mesma taxa e |R$ relatório − R$ CDA| ≤ meia unidade da última casa impressa");
 
-            casar(Etapa.SO_VALOR, unitarias(this::credito), filtrar(this::credito),
+            casar(
+                    Etapa.SO_VALOR,
+                    unitarias(this::credito),
+                    filtrar(this::credito),
                     (ls, p) -> dentro(diferenca(ls.getFirst().valorMilhoes(), p).abs(), t.soValorMilhoes()),
                     ls -> razao(meiaUnidade(ls.getFirst().valorMilhoes()), t.soValorMilhoes()),
                     "|R$ relatório − R$ CDA| ≤ " + Formato.milhoes(t.soValorMilhoes()));
 
             cotas();
 
-            casar(Etapa.SOMA_DE_LINHAS, gruposDeCredito(), filtrar(this::credito), (ls, p) -> {
-                var taxaCda = Taxa.daCda(p);
-                if (taxaCda.isPresent() && !Taxa.doRelatorio(ls.getFirst()).map(taxaCda.get()::mesma).orElse(false))
-                    return Double.NaN;
-                var tolerancia = ls.stream().map(l -> meiaUnidade(l.valorMilhoes())).reduce(BigDecimal.ZERO, BigDecimal::add);
-                return dentro(diferenca(soma(ls), p).abs(), tolerancia);
-            }, ls -> 1.0, "mesmo devedor, tipo e taxa; |soma das linhas − R$ CDA| ≤ soma do arredondamento das linhas");
+            casar(
+                    Etapa.SOMA_DE_LINHAS,
+                    gruposDeCredito(),
+                    filtrar(this::credito),
+                    (ls, p) -> {
+                        var taxaCda = Taxa.daCda(p);
+                        if (taxaCda.isPresent()
+                                && !Taxa.doRelatorio(ls.getFirst())
+                                        .map(taxaCda.get()::mesma)
+                                        .orElse(false)) return Double.NaN;
+                        var tolerancia = ls.stream()
+                                .map(l -> meiaUnidade(l.valorMilhoes()))
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                        return dentro(diferenca(soma(ls), p).abs(), tolerancia);
+                    },
+                    ls -> 1.0,
+                    "mesmo devedor, tipo e taxa; |soma das linhas − R$ CDA| ≤ soma do arredondamento das linhas");
 
-            casar(Etapa.TAXA_E_PERCENTUAL_PL, unitarias(this::credito), filtrar(this::credito), (ls, p) -> {
-                var l = ls.getFirst();
-                if (!mesmaTaxa(l, p)) return Double.NaN;
-                return dentro(percentualDoPl(p).subtract(l.percentualPl()).abs(), meiaUnidade(l.percentualPl()));
-            }, ls -> 1.0, "mesma taxa e |%PL impresso − R$ CDA ÷ PL| ≤ meia unidade da última casa do %PL");
+            casar(
+                    Etapa.TAXA_E_PERCENTUAL_PL,
+                    unitarias(this::credito),
+                    filtrar(this::credito),
+                    (ls, p) -> {
+                        var l = ls.getFirst();
+                        if (!mesmaTaxa(l, p)) return Double.NaN;
+                        return dentro(
+                                percentualDoPl(p).subtract(l.percentualPl()).abs(), meiaUnidade(l.percentualPl()));
+                    },
+                    ls -> 1.0,
+                    "mesma taxa e |%PL impresso − R$ CDA ÷ PL| ≤ meia unidade da última casa do %PL");
 
             pares.sort(Comparator.comparingInt((Par p) -> p.linhas().getFirst().ordem()));
-            return new ResultadoConciliacao(cda.competencia(), t, pares, sobrasDoRelatorio(), sobrasDaCda(), caixa,
-                    divergencias());
+            return new ResultadoConciliacao(
+                    cda.competencia(), t, pares, sobrasDoRelatorio(), sobrasDaCda(), caixa, divergencias());
         }
 
         // ------------------------------------------------------------------ etapas
@@ -188,8 +215,13 @@ public class MotorConciliacao {
         private record Unidade(Etapa etapa, List<Linha> linhas, String regra) {}
 
         /** Uma atribuição ótima já resolvida, antes de virar pares. */
-        private record Solucao(List<Unidade> unidades, List<PosicaoCda> posicoes, double[][] custo, int[] atribuicao,
-                               BigDecimal valor, double custoTotal) {}
+        private record Solucao(
+                List<Unidade> unidades,
+                List<PosicaoCda> posicoes,
+                double[][] custo,
+                int[] atribuicao,
+                BigDecimal valor,
+                double custoTotal) {}
 
         private Solucao resolver(List<Unidade> unidades, List<PosicaoCda> posicoes, Regra regra) {
             var candidatas = List.copyOf(posicoes);
@@ -221,21 +253,36 @@ public class MotorConciliacao {
                 if (j < 0) continue;
                 var unidade = s.unidades().get(i);
                 var posicao = s.posicoes().get(j);
-                long porUnidade = s.posicoes().stream().filter(p -> !Double.isNaN(regra.erro(unidade.linhas(), p))).count();
-                long porPosicao = disputa.stream().filter(u -> !Double.isNaN(regra.erro(u.linhas(), posicao))).count();
+                long porUnidade = s.posicoes().stream()
+                        .filter(p -> !Double.isNaN(regra.erro(unidade.linhas(), p)))
+                        .count();
+                long porPosicao = disputa.stream()
+                        .filter(u -> !Double.isNaN(regra.erro(u.linhas(), posicao)))
+                        .count();
                 int candidatos = (int) Math.max(porUnidade, porPosicao);
                 var concordancia = avaliar(unidade, posicao).concordancia();
-                pares.add(new Par(unidade.etapa(), unidade.linhas(), posicao,
-                        evidencia(unidade.linhas(), posicao, s.custo()[i][j], unidade.regra()), candidatos,
-                        concordancia, Confianca.de(candidatos, concordancia)));
+                pares.add(new Par(
+                        unidade.etapa(),
+                        unidade.linhas(),
+                        posicao,
+                        evidencia(unidade.linhas(), posicao, s.custo()[i][j], unidade.regra()),
+                        candidatos,
+                        concordancia,
+                        Confianca.de(candidatos, concordancia)));
                 livresRel.removeAll(unidade.linhas());
                 livresCda.remove(posicao);
             }
         }
 
-        private void casar(Etapa etapa, List<List<Linha>> grupos, List<PosicaoCda> posicoes, Regra regra, Margem margem,
-                           String descricao) {
-            var unidades = grupos.stream().map(g -> new Unidade(etapa, g, descricao)).toList();
+        private void casar(
+                Etapa etapa,
+                List<List<Linha>> grupos,
+                List<PosicaoCda> posicoes,
+                Regra regra,
+                Margem margem,
+                String descricao) {
+            var unidades =
+                    grupos.stream().map(g -> new Unidade(etapa, g, descricao)).toList();
             registrar(desempatar(resolver(unidades, posicoes, regra), margem), unidades, regra);
         }
 
@@ -245,11 +292,20 @@ public class MotorConciliacao {
          * Um par que o desempate mudou: a unidade ia para {@code antes} pelo menor erro e foi para {@code depois},
          * trocando com {@code outra}. Custos são a soma dos dois pares envolvidos, antes e depois da troca.
          */
-        private record Troca(Unidade unidade, PosicaoCda antes, PosicaoCda depois, Unidade outra, double custoAntes,
-                             double custoDepois, double margem, List<HistoricoDePares.Registro> registros) {}
+        private record Troca(
+                Unidade unidade,
+                PosicaoCda antes,
+                PosicaoCda depois,
+                Unidade outra,
+                double custoAntes,
+                double custoDepois,
+                double margem,
+                List<HistoricoDePares.Registro> registros) {}
 
         private HistoricoDePares.Avaliacao avaliar(Unidade unidade, PosicaoCda posicao) {
-            return historico.avaliar(cda.competencia(), unidade.linhas().getFirst().devedor().orElseThrow(),
+            return historico.avaliar(
+                    cda.competencia(),
+                    unidade.linhas().getFirst().devedor().orElseThrow(),
                     IdentificadorEstavel.de(posicao));
         }
 
@@ -266,8 +322,10 @@ public class MotorConciliacao {
             var custo = s.custo();
             var travada = new boolean[n];
             var cache = new HashMap<Long, HistoricoDePares.Avaliacao>();
-            java.util.function.BiFunction<Integer, Integer, HistoricoDePares.Avaliacao> av = (i, j) -> cache.computeIfAbsent(
-                    (long) i * 1_000_003L + j, k -> avaliar(s.unidades().get(i), s.posicoes().get(j)));
+            java.util.function.BiFunction<Integer, Integer, HistoricoDePares.Avaliacao> av =
+                    (i, j) -> cache.computeIfAbsent(
+                            (long) i * 1_000_003L + j,
+                            k -> avaliar(s.unidades().get(i), s.posicoes().get(j)));
             while (true) {
                 int melhorA = -1, melhorB = -1, melhorGanho = 0;
                 double melhorDelta = 0, melhorLimite = 0;
@@ -276,12 +334,16 @@ public class MotorConciliacao {
                     for (int b = a + 1; b < n; b++) {
                         if (at[b] < 0 || travada[b]) continue;
                         int ja = at[a], jb = at[b];
-                        if (custo[a][jb] == AlgoritmoHungaro.PROIBIDO || custo[b][ja] == AlgoritmoHungaro.PROIBIDO) continue;
-                        int ganho = av.apply(a, jb).pontos() + av.apply(b, ja).pontos()
-                                - av.apply(a, ja).pontos() - av.apply(b, jb).pontos();
+                        if (custo[a][jb] == AlgoritmoHungaro.PROIBIDO || custo[b][ja] == AlgoritmoHungaro.PROIBIDO)
+                            continue;
+                        int ganho = av.apply(a, jb).pontos()
+                                + av.apply(b, ja).pontos()
+                                - av.apply(a, ja).pontos()
+                                - av.apply(b, jb).pontos();
                         if (ganho <= 0) continue;
                         double delta = custo[a][jb] + custo[b][ja] - custo[a][ja] - custo[b][jb];
-                        double limite = Math.min(margem.de(s.unidades().get(a).linhas()),
+                        double limite = Math.min(
+                                margem.de(s.unidades().get(a).linhas()),
                                 margem.de(s.unidades().get(b).linhas()));
                         if (delta > limite + 1e-12) continue;
                         if (ganho > melhorGanho || (ganho == melhorGanho && delta < melhorDelta - 1e-12)) {
@@ -298,9 +360,23 @@ public class MotorConciliacao {
                 double antes = custo[a][ja] + custo[b][jb], depois = custo[a][jb] + custo[b][ja];
                 var ua = s.unidades().get(a);
                 var ub = s.unidades().get(b);
-                trocas.add(new Troca(ua, s.posicoes().get(ja), s.posicoes().get(jb), ub, antes, depois, melhorLimite,
+                trocas.add(new Troca(
+                        ua,
+                        s.posicoes().get(ja),
+                        s.posicoes().get(jb),
+                        ub,
+                        antes,
+                        depois,
+                        melhorLimite,
                         av.apply(a, jb).registros()));
-                trocas.add(new Troca(ub, s.posicoes().get(jb), s.posicoes().get(ja), ua, antes, depois, melhorLimite,
+                trocas.add(new Troca(
+                        ub,
+                        s.posicoes().get(jb),
+                        s.posicoes().get(ja),
+                        ua,
+                        antes,
+                        depois,
+                        melhorLimite,
                         av.apply(b, ja).registros()));
                 at[a] = jb;
                 at[b] = ja;
@@ -327,14 +403,22 @@ public class MotorConciliacao {
             var linhas = livresRel.stream().filter(this::cota).toList();
             var posicoes = filtrar(this::cota);
             var porDevedor = new LinkedHashMap<String, List<Linha>>();
-            linhas.forEach(l -> porDevedor.computeIfAbsent(l.devedor().orElseThrow(), k -> new ArrayList<>()).add(l));
+            linhas.forEach(l -> porDevedor
+                    .computeIfAbsent(l.devedor().orElseThrow(), k -> new ArrayList<>())
+                    .add(l));
 
             var individual = "|R$ relatório − R$ CDA| ≤ " + percentualDe(t.cotaRelativa()) + " do valor do relatório";
             var somada = "mesmo devedor; |soma das linhas − R$ CDA| ≤ " + percentualDe(t.cotaRelativa()) + " da soma";
             Regra regra = (ls, p) -> dentro(relativa(soma(ls), p), t.cotaRelativa());
             // arredondamento da soma impressa (meia unidade de cada linha), relativo à soma, na escala da tolerância
-            Margem margem = ls -> soma(ls).signum() <= 0 ? 0 : razao(ls.stream().map(l -> meiaUnidade(l.valorMilhoes()))
-                    .reduce(BigDecimal.ZERO, BigDecimal::add).divide(soma(ls), MathContext.DECIMAL64), t.cotaRelativa());
+            Margem margem = ls -> soma(ls).signum() <= 0
+                    ? 0
+                    : razao(
+                            ls.stream()
+                                    .map(l -> meiaUnidade(l.valorMilhoes()))
+                                    .reduce(BigDecimal.ZERO, BigDecimal::add)
+                                    .divide(soma(ls), MathContext.DECIMAL64),
+                            t.cotaRelativa());
 
             // opções de cada devedor com 2+ linhas: nenhuma soma, ou um subconjunto de 2+ linhas somado. Um
             // subconjunto cuja soma não cabe em nenhuma cota não entra: só deixaria as linhas dele sem par.
@@ -343,14 +427,16 @@ public class MotorConciliacao {
             for (var doDevedor : porDevedor.values()) {
                 if (doDevedor.size() < 2) continue;
                 if (doDevedor.size() > MAX_LINHAS_POR_DEVEDOR)
-                    throw new IllegalStateException(doDevedor.size() + " linhas de cota para " + doDevedor.getFirst().devedor()
-                            .orElseThrow() + ": acima de " + MAX_LINHAS_POR_DEVEDOR + ", as somas não são enumeradas");
+                    throw new IllegalStateException(doDevedor.size() + " linhas de cota para "
+                            + doDevedor.getFirst().devedor().orElseThrow() + ": acima de " + MAX_LINHAS_POR_DEVEDOR
+                            + ", as somas não são enumeradas");
                 var deste = new ArrayList<List<Linha>>();
                 deste.add(List.of());
                 for (int mascara = 1; mascara < (1 << doDevedor.size()); mascara++) {
                     if (Integer.bitCount(mascara) < 2) continue;
                     var subconjunto = new ArrayList<Linha>();
-                    for (int b = 0; b < doDevedor.size(); b++) if ((mascara & (1 << b)) != 0) subconjunto.add(doDevedor.get(b));
+                    for (int b = 0; b < doDevedor.size(); b++)
+                        if ((mascara & (1 << b)) != 0) subconjunto.add(doDevedor.get(b));
                     if (posicoes.stream().anyMatch(p -> !Double.isNaN(regra.erro(subconjunto, p))))
                         deste.add(List.copyOf(subconjunto));
                 }
@@ -358,12 +444,14 @@ public class MotorConciliacao {
                 opcoes.add(deste);
                 combinacoes *= deste.size();
                 if (combinacoes > MAX_COMBINACOES)
-                    throw new IllegalStateException("mais de " + MAX_COMBINACOES + " formas de somar as linhas de cota");
+                    throw new IllegalStateException(
+                            "mais de " + MAX_COMBINACOES + " formas de somar as linhas de cota");
             }
 
             var disputa = new ArrayList<Unidade>(); // toda unidade possível, para medir a ambiguidade
             linhas.forEach(l -> disputa.add(new Unidade(Etapa.COTA_VALOR_RELATIVO, List.of(l), individual)));
-            opcoes.forEach(o -> o.stream().filter(g -> !g.isEmpty())
+            opcoes.forEach(o -> o.stream()
+                    .filter(g -> !g.isEmpty())
                     .forEach(g -> disputa.add(new Unidade(Etapa.SOMA_DE_LINHAS, g, somada))));
 
             Solucao melhor = null;
@@ -371,14 +459,16 @@ public class MotorConciliacao {
             while (true) {
                 var somadas = new ArrayList<List<Linha>>();
                 for (int k = 0; k < opcoes.size(); k++)
-                    if (!opcoes.get(k).get(escolha[k]).isEmpty()) somadas.add(opcoes.get(k).get(escolha[k]));
+                    if (!opcoes.get(k).get(escolha[k]).isEmpty())
+                        somadas.add(opcoes.get(k).get(escolha[k]));
                 var unidades = new ArrayList<Unidade>();
                 for (var l : linhas)
                     if (somadas.stream().noneMatch(g -> g.contains(l)))
                         unidades.add(new Unidade(Etapa.COTA_VALOR_RELATIVO, List.of(l), individual));
                 somadas.forEach(g -> unidades.add(new Unidade(Etapa.SOMA_DE_LINHAS, g, somada)));
                 var s = resolver(unidades, posicoes, regra);
-                if (melhor == null || s.valor().compareTo(melhor.valor()) > 0
+                if (melhor == null
+                        || s.valor().compareTo(melhor.valor()) > 0
                         || (s.valor().compareTo(melhor.valor()) == 0 && s.custoTotal() < melhor.custoTotal() - 1e-9))
                     melhor = s;
                 int k = 0; // próxima combinação (contador de base variável)
@@ -405,7 +495,10 @@ public class MotorConciliacao {
                         + Taxa.doRelatorio(l).map(Taxa::chave).orElse("sem taxa");
                 grupos.computeIfAbsent(chave, k -> new ArrayList<>()).add(l);
             }
-            return grupos.values().stream().filter(g -> g.size() >= 2).map(List::copyOf).toList();
+            return grupos.values().stream()
+                    .filter(g -> g.size() >= 2)
+                    .map(List::copyOf)
+                    .toList();
         }
 
         // ------------------------------------------------------------------ regras
@@ -421,8 +514,9 @@ public class MotorConciliacao {
         /** Título de crédito: codificado, ou com descrição livre e emissor declarado (CRA pré, CRI isento). */
         private boolean credito(PosicaoCda p) {
             return p instanceof PosicaoCda.CreditoPrivado
-                    || (p instanceof PosicaoCda.OutroAtivo o && o.natureza() == PosicaoCda.Natureza.ATIVO
-                    && o.emissor().isPresent());
+                    || (p instanceof PosicaoCda.OutroAtivo o
+                            && o.natureza() == PosicaoCda.Natureza.ATIVO
+                            && o.emissor().isPresent());
         }
 
         private boolean cota(PosicaoCda p) {
@@ -437,13 +531,17 @@ public class MotorConciliacao {
 
         /** a ÷ b; infinito se b for zero (tolerância zero: todo par permitido tem erro zero e o valor não desempata). */
         private static double razao(BigDecimal a, BigDecimal b) {
-            return b.signum() == 0 ? Double.POSITIVE_INFINITY : a.divide(b, MathContext.DECIMAL64).doubleValue();
+            return b.signum() == 0
+                    ? Double.POSITIVE_INFINITY
+                    : a.divide(b, MathContext.DECIMAL64).doubleValue();
         }
 
         /** Erro ÷ tolerância se couber; NaN se não couber. */
         private static double dentro(BigDecimal erro, BigDecimal tolerancia) {
             if (erro.compareTo(tolerancia) > 0) return Double.NaN;
-            return tolerancia.signum() == 0 ? 0 : erro.divide(tolerancia, MathContext.DECIMAL64).doubleValue();
+            return tolerancia.signum() == 0
+                    ? 0
+                    : erro.divide(tolerancia, MathContext.DECIMAL64).doubleValue();
         }
 
         /** Meia unidade da última casa impressa: 62,3 → 0,05; 254,01 → 0,005; 91 → 0,5. */
@@ -478,8 +576,15 @@ public class MotorConciliacao {
 
         private Evidencia evidencia(List<Linha> linhas, PosicaoCda p, double erro, String regra) {
             var pct = linhas.stream().map(Linha::percentualPl).reduce(BigDecimal.ZERO, BigDecimal::add);
-            return new Evidencia(soma(linhas), milhoes(p), pct, percentualDoPl(p).setScale(4, RoundingMode.HALF_UP),
-                    Taxa.doRelatorio(linhas.getFirst()), Taxa.daCda(p), erro, regra);
+            return new Evidencia(
+                    soma(linhas),
+                    milhoes(p),
+                    pct,
+                    percentualDoPl(p).setScale(4, RoundingMode.HALF_UP),
+                    Taxa.doRelatorio(linhas.getFirst()),
+                    Taxa.daCda(p),
+                    erro,
+                    regra);
         }
 
         // ------------------------------------------------------------------ sobras
@@ -488,11 +593,16 @@ public class MotorConciliacao {
             var sobras = new ArrayList<SobraRelatorio>();
             for (var l : livresRel) {
                 if (!credito(l) && !cota(l)) {
-                    sobras.add(new SobraRelatorio(l, MotivoSobraRelatorio.TIPO_NAO_RECONHECIDO,
-                            "tipo informado \"" + l.tipoInformado() + "\" fora dos tipos conhecidos; não há regra para ligá-lo"));
+                    sobras.add(new SobraRelatorio(
+                            l,
+                            MotivoSobraRelatorio.TIPO_NAO_RECONHECIDO,
+                            "tipo informado \"" + l.tipoInformado()
+                                    + "\" fora dos tipos conhecidos; não há regra para ligá-lo"));
                     continue;
                 }
-                sobras.add(new SobraRelatorio(l, MotivoSobraRelatorio.SEM_POSICAO_NAS_TOLERANCIAS,
+                sobras.add(new SobraRelatorio(
+                        l,
+                        MotivoSobraRelatorio.SEM_POSICAO_NAS_TOLERANCIAS,
                         "nenhuma posição da CDA coube nas regras das cinco etapas; " + maisProxima(l)));
             }
             return sobras;
@@ -500,19 +610,27 @@ public class MotorConciliacao {
 
         /** Só informação para quem audita: a posição mais próxima, de mesma taxa se houver. Não vira par. */
         private String maisProxima(Linha l) {
-            var mesmaClasse = cda.posicoes().stream().filter(p -> cota(l) ? cota(p) : credito(p)).toList();
+            var mesmaClasse = cda.posicoes().stream()
+                    .filter(p -> cota(l) ? cota(p) : credito(p))
+                    .toList();
             var deMesmaTaxa = mesmaClasse.stream().filter(p -> mesmaTaxa(l, p)).toList();
             var base = deMesmaTaxa.isEmpty() ? mesmaClasse : deMesmaTaxa;
-            return base.stream().min(Comparator.comparing((PosicaoCda p) -> diferenca(l.valorMilhoes(), p).abs())
+            return base.stream()
+                    .min(Comparator.comparing((PosicaoCda p) ->
+                                    diferenca(l.valorMilhoes(), p).abs())
                             .thenComparingInt(PosicaoCda::ordem))
-                    .map(p -> "a posição " + (deMesmaTaxa.isEmpty() ? "" : "de mesma taxa ") + "mais próxima em valor é "
-                            + descrever(p) + " (diferença de " + Formato.milhoes(diferenca(l.valorMilhoes(), p)
-                            .setScale(2, RoundingMode.HALF_UP)) + "; " + situacao(p) + ")")
+                    .map(p -> "a posição " + (deMesmaTaxa.isEmpty() ? "" : "de mesma taxa ")
+                            + "mais próxima em valor é "
+                            + descrever(p) + " (diferença de "
+                            + Formato.milhoes(diferenca(l.valorMilhoes(), p).setScale(2, RoundingMode.HALF_UP)) + "; "
+                            + situacao(p) + ")")
                     .orElse("a CDA não tem posição dessa classe");
         }
 
         private String situacao(PosicaoCda p) {
-            return pares.stream().filter(par -> par.posicao() == p).findFirst()
+            return pares.stream()
+                    .filter(par -> par.posicao() == p)
+                    .findFirst()
                     .map(par -> "já ligada na etapa " + par.etapa().numero + " a " + nomes(par.linhas()))
                     .orElse("livre");
         }
@@ -520,7 +638,9 @@ public class MotorConciliacao {
         private List<SobraCda> sobrasDaCda() {
             var sobras = new ArrayList<SobraCda>();
             for (var p : foraDoEscopo)
-                sobras.add(new SobraCda(p, MotivoSobraCda.CAIXA_E_EQUIVALENTES,
+                sobras.add(new SobraCda(
+                        p,
+                        MotivoSobraCda.CAIXA_E_EQUIVALENTES,
                         "título público, saldo ou derivativo: o relatório agrega esses itens nas linhas de caixa"));
             for (var p : livresCda) {
                 var caixaIgual = caixa.stream()
@@ -528,11 +648,15 @@ public class MotorConciliacao {
                         .findFirst();
                 if (caixaIgual.isPresent()) {
                     var l = caixaIgual.get();
-                    sobras.add(new SobraCda(p, MotivoSobraCda.CORRESPONDE_A_LINHA_DE_CAIXA,
-                            "o valor bate com a linha de caixa \"" + l.setor() + "\" (" + Formato.milhoes(l.valorMilhoes())
-                                    + "), que fica fora da conciliação"));
+                    sobras.add(new SobraCda(
+                            p,
+                            MotivoSobraCda.CORRESPONDE_A_LINHA_DE_CAIXA,
+                            "o valor bate com a linha de caixa \"" + l.setor() + "\" ("
+                                    + Formato.milhoes(l.valorMilhoes()) + "), que fica fora da conciliação"));
                 } else {
-                    sobras.add(new SobraCda(p, MotivoSobraCda.SEM_LINHA_NAS_TOLERANCIAS,
+                    sobras.add(new SobraCda(
+                            p,
+                            MotivoSobraCda.SEM_LINHA_NAS_TOLERANCIAS,
                             "nenhuma linha do relatório coube nas regras das cinco etapas"));
                 }
             }
@@ -547,20 +671,36 @@ public class MotorConciliacao {
             for (var par : pares) {
                 var e = par.evidencia();
                 var p = par.posicao();
-                if (e.taxaRelatorio().isPresent() && e.taxaCda().isPresent() && !e.taxaRelatorio().get().mesma(e.taxaCda().get()))
-                    livro.add(new Divergencia(TipoDivergencia.TAXA_DIVERGE, par.linhas(), Optional.of(p),
+                if (e.taxaRelatorio().isPresent()
+                        && e.taxaCda().isPresent()
+                        && !e.taxaRelatorio().get().mesma(e.taxaCda().get()))
+                    livro.add(new Divergencia(
+                            TipoDivergencia.TAXA_DIVERGE,
+                            par.linhas(),
+                            Optional.of(p),
                             "taxa " + e.taxaRelatorio().get().informado() + " para " + nomes(par.linhas()),
                             "taxa " + e.taxaCda().get().informado() + " em " + descrever(p)));
                 if (par.etapa() == Etapa.SOMA_DE_LINHAS)
-                    livro.add(new Divergencia(TipoDivergencia.LINHAS_SOMADAS, par.linhas(), Optional.of(p),
+                    livro.add(new Divergencia(
+                            TipoDivergencia.LINHAS_SOMADAS,
+                            par.linhas(),
+                            Optional.of(p),
                             nomes(par.linhas()) + " em " + par.linhas().size() + " linhas ("
-                                    + String.join(" + ", par.linhas().stream().map(l -> Formato.milhoes(l.valorMilhoes())).toList())
+                                    + String.join(
+                                            " + ",
+                                            par.linhas().stream()
+                                                    .map(l -> Formato.milhoes(l.valorMilhoes()))
+                                                    .toList())
                                     + " = " + Formato.milhoes(e.valorRelatorioMilhoes()) + ")",
                             "uma posição, " + descrever(p) + ", de " + Formato.reaisEmMilhoes(p.valor())));
-                var arredondamento = par.linhas().stream().map(l -> meiaUnidade(l.valorMilhoes()))
+                var arredondamento = par.linhas().stream()
+                        .map(l -> meiaUnidade(l.valorMilhoes()))
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
                 if (e.diferencaMilhoes().abs().compareTo(arredondamento) > 0)
-                    livro.add(new Divergencia(TipoDivergencia.VALOR_DIVERGE, par.linhas(), Optional.of(p),
+                    livro.add(new Divergencia(
+                            TipoDivergencia.VALOR_DIVERGE,
+                            par.linhas(),
+                            Optional.of(p),
                             Formato.milhoes(e.valorRelatorioMilhoes()) + " para " + nomes(par.linhas()),
                             Formato.reaisEmMilhoes(p.valor()) + " em " + descrever(p) + " (diferença de "
                                     + Formato.milhoes(e.diferencaMilhoes().setScale(2, RoundingMode.HALF_UP)) + ")"));
@@ -569,16 +709,22 @@ public class MotorConciliacao {
             if (total.signum() > 0) {
                 // só linhas com devedor: o caixa fica fora da conciliação também aqui (a própria extração já confere
                 // o %PL de todas as linhas, em RelatorioGerencial.verificar)
-                var linhas = relatorio.linhas().stream().filter(l -> l.devedor().isPresent())
-                        .sorted(Comparator.comparingInt(Linha::ordem)).toList();
+                var linhas = relatorio.linhas().stream()
+                        .filter(l -> l.devedor().isPresent())
+                        .sorted(Comparator.comparingInt(Linha::ordem))
+                        .toList();
                 for (var l : linhas) {
                     var calculado = l.valorMilhoes().multiply(CEM).divide(total, MathContext.DECIMAL64);
                     var tolerancia = meiaUnidade(l.percentualPl())
                             .add(meiaUnidade(l.valorMilhoes()).multiply(CEM).divide(total, MathContext.DECIMAL64));
                     if (calculado.subtract(l.percentualPl()).abs().compareTo(tolerancia) <= 0) continue;
                     var par = pares.stream().filter(x -> x.linhas().contains(l)).findFirst();
-                    livro.add(new Divergencia(TipoDivergencia.PERCENTUAL_INCOERENTE, List.of(l), par.map(Par::posicao),
-                            Formato.milhoes(l.valorMilhoes()) + " e " + Formato.percentual(l.percentualPl()) + " do PL para "
+                    livro.add(new Divergencia(
+                            TipoDivergencia.PERCENTUAL_INCOERENTE,
+                            List.of(l),
+                            par.map(Par::posicao),
+                            Formato.milhoes(l.valorMilhoes()) + " e " + Formato.percentual(l.percentualPl())
+                                    + " do PL para "
                                     + l.devedor().orElse(l.setor()) + " (" + Formato.milhoes(l.valorMilhoes()) + " são "
                                     + Formato.percentual(calculado, 2) + " do total de " + Formato.milhoes(total) + ")",
                             par.map(x -> Formato.reaisEmMilhoes(x.posicao().valor()) + ", "
@@ -604,20 +750,26 @@ public class MotorConciliacao {
                 if (id.isEmpty()) continue;
                 var anteriores = historico.noTrimestreAnterior(cda.competencia(), id.get());
                 if (anteriores.isEmpty()) continue;
-                var devedores = par.linhas().stream().map(l -> HistoricoDePares.normalizar(l.devedor().orElseThrow()))
+                var devedores = par.linhas().stream()
+                        .map(l -> HistoricoDePares.normalizar(l.devedor().orElseThrow()))
                         .collect(java.util.stream.Collectors.toSet());
                 if (anteriores.stream().anyMatch(r -> devedores.contains(HistoricoDePares.normalizar(r.devedor()))))
                     continue;
                 var antes = Formato.competencia(anteriores.getFirst().competencia());
                 var agora = Formato.competencia(cda.competencia());
-                var linhasAntes = anteriores.stream().flatMap(r -> r.linhas().stream())
-                        .sorted(Comparator.comparingInt(Linha::ordem)).toList();
-                livro.add(new Divergencia(TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES, par.linhas(),
+                var linhasAntes = anteriores.stream()
+                        .flatMap(r -> r.linhas().stream())
+                        .sorted(Comparator.comparingInt(Linha::ordem))
+                        .toList();
+                livro.add(new Divergencia(
+                        TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES,
+                        par.linhas(),
                         Optional.of(par.posicao()),
                         "em " + antes + " o relatório chama de " + nomesComPagina(linhasAntes) + "; em " + agora
                                 + ", de " + nomesComPagina(par.linhas()),
                         "a mesma posição nos dois trimestres: " + id.get().descricao() + " (" + antes + ": "
-                                + caminhosDe(anteriores) + "; " + agora + ": " + par.posicao().caminho() + ")"));
+                                + caminhosDe(anteriores) + "; " + agora + ": "
+                                + par.posicao().caminho() + ")"));
             }
             return livro;
         }
@@ -627,30 +779,47 @@ public class MotorConciliacao {
             var livro = new ArrayList<Divergencia>();
             for (var x : trocas) {
                 var registros = x.registros();
-                var historicoLido = registros.isEmpty() ? "sem registro do par escolhido no histórico"
-                        : "no histórico, " + descrever(x.depois()) + " estava ligada a " + devedoresDe(registros) + " em "
-                        + registros.getFirst().competencia() + " (" + caminhosDe(registros) + ")";
-                livro.add(new Divergencia(TipoDivergencia.PAR_MUDOU_POR_DESEMPATE_HISTORICO, x.unidade().linhas(),
+                var historicoLido = registros.isEmpty()
+                        ? "sem registro do par escolhido no histórico"
+                        : "no histórico, " + descrever(x.depois()) + " estava ligada a " + devedoresDe(registros)
+                                + " em " + registros.getFirst().competencia() + " (" + caminhosDe(registros) + ")";
+                livro.add(new Divergencia(
+                        TipoDivergencia.PAR_MUDOU_POR_DESEMPATE_HISTORICO,
+                        x.unidade().linhas(),
                         Optional.of(x.depois()),
-                        nomes(x.unidade().linhas()) + ", " + Formato.milhoes(soma(x.unidade().linhas()))
+                        nomes(x.unidade().linhas()) + ", "
+                                + Formato.milhoes(soma(x.unidade().linhas()))
                                 + "; pelo menor erro ficaria com " + x.antes().caminho() + " ("
-                                + Formato.reaisEmMilhoes(x.antes().valor()) + ") e " + nomes(x.outra().linhas()) + " com "
+                                + Formato.reaisEmMilhoes(x.antes().valor()) + ") e "
+                                + nomes(x.outra().linhas()) + " com "
                                 + x.depois().caminho(),
-                        descrever(x.depois()) + ", " + Formato.reaisEmMilhoes(x.depois().valor()) + "; " + historicoLido
+                        descrever(x.depois()) + ", "
+                                + Formato.reaisEmMilhoes(x.depois().valor()) + "; " + historicoLido
                                 + ". Trocar os dois pares muda o erro normalizado total de "
                                 + String.format(Locale.ROOT, "%.4f", x.custoAntes()) + " para "
-                                + String.format(Locale.ROOT, "%.4f", x.custoDepois()) + ", dentro do arredondamento do relatório ("
+                                + String.format(Locale.ROOT, "%.4f", x.custoDepois())
+                                + ", dentro do arredondamento do relatório ("
                                 + String.format(Locale.ROOT, "%.4f", x.margem()) + ")"));
             }
             return livro;
         }
 
         private static String devedoresDe(List<HistoricoDePares.Registro> registros) {
-            return String.join(" / ", registros.stream().map(HistoricoDePares.Registro::devedor).distinct().toList());
+            return String.join(
+                    " / ",
+                    registros.stream()
+                            .map(HistoricoDePares.Registro::devedor)
+                            .distinct()
+                            .toList());
         }
 
         private static String caminhosDe(List<HistoricoDePares.Registro> registros) {
-            return String.join(", ", registros.stream().map(HistoricoDePares.Registro::caminho).distinct().toList());
+            return String.join(
+                    ", ",
+                    registros.stream()
+                            .map(HistoricoDePares.Registro::caminho)
+                            .distinct()
+                            .toList());
         }
 
         // ------------------------------------------------------------------ redação
@@ -658,15 +827,26 @@ public class MotorConciliacao {
         /** "Fiagro Biotrop (linha 2, p. 3)": o nome e onde está no PDF. */
         private static String nomesComPagina(List<Linha> linhas) {
             var nomes = nomes(linhas);
-            return nomes.substring(0, nomes.length() - 1) + ", p. " + String.join(", ",
-                    linhas.stream().map(l -> String.valueOf(l.origem().pagina())).distinct().toList()) + ")";
+            return nomes.substring(0, nomes.length() - 1) + ", p. "
+                    + String.join(
+                            ", ",
+                            linhas.stream()
+                                    .map(l -> String.valueOf(l.origem().pagina()))
+                                    .distinct()
+                                    .toList())
+                    + ")";
         }
 
         private static String nomes(List<Linha> linhas) {
-            return linhas.stream().map(l -> l.devedor().orElse(l.setor())).distinct()
-                    .reduce((a, b) -> a + " / " + b).orElse("") + " (linha " + String.join(", ",
-                    linhas.stream().map(l -> String.valueOf(l.ordem())).toList()) + ")";
+            return linhas.stream()
+                            .map(l -> l.devedor().orElse(l.setor()))
+                            .distinct()
+                            .reduce((a, b) -> a + " / " + b)
+                            .orElse("")
+                    + " (linha "
+                    + String.join(
+                            ", ",
+                            linhas.stream().map(l -> String.valueOf(l.ordem())).toList()) + ")";
         }
-
     }
 }
