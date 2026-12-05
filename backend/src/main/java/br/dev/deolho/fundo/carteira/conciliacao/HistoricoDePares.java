@@ -21,28 +21,8 @@ import java.util.*;
 public final class HistoricoDePares {
     private static final HistoricoDePares VAZIO = new HistoricoDePares(List.of());
 
-    /**
-     * Um par de um trimestre anterior.
-     *
-     * @param caminho o nó da posição no XML da CDA daquele trimestre
-     * @param linhas  as linhas do relatório daquele trimestre neste par (página e retângulo de
-     *                cada uma em {@link Linha#origem()}), para a proveniência do lado antigo no livro de divergências
-     */
-    public record Registro(
-            YearMonth competencia,
-            String devedor,
-            IdentificadorEstavel identificador,
-            String caminho,
-            List<Linha> linhas) {
-        public Registro {
-            linhas = List.copyOf(linhas);
-        }
-
-        /** Sem as linhas do relatório: a forma anterior do registro, mantida para quem já o monta assim. */
-        public Registro(YearMonth competencia, String devedor, IdentificadorEstavel identificador, String caminho) {
-            this(competencia, devedor, identificador, caminho, List.of());
-        }
-
+    /** Um par de um trimestre anterior. */
+    public record Registro(YearMonth competencia, String devedor, IdentificadorEstavel identificador, String caminho) {
         String chaveDevedor() {
             return normalizar(devedor);
         }
@@ -62,9 +42,16 @@ public final class HistoricoDePares {
     }
 
     private final List<Registro> registros;
+    /** As linhas do relatório de cada registro (página e retângulo em {@link Linha#origem()}): a proveniência. */
+    private final Map<Registro, List<Linha>> linhas;
 
     private HistoricoDePares(List<Registro> registros) {
+        this(registros, Map.of());
+    }
+
+    private HistoricoDePares(List<Registro> registros, Map<Registro, List<Linha>> linhas) {
         this.registros = List.copyOf(registros);
+        this.linhas = Map.copyOf(linhas);
     }
 
     public static HistoricoDePares vazio() {
@@ -80,17 +67,33 @@ public final class HistoricoDePares {
                         + " precisa ser posterior (os trimestres entram em ordem)");
         });
         var novos = new ArrayList<>(registros);
+        var novasLinhas = new HashMap<>(linhas);
         for (var par : resultado.pares()) {
             var id = IdentificadorEstavel.de(par.posicao());
             if (id.isEmpty()) continue;
-            // todas as linhas de um par têm o mesmo devedor (o motor só soma linhas do mesmo devedor)
-            par.linhas().stream()
-                    .map(l -> l.devedor().orElseThrow())
-                    .distinct()
-                    .forEach(d -> novos.add(
-                            new Registro(competencia, d, id.get(), par.posicao().caminho(), par.linhas())));
+            for (var linha : par.linhas()) {
+                var registro = new Registro(
+                        competencia,
+                        linha.devedor().orElseThrow(),
+                        id.get(),
+                        par.posicao().caminho());
+                if (!novasLinhas.containsKey(registro)) novos.add(registro);
+                novasLinhas.merge(registro, List.of(linha), (a, b) -> {
+                    var juntas = new ArrayList<>(a);
+                    juntas.addAll(b);
+                    return List.copyOf(juntas);
+                });
+            }
         }
-        return new HistoricoDePares(novos);
+        return new HistoricoDePares(novos, novasLinhas);
+    }
+
+    /**
+     * As linhas do relatório daquele trimestre que deram origem ao registro, na ordem do documento: a proveniência
+     * do lado antigo no livro de divergências. Vazio se o registro não é deste histórico.
+     */
+    public List<Linha> linhasDe(Registro registro) {
+        return linhas.getOrDefault(registro, List.of());
     }
 
     public List<Registro> registros() {

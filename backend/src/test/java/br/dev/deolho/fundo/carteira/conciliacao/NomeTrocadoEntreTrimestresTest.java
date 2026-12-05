@@ -78,9 +78,25 @@ class NomeTrocadoEntreTrimestresTest {
         assertThat(historico.registros()).singleElement().satisfies(reg -> {
             assertThat(reg.devedor()).isEqualTo("Fiagro Verde");
             assertThat(reg.caminho()).isEqualTo("LISTA_ATIV/COTAS[1]");
-            assertThat(reg.linhas()).containsExactlyElementsOf(linhas);
-            assertThat(reg.linhas()).extracting(l -> l.origem().pagina()).containsExactly(3, 4);
+            assertThat(historico.linhasDe(reg)).containsExactlyElementsOf(linhas);
+            assertThat(historico.linhasDe(reg))
+                    .extracting(l -> l.origem().pagina())
+                    .containsExactly(3, 4);
         });
+    }
+
+    @Test
+    void registroDeForaDoHistoricoNaoTemLinhas() {
+        var marco = new Cenario().em(MAR).cota(FUNDO, "20000000");
+        var linha = marco.linha("Fiagro Verde", "FIAGRO", "3.00", "20.0")
+                .relatorio()
+                .linhas()
+                .getFirst();
+        var historico = HistoricoDePares.vazio().com(marco.conciliar());
+        var outro = new HistoricoDePares.Registro(
+                MAR, "Outro", historico.registros().getFirst().identificador(), "LISTA_ATIV/COTAS[1]");
+        assertThat(historico.linhasDe(historico.registros().getFirst())).containsExactly(linha);
+        assertThat(historico.linhasDe(outro)).isEmpty();
     }
 
     @Test

@@ -146,7 +146,7 @@ public record ResultadoConciliacao(
      * <p>No nome trocado entre trimestres, os dois lados do relatório são de trimestres diferentes, e
      * {@code relatorioInforma} já traz os dois com a competência de cada um ("em jun/2026 o relatório chama de X
      * (linha 2, p. 3); em set/2026, de Y (linha 4, p. 3)"); {@code linhas} são as do trimestre atual, e as do
-     * anterior estão no {@link HistoricoDePares.Registro} correspondente.
+     * anterior, em {@link HistoricoDePares#linhasDe}.
      */
     public record Divergencia(
             TipoDivergencia tipo,

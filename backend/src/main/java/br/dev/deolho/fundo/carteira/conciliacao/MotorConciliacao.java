@@ -758,7 +758,7 @@ public class MotorConciliacao {
                 var antes = Formato.competencia(anteriores.getFirst().competencia());
                 var agora = Formato.competencia(cda.competencia());
                 var linhasAntes = anteriores.stream()
-                        .flatMap(r -> r.linhas().stream())
+                        .flatMap(r -> historico.linhasDe(r).stream())
                         .sorted(Comparator.comparingInt(Linha::ordem))
                         .toList();
                 livro.add(new Divergencia(
