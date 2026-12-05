@@ -35,6 +35,28 @@ import java.util.*;
  *
  * <p>O resultado não depende da ordem em que linhas e posições chegam: as duas listas são ordenadas pela ordem
  * no documento antes de qualquer etapa.
+ *
+ * <h2>Ligação entre trimestres</h2>
+ *
+ * <p>Um trimestre isolado não decide entre duas posições de valor quase igual (Biotrop e Ponto Rural em set/2026).
+ * O {@link HistoricoDePares} dos trimestres anteriores entra como <b>evidência</b>, em duas coisas:
+ *
+ * <ol>
+ *   <li><b>Desempate.</b> Depois da atribuição ótima de cada etapa (que não muda), o motor procura trocas entre
+ *       dois pares da própria solução: a linha A, ligada à posição X, passa para Y, e a linha B, ligada a Y, passa
+ *       para X. A troca só acontece se (a) os dois pares novos cabem na regra da etapa; (b) mais pares passam a
+ *       concordar com o histórico; e (c) o erro total aumenta no máximo o que o arredondamento do relatório
+ *       explica: meia unidade da última casa impressa, na escala de erro da etapa, a menor das duas linhas. É um
+ *       critério lexicográfico: primeiro o erro, como sem histórico; o histórico só escolhe entre alternativas que
+ *       o valor impresso não distingue. Cada linha troca no máximo uma vez, sempre a partir do par que o valor
+ *       escolheu. Como a troca é entre pares que já existiam, as mesmas linhas e as mesmas posições continuam
+ *       ligadas: o valor conciliado e a entrada das etapas seguintes não mudam.</li>
+ *   <li><b>Confiança.</b> O par que o histórico confirma sobe um nível; o que ele contraria fica baixa
+ *       ({@link ResultadoConciliacao.Confianca}).</li>
+ * </ol>
+ *
+ * <p>Com histórico vazio, nada disso age e o resultado é o da conciliação de um trimestre só. O livro de
+ * divergências ganha "nome trocado entre trimestres" e, para auditoria, "par mudou por desempate histórico".
  */
 public class MotorConciliacao {
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
@@ -48,12 +70,33 @@ public class MotorConciliacao {
      */
     static final long MAX_COMBINACOES = 1 << 16;
 
+    /** Um trimestre sozinho, sem histórico. */
     public ResultadoConciliacao conciliar(CarteiraCda cda, RelatorioGerencial relatorio) {
-        return conciliar(cda, relatorio, Tolerancias.CALIBRADAS);
+        return conciliar(cda, relatorio, Tolerancias.CALIBRADAS, HistoricoDePares.vazio());
     }
 
     public ResultadoConciliacao conciliar(CarteiraCda cda, RelatorioGerencial relatorio, Tolerancias tolerancias) {
-        return new Execucao(cda, relatorio, tolerancias).executar();
+        return conciliar(cda, relatorio, tolerancias, HistoricoDePares.vazio());
+    }
+
+    /**
+     * Um trimestre, com os pares dos trimestres anteriores como evidência. Para encadear: conciliar o mais antigo
+     * com histórico vazio e cada um dos seguintes com {@code historico.com(resultadoDoAnterior)}.
+     *
+     * @throws IllegalArgumentException se o histórico tiver trimestre igual ou posterior ao da CDA
+     */
+    public ResultadoConciliacao conciliar(CarteiraCda cda, RelatorioGerencial relatorio, HistoricoDePares historico) {
+        return conciliar(cda, relatorio, Tolerancias.CALIBRADAS, historico);
+    }
+
+    public ResultadoConciliacao conciliar(CarteiraCda cda, RelatorioGerencial relatorio, Tolerancias tolerancias,
+                                          HistoricoDePares historico) {
+        historico.ultimaCompetencia().ifPresent(ultima -> {
+            if (!ultima.isBefore(cda.competencia()))
+                throw new IllegalArgumentException("o histórico vai até " + ultima + " e a CDA é de " + cda.competencia()
+                        + ": só trimestres anteriores servem de evidência");
+        });
+        return new Execucao(cda, relatorio, tolerancias, historico).executar();
     }
 
     /** A posição com o caminho no XML, para o leitor conferir no documento. */
@@ -72,6 +115,14 @@ public class MotorConciliacao {
         double erro(List<Linha> linhas, PosicaoCda posicao);
     }
 
+    /**
+     * Quanto do erro normalizado de uma etapa o arredondamento das linhas explica: meia unidade da última casa
+     * impressa, na escala da regra. Abaixo disso, o valor impresso não distingue duas alternativas.
+     */
+    private interface Margem {
+        double de(List<Linha> linhas);
+    }
+
     private static final class Execucao {
         private final CarteiraCda cda;
         private final RelatorioGerencial relatorio;
@@ -81,11 +132,15 @@ public class MotorConciliacao {
         private final List<PosicaoCda> livresCda = new ArrayList<>();
         private final List<PosicaoCda> foraDoEscopo = new ArrayList<>();
         private final List<Par> pares = new ArrayList<>();
+        private final HistoricoDePares historico;
+        /** Pares que o desempate pelo histórico mudou, para o livro de divergências. */
+        private final List<Troca> trocas = new ArrayList<>();
 
-        Execucao(CarteiraCda cda, RelatorioGerencial relatorio, Tolerancias tolerancias) {
+        Execucao(CarteiraCda cda, RelatorioGerencial relatorio, Tolerancias tolerancias, HistoricoDePares historico) {
             this.cda = cda;
             this.relatorio = relatorio;
             this.t = tolerancias;
+            this.historico = historico;
             var linhas = new ArrayList<>(relatorio.linhas());
             linhas.sort(Comparator.comparingInt(Linha::ordem));
             for (var l : linhas) (l.devedor().isPresent() ? livresRel : caixa).add(l);
@@ -99,10 +154,11 @@ public class MotorConciliacao {
                 var l = ls.getFirst();
                 if (!mesmaTaxa(l, p)) return Double.NaN;
                 return dentro(diferenca(l.valorMilhoes(), p).abs(), meiaUnidade(l.valorMilhoes()));
-            }, "mesma taxa e |R$ relatório − R$ CDA| ≤ meia unidade da última casa impressa");
+            }, ls -> 1.0, "mesma taxa e |R$ relatório − R$ CDA| ≤ meia unidade da última casa impressa");
 
             casar(Etapa.SO_VALOR, unitarias(this::credito), filtrar(this::credito),
                     (ls, p) -> dentro(diferenca(ls.getFirst().valorMilhoes(), p).abs(), t.soValorMilhoes()),
+                    ls -> razao(meiaUnidade(ls.getFirst().valorMilhoes()), t.soValorMilhoes()),
                     "|R$ relatório − R$ CDA| ≤ " + Formato.milhoes(t.soValorMilhoes()));
 
             cotas();
@@ -113,13 +169,13 @@ public class MotorConciliacao {
                     return Double.NaN;
                 var tolerancia = ls.stream().map(l -> meiaUnidade(l.valorMilhoes())).reduce(BigDecimal.ZERO, BigDecimal::add);
                 return dentro(diferenca(soma(ls), p).abs(), tolerancia);
-            }, "mesmo devedor, tipo e taxa; |soma das linhas − R$ CDA| ≤ soma do arredondamento das linhas");
+            }, ls -> 1.0, "mesmo devedor, tipo e taxa; |soma das linhas − R$ CDA| ≤ soma do arredondamento das linhas");
 
             casar(Etapa.TAXA_E_PERCENTUAL_PL, unitarias(this::credito), filtrar(this::credito), (ls, p) -> {
                 var l = ls.getFirst();
                 if (!mesmaTaxa(l, p)) return Double.NaN;
                 return dentro(percentualDoPl(p).subtract(l.percentualPl()).abs(), meiaUnidade(l.percentualPl()));
-            }, "mesma taxa e |%PL impresso − R$ CDA ÷ PL| ≤ meia unidade da última casa do %PL");
+            }, ls -> 1.0, "mesma taxa e |%PL impresso − R$ CDA ÷ PL| ≤ meia unidade da última casa do %PL");
 
             pares.sort(Comparator.comparingInt((Par p) -> p.linhas().getFirst().ordem()));
             return new ResultadoConciliacao(cda.competencia(), t, pares, sobrasDoRelatorio(), sobrasDaCda(), caixa,
@@ -168,17 +224,91 @@ public class MotorConciliacao {
                 long porUnidade = s.posicoes().stream().filter(p -> !Double.isNaN(regra.erro(unidade.linhas(), p))).count();
                 long porPosicao = disputa.stream().filter(u -> !Double.isNaN(regra.erro(u.linhas(), posicao))).count();
                 int candidatos = (int) Math.max(porUnidade, porPosicao);
+                var concordancia = avaliar(unidade, posicao).concordancia();
                 pares.add(new Par(unidade.etapa(), unidade.linhas(), posicao,
                         evidencia(unidade.linhas(), posicao, s.custo()[i][j], unidade.regra()), candidatos,
-                        Confianca.deCandidatos(candidatos)));
+                        concordancia, Confianca.de(candidatos, concordancia)));
                 livresRel.removeAll(unidade.linhas());
                 livresCda.remove(posicao);
             }
         }
 
-        private void casar(Etapa etapa, List<List<Linha>> grupos, List<PosicaoCda> posicoes, Regra regra, String descricao) {
+        private void casar(Etapa etapa, List<List<Linha>> grupos, List<PosicaoCda> posicoes, Regra regra, Margem margem,
+                           String descricao) {
             var unidades = grupos.stream().map(g -> new Unidade(etapa, g, descricao)).toList();
-            registrar(resolver(unidades, posicoes, regra), unidades, regra);
+            registrar(desempatar(resolver(unidades, posicoes, regra), margem), unidades, regra);
+        }
+
+        // ------------------------------------------------------------------ desempate pelo histórico
+
+        /**
+         * Um par que o desempate mudou: a unidade ia para {@code antes} pelo menor erro e foi para {@code depois},
+         * trocando com {@code outra}. Custos são a soma dos dois pares envolvidos, antes e depois da troca.
+         */
+        private record Troca(Unidade unidade, PosicaoCda antes, PosicaoCda depois, Unidade outra, double custoAntes,
+                             double custoDepois, double margem, List<HistoricoDePares.Registro> registros) {}
+
+        private HistoricoDePares.Avaliacao avaliar(Unidade unidade, PosicaoCda posicao) {
+            return historico.avaliar(cda.competencia(), unidade.linhas().getFirst().devedor().orElseThrow(),
+                    IdentificadorEstavel.de(posicao));
+        }
+
+        /**
+         * Trocas entre dois pares da solução que põem mais pares de acordo com o histórico sem aumentar o erro
+         * total além do arredondamento do relatório (ver a documentação da classe). A cada rodada aplica a troca que
+         * mais ganha concordância e, empatando, a de menor aumento de erro (e, persistindo o empate, a primeira na
+         * ordem do documento). Cada unidade troca no máximo uma vez. Com histórico vazio, devolve a própria solução.
+         */
+        private Solucao desempatar(Solucao s, Margem margem) {
+            if (historico.estaVazio()) return s;
+            int n = s.unidades().size();
+            var at = s.atribuicao().clone();
+            var custo = s.custo();
+            var travada = new boolean[n];
+            var cache = new HashMap<Long, HistoricoDePares.Avaliacao>();
+            java.util.function.BiFunction<Integer, Integer, HistoricoDePares.Avaliacao> av = (i, j) -> cache.computeIfAbsent(
+                    (long) i * 1_000_003L + j, k -> avaliar(s.unidades().get(i), s.posicoes().get(j)));
+            while (true) {
+                int melhorA = -1, melhorB = -1, melhorGanho = 0;
+                double melhorDelta = 0, melhorLimite = 0;
+                for (int a = 0; a < n; a++) {
+                    if (at[a] < 0 || travada[a]) continue;
+                    for (int b = a + 1; b < n; b++) {
+                        if (at[b] < 0 || travada[b]) continue;
+                        int ja = at[a], jb = at[b];
+                        if (custo[a][jb] == AlgoritmoHungaro.PROIBIDO || custo[b][ja] == AlgoritmoHungaro.PROIBIDO) continue;
+                        int ganho = av.apply(a, jb).pontos() + av.apply(b, ja).pontos()
+                                - av.apply(a, ja).pontos() - av.apply(b, jb).pontos();
+                        if (ganho <= 0) continue;
+                        double delta = custo[a][jb] + custo[b][ja] - custo[a][ja] - custo[b][jb];
+                        double limite = Math.min(margem.de(s.unidades().get(a).linhas()),
+                                margem.de(s.unidades().get(b).linhas()));
+                        if (delta > limite + 1e-12) continue;
+                        if (ganho > melhorGanho || (ganho == melhorGanho && delta < melhorDelta - 1e-12)) {
+                            melhorA = a;
+                            melhorB = b;
+                            melhorGanho = ganho;
+                            melhorDelta = delta;
+                            melhorLimite = limite;
+                        }
+                    }
+                }
+                if (melhorA < 0) break;
+                int a = melhorA, b = melhorB, ja = at[a], jb = at[b];
+                double antes = custo[a][ja] + custo[b][jb], depois = custo[a][jb] + custo[b][ja];
+                var ua = s.unidades().get(a);
+                var ub = s.unidades().get(b);
+                trocas.add(new Troca(ua, s.posicoes().get(ja), s.posicoes().get(jb), ub, antes, depois, melhorLimite,
+                        av.apply(a, jb).registros()));
+                trocas.add(new Troca(ub, s.posicoes().get(jb), s.posicoes().get(ja), ua, antes, depois, melhorLimite,
+                        av.apply(b, ja).registros()));
+                at[a] = jb;
+                at[b] = ja;
+                travada[a] = travada[b] = true;
+            }
+            double total = 0;
+            for (int i = 0; i < n; i++) if (at[i] >= 0) total += custo[i][at[i]];
+            return new Solucao(s.unidades(), s.posicoes(), custo, at, s.valor(), total);
         }
 
         /**
@@ -202,6 +332,9 @@ public class MotorConciliacao {
             var individual = "|R$ relatório − R$ CDA| ≤ " + percentualDe(t.cotaRelativa()) + " do valor do relatório";
             var somada = "mesmo devedor; |soma das linhas − R$ CDA| ≤ " + percentualDe(t.cotaRelativa()) + " da soma";
             Regra regra = (ls, p) -> dentro(relativa(soma(ls), p), t.cotaRelativa());
+            // arredondamento da soma impressa (meia unidade de cada linha), relativo à soma, na escala da tolerância
+            Margem margem = ls -> soma(ls).signum() <= 0 ? 0 : razao(ls.stream().map(l -> meiaUnidade(l.valorMilhoes()))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add).divide(soma(ls), MathContext.DECIMAL64), t.cotaRelativa());
 
             // opções de cada devedor com 2+ linhas: nenhuma soma, ou um subconjunto de 2+ linhas somado. Um
             // subconjunto cuja soma não cabe em nenhuma cota não entra: só deixaria as linhas dele sem par.
@@ -252,7 +385,7 @@ public class MotorConciliacao {
                 while (k < opcoes.size() && ++escolha[k] == opcoes.get(k).size()) escolha[k++] = 0;
                 if (k == opcoes.size()) break;
             }
-            registrar(melhor, disputa, regra);
+            registrar(desempatar(melhor, margem), disputa, regra);
         }
 
         private List<List<Linha>> unitarias(java.util.function.Predicate<Linha> filtro) {
@@ -300,6 +433,11 @@ public class MotorConciliacao {
             var r = Taxa.doRelatorio(l);
             var c = Taxa.daCda(p);
             return r.isPresent() && c.isPresent() && r.get().mesma(c.get());
+        }
+
+        /** a ÷ b; infinito se b for zero (tolerância zero: todo par permitido tem erro zero e o valor não desempata). */
+        private static double razao(BigDecimal a, BigDecimal b) {
+            return b.signum() == 0 ? Double.POSITIVE_INFINITY : a.divide(b, MathContext.DECIMAL64).doubleValue();
         }
 
         /** Erro ÷ tolerância se couber; NaN se não couber. */
@@ -449,7 +587,66 @@ public class MotorConciliacao {
                                     .orElse("nenhuma posição ligada a esta linha")));
                 }
             }
+            livro.addAll(nomesTrocados());
+            livro.addAll(paresMudados());
             return livro;
+        }
+
+        /**
+         * A mesma posição (mesmo identificador estável) ligada, no trimestre anterior do histórico, a outro devedor.
+         * Não diz qual nome está certo: pode ser troca de nome do devedor, par errado num dos trimestres ou duas
+         * posições que dividem o identificador.
+         */
+        private List<Divergencia> nomesTrocados() {
+            var livro = new ArrayList<Divergencia>();
+            for (var par : pares) {
+                var id = IdentificadorEstavel.de(par.posicao());
+                if (id.isEmpty()) continue;
+                var anteriores = historico.noTrimestreAnterior(cda.competencia(), id.get());
+                if (anteriores.isEmpty()) continue;
+                var devedores = par.linhas().stream().map(l -> HistoricoDePares.normalizar(l.devedor().orElseThrow()))
+                        .collect(java.util.stream.Collectors.toSet());
+                if (anteriores.stream().anyMatch(r -> devedores.contains(HistoricoDePares.normalizar(r.devedor()))))
+                    continue;
+                var mes = anteriores.getFirst().competencia();
+                livro.add(new Divergencia(TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES, par.linhas(),
+                        Optional.of(par.posicao()),
+                        nomes(par.linhas()) + " em " + cda.competencia() + " e " + devedoresDe(anteriores) + " em " + mes,
+                        "a mesma posição nos dois trimestres: " + id.get().descricao() + " (" + cda.competencia() + ": "
+                                + par.posicao().caminho() + "; " + mes + ": " + caminhosDe(anteriores) + ")"));
+            }
+            return livro;
+        }
+
+        /** Para auditoria: cada par que não é o de menor erro porque o histórico desempatou. */
+        private List<Divergencia> paresMudados() {
+            var livro = new ArrayList<Divergencia>();
+            for (var x : trocas) {
+                var registros = x.registros();
+                var historicoLido = registros.isEmpty() ? "sem registro do par escolhido no histórico"
+                        : "no histórico, " + descrever(x.depois()) + " estava ligada a " + devedoresDe(registros) + " em "
+                        + registros.getFirst().competencia() + " (" + caminhosDe(registros) + ")";
+                livro.add(new Divergencia(TipoDivergencia.PAR_MUDOU_POR_DESEMPATE_HISTORICO, x.unidade().linhas(),
+                        Optional.of(x.depois()),
+                        nomes(x.unidade().linhas()) + ", " + Formato.milhoes(soma(x.unidade().linhas()))
+                                + "; pelo menor erro ficaria com " + x.antes().caminho() + " ("
+                                + Formato.reaisEmMilhoes(x.antes().valor()) + ") e " + nomes(x.outra().linhas()) + " com "
+                                + x.depois().caminho(),
+                        descrever(x.depois()) + ", " + Formato.reaisEmMilhoes(x.depois().valor()) + "; " + historicoLido
+                                + ". Trocar os dois pares muda o erro normalizado total de "
+                                + String.format(Locale.ROOT, "%.4f", x.custoAntes()) + " para "
+                                + String.format(Locale.ROOT, "%.4f", x.custoDepois()) + ", dentro do arredondamento do relatório ("
+                                + String.format(Locale.ROOT, "%.4f", x.margem()) + ")"));
+            }
+            return livro;
+        }
+
+        private static String devedoresDe(List<HistoricoDePares.Registro> registros) {
+            return String.join(" / ", registros.stream().map(HistoricoDePares.Registro::devedor).distinct().toList());
+        }
+
+        private static String caminhosDe(List<HistoricoDePares.Registro> registros) {
+            return String.join(", ", registros.stream().map(HistoricoDePares.Registro::caminho).distinct().toList());
         }
 
         // ------------------------------------------------------------------ redação

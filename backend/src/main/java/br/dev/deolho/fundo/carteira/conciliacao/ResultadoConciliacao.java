@@ -46,6 +46,11 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
      * Quantos candidatos a linha (ou a posição) tinha na etapa que a casou: 1 é alta, 2 é média, 3 ou mais é
      * baixa. Confiança baixa não quer dizer par errado; quer dizer que outro par também cabia na tolerância e
      * que a escolha foi pelo menor erro.
+     *
+     * <p>Com histórico de trimestres anteriores: um par que o histórico {@linkplain ConcordanciaHistorico#CONFIRMA
+     * confirma} sobe um nível (baixa → média, média → alta), porque a mesma ligação já tinha saído de outro par de
+     * documentos; um par que o histórico {@linkplain ConcordanciaHistorico#CONTRARIA contraria} fica baixa, por
+     * mais que o valor seja único. Sem histórico, é só a contagem de candidatos.
      */
     public enum Confianca {
         ALTA, MEDIA, BAIXA;
@@ -53,7 +58,23 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
         static Confianca deCandidatos(int candidatos) {
             return candidatos <= 1 ? ALTA : candidatos == 2 ? MEDIA : BAIXA;
         }
+
+        static Confianca de(int candidatos, ConcordanciaHistorico historico) {
+            var pelaContagem = deCandidatos(candidatos);
+            return switch (historico) {
+                case SEM_HISTORICO -> pelaContagem;
+                case CONFIRMA -> pelaContagem == BAIXA ? MEDIA : ALTA;
+                case CONTRARIA -> BAIXA;
+            };
+        }
     }
+
+    /**
+     * O que o histórico de trimestres anteriores ({@link HistoricoDePares}) diz do par: CONFIRMA se o devedor já
+     * estava ligado a esta mesma posição (pelo {@link IdentificadorEstavel}); CONTRARIA se a posição estava ligada a
+     * outro devedor; SEM_HISTORICO nos outros casos, inclusive devedor que ganhou posição nova.
+     */
+    public enum ConcordanciaHistorico { CONFIRMA, SEM_HISTORICO, CONTRARIA }
 
     /**
      * Os dois lados do par, lado a lado.
@@ -76,7 +97,7 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
 
     /** Uma ou mais linhas do relatório ligadas a uma posição da CDA. */
     public record Par(Etapa etapa, List<Linha> linhas, PosicaoCda posicao, Evidencia evidencia, int candidatos,
-                      Confianca confianca) {
+                      ConcordanciaHistorico historico, Confianca confianca) {
         public Par {
             linhas = List.copyOf(linhas);
         }
@@ -86,7 +107,13 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
         }
     }
 
-    public enum TipoDivergencia { TAXA_DIVERGE, VALOR_DIVERGE, PERCENTUAL_INCOERENTE, LINHAS_SOMADAS }
+    public enum TipoDivergencia {
+        TAXA_DIVERGE, VALOR_DIVERGE, PERCENTUAL_INCOERENTE, LINHAS_SOMADAS,
+        /** A mesma posição (mesmo {@link IdentificadorEstavel}) ligada a devedores diferentes em trimestres consecutivos. */
+        NOME_TROCADO_ENTRE_TRIMESTRES,
+        /** Para auditoria: o par não é o de menor erro; o histórico desempatou dentro do arredondamento do relatório. */
+        PAR_MUDOU_POR_DESEMPATE_HISTORICO
+    }
 
     /**
      * Onde as fontes (ou o relatório consigo mesmo) não dizem a mesma coisa. A redação é neutra: diz o que cada
