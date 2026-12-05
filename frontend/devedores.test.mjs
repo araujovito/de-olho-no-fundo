@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { milhoes, pontos, competencia, linkPagina, linkDocumento, trecho, ordenar, maiores, concentracaoConfere,
-  emissores, divergenciasDoDevedor, montarLinhaDoTempo, exposicaoValida, chaveValida } from './app/devedores.mjs';
+  emissores, divergenciasDoDevedor, montarLinhaDoTempo, exposicaoValida, chaveValida, posicaoNoPdf,
+  situacaoNoMes } from './app/devedores.mjs';
 
 const origem = (pagina, documentoId = 1350030) => ({ documentoId, pagina, x0: 16.392, y0: 408.07, x1: 523.92, y1: 411.55,
   url: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=' + documentoId });
@@ -27,6 +28,8 @@ test('o número abre o PDF oficial na página da linha e descreve o retângulo',
   assert.equal(linkDocumento(-1), null);
   assert.equal(trecho(origem(11)), 'página 11, retângulo x 16–524, y 408–412 (pontos do PDF)');
   assert.equal(trecho(null), 'Página não informada');
+  assert.equal(posicaoNoPdf(origem(11)), 'x 16–524 · y 408–412');
+  assert.equal(posicaoNoPdf({ pagina: 11 }), '');
 });
 
 test('ordena do maior para o menor, empate pelo nome, e soma o top 5 e o top 10 impressos', () => {
@@ -94,6 +97,8 @@ test('linha do tempo agrupa meses sem relatório, marca entrada e saída da API 
     ['PRESENTE', '2026-06', '2026-06', 'entrada'],
   ]);
   assert.equal(itens[1].meses, 2);
+  assert.deepEqual(itens.map(situacaoNoMes), ['No primeiro relatório lido', 'Sem relatório aceito', 'No relatório',
+    'Saída', 'Fora do relatório', 'Entrada']);
   assert.equal(itens[3].valorMilhoes, undefined);
   assert.deepEqual(montarLinhaDoTempo(null), []);
 });
