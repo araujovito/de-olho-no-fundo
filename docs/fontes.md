@@ -49,3 +49,20 @@ Decisões que decorrem disso:
 |---|---|---|---|
 | Composição da Carteira (CDA) | XML `urn:cda`, trimestral | Cada CRA com CNPJ e nome da **securitizadora**, vencimento, indexador, taxa e valor; cotas de outros fundos por CNPJ; títulos públicos | Devedor do CRA |
 | Relatório Gerencial | PDF, mensal | Tabela por **devedor**: setor, região, garantia, tipo, indexador, taxa, R$ mi e %PL; TOTAL igual ao PL | CNPJ de qualquer parte |
+
+### O que a leitura das quatro CDAs mostrou (QA, 05/12/2026)
+
+Achados que mudam a Fase 3 (conciliação):
+
+- **Nome não é chave.** A CDA de set/2026 saiu de outro gerador e perdeu os acentos na origem: "SECURITIZAÇÃO" vira "SECURITIZA  O", "Dólar" vira "D lar". E o mesmo CNPJ aparece com dois nomes no mesmo documento (08769451000108 como VIRGO e como RIZA). Qualquer ligação entre trimestres ou entre fontes usa CNPJ, nunca o nome.
+- **CNPJ do fundo investido também não é chave sozinho.** Em set/2026 dois fundos aparecem em duas linhas de COTAS cada (61080311000100 e 62871390000122), sem nada que distinga as linhas além de quantidade e valor. A chave de uma posição é documento + ordem; o relatório da gestora abre essas cotas em tranches, e é aí que a conciliação por soma de linhas entra.
+- **"OUT" é ambíguo.** O indexador OUT aparece tanto em "100% + spread" quanto em "104,5% / 106,5% + 0". O leitor guarda o código bruto; o significado é trabalho da conciliação.
+- **Emissor nem sempre é securitizadora.** Um título de crédito tem uma DTVM como emissor.
+- **A diferença de R$ 17,3 mi entre saldo e PL em jun/2026 está no documento**, não na leitura: duas leituras independentes (Java e Python) chegam ao mesmo número.
+- **O XSD oficial da CDA não foi localizado.** Os códigos de aplicação (`COD_TP_APLIC`) valem pelo que foi observado; em `TIT_PUB` os códigos 75 e 147 não são interpretados. Se 147 fosse operação compromissada, o vencimento gravado seria o do lastro (R$ 354,7 mi em jun/2026). Fica como pendência antes de qualquer cálculo por prazo.
+
+### Relatório Gerencial: o que o layout ensinou
+
+- A nota de rodapé é impressa **por cima** da tabela, na mesma altura de linhas dela e no mesmo tamanho de fonte (6 pt em set/2026). Ela é reconhecida por começar com marcador sobrescrito (¹ ²); nas células o marcador vem sempre no fim (`USD+¹`, `% CDI ²`). A cor também separa (nota cinza, tabela escura), mas foi preterida por ser mais frágil.
+- Em dez/2025 o cabeçalho não tem a coluna "Taxa", e a garantia longa da Packem está em fonte menor na mesma linha. Por isso as colunas da direita são reconhecidas pelo formato do valor e as centralizadas pelo centro da célula inteira.
+- Os cinco relatórios conferidos (dez/2025 a out/2026) fecham: soma das linhas dentro do arredondamento do TOTAL, e TOTAL igual ao PL da CDA nos quatro trimestres.
