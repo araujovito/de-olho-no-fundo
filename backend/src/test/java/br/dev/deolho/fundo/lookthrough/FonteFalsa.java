@@ -19,6 +19,13 @@ final class FonteFalsa implements ArquivoLocalFundosNet.Fonte {
     final List<String> listados = new ArrayList<>();
     final List<Long> baixados = new ArrayList<>();
     final Map<Long, Long> idTrocado = new HashMap<>();
+    private boolean shaReal;
+
+    /** O SHA-256 de verdade do conteúdo, em vez de {@code sha-<id>}; para quem confere o manifesto contra o disco. */
+    FonteFalsa shaReal() {
+        shaReal = true;
+        return this;
+    }
 
     static DocumentoListado cda(long id, YearMonth competencia, int versao, String status, String entrega) {
         return new DocumentoListado(
@@ -74,7 +81,7 @@ final class FonteFalsa implements ArquivoLocalFundosNet.Fonte {
                 URI.create("http://falso/" + id),
                 conteudo,
                 formato(conteudo),
-                "sha-" + id,
+                shaReal ? LookThroughDoDisco.sha256(conteudo) : "sha-" + id,
                 Instant.parse("2026-12-05T12:00:00Z"));
     }
 
