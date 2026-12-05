@@ -2,7 +2,7 @@
 
 Fase 5 do roteiro. O RURA11 tem parte do patrimônio em cotas de outros fundos, identificados na CDA só pelo CNPJ. Para saber a que o patrimônio está exposto, é preciso abrir a carteira desses fundos, na proporção que cabe ao RURA11, sem contar nada duas vezes e sem esconder o que não pôde ser aberto.
 
-Código: `backend/src/main/java/br/dev/deolho/fundo/carteira/lookthrough/` (cálculo, domínio: não conhece Fundos.NET, banco nem HTTP) e `backend/src/main/java/br/dev/deolho/fundo/lookthrough/` (coleta em disco, o adaptador entre o Fundos.NET e o cálculo; fica fora de `carteira` pela regra do `ArquiteturaTest`). Sem banco e sem API nesta entrega: o cálculo recebe carteiras e devolve um `ResultadoLookThrough` imutável.
+Código: `backend/src/main/java/br/dev/deolho/fundo/carteira/lookthrough/` (cálculo, domínio: não conhece Fundos.NET, banco nem HTTP) e `backend/src/main/java/br/dev/deolho/fundo/lookthrough/` (coleta em disco, o adaptador entre o Fundos.NET e o cálculo; fica fora de `carteira` pela regra do `ArquiteturaTest`). O cálculo recebe carteiras e devolve um `ResultadoLookThrough` imutável; a importação grava o resultado por competência, em versões, e a API o serve (ver [Persistência e API](#persistência-e-api)).
 
 ## O resultado em uma tabela
 
@@ -173,6 +173,81 @@ Na CDA: o CRA está em dez, mar e jun (66,07; 69,11; 72,22) e sai em set; o TPUO
 
 O TPUO abre (PL 153,77 = posições): o RURA11 tem 42,95% dele, e o que a CDA do TPUO declara é um depósito/título de IF de R$ 138,28 mi com emissor "DEFINIR" (CNPJ zerado) e R$ 15,03 mi em cotas de 06175696000173. O relatório descreve a fazenda como o ativo do veículo; a CDA do veículo não traz imóvel. Fica registrado como está.
 
+## Persistência e API
+
+### O que é gravado (migração `V7__lookthrough.sql`)
+
+| Tabela | Uma linha por | Proveniência |
+|---|---|---|
+| `lookthrough_versao` | cálculo de uma competência: regra e parâmetros, PL, totais direto / indireto detalhado / não detalhado, SHA-256 do conteúdo, data da importação | `documento_raiz` (id do Fundos.NET) |
+| `lookthrough_documento` | CDA usada: a do RURA11, a de cada fundo aberto e a de cada fundo cujo PL não sustentou a divisão | id, versão, entrega, data de geração, SHA-256 conferido contra o manifesto, data da coleta, nome no cadastro |
+| `lookthrough_exposicao` | posição direta, indireta detalhada ou fora do patrimônio (derivativo, fora das somas) | id do documento e caminho do nó XML; caminho de cotas desde o RURA11; nível; **emissor declarado** (`emissor_declarado_cnpj`), sem campo de devedor |
+| `lookthrough_nao_detalhada` | parcela não detalhada, com motivo e detalhe | o nó de origem (a cota na CDA de quem a detém, ou a posição não classificada) e, quando o detalhe vem dela, a CDA do investido |
+| `lookthrough_fundo_aberto` | fundo aberto por caminho | CDA usada, PL, posições, participação, defasagem, avisos da leitura |
+| `lookthrough_ligacao` e `_evidencia` | caso de recuperação (Consentini → TPUO, Portal Agro → Jatobá) | cada evidência com id do documento e página; o cadastro sem id; as lacunas declaradas |
+
+O banco confere o que pode: a soma das três partes é igual ao PL (`CHECK` em `lookthrough_versao`), toda linha aponta um documento registrado na mesma versão (chave estrangeira), emissor pessoa física não tem documento nem nome, e só a indireta tem fator.
+
+**Versões (regra 5 do produto).** O conteúdo de cada cálculo (todas as linhas, a regra e os parâmetros; não a data da importação) é resumido em SHA-256. Reimportar a competência com o mesmo conteúdo não grava nada. Conteúdo diferente (outra tolerância, um caso de recuperação novo, uma CDA reapresentada) vira a versão seguinte; a anterior fica como estava e é consultável com `?versao=N`. Duas importações simultâneas da mesma competência são serializadas por uma trava no banco.
+
+### Importação
+
+`LookThroughDoDisco` (pacote `lookthrough`) abre o diretório da coleta sem ir à rede, confere tamanho e SHA-256 de cada CDA do manifesto (um arquivo trocado depois da coleta para a importação inteira), calcula e achata o resultado com a proveniência (`LookThroughGravavel`). A gravação (`LookThroughGravado`) e o comando (`ImportarLookThrough`, `--fundo.importar-lookthrough=true`) ficam na raiz, fora do domínio. O diretório vem de `fundo.lookthrough.dados`; o script `scripts/importar-lookthrough.sh` o recebe pela variável `FUNDO_LOOKTHROUGH_DADOS` e monta como volume só de leitura.
+
+```
+FUNDO_LOOKTHROUGH_DADOS=/caminho/fundosnet ./scripts/importar-lookthrough.sh [AAAA-MM ...]
+```
+
+### API
+
+Todas em `/api/fundos/rura11/lookthrough`, com `?versao=N` opcional (sem ela, a mais recente):
+
+| GET | O que responde |
+|---|---|
+| `/` | competências gravadas, versão vigente, documento e data de coleta da CDA do RURA11, histórico de versões com a regra |
+| `/{AAAA-MM}` | PL; direta (e a parte dela que é PL menos posições), indireta detalhada e não detalhada, cada uma com % do PL e fonte; soma e conferência com o PL; não detalhado por motivo; total fora do patrimônio |
+| `/{AAAA-MM}/emissores?ordem=total\|direta\|indireta&limite=10` | maiores exposições por emissor declarado, direta e indireta separadas, a indireta por fundo investido, com o aviso de que emissor declarado não é devedor |
+| `/{AAAA-MM}/nao-detalhado` | cada parcela com motivo, detalhe, fundo, nível, caminho, documento e nó XML, documento do investido e data de coleta |
+| `/{AAAA-MM}/ligacoes-de-recuperacao` | os dois casos, com o valor do veículo na CDA do RURA11, como foi tratado (`ABERTO`, motivo do não detalhado ou `AUSENTE_NA_CARTEIRA`), evidências (documento e página) e lacunas |
+
+Cada número leva uma `fonte`: os ids dos documentos do Fundos.NET de onde saiu e o intervalo das datas de coleta (`coletadoEmDe`, `coletadoEmAte`); nas linhas, o `documentoId`, o `caminhoXml` e o `coletadoEm`. A competência vem em toda resposta.
+
+Exemplo, set/2026, da importação dos documentos reais (`LookThroughIT.documentosReaisSeDisponiveis`, que grava as respostas em `backend/target/lookthrough-api.json`), resumido:
+
+```json
+{
+  "competencia": "2026-09",
+  "versao": { "versao": 1, "regra": "proporção = valor da cota ÷ PL do investido; até 3 nível(is); ...", "conteudoSha256": "a5e7594a…" },
+  "patrimonioLiquido": 1645126021.13,
+  "direta": { "valor": 953719044.87, "percentualDoPl": 57.97,
+              "fonte": { "documentos": [1348746], "coletadoEmDe": "2026-12-05T11:54:38.366925Z", "coletadoEmAte": "2026-12-05T11:54:38.366925Z" } },
+  "diretaDiferencaSaldoPl": -195065.3,
+  "indiretaDetalhada": { "valor": 432471788.85545297, "percentualDoPl": 26.29,
+                         "fonte": { "documentos": [1348748, 1349497, 1360633, 1370324, 1371584, 1375824, 1375851, 1377838], "…": "…" } },
+  "indiretaNaoDetalhada": { "valor": 258935187.40454703, "percentualDoPl": 15.74, "fonte": { "documentos": [1348746, 1348748, "… 17 ids"], "…": "…" } },
+  "soma": 1645126021.13,
+  "somaIgualAoPl": true,
+  "naoDetalhadoPorMotivo": [ { "motivo": "PL_INCOERENTE", "valor": 212137454.19810186, "percentualDoPl": 12.89, "…": "…" }, "…" ]
+}
+```
+
+Uma parcela de `/2026-09/nao-detalhado`:
+
+```json
+{
+  "motivo": "PL_INCOERENTE",
+  "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+  "detalhe": "PL declarado 152333764.44; posições declaradas somam 197936907.79 (29.9% do PL)",
+  "valor": 79210541.32, "percentualDoPl": 4.81,
+  "cnpjFundo": "59521704000152", "nomeFundo": "QUATRO GERAÇÕES FI NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO - RESPONSABILIDADE LIMITADA",
+  "nivel": 1,
+  "documentoId": 1348746, "caminhoXml": "LISTA_ATIV/COTAS[9]", "documentoInvestidoId": 1386424,
+  "coletadoEm": "2026-12-05T11:54:38.366925Z"
+}
+```
+
+Os valores indiretos têm até 8 casas (a escala do cálculo); a apresentação arredonda, o dado não. Testes: `LookThroughGravavelTest` e `LookThroughDoDiscoTest` (unitários, no escopo do PITest), `LookThroughIT` (Testcontainers: idempotência, versão nova, respostas da API, `CHECK` da soma; e, com `FUNDOSNET_LOOKTHROUGH`, os quatro trimestres reais conferidos contra a tabela do início deste documento).
+
 ## Como reproduzir
 
 Os arquivos oficiais não vão para o Git. A coleta usa o `ClienteFundosNet` da Fase 2 (uma chamada por vez, 1,5 s entre chamadas, espera crescente, identificação genérica) e grava num diretório local com `manifesto.tsv` (id, competência, versão, situação, entrega, SHA-256) e `listagens/<cnpj>.tsv`. Um id do manifesto nunca é baixado de novo; a listagem guardada é reaproveitada.
@@ -205,5 +280,5 @@ Passada de 05/12/2026: 64 CDAs (4 do RURA11, 57 de 19 fundos de nível 1, 3 de n
 2. **PL incoerente responde pela maior parte do não detalhado** (R$ 160 a 240 mi por trimestre). Uma terceira fonte (o Informe Mensal da CVM de cada investido, com PL e cotas emitidas) diria qual dos dois números da CDA vale. Não foi usada: mudaria o critério para cotas detidas ÷ cotas emitidas, com os problemas descritos acima.
 3. **Fundos fora do Fundos.NET** (06175696000173 e outros três): se forem fundos comuns, a CDA está no portal de dados abertos da CVM.
 4. **Defasagem:** Ponto Rural (set/2026) e Field Máquinas (mar/2026) não têm CDA na competência. Com defasagem de 3 meses o Ponto Rural de set abriria pela CDA de jun; não foi ligado sem decisão do P.O.
-5. **Persistência e API:** não foram criadas (nem migração `V5`, nem controller). O cálculo é puro e recebe as carteiras; ligar ao banco depende de as CDAs dos investidos passarem a ser guardadas pelo coletor da Fase 2.
+5. **CDAs dos investidos fora do banco.** A importação lê as CDAs do diretório da coleta e guarda no banco só o resultado, com id, SHA-256 e data de coleta de cada documento usado (ver [Persistência e API](#persistência-e-api)); o arquivo em si continua só no diretório. Guardá-lo em `documento_fundosnet`, como as CDAs do RURA11, depende de o coletor da Fase 2 passar a baixar as dos investidos.
 6. **Página da nota 21 da DF** para o caso Jatobá.
