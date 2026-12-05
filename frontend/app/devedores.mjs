@@ -52,6 +52,21 @@ export function trecho(origem) {
   return 'página ' + origem.pagina + caixa;
 }
 
+/** Posição curta da linha na página, para caber numa célula: "x 16–524 · y 167–171". */
+export function posicaoNoPdf(origem) {
+  if (!origem || ![origem.x0, origem.y0, origem.x1, origem.y1].every(Number.isFinite)) return '';
+  const n = v => Math.round(v);
+  return `x ${n(origem.x0)}–${n(origem.x1)} · y ${n(origem.y0)}–${n(origem.y1)}`;
+}
+
+/** Situação de um item da linha do tempo em palavras (a tela não depende só de cor). */
+export function situacaoNoMes(item) {
+  if (item.situacao === 'PRESENTE') return item.marco === 'entrada' ? 'Entrada'
+    : item.marco === 'desde-o-inicio' ? 'No primeiro relatório lido' : 'No relatório';
+  if (item.situacao === 'AUSENTE') return item.marco === 'saida' ? 'Saída' : 'Fora do relatório';
+  return 'Sem relatório aceito';
+}
+
 /** Maior primeiro; empate pelo nome, para a ordem não depender da resposta. */
 export function ordenar(devedores) {
   return [...devedores].sort((a, b) => (b.valorMilhoes ?? -Infinity) - (a.valorMilhoes ?? -Infinity)
