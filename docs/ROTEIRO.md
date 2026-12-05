@@ -68,17 +68,18 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 
 ## 4. Backlog: fases e critérios de aceite
 
-### Fase 0: Fundação | quase pronta (v2)
+### Fase 0: Fundação | pronta (05/12/2026), com a ressalva do score de mutação abaixo
 **Responsáveis:** P.O. + DevOps
 - [x] Java 21, Spring Boot, Maven, PostgreSQL 16, Flyway, Redis 7 disponível, Compose, CI definido.
-- [ ] Subida ponta a ponta pelo Compose em ambiente limpo; publicar em `araujovito/de-olho-no-fundo`; CI verde no GitHub Actions.
-- [ ] **Guardas de qualidade desde o início:** ArchUnit para as fronteiras entre módulos (coleta, extração, conciliação, API), PITest com limite mínimo de mutação nos módulos de regra, e formatação verificada no CI.
+- [x] Subida ponta a ponta pelo Compose em ambiente limpo. **Homologado em 05/12/2026** a partir de uma cópia limpa do repositório (`git archive`, projeto Compose próprio `deolho-fundo-homolog`, volume novo, desmontado com `down -v` no fim): build e subida em 49 s com `--wait`, os três serviços saudáveis, `/actuator/health` = `UP`, Flyway aplicou V1 a V4 num banco vazio. O CI repete a subida pelo Compose a cada push.
+- [x] Publicar em `araujovito/de-olho-no-fundo` (repositório público); CI verde no GitHub Actions (as três últimas execuções do `main` em 05/12/2026, todas verdes).
+- [x] **Guardas de qualidade desde o início:** ArchUnit para as fronteiras entre módulos (coleta, extração, conciliação, API), PITest com limite mínimo de mutação nos módulos de regra, e formatação verificada no CI. **Feito:** `ArquiteturaTest` (7 fronteiras; o domínio é "carteira menos a leitura", então o `carteira.lookthrough` entra sem ajuste; uma violação real aceita e registrada, o `ProcessadorCda`); formatação com o palantir-java-format conferida no CI só nos arquivos alterados (`ferramentas/formatacao.sh`); mutação com limite de 91% ([qualidade.md](qualidade.md)). Porquês em [decisoes.md](decisoes.md). **Ressalva (05/12/2026):** medido com o código atual (que inclui a ligação entre trimestres, posterior à medição de `qualidade.md`), o score é 89% (611 de 688), abaixo do limite; os sobreviventes novos estão no desempate pelo histórico e no `HistoricoDePares`, e a subida para ≥ 91% está em andamento noutro branch.
 - **Pronto quando:** o app sobe pelo README a partir de ambiente limpo, o CI fica verde e um teste de arquitetura falha se a API importar a camada de coleta diretamente.
 
 ### Fase 1: Informe mensal | importação validada (v2)
 **Responsáveis:** Eng. de Dados + QA
 - [x] Informe Mensal FIAGRO da CVM: PL, cota patrimonial e cotistas conferidos com a ficha oficial; reimportação idempotente; reapresentação versionada.
-- [ ] Homologar o Compose e uma rodada da janela de 12 meses antes de agendar.
+- [x] Homologar o Compose e uma rodada da janela de 12 meses antes de agendar. **Feito em 05/12/2026**, no mesmo ambiente limpo da Fase 0: `./scripts/importar-informe.sh 2026-10` gravou 1 versão e a segunda execução, 0; a API devolve PL R$ 1.637.532.924,20, cota R$ 10,23 e 112.101 cotistas, os números da ficha oficial; competência não importada responde 404. A janela (`--janela`, 12 meses completos: dez/2025 a nov/2026) importou 10 competências novas, reconheceu out/2026 como já importada e tratou nov/2026 como ainda não publicada pela CVM (404 só no mês recém-encerrado); a segunda passada gravou 0. A série longa também subiu pelo Compose: `importar-serie-fii.sh` gravou 40 informes mensais e 13 trimestrais FII (0 na segunda passada) e, com os meses Fiagro, `GET /serie-longa` devolveu 57 meses de fev/2022 a out/2026 sem lacuna, como na seção abaixo. Agendar continua sendo decisão do Vitor (cron da máquina, README).
 - [x] **Série longa:** juntar `FII/DOC/INF_MENSAL` e `INF_TRIMESTRAL` (até 03/2025) ao `FIAGRO/DOC/INF_MENSAL` (desde 05/2025). Verificar onde está abril/2025; se não existir, a lacuna aparece como lacuna.
   **Feito (05/12/2026), conferido nos arquivos oficiais:** 57 meses, de fev/2022 a out/2026, **sem lacuna**. FII mensal de fev/2022 a mai/2025 (40 meses); Fiagro de jun/2025 a out/2026 (17 meses). **Abril/2025 está no informe mensal FII** (PL R$ 1.635.392.258,51, 86.703 cotistas, entregue em 12/05/2025); mai/2025 também veio como FII, e o ZIP Fiagro de 05/2025 não traz o RURA11. Primeiro ponto: fev/2022, PL R$ 600.311.737,55, 5.097 cotistas. Carteira do trimestral FII: 13 informes de 31/03/2022 (entregue sem ativo listado) a 31/03/2025 (84 ativos, R$ 1.608.628.687,29). Achado: em jun, jul e ago/2025 o Fiagro declara a cota igual ao PL; a série mostra o valor e marca a incoerência. Endpoint `GET /api/fundos/rura11/serie-longa`; mês sem fonte sai como `LACUNA`. Detalhes em `docs/fontes.md`.
 - **Pronto quando:** a série de PL e cota patrimonial cobre desde a entrada em bolsa (2022), com a fonte de cada ponto e as lacunas declaradas.
@@ -207,5 +208,5 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 ## 10. Próxima ação
 
 1. **Vitor:** entregar este roteiro ao Thoth e aprovar (ou ajustar) a nova ordem das fases.
-2. **Thoth:** fechar a Fase 0 (Compose, publicação, CI verde) e a homologação da Fase 1, sem abrir a Fase 2 antes do aceite.
+2. **Thoth:** ~~fechar a Fase 0 (Compose, publicação, CI verde) e a homologação da Fase 1~~ feito em 05/12/2026 (ver Fases 0 e 1).
 3. **Eng. de Dados:** primeira tarefa da Fase 2, registrar as condições de uso do Fundos.NET e coletar os quatro trimestres de CDA e os relatórios correspondentes.
