@@ -429,8 +429,10 @@ public class MotorConciliacao {
             }
             var total = relatorio.totalMilhoes();
             if (total.signum() > 0) {
-                var linhas = new ArrayList<>(relatorio.linhas());
-                linhas.sort(Comparator.comparingInt(Linha::ordem));
+                // só linhas com devedor: o caixa fica fora da conciliação também aqui (a própria extração já confere
+                // o %PL de todas as linhas, em RelatorioGerencial.verificar)
+                var linhas = relatorio.linhas().stream().filter(l -> l.devedor().isPresent())
+                        .sorted(Comparator.comparingInt(Linha::ordem)).toList();
                 for (var l : linhas) {
                     var calculado = l.valorMilhoes().multiply(CEM).divide(total, MathContext.DECIMAL64);
                     var tolerancia = meiaUnidade(l.percentualPl())
