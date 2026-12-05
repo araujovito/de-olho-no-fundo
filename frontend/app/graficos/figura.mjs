@@ -1,0 +1,122 @@
+// Peças comuns dos gráficos: a figura com duas versões do SVG (larga e compacta, trocadas por container query, sem
+// JS), title/desc, a tabela equivalente num <details> e o lugar da linha de fonte. Cores e fontes só por variável
+// CSS do design system; nenhum valor fixo de cor aqui.
+import { createElement as h, Fragment, useId } from 'react';
+
+export { h, Fragment };
+
+/** Larguras de desenho (unidades do viewBox, ≈ px): a compacta cabe em 360 px de tela sem reduzir o texto. */
+export const LARGO = 720;
+export const COMPACTO = 340;
+/** Abaixo disto (largura do contêiner da figura) entra a versão compacta. */
+export const PONTO_DE_TROCA = 560;
+
+// Uma regra por figura, repetida em cada uma (o componente não depende do CSS global). Seletores com prefixo gf-.
+const CSS = `.gf{container-type:inline-size;margin:0;color:var(--cor-texto);font-family:var(--fonte-sans)}
+.gf .gf-c{display:none}
+@container (max-width:${PONTO_DE_TROCA - 1}px){.gf .gf-l{display:none}.gf .gf-c{display:block}}
+.gf svg{display:block;width:100%;height:auto;overflow:visible}
+.gf text{font-family:var(--fonte-sans);font-variant-numeric:tabular-nums lining-nums;fill:var(--cor-texto)}
+.gf .gf-t2{fill:var(--cor-texto-2)}
+.gf .gf-cab{font-size:var(--tam-13);color:var(--cor-texto-2);margin:0 0 8px;font-variant-numeric:tabular-nums lining-nums}
+.gf .gf-tit{font-size:var(--tam-15);font-weight:600;margin:0 0 4px;color:var(--cor-texto)}
+.gf details{margin-top:8px;font-size:var(--tam-13)}
+.gf summary{cursor:pointer;color:var(--cor-texto-2);min-height:24px}
+.gf .gf-tab{overflow-x:auto}
+.gf table{border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums;font-size:var(--tam-13);margin-top:8px}
+.gf caption{text-align:left;color:var(--cor-texto-2);padding-bottom:4px}
+.gf th,.gf td{padding:4px 12px 4px 0;border-bottom:1px solid var(--cor-filete);text-align:left;vertical-align:top}
+.gf td.n,.gf th.n{text-align:right}
+.gf a:focus-visible{outline:2px solid var(--cor-marca);outline-offset:2px}
+.gf .gf-nota{font-size:var(--tam-12);color:var(--cor-texto-2);margin:8px 0 0}
+@media (forced-colors:active){.gf svg [data-marca]{forced-color-adjust:none}}`;
+
+/** Id estável e válido em url(#…) a partir do useId do React. */
+export function useIdGrafico(prefixo) {
+  return prefixo + '-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
+}
+
+/**
+ * Figura: título opcional, cabeçalho (competência, versão), as duas versões do SVG, nota, tabela equivalente e a
+ * linha de fonte (o nó que o cargo de Páginas passa, ex.: <LinhaDeFonte …/>).
+ *
+ * desenho(largura, ids) → { altura, conteudo } desenha uma versão; ids.titulo e ids.desc já estão no <svg>.
+ */
+export function Figura({ id, titulo, mostrarTitulo = true, cabecalho, descricao, desenho, tabela, nota, fonte,
+  compacto = true, rotuloTabela = 'Ver os números em tabela' }) {
+  const versoes = compacto ? [['l', LARGO], ['c', COMPACTO]] : [['l', LARGO]];
+  return h('figure', { className: 'gf', 'data-grafico': id.split('-')[0] },
+    h('style', null, CSS),
+    mostrarTitulo && titulo ? h('p', { className: 'gf-tit' }, titulo) : null,
+    cabecalho ? h('p', { className: 'gf-cab' }, cabecalho) : null,
+    versoes.map(([sufixo, largura]) => {
+      const ids = { titulo: `${id}-${sufixo}-t`, desc: `${id}-${sufixo}-d`, padrao: `${id}-${sufixo}` };
+      const { altura, conteudo } = desenho(largura, ids);
+      return h('svg', {
+        key: sufixo, className: compacto ? 'gf-' + sufixo : undefined, viewBox: `0 0 ${largura} ${altura}`,
+        width: largura, height: altura, role: 'img', 'aria-labelledby': ids.titulo + ' ' + ids.desc,
+        xmlns: 'http://www.w3.org/2000/svg',
+      },
+      h('title', { id: ids.titulo }, titulo),
+      h('desc', { id: ids.desc }, descricao),
+      conteudo);
+    }),
+    nota ? h('p', { className: 'gf-nota' }, nota) : null,
+    tabela ? h('details', null, h('summary', null, rotuloTabela), h('div', { className: 'gf-tab' }, tabela)) : null,
+    fonte ?? null);
+}
+
+/**
+ * Tabela equivalente: colunas [{ titulo, numero? }] e linhas de células (texto ou nó). A primeira coluna é o
+ * cabeçalho da linha (th scope=row).
+ */
+export function Tabela({ legenda, colunas, linhas }) {
+  return h('table', null,
+    h('caption', null, legenda),
+    h('thead', null, h('tr', null, colunas.map((c, i) =>
+      h('th', { key: i, scope: 'col', className: c.numero ? 'n' : undefined }, c.titulo)))),
+    h('tbody', null, linhas.map((l, r) => h('tr', { key: r }, l.map((cel, i) => i === 0
+      ? h('th', { key: i, scope: 'row' }, cel)
+      : h('td', { key: i, className: colunas[i]?.numero ? 'n' : undefined }, cel))))));
+}
+
+/**
+ * Hachura (textura, não cor) a 45° ou 135°, traço na cor de texto secundária sobre um fundo de dado. Usada para o
+ * que não foi detalhado e para confiança média/baixa.
+ */
+export function Hachura({ id, angulo = 45, fundo = 'var(--cor-dado-fundo)', traco = 'var(--cor-texto-2)', passo = 6,
+  espessura = 1.25 }) {
+  return h('pattern', { id, patternUnits: 'userSpaceOnUse', width: passo, height: passo,
+    patternTransform: `rotate(${angulo})` },
+  h('rect', { width: passo, height: passo, fill: fundo }),
+  h('line', { x1: 0, y1: 0, x2: 0, y2: passo, stroke: traco, strokeWidth: espessura }));
+}
+
+/** Texto do SVG em variável de tamanho do design system. */
+export function Texto({ x, y, tam = 12, peso, ancora, classe, base = 'middle', halo, fill, children, ...resto }) {
+  const estilo = { fontSize: `var(--tam-${tam})` };
+  if (fill) estilo.fill = fill; // no style, porque a regra .gf text da figura venceria o atributo
+  if (peso) estilo.fontWeight = peso;
+  if (halo) Object.assign(estilo, { paintOrder: 'stroke', stroke: halo, strokeWidth: 3, strokeLinejoin: 'round' });
+  return h('text', { x, y, textAnchor: ancora, dominantBaseline: base, className: classe, style: estilo, ...resto },
+    children);
+}
+
+/**
+ * Barra horizontal com a ponta de dados arredondada (4 px) e a base reta, crescendo do zero. Largura ≤ 0 não
+ * desenha nada (zero é zero, não uma barra mínima).
+ */
+export function caminhoBarra(x, y, largura, altura, raio = 4) {
+  if (!(largura > 0)) return null;
+  const r = Math.min(raio, largura, altura / 2);
+  const x1 = x + largura;
+  return `M${x} ${y}H${x1 - r}Q${x1} ${y} ${x1} ${y + r}V${y + altura - r}Q${x1} ${y + altura} ${x1 - r} ${y + altura}H${x}Z`;
+}
+
+/** Coluna vertical com a ponta de cima arredondada e a base reta. */
+export function caminhoColuna(x, base, largura, altura, raio = 4) {
+  if (!(altura > 0)) return null;
+  const r = Math.min(raio, altura, largura / 2);
+  const y = base - altura;
+  return `M${x} ${base}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + largura - r}Q${x + largura} ${y} ${x + largura} ${y + r}V${base}Z`;
+}
