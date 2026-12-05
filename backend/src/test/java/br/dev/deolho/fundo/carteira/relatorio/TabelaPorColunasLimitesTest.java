@@ -131,10 +131,8 @@ class TabelaPorColunasLimitesTest {
                 .p("2,0%", 200, 210, 120, 9)
                 .total(160, "2,0"));
         assertThat(devedores(r)).containsExactly("Grande");
-        assertThatThrownBy(() -> ler(new Pagina(1)
-                        .cabecalho()
-                        .p("Seção", 10, 30, 120, 9.1f)
-                        .total(140, "2,0")))
+        assertThatThrownBy(() -> ler(
+                        new Pagina(1).cabecalho().p("Seção", 10, 30, 120, 9.1f).total(140, "2,0")))
                 .isInstanceOf(DocumentoRecusado.class)
                 .hasMessageContaining("linha de total não encontrada (perfil teste)");
     }
@@ -169,8 +167,7 @@ class TabelaPorColunasLimitesTest {
                 .p("FIDC", 10, 30, 132)
                 .total(150, "1,0"));
         assertThat(devedores(r)).containsExactly("OPI Crédito FIDC");
-        assertThat(r.linhas().getFirst().origem())
-                .isEqualTo(new PalavraPdf.Retangulo(1, 10, 114, 210, 132));
+        assertThat(r.linhas().getFirst().origem()).isEqualTo(new PalavraPdf.Retangulo(1, 10, 114, 210, 132));
     }
 
     @Test
@@ -267,7 +264,8 @@ class TabelaPorColunasLimitesTest {
                 .p("3,0", 52, 58, 150);
         var r = ler(pagina);
         assertThat(devedores(r)).containsExactly("Hohl Jr", "Ana");
-        assertThat(r.linhas()).extracting(Linha::valorMilhoes)
+        assertThat(r.linhas())
+                .extracting(Linha::valorMilhoes)
                 .containsExactly(new java.math.BigDecimal("1.0"), new java.math.BigDecimal("2.0"));
     }
 
