@@ -21,7 +21,7 @@ export function mes(data) {
   const [y, m] = data.split('-');
   return m + '/' + y;
 }
-export function dia(data) { return data.split('-').reverse().join('/'); }
+export function dia(data) { return data ? data.split('-').reverse().join('/') : 'Não informado'; }
 export function selecionar(itens, busca, ordem) {
   const normalizar = v => v.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const q = normalizar(busca.trim());
@@ -33,4 +33,21 @@ export function validos(informes) {
     && [x.patrimonioLiquido, x.valorPatrimonialCota, x.numeroCotistas].every(Number.isFinite)
     && typeof x.fonteUrl === 'string'
     && /^https:\/\/(dados\.cvm\.gov\.br|fnet\.bmfbovespa\.com\.br)\//.test(x.fonteUrl));
+}
+
+export function carteiraValida(dados) {
+  return dados && typeof dados.competencia === 'string'
+    && /^\d{4}-(0[1-9]|1[0-2])-01$/.test(dados.competencia)
+    && Number.isSafeInteger(dados.documentoId) && dados.documentoId > 0
+    && dados.fonteUrl === 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=' + dados.documentoId
+    && Number.isSafeInteger(dados.versao) && dados.versao > 0
+    && Number.isSafeInteger(dados.posicoesRestritas) && dados.posicoesRestritas >= 0
+    && Number.isFinite(dados.patrimonioLiquido) && dados.patrimonioLiquido > 0
+    && Array.isArray(dados.posicoes) && dados.posicoes.every(p => p && Number.isSafeInteger(p.ordem)
+      && p.ordem > 0 && typeof p.caminhoXml === 'string' && p.caminhoXml.length > 0
+      && (p.emissorNome === null || typeof p.emissorNome === 'string')
+      && (p.emissorCnpj === null || (typeof p.emissorCnpj === 'string' && /^[0-9]{14}$/.test(p.emissorCnpj)))
+      && (p.vencimento === null || (typeof p.vencimento === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.vencimento)))
+      && Number.isFinite(p.valor) && p.estadoDevedor === 'NAO_CONFIRMADO')
+    && new Set(dados.posicoes.map(p => p.ordem)).size === dados.posicoes.length;
 }
