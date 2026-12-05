@@ -79,7 +79,8 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 **Responsáveis:** Eng. de Dados + QA
 - [x] Informe Mensal FIAGRO da CVM: PL, cota patrimonial e cotistas conferidos com a ficha oficial; reimportação idempotente; reapresentação versionada.
 - [ ] Homologar o Compose e uma rodada da janela de 12 meses antes de agendar.
-- [ ] **Série longa:** juntar `FII/DOC/INF_MENSAL` e `INF_TRIMESTRAL` (até 03/2025) ao `FIAGRO/DOC/INF_MENSAL` (desde 05/2025). Verificar onde está abril/2025; se não existir, a lacuna aparece como lacuna.
+- [x] **Série longa:** juntar `FII/DOC/INF_MENSAL` e `INF_TRIMESTRAL` (até 03/2025) ao `FIAGRO/DOC/INF_MENSAL` (desde 05/2025). Verificar onde está abril/2025; se não existir, a lacuna aparece como lacuna.
+  **Feito (05/12/2026), conferido nos arquivos oficiais:** 57 meses, de fev/2022 a out/2026, **sem lacuna**. FII mensal de fev/2022 a mai/2025 (40 meses); Fiagro de jun/2025 a out/2026 (17 meses). **Abril/2025 está no informe mensal FII** (PL R$ 1.635.392.258,51, 86.703 cotistas, entregue em 12/05/2025); mai/2025 também veio como FII, e o ZIP Fiagro de 05/2025 não traz o RURA11. Primeiro ponto: fev/2022, PL R$ 600.311.737,55, 5.097 cotistas. Carteira do trimestral FII: 13 informes de 31/03/2022 (entregue sem ativo listado) a 31/03/2025 (84 ativos, R$ 1.608.628.687,29). Achado: em jun, jul e ago/2025 o Fiagro declara a cota igual ao PL; a série mostra o valor e marca a incoerência. Endpoint `GET /api/fundos/rura11/serie-longa`; mês sem fonte sai como `LACUNA`. Detalhes em `docs/fontes.md`.
 - **Pronto quando:** a série de PL e cota patrimonial cobre desde a entrada em bolsa (2022), com a fonte de cada ponto e as lacunas declaradas.
 
 ### Fase 2: Coleta e extração da carteira (nova)
@@ -156,8 +157,8 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 
 | Fonte | O que traz | Formato | Periodicidade | Situação |
 |---|---|---|---|---|
-| CVM, `FIAGRO/DOC/INF_MENSAL` | PL, cota patrimonial, cotistas, totais por tipo de ativo | ZIP/CSV `;` latin-1 | Mensal, desde 05/2025 | Em uso (Fase 1) |
-| CVM, `FII/DOC/INF_TRIMESTRAL` e `INF_MENSAL` | Carteira ativo a ativo e informe do período FII | ZIP/CSV | Até 03/2025 para o RURA11 | Fase 1 (série longa) |
+| CVM, `FIAGRO/DOC/INF_MENSAL` | PL, cota patrimonial, cotistas, totais por tipo de ativo | ZIP/CSV `;` latin-1 | Mensal, desde 05/2025 (o RURA11, desde 06/2025) | Em uso (Fase 1) |
+| CVM, `FII/DOC/INF_TRIMESTRAL` e `INF_MENSAL` | Carteira ativo a ativo e informe do período FII | ZIP/CSV | Para o RURA11: mensal de 02/2022 a 05/2025; trimestral até 31/03/2025 | Em uso (Fase 1, série longa) |
 | Fundos.NET, CDA | Posição por ativo: securitizadora, taxa, vencimento, valor; cotas por CNPJ | XML `urn:cda` | Trimestral, até 45 dias | Fase 2 |
 | Fundos.NET, Relatório Gerencial | Devedor, setor, região, garantia, taxa, R$, %PL; texto sobre provisões | PDF | Mensal | Fase 2 |
 | Fundos.NET, Demonstrações Financeiras | Lista anual auditada de ativos | PDF | Anual (jun) | Fase 3 (gabarito) |
