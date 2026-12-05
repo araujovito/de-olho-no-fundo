@@ -275,7 +275,7 @@ export default async function PaginaLookThrough({ searchParams }) {
           <div><label htmlFor="competencia">Competência da CDA</label>
             <select id="competencia" name="competencia" defaultValue={selecionada}>
               {meses.map(m => <option key={m} value={m}>{competencia(m)}</option>)}</select></div>
-          <button type="submit" className="credito-buscar">Consultar</button>
+          <button type="submit" className="botao">Consultar</button>
         </form>}
         <p className="muted">A CDA é trimestral e chega até 45 dias depois do fim do mês: estes números são de{' '}
           {competencia(selecionada)}, não de hoje. Só aparecem cálculos aptos à publicação; posições com prazo de

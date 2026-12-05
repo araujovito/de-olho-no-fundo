@@ -47,7 +47,7 @@ export default function Posicao({ cota, devedores, relatorio, naoDetalhado }) {
         <div><label htmlFor="cotas-pessoais">Quantidade de cotas</label>
           <input id="cotas-pessoais" inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={13}
             placeholder={cotas ? inteiro.format(cotas) : 'Ex.: 250'} value={texto} onChange={e => setTexto(e.target.value)} /></div>
-        <button type="submit" className="credito-buscar">Guardar neste navegador</button>
+        <button type="submit" className="botao">Guardar neste navegador</button>
         {cotas && <button type="button" className="botao-secundario" onClick={apagar}>Apagar</button>}
       </form>
       <p className="result" aria-live="polite">{aviso}</p>

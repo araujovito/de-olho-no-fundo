@@ -7,12 +7,14 @@ import LinhaDeFonte from './componentes/LinhaDeFonte';
 import TabelaDados, { ColunaNumero } from './componentes/TabelaDados';
 import { casasDaColuna, numeroFixo } from './componentes/formato.mjs';
 import { DecomposicaoPl, OQueMudou, SerieLonga, decomposicaoDoLookThrough, devedoresDaExposicao } from './graficos/index.mjs';
+import { mesesDaSerie } from './graficos/SerieLonga.mjs';
 import { compararTrimestres } from './graficos/OQueMudou.mjs';
 import { competencia, linkDocumento, pontos } from './devedores.mjs';
 import { contarMudancas, frasesDoSlope, nomesQueMudaram, plural, respostaConcentracao, respostaDoPl } from './narrativa.mjs';
 import { dia, mes, ptInt } from './dados.mjs';
 
-const pct2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+// Na frase-resposta, uma casa (como no look-through e na concentração); a tabela do gráfico guarda as duas casas.
+const pct1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 function SemDado({ estado, sem, ausente, erro }) {
   return <Aviso>{estado === 'sem-api' ? sem : estado === 'ausente' ? ausente : erro}</Aviso>;
@@ -27,9 +29,11 @@ export function Concentracao({ estado, exposicao }) {
     {!r ? <SemDado estado={estado} sem="A concentração vem da API do projeto, que não está configurada aqui."
       ausente="Não há Relatório Gerencial aceito para somar os maiores devedores. Nenhum valor foi estimado."
       erro="Não foi possível consultar a concentração agora." /> : <>
+      <div className="lado-a-lado">
       <p className="resposta"><strong className="num-resposta">{pontos(r.grupos[0].percentualPl)} do PL</strong>{' '}
         está com os 5 maiores devedores em {competencia(exposicao.competencia)}
         {r.grupos[1] && <>; os 10 maiores somam {pontos(r.grupos[1].percentualPl)}</>}.</p>
+      <div>
       <TabelaDados rotulo="Concentração nos maiores devedores">
         <thead><tr><th scope="col">Grupo</th><th scope="col" className="numero">Valor (R$ mi)</th>
           <th scope="col" className="numero">% do PL</th><th scope="col" className="numero">% do total</th></tr></thead>
@@ -50,6 +54,8 @@ export function Concentracao({ estado, exposicao }) {
       </TabelaDados>
       <p className="legenda">% do PL soma os percentuais impressos; % do total é R$ ÷ total da tabela. Concentração é a soma
         dos maiores valores; não é nota de risco.</p>
+      </div>
+      </div>
       <LinhaDeFonte documento="Relatório Gerencial" url={exposicao.relatorio?.url} id={exposicao.relatorio?.documentoId}
         competencia={exposicao.competencia} coletadoEm={exposicao.relatorio?.coletadoEm} />
     </>}
@@ -67,23 +73,20 @@ export function ComoOPlSeDivide({ estado, lt }) {
     {!item || !r ? <SemDado estado={estado} sem="A divisão do PL vem da API do projeto, que não está configurada aqui."
       ausente="Não há look-through por devedor publicado para a CDA mais recente. Nenhum valor foi estimado."
       erro="Não foi possível consultar a divisão do PL agora." /> : <>
-      <p className="resposta"><strong className="num-resposta">{pct2.format(r.percentual)}% do PL</strong>{' '}
+      <p className="resposta"><strong className="num-resposta">{pct1.format(r.percentual)}% do PL</strong>{' '}
         chega a um devedor com nome em {competencia(item.competencia)}
         {r.indiretaParaNoEmissor ? ', tudo pela carteira direta' : ''}. O resto fica no emissor declarado, em caixa e títulos
-        sem devedor, ou não pôde ser aberto.</p>
-      <DecomposicaoPl competencias={[item]} titulo={`Como o PL se divide em ${competencia(item.competencia)}`}
+        sem devedor, ou não pôde ser aberto.{r.indiretaParaNoEmissor && <> A parte indireta
+        {r.percentualAteEmissor !== null ? ' (' + pct1.format(r.percentualAteEmissor) + '% do PL)' : ''} para no emissor porque
+        nenhum Fiagro investido publica Relatório Gerencial, o único documento que nomeia o devedor.</>}</p>
+      <DecomposicaoPl competencias={[item]} painelB={false} titulo={`Como o PL se divide em ${competencia(item.competencia)}`}
         fonte={<>
           <LinhaDeFonte documento="CDA do RURA11" url={linkDocumento(lt.documentoCdaRaiz)} id={lt.documentoCdaRaiz}
             competencia={lt.competencia} coletadoEm={lt.coletadoEmCdaRaiz} />
           <LinhaDeFonte documento="Relatório Gerencial" url={linkDocumento(lt.documentoRelatorioRaiz)} id={lt.documentoRelatorioRaiz}
             competencia={lt.competencia} />
         </>} />
-      {r.indiretaParaNoEmissor && <Aviso role="note" titulo="Por que &quot;Indireta, com devedor&quot; é R$ 0,00.">
-        O RURA11 tem cotas de outros Fiagros, e a CDA de cada um diz o emissor de cada título, mas não o devedor. O nome do
-        devedor só aparece no Relatório Gerencial, e nenhum fundo investido publica Relatório Gerencial no Fundos.NET. Por
-        isso a parte indireta{r.percentualAteEmissor !== null ? ' (' + pct2.format(r.percentualAteEmissor) + '% do PL)' : ''} para
-        no emissor. É o que os documentos permitem afirmar hoje, não uma falha de leitura.</Aviso>}
-      <p className="legenda"><a href={'/lookthrough?competencia=' + item.competencia}>Look-through de {competencia(item.competencia)}</a>:
+      <p className="mais"><a href={'/lookthrough?competencia=' + item.competencia}>Look-through de {competencia(item.competencia)}</a>:
         as competências anteriores, os maiores emissores declarados, cada parcela não detalhada com o nó do XML e os casos
         de recuperação.</p>
     </>}
@@ -117,12 +120,11 @@ export function OQueMudouSecao({ estado, antes, depois }) {
           <LinhaDeFonte documento="Relatório Gerencial" url={depois.relatorio?.url} id={depois.relatorio?.documentoId}
             competencia={depois.competencia} coletadoEm={depois.relatorio?.coletadoEm} />
         </>} />
-      {renomes.length > 0 && <Aviso role="note" bloco titulo="Nomes parecidos entre os dois relatórios.">
-        <p>{renomes.map((p, i) => <span key={p.chaveAntes + p.chaveDepois}>{i > 0 && '; '}&quot;{p.antes}&quot; em {ca} e
-          &quot;{p.depois}&quot; em {cd}</span>)}. O gráfico mostra cada nome como o relatório o escreve, um que saiu e outro
-          que entrou, sem juntar os dois. Quando um crédito em recuperação vira cota de um fundo veículo, a ligação e as
-          evidências de cada passo estão em{' '}
-          <a href={'/lookthrough?competencia=' + depois.competencia + '#recuperacao'}>Casos de recuperação</a>.</p></Aviso>}
+      {renomes.length > 0 && <p className="legenda"><strong>Nomes parecidos entre os dois relatórios:</strong>{' '}
+        {renomes.map((p, i) => <span key={p.chaveAntes + p.chaveDepois}>{i > 0 && '; '}&quot;{p.antes}&quot; em {ca} e
+          &quot;{p.depois}&quot; em {cd}</span>)}. O gráfico mostra cada nome como o relatório o escreve, sem juntar os dois.
+          Crédito em recuperação que virou cota de fundo veículo:{' '}
+          <a href={'/lookthrough?competencia=' + depois.competencia + '#recuperacao'}>casos de recuperação</a>.</p>}
     </>}
   </section>;
 }
@@ -150,25 +152,11 @@ export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
       <tbody>{docs.map(d => <tr key={d.nome}><th scope="row">{d.href ? <a href={d.href} target={d.href.startsWith('/') ? undefined : '_blank'}
         rel="noreferrer">{d.nome}</a> : d.nome}</th><td>{d.quem}</td><td>{d.comp}</td><td>{d.detalhe}</td></tr>)}</tbody>
     </TabelaDados>}
-    <h3>Método</h3>
-    <ul className="lista-metodo">
-      <li><strong>Leitura.</strong> CSV da CVM, XML da CDA e a tabela do Relatório Gerencial pelas coordenadas do PDF.
-        Documento cuja soma não fecha com o total ou com o PL é recusado, com o motivo.</li>
-      <li><strong>Conciliação.</strong> Cada linha do relatório é ligada a uma posição da CDA em cinco etapas, com etapa e
-        confiança registradas; o que as fontes discordam vai para o livro de divergências, sem escolher lado.</li>
-      <li><strong>Look-through.</strong> A cota de cada Fiagro investido é aberta na proporção do RURA11, até três níveis,
-        sem contar nada duas vezes; o que não abre fica como não detalhado, com o motivo.</li>
-      <li><strong>Versões.</strong> Documento reapresentado ou regra nova viram versão nova; a anterior continua consultável.</li>
-    </ul>
-    <p className="legenda">Método completo e números conferidos: <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/conciliacao.md">conciliação</a>,{' '}
+    <p className="legenda">Método (leitura com autoverificação, conciliação em cinco etapas, look-through, versões) e
+      números conferidos: <a href="/sobre#metodo">Sobre o projeto</a>, <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/conciliacao.md">conciliação</a>,{' '}
       <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/lookthrough.md">look-through</a>,{' '}
-      <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/fontes.md">fontes e limites</a>.{' '}
-      <a href="/sobre">Sobre o projeto</a>.</p>
-    <p className="atribuicao">Contém dados do <a href="https://dados.cvm.gov.br/">Portal de Dados Abertos da CVM</a>, disponibilizados sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. Documentos do Fundos.NET (CDA e Relatório Gerencial) são do administrador e da gestora do fundo; o site mostra números derivados e aponta para o original, sem servir o arquivo.</p>
-    <p className="muted">Esta ficha não atribui devedor sem evidência e não é recomendação de investimento nem avaliação de
-      crédito: não dá nota de risco, só mostra o que os documentos declaram, com a fonte. Cota patrimonial é o patrimônio
-      líquido dividido pelo número de cotas, informada à CVM uma vez por mês; o preço é quanto a cota foi negociada na bolsa
-      num dia. O site mostra só a cota patrimonial (a licença da B3 não permite publicar o preço).</p>
+      <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/fontes.md">fontes e limites</a>. As posições
+      da CDA, com filtro, e a consulta de CRA por código estão em <a href="/carteira">Carteira</a>.</p>
     <details className="historico" id="ficha-tecnica">
       <summary>Ficha técnica do fundo</summary>
       <FichaChaveValor itens={[
@@ -209,3 +197,25 @@ export function Historico({ estado, serie, series }) {
   </section>;
 }
 
+
+const mi = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Resumo da série longa na home: o primeiro e o último mês com PL, quantos meses e o link para /historico. */
+export function ResumoHistorico({ estado, serie }) {
+  const meses = serie ? mesesDaSerie(serie) : [];
+  const comPl = meses.map(m => ({ competencia: m.competencia, pl: m.regimes.FIAGRO?.pl ?? m.regimes.FII?.pl ?? null }))
+    .filter(m => m.pl !== null);
+  const [primeiro, ultimo] = [comPl[0], comPl.at(-1)];
+  const semInforme = meses.length - comPl.length;
+  return <section id="historico" className="secao" aria-labelledby="titulo-historico">
+    <div className="secao-cab"><h2 id="titulo-historico">Como o patrimônio evoluiu?</h2>
+      {primeiro && <span className="data-base">Informes mensais da CVM · <strong>{competencia(primeiro.competencia.slice(0, 7))}</strong> a <strong>{competencia(ultimo.competencia.slice(0, 7))}</strong></span>}</div>
+    {!primeiro ? <SemDado estado={estado} sem="A série longa vem da API do projeto, que não está configurada aqui."
+      ausente="A série longa ainda não foi importada. Nenhum valor foi estimado."
+      erro="Não foi possível consultar a série longa agora." />
+      : <p className="resposta-curta">PL de R$ {mi.format(primeiro.pl / 1e6)} mi em {competencia(primeiro.competencia.slice(0, 7))} e
+        R$ {mi.format(ultimo.pl / 1e6)} mi em {competencia(ultimo.competencia.slice(0, 7))}, em {plural(meses.length, 'mês', 'meses')}
+        {semInforme ? <>, {plural(semInforme, 'mês', 'meses')} sem informe</> : ' sem lacuna'}.{' '}
+        <a href="/historico">PL e cota patrimonial mês a mês</a>, com a troca do informe FII para o Fiagro em 06/2025.</p>}
+  </section>;
+}

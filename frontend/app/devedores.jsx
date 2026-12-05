@@ -111,7 +111,7 @@ export default function Devedores({ estado, exposicao, livro, meses, selecionada
   const casas = { valor: casasDaColuna(lista.map(d => d.valorMilhoes), { minimo: 1 }),
     pl: casasDaColuna(lista.map(d => d.percentualPl), { minimo: 1 }) };
   const comum = { ligacao, livro, competenciaExposicao: exposicao.competencia, relatorio, casas, sparklines,
-    ancora: todos ? '/?competencia=' + exposicao.competencia : '' };
+    ancora: '/divergencias?competencia=' + exposicao.competencia };
   const fonte = <LinhaDeFonte documento="Relatório Gerencial" url={relatorio.url} id={relatorio.documentoId}
     competencia={exposicao.competencia} coletadoEm={relatorio.coletadoEm} />;
   return <section id="devedores" className="secao pergunta" aria-labelledby="titulo-devedores">
@@ -125,34 +125,37 @@ export default function Devedores({ estado, exposicao, livro, meses, selecionada
           {meses.map(m => <option key={m.competencia} value={m.competencia}>
             {competencia(m.competencia)}{m.temCda ? ' (com CDA)' : ''}</option>)}
         </select></div>
-      <button type="submit" className="credito-buscar">Consultar</button>
+      <button type="submit" className="botao">Consultar</button>
     </form>}
     {!ligacao ? <Aviso>Não há conciliação com CDA até este mês: o relatório é mostrado sem ligação ao ativo.</Aviso>
       : !ligacao.mesmoMes && <Aviso role="note"><strong>Mês sem CDA.</strong> Valores do relatório de{' '}
-        {competencia(exposicao.competencia)}. A ligação ao ativo (securitizadora/emissor, nó do XML, etapa e confiança) vem da{' '}
+        {competencia(exposicao.competencia)}; a ligação ao ativo vem da{' '}
         <a href={ligacao.cda.url} target="_blank" rel="noreferrer">CDA de {competencia(ligacao.competenciaCda)}</a>, o último
-        trimestre com CDA, e não acompanha o que mudou depois dele. Devedor que entrou depois fica sem ativo ligado.</Aviso>}
+        trimestre com CDA{todos ? ', e não acompanha o que mudou depois dele. Devedor que entrou depois fica sem ativo ligado' : ''}.</Aviso>}
     <DevedoresMaiores titulo={`${Math.min(VISIVEIS, lista.length)} maiores devedores em ${competencia(exposicao.competencia)}, por % do PL`}
       competencia={exposicao.competencia} itens={devedoresDaExposicao(exposicao, livro)} limite={VISIVEIS} fonte={fonte}
       nota="% do PL e R$ como impressos no relatório. Divergência é a palavra escrita ao lado da barra; textura marca ligação à CDA de confiança média ou baixa. Não é nota de risco." />
-    <h3>{todos ? `Os ${lista.length} devedores, com a origem de cada linha` : `Os ${Math.min(VISIVEIS, lista.length)} maiores, com a origem de cada linha`}</h3>
+    {todos && <>
+    <h3>Os {lista.length} devedores, com a origem de cada linha</h3>
     <p className="legenda">Devedor é o nome que a gestora dá a cada linha do{' '}
       <a href={relatorio.url} target="_blank" rel="noreferrer">Relatório Gerencial de {competencia(exposicao.competencia)}</a>
       {' '}(Fundos.NET, documento {relatorio.documentoId}). Valor e % do PL abrem o documento na página da linha;
       "p. N, linha M" abre o endereço completo da linha.{sparklines && <> <EscalaDaSparkline escala={sparklines.escala}
         competencias={sparklines.meses} /></>}</p>
-    <Tabela lista={todos ? lista : lista.slice(0, VISIVEIS)} inicio={0}
-      rotulo={todos ? 'Todos os devedores' : 'Os ' + VISIVEIS + ' maiores devedores'} {...comum} />
-    {!todos && lista.length > VISIVEIS && <p className="mais"><a href={'/devedores?competencia=' + exposicao.competencia}>
-      Todos os {lista.length} devedores de {competencia(exposicao.competencia)}</a>, com a origem de cada linha.</p>}
-    {exposicao.linhasSemDevedor?.length > 0 && <p className="legenda">Linhas sem devedor (caixa e equivalentes):{' '}
+    <Tabela lista={lista} inicio={0}
+      rotulo="Todos os devedores" {...comum} />
+    </>}
+    {!todos && <p className="mais"><a href={'/devedores?competencia=' + exposicao.competencia}>
+      Os {lista.length} devedores de {competencia(exposicao.competencia)}</a>, cada um com a página e a linha do relatório
+      (&quot;ver origem&quot;), a securitizadora na CDA, o setor, a garantia e o % do PL por trimestre.</p>}
+    {todos && exposicao.linhasSemDevedor?.length > 0 && <p className="legenda">Linhas sem devedor (caixa e equivalentes):{' '}
       {exposicao.linhasSemDevedor.map((l, i) => <span key={l.ordem}>{i > 0 && '; '}
         <a href={linkPagina(l.origem)} target="_blank" rel="noreferrer">{l.setor}</a> {milhoes(l.valorMilhoes)}</span>)}.</p>}
-    {fonte}
-    <p className="legenda">Securitizadora/emissor é quem a CDA declara como emissor do título; não é o devedor. Etapa e
+    {todos && fonte}
+    {todos && <p className="legenda">Securitizadora/emissor é quem a CDA declara como emissor do título; não é o devedor. Etapa e
       confiança dizem como a linha do relatório foi ligada à posição da CDA. Provisão para perda: o texto do relatório
       ainda não é extraído; consulte o documento de cada mês.
-      {ligacao?.mesmoMes ? ' Divergência: "Sim" quando o relatório e a CDA discordam sobre a linha (detalhe em "Onde as fontes divergem?").'
-        : ' A coluna de divergência só aparece em mês com CDA.'}</p>
+      {ligacao?.mesmoMes ? ' Divergência: "Sim" quando o relatório e a CDA discordam sobre a linha (detalhe no livro de divergências).'
+        : ' A coluna de divergência só aparece em mês com CDA.'}</p>}
   </section>;
 }

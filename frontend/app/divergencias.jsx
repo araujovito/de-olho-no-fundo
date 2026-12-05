@@ -1,5 +1,6 @@
-// "Onde as fontes divergem?": contagem do livro por tipo, as maiores diferenças de valor em dumbbell (os dois lados,
-// sem escolher um) e o livro inteiro, com os dois lados de cada entrada.
+// "Onde as fontes divergem?": contagem do livro por tipo e as maiores diferenças de valor em dumbbell (os dois lados,
+// sem escolher um). Na home para aí e liga para /divergencias, que acrescenta o livro inteiro, com os dois lados de
+// cada entrada.
 import Aviso from './componentes/Aviso';
 import LinhaDeFonte from './componentes/LinhaDeFonte';
 import { Divergencias as GraficoDivergencias, divergenciasDeValor, tipoCurto } from './graficos/index.mjs';
@@ -33,7 +34,7 @@ function fonteDoLado(livro, lado) {
   return (livro?.divergencias ?? []).map(d => d[lado]?.fonte).find(f => f?.documentoId) ?? null;
 }
 
-export default function Divergencias({ estado, livro, competenciaExposicao, plMilhoes }) {
+export default function Divergencias({ estado, livro, competenciaExposicao, plMilhoes, completo = false }) {
   const tipos = divergenciasPorTipo(livro);
   const rel = fonteDoLado(livro, 'relatorio'), cda = fonteDoLado(livro, 'cda');
   const itens = divergenciasDeValor(livro);
@@ -50,18 +51,22 @@ export default function Divergencias({ estado, livro, competenciaExposicao, plMi
       <p className="resposta"><strong className="num-resposta">{livro.divergencias.length} {livro.divergencias.length === 1 ? 'entrada' : 'entradas'}</strong>{' '}
         no livro de {competencia(livro.competencia)}, em que o relatório da gestora e a CDA entregue à CVM não dizem a mesma
         coisa{tipos.length ? ': ' + tipos.map(([t, n]) => tipoCurto(t) + ' (' + n + ')').join('; ') : ''}.</p>
-      {livro.aviso && <p className="muted">{livro.aviso}</p>}
+      {completo && livro.aviso && <p className="muted">{livro.aviso}</p>}
       {competenciaExposicao && competenciaExposicao !== livro.competencia && <p className="muted">Este livro é do trimestre
         de {competencia(livro.competencia)}, o último com CDA; as linhas do relatório de {competencia(competenciaExposicao)}{' '}
         não são comparadas com ele.</p>}
-      <GraficoDivergencias titulo={`Maiores diferenças de valor entre relatório e CDA em ${competencia(livro.competencia)}`}
-        competencia={livro.competencia} itens={itens} plMilhoes={plMilhoes}
+      <GraficoDivergencias titulo={`${completo ? 'Maiores' : 'As 3 maiores'} diferenças de valor entre relatório e CDA em ${competencia(livro.competencia)}`}
+        competencia={livro.competencia} itens={itens} plMilhoes={plMilhoes} limite={completo ? 5 : 3}
         fonte={<>
           {rel && <LinhaDeFonte documento="Relatório Gerencial" url={rel.url} id={rel.documentoId}
             competencia={livro.competencia} coletadoEm={rel.coletadoEm} />}
           {cda && <LinhaDeFonte documento="CDA" url={cda.url} id={cda.documentoId} competencia={livro.competencia}
             coletadoEm={cda.coletadoEm} />}
         </>} />
+      {!completo && <p className="mais"><a href={'/divergencias?competencia=' + (competenciaExposicao ?? livro.competencia)}>
+        O livro inteiro de {competencia(livro.competencia)}</a>: as {livro.divergencias.length} entradas, com o que cada fonte
+        informa, a linha do relatório e o nó do XML.</p>}
+      {completo && <>
       <h3>O livro inteiro</h3>
       <p className="legenda">Cada entrada mostra o que o relatório informa e o que a CDA informa, com a linha e o nó do
         XML. O texto não diz qual lado está certo.</p>
@@ -75,6 +80,7 @@ export default function Divergencias({ estado, livro, competenciaExposicao, plMi
           </div>
         </details>)}
       </div>
+      </>}
     </>}
   </section>;
 }

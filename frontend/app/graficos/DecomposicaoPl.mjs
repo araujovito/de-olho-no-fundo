@@ -37,8 +37,10 @@ function Padroes({ ids }) {
  * @param {string} [props.destaque] competência do painel A (padrão: a última da lista)
  * @param {string} props.titulo o que o gráfico mostra, sem adjetivo
  * @param {import('react').ReactNode} [props.fonte] linha de fonte (LinhaDeFonte)
+ * @param {boolean} [props.painelB=true] false desenha só o painel A (a home, com uma competência só: a barra 100% repetiria
+ *   o painel A; a hachura continua nomeada no rótulo "Não detalhada")
  */
-export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mostrarTitulo = true }) {
+export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mostrarTitulo = true, painelB = true }) {
   const id = useIdGrafico('decomposicao');
   const lista = (competencias ?? []).filter(c => c && Number.isFinite(c.patrimonioLiquido) && Array.isArray(c.partes));
   if (lista.length === 0) return null;
@@ -52,7 +54,7 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
   const descricao = `Patrimônio líquido de ${milhoes(a.patrimonioLiquido / 1e6)} em ${competencia(a.competencia)}, dividido em `
     + barraA.partes.map(p => `${p.nome}: ${milhoes(p.valor / 1e6)} (${pct(p.percentual)})`).join('; ')
     + (barraA.somaConfere ? '. As partes somam exatamente o PL.' : '. As partes não somam o PL.')
-    + (lista.length > 1 ? ` O painel B repete a divisão em % do PL para ${lista.map(c => competencia(c.competencia)).join(', ')}.` : '');
+    + (painelB && lista.length > 1 ? ` O painel B repete a divisão em % do PL para ${lista.map(c => competencia(c.competencia)).join(', ')}.` : '');
 
   const desenho = (largura, ids) => {
     const compacto = largura < 500;
@@ -62,11 +64,11 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
     let y = 0;
 
     // ---------------- painel A: R$ por parte, do zero
-    conteudo.push(h(Texto, { key: 'ta', x: 0, y: y + 8, tam: 13, peso: 600 }, `A. Em R$ milhões · ${competencia(a.competencia)}`));
+    conteudo.push(h(Texto, { key: 'ta', x: 0, y: y + 8, tam: 13, peso: 600 }, `${painelB ? 'A. ' : ''}Em R$ milhões${painelB ? '' : ' e % do PL'} · ${competencia(a.competencia)}`));
     y += 26;
     const maxA = Math.max(...barraA.partes.map(p => p.valor / 1e6), 0);
     const tA = ticks(0, maxA, compacto ? 3 : 4);
-    const sA = linear([0, tA.at(-1)], [colNome, compacto ? fimBarra - 92 : fimBarra]);
+    const sA = linear([0, tA.at(-1)], [colNome, (compacto ? fimBarra - 92 : fimBarra) - (painelB ? 0 : 56)]);
     const passoA = tA[1] - tA[0];
     const linhaA = compacto ? 40 : 28;
     const topoA = y;
@@ -76,7 +78,7 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
       const yl = topoA + i * linhaA;
       const yb = compacto ? yl + 18 : yl + 5;
       const fim = sA(Math.max(0, p.valor / 1e6));
-      const valor = milhoes(p.valor / 1e6);
+      const valor = milhoes(p.valor / 1e6) + (painelB ? '' : ' · ' + pct(p.percentual));
       if (compacto) conteudo.push(h(Texto, { key: 'na' + i, x: 0, y: yl + 8, tam: 13 }, p.nome));
       else conteudo.push(h(Texto, { key: 'na' + i, x: colNome - 12, y: yb + 9, tam: 13, ancora: 'end' }, p.nome));
       const d = caminhoBarra(sA(0), yb, fim - sA(0), 18);
@@ -88,6 +90,7 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
     tA.forEach((t, k) => conteudo.push(h(Texto, { key: 'xa' + k, x: sA(t), y: y + 8, tam: 12, classe: 'gf-t2',
       ancora: k === 0 ? 'start' : 'middle' }, numero(t, casasDoPasso(passoA)))));
     y += 34;
+    if (!painelB) return { altura: Math.ceil(y - 12), conteudo };
 
     // ---------------- painel B: % do PL, barra 100% por competência
     conteudo.push(h(Texto, { key: 'tb', x: 0, y: y + 8, tam: 13, peso: 600 }, 'B. Em % do PL (cada barra soma 100%)'));

@@ -1,7 +1,8 @@
-// Carga da exposição por devedor e do que a narrativa precisa em volta dela, usada pela home e por /devedores.
-// Só consulta a API e escolhe meses; nada é estimado. Cada resposta guarda o modo ('api', 'ausente', 'erro',
+// Carga da exposição por devedor e do que a narrativa precisa em volta dela (home, /devedores, /divergencias), do
+// Informe Mensal (home, /historico) e da carteira da CDA (home, /carteira). Só consulta a API e escolhe meses; nada é estimado. Cada resposta guarda o modo ('api', 'ausente', 'erro',
 // 'sem-api') para a página mostrar o estado certo.
 import { consultar } from './api.mjs';
+import { adaptarCarteira, amostra, validos } from './dados.mjs';
 import { escalaComum, sparklinesPorDevedor } from './graficos/index.mjs';
 import { competenciaValida, exposicaoValida, ordenar } from './devedores.mjs';
 import { trimestresDaSparkline, trimestresParaComparar } from './narrativa.mjs';
@@ -50,3 +51,40 @@ export function montarSparklines(exposicoes, exposicao) {
   return escala ? { meses, series, escala } : null;
 }
 
+
+/** Informes mensais do RURA11, do mais recente ao mais antigo. Sem API, a amostra oficial rotulada como tal. */
+export async function carregarInformes() {
+  const base = process.env.FUNDO_API_URL;
+  if (!base) return { series: amostra, modo: 'amostra' };
+  try {
+    const resposta = await fetch(new URL('/api/fundos/rura11/informes-mensais', base), { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+    if (!resposta.ok) throw new Error('Falha de consulta');
+    const series = await resposta.json();
+    if (!validos(series)) throw new Error('Resposta inválida');
+    return { series: [...series].sort((a, b) => b.competencia.localeCompare(a.competencia)), modo: 'api' };
+  } catch {
+    return { series: [], modo: 'erro' };
+  }
+}
+
+/** CDA vigente mais recente, só o recorte de crédito e sem posição com prazo de confidencialidade (adaptarCarteira). */
+export async function carregarCarteira() {
+  const base = process.env.FUNDO_API_URL;
+  if (!base) return { modo: 'amostra' };
+  try {
+    const resposta = await fetch(new URL('/api/fundos/rura11/carteiras/atual', base),
+      { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+    if (resposta.status === 404) return { modo: 'sem-cda' };
+    if (!resposta.ok) throw new Error('Carteira indisponível');
+    const dados = adaptarCarteira(await resposta.json());
+    if (!dados) throw new Error('Carteira inválida');
+    return { modo: 'api', dados };
+  } catch {
+    return { modo: 'erro' };
+  }
+}
+
+/** Parâmetro de busca como texto curto, ou o padrão (searchParams pode trazer lista ou nada). */
+export function parametro(valor, padrao = '', limite = 64) {
+  return typeof valor === 'string' ? valor.slice(0, limite) : padrao;
+}

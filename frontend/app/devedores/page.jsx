@@ -19,7 +19,7 @@ export default async function TodosOsDevedores({ searchParams }) {
   const d = await carregarDevedores(typeof pedida === 'string' ? pedida : null);
   const { exposicao } = d;
   const livro = d.livro?.modo === 'api' ? d.livro.dados : null;
-  return <Moldura pagina="ficha" atualizacao={ultimaColeta(exposicao?.relatorio?.coletadoEm, exposicao?.ligacao?.cda?.coletadoEm)}
+  return <Moldura pagina="devedores" atualizacao={ultimaColeta(exposicao?.relatorio?.coletadoEm, exposicao?.ligacao?.cda?.coletadoEm)}
     asOf={[{ rotulo: 'Relatório', valor: exposicao && competencia(exposicao.competencia) },
       { rotulo: 'CDA', valor: exposicao?.ligacao && competencia(exposicao.ligacao.competenciaCda) }]}>
     <div className="produto">

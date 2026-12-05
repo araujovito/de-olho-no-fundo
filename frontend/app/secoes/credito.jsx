@@ -1,10 +1,9 @@
-'use client';
-
-import Aviso from './componentes/Aviso';
-import TabelaDados from './componentes/TabelaDados';
-import { useState } from 'react';
-import { brl, dia } from './dados.mjs';
-import { conciliarEvidencia, posicoesDocumentadas } from './evidencia.mjs';
+// Consulta de CRA por código: formulário GET renderizado no servidor (?codigo=…), sem JavaScript no navegador. Os
+// oito títulos documentados (evidencia.mjs) ficam no servidor; o navegador recebe só a resposta.
+import Aviso from '../componentes/Aviso';
+import TabelaDados from '../componentes/TabelaDados';
+import { brl, dia } from '../dados.mjs';
+import { conciliarEvidencia, posicoesDocumentadas } from '../evidencia.mjs';
 
 const inicial = posicoesDocumentadas[0];
 const mensagens = {
@@ -21,29 +20,32 @@ function descricaoGarantia(garantia, ambigua) {
   return garantia.tipos.join(' · ');
 }
 
-export default function CreditoDocumentado() {
-  const [busca, setBusca] = useState(inicial.codigo);
-  const [resultado, setResultado] = useState(() => conciliarEvidencia(inicial.codigo));
+/** codigo: o da URL (padrão: o primeiro título documentado); busca, ordem: os do filtro da carteira, preservados. */
+export default function CreditoDocumentado({ codigo, busca, ordem }) {
+  const pedido = codigo || inicial.codigo;
+  const resultado = conciliarEvidencia(pedido);
   const { linha, garantia, quadro, cartas } = resultado;
+  const codigosValidos = posicoesDocumentadas.map(p => p.codigo).join(', ');
   const leituraGestora = quadro?.leituraGestora?.dataBase === linha?.dataBase ? quadro?.leituraGestora : null;
   return <section id="credito" className="secao" aria-labelledby="titulo-credito">
     <div className="secao-cab">
       <h2 id="titulo-credito">Consulta de CRA por código</h2>
       <span className="data-base">Demonstração financeira · data-base <strong>{dia(inicial.dataBase)}</strong></span>
     </div>
-    <p className="muted">Recorte de {posicoesDocumentadas.length} títulos da demonstração financeira. Não atribui devedores às posições da CDA acima.</p>
-    <form className="tools" onSubmit={e => { e.preventDefault(); setResultado(conciliarEvidencia(busca)); }}>
+    <p className="muted">Recorte de {posicoesDocumentadas.length} títulos da demonstração financeira. Não atribui devedores às posições da CDA.</p>
+    <form className="tools" method="get" action="/carteira#credito" role="search" aria-label="Consultar CRA por código">
       <div><label htmlFor="codigo-cra">Código do título</label>
-        <input id="codigo-cra" type="search" list="codigos-cra" maxLength={32}
-          spellCheck={false} autoCapitalize="characters" value={busca} onChange={e => setBusca(e.target.value)} />
-        <datalist id="codigos-cra">
-          {posicoesDocumentadas.map(p => <option key={p.codigo} value={p.codigo}>{p.devedor}</option>)}
-        </datalist>
-      </div>
-      <button type="submit" className="credito-buscar">Consultar</button>
+        <input id="codigo-cra" name="codigo" type="search" list="codigos-cra" maxLength={32}
+          spellCheck={false} autoCapitalize="characters" defaultValue={pedido} /></div>
+      {busca && <input type="hidden" name="busca" value={busca} />}
+      {ordem && ordem !== 'maior' && <input type="hidden" name="ordem" value={ordem} />}
+      <datalist id="codigos-cra">
+        {posicoesDocumentadas.map(p => <option key={p.codigo} value={p.codigo}>{p.devedor}</option>)}
+      </datalist>
+      <button type="submit" className="botao">Consultar</button>
     </form>
-    <div aria-live="polite">
-    {!linha ? <Aviso>{mensagens[resultado.estado]}</Aviso> : <>
+    <div>
+    {!linha ? <Aviso>{mensagens[resultado.estado]} Códigos documentados: {codigosValidos}.</Aviso> : <>
     <TabelaDados rotulo={'Evidência de ' + linha.codigo}><tbody>
         <tr><th scope="row">Título</th><td>{linha.codigo}{quadro && ' · ' + quadro.emissao + 'ª emissão, série ' + quadro.serie}</td></tr>
         <tr><th scope="row">Emissor na demonstração</th><td>{linha.emissor}</td></tr>

@@ -1,8 +1,7 @@
 // Ficha do RURA11 como uma sequência de perguntas (docs/design/briefing.md, "Páginas"): identificação e faixa de
 // indicadores; quem deve, quanto está com os maiores, como o PL se divide, o que mudou, onde as fontes divergem e de
-// onde vem cada número. Depois, as seções completas: histórico, sua posição, carteira e consulta de CRA.
-import Carteira from './carteira';
-import CreditoDocumentado from './credito';
+// onde vem cada número. Cada pergunta tem o número-resposta, um gráfico, no máximo uma tabela curta e o link para a
+// página com tudo (/devedores, /lookthrough, /divergencias, /historico, /carteira). Depois, "Sua posição".
 import Devedores from './devedores';
 import Divergencias from './divergencias';
 import Moldura, { ultimaColeta } from './moldura';
@@ -11,11 +10,11 @@ import FaixaIndicadores from './componentes/Indicadores';
 import LinhaDeFonte from './componentes/LinhaDeFonte';
 import { competencia } from './componentes/formato.mjs';
 import Posicao from './posicao';
-import { ComoOPlSeDivide, Concentracao, DeOndeVem, Historico, OQueMudouSecao } from './perguntas';
+import { ComoOPlSeDivide, Concentracao, DeOndeVem, OQueMudouSecao, ResumoHistorico } from './perguntas';
 import { consultar } from './api.mjs';
-import { amostra, brl, dia, mes, ptInt, validos, adaptarCarteira } from './dados.mjs';
+import { brl, dia, mes, ptInt } from './dados.mjs';
 import { ordenar } from './devedores.mjs';
-import { carregarDevedores, montarSparklines } from './carga.mjs';
+import { carregarCarteira, carregarDevedores, carregarInformes, parametro } from './carga.mjs';
 import { metadados } from './metadados.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -26,40 +25,10 @@ export const metadata = metadados({
   caminho: '/', imagem: 'ficha',
 });
 
-async function carregarInformes() {
-  const base = process.env.FUNDO_API_URL;
-  if (!base) return { series: amostra, modo: 'amostra' };
-  try {
-    const resposta = await fetch(new URL('/api/fundos/rura11/informes-mensais', base), { cache: 'no-store', signal: AbortSignal.timeout(2500) });
-    if (!resposta.ok) throw new Error('Falha de consulta');
-    const series = await resposta.json();
-    if (!validos(series)) throw new Error('Resposta inválida');
-    return { series: [...series].sort((a, b) => b.competencia.localeCompare(a.competencia)), modo: 'api' };
-  } catch {
-    return { series: [], modo: 'erro' };
-  }
-}
-
-async function carregarCarteira() {
-  const base = process.env.FUNDO_API_URL;
-  if (!base) return { modo: 'amostra' };
-  try {
-    const resposta = await fetch(new URL('/api/fundos/rura11/carteiras/atual', base),
-      { cache: 'no-store', signal: AbortSignal.timeout(2500) });
-    if (resposta.status === 404) return { modo: 'sem-cda' };
-    if (!resposta.ok) throw new Error('Carteira indisponível');
-    const dados = adaptarCarteira(await resposta.json());
-    if (!dados) throw new Error('Carteira inválida');
-    return { modo: 'api', dados };
-  } catch {
-    return { modo: 'erro' };
-  }
-}
-
 export default async function Fundo({ searchParams }) {
-  const pedida = (await searchParams)?.competencia;
+  const pedida = parametro((await searchParams)?.competencia, null, 7);
   const [{ series, modo }, carteira, devedores, serieLonga] = await Promise.all([
-    carregarInformes(), carregarCarteira(), carregarDevedores(typeof pedida === 'string' ? pedida : null),
+    carregarInformes(), carregarCarteira(), carregarDevedores(pedida),
     consultar('/api/fundos/rura11/serie-longa')]);
   const atual = series[0];
   const { exposicao } = devedores;
@@ -68,12 +37,13 @@ export default async function Fundo({ searchParams }) {
   const livro = devedores.livro?.modo === 'api' ? devedores.livro.dados : null;
   const atualizacao = ultimaColeta(atual?.coletadoEm, exposicao?.relatorio?.coletadoEm, exposicao?.ligacao?.cda?.coletadoEm);
   const secoes = [['#devedores', 'Devedores'], ['#concentracao', 'Concentração'], ['#pl', 'PL'], ['#mudou', 'Mudanças'],
-    ['#divergencias', 'Divergências'], ['#fontes', 'Fontes'], ['#historico', 'Histórico'], ['#posicao', 'Posição'],
-    ['#carteira', 'Carteira'], ['#credito', 'CRA']];
+    ['#divergencias', 'Divergências'], ['#fontes', 'Fontes'], ['#historico', 'Histórico'], ['#posicao', 'Posição']];
   const asOf = [{ rotulo: 'Informe', valor: atual && mes(atual.competencia) },
     { rotulo: 'Relatório', valor: exposicao && competencia(exposicao.competencia) },
     { rotulo: 'CDA', valor: exposicao?.ligacao && competencia(exposicao.ligacao.competenciaCda) }];
   const estadoLivro = devedores.livro?.modo ?? devedores.estado;
+  // Só o que os componentes de cliente usam atravessa para o navegador (payload RSC): Posicao recebe a cota, os cinco
+  // maiores (chave, nome, %PL) e a parcela não detalhada, nunca a exposição inteira.
   return <Moldura atualizacao={atualizacao} pagina="ficha" secoes={secoes} asOf={asOf}>
     <section id="panorama" className="produto" aria-labelledby="titulo-panorama">
       <p className="tipo">Fiagro · cotas negociadas em bolsa</p>
@@ -97,22 +67,19 @@ export default async function Fundo({ searchParams }) {
         documentos oficiais declaram, com a fonte; não dá nota de risco e não mostra preço de bolsa.</p>
     </section>
     <Devedores estado={devedores.estado} exposicao={exposicao} livro={livro}
-      meses={devedores.meses} selecionada={devedores.selecionada}
-      sparklines={montarSparklines(devedores.spark ?? [], exposicao)} />
+      meses={devedores.meses} selecionada={devedores.selecionada} sparklines={null} />
     <Concentracao estado={devedores.estado} exposicao={exposicao} />
     <ComoOPlSeDivide estado={devedores.ltDevedores?.modo ?? devedores.estado} lt={lt} />
     <OQueMudouSecao estado={devedores.estado} antes={devedores.comparar?.antes} depois={devedores.comparar?.depois} />
     <Divergencias estado={estadoLivro} livro={livro} competenciaExposicao={exposicao?.competencia}
       plMilhoes={Number.isFinite(ltResumo?.patrimonioLiquido) ? ltResumo.patrimonioLiquido / 1e6 : undefined} />
     <DeOndeVem informe={atual} modoInforme={modo} exposicao={exposicao} carteira={carteira} lt={lt} />
-    <Historico estado={serieLonga.modo} serie={serieLonga.modo === 'api' ? serieLonga.dados : null} series={series} />
+    <ResumoHistorico estado={serieLonga.modo} serie={serieLonga.modo === 'api' ? serieLonga.dados : null} />
     <Posicao cota={atual ? { valor: atual.valorPatrimonialCota, competencia: atual.competencia, fonteUrl: atual.fonteUrl } : null}
       devedores={exposicao ? ordenar(exposicao.devedores).slice(0, 5)
         .map(({ chave, nome, percentualPl }) => ({ chave, nome, percentualPl })) : []}
       relatorio={exposicao ? { competencia: exposicao.competencia, url: exposicao.relatorio?.url } : null}
       naoDetalhado={ltResumo?.indiretaNaoDetalhada
         ? { percentualDoPl: ltResumo.indiretaNaoDetalhada.percentualDoPl, competencia: ltResumo.competencia } : null} />
-    <Carteira carteira={carteira} />
-    <CreditoDocumentado />
   </Moldura>;
 }

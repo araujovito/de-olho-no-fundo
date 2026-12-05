@@ -152,7 +152,10 @@ h3,.sub{font-size:var(--tam-17);font-weight:var(--peso-forte);line-height:var(--
 .aviso ul{margin:6px 0 0;padding-left:18px;font-size:var(--tam-13)}
 
 /* ---------- Narrativa da home: uma pergunta por bloco, a resposta em número antes do gráfico ---------------------- */
-.secao.pergunta{margin:var(--esp-7) 0}
+.secao.pergunta{margin:var(--esp-6) 0}
+/* Resposta e tabela curta lado a lado na tela larga (concentração); empilhadas no celular. */
+.lado-a-lado{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--calha);align-items:start}
+.lado-a-lado>.resposta{margin:0}
 #panorama+.pergunta{margin-top:var(--esp-5)}
 .resposta{font-size:var(--tam-17);line-height:var(--entrelinha-titulo);max-width:48em;margin:0 0 var(--esp-5)}
 .num-resposta{display:block;font-size:var(--tam-36);line-height:1.1;font-weight:var(--peso-forte);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums;margin-bottom:var(--esp-1)}
@@ -161,6 +164,8 @@ h3,.sub{font-size:var(--tam-17);font-weight:var(--peso-forte);line-height:var(--
 .secao .gf+.aviso,.secao .gf+.mais{margin-top:var(--esp-4)}
 .mais{margin:var(--esp-3) 0 0;font-size:var(--tam-15)}
 .mais a{font-weight:var(--peso-forte)}
+.resposta-curta{margin:0;max-width:60em}
+.limpar{align-self:center;font-size:var(--tam-13)}
 .pergunta .aviso[role="note"]{max-width:60em}
 .datas-ficha{margin:var(--esp-2) 0 var(--esp-3)}
 .aviso-legal{margin:var(--esp-2) 0 0}
@@ -196,6 +201,8 @@ tbody th{font-weight:var(--peso-forte)}
 tbody th small,td small{display:block;font-size:var(--tam-12);font-weight:var(--peso-normal);color:var(--cor-texto-2)}
 tfoot td,tfoot th{font-weight:var(--peso-forte);border-top:1px solid var(--cor-filete);border-bottom:0;background:var(--cor-superficie-3)}
 .numero{text-align:right;white-space:nowrap}
+/* Alvo de toque de 24 px (WCAG 2.5.8) para os links de valor e os links pequenos empilhados na célula. */
+td.numero a,td small a{display:inline-block;min-height:24px;line-height:24px}
 .fixa{position:sticky;left:0;z-index:1;background:var(--cor-superficie);box-shadow:1px 0 0 var(--cor-filete-leve)}
 tbody tr:nth-child(even) .fixa{background:var(--cor-superficie-2)}
 tbody tr:hover .fixa{background:var(--cor-marca-claro)}
@@ -231,8 +238,8 @@ tr:target>*,details:target,li:target,.destino:target{animation:destaque 1s var(-
 label{font-weight:var(--peso-forte);font-size:var(--tam-13)}
 input,select{min-height:36px;padding:6px var(--esp-2);font:inherit;font-size:var(--tam-15);border:1px solid var(--cor-borda-controle);border-radius:var(--raio);background:var(--cor-superficie);color:var(--cor-texto)}
 input{width:min(260px,100%)}
-.credito-buscar,.botao{min-height:36px;padding:6px var(--esp-4);border:1px solid var(--cor-marca);border-radius:var(--raio);background:var(--cor-marca);color:var(--cor-marca-texto);font:inherit;font-size:var(--tam-15);font-weight:var(--peso-forte);cursor:pointer}
-.credito-buscar:hover,.botao:hover{background:var(--cor-marca-forte)}
+.botao{min-height:36px;padding:6px var(--esp-4);border:1px solid var(--cor-marca);border-radius:var(--raio);background:var(--cor-marca);color:var(--cor-marca-texto);font:inherit;font-size:var(--tam-15);font-weight:var(--peso-forte);cursor:pointer}
+.botao:hover{background:var(--cor-marca-forte)}
 .botao-secundario{min-height:36px;padding:6px var(--esp-4);border:1px solid var(--cor-marca);border-radius:var(--raio);background:var(--cor-superficie);color:var(--cor-marca);font:inherit;font-size:var(--tam-15);font-weight:var(--peso-forte);cursor:pointer}
 .botao-secundario:hover{background:var(--cor-marca-claro)}
 summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font-size:var(--tam-15);width:fit-content;padding-block:var(--esp-1)}
@@ -307,7 +314,7 @@ summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font
   table{font-size:var(--tam-15)}
   th,td{padding:var(--esp-3) var(--esp-2)}
   thead th{padding-block:var(--esp-2)}
-  .lados{grid-template-columns:1fr}
+  .lados,.lado-a-lado{grid-template-columns:1fr}
   .sources{grid-template-columns:1fr;gap:0}
   .densa .nome-fundo{min-width:10em;max-width:12em}
 }
