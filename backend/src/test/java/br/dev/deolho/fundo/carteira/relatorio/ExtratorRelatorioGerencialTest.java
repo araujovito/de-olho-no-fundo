@@ -21,7 +21,7 @@ class ExtratorRelatorioGerencialTest {
     private final ExtratorRelatorioGerencial extrator = new ExtratorRelatorioGerencial();
 
     // Colunas da página 1 (com "Taxa" no cabeçalho), como em set/2026
-    private static final Object[] CAB1 = {17, "Devedor", 116, "Setor", 247, "Região", 322, "Garantia", 398, "Tipo",
+    static final Object[] CAB1 = {17, "Devedor", 116, "Setor", 247, "Região", 322, "Garantia", 398, "Tipo",
             423, "Index", 454, "Taxa", 481, "R$", 491, "MM", 510, "%PL"};
 
     /** Página 2 em outra posição e sem a coluna "Taxa", como em dez/2025. */
