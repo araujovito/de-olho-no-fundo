@@ -376,6 +376,17 @@ class LookThroughTest {
     }
 
     @Test
+    void passivoComEmissorNaoEExposicaoAoEmissor() {
+        var banco = new Item.Emissor("62232889000190", "BANCO", false);
+        var raiz = fundo(RAIZ, "100").credito(SEC, "150")
+                .item("DEMAIS_N_CODIF", Item.Classe.VALOR_A_PAGAR, "50", null, banco)
+                .item("SWAP", Item.Classe.NAO_CLASSIFICADO, "7", null, banco)
+                .item("DEMAIS_N_CODIF", Item.Classe.DERIVATIVO, "9", null, banco).carteira();
+
+        assertThat(abrir(raiz).porEmissor()).extracting(ResultadoLookThrough.PorEmissor::cnpj).containsExactly(SEC);
+    }
+
+    @Test
     void avisosDaLeituraAcompanhamOFundoAberto() {
         var raiz = fundo(RAIZ, "100").cota(A, "100").carteira();
         var a = fundo(A, "100").credito(SEC, "100").aviso("CNPJ completado").carteira();

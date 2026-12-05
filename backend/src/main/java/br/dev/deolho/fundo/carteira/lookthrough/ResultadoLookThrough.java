@@ -210,7 +210,8 @@ public record ResultadoLookThrough(String cnpjRaiz, YearMonth competencia, Local
 
     /**
      * Exposição por emissor declarado, do maior total para o menor (empate pelo CNPJ). Emissor de CRA é a
-     * securitizadora, não o devedor: isto não é exposição por devedor. Posições sem emissor PJ ficam de fora.
+     * securitizadora, não o devedor: isto não é exposição por devedor. Entram só posições do ativo com emissor PJ:
+     * um valor a pagar a um banco não é exposição ao banco.
      */
     public List<PorEmissor> porEmissor() {
         var direta = new HashMap<String, BigDecimal>();
@@ -228,7 +229,8 @@ public record ResultadoLookThrough(String cnpjRaiz, YearMonth competencia, Local
     }
 
     private static void acumular(Map<String, BigDecimal> mapa, Map<String, String> nomes, Item item, BigDecimal valor) {
-        if (item.emissor() == null || item.emissor().cnpj() == null) return;
+        if (item.classe().natureza != Item.Natureza.ATIVO || item.emissor() == null || item.emissor().cnpj() == null)
+            return;
         mapa.merge(item.emissor().cnpj(), valor, BigDecimal::add);
         // o primeiro nome visto em ordem de CNPJ do declarante não é estável; fica o menor, para não depender da ordem
         if (item.emissor().nome() != null) nomes.merge(item.emissor().cnpj(), item.emissor().nome(),
