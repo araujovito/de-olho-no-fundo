@@ -1,7 +1,7 @@
 // Cabeçalho fixo e rodapé institucional, os mesmos em todas as páginas.
 const secoes = [
   ['/#panorama', 'Visão geral'], ['/#carteira', 'Carteira'], ['/#devedores', 'Devedores'],
-  ['/#divergencias', 'Divergências'], ['/#lookthrough', 'Look-through'], ['/comparador', 'Comparador'], ['/#fontes', 'Fontes'],
+  ['/#divergencias', 'Divergências'], ['/#lookthrough', 'Look-through'], ['/#posicao', 'Sua posição'], ['/comparador', 'Comparador'], ['/#fontes', 'Fontes'],
 ];
 
 export default function Moldura({ children, atualizacao }) {

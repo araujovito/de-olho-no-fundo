@@ -150,3 +150,5 @@ summary{color:var(--brand);cursor:pointer;font-weight:600;font-size:14px;width:f
 .ligacao:first-of-type{border-top:0;margin-top:0}
 .lacunas{margin-top:12px}
 .lacunas ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.botao-secundario{min-height:36px;padding:6px 16px;border:1px solid var(--brand);border-radius:2px;background:var(--branco);color:var(--brand);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.botao-secundario:hover{background:var(--brand-claro)}

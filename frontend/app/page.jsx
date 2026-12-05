@@ -4,9 +4,10 @@ import Devedores from './devedores';
 import Divergencias from './divergencias';
 import LookThrough from './lookthrough';
 import Moldura, { ultimaColeta } from './moldura';
+import Posicao from './posicao';
 import { consultar } from './api.mjs';
 import { amostra, brl, dia, fontes, mes, ptInt, validos, adaptarCarteira } from './dados.mjs';
-import { competenciaValida, exposicaoValida } from './devedores.mjs';
+import { competenciaValida, exposicaoValida, ordenar } from './devedores.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -107,6 +108,13 @@ export default async function Fundo({ searchParams }) {
     <Divergencias estado={devedores.livro?.modo ?? devedores.estado} livro={devedores.livro?.dados}
       competenciaExposicao={devedores.exposicao?.competencia} />
     <LookThrough estado={devedores.lookthrough?.modo ?? devedores.estado} dados={devedores.lookthrough?.dados} />
+    <Posicao cota={atual ? { valor: atual.valorPatrimonialCota, competencia: atual.competencia, fonteUrl: atual.fonteUrl } : null}
+      devedores={devedores.exposicao ? ordenar(devedores.exposicao.devedores).slice(0, 5)
+        .map(({ chave, nome, percentualPl }) => ({ chave, nome, percentualPl })) : []}
+      relatorio={devedores.exposicao ? { competencia: devedores.exposicao.competencia, url: devedores.exposicao.relatorio?.url } : null}
+      naoDetalhado={devedores.lookthrough?.modo === 'api' && devedores.lookthrough.dados?.indiretaNaoDetalhada
+        ? { percentualDoPl: devedores.lookthrough.dados.indiretaNaoDetalhada.percentualDoPl,
+          competencia: devedores.lookthrough.dados.competencia } : null} />
     <Carteira carteira={carteira} />
     <CreditoDocumentado />
     <section id="fontes" className="secao" aria-labelledby="titulo-fontes">
