@@ -143,6 +143,7 @@
                         <param>br.dev.deolho.fundo.carteira.cda.*</param>
                         <param>br.dev.deolho.fundo.carteira.relatorio.*</param>
                         <param>br.dev.deolho.fundo.carteira.conciliacao.*</param>
+                        <param>br.dev.deolho.fundo.carteira.devedor.*</param>
                         <param>br.dev.deolho.fundo.carteira.rastreabilidade.*</param>
                         <param>br.dev.deolho.fundo.carteira.Verificacao*</param>
                         <param>br.dev.deolho.fundo.carteira.lookthrough.*</param>
