@@ -1,4 +1,5 @@
 import Carteira from './carteira';
+import CreditoDocumentado from './credito';
 import { amostra, brl, fontes, mes, ptInt, validos, carteiraValida } from './dados.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -49,7 +50,7 @@ export default async function Fundo() {
           <div className="ident"><span>CNPJ da classe</span><strong>42.479.593/0001-60</strong></div>
         </div>
       </div>
-      <nav aria-label="Seções da ficha"><a href="#panorama">Visão geral</a><a href="#carteira">Carteira</a><a href="#fontes">Fontes e limites</a></nav>
+      <nav aria-label="Seções da ficha"><a href="#panorama">Visão geral</a><a href="#carteira">Carteira</a><a href="#credito">Crédito</a><a href="#fontes">Fontes e limites</a></nav>
       <section id="panorama" className="secao" aria-labelledby="titulo-panorama">
         <div className="section-head">
           <div><div className="rotulo">01 / Informe mensal</div><h2 id="titulo-panorama">Visão patrimonial</h2></div>
@@ -71,8 +72,9 @@ export default async function Fundo() {
         </> : <p className="notice">{modo === 'erro' ? 'Não foi possível consultar a API patrimonial agora. Tente recarregar.' : 'Ainda não há informes importados. Nenhum valor foi estimado.'}</p>}
       </section>
       <Carteira carteira={carteira} />
+      <CreditoDocumentado />
       <section id="fontes" className="secao" aria-labelledby="titulo-fontes">
-        <div className="rotulo">03 / Proveniência</div><h2 id="titulo-fontes">Fontes e limites</h2>
+        <div className="rotulo">04 / Proveniência</div><h2 id="titulo-fontes">Fontes e limites</h2>
         <div className="sources">
           <div><a href={fontes.outubro}>Informe Mensal FIAGRO</a><p>Patrimônio, cota patrimonial e cotistas. Competência mensal.</p></div>
           <div><a href={carteira.dados?.fonteUrl ?? "https://fnet.bmfbovespa.com.br/fnet/publico/abrirGerenciadorDocumentosCVM"}>CDA no Fundos.NET</a><p>Posições e valores conforme a competência identificada no bloco da carteira.</p></div>

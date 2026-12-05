@@ -26,3 +26,13 @@ test('carteira preserva linhas distintas e não aceita devedor confirmado sem co
   assert.equal(carteiraValida({...c, posicoes:[{...p, estadoDevedor:'CONFIRMADO'}]}),false);
   assert.equal(carteiraValida({...c, fonteUrl:'https://fnet.bmfbovespa.com.br.example/?id=123'}),false);
 });
+
+test('a ficha de evidência tem fonte e competência próprias, sem alterar a lista de posições', async () => {
+  const { evidenciaHohl: e } = await import('./app/evidencia.mjs');
+  assert.equal(e.codigo, 'CRA02300LWZ');
+  assert.equal(e.competenciaDf, '2026-06-30');
+  assert.equal(e.estado, 'DOCUMENTADO_NA_DF');
+  assert.equal(e.valorNaDf, 66117000);
+  assert.match(e.fonteDf, /id=1329258#page=22$/);
+  assert.ok(posicoes.every(p => !p.devedor.includes('Höhl')));
+});

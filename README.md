@@ -91,3 +91,21 @@ gerenciais guardados; as 6 CDAs aceitas, com 78, 77, 71, 71, 73 e 73 posições.
 O extrator PDF e a conciliação entre fontes estão descritos em [Conciliação](docs/conciliacao.md).
 O próximo marco da interface é ligar a ficha à carteira importada sem atribuir devedores
 por inferência não validada. Ver [Roteiro](docs/ROTEIRO.md).
+
+Veja o [primeiro caso documental de crédito](docs/evidencias-credito.md), com data e fontes próprias, separado da conciliação da carteira.
+
+### Conferir o recorte da carteira no navegador
+
+Depois de importar os informes e a CDA conforme acima:
+
+```sh
+curl -fsS 'http://127.0.0.1:8797/api/fundos/rura11/carteira?competencia=2026-09'
+cd frontend
+npm ci
+FUNDO_API_URL=http://127.0.0.1:8797 npm run dev
+```
+
+Abra http://127.0.0.1:3000. Sem a competência, a API procura a CDA mais recente conhecida.
+Versão cancelada, recusada ou indisponível não é substituída silenciosamente por uma antiga.
+A carteira mostra o recorte divulgado de crédito; associações de devedores exigem evidência
+e não são inferidas a partir do emissor. O XML original não é redistribuído pela API.
