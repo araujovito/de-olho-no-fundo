@@ -1,0 +1,248 @@
+import Moldura, { ultimaColeta } from '../moldura';
+import { consultar } from '../api.mjs';
+import { linkDocumento } from '../devedores.mjs';
+import { cnpjFormatado, competencia, descreverCaminho, devedoresLookThroughValidos, emMilhoes, escolherCompetencia,
+  evidencias, linhasDeEmissores, linhasNaoDetalhadas, partesDoResumo, pct, resumoValido, situacaoDoVeiculo,
+  somaConfere } from '../lookthrough.mjs';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata = { title: 'Look-through | RURA11 | De Olho no Fundo' };
+
+const BASE = '/api/fundos/rura11/lookthrough';
+const LIMITE_EMISSORES = 20;
+const dataPt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' });
+const data = iso => iso && !Number.isNaN(Date.parse(iso)) ? dataPt.format(new Date(iso)) : 'não informada';
+const dataSimples = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : 'não informada';
+
+function Documentos({ ids }) {
+  if (!ids?.length) return '–';
+  if (ids.length === 1) return <a href={linkDocumento(ids[0])} target="_blank" rel="noreferrer">CDA {ids[0]}</a>;
+  return <details className="docs"><summary>{ids.length} CDAs</summary>
+    {ids.map(id => <a key={id} className="bloco" href={linkDocumento(id)} target="_blank" rel="noreferrer">CDA {id}</a>)}</details>;
+}
+
+function Resumo({ r }) {
+  const partes = partesDoResumo(r);
+  const confere = somaConfere(r);
+  return <section id="resumo" className="secao" aria-labelledby="titulo-resumo">
+    <div className="secao-cab"><h2 id="titulo-resumo">Resumo: o PL em três parcelas</h2>
+      <span className="data-base">CDA <strong>{competencia(r.competencia)}</strong> · R$ milhões</span></div>
+    <p className="muted">Cada posição de cada carteira vai para um lugar só. A cota de um fundo investido some em favor
+      do conteúdo dele, na proporção do RURA11; o que não pôde ser aberto fica como não detalhado, com o tamanho e o motivo.</p>
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Resumo do look-through">
+      <table className="densa">
+        <thead><tr><th scope="col" className="fixa">Parcela</th><th scope="col" className="numero">Valor (R$ mi)</th>
+          <th scope="col" className="numero">% do PL</th><th scope="col">Fonte</th><th scope="col">Coleta</th></tr></thead>
+        <tbody>{partes.map(p => <tr key={p.campo}>
+          <th scope="row" className="fixa quebra">{p.nome}<small>{p.texto}</small></th>
+          <td className="numero">{emMilhoes(p.valor)}</td><td className="numero">{pct(p.percentualDoPl)}</td>
+          <td><Documentos ids={p.documentos} /></td><td>{data(p.coletadoEm)}</td>
+        </tr>)}</tbody>
+        <tfoot><tr><th scope="row" className="fixa">Soma</th><td className="numero">{emMilhoes(r.soma)}</td>
+          <td className="numero">{confere ? '100,00%' : '–'}</td>
+          <td colSpan={2}>{confere ? 'Igual ao PL da CDA' : 'Diferente do PL da CDA'} ({emMilhoes(r.patrimonioLiquido)})</td></tr></tfoot>
+      </table>
+    </div>
+    <p className="legenda">A direta inclui {emMilhoes(r.diretaDiferencaSaldoPl)} de diferença entre o PL declarado e a soma
+      das posições da própria CDA do RURA11 (do balanço do fundo, não é exposição a terceiro).
+      {Number(r.foraDoPatrimonio) !== 0 && <> Derivativos na proporção do RURA11, fora das somas: {emMilhoes(r.foraDoPatrimonio)}.</>}</p>
+    {r.naoDetalhadoPorMotivo?.length > 0 && <>
+      <h3>Não detalhado, por motivo</h3>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Não detalhado por motivo">
+        <table className="densa">
+          <thead><tr><th scope="col" className="fixa">Motivo</th><th scope="col" className="numero">Valor (R$ mi)</th>
+            <th scope="col" className="numero">% do PL</th><th scope="col">Fonte</th></tr></thead>
+          <tbody>{r.naoDetalhadoPorMotivo.map(m => <tr key={m.motivo}>
+            <th scope="row" className="fixa quebra">{m.descricao}</th>
+            <td className="numero">{emMilhoes(m.valor)}</td><td className="numero">{pct(m.percentualDoPl)}</td>
+            <td><Documentos ids={m.fonte?.documentos} /></td></tr>)}</tbody>
+        </table>
+      </div>
+    </>}
+  </section>;
+}
+
+function Emissores({ resposta, estado }) {
+  const linhas = linhasDeEmissores(resposta);
+  return <section id="emissores" className="secao" aria-labelledby="titulo-emissores">
+    <div className="secao-cab"><h2 id="titulo-emissores">Maiores exposições por emissor declarado</h2>
+      {resposta && <span className="data-base">{LIMITE_EMISSORES} maiores pela soma direta + indireta · R$ milhões</span>}</div>
+    {!resposta ? <p className="notice">{estado === 'ausente' ? 'Sem exposição por emissor nesta competência.'
+      : 'Não foi possível consultar as exposições por emissor agora.'}</p> : <>
+      <p className="notice" role="note"><strong>Emissor declarado não é devedor.</strong> {resposta.aviso}</p>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Exposição por emissor declarado">
+        <table className="densa">
+          <thead><tr><th scope="col" className="fixa">Emissor declarado na CDA</th>
+            <th scope="col" className="numero">Direta</th><th scope="col" className="numero">Indireta</th>
+            <th scope="col" className="numero">Total</th><th scope="col" className="numero">% do PL</th>
+            <th scope="col">CNPJ</th><th scope="col">Fonte</th></tr></thead>
+          <tbody>{linhas.map(l => l.tipo === 'emissor' ? <tr key={l.chave}>
+            <th scope="row" className="fixa quebra">{l.nome}</th>
+            <td className="numero">{emMilhoes(l.direta)}</td><td className="numero">{emMilhoes(l.indireta)}</td>
+            <td className="numero">{emMilhoes(l.total)}</td><td className="numero">{pct(l.percentualDoPl)}</td>
+            <td>{cnpjFormatado(l.cnpj)}</td><td><Documentos ids={l.documentos} /></td>
+          </tr> : <tr key={l.chave} className="via">
+            <th scope="row" className="fixa quebra"><span className="recuo">via {l.nome}</span></th>
+            <td className="numero"></td><td className="numero">{emMilhoes(l.indireta)}</td>
+            <td className="numero"></td><td className="numero"></td><td>{cnpjFormatado(l.cnpj)}</td><td></td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p className="legenda">Direta: posições da CDA do RURA11. Indireta: a parte do RURA11 nas posições que os fundos
+        investidos declaram; as linhas "via" abrem a indireta por fundo declarante. Entram só posições do ativo, com o
+        sinal do documento. Posição sem emissor declarado (títulos públicos, imóveis, depósito com emissor "DEFINIR") não
+        aparece aqui; está no resumo.</p>
+    </>}
+  </section>;
+}
+
+function NaoDetalhado({ resposta, estado, nomes }) {
+  const linhas = linhasNaoDetalhadas(resposta);
+  return <section id="nao-detalhado" className="secao" aria-labelledby="titulo-nao-detalhado">
+    <div className="secao-cab"><h2 id="titulo-nao-detalhado">O que ficou não detalhado</h2>
+      {resposta && <span className="data-base">{linhas.length} parcelas · {emMilhoes(resposta.total?.valor)} R$ mi
+        ({pct(resposta.total?.percentualDoPl)} do PL)</span>}</div>
+    {!resposta ? <p className="notice">{estado === 'ausente' ? 'Sem parcelas não detalhadas nesta competência.'
+      : 'Não foi possível consultar as parcelas não detalhadas agora.'}</p> : <>
+      <p className="muted">Cada parcela com o motivo, os números que o justificam e o nó do XML de onde saiu. Divergência
+        é dado: quando o PL do investido não fecha com as posições que ele declara, os dois números aparecem e o projeto
+        não escolhe um lado.</p>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Parcelas não detalhadas">
+        <table className="densa">
+          <thead><tr><th scope="col" className="fixa">Fundo</th><th scope="col" className="numero">Valor (R$ mi)</th>
+            <th scope="col" className="numero">% do PL</th><th scope="col">Motivo</th><th scope="col">Detalhe</th>
+            <th scope="col">Origem (documento e nó)</th><th scope="col">Caminho</th></tr></thead>
+          <tbody>{linhas.map(p => <tr key={p.ordem}>
+            <th scope="row" className="fixa quebra">{p.fundo}<small>{p.cnpjFundo ? 'CNPJ ' + cnpjFormatado(p.cnpjFundo) + ' · ' : ''}nível {p.nivel}</small></th>
+            <td className="numero">{emMilhoes(p.valor)}</td><td className="numero">{pct(p.percentualDoPl)}</td>
+            <td className="quebra">{p.motivoDescricao}</td>
+            <td className="quebra-larga">{p.detalhe || '–'}</td>
+            <td>{p.linkOrigem ? <a href={p.linkOrigem} target="_blank" rel="noreferrer">CDA {p.documentoId}</a> : '–'}
+              {p.caminhoXml && <small><code>{p.caminhoXml}</code></small>}
+              {p.linkInvestido && <small>CDA do investido: <a href={p.linkInvestido} target="_blank" rel="noreferrer">{p.documentoInvestidoId}</a></small>}
+              <small>coleta {data(p.coletadoEm)}</small></td>
+            <td className="quebra">{descreverCaminho(p.caminho, nomes)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </>}
+  </section>;
+}
+
+function Ligacoes({ resposta, estado }) {
+  const lista = resposta?.ligacoes ?? [];
+  return <section id="recuperacao" className="secao" aria-labelledby="titulo-recuperacao">
+    <div className="secao-cab"><h2 id="titulo-recuperacao">Casos de recuperação: do CRA ao fundo veículo</h2></div>
+    {!resposta ? <p className="notice">{estado === 'ausente' ? 'Sem ligações de recuperação nesta competência.'
+      : 'Não foi possível consultar as ligações de recuperação agora.'}</p>
+      : lista.length === 0 ? <p className="notice">Nenhuma ligação gravada nesta competência.</p> : <>
+      <p className="muted">Quando um crédito em recuperação vira cota de um fundo veículo, a ligação entre o CRA original e
+        o veículo só é feita com evidência documental. O que nenhum documento diz fica escrito como lacuna.</p>
+      {lista.map(l => <div key={l.veiculoCnpj} className="ligacao">
+        <h3>{l.devedorNoRelatorio} → {l.veiculoNome}</h3>
+        <dl className="ficha">
+          <div><dt>Fundo veículo</dt><dd>{l.veiculoNome} (CNPJ {cnpjFormatado(l.veiculoCnpj)})</dd></div>
+          <div><dt>No RURA11 em {competencia(resposta.competencia)}</dt><dd>{Number.isFinite(l.valorVeiculoNaCompetencia)
+            ? 'R$ ' + emMilhoes(l.valorVeiculoNaCompetencia) + ' mi' : 'sem valor'}; {situacaoDoVeiculo(l.situacaoVeiculo)}</dd></div>
+          <div><dt>CRA original</dt><dd>Emissor declarado CNPJ {cnpjFormatado(l.craEmissorDeclaradoCnpj)}, vencimento{' '}
+            {dataSimples(l.craVencimento)}{Number.isFinite(l.craSpread) ? ', spread ' + pct(l.craSpread) : ''}</dd></div>
+          <div><dt>CRA na CDA até</dt><dd>{competencia(l.craUltimaCompetencia)}; veículo desde {competencia(l.primeiraCompetenciaVeiculo)}</dd></div>
+          <div><dt>Ligação do CRA ao devedor</dt><dd>{l.craLigacaoAoDevedor}</dd></div>
+          <div><dt>Fonte do valor</dt><dd><Documentos ids={l.fonteValorVeiculo?.documentos} /></dd></div>
+        </dl>
+        <h3 className="sub">Evidências</h3>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={'Evidências: ' + l.devedorNoRelatorio}>
+          <table className="densa">
+            <thead><tr><th scope="col" className="fixa">Fonte</th><th scope="col">Onde</th><th scope="col">Trecho</th>
+              <th scope="col">Tipo</th></tr></thead>
+            <tbody>{evidencias(l).map((e, i) => <tr key={i}>
+              <th scope="row" className="fixa quebra">{e.fonte}</th>
+              <td>{e.link ? <a href={e.link} target="_blank" rel="noreferrer">{e.onde}</a> : e.onde}</td>
+              <td className="quebra-larga">{e.trecho || '–'}</td>
+              <td>{e.documental ? 'Documental' : 'De apoio'}</td></tr>)}</tbody>
+          </table>
+        </div>
+        {l.lacunas?.length > 0 && <div className="notice lacunas"><strong>Lacunas declaradas</strong>
+          <ul>{l.lacunas.map(t => <li key={t}>{t}</li>)}</ul></div>}
+      </div>)}
+    </>}
+  </section>;
+}
+
+/** Lugar previsto para a exposição por devedor (direta + indireta); só aparece quando a API a servir. */
+function DevedoresLookThrough({ resposta }) {
+  if (!devedoresLookThroughValidos(resposta)) return null;
+  return <section id="devedores-lookthrough" className="secao" aria-labelledby="titulo-devedores-lt">
+    <div className="secao-cab"><h2 id="titulo-devedores-lt">Exposição por devedor, direta + indireta</h2>
+      <span className="data-base">CDA <strong>{competencia(resposta.competencia)}</strong> · R$ milhões</span></div>
+    {resposta.aviso && <p className="muted">{resposta.aviso}</p>}
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Exposição por devedor no look-through">
+      <table className="densa">
+        <thead><tr><th scope="col" className="fixa">Devedor</th><th scope="col" className="numero">Direta</th>
+          <th scope="col" className="numero">Indireta</th><th scope="col" className="numero">Total</th>
+          <th scope="col" className="numero">% do PL</th></tr></thead>
+        <tbody>{resposta.devedores.map((d, i) => <tr key={d.chave ?? d.nome + i}>
+          <th scope="row" className="fixa quebra">{d.nome}</th>
+          <td className="numero">{emMilhoes(d.direta)}</td><td className="numero">{emMilhoes(d.indireta)}</td>
+          <td className="numero">{emMilhoes(d.total ?? d.valor)}</td><td className="numero">{pct(d.percentualDoPl)}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>;
+}
+
+export default async function PaginaLookThrough({ searchParams }) {
+  const pedida = (await searchParams)?.competencia;
+  const lista = await consultar(BASE);
+  const { meses, selecionada } = escolherCompetencia(lista.dados, typeof pedida === 'string' ? pedida : null);
+  const vigente = (lista.dados ?? []).find(c => c?.competencia === selecionada);
+  const [resumo, emissores, naoDetalhado, ligacoes, devedores] = selecionada ? await Promise.all([
+    consultar(BASE + '/' + selecionada), consultar(BASE + '/' + selecionada + '/emissores?ordem=total&limite=' + LIMITE_EMISSORES),
+    consultar(BASE + '/' + selecionada + '/nao-detalhado'), consultar(BASE + '/' + selecionada + '/ligacoes-de-recuperacao'),
+    consultar(BASE + '/' + selecionada + '/devedores'),
+  ]) : [];
+  const r = resumo?.modo === 'api' && resumoValido(resumo.dados) ? resumo.dados : null;
+  const nomes = Object.fromEntries((naoDetalhado?.dados?.parcelas ?? []).filter(p => p.cnpjFundo && p.nomeFundo)
+    .map(p => [p.cnpjFundo, p.nomeFundo]));
+  for (const e of emissores?.dados?.emissores ?? []) for (const f of e.indiretaPorFundo ?? [])
+    if (f.cnpjFundo && f.nomeFundo) nomes[f.cnpjFundo] ??= f.nomeFundo;
+  const atualizacao = ultimaColeta(vigente?.coletadoEm, r?.indiretaDetalhada?.fonte?.coletadoEmAte,
+    r?.indiretaNaoDetalhada?.fonte?.coletadoEmAte);
+  return <Moldura atualizacao={atualizacao}>
+    <div className="produto">
+      <p className="tipo">RURA11 · look-through</p>
+      <h1>Fiagros dentro do Fiagro<small>Direta, indireta detalhada e não detalhada, por competência da CDA</small></h1>
+    </div>
+    <p><a href="/#lookthrough">Voltar à ficha do RURA11</a></p>
+    {!selecionada ? <p className="notice">{lista.modo === 'sem-api' ? 'O look-through vem da API do projeto, que não está configurada aqui.'
+      : lista.modo === 'erro' ? 'Não foi possível consultar o look-through agora.'
+        : 'Não há look-through publicado. Nenhum valor foi estimado.'}</p> : <>
+      <div className="secao">
+        <div className="secao-cab"><h2>Competência</h2>
+          <span className="data-base">CDA do RURA11 {vigente && <><a href={linkDocumento(vigente.documentoRaiz)} target="_blank"
+            rel="noreferrer">documento {vigente.documentoRaiz}</a>, gerada em {dataSimples(vigente.geradoEm)}, coletada em{' '}
+            {data(vigente.coletadoEm)} · cálculo versão {vigente.versaoVigente}</>}</span></div>
+        {meses.length > 1 && <form className="tools" method="get" action="/lookthrough">
+          <div><label htmlFor="competencia">Competência da CDA</label>
+            <select id="competencia" name="competencia" defaultValue={selecionada}>
+              {meses.map(m => <option key={m} value={m}>{competencia(m)}</option>)}</select></div>
+          <button type="submit" className="credito-buscar">Consultar</button>
+        </form>}
+        <p className="muted">A CDA é trimestral e chega até 45 dias depois do fim do mês: estes números são de{' '}
+          {competencia(selecionada)}, não de hoje. Só aparecem cálculos aptos à publicação; posições com prazo de
+          confidencialidade ficam agregadas, sem emissor, código ou quantidade.</p>
+        <nav className="indice" aria-label="Nesta página">
+          <a href="#resumo">Resumo</a><a href="#emissores">Por emissor declarado</a>
+          <a href="#nao-detalhado">Não detalhado</a><a href="#recuperacao">Casos de recuperação</a>
+          {devedoresLookThroughValidos(devedores?.dados) && <a href="#devedores-lookthrough">Por devedor</a>}
+        </nav>
+      </div>
+      {r ? <Resumo r={r} /> : <p className="notice">{resumo?.modo === 'ausente'
+        ? 'Não há look-through publicado nesta competência.' : 'Não foi possível consultar o resumo do look-through agora.'}</p>}
+      {devedores?.modo === 'api' && <DevedoresLookThrough resposta={devedores.dados} />}
+      <Emissores resposta={emissores?.modo === 'api' ? emissores.dados : null} estado={emissores?.modo} />
+      <NaoDetalhado resposta={naoDetalhado?.modo === 'api' ? naoDetalhado.dados : null} estado={naoDetalhado?.modo} nomes={nomes} />
+      <Ligacoes resposta={ligacoes?.modo === 'api' ? ligacoes.dados : null} estado={ligacoes?.modo} />
+    </>}
+  </Moldura>;
+}

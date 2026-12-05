@@ -40,6 +40,9 @@ export default function LookThrough({ estado, dados }) {
       </div>
       {dados.naoDetalhadoPorMotivo?.length > 0 && <p className="legenda">Não detalhado, por motivo:{' '}
         {dados.naoDetalhadoPorMotivo.map(m => m.descricao + ' (' + pontos(m.percentualDoPl) + ' do PL)').join('; ')}.</p>}
+      <p className="legenda"><a href={'/lookthrough?competencia=' + dados.competencia}>Detalhe do look-through de{' '}
+        {competencia(dados.competencia)}</a>: maiores emissores declarados, cada parcela não detalhada com o nó do XML e os
+        casos de recuperação com as evidências.</p>
     </>}
   </section>;
 }

@@ -140,3 +140,13 @@ summary{color:var(--brand);cursor:pointer;font-weight:600;font-size:14px;width:f
 @media(max-width:540px){#carteira .detail-col{display:none}#carteira table{min-width:310px}#carteira .numero{white-space:nowrap}
   .tools{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:9px}.tools input,.tools select{width:100%;min-width:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Look-through: linhas "via fundo" recuadas sob o emissor, índice da página, casos de recuperação. */
+.via th,.via td{font-weight:400;color:var(--muted);font-size:13px}
+.recuo{padding-left:14px;display:inline-block}
+.indice{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;font-weight:600;margin-top:8px}
+.docs summary{font-size:13px;font-weight:400}
+.ligacao{border-top:1px solid var(--line);padding-top:4px;margin-top:14px}
+.ligacao:first-of-type{border-top:0;margin-top:0}
+.lacunas{margin-top:12px}
+.lacunas ul{margin:6px 0 0;padding-left:18px;font-size:13px}
