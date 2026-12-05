@@ -15,12 +15,13 @@
 
 **Pronto quando:** o app sobe pelo README a partir de ambiente limpo, aplica a migração e o CI executa o teste original com Testcontainers e o teste de subida. Não confundir a validação local do banco com CI verde.
 
-### 1. Um informe mensal real do RURA11
+### 1. Informe mensal do RURA11 | importação manual validada
 
-- [ ] Usar o [Informe Mensal FIAGRO da CVM](https://dados.cvm.gov.br/dataset/fiagro-doc-inf_mensal). Validar o ZIP e o dicionário antes de fixar o layout. Identificar o fundo por CNPJ e preservar os identificadores de classe/subclasse quando a fonte os trouxer; não usar o ticker como chave do informe.
-- [ ] Importar uma competência e comparar patrimônio líquido, valor patrimonial por cota e número de cotistas com o informe oficial do mesmo recorte. Registrar competência, URL, hash do arquivo, data de coleta e data de publicação ou entrega quando disponíveis.
-- [ ] Gravar com chave única e escrita transacional. Repetir o mesmo arquivo não duplica; reapresentação validada substitui a versão vigente, mantendo a trilha anterior. Arquivo inválido ou falha da CVM mantém os últimos dados válidos e registra a falha.
-- [ ] Só depois de validar o comando manual, automatizar a checagem semanal. A CVM atualiza esse conjunto semanalmente e pode reapresentar competências na janela publicada; não consultar só o último mês nem fabricar cotas diárias.
+- [x] Usar o [Informe Mensal FIAGRO da CVM](https://dados.cvm.gov.br/dataset/fiagro-doc-inf_mensal). Validar o ZIP e o dicionário antes de fixar o layout. Identificar o fundo por CNPJ e preservar os identificadores de classe/subclasse quando a fonte os trouxer; não usar o ticker como chave do informe.
+- [x] Importar uma competência e comparar patrimônio líquido, valor patrimonial por cota e número de cotistas com o informe oficial do mesmo recorte. Registrar competência, URL, hash do arquivo, data de coleta e data de publicação ou entrega quando disponíveis.
+- [x] Gravar com chave única e escrita transacional. Repetir o mesmo arquivo não duplica; reapresentação validada substitui a versão vigente, mantendo a trilha anterior. Arquivo inválido ou falha da CVM mantém os últimos dados válidos e registra a falha.
+- [x] Preparar o comando para revisitar os 12 meses publicados sem fabricar cotas diárias.
+- [ ] Homologar o Compose e executar uma rodada da janela completa antes de instalar o agendamento semanal; não está ativado.
 
 **Pronto quando:** os três números batem com a fonte oficial; duas importações idênticas mantêm a mesma quantidade de registros; o teste de reapresentação altera só a observação correta; falha de leitura não vira zero.
 
@@ -63,4 +64,6 @@
 - **Dados e domínio:** validam fontes, layout, identificação de série e papéis de crédito. **Backend:** Java, SQL e contratos. **Frontend:** tela mobile. **QA:** compara com fontes e testa reapresentação/falhas. **DevOps:** busca reprodução local e CI antes do deploy. As funções entram quando a fase precisa, sem criar trabalho paralelo duplicado.
 - Uma fase por vez. Em cada entrega: mostrar o que mudou, teste executado e o que ainda falta. Não inventar dados; usar exemplos fictícios apenas em testes identificados.
 
-**Próxima ação:** fechar as verificações pendentes da Fase 0. Depois, validar a leitura de uma competência real do Informe Mensal do RURA11 antes de expandir a ingestão.
+**Validação já feita:** importação real de outubro (1 versão nova, 0 na repetição) e setembro (1 versão), API conferida com as fichas oficiais e oito testes aprovados com PostgreSQL 16 isolado, usando inicialização independente do Docker.
+
+**Próxima ação:** homologar o Compose no computador de casa e validar o CI depois de publicar no repositório pessoal. A carteira fica para a próxima fase, após aceite.

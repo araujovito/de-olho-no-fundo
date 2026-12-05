@@ -15,3 +15,14 @@
 - Antes de publicar agregações, tratar arquivos reapresentados e níveis de transparência: publicado, confidencial ou não disponível. Não inferir carteira atual a partir do período mais recente sem mostrar qual é a competência.
 
 Para a etapa de cotação, a [série histórica COTAHIST](https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/mercado-a-vista/cotacoes-historicas/) deve manter preços e proventos separados: a variação de um fechamento não é retorno total.
+
+### Amostra conferida para o Informe Mensal
+
+- [Dicionário oficial de classe e subclasse](https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/META/meta_inf_mensal_fiagro.zip).
+- [ZIP de outubro de 2026](https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202610.zip) e [ficha Fundos.NET](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1379676):
+  classe 42479593000160, competência 01/10/2026, entrega 12/11/2026, versão 1.
+  Patrimônio 1637532924.20, cota patrimonial 10.23, cotistas 112101, cotas 160099509.
+  O ZIP conferido tinha SHA-256 `e3dbbfc143caae674dfe32874f2b630b51f1b1371576e20ee2cea5209a017a5e`; a CVM pode atualizá-lo.
+- O informe declara BRRURAR01M16, que o [comunicado do administrador](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=273573)
+  identifica como o recibo RURA13 da primeira emissão. O mesmo aviso identifica a cota de bolsa como RURA11 / BRRURACTF004.
+  O importador guarda o ISIN bruto como evidência, sem equiparar os dois instrumentos.

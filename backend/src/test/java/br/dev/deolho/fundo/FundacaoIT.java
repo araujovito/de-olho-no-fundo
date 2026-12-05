@@ -12,6 +12,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.List;
+import java.time.*;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -62,5 +64,40 @@ class FundacaoIT {
                 """, String.class)).containsAll(List.of("fundo", "cota_diaria", "cota_mensal",
                 "posicao_carteira", "empresa", "preco_mercado", "flyway_schema_history"));
         assertThat(banco.queryForObject("select count(*) from fundo", Long.class)).isZero();
+    }
+
+    @Autowired InformeCvm parser;
+    @Autowired InformesMensais informes;
+
+    @Test
+    @Transactional
+    void preservaVersoesEReprocessaSemDuplicar() throws Exception {
+        var out = YearMonth.of(2026, 10);
+        var set = out.minusMonths(1);
+        var primeiro = parser.ler(InformeAmostra.zip(out, InformeAmostra.linha(out, 1, 42)), out, Instant.EPOCH);
+        var revisao = parser.ler(InformeAmostra.zip(out, InformeAmostra.linha(out, 2, 43)), out, Instant.EPOCH);
+        var outroMes = parser.ler(InformeAmostra.zip(set, InformeAmostra.linha(set, 1, 41)), set, Instant.EPOCH);
+        assertThat(informes.gravar(primeiro)).isEqualTo(1);
+        assertThat(informes.gravar(primeiro)).isZero();
+        assertThat(informes.gravar(outroMes)).isEqualTo(1);
+        assertThat(informes.gravar(revisao)).isEqualTo(1);
+        assertThat(informes.gravar(primeiro)).isZero();
+        assertThat(informes.vigentes()).extracting(InformesMensais.Observacao::numeroCotistas)
+                .containsExactly(43, 41);
+        assertThat(informes.consultar(out.atDay(1), null)).extracting(InformesMensais.Observacao::versao)
+                .containsExactly(2, 1);
+        assertThat(banco.queryForObject("select numero_cotistas from cota_mensal where data_referencia='2026-10-01'",
+                Integer.class)).isEqualTo(43);
+    }
+
+    @Test
+    @Transactional
+    void conflitoNaoSobrescreveVersaoGravada() throws Exception {
+        var out = YearMonth.of(2026, 10);
+        var primeiro = parser.ler(InformeAmostra.zip(out, InformeAmostra.linha(out, 1, 42)), out, Instant.EPOCH);
+        var conflito = parser.ler(InformeAmostra.zip(out, InformeAmostra.linha(out, 1, 99)), out, Instant.EPOCH);
+        informes.gravar(primeiro);
+        assertThatThrownBy(() -> informes.gravar(conflito)).hasMessageContaining("valores diferentes");
+        assertThat(informes.vigentes()).singleElement().satisfies(linha -> assertThat(linha.numeroCotistas()).isEqualTo(42));
     }
 }
