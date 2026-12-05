@@ -104,3 +104,25 @@ Achados que mudam a Fase 3 (conciliação):
 - A nota de rodapé é impressa **por cima** da tabela, na mesma altura de linhas dela e no mesmo tamanho de fonte (6 pt em set/2026). Ela é reconhecida por começar com marcador sobrescrito (¹ ²); nas células o marcador vem sempre no fim (`USD+¹`, `% CDI ²`). A cor também separa (nota cinza, tabela escura), mas foi preterida por ser mais frágil.
 - Em dez/2025 o cabeçalho não tem a coluna "Taxa", e a garantia longa da Packem está em fonte menor na mesma linha. Por isso as colunas da direita são reconhecidas pelo formato do valor e as centralizadas pelo centro da célula inteira.
 - Os cinco relatórios conferidos (dez/2025 a out/2026) fecham: soma das linhas dentro do arredondamento do TOTAL, e TOTAL igual ao PL da CDA nos quatro trimestres.
+
+## Condições de reutilização e atribuição (Fase 7, consultadas em 05/12/2026)
+
+Registro feito antes de publicar, como pede o roteiro. Não é parecer jurídico: é o que cada fonte declara, o que o
+projeto faz com ela e o que fica em aberto.
+
+| Fonte | O que a fonte declara | Uso no projeto | Atribuição |
+|---|---|---|---|
+| CVM, [Portal de Dados Abertos](https://dados.cvm.gov.br/): [`FIAGRO/DOC/INF_MENSAL`](https://dados.cvm.gov.br/dataset/fiagro-doc-inf_mensal), [`FII/DOC/INF_MENSAL`](https://dados.cvm.gov.br/dataset/fii-doc-inf_mensal), [`FII/DOC/INF_TRIMESTRAL`](https://dados.cvm.gov.br/dataset/fii-doc-inf_trimestral), [`FI/DOC/CDA`](https://dados.cvm.gov.br/dataset/fi-doc-cda) | Cada conjunto declara a licença "Licença Aberta para Bases de Dados (ODbL) do Open Data Commons" ([texto da ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), [resumo](https://opendatacommons.org/licenses/odbl/summary/)). Autor dos conjuntos de Fiagro e FII: SSE (Superintendência de Supervisão de Securitização). | Série de PL, cota e cotistas e a carteira do período FII, gravadas com URL do ZIP, versão, data de entrega e SHA-256. Os ZIPs não vão para o Git. | A ODbL exige atribuição em todo uso público do banco ou de obra produzida a partir dele, e manter a indicação da licença. Texto sugerido para a página e o README: "Contém dados do Portal de Dados Abertos da CVM, disponibilizados sob a Open Database License (ODbL) 1.0", com os dois links. |
+| [Fundos.NET](https://fnet.bmfbovespa.com.br/) (B3): CDA em XML e Relatório Gerencial em PDF do RURA11 | A página pública do sistema não mostra termo de uso, licença nem aviso de direitos (reconferido em 05/12/2026 na [busca de documentos](https://fnet.bmfbovespa.com.br/fnet/publico/abrirGerenciadorDocumentosCVM)). Os [termos do site institucional da B3](https://www.b3.com.br/pt_br/termos-de-uso-e-protecao-de-dados/termos-de-uso) cobrem "o website institucional da B3", permitem uso "exclusivamente pessoal" e vedam reprodução, publicação e distribuição sem autorização; não tratam de citação de fonte. Os documentos são do administrador e da gestora do fundo, entregues por obrigação regulatória. | Coleta no ritmo descrito acima; o arquivo original fica só no banco (local e da instância), nunca no Git nem servido pelo site. O site mostra números derivados (pares, divergências, %PL) e aponta para o documento no Fundos.NET pelo id. | Cada número leva o nome do documento, a competência, o id no Fundos.NET e o link para ele, e a autoria (administrador ou gestora) que consta no documento. |
+| B3, [COTAHIST](https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/mercado-a-vista/cotacoes-historicas/) | Os termos da B3 vedam a redistribuição de dados de mercado sem consentimento prévio e expresso. | Não usado. Fase 6, licença a verificar antes de qualquer preço na página. | Não se aplica por enquanto. |
+
+O que fica para o dono decidir antes de publicar:
+
+1. **Compartilhamento pela mesma licença (ODbL).** Se uma versão adaptada do banco (a série longa, por exemplo) for
+   usada publicamente, a ODbL pede que essa base adaptada seja oferecida sob a ODbL. Hoje a API não é publicada (só a
+   página fala com ela, pela rede interna); a página mostra uma obra produzida a partir dos dados, que pede atribuição.
+   Opções: manter assim, com a atribuição; ou oferecer a base derivada da CVM para download sob a ODbL junto do site.
+2. **Fundos.NET.** Sem termo próprio, a leitura acima (dado derivado com link para o original, sem servir o arquivo)
+   é a mais restrita das possíveis e é a que o código segue. Se a B3 publicar condições para o Fundos.NET, elas
+   prevalecem (decisão 5 da seção anterior).
+3. **A atribuição precisa aparecer na página** (rodapé ou seção "Fontes e método"), não só no README.
