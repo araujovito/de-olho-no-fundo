@@ -138,3 +138,11 @@ Pergunta: o fechamento diário das cotas (RURA11 e outros Fiagros) pode ser repu
 | [FAQ de distribuidores de Market Data](https://b3.com.br/en_us/market-data-and-indices/data-services/market-data/distributors/faq/) | "End-of-day and historical data from D-1 obtained through the B3 MARKET DATA Platforms may be distributed free of charge by distributors or redistributors without the need for prior authorization from B3." A mesma página cobra taxa fixa para dado com atraso em "open environments such as websites". |
 
 Leitura: a permissão gratuita do FAQ é para distribuidores e redistribuidores, sobre dados recebidos pelas plataformas de Market Data. O COTAHIST é baixado do site institucional, cujos termos limitam o uso ao pessoal e vedam publicação. Para este projeto (site público, sem contrato com a B3), **não há permissão clara; a decisão é não publicar preço** ([`decisoes.md`](decisoes.md)). Isso confirma o que ficou registrado no projeto B3 Quant. A tabela da seção 5 do roteiro passa de "licença a verificar" para "não usar".
+
+### Acentos ausentes na CDA de set/2026 (documento 1348746)
+
+Conferido em 05/12/2026 nos bytes do arquivo baixado do Fundos.NET: a CDA de 09/2026 do RURA11 declara
+`encoding="Windows-1252"`, mas os nomes chegam sem as letras acentuadas. "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+vem como `SECURITIZA` + dois espaços + `O`, e o arquivo inteiro não tem nenhum "Ç". As CDAs de 12/2025, 03/2026 e
+06/2026 trazem `0xC7 0xC3` ("ÇÃ") no mesmo nome e são lidas corretamente. O defeito está no arquivo entregue, não na
+leitura; a página mostra o nome como veio, pela regra de não corrigir a fonte.
