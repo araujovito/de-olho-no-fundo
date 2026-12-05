@@ -216,6 +216,7 @@ thead .fixa,tfoot .fixa{background:var(--cor-superficie-3)}
 /* ---------- Painel "ver origem": disclosure nativo, a microinteração-assinatura -------------------------------- */
 .origem{position:relative;display:block;white-space:normal}
 .origem+.origem{margin-top:var(--esp-1)}
+.origem-exemplo{margin:calc(-1 * var(--esp-4)) 0 var(--esp-4)}
 .origem>summary{display:inline-flex;align-items:center;gap:var(--esp-1);min-height:24px;font-size:var(--tam-13);font-weight:var(--peso-forte);color:var(--cor-marca);list-style:none;white-space:nowrap}
 .origem>summary::-webkit-details-marker{display:none}
 .origem>summary::before{content:"";width:0;height:0;border-left:5px solid currentColor;border-block:4px solid transparent;transition:transform var(--duracao) var(--curva)}

@@ -119,6 +119,9 @@ export default function Devedores({ estado, exposicao, livro, meses, selecionada
     {resposta && <p className="resposta"><strong className="num-resposta">{resposta.total} devedores</strong>{' '}
       no Relatório Gerencial de {competencia(exposicao.competencia)}. O maior, <a href={'/devedor/' + resposta.maior.chave}>
       {resposta.maior.nome}</a>, tem {pontos(resposta.maior.percentualPl)} do PL ({milhoes(resposta.maior.valorMilhoes)}).</p>}
+    {resposta && !todos && lista[0].linhas[0] && <div className="origem-exemplo">
+      <PainelOrigem rotulo="De onde vem este número" descricao={'endereço da linha de ' + lista[0].nome + ' no relatório'}
+        origem={origemDaLinha(lista[0].linhas[0], relatorio, exposicao.competencia)} extras={ativosComoCampos(lista[0])} /></div>}
     {meses.length > 1 && <form className="tools" method="get" action={todos ? '/devedores' : '/#devedores'}>
       <div><label htmlFor="competencia">Competência do relatório</label>
         <select id="competencia" name="competencia" defaultValue={selecionada}>
