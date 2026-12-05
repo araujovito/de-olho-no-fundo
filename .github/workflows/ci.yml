@@ -49,3 +49,28 @@ jobs:
           name: relatorio-mutacao
           path: backend/target/pit-reports/
           if-no-files-found: ignore
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  pilha-aws:
+    # Testa as mesmas imagens do deploy no runner, sem credenciais nem recursos AWS.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash scripts/testar-pilha-aws.sh
