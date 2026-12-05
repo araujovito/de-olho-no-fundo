@@ -99,3 +99,75 @@ gerenciais guardados; as 6 CDAs aceitas, com 78, 77, 71, 71, 73 e 73 posições.
 
 Próximo recorte: o extrator do relatório gerencial (PDF), que entra como um processador novo sobre
 os arquivos já guardados. Ver [Roteiro](docs/ROTEIRO.md) e [Fontes e decisões](docs/fontes.md).
+
+## Arquitetura
+
+[![Testes e build](https://github.com/araujovito/de-olho-no-fundo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/araujovito/de-olho-no-fundo/actions/workflows/ci.yml)
+
+O selo acima é o do workflow [`ci.yml`](.github/workflows/ci.yml): testes (incluindo os de integração com PostgreSQL),
+build e subida pelo Compose com checagem de saúde a cada push; teste de mutação no `main`.
+
+```mermaid
+flowchart LR
+    CVM[(CVM dados abertos<br/>informe mensal FIAGRO e FII,<br/>informe trimestral FII)] --> COL
+    FN[(Fundos.NET<br/>CDA em XML,<br/>Relatório Gerencial em PDF)] --> COL
+    COL[Coleta<br/>uma chamada por vez,<br/>reimportar não duplica] --> CRU[(Arquivo cru<br/>PostgreSQL, com SHA-256,<br/>origem e data de coleta)]
+    CRU --> LEI[Leitura e extração<br/>CSV da CVM, XML da CDA,<br/>PDF pelas coordenadas com PDFBox]
+    LEI --> AUTO{Autoverificação<br/>soma das linhas = TOTAL<br/>TOTAL = PL da CDA}
+    AUTO -->|falhou| REC[Documento recusado,<br/>com o motivo]
+    AUTO -->|passou| CON[Conciliação<br/>5 etapas, algoritmo húngaro,<br/>histórico entre trimestres]
+    CON --> LIV[Pares com evidência<br/>e livro de divergências]
+    CRU --> API[API Spring Boot]
+    LIV -.->|em andamento| API
+    API --> PAG[Página Next.js]
+```
+
+Hoje a API serve o informe mensal e a série longa; a conciliação roda sobre os documentos oficiais nos testes
+(`ConciliacaoDocumentosOficiaisTest`) e ainda não é servida pela API (linha tracejada). Publicação na AWS:
+[docs/deploy-aws.md](docs/deploy-aws.md). Por que cada ferramenta: [docs/decisoes.md](docs/decisoes.md).
+
+## Conciliação por trimestre: Relatório Gerencial × CDA
+
+Quanto do valor das linhas com devedor do relatório da gestora foi ligado a uma posição da CDA entregue à CVM.
+Tolerâncias calibradas em set/2026 e aplicadas aos outros trimestres sem reajuste. Valores em R$ milhões, como
+impressos no relatório. Detalhes, método e o contrafactual em [docs/conciliacao.md](docs/conciliacao.md).
+
+| Trimestre | Conciliado | Linhas sem par | Divergências entre as fontes |
+|---|---|---|---|
+| dez/2025 | **100,00%** (1.426,9 de 1.426,9) | 0 | 12 |
+| mar/2026 | **100,00%** (1.422,4 de 1.422,4) | 0 | 19 |
+| jun/2026 | **94,54%** (1.311,3 de 1.387,1) | 1 (Consentini, 75,8) | 14 |
+| set/2026 (calibração) | **99,99%** (1.324,8 de 1.324,9) | 1 (Copagri, 0,1) | 22 |
+
+Divergências entre as fontes: taxa, valor, %PL incoerente e linhas somadas (67 nos quatro trimestres). Com a ligação
+entre trimestres, o livro ganha mais quatro entradas de "par mudou por desempate histórico" (duas em mar, duas em set).
+A auditoria contra a Demonstração Financeira de jun/2026 não encontrou par contradito
+([docs/auditoria-df-2026-06.md](docs/auditoria-df-2026-06.md)).
+
+### Exemplo do livro de divergências
+
+Cada entrada traz os dois lados, com redação neutra e o caminho do nó no XML; nenhuma escolhe qual fonte está certa.
+
+- **Taxa, Frialto (os quatro trimestres):** o relatório informa CDI + 6,50%; a CDA informa OUT 100% + 5% para a
+  posição de mesmo valor (securitizadora OPEA, vencimento 2029-12-10).
+- **Valor e %PL, Leal (set/2026):** o relatório informa R$ 19,4 mi e 1,7% do PL (R$ 19,4 mi seriam 1,18% do total); a
+  CDA informa R$ 27,77 mi, 1,69% do PL. O par foi feito pela etapa 5, a única que usa o %PL.
+
+## Demo de entrevista (5 minutos)
+
+Roteiro da Fase 7. Pré-requisito: Compose no ar, carga feita e os documentos oficiais em `FUNDO_FIXTURES` (ver
+[docs/conciliacao.md](docs/conciliacao.md#como-reproduzir)).
+
+1. **Reimportar sem duplicar (1 min).** `./scripts/importar-carteira.sh` duas vezes: a segunda termina com
+   `baixados=0, CDAs importadas=0`. O mesmo com `./scripts/importar-informe.sh 2026-10` (`novas versões=0`).
+2. **Autoverificação barrando um layout quebrado (1 min).**
+   `mvn -f backend/pom.xml test -Dtest=ExtratorRelatorioGerencialTest`: o caso
+   `linhaPerdidaNaLeituraAparecePelaSomaEBloqueia` mostra uma linha sumida na extração sendo pega pela soma contra o
+   TOTAL, e `semLinhaDeTotalODocumentoEhRecusado` mostra o documento recusado.
+3. **A conciliação ligando "Hohl" a um CRA (1,5 min).** Em `target/conciliacao-oficial.md` (gerado pelo
+   `ConciliacaoDocumentosOficiaisTest`): a linha "Hohl, R$ 66,1 mi" do relatório de jun/2026 ligada pela etapa 1, com
+   confiança alta, a `TIT_AGRO_CRED_PRIV[5]` da CDA (R$ 66,12 mi), e a DF confirmando o CRA da Höhl Máquinas Agrícolas.
+   O roteiro cita a True Securitizadora como emissora: conferir o nome no nó do XML antes da demo.
+4. **Uma divergência com os dois documentos lado a lado (1,5 min).** Leal, set/2026: o relatório gerencial no PDF e a
+   [CDA de set/2026 no Fundos.NET](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746), com a
+   entrada do livro de divergências entre os dois.
