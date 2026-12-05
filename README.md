@@ -88,6 +88,16 @@ repetição espaçada (ver [Fontes e decisões](docs/fontes.md)).
 Passada de 04/12/2026: 304 documentos listados; 6 CDAs (jun/2025 a set/2026) e 54 relatórios
 gerenciais guardados; as 6 CDAs aceitas, com 78, 77, 71, 71, 73 e 73 posições.
 
+Depois da importação, a carteira fica disponível para a ficha, uma competência por CDA:
+
+```sh
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/carteiras          # vigente por competência
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/carteiras/2026-09  # posições e verificações
+```
+
+Cada posição traz o documento de origem (link do Fundos.NET, SHA-256 e caminho no XML). Campo que a
+CDA não traz sai `null`, e uma CDA reapresentada aparece em `outrasVersoes`.
+
 O extrator PDF e a conciliação entre fontes estão descritos em [Conciliação](docs/conciliacao.md).
 O próximo marco da interface é ligar a ficha à carteira importada sem atribuir devedores
 por inferência não validada. Ver [Roteiro](docs/ROTEIRO.md).
