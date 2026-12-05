@@ -9,3 +9,8 @@ data/raw/
 .idea/
 .vscode/
 **/.jqwik-database
+# Terraform: o estado guarda a senha do banco gerada no apply; variáveis locais podem ter e-mail.
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
