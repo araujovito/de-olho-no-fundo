@@ -118,6 +118,11 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
     /**
      * Onde as fontes (ou o relatório consigo mesmo) não dizem a mesma coisa. A redação é neutra: diz o que cada
      * documento informa e não escolhe um lado.
+     *
+     * <p>No nome trocado entre trimestres, os dois lados do relatório são de trimestres diferentes, e
+     * {@code relatorioInforma} já traz os dois com a competência de cada um ("em jun/2026 o relatório chama de X
+     * (linha 2, p. 3); em set/2026, de Y (linha 4, p. 3)"); {@code linhas} são as do trimestre atual, e as do
+     * anterior estão no {@link HistoricoDePares.Registro} correspondente.
      */
     public record Divergencia(TipoDivergencia tipo, List<Linha> linhas, Optional<PosicaoCda> posicao,
                               String relatorioInforma, String cdaInforma) {
@@ -126,7 +131,9 @@ public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancia
         }
 
         public String redacao() {
-            return "o relatório informa " + relatorioInforma + "; a CDA informa " + cdaInforma;
+            var relatorio = tipo == TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES
+                    ? relatorioInforma : "o relatório informa " + relatorioInforma;
+            return relatorio + "; a CDA informa " + cdaInforma;
         }
     }
 

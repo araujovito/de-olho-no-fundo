@@ -4,13 +4,21 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.YearMonth;
 import java.util.Locale;
 
 /** Números na redação das evidências e divergências, como um leitor brasileiro os escreve. */
 final class Formato {
     private static final DecimalFormatSymbols BR = DecimalFormatSymbols.getInstance(Locale.of("pt", "BR"));
 
+    private static final String[] MESES = {"jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"};
+
     private Formato() {}
+
+    /** Competência como se lê no texto: "set/2026". */
+    static String competencia(YearMonth competencia) {
+        return MESES[competencia.getMonthValue() - 1] + "/" + competencia.getYear();
+    }
 
     /** Valor do relatório com as casas que ele imprimiu: "R$ 19,4 mi". */
     static String milhoes(BigDecimal milhoes) {

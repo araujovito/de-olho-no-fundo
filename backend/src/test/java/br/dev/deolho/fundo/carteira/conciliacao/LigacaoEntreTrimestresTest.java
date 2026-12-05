@@ -89,9 +89,10 @@ class LigacaoEntreTrimestresTest {
         assertThat(r.divergencias()).noneMatch(d -> d.tipo() == TipoDivergencia.PAR_MUDOU_POR_DESEMPATE_HISTORICO);
         assertThat(r.divergencias()).filteredOn(d -> d.tipo() == TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES)
                 .hasSize(2).anySatisfy(d -> assertThat(d.redacao()).isEqualTo(
-                        "o relatório informa Fiagro Biotrop (linha 2) em 2026-09 e FIAGRO Ponto Rural em 2026-06; "
-                                + "a CDA informa a mesma posição nos dois trimestres: cotas do fundo CNPJ 57131490000182 "
-                                + "(2026-09: LISTA_ATIV/COTAS[2]; 2026-06: LISTA_ATIV/COTAS[2])"));
+                        "em jun/2026 o relatório chama de FIAGRO Ponto Rural (linha 2, p. 1); em set/2026, de "
+                                + "Fiagro Biotrop (linha 2, p. 1); a CDA informa a mesma posição nos dois trimestres: "
+                                + "cotas do fundo CNPJ 57131490000182 (jun/2026: LISTA_ATIV/COTAS[2]; set/2026: "
+                                + "LISTA_ATIV/COTAS[2])"));
     }
 
     @Test

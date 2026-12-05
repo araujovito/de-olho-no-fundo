@@ -1,6 +1,7 @@
 package br.dev.deolho.fundo.carteira.conciliacao;
 
 import br.dev.deolho.fundo.carteira.conciliacao.ResultadoConciliacao.ConcordanciaHistorico;
+import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial.Linha;
 
 import java.text.Normalizer;
 import java.time.YearMonth;
@@ -21,8 +22,24 @@ import java.util.*;
 public final class HistoricoDePares {
     private static final HistoricoDePares VAZIO = new HistoricoDePares(List.of());
 
-    /** Um par de um trimestre anterior. */
-    public record Registro(YearMonth competencia, String devedor, IdentificadorEstavel identificador, String caminho) {
+    /**
+     * Um par de um trimestre anterior.
+     *
+     * @param caminho o nó da posição no XML da CDA daquele trimestre
+     * @param linhas  as linhas do relatório daquele trimestre neste par (página e retângulo de
+     *                cada uma em {@link Linha#origem()}), para a proveniência do lado antigo no livro de divergências
+     */
+    public record Registro(YearMonth competencia, String devedor, IdentificadorEstavel identificador, String caminho,
+                           List<Linha> linhas) {
+        public Registro {
+            linhas = List.copyOf(linhas);
+        }
+
+        /** Sem as linhas do relatório: a forma anterior do registro, mantida para quem já o monta assim. */
+        public Registro(YearMonth competencia, String devedor, IdentificadorEstavel identificador, String caminho) {
+            this(competencia, devedor, identificador, caminho, List.of());
+        }
+
         String chaveDevedor() {
             return normalizar(devedor);
         }
@@ -63,8 +80,9 @@ public final class HistoricoDePares {
         for (var par : resultado.pares()) {
             var id = IdentificadorEstavel.de(par.posicao());
             if (id.isEmpty()) continue;
+            // todas as linhas de um par têm o mesmo devedor (o motor só soma linhas do mesmo devedor)
             par.linhas().stream().map(l -> l.devedor().orElseThrow()).distinct()
-                    .forEach(d -> novos.add(new Registro(competencia, d, id.get(), par.posicao().caminho())));
+                    .forEach(d -> novos.add(new Registro(competencia, d, id.get(), par.posicao().caminho(), par.linhas())));
         }
         return new HistoricoDePares(novos);
     }

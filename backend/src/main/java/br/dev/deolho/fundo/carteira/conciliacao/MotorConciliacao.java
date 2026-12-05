@@ -608,12 +608,16 @@ public class MotorConciliacao {
                         .collect(java.util.stream.Collectors.toSet());
                 if (anteriores.stream().anyMatch(r -> devedores.contains(HistoricoDePares.normalizar(r.devedor()))))
                     continue;
-                var mes = anteriores.getFirst().competencia();
+                var antes = Formato.competencia(anteriores.getFirst().competencia());
+                var agora = Formato.competencia(cda.competencia());
+                var linhasAntes = anteriores.stream().flatMap(r -> r.linhas().stream())
+                        .sorted(Comparator.comparingInt(Linha::ordem)).toList();
                 livro.add(new Divergencia(TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES, par.linhas(),
                         Optional.of(par.posicao()),
-                        nomes(par.linhas()) + " em " + cda.competencia() + " e " + devedoresDe(anteriores) + " em " + mes,
-                        "a mesma posição nos dois trimestres: " + id.get().descricao() + " (" + cda.competencia() + ": "
-                                + par.posicao().caminho() + "; " + mes + ": " + caminhosDe(anteriores) + ")"));
+                        "em " + antes + " o relatório chama de " + nomesComPagina(linhasAntes) + "; em " + agora
+                                + ", de " + nomesComPagina(par.linhas()),
+                        "a mesma posição nos dois trimestres: " + id.get().descricao() + " (" + antes + ": "
+                                + caminhosDe(anteriores) + "; " + agora + ": " + par.posicao().caminho() + ")"));
             }
             return livro;
         }
@@ -650,6 +654,13 @@ public class MotorConciliacao {
         }
 
         // ------------------------------------------------------------------ redação
+
+        /** "Fiagro Biotrop (linha 2, p. 3)": o nome e onde está no PDF. */
+        private static String nomesComPagina(List<Linha> linhas) {
+            var nomes = nomes(linhas);
+            return nomes.substring(0, nomes.length() - 1) + ", p. " + String.join(", ",
+                    linhas.stream().map(l -> String.valueOf(l.origem().pagina())).distinct().toList()) + ")";
+        }
 
         private static String nomes(List<Linha> linhas) {
             return linhas.stream().map(l -> l.devedor().orElse(l.setor())).distinct()
