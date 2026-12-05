@@ -98,8 +98,9 @@ public final class ColetorLookThrough {
                                             .isPresent()) continue;
                     var fator = atribuido.divide(carteira.patrimonioLiquido(), CONTEXTO);
                     for (var item : carteira.itens()) {
-                        if (item.classe() != Item.Classe.COTA_DE_FUNDO || vistos.contains(item.cnpjFundoInvestido()))
-                            continue;
+                        if (item.restrito()
+                                || item.classe() != Item.Classe.COTA_DE_FUNDO
+                                || vistos.contains(item.cnpjFundoInvestido())) continue;
                         proximo.computeIfAbsent(item.cnpjFundoInvestido(), k -> new TreeMap<>())
                                 .merge(competencia, item.valorDeclarado().multiply(fator, CONTEXTO), BigDecimal::add);
                     }

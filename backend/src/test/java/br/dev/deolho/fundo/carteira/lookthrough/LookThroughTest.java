@@ -27,6 +27,23 @@ class LookThroughTest {
     }
 
     @Test
+    void rejeitaCotaIncoerentePeloValorDeclaradoMesmoAposRateio() {
+        var raiz = fundo(RAIZ, "1000").credito(SEC, "900").cota(A, "100").carteira();
+        var a = fundo(A, "1000").credito(SEC, "880").cota(B, "120").carteira();
+        var b = fundo(B, "100").credito(SEC, "100").carteira();
+
+        var r = abrir(raiz, a, b);
+
+        assertThat(r.fundosAbertos()).extracting(f -> f.cnpj()).containsExactly(A);
+        assertThat(r.naoDetalhadas()).singleElement().satisfies(n -> {
+            assertThat(n.motivo()).isEqualTo(Motivo.PL_INCOERENTE);
+            assertThat(n.valor()).isEqualByComparingTo("12");
+            assertThat(n.detalhe()).contains("120", "PL declarado 100");
+        });
+        assertThat(r.total()).isEqualByComparingTo("1000");
+    }
+
+    @Test
     void separaDiretaDeIndiretaEReparteNaProporcaoDoValorSobreOPl() {
         var raiz = fundo(RAIZ, "1000").credito(SEC, "700").cota(A, "300").carteira();
         var a = fundo(A, "1200")

@@ -91,12 +91,15 @@ public final class LeitorCarteiraInvestida {
         var aplicacao = unico(ativo, "APLIC");
         var posicaoFinal = unico(aplicacao, "POS_FIM");
         var valor = decimal(texto(posicaoFinal, "MERC_POS_FIM"));
-        var quantidade = opcional(posicaoFinal, "QTDE_POS_FIM")
-                .map(LeitorCarteiraInvestida::decimal)
-                .orElse(null);
         var codigoAplicacao = opcional(aplicacao, "COD_TP_APLIC").orElse(null);
         var codigo = codigoAplicacao == null ? bloco : bloco + "/" + codigoAplicacao;
         var classe = classe(bloco, codigoAplicacao);
+        var dias =
+                opcional(aplicacao, "QTDE_DIAS_CONFID").map(Integer::parseInt).orElse(0);
+        if (dias != 0) return new Item(ordem, caminho, classe, null, valor, null, null, null, null, null, dias);
+        var quantidade = opcional(posicaoFinal, "QTDE_POS_FIM")
+                .map(LeitorCarteiraInvestida::decimal)
+                .orElse(null);
         var descricao = opcional(ativo, "DESC").orElse(null);
         var vencimento =
                 opcional(ativo, "DT_VENC").map(v -> data(v, caminho, avisos)).orElse(null);

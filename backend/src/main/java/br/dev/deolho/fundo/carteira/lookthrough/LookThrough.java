@@ -22,7 +22,7 @@ import java.util.*;
  * números no detalhe. Dividir por um PL que a própria carteira desmente seria inventar a participação.
  *
  * <p><b>Níveis e ciclos.</b> Uma cota dentro do investido é aberta do mesmo jeito, com o valor atribuído no
- * lugar de V, até {@link Parametros#niveisMaximos()}. Um fundo que já está no caminho (o próprio fundo raiz,
+ * lugar de V no rateio. A validação compara a posição integral declarada pelo detentor com o PL investido, até {@link Parametros#niveisMaximos()}. Um fundo que já está no caminho (o próprio fundo raiz,
  * ou quem detém quem o detém) não é aberto de novo: a parcela fica não detalhada como {@code CICLO}. Abrir um
  * ciclo repetiria a carteira de um fundo que já está sendo repartida. O mesmo fundo por caminhos diferentes (A
  * tem B e C, e os dois têm D) não é ciclo: são valores diferentes, cada um contado uma vez.
@@ -65,7 +65,12 @@ public final class LookThrough {
     public ResultadoLookThrough abrir(Carteira raiz, Carteiras carteiras) {
         var acumulador = new Acumulador(raiz, carteiras);
         var diretas = new ArrayList<Direta>();
+        var restrito = BigDecimal.ZERO;
         for (var item : raiz.itens()) {
+            if (item.restrito()) {
+                restrito = restrito.add(item.valorPatrimonial());
+                continue;
+            }
             switch (item.classe()) {
                 case COTA_DE_FUNDO ->
                     acumulador.abrirCota(List.of(), raiz, item, item.valorDeclarado(), 1, Set.of(raiz.cnpj()));
@@ -75,6 +80,7 @@ public final class LookThrough {
                 default -> diretas.add(new Direta(item, item.valorPatrimonial()));
             }
         }
+        acumulador.somarRestrito(List.of(), restrito);
         var diferenca = raiz.patrimonioLiquido().subtract(raiz.saldo());
         return new ResultadoLookThrough(
                 raiz.cnpj(),
@@ -154,7 +160,10 @@ public final class LookThrough {
                 return;
             }
             var c = carteira.get();
-            var incoerencia = incoerencia(c, valor, parametros.toleranciaSaldoPl());
+            var incoerencia = incoerencia(c, cota.valorDeclarado(), parametros.toleranciaSaldoPl());
+            // Uma parcela positiva pode arredondar para zero; não a detalhar nem contar um fundo aberto.
+            if (incoerencia.isEmpty() && valor.signum() <= 0)
+                incoerencia = Optional.of("parcela atribuída não positiva: " + valor);
             if (incoerencia.isPresent()) {
                 naoDetalhada(caminho, Motivo.PL_INCOERENTE, incoerencia.get(), valor);
                 return;
@@ -174,10 +183,16 @@ public final class LookThrough {
                     fator,
                     c.avisos()));
             var detalhado = BigDecimal.ZERO;
+            var restrito = BigDecimal.ZERO;
             var dentro = new HashSet<>(noCaminho);
             dentro.add(investido);
             for (var item : c.itens()) {
                 var parte = item.valorPatrimonial().multiply(fator, CONTEXTO).setScale(ESCALA, RoundingMode.HALF_EVEN);
+                detalhado = detalhado.add(parte);
+                if (item.restrito()) {
+                    restrito = restrito.add(parte);
+                    continue;
+                }
                 switch (item.classe()) {
                     case COTA_DE_FUNDO -> abrirCota(caminho, c, item, parte, nivel + 1, Set.copyOf(dentro));
                     case DERIVATIVO ->
@@ -202,8 +217,8 @@ public final class LookThrough {
                                 parte));
                     default -> indiretas.add(new Indireta(caminho, investido, c.competencia(), item, fator, parte));
                 }
-                detalhado = detalhado.add(parte);
             }
+            somarRestrito(caminho, restrito);
             var resto = valor.subtract(detalhado);
             if (resto.signum() != 0)
                 naoDetalhada(
@@ -222,6 +237,11 @@ public final class LookThrough {
                             && !c.competencia().isBefore(limite))
                     .max(Comparator.comparing(Carteira::competencia)
                             .thenComparing(Carteira::documento, Comparator.nullsFirst(Comparator.naturalOrder())));
+        }
+
+        private void somarRestrito(List<Passo> caminho, BigDecimal valor) {
+            if (valor.signum() != 0)
+                naoDetalhada(caminho, Motivo.POSICOES_RESTRITAS, "Total líquido sem identificar posições", valor);
         }
 
         private void naoDetalhada(List<Passo> caminho, Motivo motivo, String detalhe, BigDecimal valor) {

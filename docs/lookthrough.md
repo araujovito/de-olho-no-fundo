@@ -188,7 +188,7 @@ O TPUO abre (PL 153,77 = posições): o RURA11 tem 42,95% dele, e o que a CDA do
 
 O banco confere o que pode: a soma das três partes é igual ao PL (`CHECK` em `lookthrough_versao`), toda linha aponta um documento registrado na mesma versão (chave estrangeira), emissor pessoa física não tem documento nem nome, e só a indireta tem fator.
 
-**Versões (regra 5 do produto).** O conteúdo de cada cálculo (todas as linhas, a regra e os parâmetros; não a data da importação) é resumido em SHA-256. Reimportar a competência com o mesmo conteúdo não grava nada. Conteúdo diferente (outra tolerância, um caso de recuperação novo, uma CDA reapresentada) vira a versão seguinte; a anterior fica como estava e é consultável com `?versao=N`. Duas importações simultâneas da mesma competência são serializadas por uma trava no banco.
+**Versões (regra 5 do produto).** O conteúdo de cada cálculo (todas as linhas, a regra e os parâmetros; não a data da importação) é resumido em SHA-256. Reimportar a competência com o mesmo conteúdo não grava nada. Conteúdo diferente (outra tolerância, um caso de recuperação novo, uma CDA reapresentada) vira a versão seguinte; a anterior apta à publicação fica como estava e é consultável com `?versao=N`. Duas importações simultâneas da mesma competência são serializadas por uma trava no banco.
 
 ### Importação
 
@@ -282,3 +282,18 @@ Passada de 05/12/2026: 64 CDAs (4 do RURA11, 57 de 19 fundos de nível 1, 3 de n
 4. **Defasagem:** Ponto Rural (set/2026) e Field Máquinas (mar/2026) não têm CDA na competência. Com defasagem de 3 meses o Ponto Rural de set abriria pela CDA de jun; não foi ligado sem decisão do P.O.
 5. **CDAs dos investidos fora do banco.** A importação lê as CDAs do diretório da coleta e guarda no banco só o resultado, com id, SHA-256 e data de coleta de cada documento usado (ver [Persistência e API](#persistência-e-api)); o arquivo em si continua só no diretório. Guardá-lo em `documento_fundosnet`, como as CDAs do RURA11, depende de o coletor da Fase 2 passar a baixar as dos investidos.
 6. **Página da nota 21 da DF** para o caso Jatobá.
+
+### Salvaguarda de publicação e validação do valor
+
+O cálculo lê `APLIC/QTDE_DIAS_CONFID`. Um prazo positivo impede servir atributos da
+posição ou abrir a cota correspondente. O valor patrimonial continua contabilizado,
+agregado por carteira e caminho já público no motivo `POSICOES_RESTRITAS`, sem
+nó específico, código, emissor ou quantidade. A passagem de dias não libera a linha.
+
+A migração V8 mantém os cálculos antigos no banco, mas não os serve nem por
+`?versao=N`. Rode `./scripts/importar-lookthrough.sh` sobre o manifesto local
+para publicar versões recalculadas, sem redownload se os documentos estiverem disponíveis.
+
+Em cada nível, a checagem de coerência compara o valor integral que o detentor
+declarou com o PL do investido. A parcela atribuída ao RURA11 só entra no rateio e
+no saldo não detalhado.

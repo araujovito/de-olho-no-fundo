@@ -57,7 +57,7 @@ class LookThroughGravado {
         var sha = g.conteudoSha256();
         var ultima = banco.query(
                 """
-                select versao, conteudo_sha256 from lookthrough_versao
+                select versao, case when apto_publicacao then conteudo_sha256 else '' end from lookthrough_versao
                 where cnpj_raiz=? and competencia=? order by versao desc limit 1
                 """,
                 (rs, i) -> Map.entry(rs.getInt(1), rs.getString(2)),
@@ -71,8 +71,8 @@ class LookThroughGravado {
                 """
                 insert into lookthrough_versao(cnpj_raiz,competencia,versao,regra,niveis_maximos,
                     defasagem_maxima_meses,tolerancia_saldo_pl,documento_raiz,patrimonio_liquido,diferenca_saldo_pl,
-                    total_direto,total_indireto_detalhado,total_indireto_nao_detalhado,conteudo_sha256,importado_em)
-                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id
+                    total_direto,total_indireto_detalhado,total_indireto_nao_detalhado,conteudo_sha256,importado_em,apto_publicacao)
+                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,true) returning id
                 """,
                 Long.class,
                 g.cnpjRaiz(),
@@ -382,7 +382,7 @@ class LookThroughGravado {
         banco.query(
                 """
                 select competencia, versao, regra, conteudo_sha256, importado_em from lookthrough_versao
-                where cnpj_raiz=? order by competencia, versao
+                where cnpj_raiz=? and apto_publicacao order by competencia, versao
                 """,
                 rs -> {
                     versoes.computeIfAbsent(competencia(rs, "competencia"), k -> new ArrayList<>())
@@ -639,7 +639,8 @@ class LookThroughGravado {
     private Optional<Gravada> carregar(YearMonth competencia, Integer versao) {
         var linhas = banco.query(
                 """
-                select * from lookthrough_versao where cnpj_raiz=? and competencia=? and (?::int is null or versao=?)
+                select * from lookthrough_versao where cnpj_raiz=? and competencia=? and apto_publicacao
+                    and (?::int is null or versao=?)
                 order by versao desc limit 1
                 """,
                 (rs, i) -> new Gravada(
