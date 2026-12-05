@@ -49,15 +49,15 @@ retirado: com ele, o React manda a página inteira escondida e depende de JavaSc
 
 | Rota | JS transferido (gzip) | HTML transferido (gzip) | Altura no computador / celular |
 |---|---|---|---|
-| `/` | 139,9 KB | 45,4 KB | 5.358 / 7.777 px |
-| `/devedores` | 136,7 KB | 47,9 KB | 7.310 / 8.511 px |
-| `/devedor/hohl` | 136,7 KB | 24,3 KB | 1.733 / 2.464 px |
-| `/divergencias` | 136,7 KB | 27,6 KB | 2.538 / 3.534 px |
-| `/carteira` | 136,7 KB | 23,3 KB | 3.746 / 8.374 px |
-| `/historico` | 136,7 KB | 28,0 KB | 1.171 / 1.674 px |
-| `/lookthrough` | 136,7 KB | 49,0 KB | 9.726 / 16.470 px |
-| `/comparador` | 136,7 KB | 29,6 KB | 1.725 / 3.014 px |
-| `/sobre`, `/en/about` | 136,7 KB | 20,1 KB, 20,8 KB | 3.567 / 6.762 px |
+| `/` | 139,9 KB | 45,4 KB | 5.358 / 7.785 px |
+| `/devedores` | 136,7 KB | 47,9 KB | 7.310 / 8.495 px |
+| `/devedor/hohl` | 136,7 KB | 24,3 KB | 1.733 / 2.448 px |
+| `/divergencias` | 136,7 KB | 27,6 KB | 2.538 / 3.518 px |
+| `/carteira` | 136,7 KB | 23,3 KB | 3.746 / 8.358 px |
+| `/historico` | 136,7 KB | 28,0 KB | 1.171 / 1.658 px |
+| `/lookthrough` | 136,7 KB | 49,0 KB | 9.749 / 16.454 px |
+| `/comparador` | 136,7 KB | 29,6 KB | 1.725 / 2.998 px |
+| `/sobre`, `/en/about` | 136,7 KB | 20,1 KB, 20,8 KB | 3.567 / 6.746 px |
 
 Os 136,7 KB são o piso do Next 16 com App Router (React DOM, roteador e runtime), iguais em toda rota. O único código
 próprio no cliente é `posicao.jsx` (a quantidade de cotas fica no navegador), na home, e `error.jsx`; carteira e

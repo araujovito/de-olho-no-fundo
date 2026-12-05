@@ -27,7 +27,7 @@ look-through e comparador), no Compose `deolho-fundo-qa`, com a imagem de produ�
 | Rota | | Lighthouse celular P / A / BP / SEO | LCP celular | TBT celular | Lighthouse computador P / A / BP / SEO | axe: sérias+críticas (regras) | Teclado: paradas, problemas | Rolagem lateral 320 / 640 px |
 |---|---|---|---|---|---|---|---|---|
 | `/` | antes | 94 / 100 / 79 / 100 | 2,6 s | 169 ms | 100 / 100 / 79 / 100 | 0 | 200, 0 | 0 / 0 |
-| `/` | depois | 96 / 100 / 79 / 100 | 2,0 s | 185 ms | 100 / 100 / 79 / 100 | 0 | 60, 0 | 0 / 0 |
+| `/` | depois | 97 / 100 / 79 / 100 | 2,0 s | 167 ms | 100 / 100 / 79 / 100 | 0 | 60, 0 | 0 / 0 |
 | `/devedores` | antes | 97 / 100 / 79 / 100 | 2,3 s | 143 ms | 100 / 100 / 79 / 100 | 0 | 250+, 0 | 0 / 0 |
 | `/devedores` | depois | 95 / 100 / 79 / 100 | 2,3 s | 204 ms | 100 / 100 / 79 / 100 | 0 | 250+, 0 | 0 / 0 |
 | `/devedor/hohl` | antes | 95 / 100 / 79 / 100 | 2,5 s | 159 ms | 100 / 100 / 79 / 100 | 0 | 38, 0 | 0 / 0 |
@@ -47,7 +47,7 @@ look-through e comparador), no Compose `deolho-fundo-qa`, com a imagem de produ�
 
 Leitura da tabela:
 
-- **Desempenho no celular**: todas as rotas ficam em 95 ou mais depois (a home passou de 94 para 96). Duas rodadas
+- **Desempenho no celular**: todas as rotas ficam em 95 ou mais depois (a home passou de 94 para 97). Duas rodadas
   seguidas na mesma máquina variam de 2 a 3 pontos; as rotas que "caíram" (`/sobre`, `/devedores`) estão dentro desse
   ruído e não tiveram mudança que pese no carregamento além do CSS embutido. O que segura a nota é o JS do framework
   (`unused-javascript`, `legacy-javascript`): ~137 KB gzip em toda rota, TBT simulado de 140 a 200 ms.
@@ -56,7 +56,9 @@ Leitura da tabela:
   URL pública.
 - **Acessibilidade e SEO 100** em toda rota depois. O comparador tinha 96: 24 links de valor com alvo menor que 24 px
   (WCAG 2.5.8), corrigidos.
-- **axe**: zero violações sérias ou críticas depois, no computador e no celular. A única moderada (`landmark-unique`,
+- **axe**: zero violações sérias ou críticas depois, no computador e no celular, na última rodada sobre o build final
+  (as nove rotas da tabela e `/en/about`, com os dados reais). Uma regressão apareceu no meio da revisão e foi pega
+  pelo script do CI: com a navegação do celular em duas linhas, a marca do topo ficou com alvo menor que 24 px. A única moderada (`landmark-unique`,
   região da tabela com o mesmo nome da seção, no case) foi corrigida.
 - **Teclado**: nenhum foco sem contorno, nenhum foco coberto pelo cabeçalho fixo, em nenhuma rota, antes e depois (o
   `scroll-padding-top` já cobria isso). A ordem de foco segue a ordem visual: pular para o conteúdo, marca,
@@ -70,7 +72,7 @@ Leitura da tabela:
 | | Computador (1366) | Celular (390) | HTML da home (gzip) | Payload RSC dentro dele (gzip) | JS transferido |
 |---|---|---|---|---|---|
 | Antes (`052ea6e`) | 12.688 px | 20.645 px (41.290 px na captura em densidade 2) | 72,3 KB | 41,8 KB | 144,8 KB |
-| Depois | 5.358 px | 7.777 px | 45,4 KB (36,7 KB antes do CSS embutido) | 26,0 KB | 139,9 KB |
+| Depois | 5.358 px | 7.785 px | 45,4 KB (36,7 KB antes do CSS embutido) | 26,0 KB | 139,9 KB |
 | Meta | ≤ ~5.000 px | ≤ ~12.000 px | ≤ 100 KB | | ≤ 70 KB (inalcançável com Next 16) |
 
 O que saiu da home e para onde foi: a tabela completa dos devedores (já em `/devedores`), o livro de divergências
