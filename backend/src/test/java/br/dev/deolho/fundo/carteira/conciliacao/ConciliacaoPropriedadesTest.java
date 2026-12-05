@@ -7,6 +7,7 @@ import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial;
 import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial.Linha;
 import net.jqwik.api.*;
 import net.jqwik.api.constraints.IntRange;
+import net.jqwik.api.statistics.Statistics;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -53,7 +54,15 @@ class ConciliacaoPropriedadesTest {
     }
 
     static Documentos montar(List<Ativo> ativos) {
-        var c = new Cenario();
+        return montar(ativos, i -> i, java.time.YearMonth.of(2026, 9));
+    }
+
+    /**
+     * @param devedor qual índice dá nome ao devedor do ativo {@code i} ("Devedor " + devedor(i)); permutar troca os
+     *                nomes entre os ativos, e é assim que se monta um histórico que contradiz a carteira
+     */
+    static Documentos montar(List<Ativo> ativos, java.util.function.IntUnaryOperator devedor, java.time.YearMonth competencia) {
+        var c = new Cenario().em(competencia);
         for (int i = 0; i < ativos.size(); i++) {
             var a = ativos.get(i);
             if (a.presenca() == Presenca.SO_RELATORIO) continue;
@@ -67,7 +76,7 @@ class ConciliacaoPropriedadesTest {
             var valor = BigDecimal.valueOf(a.valorMil() * 1000L + i).movePointLeft(6);
             if (a.cota()) valor = valor.multiply(BigDecimal.valueOf(1000 + a.ruidoPorMil())).movePointLeft(3);
             for (var parte : tranches(valor, a.tranches()))
-                c.linha("Devedor " + i, a.cota() ? "FIAGRO" : "CRA", taxa(a.spread(), a.taxaDiverge()), parte.toPlainString());
+                c.linha("Devedor " + devedor.applyAsInt(i), a.cota() ? "FIAGRO" : "CRA", taxa(a.spread(), a.taxaDiverge()), parte.toPlainString());
         }
         return new Documentos(c.cda(), c.relatorio());
     }
@@ -161,6 +170,92 @@ class ConciliacaoPropriedadesTest {
                         Arbitraries.integers().between(20, 160).map(x -> x * 5), Arbitraries.integers().between(-40, 40))
                 .as((cota, valor, spread, ruido) -> new Ativo(cota, valor, spread, 1, ruido, false, Presenca.AMBOS))
                 .list().ofMaxSize(15);
+    }
+
+    // ------------------------------------------------------------------ ligação entre trimestres
+
+    /** Carteiras apertadas: valores entre R$ 15,0 e 15,4 mi, para que muitas atribuições empatem dentro da tolerância. */
+    @Provide
+    Arbitrary<List<Ativo>> apertadas() {
+        return Combinators.combine(
+                Arbitraries.frequency(Tuple.of(3, true), Tuple.of(1, false)),
+                Arbitraries.integers().between(15_000, 15_400),
+                Arbitraries.integers().between(20, 24).map(x -> x * 5),
+                Arbitraries.frequency(Tuple.of(8, 1), Tuple.of(1, 2)),
+                Arbitraries.integers().between(-10, 10),
+                Arbitraries.of(false),
+                Arbitraries.frequency(Tuple.of(10, Presenca.AMBOS), Tuple.of(1, Presenca.SO_CDA), Tuple.of(1, Presenca.SO_RELATORIO))
+        ).as(Ativo::new).list().ofMinSize(2).ofMaxSize(12);
+    }
+
+    private static String chave(ResultadoConciliacao.Par p) {
+        return p.linhas().stream().map(l -> String.valueOf(l.ordem())).toList() + "→" + p.posicao().ordem();
+    }
+
+    @Property(tries = 300)
+    void comHistoricoVazioOResultadoEhIdenticoAoAtual(@ForAll("carteiras") List<Ativo> ativos) {
+        var d = montar(ativos);
+        var atual = motor.conciliar(d.cda(), d.relatorio());
+        assertThat(motor.conciliar(d.cda(), d.relatorio(), HistoricoDePares.vazio())).isEqualTo(atual);
+        assertThat(motor.conciliar(d.cda(), d.relatorio(), Tolerancias.CALIBRADAS, HistoricoDePares.vazio())).isEqualTo(atual);
+        assertThat(atual.pares()).allSatisfy(p -> {
+            assertThat(p.historico()).isEqualTo(ResultadoConciliacao.ConcordanciaHistorico.SEM_HISTORICO);
+            assertThat(p.confianca()).isEqualTo(ResultadoConciliacao.Confianca.deCandidatos(p.candidatos()));
+        });
+    }
+
+    @Property(tries = 300)
+    void historicoSemRelacaoComACarteiraNaoMudaNada(@ForAll("carteiras") List<Ativo> ativos,
+                                                    @ForAll("carteiras") List<Ativo> outra) {
+        // outro fundo no trimestre anterior: devedores e CNPJs de cota que não existem nesta carteira
+        var anterior = montar(outra, i -> 1000 + i, java.time.YearMonth.of(2026, 6));
+        var cotasDeOutroFundo = new ArrayList<PosicaoCda>();
+        for (var p : anterior.cda().posicoes())
+            cotasDeOutroFundo.add(p instanceof PosicaoCda.CotaDeFundo c
+                    ? new PosicaoCda.CotaDeFundo(c.ordem(), c.caminho(), "9" + c.cnpjFundo().substring(1), c.valor(), c.aplicacao())
+                    : p);
+        var cdaAnterior = anterior.cda();
+        var historico = HistoricoDePares.vazio().com(motor.conciliar(new CarteiraCda(cdaAnterior.cnpjFundo(),
+                cdaAnterior.competencia(), cdaAnterior.geradoEm(), cdaAnterior.patrimonioLiquido(), cotasDeOutroFundo),
+                anterior.relatorio()));
+        var d = montar(ativos);
+        var sem = motor.conciliar(d.cda(), d.relatorio());
+        var com = motor.conciliar(d.cda(), d.relatorio(), historico);
+        // os créditos sintéticos têm todos o mesmo emissor e vencimento: um título "concorda" com o anterior de outro
+        // devedor e pode virar nome trocado; pares, valor e as divergências entre as fontes não mudam
+        assertThat(com.pares().stream().map(ConciliacaoPropriedadesTest::chave).toList())
+                .isEqualTo(sem.pares().stream().map(ConciliacaoPropriedadesTest::chave).toList());
+        assertThat(com.divergencias().stream().filter(x -> x.tipo() != ResultadoConciliacao.TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES).toList())
+                .isEqualTo(sem.divergencias());
+    }
+
+    @Property(tries = 500)
+    void oHistoricoNuncaReduzOValorConciliado(@ForAll("apertadas") List<Ativo> ativos, @ForAll Random aleatorio) {
+        // histórico que embaralha os nomes dos devedores entre os ativos: contradiz a carteira de propósito
+        var permutacao = new ArrayList<Integer>();
+        for (int i = 0; i < ativos.size(); i++) permutacao.add(i);
+        Collections.shuffle(permutacao, aleatorio);
+        var anterior = montar(ativos, permutacao::get, java.time.YearMonth.of(2026, 6));
+        var historico = HistoricoDePares.vazio().com(motor.conciliar(anterior.cda(), anterior.relatorio()));
+        var d = montar(ativos);
+
+        var sem = motor.conciliar(d.cda(), d.relatorio());
+        var com = motor.conciliar(d.cda(), d.relatorio(), historico);
+
+        assertThat(com.valorConciliadoMilhoes()).isGreaterThanOrEqualTo(sem.valorConciliadoMilhoes());
+        // mais forte: as mesmas linhas e as mesmas posições ficam ligadas, cada par na mesma etapa
+        assertThat(com.pares().stream().map(p -> p.linhas().stream().map(Linha::ordem).toList() + " " + p.etapa()).sorted().toList())
+                .isEqualTo(sem.pares().stream().map(p -> p.linhas().stream().map(Linha::ordem).toList() + " " + p.etapa()).sorted().toList());
+        assertThat(com.pares().stream().map(p -> p.posicao().ordem()).sorted().toList())
+                .isEqualTo(sem.pares().stream().map(p -> p.posicao().ordem()).sorted().toList());
+        com.pares().forEach(p -> assertThat(p.evidencia().erroNormalizado()).isBetween(0.0, 1.0));
+        // todo par que mudou está no livro, para auditoria
+        var antes = new HashSet<>(sem.pares().stream().map(ConciliacaoPropriedadesTest::chave).toList());
+        long mudaram = com.pares().stream().filter(p -> !antes.contains(chave(p))).count();
+        assertThat(com.divergencias().stream()
+                .filter(x -> x.tipo() == ResultadoConciliacao.TipoDivergencia.PAR_MUDOU_POR_DESEMPATE_HISTORICO).count())
+                .isEqualTo(mudaram);
+        Statistics.label("pares mudados pelo histórico").collect(mudaram > 0);
     }
 
     @Example

@@ -23,6 +23,13 @@ final class Cenario {
     final List<PosicaoCda> posicoes = new ArrayList<>();
     final List<Linha> linhas = new ArrayList<>();
     private BigDecimal pl;
+    private YearMonth competencia = YearMonth.of(2026, 9);
+
+    /** Competência da CDA (padrão: set/2026). Para montar trimestres encadeados com histórico. */
+    Cenario em(YearMonth competencia) {
+        this.competencia = competencia;
+        return this;
+    }
 
     /** CRA na CDA: 100% do DI + spread (ou sem cupom, se {@code spread} for null). Valor em reais. */
     Cenario cra(String spread, String valorReais) {
@@ -86,7 +93,7 @@ final class Cenario {
     }
 
     CarteiraCda cda() {
-        return new CarteiraCda("42479593000160", YearMonth.of(2026, 9), LocalDate.of(2026, 10, 10), plOuSoma(), posicoes);
+        return new CarteiraCda("42479593000160", competencia, competencia.plusMonths(1).atDay(10), plOuSoma(), posicoes);
     }
 
     RelatorioGerencial relatorio() {
@@ -96,5 +103,9 @@ final class Cenario {
 
     ResultadoConciliacao conciliar() {
         return new MotorConciliacao().conciliar(cda(), relatorio());
+    }
+
+    ResultadoConciliacao conciliar(HistoricoDePares historico) {
+        return new MotorConciliacao().conciliar(cda(), relatorio(), historico);
     }
 }
