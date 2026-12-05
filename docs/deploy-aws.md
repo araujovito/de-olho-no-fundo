@@ -1,0 +1,209 @@
+# Publicação na AWS
+
+**Situação (05/12/2026): preparada, não publicada.** O Terraform (`infra/`) passa em `terraform fmt -check` e
+`terraform validate`, e o `compose.aws.yaml` foi subido e usado para importar dados nesta máquina. Nada foi criado na
+AWS. A medição de memória na instância do De Olho no Deputado está **pendente** (seção 1.4).
+
+Conta: projeto AWS do plano gratuito, região única `us-east-2` para tudo o que é regional. CloudFront é global e pode
+ser usado. Nada de Lambda@Edge, StackSets nem replicação entre regiões.
+
+## 1. Cabe na mesma t3.small do Deputado?
+
+### 1.1 O que roda em cada projeto
+
+| | De Olho no Deputado (no ar desde 03/12/2026) | De Olho no Fundo (`compose.aws.yaml`) |
+|---|---|---|
+| API | Spring Boot (JDBC, Redis, SDK da AWS para SQS e S3, agendador), pool de 8 conexões | Spring Boot (JDBC, Flyway, PDFBox), sem agendador, pool padrão de 10 |
+| Heap máximo | **sem limite de container**; o `ENTRYPOINT` passa `-XX:MaxRAMPercentage=75`, que vem depois do `JAVA_TOOL_OPTIONS` (40%) e, pela regra da JVM, prevalece: até ~1,4 GiB numa máquina de 1,9 GiB (a confirmar na instância) | limite de 768 MiB no container, heap em 60% dele (~460 MiB) |
+| Página | Next.js `standalone` | Next.js `next start`, limite 256 MiB |
+| PostgreSQL | 17, configuração padrão (`shared_buffers` 128 MB) | 16, `shared_buffers` 64 MB, limite 256 MiB; banco com 57 MB após a carga |
+| Redis | 7, `maxmemory` 64 MB | não sobe (o código não usa) |
+| Trabalho em segundo plano | sincronização diária com a API da Câmara | importação manual (`docker compose run`), um processo Java a mais enquanto dura |
+| Build das imagens | na própria instância (Maven e Next), com 2 GiB de swap | igual |
+
+### 1.2 Conta
+
+Uma t3.small tem 2 GiB; o Linux deixa cerca de 1,9 GiB para os processos.
+
+| Parcela | Origem do número | MiB |
+|---|---|---|
+| Amazon Linux 2023, `dockerd`/`containerd`, agente do SSM | hipótese (instalação típica) | 250 a 350 |
+| Deputado: API Java | hipótese; heap pode crescer até ~1,4 GiB antes de o coletor de lixo devolver memória | 400 a 700 |
+| Deputado: página, PostgreSQL e Redis | hipótese | 200 a 400 |
+| **Deputado + sistema** | | **850 a 1.450** |
+| Fundo em repouso: API 180, página 45 a 90, PostgreSQL 65 a 130 | **medido** nesta máquina com o `compose.aws.yaml`, `docker stats`, 05/12/2026 | 290 a 400 |
+| Fundo durante importação: processo Java extra | **medido** (pico de 260 na carga da série FII e das 60 peças do Fundos.NET); PostgreSQL subiu a 130 | +260 |
+| **Fundo no pico** | | **550 a 660** |
+| **Os dois juntos** | | **1.400 a 2.110** |
+
+A medição do Fundo foi feita fora da EC2 (outra CPU e outro número de núcleos, o que muda threads e coletor de lixo); os
+limites de memória dos containers são os mesmos.
+
+Leitura da conta:
+
+- **Em repouso, os dois provavelmente cabem**, se o Deputado estiver na metade de baixo da faixa.
+- **Sem folga para o resto:** uma importação do Fundo, a sincronização diária do Deputado e, principalmente, o build de
+  uma imagem (o Maven sozinho passa de 500 MiB) empurram a máquina para o swap. Quando a memória acaba, o kernel encerra
+  o processo que mais usa, e o candidato natural é a API do Deputado, que não tem limite e já está no ar.
+- A API do Deputado com heap de até 75% da máquina não foi pensada para dividir espaço. Dividir exigiria pôr limite
+  nela, o que é uma mudança no projeto que está publicado.
+
+### 1.3 Opções e custo mensal
+
+Preços sob demanda, Linux, `us-east-2`, consultados em 05/12/2026 na
+[página de preços do EC2](https://aws.amazon.com/ec2/pricing/on-demand/) (arquivo público da página para Ohio),
+na [de IPv4 público](https://aws.amazon.com/vpc/pricing/) (US$ 0,005/h, em uso ou ocioso, inclusive IP elástico) e na
+[do EBS](https://aws.amazon.com/ebs/pricing/) (gp3: US$ 0,08 por GB-mês em Ohio). 730 horas por mês. O CloudFront fica de
+fora: no modelo por uso, os primeiros 1 TB e 10 milhões de requisições por mês são gratuitos, sem prazo, e o tráfego da
+EC2 para o CloudFront não é cobrado ([preços do CloudFront](https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/),
+[nível gratuito](https://aws.amazon.com/free/networking/)).
+
+| Opção | Instância | Custo **a mais** por mês | Observações |
+|---|---|---|---|
+| A. Mesma t3.small do Deputado | t3.small, US$ 0,0208/h | **US$ 0,00** | Conta acima: sem folga para build e importação; exige limite de memória no Deputado, a página do Fundo em outra porta (8081, por exemplo), uma segunda distribuição do CloudFront e uma regra a mais no grupo de segurança do Deputado. |
+| **B. t3.small própria (recomendada)** | t3.small, US$ 0,0208/h | **US$ 20,43** (instância 15,18 + IPv4 3,65 + disco de 20 GB 1,60) | Projetos isolados: build, importação ou erro de um não afeta o outro. É o que o Terraform de `infra/` cria. |
+| C. Deputado passa para t3.medium e recebe os dois | t3.medium (4 GiB), US$ 0,0416/h | **US$ 15,18** (diferença entre t3.medium e t3.small; IPv4 e disco já existem) | Mais barata que B por US$ 5,25, com o dobro de memória para os dois. Mexe na instância que está no ar (parar, trocar o tipo, ligar) e no Terraform dela, e um defeito na máquina derruba os dois sites. |
+| D. t3.micro própria | t3.micro (1 GiB), US$ 0,0104/h | **US$ 12,84** (7,59 + 3,65 + 1,60) | Fundo em pico (~0,65 GiB) mais sistema (~0,3 GiB) fica no limite de 1 GiB; o build depende de swap. O desempenho de base de CPU é a metade do da t3.small, e no modo ilimitado (padrão da família t3) o build pode gerar cobrança de créditos excedentes. |
+| E. t4g.small própria (ARM) | t4g.small, US$ 0,0168/h | **US$ 17,51** (12,26 + 3,65 + 1,60) | Exige trocar a imagem do sistema e os binários do Compose e do buildx para arm64 no Terraform, e confirmar que as imagens base (`eclipse-temurin:21-jre-alpine`, `maven`, `node:22-alpine`, `postgres:16-alpine`) existem para arm64. Não testado. |
+
+Total da conta por mês, sob demanda: hoje (só o Deputado) cerca de US$ 20,43; com a opção B, US$ 40,87; com a C, US$ 35,62.
+
+**Plano gratuito.** Pela [página do nível gratuito](https://aws.amazon.com/free/) (05/12/2026), a conta nova recebe
+US$ 100 de crédito (até US$ 200 com as atividades sugeridas) e o plano gratuito termina em 6 meses ou quando o crédito
+acaba, o que vier primeiro. O consumo de EC2 sai do crédito. Ao fim do plano é preciso migrar para o plano pago para
+manter os sites. O alerta de orçamento do Terraform **avisa, não bloqueia**: não existe trava automática de gasto por ele.
+
+### 1.4 Recomendação e medição pendente
+
+**Recomendação: B, instância própria t3.small**, a menos que a medição abaixo mostre folga no Deputado. A diferença
+para A é de US$ 20,43 por mês; a diferença para C, de US$ 5,25, compra isolamento entre um site no ar e outro que ainda
+vai ter importações e builds frequentes.
+
+O que falta é medir o Deputado de verdade. O dono roda, só leitura, de preferência logo depois da sincronização diária:
+
+```sh
+aws ssm start-session --region us-east-2 --target <id da instância do Deputado>
+# dentro da sessão:
+free -m
+swapon --show
+sudo docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}'
+cat /proc/pressure/memory
+sudo journalctl -k --since -7days | grep -i -E 'out of memory|oom' | tail
+```
+
+Como decidir com o resultado: o Fundo precisa de ~0,65 GiB no pico, mais uma margem para o build. Se `free -m` mostrar
+a coluna *available* acima de ~1.000 MiB, swap quase sem uso e nenhum registro de falta de memória, a opção A passa a
+ser viável (com limite de memória na API do Deputado). Abaixo disso, B ou C.
+
+## 2. Desenho
+
+```mermaid
+flowchart LR
+    U[Navegador] -->|HTTPS| CF[CloudFront + certificado padrão]
+    CF -->|HTTP, porta 80, só a lista de prefixos do CloudFront| EC2
+    subgraph EC2[EC2 t3.small · Docker Compose]
+        F[Next.js :3000] --> B[Spring Boot :8080]
+        B --> P[(PostgreSQL)]
+    end
+    B -.->|importação manual| CVM[(CVM dados abertos)]
+    B -.->|importação manual| FN[(Fundos.NET)]
+    ADM[Dono] -->|Session Manager| EC2
+```
+
+- **Sem porta aberta à internet.** A única entrada é a porta 80, aceita só da lista de prefixos gerenciada do CloudFront
+  (`com.amazonaws.global.cloudfront.origin-facing`). Não há porta 22; a manutenção é pelo Session Manager.
+- **API e banco sem porta publicada**: a página fala com a API pela rede interna do Docker (`FUNDO_API_URL`).
+- **Um segredo**, a senha do banco: gerada no `apply`, guardada no Parameter Store (`SecureString`) e escrita no `.env`
+  da instância na primeira subida. O papel da instância lê só esse parâmetro.
+- **Sem SQS nem S3**, ao contrário do Deputado: as importações são manuais e o arquivo original de cada documento fica
+  no PostgreSQL (`docs/fontes.md`). O backup do banco cobre tudo.
+- **IMDSv2 com um salto**: os containers não usam a AWS, então não precisam alcançar o serviço de metadados.
+
+O que aprendemos no primeiro `apply` do Deputado já está no código: nome da política de cache sem o prefixo `Managed-`,
+instalação do `buildx` no script de subida.
+
+## 3. Publicar (primeira vez)
+
+Os passos marcados com **(aprovação)** criam recurso cobrado ou chamam fonte externa, e dependem do dono.
+
+1. Rodar a medição da seção 1.4 e escolher a opção. Se for A ou C, o Terraform deste repositório não se aplica como
+   está (seção 5).
+2. Conferir no AWS Settings o plano da conta (gratuito ou pago), o crédito que resta e, se houver, o limite de gasto.
+3. **(aprovação)** Criar a infraestrutura, com as credenciais do projeto na máquina do dono:
+
+   ```sh
+   cd infra
+   terraform init
+   terraform plan -out plano.tfplan        # conferir: 11 recursos (12 com o e-mail do alerta)
+   terraform apply plano.tfplan
+   ```
+
+   Para o alerta de cobrança: `terraform plan -var email_do_alerta=... -out plano.tfplan`. O e-mail não vai para o Git.
+   O `terraform.tfstate` gerado contém a senha do banco: fica só na máquina de quem aplicou (está no `.gitignore`).
+4. A instância se configura sozinha (`infra/subida.sh.tftpl`): Docker, Compose, buildx, 2 GiB de swap, clone do
+   repositório em `/opt/deolhofundo`, `.env` e `docker compose up -d --build --wait`. O build leva alguns minutos.
+   Acompanhar pelo Session Manager: `sudo tail -f /var/log/cloud-init-output.log`.
+5. **(aprovação)** Carga inicial, que chama a CVM e o Fundos.NET a partir do IP da AWS, no mesmo ritmo do uso local:
+
+   ```sh
+   aws ssm start-session --region us-east-2 --target <saída "instancia">
+   sudo -i
+   cd /opt/deolhofundo
+   ./scripts/importar-serie-fii.sh
+   for m in 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2026-01 2026-02 2026-03 \
+            2026-04 2026-05 2026-06 2026-07 2026-08 2026-09 2026-10; do ./scripts/importar-informe.sh "$m"; done
+   ./scripts/importar-carteira.sh
+   ```
+
+   Os scripts usam o `compose.aws.yaml` porque o `.env` da instância define `COMPOSE_FILE`. No teste local de
+   05/12/2026 com este arquivo, a carteira trouxe 60 documentos e 6 CDAs aceitas, como no uso local de sempre.
+6. Abrir o endereço da saída `endereco_publico` e conferir a ficha.
+
+### O que conferir depois do primeiro apply
+
+- Grupo de segurança `deolhofundo-site`: só a porta 80, só da lista de prefixos do CloudFront.
+- Na instância, `sudo docker compose ps`: três serviços `healthy`, e só a página com porta publicada (`0.0.0.0:80`).
+- `curl -I http://<IP elástico>` de fora da AWS deve falhar (o grupo de segurança barra); pelo endereço do CloudFront
+  deve responder 200.
+
+## 4. Atualizar
+
+Pelo Session Manager, na instância:
+
+```sh
+sudo -i
+cd /opt/deolhofundo
+git pull --ff-only
+docker compose up -d --build --wait
+docker image prune -f
+```
+
+O Flyway aplica as migrações novas na subida da API. O volume do banco continua.
+
+- **Mudar `infra/subida.sh.tftpl` faz o Terraform substituir a instância** no próximo `apply` (`user_data_replace_on_change`),
+  e o banco está no disco dela: antes, tirar um backup (abaixo) e prever refazer a carga inicial.
+- A janela de 12 meses (`./scripts/importar-informe.sh --janela`) pode ir para o cron da instância depois de homologada
+  (README, Fase 1). Nada é agendado por padrão.
+
+Backup manual do banco, guardado fora da instância pelo dono:
+
+```sh
+sudo docker compose exec -T postgres pg_dump -U fundo -d fundos -Fc > /root/fundos-$(date +%F).dump
+```
+
+Para desfazer tudo: `terraform destroy` (apaga a instância e o banco junto).
+
+## 5. Se a escolha for dividir a instância (A ou C)
+
+O Terraform deste repositório cria instância própria e não deve ser aplicado. O que muda:
+
+1. No `compose.aws.yaml`, a página publica em outra porta (`"8081:3000"`), já que a 80 é do Deputado, e o nome do
+   projeto Compose continua `de-olho-no-fundo` (volumes separados dos do Deputado).
+2. No Terraform do Deputado: uma regra de entrada para a porta 8081 com a mesma lista de prefixos do CloudFront, uma
+   segunda distribuição do CloudFront com origem no mesmo IP elástico e `http_port = 8081`, e o parâmetro da senha do
+   banco do Fundo com leitura liberada ao papel da instância.
+3. No Deputado: limite de memória na API (`mem_limit`) e o `MaxRAMPercentage` do `ENTRYPOINT` coerente com ele.
+4. Na opção C, trocar `tipo_da_instancia` para `t3.medium`. A troca de tipo para e liga a instância (alguns minutos fora
+   do ar), sem substituí-la.
+
+São mudanças no projeto que está publicado e ficam para o dono decidir.
