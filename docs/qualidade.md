@@ -120,6 +120,14 @@ ramo do emissor ausente coincide com o resultado nos dados de teste; a junção 
 de um (nenhum cenário produz dois); o `null` devolvido para um id fora do manifesto, que o chamador já recusa com a
 mesma mensagem; e o `interrupt()` da leitura da listagem, sem cobertura pelo mesmo motivo do de `CarteirasEmDisco`.
 
+### Quinta rodada: devedores, pares e divergências
+
+O pacote `carteira.devedor` (`ConciliacaoPlana`, `ExposicaoPorDevedor`, `LinhaDoTempo`) entrou no escopo. A extração dos
+relatórios guardados, a conciliação gravada e a API ficam na raiz, fora da mutação, exercitadas pelo `DevedoresApiIT`.
+A primeira medição deixou um sobrevivente no pacote: o teste `isBlank()` no agrupamento, equivalente porque um nome em
+branco já dá chave vazia e é descartado logo depois; o teste redundante saiu. Medido em 05/12/2026: `carteira.devedor`
+100% (53/53) e o total do módulo em **95,0% (1215/1279)**.
+
 ## Os 46 sobreviventes
 
 Contagem da segunda rodada. Os números de linha são os do código no commit medido.
