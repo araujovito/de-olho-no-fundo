@@ -7,6 +7,7 @@ import Moldura, { ultimaColeta } from '../../moldura';
 import { consultar } from '../../api.mjs';
 import { LinhaDoTempoDevedor, linhaDoTempo } from '../../graficos/index.mjs';
 import { chaveValida, competencia, linkPagina, milhoes, montarLinhaDoTempo, situacaoNoMes } from '../../devedores.mjs';
+import { notFound } from 'next/navigation';
 import { metadados } from '../../metadados.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -63,6 +64,8 @@ function Linha({ i }) {
 export default async function LinhaDoTempo({ params }) {
   const { chave } = await params;
   const resposta = await consultarLinha(chave);
+  // Chave que não existe nos relatórios aceitos (ou fora do formato) é página inexistente: 404, não 200 com aviso.
+  if (resposta.modo === 'ausente') notFound();
   const dados = resposta.dados;
   const itens = montarLinhaDoTempo(dados);
   const ultimo = [...itens].reverse().find(i => i.situacao === 'PRESENTE' && i.relatorio);
@@ -75,8 +78,7 @@ export default async function LinhaDoTempo({ params }) {
     </div>
     <p><a href="/#devedores">Voltar à exposição por devedor</a></p>
     {!dados ? <Aviso>{resposta.modo === 'sem-api' ? 'A linha do tempo vem da API do projeto, que não está configurada aqui.'
-      : resposta.modo === 'ausente' ? 'Devedor não encontrado nos relatórios aceitos.'
-        : 'Não foi possível consultar a linha do tempo agora.'}</Aviso> : <section className="secao" aria-labelledby="titulo-tempo">
+      : 'Não foi possível consultar a linha do tempo agora.'}</Aviso> : <section className="secao" aria-labelledby="titulo-tempo">
       <div className="secao-cab"><h2 id="titulo-tempo">Mês a mês</h2>
         <span className="data-base">Relatórios Gerenciais aceitos · {itens.length ? intervalo({ de: itens[0].de, ate: itens.at(-1).ate }) : ''}</span></div>
       <p className="muted">Valor e % do PL como impressos em cada Relatório Gerencial. Entrada e saída são as que a série de
