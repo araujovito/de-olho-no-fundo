@@ -68,12 +68,12 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 
 ## 4. Backlog: fases e critérios de aceite
 
-### Fase 0: Fundação | pronta (05/12/2026), com a ressalva do score de mutação abaixo
+### Fase 0: Fundação | pronta (05/12/2026)
 **Responsáveis:** P.O. + DevOps
 - [x] Java 21, Spring Boot, Maven, PostgreSQL 16, Flyway, Redis 7 disponível, Compose, CI definido.
 - [x] Subida ponta a ponta pelo Compose em ambiente limpo. **Homologado em 05/12/2026** a partir de uma cópia limpa do repositório (`git archive`, projeto Compose próprio `deolho-fundo-homolog`, volume novo, desmontado com `down -v` no fim): build e subida em 49 s com `--wait`, os três serviços saudáveis, `/actuator/health` = `UP`, Flyway aplicou V1 a V4 num banco vazio. O CI repete a subida pelo Compose a cada push.
 - [x] Publicar em `araujovito/de-olho-no-fundo` (repositório público); CI verde no GitHub Actions (as três últimas execuções do `main` em 05/12/2026, todas verdes).
-- [x] **Guardas de qualidade desde o início:** ArchUnit para as fronteiras entre módulos (coleta, extração, conciliação, API), PITest com limite mínimo de mutação nos módulos de regra, e formatação verificada no CI. **Feito:** `ArquiteturaTest` (7 fronteiras; o domínio é "carteira menos a leitura", então o `carteira.lookthrough` entra sem ajuste; uma violação real aceita e registrada, o `ProcessadorCda`); formatação com o palantir-java-format conferida no CI só nos arquivos alterados (`ferramentas/formatacao.sh`); mutação com limite de 91% ([qualidade.md](qualidade.md)). Porquês em [decisoes.md](decisoes.md). **Ressalva (05/12/2026):** medido com o código atual (que inclui a ligação entre trimestres, posterior à medição de `qualidade.md`), o score é 89% (611 de 688), abaixo do limite; os sobreviventes novos estão no desempate pelo histórico e no `HistoricoDePares`, e a subida para ≥ 91% está em andamento noutro branch.
+- [x] **Guardas de qualidade desde o início:** ArchUnit para as fronteiras entre módulos (coleta, extração, conciliação, API), PITest com limite mínimo de mutação nos módulos de regra, e formatação verificada no CI. **Feito:** `ArquiteturaTest` (7 fronteiras; o domínio é "carteira menos a leitura", então o `carteira.lookthrough` entra sem ajuste; uma violação real aceita e registrada, o `ProcessadorCda`); formatação com o palantir-java-format conferida no CI só nos arquivos alterados (`ferramentas/formatacao.sh`); mutação com limite de 92% ([qualidade.md](qualidade.md)). Porquês em [decisoes.md](decisoes.md). Medido em 05/12/2026 com o nome trocado entre trimestres incluído: 639 de 689 mutantes mortos (93%), acima do limite de 92%.
 - **Pronto quando:** o app sobe pelo README a partir de ambiente limpo, o CI fica verde e um teste de arquitetura falha se a API importar a camada de coleta diretamente.
 
 ### Fase 1: Informe mensal | importação validada (v2)
