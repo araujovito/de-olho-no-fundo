@@ -51,7 +51,13 @@ class ConciliacoesGravadas {
     record Gravacao(YearMonth competencia, int versao, boolean nova, ConciliacaoPlana plana) {}
 
     /** Competência com CDA que não pôde ser conciliada, e por quê. */
-    record Pulada(YearMonth competencia, String motivo) {}
+    /**
+     * Uma competência com CDA que ficou sem conciliação.
+     *
+     * @param motivoGravado verdadeiro quando o motivo já está registrado nas verificações do documento (relatório ou
+     *                      CDA recusados na leitura): é resultado da regra, não falha da importação
+     */
+    record Pulada(YearMonth competencia, String motivo, boolean motivoGravado) {}
 
     record Execucao(List<Gravacao> gravadas, List<Pulada> puladas) {}
 
@@ -69,18 +75,18 @@ class ConciliacoesGravadas {
             var mes = e.getKey();
             long idCda = e.getValue();
             if (!aceita(idCda)) {
-                puladas.add(new Pulada(mes, "a CDA vigente (id " + idCda + ") não foi aceita na importação"));
+                puladas.add(new Pulada(mes, "a CDA vigente (id " + idCda + ") não foi aceita na importação", true));
                 continue;
             }
             var idRelatorio = doRelatorio.get(mes);
             if (idRelatorio == null) {
-                puladas.add(new Pulada(mes, "sem Relatório Gerencial vigente de " + mes + " guardado"));
+                puladas.add(new Pulada(mes, "sem Relatório Gerencial vigente de " + mes + " guardado", false));
                 continue;
             }
             var relatorio = relatorios.lido(idRelatorio);
             if (relatorio.isEmpty()) {
                 puladas.add(new Pulada(
-                        mes, "o Relatório Gerencial vigente (id " + idRelatorio + ") foi recusado na extração"));
+                        mes, "o Relatório Gerencial vigente (id " + idRelatorio + ") foi recusado na extração", true));
                 continue;
             }
             CarteiraCda cda;
@@ -88,7 +94,8 @@ class ConciliacoesGravadas {
                 cda = leitor.ler(arquivos.carregar(idCda).conteudo(), "Fundos.NET id " + idCda);
             } catch (DocumentoRecusado ex) {
                 // a CDA foi aceita na importação; se o leitor de hoje a recusa, o trimestre fica sem conciliação
-                puladas.add(new Pulada(mes, "a CDA vigente não é mais lida pelo leitor atual: " + ex.getMessage()));
+                puladas.add(
+                        new Pulada(mes, "a CDA vigente não é mais lida pelo leitor atual: " + ex.getMessage(), false));
                 continue;
             }
             var resultado = motor.conciliar(cda, relatorio.get(), historico);

@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
  *
  * <p>Rodar de novo é seguro: extração e conciliação iguais às gravadas não gravam nada; diferentes (extrator ou regra
  * novos) substituem a extração e viram versão nova da conciliação, sem apagar a anterior. Relatório recusado fica com
- * o motivo nas verificações e não para os outros. Termina com erro se o relatório vigente de um trimestre com CDA foi
- * recusado (aquele trimestre fica sem conciliação), depois de processar todo o resto.
+ * o motivo nas verificações e não para os outros; o trimestre dele fica sem conciliação e o comando termina bem. Termina
+ * com erro, depois de processar todo o resto, só se um trimestre com CDA ficou sem conciliação sem motivo gravado.
  */
 @Component
 @ConditionalOnProperty(name = "fundo.importar-conciliacao", havingValue = "true")
@@ -32,10 +32,25 @@ class ImportarConciliacao implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        var execucao = executar(Instant.now());
-        if (!execucao.puladas().isEmpty())
-            throw new IllegalStateException(
-                    execucao.puladas().size() + " trimestre(s) com CDA sem conciliação; ver o log");
+        exigirMotivoGravado(executar(Instant.now()));
+    }
+
+    /**
+     * Falha só se algum trimestre ficou sem conciliação sem motivo gravado (relatório não guardado, CDA que o leitor
+     * atual não lê mais). Relatório ou CDA recusados na leitura têm o motivo nas verificações do documento: é o
+     * resultado esperado da autoverificação, não erro do comando.
+     */
+    static void exigirMotivoGravado(ConciliacoesGravadas.Execucao execucao) {
+        var semMotivo =
+                execucao.puladas().stream().filter(p -> !p.motivoGravado()).toList();
+        if (!semMotivo.isEmpty())
+            throw new IllegalStateException(semMotivo.size() + " trimestre(s) com CDA sem conciliação e sem motivo "
+                    + "gravado: "
+                    + String.join(
+                            "; ",
+                            semMotivo.stream()
+                                    .map(p -> p.competencia() + " (" + p.motivo() + ")")
+                                    .toList()));
     }
 
     ConciliacoesGravadas.Execucao executar(Instant agora) {
@@ -73,7 +88,11 @@ class ImportarConciliacao implements ApplicationRunner {
                     c.documentoCda(),
                     c.documentoRelatorio());
         }
-        execucao.puladas().forEach(p -> log.error("Conciliação RURA11 {}: não feita: {}", p.competencia(), p.motivo()));
+        execucao.puladas().forEach(p -> {
+            if (p.motivoGravado())
+                log.warn("Conciliação RURA11 {}: não feita, motivo gravado: {}", p.competencia(), p.motivo());
+            else log.error("Conciliação RURA11 {}: não feita: {}", p.competencia(), p.motivo());
+        });
         return execucao;
     }
 }
