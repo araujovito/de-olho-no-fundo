@@ -47,5 +47,23 @@ Nada é agendado por padrão.
 O teste com ZIP real é opcional no CI; em ambiente preparado,
 rode `FUNDO_FIXTURE_OUTUBRO_ZIP=/caminho/inf_mensal_fiagro_202610.zip mvn -f backend/pom.xml test`.
 
-Próximo recorte proposto: uma competência trimestral de carteira, com fonte independente.
-Ver [Roteiro](docs/ROTEIRO.md) e [Fontes e decisões](docs/fontes.md).
+## Fase 2: carteira do RURA11 pelo Fundos.NET
+
+```sh
+docker compose up -d --build --wait
+./scripts/importar-carteira.sh
+./scripts/importar-carteira.sh  # esperado: baixados=0, CDAs importadas=0, já importadas=6
+```
+
+O comando lista os documentos do RURA11 no Fundos.NET, baixa as CDAs e os relatórios gerenciais que
+ainda não estão no banco e guarda cada arquivo original (com SHA-256) no PostgreSQL local; o arquivo
+não vai para o Git nem é redistribuído. Cada CDA é lida e conferida; aceita, grava as posições na
+ordem do XML, com o caminho do nó de origem. Recusada, grava só o motivo. O relatório gerencial, por
+enquanto, fica só como arquivo guardado. O ritmo é de uma chamada por vez, com intervalo mínimo e
+repetição espaçada (ver [Fontes e decisões](docs/fontes.md)).
+
+Passada de 04/12/2026: 304 documentos listados; 6 CDAs (jun/2025 a set/2026) e 54 relatórios
+gerenciais guardados; as 6 CDAs aceitas, com 78, 77, 71, 71, 73 e 73 posições.
+
+Próximo recorte: o extrator do relatório gerencial (PDF), que entra como um processador novo sobre
+os arquivos já guardados. Ver [Roteiro](docs/ROTEIRO.md) e [Fontes e decisões](docs/fontes.md).
