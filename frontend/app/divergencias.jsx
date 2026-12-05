@@ -1,5 +1,10 @@
+// "Onde as fontes divergem?": contagem do livro por tipo, as maiores diferenças de valor em dumbbell (os dois lados,
+// sem escolher um) e o livro inteiro, com os dois lados de cada entrada.
 import Aviso from './componentes/Aviso';
+import LinhaDeFonte from './componentes/LinhaDeFonte';
+import { Divergencias as GraficoDivergencias, divergenciasDeValor, tipoCurto } from './graficos/index.mjs';
 import { competencia, linkPagina, tipoDivergencia, trecho } from './devedores.mjs';
+import { divergenciasPorTipo } from './narrativa.mjs';
 
 function LadoRelatorio({ lado }) {
   if (!lado) return <p className="muted">Sem linha do relatório nesta entrada.</p>;
@@ -23,29 +28,50 @@ function LadoCda({ lado }) {
   </>;
 }
 
-export default function Divergencias({ estado, livro, competenciaExposicao }) {
-  return <section id="divergencias" className="secao" aria-labelledby="titulo-divergencias">
+/** O primeiro documento citado de cada lado do livro, para a linha de fonte do gráfico. */
+function fonteDoLado(livro, lado) {
+  return (livro?.divergencias ?? []).map(d => d[lado]?.fonte).find(f => f?.documentoId) ?? null;
+}
+
+export default function Divergencias({ estado, livro, competenciaExposicao, plMilhoes }) {
+  const tipos = divergenciasPorTipo(livro);
+  const rel = fonteDoLado(livro, 'relatorio'), cda = fonteDoLado(livro, 'cda');
+  const itens = divergenciasDeValor(livro);
+  return <section id="divergencias" className="secao pergunta" aria-labelledby="titulo-divergencias">
     <div className="secao-cab">
-      <h2 id="titulo-divergencias">Divergências entre relatório e CDA</h2>
-      {livro && <span className="data-base">Competência <strong>{competencia(livro.competencia)}</strong> · conciliação versão {livro.versao?.versao}</span>}
+      <h2 id="titulo-divergencias">Onde as fontes divergem?</h2>
+      {livro && <span className="data-base">Relatório Gerencial × CDA · <strong>{competencia(livro.competencia)}</strong>
+        {livro.versao?.versao ? ' · conciliação versão ' + livro.versao.versao : ''}</span>}
     </div>
     {!livro ? <Aviso>{estado === 'sem-api'
       ? 'O livro de divergências vem da API do projeto, que não está configurada aqui.'
       : estado === 'ausente' ? 'Não há conciliação com CDA para comparar as fontes até esta competência.'
         : 'Não foi possível consultar o livro de divergências agora.'}</Aviso> : <>
-      <p className="muted">{livro.aviso}
-        {competenciaExposicao && competenciaExposicao !== livro.competencia && <> Este livro é do trimestre de{' '}
-          {competencia(livro.competencia)}, o último com CDA; as linhas do relatório de {competencia(competenciaExposicao)}{' '}
-          não são comparadas com ele.</>}</p>
-      <p className="result">{livro.divergencias.length} entradas: {Object.entries(livro.porTipo ?? {})
-        .map(([t, n]) => tipoDivergencia(t) + ': ' + n).join(' · ')}</p>
+      <p className="resposta"><strong className="num-resposta">{livro.divergencias.length} {livro.divergencias.length === 1 ? 'entrada' : 'entradas'}</strong>{' '}
+        no livro de {competencia(livro.competencia)}, em que o relatório da gestora e a CDA entregue à CVM não dizem a mesma
+        coisa{tipos.length ? ': ' + tipos.map(([t, n]) => tipoCurto(t) + ' (' + n + ')').join('; ') : ''}.</p>
+      {livro.aviso && <p className="muted">{livro.aviso}</p>}
+      {competenciaExposicao && competenciaExposicao !== livro.competencia && <p className="muted">Este livro é do trimestre
+        de {competencia(livro.competencia)}, o último com CDA; as linhas do relatório de {competencia(competenciaExposicao)}{' '}
+        não são comparadas com ele.</p>}
+      <GraficoDivergencias titulo={`Maiores diferenças de valor entre relatório e CDA em ${competencia(livro.competencia)}`}
+        competencia={livro.competencia} itens={itens} plMilhoes={plMilhoes}
+        fonte={<>
+          {rel && <LinhaDeFonte documento="Relatório Gerencial" url={rel.url} id={rel.documentoId}
+            competencia={livro.competencia} coletadoEm={rel.coletadoEm} />}
+          {cda && <LinhaDeFonte documento="CDA" url={cda.url} id={cda.documentoId} competencia={livro.competencia}
+            coletadoEm={cda.coletadoEm} />}
+        </>} />
+      <h3>O livro inteiro</h3>
+      <p className="legenda">Cada entrada mostra o que o relatório informa e o que a CDA informa, com a linha e o nó do
+        XML. O texto não diz qual lado está certo.</p>
       <div className="divergencias">
         {livro.divergencias.map(d => <details key={d.ordem} id={'divergencia-' + d.ordem} className="divergencia">
           <summary><span className="tipo-div">{tipoDivergencia(d.tipo)}:</span>{' '}
             {d.relatorio?.linhas?.map(l => l.devedor).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'Entrada ' + d.ordem}</summary>
           <div className="lados">
-            <div><h3 className="sub">O relatório informa</h3><LadoRelatorio lado={d.relatorio} /></div>
-            <div><h3 className="sub">A CDA informa</h3><LadoCda lado={d.cda} /></div>
+            <div><h4 className="sub">O relatório informa</h4><LadoRelatorio lado={d.relatorio} /></div>
+            <div><h4 className="sub">A CDA informa</h4><LadoCda lado={d.cda} /></div>
           </div>
         </details>)}
       </div>

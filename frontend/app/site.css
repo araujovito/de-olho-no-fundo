@@ -151,6 +151,25 @@ h3,.sub{font-size:var(--tam-17);font-weight:var(--peso-forte);line-height:var(--
 .aviso>:first-child{margin-top:0}
 .aviso ul{margin:6px 0 0;padding-left:18px;font-size:var(--tam-13)}
 
+/* ---------- Narrativa da home: uma pergunta por bloco, a resposta em número antes do gráfico ---------------------- */
+.secao.pergunta{margin:var(--esp-7) 0}
+#panorama+.pergunta{margin-top:var(--esp-5)}
+.resposta{font-size:var(--tam-17);line-height:var(--entrelinha-titulo);max-width:48em;margin:0 0 var(--esp-5)}
+.num-resposta{display:block;font-size:var(--tam-36);line-height:1.1;font-weight:var(--peso-forte);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums;margin-bottom:var(--esp-1)}
+.secao .gf{max-width:760px}
+.pergunta .gf{margin-bottom:var(--esp-5)}
+.secao .gf+.aviso,.secao .gf+.mais{margin-top:var(--esp-4)}
+.mais{margin:var(--esp-3) 0 0;font-size:var(--tam-15)}
+.mais a{font-weight:var(--peso-forte)}
+.pergunta .aviso[role="note"]{max-width:60em}
+.datas-ficha{margin:var(--esp-2) 0 var(--esp-3)}
+.aviso-legal{margin:var(--esp-2) 0 0}
+td.spark{vertical-align:middle;padding-block:var(--esp-1)}
+.lista-metodo,.lista-case{margin:0 0 var(--esp-3);padding-left:20px;max-width:60em}
+.lista-metodo li,.lista-case li{margin-bottom:var(--esp-2)}
+/* Página de case: medida de leitura de texto corrido. */
+.texto-case .secao>p,.texto-case h3{max-width:44em}
+
 /* ---------- Ficha técnica: chave-valor ------------------------------------------------------------------------- */
 .ficha{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--calha)}
 .ficha-1{grid-template-columns:minmax(0,1fr)}
@@ -225,7 +244,7 @@ summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font
 .divergencia>summary{width:auto;color:var(--cor-texto);font-weight:var(--peso-forte)}
 .tipo-div{font-weight:var(--peso-normal);color:var(--cor-texto-2)}
 .lados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--esp-3) var(--calha);font-size:var(--tam-15);margin:var(--esp-2) 0 6px}
-.lados h3{margin:0 0 var(--esp-1);font-size:var(--tam-13);color:var(--cor-texto-2)}
+.lados h4{margin:0 0 var(--esp-1);font-size:var(--tam-13);color:var(--cor-texto-2)}
 .lados p{margin:0 0 var(--esp-1)}
 .lados ul{margin:var(--esp-1) 0;padding-left:18px;font-size:var(--tam-13)}
 
@@ -263,6 +282,8 @@ summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font
   .faixa .shell{padding-block:var(--esp-1)}
   .site-nav{overflow:visible;flex-wrap:wrap;gap:0 var(--esp-4)}
   .site-nav a{padding:var(--esp-2) 0}
+  .secao.pergunta{margin:var(--esp-5) 0}
+  .resposta{font-size:var(--tam-16)}
   :root:has(.ancoras){--altura-ancoras:44px}
   body{font-size:var(--tam-16)}
   .col-3,.col-4,.col-6,.col-8{grid-column:1/-1}

@@ -1,0 +1,211 @@
+// Blocos da narrativa da home (briefing, "Páginas"): uma pergunta por bloco, a resposta em número antes do gráfico,
+// o gráfico antes da tabela e a tabela antes da nota. Todos são componentes de servidor; sem dado, cada bloco mostra
+// o estado neutro do design system (Aviso), nunca um número vazio parecendo zero.
+import Aviso from './componentes/Aviso';
+import FichaChaveValor from './componentes/FichaChaveValor';
+import LinhaDeFonte from './componentes/LinhaDeFonte';
+import TabelaDados, { ColunaNumero } from './componentes/TabelaDados';
+import { casasDaColuna, numeroFixo } from './componentes/formato.mjs';
+import { DecomposicaoPl, OQueMudou, SerieLonga, decomposicaoDoLookThrough, devedoresDaExposicao } from './graficos/index.mjs';
+import { compararTrimestres } from './graficos/OQueMudou.mjs';
+import { competencia, linkDocumento, pontos } from './devedores.mjs';
+import { contarMudancas, frasesDoSlope, nomesQueMudaram, plural, respostaConcentracao, respostaDoPl } from './narrativa.mjs';
+import { dia, mes, ptInt } from './dados.mjs';
+
+const pct2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+
+function SemDado({ estado, sem, ausente, erro }) {
+  return <Aviso>{estado === 'sem-api' ? sem : estado === 'ausente' ? ausente : erro}</Aviso>;
+}
+
+/** "Quanto está com os maiores?": a concentração que a API soma (top 5 e top 10) e a tabela. */
+export function Concentracao({ estado, exposicao }) {
+  const r = respostaConcentracao(exposicao);
+  return <section id="concentracao" className="secao pergunta" aria-labelledby="titulo-concentracao">
+    <div className="secao-cab"><h2 id="titulo-concentracao">Quanto está com os maiores?</h2>
+      {exposicao && <span className="data-base">Relatório Gerencial <strong>{competencia(exposicao.competencia)}</strong></span>}</div>
+    {!r ? <SemDado estado={estado} sem="A concentração vem da API do projeto, que não está configurada aqui."
+      ausente="Não há Relatório Gerencial aceito para somar os maiores devedores. Nenhum valor foi estimado."
+      erro="Não foi possível consultar a concentração agora." /> : <>
+      <p className="resposta"><strong className="num-resposta">{pontos(r.grupos[0].percentualPl)} do PL</strong>{' '}
+        está com os 5 maiores devedores em {competencia(exposicao.competencia)}
+        {r.grupos[1] && <>; os 10 maiores somam {pontos(r.grupos[1].percentualPl)}</>}.</p>
+      <TabelaDados rotulo="Concentração nos maiores devedores">
+        <thead><tr><th scope="col">Grupo</th><th scope="col" className="numero">Valor (R$ mi)</th>
+          <th scope="col" className="numero">% do PL</th><th scope="col" className="numero">% do total</th></tr></thead>
+        {(() => {
+          const casas = { valor: casasDaColuna([...r.grupos.map(c => c.valorMilhoes), exposicao.totalRelatorioMilhoes], { minimo: 1 }),
+            pl: casasDaColuna(r.grupos.map(c => c.percentualPl), { minimo: 1 }),
+            total: casasDaColuna(r.grupos.map(c => c.percentualDoTotal), { minimo: 1 }) };
+          return <>
+            <tbody>{r.grupos.map(c => <tr key={c.maiores}>
+              <th scope="row">{c.maiores} maiores</th><td className="numero">{numeroFixo(c.valorMilhoes, casas.valor)}</td>
+              <td className="numero">{numeroFixo(c.percentualPl, casas.pl)}</td>
+              <td className="numero">{numeroFixo(c.percentualDoTotal, casas.total)}</td></tr>)}</tbody>
+            <tfoot><tr><th scope="row">Total ({plural(r.total, 'devedor', 'devedores')})</th>
+              <td className="numero">{numeroFixo(exposicao.totalRelatorioMilhoes, casas.valor)}</td><td></td>
+              <td className="numero">{numeroFixo(100, casas.total)}</td></tr></tfoot>
+          </>;
+        })()}
+      </TabelaDados>
+      <p className="legenda">% do PL soma os percentuais impressos; % do total é R$ ÷ total da tabela. Concentração é a soma
+        dos maiores valores; não é nota de risco.</p>
+      <LinhaDeFonte documento="Relatório Gerencial" url={exposicao.relatorio?.url} id={exposicao.relatorio?.documentoId}
+        competencia={exposicao.competencia} coletadoEm={exposicao.relatorio?.coletadoEm} />
+    </>}
+  </section>;
+}
+
+/** "Como o PL se divide?": a decomposição da última CDA, com a indireta que para no emissor explicada. */
+export function ComoOPlSeDivide({ estado, lt }) {
+  const item = lt ? decomposicaoDoLookThrough(lt) : null;
+  const r = item ? respostaDoPl(lt) : null;
+  return <section id="pl" className="secao pergunta" aria-labelledby="titulo-pl">
+    <div className="secao-cab"><h2 id="titulo-pl">Como o PL se divide?</h2>
+      {item && <span className="data-base">CDA <strong>{competencia(item.competencia)}</strong>
+        {item.versao ? ' · versão ' + item.versao + ' do cálculo' : ''}</span>}</div>
+    {!item || !r ? <SemDado estado={estado} sem="A divisão do PL vem da API do projeto, que não está configurada aqui."
+      ausente="Não há look-through por devedor publicado para a CDA mais recente. Nenhum valor foi estimado."
+      erro="Não foi possível consultar a divisão do PL agora." /> : <>
+      <p className="resposta"><strong className="num-resposta">{pct2.format(r.percentual)}% do PL</strong>{' '}
+        chega a um devedor com nome em {competencia(item.competencia)}
+        {r.indiretaParaNoEmissor ? ', tudo pela carteira direta' : ''}. O resto fica no emissor declarado, em caixa e títulos
+        sem devedor, ou não pôde ser aberto.</p>
+      <DecomposicaoPl competencias={[item]} titulo={`Como o PL se divide em ${competencia(item.competencia)}`}
+        fonte={<>
+          <LinhaDeFonte documento="CDA do RURA11" url={linkDocumento(lt.documentoCdaRaiz)} id={lt.documentoCdaRaiz}
+            competencia={lt.competencia} coletadoEm={lt.coletadoEmCdaRaiz} />
+          <LinhaDeFonte documento="Relatório Gerencial" url={linkDocumento(lt.documentoRelatorioRaiz)} id={lt.documentoRelatorioRaiz}
+            competencia={lt.competencia} />
+        </>} />
+      {r.indiretaParaNoEmissor && <Aviso role="note" titulo="Por que &quot;Indireta, com devedor&quot; é R$ 0,00.">
+        O RURA11 tem cotas de outros Fiagros, e a CDA de cada um diz o emissor de cada título, mas não o devedor. O nome do
+        devedor só aparece no Relatório Gerencial, e nenhum fundo investido publica Relatório Gerencial no Fundos.NET. Por
+        isso a parte indireta{r.percentualAteEmissor !== null ? ' (' + pct2.format(r.percentualAteEmissor) + '% do PL)' : ''} para
+        no emissor. É o que os documentos permitem afirmar hoje, não uma falha de leitura.</Aviso>}
+      <p className="legenda"><a href={'/lookthrough?competencia=' + item.competencia}>Look-through de {competencia(item.competencia)}</a>:
+        as competências anteriores, os maiores emissores declarados, cada parcela não detalhada com o nó do XML e os casos
+        de recuperação.</p>
+    </>}
+  </section>;
+}
+
+/** "O que mudou desde o trimestre anterior?": slope entre os dois últimos trimestres com CDA. */
+export function OQueMudouSecao({ estado, antes, depois }) {
+  const itensA = antes ? devedoresDaExposicao(antes) : [];
+  const itensD = depois ? devedoresDaExposicao(depois) : [];
+  const linhas = antes && depois ? compararTrimestres(itensA, itensD) : [];
+  const conta = contarMudancas(linhas);
+  const naTela = new Set(linhas.map(l => l.chave));
+  const renomes = nomesQueMudaram(itensA, itensD).filter(p => naTela.has(p.chaveAntes) || naTela.has(p.chaveDepois));
+  const ca = antes && competencia(antes.competencia), cd = depois && competencia(depois.competencia);
+  return <section id="mudou" className="secao pergunta" aria-labelledby="titulo-mudou">
+    <div className="secao-cab"><h2 id="titulo-mudou">O que mudou desde o trimestre anterior?</h2>
+      {linhas.length > 0 && <span className="data-base">Relatórios Gerenciais de <strong>{ca}</strong> e <strong>{cd}</strong>,
+        os dois últimos trimestres com CDA</span>}</div>
+    {linhas.length === 0 ? <SemDado estado={estado} sem="A comparação vem da API do projeto, que não está configurada aqui."
+      ausente="Ainda não há dois trimestres com CDA para comparar. Nenhum valor foi estimado."
+      erro="Não foi possível consultar os relatórios dos dois trimestres agora." /> : <>
+      <p className="resposta"><strong className="num-resposta">{plural(conta.entrou, 'entrada', 'entradas')} e{' '}
+        {plural(conta.saiu, 'saída', 'saídas')}</strong> entre os 10 maiores devedores, de {ca} para {cd}.{' '}
+        {frasesDoSlope(conta)}</p>
+      <OQueMudou titulo={`Maiores devedores em ${ca} e ${cd}, em % do PL`} antes={{ competencia: antes.competencia, itens: itensA }}
+        depois={{ competencia: depois.competencia, itens: itensD }}
+        fonte={<>
+          <LinhaDeFonte documento="Relatório Gerencial" url={antes.relatorio?.url} id={antes.relatorio?.documentoId}
+            competencia={antes.competencia} coletadoEm={antes.relatorio?.coletadoEm} />
+          <LinhaDeFonte documento="Relatório Gerencial" url={depois.relatorio?.url} id={depois.relatorio?.documentoId}
+            competencia={depois.competencia} coletadoEm={depois.relatorio?.coletadoEm} />
+        </>} />
+      {renomes.length > 0 && <Aviso role="note" bloco titulo="Nomes parecidos entre os dois relatórios.">
+        <p>{renomes.map((p, i) => <span key={p.chaveAntes + p.chaveDepois}>{i > 0 && '; '}&quot;{p.antes}&quot; em {ca} e
+          &quot;{p.depois}&quot; em {cd}</span>)}. O gráfico mostra cada nome como o relatório o escreve, um que saiu e outro
+          que entrou, sem juntar os dois. Quando um crédito em recuperação vira cota de um fundo veículo, a ligação e as
+          evidências de cada passo estão em{' '}
+          <a href={'/lookthrough?competencia=' + depois.competencia + '#recuperacao'}>Casos de recuperação</a>.</p></Aviso>}
+    </>}
+  </section>;
+}
+
+/** "De onde vem cada número?": os documentos desta página, a licença, a metodologia e a ficha técnica. */
+export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
+  const docs = [
+    informe && { nome: 'Informe Mensal FIAGRO', href: informe.fonteUrl, quem: 'CVM, dados abertos',
+      comp: mes(informe.competencia), detalhe: 'patrimônio, cota patrimonial e cotistas' + (informe.dataEntrega ? '; entregue em ' + dia(informe.dataEntrega) : '') },
+    exposicao && { nome: 'Relatório Gerencial', href: exposicao.relatorio?.url, quem: 'Fundos.NET, documento ' + exposicao.relatorio?.documentoId,
+      comp: competencia(exposicao.competencia), detalhe: 'devedores, valor e % do PL impressos, página e linha' },
+    carteira?.dados && { nome: 'CDA (Composição e Diversificação das Aplicações)', href: carteira.dados.fonteUrl,
+      quem: 'Fundos.NET, documento ' + carteira.dados.documentoId, comp: mes(carteira.dados.competencia),
+      detalhe: 'posições, emissor declarado e nó do XML; trimestral' },
+    lt && { nome: 'CDAs dos fundos investidos', href: '/lookthrough?competencia=' + lt.competencia, quem: 'Fundos.NET',
+      comp: competencia(lt.competencia), detalhe: 'look-through: a parte do RURA11 na carteira de cada fundo investido' },
+  ].filter(Boolean);
+  return <section id="fontes" className="secao pergunta" aria-labelledby="titulo-fontes">
+    <div className="secao-cab"><h2 id="titulo-fontes">De onde vem cada número?</h2>
+      <span className="data-base">Documentos oficiais, com a competência de cada um</span></div>
+    <p className="resposta">Todo número desta página sai de um documento público e leva o link, a competência e a data de
+      coleta. A carteira (CDA) é trimestral e chega até 45 dias depois do fim do mês: ela nunca é a carteira de hoje.</p>
+    {docs.length === 0 ? <Aviso>Nenhum documento importado nesta base.</Aviso> : <TabelaDados rotulo="Documentos usados nesta página">
+      <thead><tr><th scope="col">Documento</th><th scope="col">Onde</th><th scope="col">Competência</th><th scope="col">O que dá</th></tr></thead>
+      <tbody>{docs.map(d => <tr key={d.nome}><th scope="row">{d.href ? <a href={d.href} target={d.href.startsWith('/') ? undefined : '_blank'}
+        rel="noreferrer">{d.nome}</a> : d.nome}</th><td>{d.quem}</td><td>{d.comp}</td><td>{d.detalhe}</td></tr>)}</tbody>
+    </TabelaDados>}
+    <h3>Método</h3>
+    <ul className="lista-metodo">
+      <li><strong>Leitura.</strong> CSV da CVM, XML da CDA e a tabela do Relatório Gerencial pelas coordenadas do PDF.
+        Documento cuja soma não fecha com o total ou com o PL é recusado, com o motivo.</li>
+      <li><strong>Conciliação.</strong> Cada linha do relatório é ligada a uma posição da CDA em cinco etapas, com etapa e
+        confiança registradas; o que as fontes discordam vai para o livro de divergências, sem escolher lado.</li>
+      <li><strong>Look-through.</strong> A cota de cada Fiagro investido é aberta na proporção do RURA11, até três níveis,
+        sem contar nada duas vezes; o que não abre fica como não detalhado, com o motivo.</li>
+      <li><strong>Versões.</strong> Documento reapresentado ou regra nova viram versão nova; a anterior continua consultável.</li>
+    </ul>
+    <p className="legenda">Método completo e números conferidos: <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/conciliacao.md">conciliação</a>,{' '}
+      <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/lookthrough.md">look-through</a>,{' '}
+      <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/fontes.md">fontes e limites</a>.{' '}
+      <a href="/sobre">Sobre o projeto</a>.</p>
+    <p className="atribuicao">Contém dados do <a href="https://dados.cvm.gov.br/">Portal de Dados Abertos da CVM</a>, disponibilizados sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. Documentos do Fundos.NET (CDA e Relatório Gerencial) são do administrador e da gestora do fundo; o site mostra números derivados e aponta para o original, sem servir o arquivo.</p>
+    <p className="muted">Esta ficha não atribui devedor sem evidência e não é recomendação de investimento nem avaliação de
+      crédito: não dá nota de risco, só mostra o que os documentos declaram, com a fonte. Cota patrimonial é o patrimônio
+      líquido dividido pelo número de cotas, informada à CVM uma vez por mês; o preço é quanto a cota foi negociada na bolsa
+      num dia. O site mostra só a cota patrimonial (a licença da B3 não permite publicar o preço).</p>
+    <details className="historico" id="ficha-tecnica">
+      <summary>Ficha técnica do fundo</summary>
+      <FichaChaveValor itens={[
+        ['Nome', 'Itaú Asset Rural Fiagro'], ['Código de negociação', 'RURA11'], ['CNPJ da classe', '42.479.593/0001-60'],
+        ['ISIN informado', informe?.isinInformado ?? 'BRRURAR01M16'], ['Classe', 'Fiagro (Informe Mensal FIAGRO da CVM)'],
+        ['Gestora', 'Itaú Asset'], ['Administrador', 'Não consta nos dados importados'],
+        ['Data-base do informe', informe ? mes(informe.competencia) + (informe.dataEntrega ? ', entregue em ' + dia(informe.dataEntrega) : '') : 'Não informada'],
+        ['Base', modoInforme === 'amostra' ? 'Amostra oficial' : 'Base importada'],
+      ]} />
+    </details>
+  </section>;
+}
+
+/** Histórico: série longa do PL e da cota patrimonial, com a tabela mensal do Informe Mensal. */
+export function Historico({ estado, serie, series }) {
+  const pontos = serie?.serie?.flatMap(m => m.pontos ?? []) ?? [];
+  const ultimo = [...pontos].reverse().find(p => p?.fonteUrl);
+  const coletas = pontos.map(p => p.coletadoEm).filter(Boolean).sort();
+  return <section id="historico" className="secao" aria-labelledby="titulo-historico">
+    <div className="secao-cab"><h2 id="titulo-historico">Como o patrimônio evoluiu?</h2>
+      {serie && <span className="data-base">Informes mensais da CVM · <strong>{competencia(serie.inicio)}</strong> a <strong>{competencia(serie.fim)}</strong></span>}</div>
+    {!serie ? <SemDado estado={estado} sem="A série longa vem da API do projeto, que não está configurada aqui."
+      ausente="A série longa ainda não foi importada. Nenhum valor foi estimado."
+      erro="Não foi possível consultar a série longa agora." />
+      : <SerieLonga serie={serie} titulo={`PL e cota patrimonial, ${competencia(serie.inicio)} a ${competencia(serie.fim)}`}
+        nota="Cota patrimonial é PL ÷ cotas, informada à CVM; não é o preço de bolsa. Até 05/2025 o RURA11 entregava o informe como FII; desde 06/2025, como Fiagro."
+        fonte={<LinhaDeFonte documento="Informe Mensal FII (até 05/2025) e FIAGRO (desde 06/2025)" url={ultimo?.fonteUrl}
+          origem="CVM" competencia={serie.fim} coletadoEm={coletas.at(-1)} />} />}
+    {series?.length > 0 && <details className="historico"><summary>Informe Mensal FIAGRO mês a mês ({plural(series.length, 'mês', 'meses')})</summary>
+      <TabelaDados rotulo="Histórico patrimonial" legenda="Histórico patrimonial por competência do Informe Mensal">
+        <thead><tr><th scope="col">Competência</th><ColunaNumero titulo="Patrimônio líquido" unidade="R$" />
+          <ColunaNumero titulo="Cota patrimonial" unidade="R$" /><th scope="col" className="numero">Cotistas</th></tr></thead>
+        <tbody>{series.map(row => <tr key={row.competencia}><th scope="row"><a href={row.fonteUrl} target="_blank" rel="noreferrer">{mes(row.competencia)}</a></th>
+          <td className="numero">{numeroFixo(row.patrimonioLiquido, 2)}</td><td className="numero">{numeroFixo(row.valorPatrimonialCota, 2)}</td>
+          <td className="numero">{ptInt.format(row.numeroCotistas)}</td></tr>)}</tbody>
+      </TabelaDados>
+    </details>}
+  </section>;
+}
+
