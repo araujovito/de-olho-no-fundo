@@ -5,13 +5,9 @@ import org.springframework.stereotype.Component;
 import java.io.*;
 import java.math.BigDecimal;
 import java.net.URI;
-import java.nio.ByteBuffer;
-import java.nio.charset.*;
-import java.security.*;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.zip.*;
 
 @Component
 class InformeCvm {
@@ -34,30 +30,9 @@ class InformeCvm {
     Lote ler(byte[] bytes, YearMonth mes, Instant coleta) throws IOException {
         if (bytes.length > LIMITE) throw new IOException("ZIP acima do limite");
         String arquivo = "inf_mensal_fiagro_" + MES.format(mes) + ".csv";
-        byte[] csv = null;
-        int total = 0;
-        try (var zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
-            ZipEntry e;
-            while ((e = zip.getNextEntry()) != null) {
-                byte[] entrada = zip.readNBytes(LIMITE - total + 1);
-                total += entrada.length;
-                if (total > LIMITE) throw new IOException("ZIP expandido acima do limite");
-                if (!e.isDirectory() && e.getName().equals(arquivo)) {
-                    if (csv != null) throw new IOException("CSV mensal duplicado no ZIP");
-                    csv = entrada;
-                }
-                zip.closeEntry();
-            }
-        }
+        byte[] csv = CsvCvm.entradas(bytes, Set.of(arquivo), LIMITE).get(arquivo);
         if (csv == null) throw new IOException("CSV de classe não localizado: " + arquivo);
-        String texto;
-        try {
-            texto = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(csv)).toString();
-        } catch (CharacterCodingException e) {
-            texto = new String(csv, Charset.forName("windows-1252"));
-        }
-        if (texto.startsWith("\uFEFF")) texto = texto.substring(1);
-        var registros = separar(texto);
+        var registros = CsvCvm.separar(CsvCvm.texto(csv));
         if (registros.isEmpty()) throw new IOException("CSV vazio");
         var header = registros.getFirst();
         if (!header.containsAll(CAMPOS) || new HashSet<>(header).size() != header.size())
@@ -91,44 +66,6 @@ class InformeCvm {
             }
         }
         if (linhas.isEmpty()) throw new IOException("RURA11 não consta no arquivo de " + mes);
-        try {
-            return new Lote(List.copyOf(linhas.values()), fonte(mes),
-                    HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)), coleta);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static List<List<String>> separar(String t) throws IOException {
-        List<List<String>> linhas = new ArrayList<>();
-        List<String> linha = new ArrayList<>();
-        var campo = new StringBuilder();
-        boolean aspas = false, fechou = false;
-        for (int i = 0; i < t.length(); i++) {
-            char ch = t.charAt(i);
-            if (aspas) {
-                if (ch != '"') campo.append(ch);
-                else if (i + 1 < t.length() && t.charAt(i + 1) == '"') { campo.append('"'); i++; }
-                else { aspas = false; fechou = true; }
-            } else if (ch == ';' || ch == '\r' || ch == '\n') {
-                linha.add(campo.toString()); campo.setLength(0); fechou = false;
-                if (ch != ';') {
-                    if (ch == '\r' && i + 1 < t.length() && t.charAt(i + 1) == '\n') i++;
-                    if (linha.size() > 1 || !linha.getFirst().isBlank()) linhas.add(linha);
-                    linha = new ArrayList<>();
-                }
-            } else if (ch == '"' && campo.isEmpty() && !fechou) {
-                aspas = true;
-            } else {
-                if (fechou || ch == '"') throw new IOException("Aspas fora do padrão CSV");
-                campo.append(ch);
-            }
-        }
-        if (aspas) throw new IOException("Campo CSV sem fechamento");
-        if (!linha.isEmpty() || !campo.isEmpty() || fechou) {
-            linha.add(campo.toString());
-            linhas.add(linha);
-        }
-        return linhas;
+        return new Lote(List.copyOf(linhas.values()), fonte(mes), CsvCvm.sha256(bytes), coleta);
     }
 }
