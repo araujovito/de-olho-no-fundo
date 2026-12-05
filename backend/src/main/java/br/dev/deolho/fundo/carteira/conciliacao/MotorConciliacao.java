@@ -42,6 +42,11 @@ public class MotorConciliacao {
     private static final String TIPO_COTA = "FIAGRO";
     /** Até 6 linhas de cota do mesmo devedor (57 formas de somar). Nos relatórios reais, o máximo é 3. */
     static final int MAX_LINHAS_POR_DEVEDOR = 6;
+    /**
+     * Teto de combinações de somas de cotas testadas. Nos quatro trimestres reais, depois de descartar as somas que
+     * não cabem em cota nenhuma, são algumas dezenas; cada uma é uma atribuição de cerca de 20 × 20.
+     */
+    static final long MAX_COMBINACOES = 1 << 16;
 
     public ResultadoConciliacao conciliar(CarteiraCda cda, RelatorioGerencial relatorio) {
         return conciliar(cda, relatorio, Tolerancias.CALIBRADAS);
@@ -194,27 +199,34 @@ public class MotorConciliacao {
             var porDevedor = new LinkedHashMap<String, List<Linha>>();
             linhas.forEach(l -> porDevedor.computeIfAbsent(l.devedor().orElseThrow(), k -> new ArrayList<>()).add(l));
 
-            // opções de cada devedor com 2+ linhas: nenhuma soma, ou um subconjunto de 2+ linhas somado
+            var individual = "|R$ relatório − R$ CDA| ≤ " + percentualDe(t.cotaRelativa()) + " do valor do relatório";
+            var somada = "mesmo devedor; |soma das linhas − R$ CDA| ≤ " + percentualDe(t.cotaRelativa()) + " da soma";
+            Regra regra = (ls, p) -> dentro(relativa(soma(ls), p), t.cotaRelativa());
+
+            // opções de cada devedor com 2+ linhas: nenhuma soma, ou um subconjunto de 2+ linhas somado. Um
+            // subconjunto cuja soma não cabe em nenhuma cota não entra: só deixaria as linhas dele sem par.
             var opcoes = new ArrayList<List<List<Linha>>>();
+            long combinacoes = 1;
             for (var doDevedor : porDevedor.values()) {
                 if (doDevedor.size() < 2) continue;
                 if (doDevedor.size() > MAX_LINHAS_POR_DEVEDOR)
                     throw new IllegalStateException(doDevedor.size() + " linhas de cota para " + doDevedor.getFirst().devedor()
-                            .orElseThrow() + ": acima de " + MAX_LINHAS_POR_DEVEDOR + ", as combinações não são enumeradas");
+                            .orElseThrow() + ": acima de " + MAX_LINHAS_POR_DEVEDOR + ", as somas não são enumeradas");
                 var deste = new ArrayList<List<Linha>>();
                 deste.add(List.of());
                 for (int mascara = 1; mascara < (1 << doDevedor.size()); mascara++) {
                     if (Integer.bitCount(mascara) < 2) continue;
                     var subconjunto = new ArrayList<Linha>();
                     for (int b = 0; b < doDevedor.size(); b++) if ((mascara & (1 << b)) != 0) subconjunto.add(doDevedor.get(b));
-                    deste.add(List.copyOf(subconjunto));
+                    if (posicoes.stream().anyMatch(p -> !Double.isNaN(regra.erro(subconjunto, p))))
+                        deste.add(List.copyOf(subconjunto));
                 }
+                if (deste.size() == 1) continue;
                 opcoes.add(deste);
+                combinacoes *= deste.size();
+                if (combinacoes > MAX_COMBINACOES)
+                    throw new IllegalStateException("mais de " + MAX_COMBINACOES + " formas de somar as linhas de cota");
             }
-
-            var individual = "|R$ relatório − R$ CDA| ≤ " + percentualDe(t.cotaRelativa()) + " do valor do relatório";
-            var somada = "mesmo devedor; |soma das linhas − R$ CDA| ≤ " + percentualDe(t.cotaRelativa()) + " da soma";
-            Regra regra = (ls, p) -> dentro(relativa(soma(ls), p), t.cotaRelativa());
 
             var disputa = new ArrayList<Unidade>(); // toda unidade possível, para medir a ambiguidade
             linhas.forEach(l -> disputa.add(new Unidade(Etapa.COTA_VALOR_RELATIVO, List.of(l), individual)));
