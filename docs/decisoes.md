@@ -131,3 +131,21 @@ Registro das decisões de produto e de dados que mudam o que o site mostra. Cada
 ## 05/12/2026 | Comparador de rastreabilidade: fundos escolhidos por regra fixada antes de olhar os resultados
 
 Ver [`comparador.md`](comparador.md). A regra de escolha (os dois maiores PL de crédito entre os 37 Fiagros abertos ao público geral e negociados em bolsa, com CDA em XML e Relatório Gerencial nos mesmos trimestres do RURA11) foi aplicada ao informe de 10/2026 antes de baixar qualquer relatório. Fundo cujo relatório não tem tabela por devedor fica com 0% e o motivo; não é trocado por outro.
+
+## 05/12/2026 | Direção visual: área de fundos de instituição financeira
+
+**Decisão.** A página segue o padrão de ficha de fundo de banco, gestora e ANBIMA/CVM: fundo cinza muito claro,
+painéis brancos com borda fina, uma cor institucional (azul-marinho `#0a2d5c`) só no cabeçalho, nos links e nos
+destaques, texto quase preto, raio de 2 px. Cabeçalho fixo com a navegação em texto; faixa de indicadores (PL, cota,
+cotistas, competência) como num extrato; ficha técnica em chave-valor; dados em tabelas densas, números à direita
+com algarismos tabulares e formato pt-BR; rodapé com fontes, atribuição da ODbL, aviso legal e data da coleta.
+IBM Plex Sans, a fonte que já estava no projeto; hierarquia por tamanho e peso.
+
+**Por quê.** O público confere números contra documentos; o visual de extrato e de informe de investimento é o que
+ele já sabe ler, e não compete com os dados. A versão anterior (rótulos numerados em monoespaçada, cartões, laranja de
+destaque) parecia peça de apresentação.
+
+**Regras que o visual não pode quebrar.** Sem gradiente, sombra grande, ícone decorativo, emoji, roxo ou neon; selos
+com palavra ("Sim", "Não", "Sem relatório aceito"), nunca só cor; contraste AA; divergência sem cor de alerta. No
+celular, as tabelas largas rolam na horizontal com a primeira coluna fixa; a ordem das colunas põe valor e %PL antes do
+texto, para o top 5, a data do dado e o link do documento caberem na primeira tela.
