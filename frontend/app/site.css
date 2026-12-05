@@ -93,9 +93,11 @@ code,.mono{font-family:var(--fonte-mono);font-size:var(--tam-12);font-weight:400
 .col-3{grid-column:span 3}.col-4{grid-column:span 4}.col-6{grid-column:span 6}.col-8{grid-column:span 8}.col-12{grid-column:1/-1}
 
 /* ---------- Cabeçalho fixo: faixa institucional e barra de âncoras -------------------------------------------- */
-.topo{position:sticky;top:0;z-index:10;background:var(--cor-superficie);border-bottom:1px solid var(--cor-filete)}
+/* Computador: faixa e barra de âncoras fixas, uma sob a outra. Celular: só a barra fica fixa (ver o fim do arquivo). */
+.topo{position:sticky;top:0;z-index:10;background:var(--cor-marca)}
+.ancoras{position:sticky;top:var(--altura-faixa);z-index:9;background:var(--cor-superficie);border-bottom:1px solid var(--cor-filete)}
 .faixa{background:var(--cor-marca);color:var(--cor-marca-texto)}
-.faixa .shell{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-4);min-height:var(--altura-faixa)}
+.faixa .shell{display:flex;align-items:center;justify-content:space-between;gap:0 var(--esp-4);min-height:var(--altura-faixa);flex-wrap:wrap}
 .faixa :focus-visible{outline-color:var(--cor-marca-texto)}
 .marca{color:var(--cor-marca-texto);text-decoration:none;font-weight:var(--peso-marca);font-size:var(--tam-16);letter-spacing:-.01em;white-space:nowrap}
 .site-nav{display:flex;gap:var(--esp-5);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
@@ -254,6 +256,13 @@ summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font
 /* ---------- Celular: 4 colunas, margem 16 px, corpo 16 px, linha de tabela 44 px ------------------------------- */
 @media(max-width:760px){
   :root{--colunas:4;--calha:16px;--linha-tabela:44px;--altura-faixa:44px}
+  /* Só a barra de âncoras fica fixa; a faixa rola junto e quebra em duas linhas (marca; navegação), sem cortar itens. */
+  html{scroll-padding-top:calc(var(--altura-ancoras) + var(--esp-4))}
+  .topo{position:static}
+  .ancoras{top:0}
+  .faixa .shell{padding-block:var(--esp-1)}
+  .site-nav{overflow:visible;flex-wrap:wrap;gap:0 var(--esp-4)}
+  .site-nav a{padding:var(--esp-2) 0}
   :root:has(.ancoras){--altura-ancoras:44px}
   body{font-size:var(--tam-16)}
   .col-3,.col-4,.col-6,.col-8{grid-column:1/-1}
