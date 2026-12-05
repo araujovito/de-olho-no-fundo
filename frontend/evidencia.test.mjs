@@ -24,7 +24,7 @@ test('não atribui posições à série vizinha, a outro período ou a prefixo',
 });
 
 test('títulos do recorte são distintos e notas vagas não viram ausência de garantia', () => {
-  assert.equal(posicoesDocumentadas.length, 7);
+  assert.equal(posicoesDocumentadas.length, 8);
   for (const p of posicoesDocumentadas) assert.equal(conciliarEvidencia(p.codigo).linha, p);
   assert.equal(conciliarEvidencia('CRA026001JL').garantia.estado, 'SEM_GARANTIA_DECLARADA');
   assert.equal(conciliarEvidencia('CRA02300I7L').garantia.estado, 'SEM_DETALHE');
@@ -67,4 +67,23 @@ test('Consentini é documentado pelo código sem substituir os valores de cada f
   assert.equal(r.quadro.leituraGestora.valor - r.linha.valor, 3_582_000);
   assert.match(r.quadro.evento.fonte, /1316908#page=4$/);
   assert.deepEqual(conciliarEvidencia('CRA024002S4', '2026-09-30'), { estado: 'NAO_CONFIRMADO' });
+});
+
+test('Dacalda mantém a posição de junho separada dos relatos posteriores', () => {
+  const r = conciliarEvidencia('CRA02200AYH');
+  assert.equal(r.linha.devedor, 'Dacalda Açúcar e Álcool Ltda.');
+  assert.equal(r.linha.valor, 10_659_000);
+  assert.equal(r.linha.dataBase, '2026-06-30');
+  assert.match(r.linha.fonte, /id=1329258#page=23$/);
+  assert.match(r.garantia.fonte, /id=1329258#page=28$/);
+  assert.deepEqual(r.garantia.tipos, ['Fiança', 'Cessão fiduciária', 'Alienação fiduciária']);
+  assert.deepEqual(r.cartas.map(c => c.competenciaCarta), ['2026-09', '2026-10']);
+  assert.match(r.cartas[0].fonte, /id=1350030#page=4$/);
+  assert.match(r.cartas[1].fonte, /id=1385016#page=4$/);
+  assert.equal(conciliarEvidencia('CRA021005QS').cartas.length, 0);
+  assert.deepEqual(conciliarEvidencia('CRA02200AYH', '2026-09-30'), { estado: 'NAO_CONFIRMADO' });
+  const outraDf = { ...r.linha, documento: 'outro documento' };
+  assert.deepEqual(conciliarEvidencia(outraDf.codigo, outraDf.dataBase, {
+    posicoes: [outraDf], notas: [], quadros: [], cartas: r.cartas,
+  }).cartas, []);
 });

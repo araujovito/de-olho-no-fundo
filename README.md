@@ -102,7 +102,7 @@ O extrator PDF e a conciliação entre fontes estão descritos em [Conciliação
 A ficha consome a CDA importada. A conciliação entre posição e devedor continua pendente
 quando não há identificação suficiente. Ver [Roteiro](docs/ROTEIRO.md).
 
-Veja a [consulta documental por código](docs/evidencias-credito.md), com sete CRAs, data-base e fontes próprias, separada da conciliação da carteira.
+Veja a [consulta documental por código](docs/evidencias-credito.md), com oito CRAs, data-base e fontes próprias, separada da conciliação da carteira.
 
 ### Conferir o recorte da carteira no navegador
 

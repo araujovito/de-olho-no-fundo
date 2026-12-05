@@ -12,6 +12,7 @@ export const posicoesDocumentadas = Object.freeze([
   posicao('CRA02300I7L', 7, 22, 'Eco Securitizadora de Direitos Creditórios do Agronegócio S.A.', 'Vale Grande Indústria e Comércio de Alimentos S.A.', '2029-12-10', 37669),
   posicao('CRA026001JL', 9, 22, 'Eco Securitizadora de Direitos Creditórios do Agronegócio S.A.', 'Lar Cooperativa Agroindustrial', '2031-03-17', 35640),
   posicao('CRA024002S4', 1, 22, 'Canal Companhia de Securitização', 'Pessoa física', '2030-05-06', 72218),
+  posicao('CRA02200AYH', 31, 23, 'Opea Securitizadora S.A.', 'Dacalda Açúcar e Álcool Ltda.', '2028-10-19', 10659),
   posicao('CRA021005QS', 43, 23, 'Vert Companhia Securitizadora', 'Usinas Itamarati S.A.', '2027-12-28', 2424),
 ]);
 
@@ -25,6 +26,7 @@ const notas = Object.freeze([
   notaDf(6, 25, 'DESCRITA', ['Aval', 'Cessão fiduciária']),
   notaDf(7, 25, 'SEM_DETALHE'),
   notaDf(9, 25, 'SEM_GARANTIA_DECLARADA'),
+  notaDf(31, 28, 'DESCRITA', ['Fiança', 'Cessão fiduciária', 'Alienação fiduciária']),
   notaDf(43, 29, 'DESCRITA', ['Aval', 'Penhor', 'Alienação fiduciária']),
 ]);
 
@@ -48,6 +50,20 @@ const quadros = Object.freeze([
   Object.freeze({ codigo: 'CRA02300M2H', emissao: 74, serie: 2, vencimento: '2033-10-18', fonte: anexo }),
 ]);
 
+// Competência da carta, não necessariamente a data do acontecimento.
+const cartasPorPosicao = Object.freeze([
+  Object.freeze({
+    codigo: 'CRA02200AYH', documento: df, dataBase, nota: 31, competenciaCarta: '2026-09',
+    texto: 'A gestora registrou provisão para perda após atraso de juros e informou o recebimento dos juros no início de outubro.',
+    fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1350030#page=4',
+  }),
+  Object.freeze({
+    codigo: 'CRA02200AYH', documento: df, dataBase, nota: 31, competenciaCarta: '2026-10',
+    texto: 'A gestora registrou pagamento de juros e amortização. A operação seguia em acompanhamento.',
+    fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=4',
+  }),
+]);
+
 // Sem substring, aliases, troca de caracteres ou ligação por nome/valor.
 function codigoNormalizado(valor) {
   if (typeof valor !== 'string' || !/^CRA[0-9A-Za-z]{8}$/i.test(valor.trim())) return null;
@@ -55,7 +71,7 @@ function codigoNormalizado(valor) {
 }
 
 export function conciliarEvidencia(codigo, competencia = dataBase, base = {
-  posicoes: posicoesDocumentadas, notas, quadros,
+  posicoes: posicoesDocumentadas, notas, quadros, cartas: cartasPorPosicao,
 }) {
   const chave = codigoNormalizado(codigo);
   if (!chave) return { estado: 'CODIGO_INVALIDO' };
@@ -73,6 +89,8 @@ export function conciliarEvidencia(codigo, competencia = dataBase, base = {
     garantia: notasDaLinha.length === 1 ? notasDaLinha[0] : null,
     garantiaAmbigua: notasDaLinha.length > 1,
     quadro,
+    cartas: (base.cartas ?? []).filter(c => c.codigo === chave && c.documento === linha.documento &&
+      c.dataBase === linha.dataBase && c.nota === linha.nota),
     quadroAmbiguo: quadrosDoCodigo.length > 0 && !quadro,
   };
 }

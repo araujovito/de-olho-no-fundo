@@ -22,7 +22,7 @@ function descricaoGarantia(garantia, ambigua) {
 export default function CreditoDocumentado() {
   const [busca, setBusca] = useState(inicial.codigo);
   const [resultado, setResultado] = useState(() => conciliarEvidencia(inicial.codigo));
-  const { linha, garantia, quadro } = resultado;
+  const { linha, garantia, quadro, cartas } = resultado;
   const leituraGestora = quadro?.leituraGestora?.dataBase === linha?.dataBase ? quadro?.leituraGestora : null;
   return <section id="credito" className="secao" aria-labelledby="titulo-credito">
     <div className="section-head">
@@ -63,6 +63,16 @@ export default function CreditoDocumentado() {
     </p>}
     {quadro?.evento && <p className="muted legenda"><a href={quadro.evento.fonte} target="_blank" rel="noreferrer">Carta da gestora · {quadro.evento.mes}</a>
       {' · '}{quadro.evento.texto}</p>}
+    {cartas.length > 0 && <div className="legenda">
+      <strong>O que a gestora informou depois</strong>
+      <ul>
+        {cartas.map(c => <li key={c.competenciaCarta}>
+          <a href={c.fonte} target="_blank" rel="noreferrer">Carta de {c.competenciaCarta.slice(5)}/{c.competenciaCarta.slice(0, 4)}</a>
+          {': '}{c.texto}
+        </li>)}
+      </ul>
+      <p className="muted">As cartas citam a operação pelo nome. Este histórico não confirma posição atual, quitação ou recuperação integral.</p>
+    </div>}
     {resultado.quadroAmbiguo && <p className="notice">Emissão e série não confirmadas no quadro consultado.</p>}
     <p className="muted legenda">O registro não confirma vigência, suficiência ou valor atual das garantias, nem é uma nota de crédito.</p>
     </>}
