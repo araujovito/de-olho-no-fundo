@@ -296,9 +296,9 @@ summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font
   body{font-size:var(--tam-16)}
   .col-3,.col-4,.col-6,.col-8{grid-column:1/-1}
   .col-m-2{grid-column:span 2}
-  .faixa .shell{gap:var(--esp-3)}
+  .faixa .shell{gap:0 var(--esp-3)}
   .marca{font-size:var(--tam-15)}
-  .site-nav{gap:var(--esp-3)}
+  .site-nav{gap:0 var(--esp-3)}
   .site-nav .longo{display:none}
   .ancoras .as-of{display:none}
   .ancoras ul{gap:var(--esp-4)}
@@ -318,6 +318,8 @@ summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font
   .lados,.lado-a-lado{grid-template-columns:minmax(0,1fr)}
   .sources{grid-template-columns:1fr;gap:0}
   .densa .nome-fundo{min-width:10em;max-width:12em}
+  /* Documentos da home: a coluna "O que dá" não pode encolher a uma letra por linha; a tabela rola. */
+  #fontes td:last-child{min-width:13em}
 }
 @media(max-width:540px){#carteira .detail-col{display:none}#carteira table{min-width:310px}#carteira .numero{white-space:nowrap}
   .tools{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--esp-2)}.tools input,.tools select{width:100%;min-width:0}}
