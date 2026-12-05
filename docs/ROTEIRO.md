@@ -130,10 +130,10 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 
 ### Fase 5: *Look-through*, abrir os Fiagros dentro do Fiagro
 **Responsáveis:** Eng. de Dados + Analista de Crédito + Backend
-- [ ] Aplicar coleta, extração e conciliação às cotas de Fiagro que o RURA11 tem (cerca de 42% do PL), começando pelas maiores.
-- [ ] Exposição indireta proporcional à participação, separada da direta e **sem dupla contagem**; quando o fundo investido não divulga carteira, a parcela aparece como "exposição indireta não detalhada".
-- [ ] Os casos de recuperação (Consentini → Fiagro TPUO, Portal Agro → Fiagro Jatobá) ganham a ligação entre o CRA original e o veículo que o sucedeu.
-- **Pronto quando:** a exposição por devedor soma direta + indireta, e a parcela não detalhada aparece com seu tamanho.
+- [x] Aplicar coleta, extração e conciliação às cotas de Fiagro que o RURA11 tem, começando pelas maiores (feito para a CDA, em 05/12/2026: 64 CDAs, 4 do RURA11, 57 de 19 fundos de nível 1 e 3 de nível 2, em diretório fora do repositório, pelo `ClienteFundosNet`; ver `docs/lookthrough.md`). Os "cerca de 42%" são de set/2026 (R$ 691,4 mi, com os R$ 254,0 mi do Itaúba); em dez, mar e jun as cotas são 18,8%, 24,0% e 21,7% do PL. **Falta:** extração e conciliação dos relatórios gerenciais dos investidos (outras gestoras, outro layout), sem as quais a exposição indireta fica por emissor, não por devedor.
+- [x] Exposição indireta proporcional à participação (valor da posição ÷ PL do investido), separada da direta e **sem dupla contagem**, com níveis e ciclos tratados e testes de propriedade (soma igual ao PL, nenhuma posição duas vezes, permutação). Resultado, em R$ mi: dez/2025 direta 1.339,2, indireta detalhada 145,8, não detalhada 164,4; mar/2026 1.254,8, 171,8, 224,8; jun/2026 1.292,5, 96,5, 261,4; set/2026 953,7, 432,5, 258,9. O não detalhado é, em sua maior parte, PL do investido incoerente com as posições que ele mesmo declara (R$ 160 a 240 mi por trimestre), registrado com os dois números.
+- [x] Os casos de recuperação ganham a ligação entre o CRA original e o veículo, com evidência documental: Portal Agro → Jatobá (63884798000100) e Consentini → TPUO (61080311000100), ambos no relatório gerencial de out/2026 (id 1385016, p. 4) e no cadastro do Fundos.NET; Jatobá também na DF de jun/2026 (id 1329258, nota 21). Lacuna declarada: nenhum documento põe o nome Consentini ao lado do CRA (a DF dá "Pessoa Física"); esse elo é o da conciliação.
+- **Pronto quando:** a exposição por devedor soma direta + indireta, e a parcela não detalhada aparece com seu tamanho. (Hoje: a parcela não detalhada aparece com seu tamanho e motivo; a soma direta + indireta é por emissor declarado, não por devedor.)
 
 ### Fase 6: Cotação, posição pessoal e comparador (v2, Fase 4)
 **Responsáveis:** Eng. de Dados + Backend + Frontend
