@@ -26,3 +26,26 @@ Para a etapa de cotação, a [série histórica COTAHIST](https://www.b3.com.br/
 - O informe declara BRRURAR01M16, que o [comunicado do administrador](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=273573)
   identifica como o recibo RURA13 da primeira emissão. O mesmo aviso identifica a cota de bolsa como RURA11 / BRRURACTF004.
   O importador guarda o ISIN bruto como evidência, sem equiparar os dois instrumentos.
+
+## Fundos.NET | condições de uso registradas em 04/12/2026 (Fase 2)
+
+A CDA e o Relatório Gerencial do RURA11 só existem no [Fundos.NET](https://fnet.bmfbovespa.com.br/), o sistema da B3 em que administradores entregam os documentos de fundos à CVM. O que foi verificado antes de automatizar:
+
+- **Não há termo de uso próprio** na página pública do sistema, e `robots.txt` responde 404. Os [termos do site institucional da B3](https://www.b3.com.br/pt_br/termos-de-uso-e-protecao-de-dados/termos-de-uso) dizem que o conteúdo pertence à B3 ou a terceiros que cederam o direito de uso; eles tratam do site institucional, não do Fundos.NET.
+- **Os documentos são do administrador do fundo**, entregues por obrigação regulatória (Resolução CVM 175). O [manual do sistema](https://www.b3.com.br/data/files/CD/E1/F3/6B/D0CA2810F9BC5928AC094EA8/Manual%20do%20Sistema%20FundosNet%20-%2008.2022-a.pdf) descreve categorias, tipos e formatos (XML para estruturados, PDF para os demais).
+- **As rotas usadas não são API documentada:** `publico/pesquisarGerenciadorDocumentosDados` (lista, JSON) e `publico/downloadDocumento?id=` (arquivo). Podem mudar sem aviso.
+
+Decisões que decorrem disso:
+
+1. **Não redistribuir o arquivo original.** O arquivo baixado fica só em `data/raw/` (fora do Git) e no armazenamento do servidor; o site mostra dado derivado e aponta para o documento no Fundos.NET.
+2. **Ritmo de pessoa, não de robô:** uma requisição por vez, intervalo mínimo entre chamadas, repetição com espera crescente, e nunca baixar de novo um id já guardado com o mesmo hash.
+3. **Identificação genérica:** o cliente HTTP se identifica pelo nome do projeto, sem nome ou e-mail pessoal.
+4. **Falha alta:** mudança no formato da lista ou do arquivo interrompe a importação daquele documento e registra o motivo; nunca vira carteira vazia.
+5. **Reavaliar antes de publicar** (Fase 7): se a B3 publicar condições específicas para o Fundos.NET, elas prevalecem sobre estas decisões.
+
+### O que cada documento traz (conferido em dez/2025, mar, jun e set/2026)
+
+| Documento | Formato | Traz | Não traz |
+|---|---|---|---|
+| Composição da Carteira (CDA) | XML `urn:cda`, trimestral | Cada CRA com CNPJ e nome da **securitizadora**, vencimento, indexador, taxa e valor; cotas de outros fundos por CNPJ; títulos públicos | Devedor do CRA |
+| Relatório Gerencial | PDF, mensal | Tabela por **devedor**: setor, região, garantia, tipo, indexador, taxa, R$ mi e %PL; TOTAL igual ao PL | CNPJ de qualquer parte |
