@@ -95,7 +95,7 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 
 ### Fase 3: Motor de conciliação (nova, o centro técnico do projeto)
 **Responsáveis:** Backend + Analista de Crédito + QA
-- [ ] **Conciliação em etapas, da regra mais estrita à mais frouxa.** Cada par guarda a etapa que o casou e a evidência:
+- [x] **Conciliação em etapas, da regra mais estrita à mais frouxa.** Cada par guarda a etapa que o casou e a evidência:
   1. mesma taxa e valor dentro do arredondamento do relatório;
   2. só valor (CDA sem taxa, ou taxa divergente entre as fontes);
   3. cota de Fiagro por valor relativo (as fontes avaliam a cota de jeitos diferentes);
@@ -103,14 +103,18 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
   5. mesma taxa, com o %PL do relatório batendo com a CDA.
 
   O que não fecha fica **não conciliado**. Nenhuma etapa adivinha.
-- [ ] **Atribuição ótima, não gulosa:** algoritmo húngaro (custo = erro normalizado) dentro de cada etapa, implementado e testado no projeto. O número de candidatos por linha vira a medida de ambiguidade e define a confiança (alta, média, baixa).
-- [ ] **Livro de divergências:** taxa diverge, valor diverge, %PL incoerente com R$, linha agregada, nome trocado entre trimestres. Cada divergência traz os dois lados com proveniência e redação neutra ("o relatório informa X; a CDA informa Y").
+
+  Desvio aceito na implementação: as etapas 3 e 4 rodam juntas para as cotas. Em sequência, a etapa 3 entregava a uma linha sozinha a cota que só uma soma de linhas fechava (Portal Agro, mar/2026). O crédito segue em sequência 1 → 2 → 4 → 5. Detalhes em `docs/conciliacao.md`.
+- [x] **Atribuição ótima, não gulosa:** algoritmo húngaro (custo = erro normalizado) dentro de cada etapa, implementado e testado no projeto. O número de candidatos por linha vira a medida de ambiguidade e define a confiança (alta, média, baixa).
+- [x] **Livro de divergências:** taxa diverge, valor diverge, %PL incoerente com R$, linha agregada. **Falta:** nome trocado entre trimestres, que depende da ligação entre trimestres (abaixo). Cada divergência traz os dois lados com proveniência e redação neutra ("o relatório informa X; a CDA informa Y").
 - [ ] **Terceira fonte como gabarito:** as Demonstrações Financeiras anuais (Fundos.NET, por exemplo o id 1329258, ref. 30/06/2026) listam os CRAs. A QA usa a DF de jun/2026 para auditar manualmente uma amostra de pares e medir **falsos pares**, não só cobertura.
-- [ ] **Testes que chamam atenção pelo método:**
+- [x] **Testes que chamam atenção pelo método** (falta só a mutação):
   - testes de propriedade (jqwik): permutar as linhas não muda o resultado; dividir um ativo em tranches é recomposto pela etapa 4; nenhum ativo da CDA é usado duas vezes;
   - arquivos de referência (*golden files*) dos quatro trimestres reais;
   - protocolo fora da amostra documentado: a tolerância de cada etapa é escolhida em um trimestre e avaliada nos outros, e o resultado vai para `docs/conciliacao.md`;
-  - mutação (PITest) no módulo de regras, com limite no CI.
+  - [ ] mutação (PITest) no módulo de regras, com limite no CI.
+- [ ] **Ligação entre trimestres pelo CNPJ do fundo investido.** O motor recebe um trimestre por vez, e as cotas de Biotrop e Ponto Rural têm valores quase iguais: em set/2026 o par sai provavelmente trocado (pelo CNPJ, a Biotrop é 52908543 e a Ponto Rural 57131490 nos outros três trimestres), e um trimestre isolado não decide. O histórico de pares anteriores entra como evidência, não como regra que se sobrepõe ao valor.
+- **Resultado (05/12/2026), tolerâncias calibradas em set/2026 e aplicadas sem reajuste:** dez/2025 100%, mar/2026 100%, jun/2026 94,54% (sobra: Consentini, R$ 75,8 mi), set/2026 99,99%. Faltam a auditoria contra a DF e a ligação entre trimestres.
 - **Pronto quando:** nos quatro trimestres, ≥ 94% do valor está conciliado (o patamar da prova de conceito); a auditoria contra a DF de jun/2026 não encontra par falso na amostra; toda sobra aparece no livro de divergências com o motivo.
 
 ### Fase 4: Página do RURA11 | MVP
