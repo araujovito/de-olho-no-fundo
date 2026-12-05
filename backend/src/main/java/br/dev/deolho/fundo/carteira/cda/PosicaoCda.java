@@ -42,24 +42,43 @@ public sealed interface PosicaoCda {
         record NaoInformada() implements Remuneracao {}
     }
 
-    record TituloPublico(int ordem, String caminho, String codigoSelic, LocalDate vencimento, BigDecimal valor,
-                         Aplicacao aplicacao) implements PosicaoCda {}
+    record TituloPublico(
+            int ordem, String caminho, String codigoSelic, LocalDate vencimento, BigDecimal valor, Aplicacao aplicacao)
+            implements PosicaoCda {}
 
     /** CRA, CRI, CPR e outros títulos de crédito privado codificados ({@code TIT_AGRO_CRED_PRIV}). */
-    record CreditoPrivado(int ordem, String caminho, int tipoAtivo, Parte emissor, LocalDate vencimento,
-                          Remuneracao remuneracao, boolean registradoNaCetip, BigDecimal valor,
-                          Aplicacao aplicacao) implements PosicaoCda {}
+    record CreditoPrivado(
+            int ordem,
+            String caminho,
+            int tipoAtivo,
+            Parte emissor,
+            LocalDate vencimento,
+            Remuneracao remuneracao,
+            boolean registradoNaCetip,
+            BigDecimal valor,
+            Aplicacao aplicacao)
+            implements PosicaoCda {}
 
     /** Cotas de outro fundo, identificado pelo CNPJ. */
     record CotaDeFundo(int ordem, String caminho, String cnpjFundo, BigDecimal valor, Aplicacao aplicacao)
             implements PosicaoCda {}
 
     /** Bloco {@code DEMAIS_N_CODIF}: título com descrição livre, saldo a pagar ou a receber, derivativo. */
-    record OutroAtivo(int ordem, String caminho, int tipoAtivo, String descricao, Optional<Parte> emissor,
-                      Natureza natureza, BigDecimal valor, Aplicacao aplicacao) implements PosicaoCda {}
+    record OutroAtivo(
+            int ordem,
+            String caminho,
+            int tipoAtivo,
+            String descricao,
+            Optional<Parte> emissor,
+            Natureza natureza,
+            BigDecimal valor,
+            Aplicacao aplicacao)
+            implements PosicaoCda {}
 
     enum Natureza {
-        ATIVO, PASSIVO, DERIVATIVO;
+        ATIVO,
+        PASSIVO,
+        DERIVATIVO;
 
         /**
          * Classificação pelos códigos observados nos blocos DEMAIS_N_CODIF e DEMAIS_CODIF das CDAs do RURA11, do
@@ -74,7 +93,8 @@ public sealed interface PosicaoCda {
                 case 147 -> ATIVO; // operação compromissada com lastro em CRA (CDA da Kinea, "CRA COMP POS REVERSE")
                 case 96 -> PASSIVO; // valores a pagar
                 case 102, 103 -> DERIVATIVO; // futuros de dólar e de DI × dólar
-                default -> throw new IllegalArgumentException("COD_TP_APLIC " + codigo + " nunca observado em DEMAIS_N_CODIF");
+                default ->
+                    throw new IllegalArgumentException("COD_TP_APLIC " + codigo + " nunca observado em DEMAIS_N_CODIF");
             };
         }
     }

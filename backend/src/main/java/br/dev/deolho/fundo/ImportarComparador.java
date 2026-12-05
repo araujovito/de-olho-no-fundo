@@ -35,12 +35,23 @@ class ImportarComparador implements ApplicationRunner {
         for (var fundo : FundoComparado.TODOS) {
             var r = coletor.importar(fundo.cnpj());
             if (r.comFalhas()) comFalhas++;
-            log.info("Comparador {}: {} documentos listados, {} de interesse; baixados={}, já guardados={}, falhas={}, "
-                            + "CDAs recusadas={}", fundo.ticker(), r.listados(), r.doInteresse(), r.baixados(),
-                    r.jaGuardados(), r.falhasDownload(), r.recusados());
+            log.info(
+                    "Comparador {}: {} documentos listados, {} de interesse; baixados={}, já guardados={}, falhas={}, "
+                            + "CDAs recusadas={}",
+                    fundo.ticker(),
+                    r.listados(),
+                    r.doInteresse(),
+                    r.baixados(),
+                    r.jaGuardados(),
+                    r.falhasDownload(),
+                    r.recusados());
             for (var registro : rastreabilidade.calcular(fundo)) {
                 var m = registro.medida();
-                log.info("Comparador {} {}: {} {}% do PL{}", fundo.ticker(), m.competencia(), m.situacao(),
+                log.info(
+                        "Comparador {} {}: {} {}% do PL{}",
+                        fundo.ticker(),
+                        m.competencia(),
+                        m.situacao(),
                         m.percentualDoPl().map(Object::toString).orElse("-"),
                         m.motivo() == null || m.motivo().isBlank() ? "" : " (" + m.motivo() + ")");
             }

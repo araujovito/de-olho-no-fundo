@@ -57,8 +57,9 @@ public record Comparacao(String metodo, List<FundoComparado> fundos, List<Compet
             var faltas = new ArrayList<String>();
             for (var f : fundos) {
                 var m = porFundo.get(f.ticker()).get(mes);
-                if (m == null) m = Rastreabilidade.ausente(mes, Optional.empty(),
-                        "sem CDA e Relatório Gerencial desta competência");
+                if (m == null)
+                    m = Rastreabilidade.ausente(
+                            mes, Optional.empty(), "sem CDA e Relatório Gerencial desta competência");
                 celulas.add(new Celula(f, m));
                 if (!m.comparavel()) faltas.add(f.ticker() + ": " + m.motivo());
             }

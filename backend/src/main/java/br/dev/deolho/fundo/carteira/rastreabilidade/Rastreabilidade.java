@@ -5,7 +5,6 @@ import br.dev.deolho.fundo.carteira.cda.CarteiraCda;
 import br.dev.deolho.fundo.carteira.cda.PosicaoCda;
 import br.dev.deolho.fundo.carteira.conciliacao.ResultadoConciliacao;
 import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.YearMonth;
@@ -30,9 +29,16 @@ import java.util.stream.Collectors;
  * @param linhasRelatorio      linhas extraídas da tabela de devedores
  * @param motivo               explicação, sempre preenchida quando não houve medida
  */
-public record Rastreabilidade(YearMonth competencia, Situacao situacao, Optional<BigDecimal> plCda,
-                              BigDecimal valorConciliado, BigDecimal valorCredito, BigDecimal valorCotas, int pares,
-                              int linhasRelatorio, String motivo) {
+public record Rastreabilidade(
+        YearMonth competencia,
+        Situacao situacao,
+        Optional<BigDecimal> plCda,
+        BigDecimal valorConciliado,
+        BigDecimal valorCredito,
+        BigDecimal valorCotas,
+        int pares,
+        int linhasRelatorio,
+        String motivo) {
 
     public enum Situacao {
         /** CDA e relatório lidos e conciliados. */
@@ -58,36 +64,72 @@ public record Rastreabilidade(YearMonth competencia, Situacao situacao, Optional
      * Mede um trimestre. A leitura do relatório passa antes pela autoverificação bloqueante (tabela encontrada,
      * linhas completas, soma das linhas contra o total): se ela falha, não há medida.
      */
-    public static Rastreabilidade medir(CarteiraCda cda, RelatorioGerencial relatorio, ResultadoConciliacao conciliacao) {
+    public static Rastreabilidade medir(
+            CarteiraCda cda, RelatorioGerencial relatorio, ResultadoConciliacao conciliacao) {
         if (!cda.competencia().equals(conciliacao.competencia()))
-            throw new IllegalArgumentException("conciliação de " + conciliacao.competencia() + " para a CDA de "
-                    + cda.competencia());
-        var falhas = relatorio.verificar(Optional.of(cda.patrimonioLiquido())).stream().filter(Verificacao::bloqueia)
-                .map(v -> v.regra() + ": " + v.detalhe()).collect(Collectors.joining("; "));
+            throw new IllegalArgumentException(
+                    "conciliação de " + conciliacao.competencia() + " para a CDA de " + cda.competencia());
+        var falhas = relatorio.verificar(Optional.of(cda.patrimonioLiquido())).stream()
+                .filter(Verificacao::bloqueia)
+                .map(v -> v.regra() + ": " + v.detalhe())
+                .collect(Collectors.joining("; "));
         if (!falhas.isEmpty()) return recusada(cda.competencia(), cda.patrimonioLiquido(), falhas);
         var credito = BigDecimal.ZERO;
         var cotas = BigDecimal.ZERO;
         for (var par : conciliacao.pares()) {
-            if (par.posicao() instanceof PosicaoCda.CotaDeFundo) cotas = cotas.add(par.posicao().valor());
+            if (par.posicao() instanceof PosicaoCda.CotaDeFundo)
+                cotas = cotas.add(par.posicao().valor());
             else credito = credito.add(par.posicao().valor());
         }
-        return new Rastreabilidade(cda.competencia(), Situacao.MEDIDA, Optional.of(cda.patrimonioLiquido()),
-                credito.add(cotas), credito, cotas, conciliacao.pares().size(), relatorio.linhas().size(), "");
+        return new Rastreabilidade(
+                cda.competencia(),
+                Situacao.MEDIDA,
+                Optional.of(cda.patrimonioLiquido()),
+                credito.add(cotas),
+                credito,
+                cotas,
+                conciliacao.pares().size(),
+                relatorio.linhas().size(),
+                "");
     }
 
     public static Rastreabilidade semTabelaPorDevedor(YearMonth competencia, BigDecimal plCda, String motivo) {
-        return new Rastreabilidade(competencia, Situacao.SEM_TABELA_POR_DEVEDOR, Optional.of(plCda), BigDecimal.ZERO,
-                BigDecimal.ZERO, BigDecimal.ZERO, 0, 0, motivo);
+        return new Rastreabilidade(
+                competencia,
+                Situacao.SEM_TABELA_POR_DEVEDOR,
+                Optional.of(plCda),
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                0,
+                0,
+                motivo);
     }
 
     public static Rastreabilidade ausente(YearMonth competencia, Optional<BigDecimal> plCda, String motivo) {
-        return new Rastreabilidade(competencia, Situacao.DOCUMENTO_AUSENTE, plCda, BigDecimal.ZERO, BigDecimal.ZERO,
-                BigDecimal.ZERO, 0, 0, motivo);
+        return new Rastreabilidade(
+                competencia,
+                Situacao.DOCUMENTO_AUSENTE,
+                plCda,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                0,
+                0,
+                motivo);
     }
 
     public static Rastreabilidade recusada(YearMonth competencia, BigDecimal plCda, String motivo) {
-        return new Rastreabilidade(competencia, Situacao.LEITURA_RECUSADA, Optional.of(plCda), BigDecimal.ZERO,
-                BigDecimal.ZERO, BigDecimal.ZERO, 0, 0, motivo);
+        return new Rastreabilidade(
+                competencia,
+                Situacao.LEITURA_RECUSADA,
+                Optional.of(plCda),
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                0,
+                0,
+                motivo);
     }
 
     /** Há número para comparar: medida, ou 0% por falta de tabela por devedor. */
@@ -99,15 +141,19 @@ public record Rastreabilidade(YearMonth competencia, Situacao situacao, Optional
     public Optional<BigDecimal> percentualDoPl() {
         if (!comparavel()) return Optional.empty();
         var pl = plCda.orElseThrow();
-        return Optional.of(pl.signum() == 0 ? BigDecimal.ZERO.setScale(2)
-                : valorConciliado.multiply(CEM).divide(pl, 2, RoundingMode.HALF_UP));
+        return Optional.of(
+                pl.signum() == 0
+                        ? BigDecimal.ZERO.setScale(2)
+                        : valorConciliado.multiply(CEM).divide(pl, 2, RoundingMode.HALF_UP));
     }
 
     /** O mesmo, só da parte em crédito (sem as cotas de outros fundos). */
     public Optional<BigDecimal> percentualCreditoDoPl() {
         if (!comparavel()) return Optional.empty();
         var pl = plCda.orElseThrow();
-        return Optional.of(pl.signum() == 0 ? BigDecimal.ZERO.setScale(2)
-                : valorCredito.multiply(CEM).divide(pl, 2, RoundingMode.HALF_UP));
+        return Optional.of(
+                pl.signum() == 0
+                        ? BigDecimal.ZERO.setScale(2)
+                        : valorCredito.multiply(CEM).divide(pl, 2, RoundingMode.HALF_UP));
     }
 }

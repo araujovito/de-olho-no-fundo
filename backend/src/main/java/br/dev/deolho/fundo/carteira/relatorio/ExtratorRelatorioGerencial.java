@@ -2,12 +2,11 @@ package br.dev.deolho.fundo.carteira.relatorio;
 
 import br.dev.deolho.fundo.carteira.DocumentoRecusado;
 import br.dev.deolho.fundo.carteira.relatorio.PalavraPdf.Retangulo;
-import org.springframework.stereotype.Component;
-
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.regex.Pattern;
+import org.springframework.stereotype.Component;
 
 /**
  * Remonta a tabela de devedores do Relatório Gerencial pela posição das palavras na página.
@@ -33,6 +32,7 @@ public class ExtratorRelatorioGerencial {
     private static final float TOLERANCIA_LINHA = 2.5f;
     /** Algarismo sobrescrito, como as gestoras marcam as notas de rodapé. */
     private static final Pattern MARCADOR_NOTA = Pattern.compile("^[¹²³⁴⁵⁶⁷⁸⁹⁰]");
+
     static final Pattern NUMERO = Pattern.compile("-?\\d{1,3}(\\.\\d{3})*(,\\d+)?%?|-?\\d+(,\\d+)?%?");
 
     public RelatorioGerencial extrair(byte[] pdf, String documento, PerfilTabela perfil) {
@@ -49,26 +49,37 @@ public class ExtratorRelatorioGerencial {
         };
     }
 
-    private static RelatorioGerencial porFormato(List<List<PalavraPdf>> paginas, String documento,
-                                                 PerfilTabela.PorFormato perfil) {
+    private static RelatorioGerencial porFormato(
+            List<List<PalavraPdf>> paginas, String documento, PerfilTabela.PorFormato perfil) {
         var linhas = new ArrayList<RelatorioGerencial.Linha>();
         var incompletas = new ArrayList<String>();
         BigDecimal total = null;
         Retangulo origemTotal = null;
         paginas:
         for (var palavras : paginas) {
-            var cabecalho = agrupar(palavras).stream().filter(l -> comeca(l, perfil.inicioCabecalho())).findFirst();
+            var cabecalho = agrupar(palavras).stream()
+                    .filter(l -> comeca(l, perfil.inicioCabecalho()))
+                    .findFirst();
             if (cabecalho.isEmpty()) continue;
             var colunas = Colunas.de(cabecalho.get(), perfil);
-            float fonteCabecalho = mediana(cabecalho.get().stream().map(PalavraPdf::tamanhoFonte).toList());
-            float fimCabecalho = (float) cabecalho.get().stream().mapToDouble(PalavraPdf::linhaBase).max().orElseThrow();
-            var corpo = semNotasDeRodape(palavras).stream().filter(p -> p.linhaBase() > fimCabecalho + 1).toList();
+            float fonteCabecalho = mediana(
+                    cabecalho.get().stream().map(PalavraPdf::tamanhoFonte).toList());
+            float fimCabecalho = (float) cabecalho.get().stream()
+                    .mapToDouble(PalavraPdf::linhaBase)
+                    .max()
+                    .orElseThrow();
+            var corpo = semNotasDeRodape(palavras).stream()
+                    .filter(p -> p.linhaBase() > fimCabecalho + 1)
+                    .toList();
             for (var linha : agrupar(corpo)) {
                 if (linha.stream().anyMatch(p -> p.tamanhoFonte() > 1.5f * fonteCabecalho)) break paginas;
                 var texto = juntar(linha);
                 if (linha.getFirst().texto().equals(perfil.marcadorTotal())) {
-                    total = linha.stream().map(PalavraPdf::texto).filter(t -> NUMERO.matcher(t).matches() && !t.endsWith("%"))
-                            .findFirst().map(ExtratorRelatorioGerencial::numero)
+                    total = linha.stream()
+                            .map(PalavraPdf::texto)
+                            .filter(t -> NUMERO.matcher(t).matches() && !t.endsWith("%"))
+                            .findFirst()
+                            .map(ExtratorRelatorioGerencial::numero)
                             .orElseThrow(() -> new DocumentoRecusado(documento, "linha de total sem valor: " + texto));
                     origemTotal = retangulo(linha);
                     break paginas;
@@ -76,8 +87,8 @@ public class ExtratorRelatorioGerencial {
                 var celulas = colunas.distribuir(linha, perfil);
                 boolean temValor = celulas.containsKey("R$"), temPercentual = celulas.containsKey("%PL");
                 if (!temValor && !temPercentual) continue; // continuação de célula em outra linha ("REPO")
-                boolean temDescricao = perfil.colunasTexto().stream().anyMatch(celulas::containsKey)
-                        || celulas.containsKey("Tipo");
+                boolean temDescricao =
+                        perfil.colunasTexto().stream().anyMatch(celulas::containsKey) || celulas.containsKey("Tipo");
                 if (!temDescricao) continue; // número solto fora da tabela (paginação, "RURA1" / "1" do rodapé)
                 if (!temValor || !temPercentual) {
                     incompletas.add("p." + linha.getFirst().pagina() + ": " + texto);
@@ -86,19 +97,30 @@ public class ExtratorRelatorioGerencial {
                 linhas.add(linha(linhas.size() + 1, celulas, perfil, retangulo(linha)));
             }
         }
-        if (total == null) throw new DocumentoRecusado(documento, "linha de total não encontrada (perfil " + perfil.nome() + ")");
+        if (total == null)
+            throw new DocumentoRecusado(documento, "linha de total não encontrada (perfil " + perfil.nome() + ")");
         return new RelatorioGerencial(perfil.nome(), linhas, total, origemTotal, incompletas);
     }
 
-    private static RelatorioGerencial.Linha linha(int ordem, Map<String, String> c, PerfilTabela.PorFormato perfil, Retangulo origem) {
+    private static RelatorioGerencial.Linha linha(
+            int ordem, Map<String, String> c, PerfilTabela.PorFormato perfil, Retangulo origem) {
         var tipoInformado = c.getOrDefault("Tipo", "");
         var devedor = Optional.ofNullable(c.get("Devedor")).filter(s -> !s.isBlank());
-        return new RelatorioGerencial.Linha(ordem, devedor, c.getOrDefault("Setor", ""), c.getOrDefault("Região", ""),
+        return new RelatorioGerencial.Linha(
+                ordem,
+                devedor,
+                c.getOrDefault("Setor", ""),
+                c.getOrDefault("Região", ""),
                 c.getOrDefault("Garantia", ""),
-                Optional.of(tipoInformado).filter(perfil.tipos()::contains), tipoInformado,
+                Optional.of(tipoInformado).filter(perfil.tipos()::contains),
+                tipoInformado,
                 c.getOrDefault("Index", "").replaceAll("[\\s¹²³]", ""),
-                Optional.ofNullable(c.get("Taxa")).map(ExtratorRelatorioGerencial::numero).orElse(null),
-                numero(c.get("R$")), numero(c.get("%PL")), origem);
+                Optional.ofNullable(c.get("Taxa"))
+                        .map(ExtratorRelatorioGerencial::numero)
+                        .orElse(null),
+                numero(c.get("R$")),
+                numero(c.get("%PL")),
+                origem);
     }
 
     /** Posição das colunas tirada do cabeçalho daquela página: o layout muda entre páginas e entre meses. */
@@ -121,7 +143,8 @@ public class ExtratorRelatorioGerencial {
             var cel = new LinkedHashMap<String, List<String>>();
             var texto = perfil.colunasTexto();
             float inicioCentralizadas = inicio.get(texto.get(2)) - 5;
-            var centroDoBloco = centrosDosBlocos(linha.stream().filter(p -> p.x0() < inicioNumericas).toList());
+            var centroDoBloco = centrosDosBlocos(
+                    linha.stream().filter(p -> p.x0() < inicioNumericas).toList());
             for (var p : linha) {
                 String coluna;
                 if (p.x0() >= inicioNumericas) {
@@ -131,7 +154,8 @@ public class ExtratorRelatorioGerencial {
                 } else {
                     float c0 = centroDoBloco.get(p);
                     coluna = texto.subList(2, texto.size()).stream()
-                            .min(Comparator.comparingDouble(c -> Math.abs(centro.get(c) - c0))).orElseThrow();
+                            .min(Comparator.comparingDouble(c -> Math.abs(centro.get(c) - c0)))
+                            .orElseThrow();
                 }
                 cel.computeIfAbsent(coluna, k -> new ArrayList<>()).add(p.texto());
             }
@@ -168,7 +192,8 @@ public class ExtratorRelatorioGerencial {
         var centros = new IdentityHashMap<PalavraPdf, Float>();
         var bloco = new ArrayList<PalavraPdf>();
         for (var p : palavras) {
-            if (!bloco.isEmpty() && p.x0() - bloco.getLast().x1() > vaoEmFontes * p.tamanhoFonte()) fecharBloco(bloco, centros);
+            if (!bloco.isEmpty() && p.x0() - bloco.getLast().x1() > vaoEmFontes * p.tamanhoFonte())
+                fecharBloco(bloco, centros);
             bloco.add(p);
         }
         fecharBloco(bloco, centros);

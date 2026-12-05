@@ -6,16 +6,15 @@ import br.dev.deolho.fundo.carteira.cda.PosicaoCda.*;
 import br.dev.deolho.fundo.fundosnet.DocumentoGuardado;
 import br.dev.deolho.fundo.fundosnet.ProcessadorDocumento;
 import br.dev.deolho.fundo.fundosnet.TipoColetado;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Lê uma CDA guardada, confere a leitura e grava a carteira, as posições e as verificações.
@@ -56,8 +55,8 @@ public class ProcessadorCda implements ProcessadorDocumento {
         CarteiraCda cda = null;
         try {
             cda = leitor.ler(documento.conteudo(), nome);
-            verificacoes.add(Verificacao.bloqueante("leitura-cda", true,
-                    "XML urn:cda lido: " + cda.posicoes().size() + " posições"));
+            verificacoes.add(Verificacao.bloqueante(
+                    "leitura-cda", true, "XML urn:cda lido: " + cda.posicoes().size() + " posições"));
             verificacoes.addAll(cda.verificar(documento.cnpjFundo()));
             verificacoes.add(competenciaDaListagem(cda, documento));
         } catch (DocumentoRecusado e) {
@@ -67,11 +66,16 @@ public class ProcessadorCda implements ProcessadorDocumento {
         // Uma tentativa anterior recusada deixou verificações; elas são substituídas pelas desta leitura
         banco.update("delete from verificacao_documento where documento_id=?", documento.id());
         var agora = OffsetDateTime.ofInstant(Instant.now(), ZoneOffset.UTC);
-        banco.batchUpdate("""
+        banco.batchUpdate(
+                """
                 insert into verificacao_documento(documento_id,regra,gravidade,aprovada,detalhe,verificado_em)
                 values (?,?,?,?,?,?)
-                """, verificacoes.stream().map(v -> new Object[]{documento.id(), v.regra(), v.gravidade().name(),
-                v.aprovada(), v.detalhe(), agora}).toList());
+                """,
+                verificacoes.stream()
+                        .map(v -> new Object[] {
+                            documento.id(), v.regra(), v.gravidade().name(), v.aprovada(), v.detalhe(), agora
+                        })
+                        .toList());
 
         try {
             Verificacao.exigir(nome, verificacoes);
@@ -79,21 +83,34 @@ public class ProcessadorCda implements ProcessadorDocumento {
             return Processamento.recusado(e.getMessage());
         }
 
-        banco.update("""
+        banco.update(
+                """
                 insert into carteira_cda(documento_id,cnpj_fundo,competencia,gerado_em,patrimonio_liquido,importado_em)
                 values (?,?,?,?,?,?)
-                """, documento.id(), cda.cnpjFundo(), cda.competencia().atDay(1), cda.geradoEm(),
-                cda.patrimonioLiquido(), agora);
-        banco.batchUpdate("""
+                """,
+                documento.id(),
+                cda.cnpjFundo(),
+                cda.competencia().atDay(1),
+                cda.geradoEm(),
+                cda.patrimonioLiquido(),
+                agora);
+        banco.batchUpdate(
+                """
                 insert into posicao_cda(documento_id,ordem,bloco,caminho_xml,codigo_tipo_ativo,codigo_tipo_aplicacao,
                     codigo_selic,descricao,emissor_cnpj,emissor_nome,cnpj_fundo_investido,vencimento,remuneracao,
                     indexador,percentual_indexador,spread,taxa_pre,registrado_cetip,empresa_ligada,
                     dias_confidencialidade,quantidade,valor,natureza)
                 values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                """, cda.posicoes().stream().map(p -> linha(documento.id(), p)).toList());
-        var informativas = verificacoes.stream().filter(v -> !v.aprovada()).map(Verificacao::regra).toList();
-        return Processamento.aceito(cda.posicoes().size(), "competência " + cda.competencia() + ", PL "
-                + cda.patrimonioLiquido() + (informativas.isEmpty() ? "" : ", divergências informativas " + informativas));
+                """,
+                cda.posicoes().stream().map(p -> linha(documento.id(), p)).toList());
+        var informativas = verificacoes.stream()
+                .filter(v -> !v.aprovada())
+                .map(Verificacao::regra)
+                .toList();
+        return Processamento.aceito(
+                cda.posicoes().size(),
+                "competência " + cda.competencia() + ", PL " + cda.patrimonioLiquido()
+                        + (informativas.isEmpty() ? "" : ", divergências informativas " + informativas));
     }
 
     /**
@@ -102,9 +119,13 @@ public class ProcessadorCda implements ProcessadorDocumento {
      */
     private static Verificacao competenciaDaListagem(CarteiraCda cda, DocumentoGuardado documento) {
         if (documento.competencia() == null)
-            return Verificacao.informativa("competencia-da-listagem", false,
+            return Verificacao.informativa(
+                    "competencia-da-listagem",
+                    false,
                     "a listagem não informa competência; a do XML é " + cda.competencia());
-        return Verificacao.bloqueante("competencia-da-listagem", cda.competencia().equals(documento.competencia()),
+        return Verificacao.bloqueante(
+                "competencia-da-listagem",
+                cda.competencia().equals(documento.competencia()),
                 "XML de " + cda.competencia() + ", listagem do Fundos.NET de " + documento.competencia());
     }
 
@@ -149,7 +170,8 @@ public class ProcessadorCda implements ProcessadorDocumento {
             }
             case OutroAtivo o -> {
                 // DEMAIS_N_CODIF, DEMAIS_CODIF ou DEP_PRAZO_TIT_IF: o bloco de origem está no caminho
-                bloco = o.caminho().substring("LISTA_ATIV/".length(), o.caminho().indexOf('['));
+                bloco = o.caminho()
+                        .substring("LISTA_ATIV/".length(), o.caminho().indexOf('['));
                 tipoAtivo = o.tipoAtivo();
                 descricao = o.descricao();
                 emissor = o.emissor().orElse(null);
@@ -157,10 +179,30 @@ public class ProcessadorCda implements ProcessadorDocumento {
             }
         }
         var aplicacao = posicao.aplicacao();
-        return new Object[]{documentoId, posicao.ordem(), bloco, posicao.caminho(), tipoAtivo,
-                aplicacao.tipoAplicacao(), selic, descricao, emissor == null ? null : emissor.cnpj(),
-                emissor == null ? null : emissor.nome(), fundoInvestido, vencimento, remuneracao, indexador, percentual,
-                spread, taxaPre, cetip, aplicacao.empresaLigada(), aplicacao.diasConfidencialidade(),
-                aplicacao.quantidade(), posicao.valor(), natureza.name()};
+        return new Object[] {
+            documentoId,
+            posicao.ordem(),
+            bloco,
+            posicao.caminho(),
+            tipoAtivo,
+            aplicacao.tipoAplicacao(),
+            selic,
+            descricao,
+            emissor == null ? null : emissor.cnpj(),
+            emissor == null ? null : emissor.nome(),
+            fundoInvestido,
+            vencimento,
+            remuneracao,
+            indexador,
+            percentual,
+            spread,
+            taxaPre,
+            cetip,
+            aplicacao.empresaLigada(),
+            aplicacao.diasConfidencialidade(),
+            aplicacao.quantidade(),
+            posicao.valor(),
+            natureza.name()
+        };
     }
 }

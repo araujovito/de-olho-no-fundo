@@ -2,14 +2,6 @@ package br.dev.deolho.fundo.carteira.cda;
 
 import br.dev.deolho.fundo.carteira.DocumentoRecusado;
 import br.dev.deolho.fundo.carteira.cda.PosicaoCda.*;
-import org.springframework.stereotype.Component;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.xml.sax.SAXException;
-
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -19,6 +11,13 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.regex.Pattern;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import org.springframework.stereotype.Component;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.xml.sax.SAXException;
 
 /**
  * Lê a Composição da Carteira (CDA) entregue em XML ({@code urn:cda}) no Fundos.NET.
@@ -35,13 +34,17 @@ public class LeitorCda {
     private static final Pattern DECIMAL = Pattern.compile("-?\\d+(,\\d+)?");
     /** 12 posições alfanuméricas + 2 dígitos verificadores: o CNPJ alfanumérico existe desde jul/2026. */
     private static final Pattern CNPJ = Pattern.compile("[0-9A-Z]{12}\\d{2}");
+
     private static final Set<String> CAMPOS_DO_INFORME = Set.of("CNPJ_FDO", "VL_PL", "LISTA_ATIV");
 
     public CarteiraCda ler(byte[] xml, String documento) {
         if (xml.length > LIMITE_BYTES) throw new DocumentoRecusado(documento, "XML acima do limite");
         Element raiz;
         try {
-            raiz = fabricaSegura().newDocumentBuilder().parse(new ByteArrayInputStream(xml)).getDocumentElement();
+            raiz = fabricaSegura()
+                    .newDocumentBuilder()
+                    .parse(new ByteArrayInputStream(xml))
+                    .getDocumentElement();
         } catch (SAXException | IOException | ParserConfigurationException e) {
             throw new DocumentoRecusado(documento, "XML ilegível", e);
         }
@@ -84,26 +87,59 @@ public class LeitorCda {
                 opcional(aplicacao, "QTDE_DIAS_CONFID").map(Integer::parseInt).orElse(0),
                 simNao(aplicacao, "EMPR_LIGADA").orElse(null));
         return switch (bloco) {
-            case "TIT_PUB" -> new TituloPublico(ordem, caminho, texto(ativo, "COD_SELIC"),
-                    LocalDate.parse(texto(ativo, "DT_VENC"), DATA), valor, dados);
-            case "TIT_AGRO_CRED_PRIV" -> new CreditoPrivado(ordem, caminho,
-                    Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
-                    emissor(ativo).orElseThrow(() -> new IllegalArgumentException(caminho + " sem emissor")),
-                    LocalDate.parse(texto(ativo, "DT_VENC"), DATA), remuneracao(ativo),
-                    simNao(ativo, "ST_TIT_REG_CETIP").orElse(false), valor, dados);
+            case "TIT_PUB" ->
+                new TituloPublico(
+                        ordem,
+                        caminho,
+                        texto(ativo, "COD_SELIC"),
+                        LocalDate.parse(texto(ativo, "DT_VENC"), DATA),
+                        valor,
+                        dados);
+            case "TIT_AGRO_CRED_PRIV" ->
+                new CreditoPrivado(
+                        ordem,
+                        caminho,
+                        Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
+                        emissor(ativo).orElseThrow(() -> new IllegalArgumentException(caminho + " sem emissor")),
+                        LocalDate.parse(texto(ativo, "DT_VENC"), DATA),
+                        remuneracao(ativo),
+                        simNao(ativo, "ST_TIT_REG_CETIP").orElse(false),
+                        valor,
+                        dados);
             case "COTAS" -> new CotaDeFundo(ordem, caminho, cnpj(texto(ativo, "CNPJ_FDO")), valor, dados);
-            case "DEMAIS_N_CODIF" -> new OutroAtivo(ordem, caminho, Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
-                    texto(ativo, "DESC"), emissor(ativo), Natureza.doCodigoAplicacao(dados.tipoAplicacao()),
-                    valor, dados);
+            case "DEMAIS_N_CODIF" ->
+                new OutroAtivo(
+                        ordem,
+                        caminho,
+                        Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
+                        texto(ativo, "DESC"),
+                        emissor(ativo),
+                        Natureza.doCodigoAplicacao(dados.tipoAplicacao()),
+                        valor,
+                        dados);
             // Depósito a prazo e outros títulos de instituição financeira (CDB, LCI, LCA): ativo do fundo, mas o
             // devedor é o banco; a conciliação o trata como caixa e equivalentes. O emissor vem em CNPJ_EMIS.
-            case "DEP_PRAZO_TIT_IF" -> new OutroAtivo(ordem, caminho, Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
-                    "depósito a prazo ou título de instituição financeira, vencimento " + texto(ativo, "DT_VENC"),
-                    emissorDeInstituicao(ativo), Natureza.ATIVO, valor, dados);
+            case "DEP_PRAZO_TIT_IF" ->
+                new OutroAtivo(
+                        ordem,
+                        caminho,
+                        Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
+                        "depósito a prazo ou título de instituição financeira, vencimento " + texto(ativo, "DT_VENC"),
+                        emissorDeInstituicao(ativo),
+                        Natureza.ATIVO,
+                        valor,
+                        dados);
             // Título identificado só pelo código (CRI na CDA da XP): sem emissor, sem taxa
-            case "DEMAIS_CODIF" -> new OutroAtivo(ordem, caminho, Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
-                    "código " + texto(ativo, "COD_ATIV"), Optional.empty(),
-                    Natureza.doCodigoAplicacao(dados.tipoAplicacao()), valor, dados);
+            case "DEMAIS_CODIF" ->
+                new OutroAtivo(
+                        ordem,
+                        caminho,
+                        Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
+                        "código " + texto(ativo, "COD_ATIV"),
+                        Optional.empty(),
+                        Natureza.doCodigoAplicacao(dados.tipoAplicacao()),
+                        valor,
+                        dados);
             default -> throw new IllegalArgumentException("bloco desconhecido " + bloco + " em " + caminho);
         };
     }
@@ -117,14 +153,16 @@ public class LeitorCda {
         if (!"PJ".equals(texto(emis, "TP_PF_PJ_EMIS")))
             // CPF de emissor pessoa física não é necessário ao projeto e não deve ser gravado; não há caso hoje
             throw new IllegalArgumentException("emissor pessoa física não é tratado");
-        return Optional.of(new Parte(cnpj(documento.get()), opcional(emis, "NM_EMIS").orElse(null)));
+        return Optional.of(
+                new Parte(cnpj(documento.get()), opcional(emis, "NM_EMIS").orElse(null)));
     }
 
     /** O bloco EMIS de DEP_PRAZO_TIT_IF traz CNPJ_EMIS e NM_EMIS, não o tipo e o número de pessoa. */
     private static Optional<Parte> emissorDeInstituicao(Element ativo) {
         var emis = unicoOuNulo(ativo, "EMIS");
         if (emis == null) return Optional.empty();
-        return opcional(emis, "CNPJ_EMIS").map(c -> new Parte(cnpj(c), opcional(emis, "NM_EMIS").orElse(null)));
+        return opcional(emis, "CNPJ_EMIS")
+                .map(c -> new Parte(cnpj(c), opcional(emis, "NM_EMIS").orElse(null)));
     }
 
     private static Remuneracao remuneracao(Element ativo) {
@@ -139,7 +177,8 @@ public class LeitorCda {
         if (preFixada.isPresent()) return new Remuneracao.PreFixada(decimal(preFixada.get()));
         if (!posFixada) return new Remuneracao.NaoInformada();
         if (!indicePreenchido) throw new IllegalArgumentException("título pós-fixado sem TIT_POS_FIX_INDEX");
-        return new Remuneracao.PosFixada(texto(indice, "TIT_POS_FIX_COD_INDEX"),
+        return new Remuneracao.PosFixada(
+                texto(indice, "TIT_POS_FIX_COD_INDEX"),
                 decimal(texto(indice, "TIT_POS_FIX_PR_INDEX")),
                 // cupom ausente fica ausente: "0" é valor real (106,5% do DI + 0) e não pode ser inventado
                 opcional(indice, "TIT_POS_FIX_CUPOM").map(LeitorCda::decimal).orElse(null));
@@ -188,11 +227,14 @@ public class LeitorCda {
     }
 
     private static Optional<String> opcional(Element pai, String nome) {
-        return Optional.ofNullable(unicoOuNulo(pai, nome)).map(e -> e.getTextContent().strip()).filter(s -> !s.isEmpty());
+        return Optional.ofNullable(unicoOuNulo(pai, nome))
+                .map(e -> e.getTextContent().strip())
+                .filter(s -> !s.isEmpty());
     }
 
     private static String texto(Element pai, String nome) {
-        return opcional(pai, nome).orElseThrow(() -> new IllegalArgumentException(nome + " vazio em " + pai.getLocalName()));
+        return opcional(pai, nome)
+                .orElseThrow(() -> new IllegalArgumentException(nome + " vazio em " + pai.getLocalName()));
     }
 
     static BigDecimal decimal(String valor) {

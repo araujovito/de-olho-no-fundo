@@ -47,7 +47,8 @@ public sealed interface PerfilTabela permits PerfilTabela.PorFormato, PerfilTabe
             "kinea-credito-agro",
             List.of("#", "ATIVO"),
             10f,
-            List.of(new Coluna(Campo.OUTRA, 1, "#"),
+            List.of(
+                    new Coluna(Campo.OUTRA, 1, "#"),
                     new Coluna(Campo.TIPO, 1, "ATIVO"),
                     new Coluna(Campo.CODIGO, 1, "CÓDIGO", "DO"),
                     new Coluna(Campo.DEVEDOR, 1, "DEVEDOR"),
@@ -77,7 +78,8 @@ public sealed interface PerfilTabela permits PerfilTabela.PorFormato, PerfilTabe
             "xp-credito-agro",
             List.of("Código", "Securitizadora"),
             8f,
-            List.of(new Coluna(Campo.CODIGO, 1, "Código"),
+            List.of(
+                    new Coluna(Campo.CODIGO, 1, "Código"),
                     new Coluna(Campo.OUTRA, 1, "Securitizadora"),
                     new Coluna(Campo.DEVEDOR, 1, "Devedor"),
                     new Coluna(Campo.OUTRA, 1, "/", "Série"),
@@ -92,7 +94,8 @@ public sealed interface PerfilTabela permits PerfilTabela.PorFormato, PerfilTabe
                     new Coluna(Campo.OUTRA, 1, "Periodicidade")),
             Optional.empty(),
             Map.of(),
-            List.of(new TipoPeloCodigo(Pattern.compile("CRA[0-9A-Z]{8}"), "CRA"),
+            List.of(
+                    new TipoPeloCodigo(Pattern.compile("CRA[0-9A-Z]{8}"), "CRA"),
                     new TipoPeloCodigo(Pattern.compile("\\d{2}[A-L]\\d{7}"), "CRI"),
                     new TipoPeloCodigo(Pattern.compile("(?i).*\\bFIAGRO\\b.*"), "FIAGRO"),
                     new TipoPeloCodigo(Pattern.compile("(?i).*\\bFIDC\\b.*"), "FIDC")),
@@ -111,11 +114,26 @@ public sealed interface PerfilTabela permits PerfilTabela.PorFormato, PerfilTabe
      * @param tipos            tipos de instrumento que a gestora usa na coluna de tipo
      * @param marcadorTotal    primeira palavra da linha de total
      */
-    record PorFormato(String nome, List<String> inicioCabecalho, List<String> colunasTexto,
-                      String primeiraNumerica, Set<String> tipos, String marcadorTotal) implements PerfilTabela {}
+    record PorFormato(
+            String nome,
+            List<String> inicioCabecalho,
+            List<String> colunasTexto,
+            String primeiraNumerica,
+            Set<String> tipos,
+            String marcadorTotal)
+            implements PerfilTabela {}
 
     /** O que uma coluna da tabela traz. {@code OUTRA} é lida (para que as palavras não caiam na vizinha) e descartada. */
-    enum Campo { DEVEDOR, TIPO, CODIGO, INDEXADOR, TAXA, VALOR_MILHOES, PERCENTUAL_PL, OUTRA }
+    enum Campo {
+        DEVEDOR,
+        TIPO,
+        CODIGO,
+        INDEXADOR,
+        TAXA,
+        VALOR_MILHOES,
+        PERCENTUAL_PL,
+        OUTRA
+    }
 
     /**
      * Uma coluna, localizada pelo título. O título pode ter várias palavras, em linhas diferentes do cabeçalho
@@ -155,9 +173,17 @@ public sealed interface PerfilTabela permits PerfilTabela.PorFormato, PerfilTabe
      * @param indexadores     indexador como a gestora escreve (sem espaços) → como a conciliação o lê
      * @param rodape          começo de trechos de texto que não são da tabela (rodapé desenhado por cima dela)
      */
-    record PorColunas(String nome, List<String> inicioCabecalho, float faixaCabecalho, List<Coluna> colunas,
-                      Optional<String> marcadorTotal, Map<String, String> tipos, List<TipoPeloCodigo> tiposPeloCodigo,
-                      Set<String> semDevedor, Map<String, String> indexadores, List<String> rodape)
+    record PorColunas(
+            String nome,
+            List<String> inicioCabecalho,
+            float faixaCabecalho,
+            List<Coluna> colunas,
+            Optional<String> marcadorTotal,
+            Map<String, String> tipos,
+            List<TipoPeloCodigo> tiposPeloCodigo,
+            Set<String> semDevedor,
+            Map<String, String> indexadores,
+            List<String> rodape)
             implements PerfilTabela {
         public PorColunas {
             colunas = List.copyOf(colunas);

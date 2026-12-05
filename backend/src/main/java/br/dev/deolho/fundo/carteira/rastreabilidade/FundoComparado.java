@@ -1,7 +1,6 @@
 package br.dev.deolho.fundo.carteira.rastreabilidade;
 
 import br.dev.deolho.fundo.carteira.relatorio.PerfilTabela;
-
 import java.util.List;
 
 /**
@@ -15,12 +14,12 @@ import java.util.List;
  */
 public record FundoComparado(String ticker, String cnpj, String nome, String gestora, PerfilTabela perfil) {
 
-    public static final FundoComparado RURA11 = new FundoComparado("RURA11", "42479593000160",
-            "Itaú Asset Rural Fiagro", "Itaú Asset", PerfilTabela.ITAU_ASSET_RURAL);
-    public static final FundoComparado KNCA11 = new FundoComparado("KNCA11", "41745701000137",
-            "Kinea Crédito Agro Fiagro", "Kinea", PerfilTabela.KINEA_CREDITO_AGRO);
-    public static final FundoComparado XPAG11 = new FundoComparado("XPAG11", "43741189000186",
-            "XP Crédito Agro Fiagro", "XP Asset", PerfilTabela.XP_CREDITO_AGRO);
+    public static final FundoComparado RURA11 = new FundoComparado(
+            "RURA11", "42479593000160", "Itaú Asset Rural Fiagro", "Itaú Asset", PerfilTabela.ITAU_ASSET_RURAL);
+    public static final FundoComparado KNCA11 = new FundoComparado(
+            "KNCA11", "41745701000137", "Kinea Crédito Agro Fiagro", "Kinea", PerfilTabela.KINEA_CREDITO_AGRO);
+    public static final FundoComparado XPAG11 = new FundoComparado(
+            "XPAG11", "43741189000186", "XP Crédito Agro Fiagro", "XP Asset", PerfilTabela.XP_CREDITO_AGRO);
 
     /** O RURA11 primeiro (o fundo do projeto), depois os escolhidos pela regra, em ordem de PL. */
     public static final List<FundoComparado> TODOS = List.of(RURA11, KNCA11, XPAG11);

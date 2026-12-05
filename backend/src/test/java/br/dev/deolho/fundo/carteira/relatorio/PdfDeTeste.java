@@ -1,17 +1,16 @@
 package br.dev.deolho.fundo.carteira.relatorio;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.List;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
-
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Monta um PDF com texto em posições exatas, para reproduzir num teste as armadilhas de layout encontradas
@@ -42,7 +41,8 @@ public final class PdfDeTeste {
     }
 
     public byte[] bytes() {
-        try (var doc = new PDDocument(); var saida = new ByteArrayOutputStream()) {
+        try (var doc = new PDDocument();
+                var saida = new ByteArrayOutputStream()) {
             var fonte = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
             for (int p = 1; p <= pagina; p++) {
                 var pag = new PDPage(PDRectangle.A4);

@@ -11,15 +11,14 @@ import br.dev.deolho.fundo.carteira.rastreabilidade.Rastreabilidade;
 import br.dev.deolho.fundo.carteira.relatorio.ExtratorRelatorioGerencial;
 import br.dev.deolho.fundo.fundosnet.ArquivosFundosNet;
 import br.dev.deolho.fundo.fundosnet.TipoColetado;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Calcula e guarda a rastreabilidade de cada fundo do comparador, trimestre a trimestre, a partir dos documentos já
@@ -33,8 +32,8 @@ class RastreabilidadeTrimestral {
     private final LeitorCda leitor;
     private final ExtratorRelatorioGerencial extrator;
 
-    RastreabilidadeTrimestral(JdbcTemplate banco, ArquivosFundosNet arquivos, LeitorCda leitor,
-                              ExtratorRelatorioGerencial extrator) {
+    RastreabilidadeTrimestral(
+            JdbcTemplate banco, ArquivosFundosNet arquivos, LeitorCda leitor, ExtratorRelatorioGerencial extrator) {
         this.banco = banco;
         this.arquivos = arquivos;
         this.leitor = leitor;
@@ -42,8 +41,11 @@ class RastreabilidadeTrimestral {
     }
 
     /** Uma medida com os documentos de onde saiu. */
-    record Registro(FundoComparado fundo, Rastreabilidade medida, Optional<Long> documentoCda,
-                    Optional<Long> documentoRelatorio) {}
+    record Registro(
+            FundoComparado fundo,
+            Rastreabilidade medida,
+            Optional<Long> documentoCda,
+            Optional<Long> documentoRelatorio) {}
 
     /** A comparação e, por fundo e competência, os documentos usados. */
     record Resultado(Comparacao comparacao, Map<String, Map<YearMonth, Registro>> registros) {}
@@ -67,45 +69,69 @@ class RastreabilidadeTrimestral {
         try {
             cda = leitor.ler(documentoCda.conteudo(), "Fundos.NET id " + idCda);
         } catch (DocumentoRecusado e) {
-            return new Registro(fundo, Rastreabilidade.ausente(mes, Optional.empty(), "CDA recusada na leitura: "
-                    + e.getMessage()), Optional.of(idCda), idRelatorio);
+            return new Registro(
+                    fundo,
+                    Rastreabilidade.ausente(mes, Optional.empty(), "CDA recusada na leitura: " + e.getMessage()),
+                    Optional.of(idCda),
+                    idRelatorio);
         }
-        var falhas = cda.verificar(fundo.cnpj()).stream().filter(v -> v.gravidade() == Verificacao.Gravidade.BLOQUEANTE && !v.aprovada())
-                .map(v -> v.regra() + ": " + v.detalhe()).toList();
+        var falhas = cda.verificar(fundo.cnpj()).stream()
+                .filter(v -> v.gravidade() == Verificacao.Gravidade.BLOQUEANTE && !v.aprovada())
+                .map(v -> v.regra() + ": " + v.detalhe())
+                .toList();
         if (!falhas.isEmpty())
-            return new Registro(fundo, Rastreabilidade.ausente(mes, Optional.empty(), "CDA reprovada na verificação: "
-                    + String.join("; ", falhas)), Optional.of(idCda), idRelatorio);
+            return new Registro(
+                    fundo,
+                    Rastreabilidade.ausente(
+                            mes, Optional.empty(), "CDA reprovada na verificação: " + String.join("; ", falhas)),
+                    Optional.of(idCda),
+                    idRelatorio);
         if (idRelatorio.isEmpty())
-            return new Registro(fundo, Rastreabilidade.ausente(mes, Optional.of(cda.patrimonioLiquido()),
-                    "sem Relatório Gerencial ativo de " + mes + " no Fundos.NET"), Optional.of(idCda), idRelatorio);
+            return new Registro(
+                    fundo,
+                    Rastreabilidade.ausente(
+                            mes,
+                            Optional.of(cda.patrimonioLiquido()),
+                            "sem Relatório Gerencial ativo de " + mes + " no Fundos.NET"),
+                    Optional.of(idCda),
+                    idRelatorio);
         var documentoRelatorio = arquivos.carregar(idRelatorio.get());
         try {
-            var relatorio = extrator.extrair(documentoRelatorio.conteudo(), "Fundos.NET id " + idRelatorio.get(),
-                    fundo.perfil());
+            var relatorio = extrator.extrair(
+                    documentoRelatorio.conteudo(), "Fundos.NET id " + idRelatorio.get(), fundo.perfil());
             var conciliacao = new MotorConciliacao().conciliar(cda, relatorio);
-            return new Registro(fundo, Rastreabilidade.medir(cda, relatorio, conciliacao), Optional.of(idCda), idRelatorio);
+            return new Registro(
+                    fundo, Rastreabilidade.medir(cda, relatorio, conciliacao), Optional.of(idCda), idRelatorio);
         } catch (DocumentoRecusado e) {
-            return new Registro(fundo, Rastreabilidade.recusada(mes, cda.patrimonioLiquido(), e.getMessage()),
-                    Optional.of(idCda), idRelatorio);
+            return new Registro(
+                    fundo,
+                    Rastreabilidade.recusada(mes, cda.patrimonioLiquido(), e.getMessage()),
+                    Optional.of(idCda),
+                    idRelatorio);
         }
     }
 
     /** O documento ativo de cada competência: status AC, maior versão, entrega mais recente. */
     private SortedMap<YearMonth, Long> ativos(String cnpj, TipoColetado tipo) {
         var ativos = new TreeMap<YearMonth, Long>();
-        banco.query("""
+        banco.query(
+                """
                 select id, competencia from documento_fundosnet
                 where cnpj_fundo=? and tipo=? and status='AC' and competencia is not null
                 order by competencia, versao desc, data_entrega desc, id desc
-                """, rs -> {
-            ativos.putIfAbsent(YearMonth.from(rs.getObject("competencia", LocalDate.class)), rs.getLong("id"));
-        }, cnpj, tipo.rotulo());
+                """,
+                rs -> {
+                    ativos.putIfAbsent(YearMonth.from(rs.getObject("competencia", LocalDate.class)), rs.getLong("id"));
+                },
+                cnpj,
+                tipo.rotulo());
         return ativos;
     }
 
     private void gravar(Registro r) {
         var m = r.medida();
-        banco.update("""
+        banco.update(
+                """
                 insert into rastreabilidade_trimestral(cnpj_fundo,competencia,situacao,pl_cda,valor_conciliado,
                     valor_credito,valor_cotas,pares,linhas_relatorio,motivo,perfil,documento_cda_id,
                     documento_relatorio_id,calculado_em)
@@ -116,10 +142,20 @@ class RastreabilidadeTrimestral {
                     linhas_relatorio=excluded.linhas_relatorio, motivo=excluded.motivo, perfil=excluded.perfil,
                     documento_cda_id=excluded.documento_cda_id,
                     documento_relatorio_id=excluded.documento_relatorio_id, calculado_em=excluded.calculado_em
-                """, r.fundo().cnpj(), m.competencia().atDay(1), m.situacao().name(), m.plCda().orElse(null),
-                m.valorConciliado(), m.valorCredito(), m.valorCotas(), m.pares(), m.linhasRelatorio(),
-                m.motivo() == null || m.motivo().isBlank() ? null : m.motivo(), r.fundo().perfil().nome(),
-                r.documentoCda().orElse(null), r.documentoRelatorio().orElse(null),
+                """,
+                r.fundo().cnpj(),
+                m.competencia().atDay(1),
+                m.situacao().name(),
+                m.plCda().orElse(null),
+                m.valorConciliado(),
+                m.valorCredito(),
+                m.valorCotas(),
+                m.pares(),
+                m.linhasRelatorio(),
+                m.motivo() == null || m.motivo().isBlank() ? null : m.motivo(),
+                r.fundo().perfil().nome(),
+                r.documentoCda().orElse(null),
+                r.documentoRelatorio().orElse(null),
                 Instant.now().atOffset(ZoneOffset.UTC));
     }
 
@@ -133,15 +169,26 @@ class RastreabilidadeTrimestral {
         banco.query("select * from rastreabilidade_trimestral order by cnpj_fundo, competencia", rs -> {
             var fundo = porCnpj.get(rs.getString("cnpj_fundo"));
             if (fundo == null) return; // fundo que saiu do comparador: o registro fica, mas não é mostrado
-            var medida = new Rastreabilidade(YearMonth.from(rs.getObject("competencia", LocalDate.class)),
+            var medida = new Rastreabilidade(
+                    YearMonth.from(rs.getObject("competencia", LocalDate.class)),
                     Rastreabilidade.Situacao.valueOf(rs.getString("situacao")),
-                    Optional.ofNullable(rs.getBigDecimal("pl_cda")), rs.getBigDecimal("valor_conciliado"),
-                    rs.getBigDecimal("valor_credito"), rs.getBigDecimal("valor_cotas"), rs.getInt("pares"),
-                    rs.getInt("linhas_relatorio"), Objects.requireNonNullElse(rs.getString("motivo"), ""));
+                    Optional.ofNullable(rs.getBigDecimal("pl_cda")),
+                    rs.getBigDecimal("valor_conciliado"),
+                    rs.getBigDecimal("valor_credito"),
+                    rs.getBigDecimal("valor_cotas"),
+                    rs.getInt("pares"),
+                    rs.getInt("linhas_relatorio"),
+                    Objects.requireNonNullElse(rs.getString("motivo"), ""));
             medidas.computeIfAbsent(fundo.ticker(), k -> new ArrayList<>()).add(medida);
-            registros.computeIfAbsent(fundo.ticker(), k -> new HashMap<>()).put(medida.competencia(),
-                    new Registro(fundo, medida, id(rs.getObject("documento_cda_id")),
-                            id(rs.getObject("documento_relatorio_id"))));
+            registros
+                    .computeIfAbsent(fundo.ticker(), k -> new HashMap<>())
+                    .put(
+                            medida.competencia(),
+                            new Registro(
+                                    fundo,
+                                    medida,
+                                    id(rs.getObject("documento_cda_id")),
+                                    id(rs.getObject("documento_relatorio_id"))));
         });
         return new Resultado(Comparacao.de(FundoComparado.TODOS, medidas), registros);
     }

@@ -524,9 +524,11 @@ public class MotorConciliacao {
          */
         private boolean credito(PosicaoCda p) {
             return p instanceof PosicaoCda.CreditoPrivado
-                    || (p instanceof PosicaoCda.OutroAtivo o && o.natureza() == PosicaoCda.Natureza.ATIVO
-                    && o.aplicacao().tipoAplicacao() != null
-                    && CODIGOS_DE_CREDITO_FORA_DO_BLOCO.contains(o.aplicacao().tipoAplicacao()));
+                    || (p instanceof PosicaoCda.OutroAtivo o
+                            && o.natureza() == PosicaoCda.Natureza.ATIVO
+                            && o.aplicacao().tipoAplicacao() != null
+                            && CODIGOS_DE_CREDITO_FORA_DO_BLOCO.contains(
+                                    o.aplicacao().tipoAplicacao()));
         }
 
         private boolean cota(PosicaoCda p) {

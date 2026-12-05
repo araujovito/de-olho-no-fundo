@@ -1,14 +1,13 @@
 package br.dev.deolho.fundo.carteira.relatorio;
 
+import static br.dev.deolho.fundo.carteira.relatorio.ExtratorRelatorioGerencial.*;
+
 import br.dev.deolho.fundo.carteira.DocumentoRecusado;
 import br.dev.deolho.fundo.carteira.relatorio.PalavraPdf.Retangulo;
 import br.dev.deolho.fundo.carteira.relatorio.PerfilTabela.Campo;
 import br.dev.deolho.fundo.carteira.relatorio.PerfilTabela.PorColunas;
-
 import java.math.BigDecimal;
 import java.util.*;
-
-import static br.dev.deolho.fundo.carteira.relatorio.ExtratorRelatorioGerencial.*;
 
 /**
  * Lê uma tabela de devedores pelo perfil {@link PorColunas}: cada palavra vai para a coluna de título mais próximo.
@@ -46,11 +45,15 @@ final class TabelaPorColunas {
         }
 
         boolean valor() {
-            return celula(Campo.VALOR_MILHOES).filter(TabelaPorColunas::numeroSemPercentual).isPresent();
+            return celula(Campo.VALOR_MILHOES)
+                    .filter(TabelaPorColunas::numeroSemPercentual)
+                    .isPresent();
         }
 
         boolean percentual() {
-            return celula(Campo.PERCENTUAL_PL).filter(TabelaPorColunas::percentual).isPresent();
+            return celula(Campo.PERCENTUAL_PL)
+                    .filter(TabelaPorColunas::percentual)
+                    .isPresent();
         }
 
         boolean texto() {
@@ -65,14 +68,21 @@ final class TabelaPorColunas {
         Retangulo origemTotal = null;
         for (var pagina : paginas) {
             var palavras = semRodape(semNotasDeRodape(naPagina(pagina)), perfil);
-            var cabecalho = agrupar(palavras).stream().filter(l -> comeca(l, perfil.inicioCabecalho())).findFirst();
+            var cabecalho = agrupar(palavras).stream()
+                    .filter(l -> comeca(l, perfil.inicioCabecalho()))
+                    .findFirst();
             if (cabecalho.isEmpty()) continue;
             float base = cabecalho.get().getFirst().linhaBase();
-            var faixa = palavras.stream().filter(p -> Math.abs(p.linhaBase() - base) <= perfil.faixaCabecalho())
-                    .sorted(Comparator.comparingDouble(PalavraPdf::x0)).toList();
+            var faixa = palavras.stream()
+                    .filter(p -> Math.abs(p.linhaBase() - base) <= perfil.faixaCabecalho())
+                    .sorted(Comparator.comparingDouble(PalavraPdf::x0))
+                    .toList();
             var fronteiras = fronteiras(faixa, perfil, documento);
-            float fonteCabecalho = mediana(cabecalho.get().stream().map(PalavraPdf::tamanhoFonte).toList());
-            var corpo = palavras.stream().filter(p -> p.linhaBase() > base + perfil.faixaCabecalho()).toList();
+            float fonteCabecalho = mediana(
+                    cabecalho.get().stream().map(PalavraPdf::tamanhoFonte).toList());
+            var corpo = palavras.stream()
+                    .filter(p -> p.linhaBase() > base + perfil.faixaCabecalho())
+                    .toList();
 
             var daTabela = new ArrayList<List<Lida>>();
             var continuacoes = new ArrayList<Lida>();
@@ -80,8 +90,10 @@ final class TabelaPorColunas {
                 if (linha.stream().anyMatch(p -> p.tamanhoFonte() > 1.5f * fonteCabecalho)) break; // seção seguinte
                 var lida = new Lida(linha, distribuir(linha, fronteiras, perfil));
                 if (total(lida, perfil)) {
-                    total = numero(lida.celula(Campo.VALOR_MILHOES).filter(TabelaPorColunas::numeroSemPercentual)
-                            .orElseThrow(() -> new DocumentoRecusado(documento, "linha de total sem valor: " + juntar(linha))));
+                    total = numero(lida.celula(Campo.VALOR_MILHOES)
+                            .filter(TabelaPorColunas::numeroSemPercentual)
+                            .orElseThrow(() ->
+                                    new DocumentoRecusado(documento, "linha de total sem valor: " + juntar(linha))));
                     origemTotal = retangulo(linha);
                     break;
                 }
@@ -91,7 +103,10 @@ final class TabelaPorColunas {
             for (var c : continuacoes) maisProxima(daTabela, c).ifPresent(l -> l.add(c));
             for (var partes : daTabela) {
                 partes.sort(Comparator.comparingDouble(Lida::base));
-                var valores = partes.stream().filter(l -> l.valor() || l.percentual()).findFirst().orElseThrow();
+                var valores = partes.stream()
+                        .filter(l -> l.valor() || l.percentual())
+                        .findFirst()
+                        .orElseThrow();
                 if (!valores.valor() || !valores.percentual()) {
                     incompletas.add("p." + valores.palavras().getFirst().pagina() + ": " + juntar(valores.palavras()));
                     continue;
@@ -107,7 +122,10 @@ final class TabelaPorColunas {
 
     private static boolean total(Lida lida, PorColunas perfil) {
         if (perfil.marcadorTotal().isPresent())
-            return lida.palavras().getFirst().texto().equals(perfil.marcadorTotal().get());
+            return lida.palavras()
+                    .getFirst()
+                    .texto()
+                    .equals(perfil.marcadorTotal().get());
         return lida.valor() && !lida.percentual() && !lida.texto();
     }
 
@@ -122,7 +140,10 @@ final class TabelaPorColunas {
     private static RelatorioGerencial.Linha linha(int ordem, List<Lida> partes, Lida valores, PorColunas perfil) {
         var texto = new EnumMap<Campo, String>(Campo.class);
         for (var campo : TEXTO) {
-            var juntas = partes.stream().map(p -> p.celula(campo)).flatMap(Optional::stream).toList();
+            var juntas = partes.stream()
+                    .map(p -> p.celula(campo))
+                    .flatMap(Optional::stream)
+                    .toList();
             if (!juntas.isEmpty()) texto.put(campo, String.join(" ", juntas));
         }
         var codigo = texto.getOrDefault(Campo.CODIGO, "");
@@ -132,20 +153,39 @@ final class TabelaPorColunas {
             tipoInformado = texto.getOrDefault(Campo.TIPO, "");
             tipo = Optional.ofNullable(perfil.tipos().get(tipoInformado));
         } else {
-            tipo = perfil.tiposPeloCodigo().stream().filter(r -> r.padrao().matcher(codigo).matches())
-                    .map(PerfilTabela.TipoPeloCodigo::tipo).findFirst();
+            tipo = perfil.tiposPeloCodigo().stream()
+                    .filter(r -> r.padrao().matcher(codigo).matches())
+                    .map(PerfilTabela.TipoPeloCodigo::tipo)
+                    .findFirst();
             tipoInformado = tipo.orElse(codigo);
         }
         var devedor = Optional.ofNullable(texto.get(Campo.DEVEDOR))
-                .filter(d -> !perfil.semDevedor().contains(d) && !perfil.semDevedor().contains(tipoInformado));
-        var indexador = valores.celula(Campo.INDEXADOR).map(i -> i.replaceAll("[\\s¹²³]", "")).orElse("");
-        var taxa = valores.celula(Campo.TAXA).filter(TabelaPorColunas::percentual).map(ExtratorRelatorioGerencial::numero)
+                .filter(d ->
+                        !perfil.semDevedor().contains(d) && !perfil.semDevedor().contains(tipoInformado));
+        var indexador = valores.celula(Campo.INDEXADOR)
+                .map(i -> i.replaceAll("[\\s¹²³]", ""))
+                .orElse("");
+        var taxa = valores.celula(Campo.TAXA)
+                .filter(TabelaPorColunas::percentual)
+                .map(ExtratorRelatorioGerencial::numero)
                 .orElse(null);
-        var origem = partes.stream().map(p -> retangulo(p.palavras())).reduce(Retangulo::unir).orElseThrow();
-        return new RelatorioGerencial.Linha(ordem, devedor, "", "", "", tipo, tipoInformado,
-                perfil.indexadores().getOrDefault(indexador, indexador), taxa,
+        var origem = partes.stream()
+                .map(p -> retangulo(p.palavras()))
+                .reduce(Retangulo::unir)
+                .orElseThrow();
+        return new RelatorioGerencial.Linha(
+                ordem,
+                devedor,
+                "",
+                "",
+                "",
+                tipo,
+                tipoInformado,
+                perfil.indexadores().getOrDefault(indexador, indexador),
+                taxa,
                 numero(valores.celula(Campo.VALOR_MILHOES).orElseThrow()),
-                numero(valores.celula(Campo.PERCENTUAL_PL).orElseThrow()), origem);
+                numero(valores.celula(Campo.PERCENTUAL_PL).orElseThrow()),
+                origem);
     }
 
     /**
@@ -163,13 +203,17 @@ final class TabelaPorColunas {
         for (int i = 0; i < n; i++) {
             var coluna = perfil.colunas().get(i);
             var titulo = coluna.cabecalho();
-            var primeiras = faixa.stream().filter(p -> p.texto().equals(titulo.getFirst())).toList();
+            var primeiras = faixa.stream()
+                    .filter(p -> p.texto().equals(titulo.getFirst()))
+                    .toList();
             if (primeiras.size() < coluna.ocorrencia()) throw semColuna(documento, perfil, titulo);
             var primeira = primeiras.get(coluna.ocorrencia() - 1);
             var ultima = primeira;
             for (var palavra : titulo.subList(1, titulo.size())) {
                 var anterior = ultima;
-                ultima = faixa.stream().filter(p -> p.texto().equals(palavra) && p.x0() >= anterior.x0()).findFirst()
+                ultima = faixa.stream()
+                        .filter(p -> p.texto().equals(palavra) && p.x0() >= anterior.x0())
+                        .findFirst()
                         .orElseThrow(() -> semColuna(documento, perfil, titulo));
             }
             inicio[i] = primeira.x0();
@@ -178,9 +222,13 @@ final class TabelaPorColunas {
         var fronteiras = new float[n];
         for (int i = 0; i < n - 1; i++) {
             if (inicio[i + 1] <= inicio[i])
-                throw new DocumentoRecusado(documento, "colunas fora de ordem no cabeçalho: "
-                        + String.join(" ", perfil.colunas().get(i + 1).cabecalho()) + " (perfil " + perfil.nome() + ")");
-            fronteiras[i] = fim[i] <= inicio[i + 1] ? (fim[i] + inicio[i + 1]) / 2
+                throw new DocumentoRecusado(
+                        documento,
+                        "colunas fora de ordem no cabeçalho: "
+                                + String.join(" ", perfil.colunas().get(i + 1).cabecalho()) + " (perfil "
+                                + perfil.nome() + ")");
+            fronteiras[i] = fim[i] <= inicio[i + 1]
+                    ? (fim[i] + inicio[i + 1]) / 2
                     : ((inicio[i] + fim[i]) / 2 + (inicio[i + 1] + fim[i + 1]) / 2) / 2;
         }
         fronteiras[n - 1] = Float.MAX_VALUE;
@@ -188,8 +236,8 @@ final class TabelaPorColunas {
     }
 
     private static DocumentoRecusado semColuna(String documento, PorColunas perfil, List<String> titulo) {
-        return new DocumentoRecusado(documento, "cabeçalho sem a coluna " + String.join(" ", titulo)
-                + " (perfil " + perfil.nome() + ")");
+        return new DocumentoRecusado(
+                documento, "cabeçalho sem a coluna " + String.join(" ", titulo) + " (perfil " + perfil.nome() + ")");
     }
 
     /**
@@ -205,7 +253,8 @@ final class TabelaPorColunas {
             int coluna = 0;
             while (c >= fronteiras[coluna]) coluna++;
             var campo = perfil.colunas().get(coluna).campo();
-            if (campo != Campo.OUTRA) celulas.computeIfAbsent(campo, k -> new ArrayList<>()).add(p.texto());
+            if (campo != Campo.OUTRA)
+                celulas.computeIfAbsent(campo, k -> new ArrayList<>()).add(p.texto());
         }
         var resultado = new EnumMap<Campo, String>(Campo.class);
         celulas.forEach((k, v) -> resultado.put(k, String.join(" ", v)));
@@ -225,7 +274,8 @@ final class TabelaPorColunas {
         var vistos = new HashSet<Integer>();
         var rodape = new HashSet<Integer>();
         for (var p : palavras)
-            if (vistos.add(p.trecho()) && perfil.rodape().stream().anyMatch(p.texto()::startsWith)) rodape.add(p.trecho());
+            if (vistos.add(p.trecho()) && perfil.rodape().stream().anyMatch(p.texto()::startsWith))
+                rodape.add(p.trecho());
         return palavras.stream().filter(p -> !rodape.contains(p.trecho())).toList();
     }
 

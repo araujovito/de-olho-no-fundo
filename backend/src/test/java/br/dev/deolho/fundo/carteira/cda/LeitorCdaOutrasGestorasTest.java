@@ -1,13 +1,12 @@
 package br.dev.deolho.fundo.carteira.cda;
 
-import br.dev.deolho.fundo.carteira.DocumentoRecusado;
-import br.dev.deolho.fundo.carteira.cda.PosicaoCda.*;
-import org.junit.jupiter.api.Test;
-
-import java.util.Optional;
-
 import static br.dev.deolho.fundo.carteira.cda.LeitorCdaTest.amostraCom;
 import static org.assertj.core.api.Assertions.*;
+
+import br.dev.deolho.fundo.carteira.DocumentoRecusado;
+import br.dev.deolho.fundo.carteira.cda.PosicaoCda.*;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
 
 /**
  * Blocos que só apareceram nas CDAs do KNCA11 e do XPAG11 (dez/2025 a set/2026), com a forma em que vieram. Antes
@@ -17,7 +16,8 @@ class LeitorCdaOutrasGestorasTest {
     private final LeitorCda leitor = new LeitorCda();
 
     /** Depósito a prazo (LCI da Kinea): emissor em CNPJ_EMIS, sem código de aplicação. */
-    static final String DEPOSITO = """
+    static final String DEPOSITO =
+            """
             <DEP_PRAZO_TIT_IF>
             	<COD_TP_ATIV>50</COD_TP_ATIV>
             	<EMIS><CNPJ_EMIS>00360305000104</CNPJ_EMIS><NM_EMIS>CAIXA ECONOMICA FEDERAL - CEF</NM_EMIS></EMIS>
@@ -31,7 +31,8 @@ class LeitorCdaOutrasGestorasTest {
             """;
 
     /** CRI só com o código (XP). */
-    static final String CODIFICADO = """
+    static final String CODIFICADO =
+            """
             <DEMAIS_CODIF>
             	<COD_ATIV>22E1056953</COD_ATIV>
             	<COD_TP_ATIV>18</COD_TP_ATIV>
@@ -42,7 +43,8 @@ class LeitorCdaOutrasGestorasTest {
             """;
 
     /** Operação compromissada com lastro em CRA (Kinea). */
-    static final String COMPROMISSADA = """
+    static final String COMPROMISSADA =
+            """
             <DEMAIS_N_CODIF>
             	<COD_TP_ATIV>999</COD_TP_ATIV>
             	<DESC>CRA COMP POS REVERSE - XP INVESTIMENTOS CCTVM S.A. - 9 - CRA:XP:280526</DESC>
@@ -73,9 +75,11 @@ class LeitorCdaOutrasGestorasTest {
     @Test
     void depositoSemEmissorOuSemCnpjFicaSemEmissor() {
         var semEmis = DEPOSITO.replaceAll("<EMIS>.*</EMIS>", "");
-        assertThat(((OutroAtivo) comBlocos(semEmis).posicoes().getLast()).emissor()).isEmpty();
+        assertThat(((OutroAtivo) comBlocos(semEmis).posicoes().getLast()).emissor())
+                .isEmpty();
         var soNome = DEPOSITO.replace("<CNPJ_EMIS>00360305000104</CNPJ_EMIS>", "");
-        assertThat(((OutroAtivo) comBlocos(soNome).posicoes().getLast()).emissor()).isEmpty();
+        assertThat(((OutroAtivo) comBlocos(soNome).posicoes().getLast()).emissor())
+                .isEmpty();
         var semNome = DEPOSITO.replace("<NM_EMIS>CAIXA ECONOMICA FEDERAL - CEF</NM_EMIS>", "");
         assertThat(((OutroAtivo) comBlocos(semNome).posicoes().getLast()).emissor())
                 .contains(new Parte("00360305000104", null));
@@ -84,7 +88,8 @@ class LeitorCdaOutrasGestorasTest {
     @Test
     void depositoComCnpjInvalidoRecusaODocumento() {
         assertThatThrownBy(() -> comBlocos(DEPOSITO.replace("00360305000104", "360305000104")))
-                .isInstanceOf(DocumentoRecusado.class).hasMessageContaining("CNPJ fora do padrão");
+                .isInstanceOf(DocumentoRecusado.class)
+                .hasMessageContaining("CNPJ fora do padrão");
     }
 
     @Test
@@ -102,7 +107,8 @@ class LeitorCdaOutrasGestorasTest {
     @Test
     void tituloSoComCodigoDeAplicacaoNuncaVistoRecusa() {
         assertThatThrownBy(() -> comBlocos(CODIFICADO.replace("<COD_TP_APLIC>152", "<COD_TP_APLIC>95")))
-                .isInstanceOf(DocumentoRecusado.class).hasMessageContaining("COD_TP_APLIC 95 nunca observado");
+                .isInstanceOf(DocumentoRecusado.class)
+                .hasMessageContaining("COD_TP_APLIC 95 nunca observado");
     }
 
     @Test
@@ -116,8 +122,12 @@ class LeitorCdaOutrasGestorasTest {
     @Test
     void osTresJuntosEntramNaOrdemComContagemPorBloco() {
         var cda = comBlocos(DEPOSITO + DEPOSITO + CODIFICADO + COMPROMISSADA);
-        assertThat(cda.posicoes().subList(7, 11)).extracting(PosicaoCda::caminho).containsExactly(
-                "LISTA_ATIV/DEP_PRAZO_TIT_IF[1]", "LISTA_ATIV/DEP_PRAZO_TIT_IF[2]", "LISTA_ATIV/DEMAIS_CODIF[1]",
-                "LISTA_ATIV/DEMAIS_N_CODIF[4]");
+        assertThat(cda.posicoes().subList(7, 11))
+                .extracting(PosicaoCda::caminho)
+                .containsExactly(
+                        "LISTA_ATIV/DEP_PRAZO_TIT_IF[1]",
+                        "LISTA_ATIV/DEP_PRAZO_TIT_IF[2]",
+                        "LISTA_ATIV/DEMAIS_CODIF[1]",
+                        "LISTA_ATIV/DEMAIS_N_CODIF[4]");
     }
 }
