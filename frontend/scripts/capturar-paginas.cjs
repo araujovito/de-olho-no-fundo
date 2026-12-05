@@ -6,7 +6,8 @@ const puppeteer = require('puppeteer');
 const path = require('node:path');
 
 const [base, saida, prefixo = 'pag'] = process.argv.slice(2);
-const PAGINAS = [['home', '/'], ['devedores', '/devedores'], ['devedor', '/devedor/hohl'], ['lookthrough', '/lookthrough'], ['comparador', '/comparador'],
+const PAGINAS = [['home', '/'], ['devedores', '/devedores'], ['devedor', '/devedor/hohl'], ['divergencias', '/divergencias'],
+  ['carteira', '/carteira'], ['historico', '/historico'], ['lookthrough', '/lookthrough'], ['comparador', '/comparador'],
   ['sobre', '/sobre'], ['about', '/en/about'], ['404', '/pagina-que-nao-existe']];
 const TAMANHOS = [['computador', 1366, 900, 1], ['celular', 390, 844, 2]];
 
@@ -34,10 +35,11 @@ const TAMANHOS = [['computador', 1366, 900, 1], ['celular', 390, 844, 2]];
         const r = await pagina.goto(base + caminho, { waitUntil: 'networkidle0' });
         await pagina.evaluate(() => document.fonts.ready);
         const rolagem = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        const alturaCss = await pagina.evaluate(() => document.documentElement.scrollHeight);
         const destino = path.join(saida, `${prefixo}-${nome}-${tela}.png`);
         await pagina.screenshot({ path: destino, fullPage: true });
         const kb = t => ((bytes[t] ?? 0) / 1024).toFixed(1);
-        console.log(`${destino} status=${r.status()} js=${kb('Script')}KB html=${kb('Document')}KB rolagemHorizontal=${rolagem}px`);
+        console.log(`${destino} status=${r.status()} js=${kb('Script')}KB html=${kb('Document')}KB rolagemHorizontal=${rolagem}px altura=${alturaCss}px`);
         await pagina.close();
       }
     }
