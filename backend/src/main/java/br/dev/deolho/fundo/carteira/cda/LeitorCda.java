@@ -33,7 +33,9 @@ public class LeitorCda {
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/uuuu");
     private static final DateTimeFormatter MES = DateTimeFormatter.ofPattern("MM/uuuu");
     private static final Pattern DECIMAL = Pattern.compile("-?\\d+(,\\d+)?");
-    private static final Pattern CNPJ = Pattern.compile("\\d{14}");
+    /** 12 posições alfanuméricas + 2 dígitos verificadores: o CNPJ alfanumérico existe desde jul/2026. */
+    private static final Pattern CNPJ = Pattern.compile("[0-9A-Z]{12}\\d{2}");
+    private static final Set<String> CAMPOS_DO_INFORME = Set.of("CNPJ_FDO", "VL_PL", "LISTA_ATIV");
 
     public CarteiraCda ler(byte[] xml, String documento) {
         if (xml.length > LIMITE_BYTES) throw new DocumentoRecusado(documento, "XML acima do limite");
@@ -51,6 +53,9 @@ public class LeitorCda {
             if (informes.size() != 1)
                 throw new IllegalArgumentException(informes.size() + " blocos INFORM; esperado 1");
             var informe = informes.getFirst();
+            for (var campo : filhos(informe, null))
+                if (!CAMPOS_DO_INFORME.contains(campo.getLocalName()))
+                    throw new IllegalArgumentException("campo desconhecido " + campo.getLocalName() + " em INFORM");
             var posicoes = new ArrayList<PosicaoCda>();
             var contagem = new HashMap<String, Integer>();
             for (var ativo : filhos(unico(informe, "LISTA_ATIV"), null)) {
@@ -77,7 +82,7 @@ public class LeitorCda {
                 opcional(aplicacao, "COD_TP_APLIC").map(Integer::parseInt).orElse(null),
                 opcional(posicaoFinal, "QTDE_POS_FIM").map(LeitorCda::decimal).orElse(null),
                 opcional(aplicacao, "QTDE_DIAS_CONFID").map(Integer::parseInt).orElse(0),
-                opcional(aplicacao, "EMPR_LIGADA").map("S"::equals).orElse(null));
+                simNao(aplicacao, "EMPR_LIGADA").orElse(null));
         return switch (bloco) {
             case "TIT_PUB" -> new TituloPublico(ordem, caminho, texto(ativo, "COD_SELIC"),
                     LocalDate.parse(texto(ativo, "DT_VENC"), DATA), valor, dados);
@@ -85,7 +90,7 @@ public class LeitorCda {
                     Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
                     emissor(ativo).orElseThrow(() -> new IllegalArgumentException(caminho + " sem emissor")),
                     LocalDate.parse(texto(ativo, "DT_VENC"), DATA), remuneracao(ativo),
-                    opcional(ativo, "ST_TIT_REG_CETIP").map("S"::equals).orElse(false), valor, dados);
+                    simNao(ativo, "ST_TIT_REG_CETIP").orElse(false), valor, dados);
             case "COTAS" -> new CotaDeFundo(ordem, caminho, cnpj(texto(ativo, "CNPJ_FDO")), valor, dados);
             case "DEMAIS_N_CODIF" -> new OutroAtivo(ordem, caminho, Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
                     texto(ativo, "DESC"), emissor(ativo), Natureza.doCodigoAplicacao(dados.tipoAplicacao()),
@@ -108,15 +113,29 @@ public class LeitorCda {
 
     private static Remuneracao remuneracao(Element ativo) {
         var preFixada = opcional(ativo, "TIT_PRE_FIX_TAXA_CONTR");
-        var posFixada = opcional(ativo, "ST_TIT_POS_FIX").map("S"::equals).orElse(false);
+        var posFixada = simNao(ativo, "ST_TIT_POS_FIX").orElse(false);
+        var indice = unicoOuNulo(ativo, "TIT_POS_FIX_INDEX");
+        boolean indicePreenchido = indice != null && !indice.getTextContent().isBlank();
         if (posFixada && preFixada.isPresent())
             throw new IllegalArgumentException("título pré e pós-fixado ao mesmo tempo");
+        if (!posFixada && indicePreenchido)
+            throw new IllegalArgumentException("índice pós-fixado preenchido com ST_TIT_POS_FIX diferente de S");
         if (preFixada.isPresent()) return new Remuneracao.PreFixada(decimal(preFixada.get()));
         if (!posFixada) return new Remuneracao.NaoInformada();
-        var indice = unico(ativo, "TIT_POS_FIX_INDEX");
+        if (!indicePreenchido) throw new IllegalArgumentException("título pós-fixado sem TIT_POS_FIX_INDEX");
         return new Remuneracao.PosFixada(texto(indice, "TIT_POS_FIX_COD_INDEX"),
                 decimal(texto(indice, "TIT_POS_FIX_PR_INDEX")),
-                opcional(indice, "TIT_POS_FIX_CUPOM").map(LeitorCda::decimal).orElse(BigDecimal.ZERO));
+                // cupom ausente fica ausente: "0" é valor real (106,5% do DI + 0) e não pode ser inventado
+                opcional(indice, "TIT_POS_FIX_CUPOM").map(LeitorCda::decimal).orElse(null));
+    }
+
+    /** S ou N; qualquer outro valor recusa o documento, porque "não é S" não quer dizer "N". */
+    private static Optional<Boolean> simNao(Element pai, String nome) {
+        return opcional(pai, nome).map(v -> switch (v) {
+            case "S" -> true;
+            case "N" -> false;
+            default -> throw new IllegalArgumentException(nome + " fora de S/N: " + v);
+        });
     }
 
     // ------------------------------------------------------------------ utilidades de DOM

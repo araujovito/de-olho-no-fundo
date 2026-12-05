@@ -17,7 +17,10 @@ public sealed interface PosicaoCda {
 
     Aplicacao aplicacao();
 
-    /** Quem emitiu o título. Num CRA é a securitizadora, nunca o devedor do lastro. O nome pode faltar. */
+    /**
+     * Quem a CDA declara como emissor. Num CRA ou CRI é a securitizadora, nunca o devedor do lastro; em outros
+     * títulos pode ser outra instituição (ex.: uma DTVM). O nome pode faltar.
+     */
     record Parte(String cnpj, String nome) {}
 
     /**
@@ -27,7 +30,10 @@ public sealed interface PosicaoCda {
     record Aplicacao(Integer tipoAplicacao, BigDecimal quantidade, int diasConfidencialidade, Boolean empresaLigada) {}
 
     sealed interface Remuneracao {
-        /** {@code percentualIndexador}% do indexador + {@code spread}% a.a. (ex.: 100% do DI + 4,5%). */
+        /**
+         * {@code percentualIndexador}% do indexador + {@code spread}% a.a. (ex.: 100% do DI + 4,5%).
+         * {@code spread} é {@code null} quando a CDA não traz o cupom.
+         */
         record PosFixada(String indexador, BigDecimal percentualIndexador, BigDecimal spread) implements Remuneracao {}
 
         /** Taxa contratada ao ano. */
@@ -56,15 +62,18 @@ public sealed interface PosicaoCda {
         ATIVO, PASSIVO, DERIVATIVO;
 
         /**
-         * Classificação pelos códigos observados nas CDAs do RURA11 (dez/2025 a set/2026): 96 aparece só em
-         * "VALORES A PAGAR"; 102 e 103 só em contratos futuros. Não vem de tabela oficial da CVM.
+         * Classificação pelos códigos observados no bloco DEMAIS_N_CODIF das CDAs do RURA11 (dez/2025 a
+         * set/2026). Não vem de tabela oficial da CVM; por isso um código nunca visto recusa o documento em vez de
+         * virar ativo: se fosse um passivo, seria somado em vez de subtraído.
          */
         static Natureza doCodigoAplicacao(Integer codigo) {
-            if (codigo == null) return ATIVO;
+            if (codigo == null) throw new IllegalArgumentException("DEMAIS_N_CODIF sem COD_TP_APLIC");
             return switch (codigo) {
-                case 96 -> PASSIVO;
-                case 102, 103 -> DERIVATIVO;
-                default -> ATIVO;
+                case 48, 152 -> ATIVO; // títulos de crédito com descrição livre (CRA pré, CRI isento)
+                case 94, 97 -> ATIVO; // disponibilidades, valores a receber
+                case 96 -> PASSIVO; // valores a pagar
+                case 102, 103 -> DERIVATIVO; // futuros de dólar e de DI × dólar
+                default -> throw new IllegalArgumentException("COD_TP_APLIC " + codigo + " nunca observado em DEMAIS_N_CODIF");
             };
         }
     }

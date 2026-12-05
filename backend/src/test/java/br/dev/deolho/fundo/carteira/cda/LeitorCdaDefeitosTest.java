@@ -82,6 +82,6 @@ class LeitorCdaDefeitosTest {
             return;
         }
         var rem = (Remuneracao.PosFixada) ((CreditoPrivado) cda.posicoes().get(2)).remuneracao();
-        assertThat(rem.spread()).as("cupom ausente no XML").isNotEqualByComparingTo(BigDecimal.ZERO);
+        assertThat(rem.spread()).as("cupom ausente no XML").isNull();
     }
 }

@@ -45,6 +45,9 @@ public record CarteiraCda(String cnpjFundo, YearMonth competencia, LocalDate ger
         v.add(Verificacao.bloqueante("patrimonio-positivo", patrimonioLiquido.signum() > 0,
                 "PL declarado " + patrimonioLiquido));
         v.add(Verificacao.bloqueante("ha-posicoes", !posicoes.isEmpty(), posicoes.size() + " posições"));
+        var confidenciais = posicoes.stream().filter(p -> p.aplicacao().diasConfidencialidade() > 0).count();
+        v.add(Verificacao.informativa("sem-posicao-confidencial", confidenciais == 0,
+                confidenciais + " posição(ões) com prazo de confidencialidade declarado"));
         if (patrimonioLiquido.signum() > 0) {
             var diferenca = saldoSemDerivativos().subtract(patrimonioLiquido);
             var relativa = diferenca.abs().divide(patrimonioLiquido, 6, RoundingMode.HALF_UP);

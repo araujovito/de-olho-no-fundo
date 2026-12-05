@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="Windows-1252"?>
-<!-- Amostra sintÃ©tica com a estrutura da CDA do Fundos.NET (urn:cda, versÃ£o 3.0).
-     Valores e CNPJs fictÃ­cios; o arranjo dos blocos repete o documento real de set/2026. -->
+<!-- Amostra sintética com a estrutura da CDA do Fundos.NET (urn:cda, versão 3.0).
+     Valores e CNPJs fictícios; o arranjo dos blocos repete o documento real de set/2026. -->
 <DOC_ARQ xmlns="urn:cda">
 <CAB_INFORM>
 	<COD_DOC>3</COD_DOC>
@@ -63,7 +63,7 @@
 	</TIT_AGRO_CRED_PRIV>
 	<DEMAIS_N_CODIF>
 		<COD_TP_ATIV>999</COD_TP_ATIV>
-		<DESC>CRA PRÃ‰ C/ FLUXO - SECURITIZADORA ALFA - CRA:ALFA:000001</DESC>
+		<DESC>CRA PRÉ C/ FLUXO - SECURITIZADORA ALFA - CRA:ALFA:000001</DESC>
 		<EMIS><TP_PF_PJ_EMIS>PJ</TP_PF_PJ_EMIS><NR_PF_PJ_EMIS>33333333000191</NR_PF_PJ_EMIS><NM_EMIS>SECURITIZADORA ALFA S.A.</NM_EMIS></EMIS>
 		<APLIC>
 			<COD_TP_APLIC>48</COD_TP_APLIC>
@@ -73,7 +73,7 @@
 	</DEMAIS_N_CODIF>
 	<DEMAIS_N_CODIF>
 		<COD_TP_ATIV>9</COD_TP_ATIV>
-		<DESC>Futuro / DI1 X DÃ³lar - FUT DDI</DESC>
+		<DESC>Futuro / DI1 X Dólar - FUT DDI</DESC>
 		<APLIC>
 			<COD_TP_APLIC>103</COD_TP_APLIC>
 			<QTDE_DIAS_CONFID>0</QTDE_DIAS_CONFID>
