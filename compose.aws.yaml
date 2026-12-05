@@ -1,0 +1,80 @@
+# Produção em uma instância EC2 (infra/main.tf). Difere do compose.yaml local em quatro pontos:
+# - nenhuma porta da API nem do banco é publicada; só a página (porta 80 da instância), que o
+#   grupo de segurança aceita apenas do CloudFront;
+# - a senha do banco vem do .env escrito na subida da instância (lida do Parameter Store);
+# - cada serviço tem limite de memória, para que uma importação pesada não derrube o resto;
+# - sem Redis: o código ainda não usa cache (README, Fase 0), e na instância ele seria só memória gasta.
+#
+# Os scripts de importação (scripts/*.sh) chamam "docker compose" sem -f. Na instância, o .env
+# define COMPOSE_FILE=compose.aws.yaml, então eles usam este arquivo sem mudança.
+name: de-olho-no-fundo
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # Banco pequeno (dezenas de MB, incluindo os PDFs e XMLs guardados) e poucas conexões:
+    # a API (pool padrão de 10) e, durante uma importação, um segundo processo com outras 10.
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30", "-c", "work_mem=4MB"]
+    environment:
+      POSTGRES_DB: fundos
+      POSTGRES_USER: fundo
+      POSTGRES_PASSWORD: ${FUNDO_SENHA_DO_BANCO:?defina no .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fundos
+      SPRING_DATASOURCE_USERNAME: fundo
+      SPRING_DATASOURCE_PASSWORD: ${FUNDO_SENHA_DO_BANCO:?defina no .env}
+      SERVER_PORT: "8080"
+      # Heap em 60% do limite do container (cerca de 460 MiB com 768m); o resto fica para
+      # metaspace, threads e buffers do PDFBox. Sem memória, o processo sai e o Docker o
+      # reinicia, em vez de seguir degradado.
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError"
+    # Vale também para "docker compose run backend" (as importações). Ajustável no .env.
+    mem_limit: ${FUNDO_LIMITE_BACKEND:-768m}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ./frontend
+      # O Dockerfile da página fica em infra/, junto do resto da publicação.
+      dockerfile: ../infra/frontend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # Chamada feita pelo servidor Next, pela rede interna do Docker; o navegador não fala com a API.
+      FUNDO_API_URL: http://backend:8080
+    ports:
+      - "80:3000"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  postgres_data:
