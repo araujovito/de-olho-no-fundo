@@ -2,6 +2,29 @@
 
 Projeto de portfólio independente: entender de onde vem o risco de um fundo, com fontes públicas, data de referência e distinção entre preço negociado e valor patrimonial. O primeiro recorte é o FIAGRO RURA11. Não é recomendação de investimento.
 
+## Plano de unificação
+
+O De Olho no Fundo é o ponto de entrada para entender a carteira e o risco de um fundo,
+não uma plataforma geral de finanças. O primeiro recorte permanece RURA11, sem dados
+privados, sem nota de crédito automática e sem dependência dos outros repositórios em produção.
+
+| Ordem | Entrega | Critério de aceite |
+| --- | --- | --- |
+| 1 | Ficha com dados reais da API; incorporar do Raio-X a conferência da fonte e competência. | Informe mensal e CDA têm datas separadas; o dado abre a fonte, duplicatas não são criadas e ausência não vira zero. |
+| 2 | Um CRA com evidência, reaproveitando a extração do Credit Radar. | Rastrear posição, instrumento, emissor, devedor e garantia quando divulgados; manter vínculos ambíguos como não confirmados. |
+| 3 | Histórico de documentos do Radar CVM. | Começar com emissores ou devedores comprovados; informar cobertura e deduplicar antes de emitir alertas. |
+| 4 | Comparador do Capital Allocators Backtest. | Validar cotação, proventos e amortizações; comparar períodos equivalentes e distinguir retorno nominal, retorno real e referência. |
+
+A interface continua em Next.js e o núcleo em Java 21 / Spring Boot + PostgreSQL.
+Preferir comandos em lote para reutilizar Python; filas e serviços separados só quando houver
+necessidade medida. Do Liquidação PIX, usar idempotência e rastreabilidade de reprocessamento,
+não promessa de entrega exatamente uma vez. A transparência do documento não mede a chance de calote.
+Os outros repositórios continuam independentes; conferir licenças e termos de código, documentos e
+dados de terceiros antes de incorporar ou redistribuir. Projetos de política, finanças públicas
+e jogos ficam fora.
+
+Ver [roteiro técnico](docs/ROTEIRO.md), [fontes e limites](docs/fontes.md) e [frontend](frontend/README.md).
+
 ## Fase 0: fundação
 
 Java 21 + Spring Boot, Maven, PostgreSQL 16, Flyway, Redis 7, Docker Compose e GitHub Actions. Redis fica disponível para uso futuro; o projeto ainda não usa cache.
@@ -65,5 +88,6 @@ repetição espaçada (ver [Fontes e decisões](docs/fontes.md)).
 Passada de 04/12/2026: 304 documentos listados; 6 CDAs (jun/2025 a set/2026) e 54 relatórios
 gerenciais guardados; as 6 CDAs aceitas, com 78, 77, 71, 71, 73 e 73 posições.
 
-Próximo recorte: o extrator do relatório gerencial (PDF), que entra como um processador novo sobre
-os arquivos já guardados. Ver [Roteiro](docs/ROTEIRO.md) e [Fontes e decisões](docs/fontes.md).
+O extrator PDF e a conciliação entre fontes estão descritos em [Conciliação](docs/conciliacao.md).
+O próximo marco da interface é ligar a ficha à carteira importada sem atribuir devedores
+por inferência não validada. Ver [Roteiro](docs/ROTEIRO.md).
