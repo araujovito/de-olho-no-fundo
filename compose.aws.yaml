@@ -59,6 +59,9 @@ services:
       context: ./frontend
       # O Dockerfile da página fica em infra/, junto do resto da publicação.
       dockerfile: ../infra/frontend.Dockerfile
+      # As páginas estáticas (/sobre, /en/about, 404) saem do build: o endereço entra nele também.
+      args:
+        FUNDO_SITE_URL: ${FUNDO_SITE_URL:-}
     restart: unless-stopped
     depends_on:
       backend:
@@ -66,6 +69,9 @@ services:
     environment:
       # Chamada feita pelo servidor Next, pela rede interna do Docker; o navegador não fala com a API.
       FUNDO_API_URL: http://backend:8080
+      # Endereço público (https://…), base do canonical e do Open Graph; lido a cada requisição nas páginas
+      # dinâmicas. Na instância vem do .env (subida.sh.tftpl); vazio, as URLs apontam para 127.0.0.1.
+      FUNDO_SITE_URL: ${FUNDO_SITE_URL:-}
     ports:
       - "${FUNDO_BIND_FRONTEND:-80}:3000"
     mem_limit: 256m

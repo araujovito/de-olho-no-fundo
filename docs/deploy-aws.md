@@ -134,7 +134,7 @@ Os passos marcados com **(aprovação)** criam recurso cobrado ou chamam fonte e
    ```sh
    cd infra
    terraform init
-   terraform plan -out plano.tfplan        # conferir: 11 recursos (12 com o e-mail do alerta)
+   terraform plan -out plano.tfplan        # conferir: 12 recursos (13 com o e-mail do alerta)
    terraform apply plano.tfplan
    ```
 
@@ -159,10 +159,40 @@ Os passos marcados com **(aprovação)** criam recurso cobrado ou chamam fonte e
    05/12/2026 com este arquivo, a carteira trouxe 60 documentos e 6 CDAs aceitas, como no uso local de sempre.
 6. Abrir o endereço da saída `endereco_publico` e conferir a ficha.
 
+### Endereço público (`FUNDO_SITE_URL`)
+
+A página usa `FUNDO_SITE_URL` como base do `canonical` e das URLs do Open Graph e do Twitter. Sem ela, apontam para
+`http://127.0.0.1:3000`, o que quebra a prévia de link e o `canonical` em produção.
+
+- O Terraform grava o endereço no parâmetro `/deolhofundo/endereco-do-site` (tipo `String`, não é segredo): o domínio
+  do CloudFront (`https://dxxxx.cloudfront.net`) ou, se definida, a variável `endereco_do_site`
+  (`-var endereco_do_site=https://fundo.exemplo.com.br`, para um domínio próprio). A saída `endereco_do_site` mostra o
+  valor.
+- O parâmetro só existe depois que o CloudFront fica pronto, minutos depois da instância. Ele não vai no `user_data`
+  porque a instância, o IP elástico e o CloudFront dependem uns dos outros nessa ordem (seria um ciclo): o script de
+  subida espera o parâmetro por até 30 minutos e escreve `FUNDO_SITE_URL=...` no `.env`. O papel da instância lê esse
+  parâmetro pelo nome.
+- O `compose.aws.yaml` passa a variável ao build (as páginas estáticas, `/sobre`, `/en/about` e a 404, saem prontas
+  dele) e ao servidor (as dinâmicas leem o valor a cada requisição).
+- Se o parâmetro não apareceu a tempo, ou depois de trocar de domínio, pelo Session Manager:
+
+  ```sh
+  sudo -i
+  cd /opt/deolhofundo
+  site=$(aws ssm get-parameter --region us-east-2 --name /deolhofundo/endereco-do-site --query Parameter.Value --output text)
+  sed -i '/^FUNDO_SITE_URL=/d' .env && echo "FUNDO_SITE_URL=$site" >> .env
+  docker compose up -d --build --wait frontend
+  curl -s http://127.0.0.1/ | grep -o '<link rel="canonical"[^>]*>'   # deve mostrar o endereço público
+  ```
+
+  Mudar `endereco_do_site` no Terraform atualiza só o parâmetro; a instância não é substituída.
+
 ### O que conferir depois do primeiro apply
 
 - Grupo de segurança `deolhofundo-site`: só a porta 80, só da lista de prefixos do CloudFront.
 - Na instância, `sudo docker compose ps`: três serviços `healthy`, e só a página com porta publicada (`0.0.0.0:80`).
+- `grep FUNDO_SITE_URL /opt/deolhofundo/.env` mostra o endereço da saída `endereco_do_site`, e o `<link rel="canonical">`
+  da home começa por ele.
 - `curl -I http://<IP elástico>` de fora da AWS deve falhar (o grupo de segurança barra); pelo endereço do CloudFront
   deve responder 200.
 

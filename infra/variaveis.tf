@@ -45,3 +45,13 @@ variable "ramo" {
   type        = string
   default     = "main"
 }
+
+variable "endereco_do_site" {
+  description = "Endereço público do site, com https e sem barra no fim (ex.: https://fundo.exemplo.com.br), usado no canonical e no Open Graph. Vazio = o domínio do CloudFront criado aqui."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.endereco_do_site == "" || can(regex("^https://[^/]+$", var.endereco_do_site))
+    error_message = "Use https://domínio, sem caminho e sem barra no fim."
+  }
+}

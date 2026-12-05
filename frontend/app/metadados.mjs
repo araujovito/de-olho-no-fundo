@@ -1,6 +1,7 @@
 // Título, descrição, Open Graph e Twitter de cada página. As imagens de compartilhamento são PNG estáticos de
 // 1200 × 630 em public/og/, gerados por scripts/imagens-og.sh com um gráfico real (amostras da API, sem posição
-// restrita). O endereço público do site vem de FUNDO_SITE_URL; sem ele, os links ficam relativos ao servidor local.
+// restrita). O endereço público do site vem de FUNDO_SITE_URL (compose.aws.yaml, infra/, docs/deploy-aws.md); sem ele,
+// os links ficam relativos ao servidor local.
 export const SITE = 'De Olho no Fundo';
 
 export const IMAGENS = {

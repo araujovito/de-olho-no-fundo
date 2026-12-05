@@ -43,4 +43,15 @@ COMPOSE_FILE=compose.aws.yaml
 FUNDO_SENHA_DO_BANCO=$(segredo "${nome_segredo}")
 ENV
 
+# Endereço público (FUNDO_SITE_URL), para o canonical e o Open Graph não apontarem para 127.0.0.1. O parâmetro só
+# existe depois que o CloudFront termina de ser criado (minutos depois desta subida): espera até 30 min. Sem ele, a
+# página sobe com URLs locais e o endereço entra depois (docs/deploy-aws.md, "Endereço público").
+for tentativa in $(seq 1 60); do
+  if site="$(aws ssm get-parameter --region "${regiao}" --name "${nome_site}" --query Parameter.Value --output text 2>/dev/null)"; then
+    echo "FUNDO_SITE_URL=$site" >> .env
+    break
+  fi
+  sleep 30
+done
+
 docker compose up -d --build --wait --wait-timeout 600

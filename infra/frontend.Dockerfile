@@ -7,6 +7,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Endereço público, usado nas páginas que o build já deixa prontas (/sobre, /en/about, 404). Vazio = 127.0.0.1.
+ARG FUNDO_SITE_URL=""
 RUN npm run build && npm prune --omit=dev
 
 FROM node:22-alpine

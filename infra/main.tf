@@ -32,6 +32,8 @@ provider "aws" {
   }
 }
 
+data "aws_caller_identity" "atual" {}
+
 data "aws_ssm_parameter" "imagem" {
   # Amazon Linux 2023 mais recente, mantida pela própria AWS.
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
@@ -74,7 +76,22 @@ resource "aws_ssm_parameter" "senha_do_banco" {
   value = random_password.senha_do_banco.result
 }
 
-# ---------- Permissões da instância: ler o próprio segredo e aceitar o Session Manager ----------
+# Endereço público do site (canonical e Open Graph da página, FUNDO_SITE_URL). Depende do CloudFront, que depende
+# da instância: por isso vai por parâmetro, lido pelo script de subida quando aparece, e não pelo user_data (o que
+# criaria um ciclo). Não é segredo.
+locals {
+  endereco_do_site    = var.endereco_do_site != "" ? var.endereco_do_site : "https://${aws_cloudfront_distribution.site.domain_name}"
+  nome_parametro_site = "/${var.prefixo}/endereco-do-site"
+  arn_parametro_site  = "arn:aws:ssm:${var.regiao}:${data.aws_caller_identity.atual.account_id}:parameter${local.nome_parametro_site}"
+}
+
+resource "aws_ssm_parameter" "endereco_do_site" {
+  name  = local.nome_parametro_site
+  type  = "String"
+  value = local.endereco_do_site
+}
+
+# ---------- Permissões da instância: ler o próprio segredo e o endereço do site, e aceitar o Session Manager ----------
 
 resource "aws_iam_role" "instancia" {
   name = "${var.prefixo}-instancia"
@@ -94,9 +111,10 @@ resource "aws_iam_role_policy" "segredo" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Effect   = "Allow"
-      Action   = ["ssm:GetParameter"]
-      Resource = aws_ssm_parameter.senha_do_banco.arn
+      Effect = "Allow"
+      Action = ["ssm:GetParameter"]
+      # O ARN do endereço é montado pelo nome: referenciar o recurso criaria o ciclo instância → CloudFront → parâmetro.
+      Resource = [aws_ssm_parameter.senha_do_banco.arn, local.arn_parametro_site]
     }]
   })
 }
@@ -164,6 +182,7 @@ resource "aws_instance" "site" {
     ramo         = var.ramo
     prefixo      = var.prefixo
     nome_segredo = aws_ssm_parameter.senha_do_banco.name
+    nome_site    = local.nome_parametro_site
   })
   user_data_replace_on_change = true
 
