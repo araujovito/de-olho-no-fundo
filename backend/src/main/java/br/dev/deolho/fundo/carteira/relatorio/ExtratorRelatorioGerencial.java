@@ -33,7 +33,7 @@ public class ExtratorRelatorioGerencial {
     private static final float TOLERANCIA_LINHA = 2.5f;
     /** Algarismo sobrescrito, como as gestoras marcam as notas de rodapé. */
     private static final Pattern MARCADOR_NOTA = Pattern.compile("^[¹²³⁴⁵⁶⁷⁸⁹⁰]");
-    private static final Pattern NUMERO = Pattern.compile("-?\\d{1,3}(\\.\\d{3})*(,\\d+)?%?|-?\\d+(,\\d+)?%?");
+    static final Pattern NUMERO = Pattern.compile("-?\\d{1,3}(\\.\\d{3})*(,\\d+)?%?|-?\\d+(,\\d+)?%?");
 
     public RelatorioGerencial extrair(byte[] pdf, String documento, PerfilTabela perfil) {
         if (pdf.length > LIMITE_BYTES) throw new DocumentoRecusado(documento, "PDF acima do limite");
@@ -43,6 +43,14 @@ public class ExtratorRelatorioGerencial {
         } catch (IOException e) {
             throw new DocumentoRecusado(documento, "PDF ilegível", e);
         }
+        return switch (perfil) {
+            case PerfilTabela.PorFormato f -> porFormato(paginas, documento, f);
+            case PerfilTabela.PorColunas c -> TabelaPorColunas.extrair(paginas, documento, c);
+        };
+    }
+
+    private static RelatorioGerencial porFormato(List<List<PalavraPdf>> paginas, String documento,
+                                                 PerfilTabela.PorFormato perfil) {
         var linhas = new ArrayList<RelatorioGerencial.Linha>();
         var incompletas = new ArrayList<String>();
         BigDecimal total = null;
@@ -82,7 +90,7 @@ public class ExtratorRelatorioGerencial {
         return new RelatorioGerencial(perfil.nome(), linhas, total, origemTotal, incompletas);
     }
 
-    private static RelatorioGerencial.Linha linha(int ordem, Map<String, String> c, PerfilTabela perfil, Retangulo origem) {
+    private static RelatorioGerencial.Linha linha(int ordem, Map<String, String> c, PerfilTabela.PorFormato perfil, Retangulo origem) {
         var tipoInformado = c.getOrDefault("Tipo", "");
         var devedor = Optional.ofNullable(c.get("Devedor")).filter(s -> !s.isBlank());
         return new RelatorioGerencial.Linha(ordem, devedor, c.getOrDefault("Setor", ""), c.getOrDefault("Região", ""),
@@ -95,7 +103,7 @@ public class ExtratorRelatorioGerencial {
 
     /** Posição das colunas tirada do cabeçalho daquela página: o layout muda entre páginas e entre meses. */
     private record Colunas(Map<String, Float> inicio, Map<String, Float> centro, float inicioNumericas) {
-        static Colunas de(List<PalavraPdf> cabecalho, PerfilTabela perfil) {
+        static Colunas de(List<PalavraPdf> cabecalho, PerfilTabela.PorFormato perfil) {
             var inicio = new HashMap<String, Float>();
             var centro = new HashMap<String, Float>();
             for (var p : cabecalho) {
@@ -109,7 +117,7 @@ public class ExtratorRelatorioGerencial {
             return new Colunas(inicio, centro, inicio.get(perfil.primeiraNumerica()) - 12);
         }
 
-        Map<String, String> distribuir(List<PalavraPdf> linha, PerfilTabela perfil) {
+        Map<String, String> distribuir(List<PalavraPdf> linha, PerfilTabela.PorFormato perfil) {
             var cel = new LinkedHashMap<String, List<String>>();
             var texto = perfil.colunasTexto();
             float inicioCentralizadas = inicio.get(texto.get(2)) - 5;
@@ -132,34 +140,8 @@ public class ExtratorRelatorioGerencial {
             return resultado;
         }
 
-        /**
-         * Nas colunas centralizadas, quem decide a coluna é o centro do texto da célula, não o de cada palavra:
-         * um texto longo centralizado transborda para a esquerda. Na Packem de dez/2025, "CF Contrato ToP + AF
-         * Máquinas + AF Ações" começa perto do cabeçalho "Região", e as primeiras palavras, sozinhas, cairiam
-         * lá; em "GO - MT - TO" (Comber), o "GO" começa antes da coluna Região e caía no setor. As palavras de
-         * uma célula estão a menos de um espaço e meio umas das outras (vão de até ~5 pt em fonte de 6 pt);
-         * entre células vizinhas o vão é bem maior.
-         */
-        private static Map<PalavraPdf, Float> centrosDosBlocos(List<PalavraPdf> palavras) {
-            var centros = new IdentityHashMap<PalavraPdf, Float>();
-            var bloco = new ArrayList<PalavraPdf>();
-            for (var p : palavras) {
-                if (!bloco.isEmpty() && p.x0() - bloco.getLast().x1() > 1.5f * p.tamanhoFonte()) fecharBloco(bloco, centros);
-                bloco.add(p);
-            }
-            fecharBloco(bloco, centros);
-            return centros;
-        }
-
-        private static void fecharBloco(List<PalavraPdf> bloco, Map<PalavraPdf, Float> centros) {
-            if (bloco.isEmpty()) return;
-            float centro = (bloco.getFirst().x0() + bloco.getLast().x1()) / 2;
-            bloco.forEach(p -> centros.put(p, centro));
-            bloco.clear();
-        }
-
         /** Tipo, indexador, taxa, R$ e %PL aparecem sempre nessa ordem; o formato decide qual é qual. */
-        private static String numerica(String t, PerfilTabela perfil, Map<String, List<String>> ate) {
+        private static String numerica(String t, PerfilTabela.PorFormato perfil, Map<String, List<String>> ate) {
             if (perfil.tipos().contains(t)) return "Tipo";
             if (NUMERO.matcher(t).matches()) {
                 if (!t.endsWith("%")) return "R$";
@@ -167,6 +149,37 @@ public class ExtratorRelatorioGerencial {
             }
             return "Index"; // CDI+, %CDI, "% CDI", Pré, IPCA+, USD+
         }
+    }
+
+    /**
+     * Nas colunas centralizadas, quem decide a coluna é o centro do texto da célula, não o de cada palavra:
+     * um texto longo centralizado transborda para a esquerda. Na Packem de dez/2025, "CF Contrato ToP + AF
+     * Máquinas + AF Ações" começa perto do cabeçalho "Região", e as primeiras palavras, sozinhas, cairiam
+     * lá; em "GO - MT - TO" (Comber), o "GO" começa antes da coluna Região e caía no setor. As palavras de
+     * uma célula estão a menos de um espaço e meio umas das outras (vão de até ~5 pt em fonte de 6 pt);
+     * entre células vizinhas o vão é bem maior.
+     */
+    static Map<PalavraPdf, Float> centrosDosBlocos(List<PalavraPdf> palavras) {
+        return centrosDosBlocos(palavras, 1.5f);
+    }
+
+    /** @param vaoEmFontes vão, em tamanhos de fonte, acima do qual a palavra seguinte abre outro bloco */
+    static Map<PalavraPdf, Float> centrosDosBlocos(List<PalavraPdf> palavras, float vaoEmFontes) {
+        var centros = new IdentityHashMap<PalavraPdf, Float>();
+        var bloco = new ArrayList<PalavraPdf>();
+        for (var p : palavras) {
+            if (!bloco.isEmpty() && p.x0() - bloco.getLast().x1() > vaoEmFontes * p.tamanhoFonte()) fecharBloco(bloco, centros);
+            bloco.add(p);
+        }
+        fecharBloco(bloco, centros);
+        return centros;
+    }
+
+    static void fecharBloco(List<PalavraPdf> bloco, Map<PalavraPdf, Float> centros) {
+        if (bloco.isEmpty()) return;
+        float centro = (bloco.getFirst().x0() + bloco.getLast().x1()) / 2;
+        bloco.forEach(p -> centros.put(p, centro));
+        bloco.clear();
     }
 
     /**
@@ -182,7 +195,7 @@ public class ExtratorRelatorioGerencial {
         return palavras.stream().filter(p -> !notas.contains(p.trecho())).toList();
     }
 
-    private static List<List<PalavraPdf>> agrupar(List<PalavraPdf> palavras) {
+    static List<List<PalavraPdf>> agrupar(List<PalavraPdf> palavras) {
         var ordenadas = new ArrayList<>(palavras);
         ordenadas.sort(Comparator.comparingDouble(PalavraPdf::linhaBase).thenComparingDouble(PalavraPdf::x0));
         var linhas = new ArrayList<List<PalavraPdf>>();
@@ -198,21 +211,21 @@ public class ExtratorRelatorioGerencial {
         return linhas;
     }
 
-    private static boolean comeca(List<PalavraPdf> linha, List<String> inicio) {
+    static boolean comeca(List<PalavraPdf> linha, List<String> inicio) {
         if (linha.size() < inicio.size()) return false;
         for (int i = 0; i < inicio.size(); i++) if (!linha.get(i).texto().equals(inicio.get(i))) return false;
         return true;
     }
 
-    private static String juntar(List<PalavraPdf> linha) {
+    static String juntar(List<PalavraPdf> linha) {
         return String.join(" ", linha.stream().map(PalavraPdf::texto).toList());
     }
 
-    private static Retangulo retangulo(List<PalavraPdf> linha) {
+    static Retangulo retangulo(List<PalavraPdf> linha) {
         return linha.stream().map(PalavraPdf::retangulo).reduce(Retangulo::unir).orElseThrow();
     }
 
-    private static float mediana(List<Float> valores) {
+    static float mediana(List<Float> valores) {
         var ordenados = new ArrayList<>(valores);
         Collections.sort(ordenados);
         return ordenados.get(ordenados.size() / 2);
