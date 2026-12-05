@@ -84,6 +84,7 @@ public final class ExposicaoConsolidada {
         SEM_PAR_NO_RELATORIO("a conciliação não ligou a posição da CDA a uma linha do Relatório Gerencial"),
         DIFERENCA_SALDO_PL("PL declarado menos a soma das posições da CDA do próprio fundo"),
         SEM_RELATORIO_GERENCIAL("o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET"),
+        LISTAGEM_NAO_GUARDADA("a listagem do fundo investido não foi guardada; não se sabe se há relatório"),
         RELATORIO_NAO_COLETADO("o Relatório Gerencial existe no Fundos.NET, mas não foi coletado"),
         LAYOUT_NAO_SUPORTADO("não há perfil de leitura para o Relatório Gerencial da gestora do fundo investido"),
         RELATORIO_RECUSADO("o Relatório Gerencial do fundo investido não passou na autoverificação da leitura"),
