@@ -2,12 +2,11 @@
 // repartição da barra 100%. Tudo puro (sem React, sem DOM), para ser testado com node:test.
 // Nenhuma função aqui cria dado: as que recebem null devolvem null ou uma lacuna, nunca zero.
 
-const fmt = (min, max) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: min, maximumFractionDigits: max });
-const casas = [0, 1, 2, 3, 4, 5, 6].map(n => fmt(n, n));
+import { numeroFixo, competencia as competenciaDs } from '../componentes/formato.mjs';
 
-/** Número pt-BR com casas fixas: 1645.126 → "1.645,13". */
+/** Número pt-BR com casas fixas: 1645.126 → "1.645,13" (o numeroFixo do design system). */
 export function numero(valor, n = 2) {
-  return Number.isFinite(valor) ? casas[Math.min(6, Math.max(0, n))].format(valor) : '–';
+  return numeroFixo(valor, Math.min(6, Math.max(0, n)));
 }
 
 /** R$ milhões: 1645.13 → "R$ 1.645,13 mi". */
@@ -40,11 +39,8 @@ export function reais(valor, n = 2) {
 const COMPETENCIA = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
-/** "2026-09" → "09/2026". */
-export function competencia(c) {
-  const m = COMPETENCIA.exec(c ?? '');
-  return m ? m[2] + '/' + m[1] : 'competência não informada';
-}
+/** "2026-09" → "09/2026" (a do design system; fora do formato, "não informada"). */
+export const competencia = competenciaDs;
 
 /** "2026-09" → "set/2026". */
 export function competenciaCurta(c) {

@@ -45,9 +45,9 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
     const alturaPainel = cab + alturaPlot + rodape;
     const conteudo = [];
     // legenda única para os painéis
-    conteudo.push(h('rect', { key: 'l1', x: 0, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-1)' }));
+    conteudo.push(h('rect', { key: 'l1', x: 0, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-3)' }));
     conteudo.push(h(Texto, { key: 'l1t', x: 18, y: 10, tam: 12 }, 'crédito com devedor'));
-    conteudo.push(h('rect', { key: 'l2', x: 150, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-2)' }));
+    conteudo.push(h('rect', { key: 'l2', x: 150, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-1)' }));
     conteudo.push(h(Texto, { key: 'l2t', x: 168, y: 10, tam: 12 }, 'cotas de FIDC/Fiagro com nome'));
     const y0 = 30;
     paineis.forEach((p, k) => {
@@ -83,11 +83,11 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
         const hCred = sy(0) - sy(c.credito ?? 0);
         const hTot = sy(0) - sy(c.total);
         const dCred = caminhoColuna(x, base, larguraColuna, hCred, c.cotas > 0 ? 0 : 4);
-        if (dCred) conteudo.push(h('path', { key: `c${k}-${i}`, d: dCred, fill: 'var(--cor-dado-1)', 'data-marca': 'credito' },
+        if (dCred) conteudo.push(h('path', { key: `c${k}-${i}`, d: dCred, fill: 'var(--cor-dado-3)', 'data-marca': 'credito' },
           h('title', null, `${p.ticker} ${competencia(c.competencia)}: crédito ${pct(c.credito)} do PL`)));
         if (c.cotas > 0) {
           const dCot = caminhoColuna(x, base - hCred - 2, larguraColuna, hTot - hCred - 2);
-          if (dCot) conteudo.push(h('path', { key: `q${k}-${i}`, d: dCot, fill: 'var(--cor-dado-2)', 'data-marca': 'cotas' },
+          if (dCot) conteudo.push(h('path', { key: `q${k}-${i}`, d: dCot, fill: 'var(--cor-dado-1)', 'data-marca': 'cotas' },
             h('title', null, `${p.ticker} ${competencia(c.competencia)}: cotas ${pct(c.cotas)} do PL`)));
         }
         conteudo.push(h(Texto, { key: `v${k}-${i}`, x: sx(i), y: sy(c.total) - 9, tam: 12, peso: 600, ancora: 'middle' },

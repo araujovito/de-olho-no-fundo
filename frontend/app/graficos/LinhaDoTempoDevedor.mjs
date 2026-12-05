@@ -74,7 +74,7 @@ export function LinhaDoTempoDevedor({ nome, pontos, titulo, fonte, nota, mostrar
       h('title', null, `${competencia(meses[b.de].competencia)}${b.ate > b.de ? ' a ' + competencia(meses[b.ate].competencia) : ''}: ${rotulo}`)));
       const cabe = x1 - x0 >= 14;
       if (cabe) conteudo.push(h(Texto, { key: 'lt' + k, x: (x0 + x1) / 2, y: topo + alturaPlot - 6, tam: 12, ancora: 'start',
-        halo: 'var(--cor-dado-fundo)', transform: `rotate(-90 ${(x0 + x1) / 2} ${topo + alturaPlot - 6})`, base: 'central' },
+        halo: 'var(--cor-superficie)', transform: `rotate(-90 ${(x0 + x1) / 2} ${topo + alturaPlot - 6})`, base: 'central' },
       rotulo));
     });
     partes.forEach((p, k) => conteudo.push(h('path', { key: 'p' + k,
@@ -83,7 +83,7 @@ export function LinhaDoTempoDevedor({ nome, pontos, titulo, fonte, nota, mostrar
     if (ultimo) {
       const i = meses.indexOf(ultimo);
       const x = sx(i + 1), y = sy(ultimo.valor);
-      conteudo.push(h('circle', { key: 'u', cx: x, cy: y, r: 4, fill: 'var(--cor-dado-1)', stroke: 'var(--cor-dado-fundo)', strokeWidth: 2 }));
+      conteudo.push(h('circle', { key: 'u', cx: x, cy: y, r: 4, fill: 'var(--cor-dado-1)', stroke: 'var(--cor-superficie)', strokeWidth: 2 }));
       conteudo.push(h(Texto, { key: 'ut', x: Math.min(x, largura - direita), y: y + 18, tam: 13, peso: 600, ancora: 'end' },
         `${pct(ultimo.valor, 1)} em ${competenciaCurta(ultimo.competencia)}`));
     }

@@ -2,15 +2,16 @@
 // resposta não traz fica null (o gráfico mostra a falta).
 
 /**
- * Nomes curtos das cinco partes de /lookthrough/{AAAA-MM}/devedores, na ordem da barra: a direta à esquerda, a
- * indireta à direita, e o que chega ao devedor no meio, junto. A ordem também evita pôr lado a lado as duas cores de
- * dado mais parecidas (cinza e azul médio), que o validador de paleta reprova como vizinhas.
+ * Nomes curtos das cinco partes de /lookthrough/{AAAA-MM}/devedores, na ordem da barra: primeiro o que chega ao
+ * devedor (direta e indireta), depois o que não chega, do que vai mais longe (até o emissor) ao que não foi aberto.
+ * Com as cores do design system, essa ordem só põe lado a lado pares que o validador de paleta aprova (dado-1 e
+ * dado-2 vizinhos ficariam abaixo do piso de distância em visão normal).
  */
 export const PARTES_DO_PL = [
-  ['diretaSemDevedor', 'Direta, sem devedor'],
   ['diretaPorDevedor', 'Direta, com devedor'],
   ['indiretaPorDevedor', 'Indireta, com devedor'],
   ['indiretaAteEmissor', 'Indireta, só até o emissor'],
+  ['diretaSemDevedor', 'Direta, sem devedor'],
   ['naoDetalhada', 'Não detalhada'],
 ];
 

@@ -97,7 +97,7 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
         h('title', null, `${competencia(meses[b.de].competencia)}${b.ate > b.de ? ' a ' + competencia(meses[b.ate].competencia) : ''}: ${incoer ? 'cota declarada igual ao PL (incoerente), fora do desenho; valor na tabela' : 'sem informe em nenhuma fonte'}`)));
         const cabeDepois = x1 + 4 + larguraTexto(texto, 12) <= largura - direita;
         conteudo.push(h(Texto, { key: `ft${chave}${k}`, x: cabeDepois ? x1 + 4 : x0 - 4, y: topo + 10, tam: 12, classe: 'gf-t2',
-          ancora: cabeDepois ? 'start' : 'end', halo: 'var(--cor-dado-fundo)' }, texto));
+          ancora: cabeDepois ? 'start' : 'end', halo: 'var(--cor-superficie)' }, texto));
       });
       for (const regime of Object.keys(REGIMES)) {
         trechos(meses, m => { const r = m.regimes[regime]; return r ? valorDe(m, regime) : null; }).forEach((tr, k) => {
@@ -114,7 +114,7 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
       const iFim = [...meses.keys()].reverse().find(i => valorDe(meses[i]) !== null);
       if (iFim !== undefined) {
         const v = valorDe(meses[iFim]);
-        conteudo.push(h('circle', { key: 'pf' + chave, cx: sx(iFim), cy: sy(v), r: 4, fill: 'var(--cor-dado-1)', stroke: 'var(--cor-dado-fundo)', strokeWidth: 2 }));
+        conteudo.push(h('circle', { key: 'pf' + chave, cx: sx(iFim), cy: sy(v), r: 4, fill: 'var(--cor-dado-1)', stroke: 'var(--cor-superficie)', strokeWidth: 2 }));
       }
       y = base;
       return sy;
@@ -136,7 +136,7 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
       valorDe: valorPl, dominio: tPl, formatoTick: v => numero(v, casasDoPasso(passoPl)), altura: compacto ? 130 : 150 });
     const iFimPl = [...meses.keys()].reverse().find(i => valorPl(meses[i]) !== null);
     if (iFimPl !== undefined) conteudo.push(h(Texto, { key: 'fpl', x: sx(iFimPl) - 6, y: syPl(valorPl(meses[iFimPl])) + 16,
-      tam: 13, peso: 600, ancora: 'end', halo: 'var(--cor-dado-fundo)' },
+      tam: 13, peso: 600, ancora: 'end', halo: 'var(--cor-superficie)' },
     `${milhoes(valorPl(meses[iFimPl]), 1)}${compacto ? '' : ' em ' + competenciaCurta(meses[iFimPl].competencia)}`));
     y += 34;
     if (cotas.length) {
@@ -150,7 +150,7 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
         valorDe: valorCota, dominio: tC, formatoTick: v => numero(v, Math.max(2, casasDoPasso(passo))), altura: compacto ? 110 : 120 });
       const iFimC = [...meses.keys()].reverse().find(i => valorCota(meses[i]) !== null);
       if (iFimC !== undefined) conteudo.push(h(Texto, { key: 'fc', x: sx(iFimC) - 6, y: syC(valorCota(meses[iFimC])) + 16,
-        tam: 13, peso: 600, ancora: 'end', halo: 'var(--cor-dado-fundo)' },
+        tam: 13, peso: 600, ancora: 'end', halo: 'var(--cor-superficie)' },
       `${reais(valorCota(meses[iFimC]))}${compacto ? '' : ' em ' + competenciaCurta(meses[iFimC].competencia)}`));
     }
     // eixo do tempo: janeiros

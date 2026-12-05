@@ -22,11 +22,7 @@ const CSS = `.gf{container-type:inline-size;margin:0;color:var(--cor-texto);font
 .gf .gf-tit{font-size:var(--tam-15);font-weight:600;margin:0 0 4px;color:var(--cor-texto)}
 .gf details{margin-top:8px;font-size:var(--tam-13)}
 .gf summary{cursor:pointer;color:var(--cor-texto-2);min-height:24px}
-.gf .gf-tab{overflow-x:auto}
-.gf table{border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums;font-size:var(--tam-13);margin-top:8px}
-.gf caption{text-align:left;color:var(--cor-texto-2);padding-bottom:4px}
-.gf th,.gf td{padding:4px 12px 4px 0;border-bottom:1px solid var(--cor-filete);text-align:left;vertical-align:top}
-.gf td.n,.gf th.n{text-align:right}
+.gf details .table-wrap{margin-top:8px}
 .gf a:focus-visible{outline:2px solid var(--cor-marca);outline-offset:2px}
 .gf .gf-nota{font-size:var(--tam-12);color:var(--cor-texto-2);margin:8px 0 0}
 @media (forced-colors:active){.gf svg [data-marca]{forced-color-adjust:none}}`;
@@ -67,17 +63,23 @@ export function Figura({ id, titulo, mostrarTitulo = true, cabecalho, descricao,
 }
 
 /**
- * Tabela equivalente: colunas [{ titulo, numero? }] e linhas de células (texto ou nó). A primeira coluna é o
- * cabeçalho da linha (th scope=row).
+ * Tabela equivalente, com a mesma marcação do TabelaDados do design system (componentes/TabelaDados.jsx): região
+ * rolável com rótulo e foco por teclado, caption, th com scope, primeira coluna fixa e números com a classe "numero"
+ * (à direita, algarismos tabulares). O estilo vem do site.css. Não importa o componente porque ele é JSX e os
+ * gráficos são .mjs, para rodarem em node:test sem transpilar.
+ *
+ * colunas: [{ titulo, numero?, unidade? }]; linhas: listas de células (a primeira é o cabeçalho da linha).
  */
 export function Tabela({ legenda, colunas, linhas }) {
-  return h('table', null,
-    h('caption', null, legenda),
-    h('thead', null, h('tr', null, colunas.map((c, i) =>
-      h('th', { key: i, scope: 'col', className: c.numero ? 'n' : undefined }, c.titulo)))),
-    h('tbody', null, linhas.map((l, r) => h('tr', { key: r }, l.map((cel, i) => i === 0
-      ? h('th', { key: i, scope: 'row' }, cel)
-      : h('td', { key: i, className: colunas[i]?.numero ? 'n' : undefined }, cel))))));
+  return h('div', { className: 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': legenda },
+    h('table', { className: 'densa' },
+      h('caption', null, legenda),
+      h('thead', null, h('tr', null, colunas.map((c, i) => h('th', { key: i, scope: 'col',
+        className: [i === 0 ? 'fixa' : null, c.numero ? 'numero' : null].filter(Boolean).join(' ') || undefined },
+      c.titulo, c.unidade ? h(Fragment, null, ' ', h('span', { className: 'unidade-inline' }, `(${c.unidade})`)) : null)))),
+      h('tbody', null, linhas.map((l, r) => h('tr', { key: r }, l.map((cel, i) => i === 0
+        ? h('th', { key: i, scope: 'row', className: 'fixa' }, cel)
+        : h('td', { key: i, className: colunas[i]?.numero ? 'numero' : undefined }, cel)))))));
 }
 
 /**

@@ -44,8 +44,8 @@ export function DevedoresMaiores({ itens, competencia: comp, limite = 10, maximo
     const t = ticks(0, maximo ?? Math.max(...lista.map(d => d.percentualPl)), compacto ? 3 : 4);
     const s = linear([0, t.at(-1)], [colNome, largura - colValor - reservaPonta]);
     const conteudo = [h('defs', { key: 'd' },
-      h(Hachura, { id: ids.padrao + '-m', angulo: 45, fundo: 'var(--cor-dado-1)', traco: 'var(--cor-dado-fundo)', passo: 5 }),
-      h(Hachura, { id: ids.padrao + '-b', angulo: 135, fundo: 'var(--cor-dado-1)', traco: 'var(--cor-dado-fundo)', passo: 4, espessura: 1.75 }))];
+      h(Hachura, { id: ids.padrao + '-m', angulo: 45, fundo: 'var(--cor-dado-1)', traco: 'var(--cor-superficie)', passo: 5 }),
+      h(Hachura, { id: ids.padrao + '-b', angulo: 135, fundo: 'var(--cor-dado-1)', traco: 'var(--cor-superficie)', passo: 4, espessura: 1.75 }))];
     const topo = 4, base = topo + lista.length * linha;
     t.forEach((v, k) => conteudo.push(h('line', { key: 'g' + k, x1: s(v), x2: s(v), y1: topo, y2: base,
       stroke: 'var(--cor-filete)', strokeWidth: 1 })));

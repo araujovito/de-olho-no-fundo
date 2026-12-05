@@ -5,17 +5,19 @@ import { barra100, competencia, linear, milhoes, numero, pct, ticks, casasDoPass
 
 /** Aparência de cada parte: preenchimento, textura e tinta do rótulo dentro da barra. */
 export const ESTILO_DAS_PARTES = {
-  diretaPorDevedor: { cor: 'var(--cor-dado-1)', tinta: 'var(--cor-dado-fundo)' },
-  indiretaPorDevedor: { cor: 'var(--cor-dado-1)', textura: 'listra', tinta: 'var(--cor-dado-fundo)' },
-  diretaSemDevedor: { cor: 'var(--cor-dado-3)', tinta: 'var(--cor-texto)' },
-  indiretaAteEmissor: { cor: 'var(--cor-dado-2)', tinta: 'var(--cor-dado-fundo)' },
+  // tinta: texto dentro do segmento com contraste ≥ 4,5:1 (superfície sobre dado-1 5,26:1 e sobre dado-3 12,59:1;
+  // texto sobre dado-2 4,7:1), pelos valores de docs/design/sistema.md
+  diretaSemDevedor: { cor: 'var(--cor-dado-2)', tinta: 'var(--cor-texto)' },
+  diretaPorDevedor: { cor: 'var(--cor-dado-1)', tinta: 'var(--cor-superficie)' },
+  indiretaPorDevedor: { cor: 'var(--cor-dado-1)', textura: 'listra', tinta: 'var(--cor-superficie)' },
+  indiretaAteEmissor: { cor: 'var(--cor-dado-3)', tinta: 'var(--cor-superficie)' },
   naoDetalhada: { cor: 'var(--cor-dado-fundo)', textura: 'hachura', tinta: 'var(--cor-texto)', rotulo: 'não detalhado' },
 };
 
 const VAO = 2; // espaço da cor do fundo entre segmentos vizinhos
 
 function preenchimento(chave, ids) {
-  const e = ESTILO_DAS_PARTES[chave] ?? { cor: 'var(--cor-dado-3)' };
+  const e = ESTILO_DAS_PARTES[chave] ?? { cor: 'var(--cor-dado-2)' };
   if (e.textura === 'hachura') return `url(#${ids.padrao}-h)`;
   if (e.textura === 'listra') return `url(#${ids.padrao}-l)`;
   return e.cor;
@@ -24,7 +26,7 @@ function preenchimento(chave, ids) {
 function Padroes({ ids }) {
   return h('defs', null,
     h(Hachura, { id: ids.padrao + '-h', angulo: 45 }),
-    h(Hachura, { id: ids.padrao + '-l', angulo: 135, fundo: 'var(--cor-dado-1)', traco: 'var(--cor-dado-fundo)', passo: 5 }));
+    h(Hachura, { id: ids.padrao + '-l', angulo: 135, fundo: 'var(--cor-dado-1)', traco: 'var(--cor-superficie)', passo: 5 }));
 }
 
 /**
@@ -114,7 +116,7 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
         const texto = longo && larguraTexto(longo, 12) + 12 <= w ? longo
           : larguraTexto(porcento, 12) + 10 <= w ? porcento : null;
         if (texto) conteudo.push(h(Texto, { key: `rb${r}-${k}`, x: x0 + 5, y: yb + altB / 2 + 1, tam: 12, peso: 600,
-          halo: e.textura === 'hachura' ? 'var(--cor-dado-fundo)' : undefined,
+          halo: e.textura === 'hachura' ? 'var(--cor-superficie)' : undefined,
           fill: e.tinta ?? 'var(--cor-texto)' }, texto));
       });
     });
