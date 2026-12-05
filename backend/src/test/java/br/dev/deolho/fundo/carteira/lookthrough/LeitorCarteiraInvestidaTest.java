@@ -45,6 +45,30 @@ class LeitorCarteiraInvestidaTest {
     }
 
     @Test
+    void lePrazoESuprimeDetalhesMesmoQuandoEstaoNoXml() {
+        var aplicacao = aplic("195", "10", "300").replace("<APLIC>", "<APLIC><QTDE_DIAS_CONFID>30</QTDE_DIAS_CONFID>");
+        var ativo = "<TIT_AGRO_CRED_PRIV><DESC>segredo</DESC>" + emis("PJ", "02773542000122", "SIGILO")
+                + "<DT_VENC>31/03/2032</DT_VENC>" + aplicacao + "</TIT_AGRO_CRED_PRIV>";
+        var c = ler(cda("66331205000168", "300", ativo));
+        assertThat(c.itens()).singleElement().satisfies(item -> {
+            assertThat(item.restrito()).isTrue();
+            assertThat(item.diasConfidencialidade()).isEqualTo(30);
+            assertThat(item.emissor()).isNull();
+            assertThat(item.quantidade()).isNull();
+            assertThat(item.descricao()).isNull();
+            assertThat(item.vencimento()).isNull();
+            assertThat(item.codigo()).isNull();
+        });
+        assertThat(c.saldo()).isEqualByComparingTo("300");
+        assertThatThrownBy(() -> ler(cda("66331205000168", "300", ativo.replace(">30<", ">-1<"))))
+                .isInstanceOf(DocumentoRecusado.class);
+        assertThatThrownBy(() -> ler(cda("66331205000168", "300", ativo.replace(">30<", "> <"))))
+                .isInstanceOf(DocumentoRecusado.class);
+        assertThatThrownBy(() -> ler(cda("66331205000168", "300", ativo.replace(">30<", ">x<"))))
+                .isInstanceOf(DocumentoRecusado.class);
+    }
+
+    @Test
     void classificaCadaBlocoECodigo() {
         var xml = cda(
                 "66331205000168",

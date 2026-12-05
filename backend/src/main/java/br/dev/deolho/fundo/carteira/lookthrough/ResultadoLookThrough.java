@@ -13,7 +13,7 @@ import java.util.stream.Stream;
  *   <li><b>direta</b>: as posições do próprio fundo que não são cotas de fundos, mais a diferença entre o PL e o
  *       que a CDA declara ({@link #diferencaSaldoPlRaiz});</li>
  *   <li><b>indireta detalhada</b>: cada posição de um fundo investido, na proporção que cabe à raiz;</li>
- *   <li><b>indireta não detalhada</b>: o valor das cotas que não puderam ser abertas, ou a parte delas que a
+ *   <li><b>indireta não detalhada</b>: as posições restritas (sem identificação), o valor das cotas que não puderam ser abertas, ou a parte que a
  *       carteira do investido não explica, sempre com o motivo.</li>
  * </ul>
  * Uma cota aberta não aparece como exposição: aparece o que há dentro dela. Assim nada é contado duas vezes.
@@ -48,6 +48,7 @@ public record ResultadoLookThrough(
         CARTEIRA_NAO_DIVULGADA(true, "o fundo investido não tem CDA ativa na competência"),
         NAO_COLETADO(true, "a CDA do fundo investido não foi coletada"),
         CDA_ILEGIVEL(true, "a CDA do fundo investido existe, mas não pôde ser lida"),
+        POSICOES_RESTRITAS(false, "posições com restrição na CDA, agregadas sem identificação"),
         PL_INCOERENTE(false, "o PL declarado pelo investido não sustenta a divisão proporcional"),
         CICLO(false, "o fundo investido já está no caminho (detém, direta ou indiretamente, quem o detém)"),
         LIMITE_DE_NIVEIS(false, "abaixo do último nível aberto"),

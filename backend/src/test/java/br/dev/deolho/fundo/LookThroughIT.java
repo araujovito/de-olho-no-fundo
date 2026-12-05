@@ -148,6 +148,82 @@ class LookThroughIT {
     }
 
     @Test
+    void publicaSomenteOAgregadoRestritoEmTodosOsNiveis() throws Exception {
+        var cotaRestrita = new Item(
+                1,
+                "NO_SIGILOSO",
+                Classe.COTA_DE_FUNDO,
+                "COD_SIGILOSO",
+                new BigDecimal("200"),
+                BigDecimal.ONE,
+                B,
+                null,
+                "DESC_SIGILOSA",
+                null,
+                30);
+        var creditoRestrito = new Item(
+                1,
+                "NO_SIGILOSO",
+                Classe.CREDITO_PRIVADO,
+                "COD_SIGILOSO",
+                new BigDecimal("500"),
+                BigDecimal.ONE,
+                null,
+                new Item.Emissor(S1, "EMISSOR_SIGILOSO", false),
+                "DESC_SIGILOSA",
+                null,
+                30);
+        var raiz = carteira(
+                R,
+                "1000",
+                1348746,
+                cotaRestrita,
+                item(2, "LISTA_ATIV/COTAS[2]", Classe.COTA_DE_FUNDO, "600", A, null),
+                item(3, "LISTA_ATIV/TIT_PUB[1]", Classe.TITULO_PUBLICO, "200", null, null));
+        var a = carteira(
+                A,
+                "600",
+                2,
+                creditoRestrito,
+                item(2, "LISTA_ATIV/TIT_AGRO_CRED_PRIV[2]", Classe.CREDITO_PRIVADO, "100", null, S2));
+        var carteiras = Carteiras.emMemoria(List.of(raiz, a, CART_B));
+        var r = new LookThrough(LookThrough.Parametros.PADRAO).abrir(raiz, carteiras);
+        assertThat(r.fundosAbertos()).extracting(f -> f.cnpj()).containsExactly(A);
+        assertThat(r.total()).isEqualByComparingTo("1000");
+        assertThat(r.totalIndiretoNaoDetalhado()).isEqualByComparingTo("700");
+        gravado.gravar(
+                LookThroughGravavel.de(r, raiz, carteiras, LookThroughIT::origem, c -> null, List.of()), IMPORTACAO);
+        var p = "/api/fundos/rura11/lookthrough/2026-09";
+        mvc.perform(get(p + "/nao-detalhado"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parcelas[*].motivo", contains("POSICOES_RESTRITAS", "POSICOES_RESTRITAS")))
+                .andExpect(jsonPath("$.parcelas[*].nivel", contains(1, 0)))
+                .andExpect(jsonPath("$.parcelas[*].caminhoXml", contains("LISTA_ATIV", "LISTA_ATIV")));
+        var saida = mvc.perform(get(p + "/emissores"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(saida).contains(S2).doesNotContain(S1, "SIGILOSO", B);
+    }
+
+    @Test
+    void versaoAnteriorASalvaguardaNaoSaiMesmoComVersaoExplicita() throws Exception {
+        gravado.gravar(calculo(), IMPORTACAO);
+        banco.update("update lookthrough_versao set apto_publicacao=false");
+        var p = "/api/fundos/rura11/lookthrough";
+        mvc.perform(get(p)).andExpect(jsonPath("$", empty()));
+        for (var rota : List.of("", "/emissores", "/nao-detalhado", "/ligacoes-de-recuperacao")) {
+            mvc.perform(get(p + "/2026-09" + rota).param("versao", "1")).andExpect(status().isNotFound());
+            mvc.perform(get(p + "/2026-09" + rota)).andExpect(status().isNotFound());
+        }
+        assertThat(gravado.gravar(calculo(), IMPORTACAO.plusSeconds(1)).versao())
+                .isEqualTo(2);
+        mvc.perform(get(p + "/2026-09")).andExpect(status().isOk());
+        mvc.perform(get(p + "/2026-09").param("versao", "1")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void reprocessarAMesmaCompetenciaNaoGravaDeNovo() {
         var primeira = gravado.gravar(calculo(), IMPORTACAO);
         assertThat(primeira).isEqualTo(new LookThroughGravado.Gravacao(SET, 1, true));

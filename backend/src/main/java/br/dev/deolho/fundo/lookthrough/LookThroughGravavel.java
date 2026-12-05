@@ -213,7 +213,8 @@ public record LookThroughGravavel(
 
     /** A regra do cálculo em texto, gravada com cada versão. */
     public static String regra(LookThrough.Parametros p) {
-        return "proporção = valor da cota ÷ PL do investido; até " + p.niveisMaximos() + " nível(is); defasagem "
+        return "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até "
+                + p.niveisMaximos() + " nível(is); defasagem "
                 + "máxima de " + p.defasagemMaximaMeses() + " mês(es); diferença máxima entre PL e posições do "
                 + "investido de " + p.toleranciaSaldoPl().toPlainString() + " do PL";
     }
@@ -311,6 +312,24 @@ public record LookThroughGravavel(
 
         var naoDetalhadas = new ArrayList<NaoDetalhada>();
         for (var n : r.naoDetalhadas()) {
+            if (n.motivo() == Motivo.POSICOES_RESTRITAS) {
+                var fundo = n.caminho().isEmpty()
+                        ? r.cnpjRaiz()
+                        : n.caminho().getLast().investido();
+                naoDetalhadas.add(new NaoDetalhada(
+                        naoDetalhadas.size() + 1,
+                        n.caminho(),
+                        fundo,
+                        nomes.apply(fundo),
+                        n.motivo(),
+                        n.detalhe(),
+                        doc.apply(n.caminho()),
+                        "LISTA_ATIV",
+                        null,
+                        null,
+                        n.valor()));
+                continue;
+            }
             if (n.caminho().isEmpty()) throw new IllegalStateException("parcela não detalhada sem caminho: " + n);
             var ultimo = n.caminho().getLast();
             long documentoId;

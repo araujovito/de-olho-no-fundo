@@ -16,6 +16,7 @@ import java.util.Objects;
  * @param valorDeclarado    {@code MERC_POS_FIM}, com o sinal do documento
  * @param quantidade        {@code QTDE_POS_FIM}, quando houver (em cotas: as cotas detidas)
  * @param cnpjFundoInvestido só em {@link Classe#COTA_DE_FUNDO}
+ * @param diasConfidencialidade prazo declarado no XML; não libera detalhes pela passagem do tempo
  * @param emissor           quem a CDA declara como emissor; num CRA é a securitizadora, nunca o devedor
  */
 public record Item(
@@ -28,13 +29,52 @@ public record Item(
         String cnpjFundoInvestido,
         Emissor emissor,
         String descricao,
-        LocalDate vencimento) {
+        LocalDate vencimento,
+        int diasConfidencialidade) {
+
+    public Item(
+            int ordem,
+            String caminho,
+            Classe classe,
+            String codigo,
+            BigDecimal valorDeclarado,
+            BigDecimal quantidade,
+            String cnpjFundoInvestido,
+            Emissor emissor,
+            String descricao,
+            LocalDate vencimento) {
+        this(
+                ordem,
+                caminho,
+                classe,
+                codigo,
+                valorDeclarado,
+                quantidade,
+                cnpjFundoInvestido,
+                emissor,
+                descricao,
+                vencimento,
+                0);
+    }
+
+    public boolean restrito() {
+        return diasConfidencialidade > 0;
+    }
 
     public Item {
         Objects.requireNonNull(caminho);
         Objects.requireNonNull(classe);
         Objects.requireNonNull(valorDeclarado);
-        if ((classe == Classe.COTA_DE_FUNDO) != (cnpjFundoInvestido != null))
+        if (diasConfidencialidade < 0) throw new IllegalArgumentException("prazo de confidencialidade negativo");
+        if (diasConfidencialidade > 0) {
+            // A posição continua no saldo, mas não carrega atributos da linha que permitam identificá-la.
+            codigo = null;
+            quantidade = null;
+            cnpjFundoInvestido = null;
+            emissor = null;
+            descricao = null;
+            vencimento = null;
+        } else if ((classe == Classe.COTA_DE_FUNDO) != (cnpjFundoInvestido != null))
             throw new IllegalArgumentException("CNPJ do fundo investido só em cotas, e sempre nelas: " + caminho);
     }
 
