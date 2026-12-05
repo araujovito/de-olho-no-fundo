@@ -128,10 +128,10 @@ class MotorConciliacaoLimitesTest {
     }
 
     @Test
-    void tituloDeDescricaoLivreComEmissorEhCredito() {
+    void tituloDeDescricaoLivreComCodigoDeCreditoEhCredito() {
         var c = new Cenario();
         c.posicoes.add(new OutroAtivo(1, "LISTA_ATIV/DEMAIS_N_CODIF[1]", 999, "CRA PRÉ C/ FLUXO", Optional.of(SECURITIZADORA),
-                Natureza.ATIVO, new BigDecimal("10000000"), APLICACAO));
+                Natureza.ATIVO, new BigDecimal("10000000"), new Aplicacao(48, null, 0, null)));
         c.posicoes.add(new OutroAtivo(2, "LISTA_ATIV/DEMAIS_N_CODIF[2]", 999, "VALORES A RECEBER", Optional.empty(),
                 Natureza.ATIVO, new BigDecimal("20000000"), APLICACAO));
         c.posicoes.add(new OutroAtivo(3, "LISTA_ATIV/DEMAIS_N_CODIF[3]", 999, "VALORES A PAGAR", Optional.of(SECURITIZADORA),
@@ -141,6 +141,40 @@ class MotorConciliacaoLimitesTest {
         assertThat(r.pares()).extracting(MotorConciliacaoLimitesTest::resumo).containsExactly("2:A→1");
         assertThat(r.sobrasCda()).extracting(s -> s.posicao().ordem(), SobraCda::motivo).containsExactly(
                 tuple(2, MotivoSobraCda.CAIXA_E_EQUIVALENTES), tuple(3, MotivoSobraCda.CAIXA_E_EQUIVALENTES));
+    }
+
+    /**
+     * O emissor não decide se é crédito: uma compromissada (147) e um depósito a prazo (sem código de aplicação) têm
+     * emissor e ficam como caixa e equivalentes; um CRI só com código (152) não tem emissor e é crédito.
+     */
+    @Test
+    void creditoForaDoBlocoEhDecididoPeloCodigoDeAplicacao() {
+        var c = new Cenario();
+        c.posicoes.add(new OutroAtivo(1, "LISTA_ATIV/DEMAIS_N_CODIF[1]", 999, "CRA COMP POS REVERSE",
+                Optional.of(SECURITIZADORA), Natureza.ATIVO, new BigDecimal("10000000"), new Aplicacao(147, null, 0, null)));
+        c.posicoes.add(new OutroAtivo(2, "LISTA_ATIV/DEP_PRAZO_TIT_IF[1]", 50, "depósito a prazo",
+                Optional.of(SECURITIZADORA), Natureza.ATIVO, new BigDecimal("20000000"), APLICACAO));
+        c.posicoes.add(new OutroAtivo(3, "LISTA_ATIV/DEMAIS_CODIF[1]", 18, "código 22E1056953", Optional.empty(),
+                Natureza.ATIVO, new BigDecimal("30000000"), new Aplicacao(152, null, 0, null)));
+        c.posicoes.add(new OutroAtivo(4, "LISTA_ATIV/DEMAIS_CODIF[2]", 18, "código 22E1056954", Optional.empty(),
+                Natureza.PASSIVO, new BigDecimal("40000000"), new Aplicacao(152, null, 0, null)));
+        var r = c.linha("A", "CRA", "Pré", "14.80", "10.0", "10.0").linha("B", "CRA", "Pré", "14.80", "20.0", "20.0")
+                .linha("C", "CRI", "IPCA+", "8.67", "30.0", "30.0").linha("D", "CRI", "IPCA+", "8.67", "40.0", "40.0")
+                .conciliar();
+        assertThat(r.pares()).extracting(MotorConciliacaoLimitesTest::resumo).containsExactly("2:C→3");
+        assertThat(r.sobrasCda()).extracting(s -> s.posicao().ordem(), SobraCda::motivo).containsExactly(
+                tuple(1, MotivoSobraCda.CAIXA_E_EQUIVALENTES), tuple(2, MotivoSobraCda.CAIXA_E_EQUIVALENTES),
+                tuple(4, MotivoSobraCda.CAIXA_E_EQUIVALENTES));
+    }
+
+    /** A Kinea e a XP rotulam as cotas de fundo como FIDC; elas entram na etapa das cotas como as de FIAGRO. */
+    @Test
+    void cotaRotuladaFidcConciliaComoCota() {
+        var r = new Cenario().cota("11111111000111", "10300000").cota("22222222000122", "50000000")
+                .linha("FIDC Eurochem", "FIDC", "CDI+", "3.00", "10.0", "16.7")
+                .linha("Fiagro X", "FIAGRO", "CDI+", "3.00", "50.0", "83.3").conciliar();
+        assertThat(r.pares()).extracting(MotorConciliacaoLimitesTest::resumo).containsExactly("3:FIDC Eurochem→1",
+                "3:Fiagro X→2");
     }
 
     // ------------------------------------------------------------------ cotas

@@ -60,7 +60,13 @@ import java.util.*;
 public class MotorConciliacao {
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
     private static final Set<String> TIPOS_DE_CREDITO = Set.of("CRA", "CRI", "CPR");
-    private static final String TIPO_COTA = "FIAGRO";
+    /** {@code COD_TP_APLIC} de título de crédito fora do bloco TIT_AGRO_CRED_PRIV (ver {@link PosicaoCda.Natureza}). */
+    private static final Set<Integer> CODIGOS_DE_CREDITO_FORA_DO_BLOCO = Set.of(48, 152);
+    /**
+     * Cotas de fundo, como as gestoras as rotulam: o Itaú escreve "FIAGRO"; a Kinea e a XP, "FIDC" (classes de
+     * Fiagro ou FIDC de direitos creditórios). Na CDA as duas são {@code COTAS} com o CNPJ do fundo.
+     */
+    private static final Set<String> TIPOS_DE_COTA = Set.of("FIAGRO", "FIDC");
     /** Até 6 linhas de cota do mesmo devedor (57 formas de somar). Nos relatórios reais, o máximo é 3. */
     static final int MAX_LINHAS_POR_DEVEDOR = 6;
     /**
@@ -508,15 +514,19 @@ public class MotorConciliacao {
         }
 
         private boolean cota(Linha l) {
-            return l.tipo().filter(TIPO_COTA::equals).isPresent();
+            return l.tipo().filter(TIPOS_DE_COTA::contains).isPresent();
         }
 
-        /** Título de crédito: codificado, ou com descrição livre e emissor declarado (CRA pré, CRI isento). */
+        /**
+         * Título de crédito: codificado em TIT_AGRO_CRED_PRIV, ou um título de crédito fora dele, pelo código de
+         * aplicação (48 e 152: CRA pré e CRI com descrição livre, ou CRI só com o código). O emissor não decide: uma
+         * operação compromissada e um depósito a prazo também têm emissor e não são crédito a um devedor do agro.
+         */
         private boolean credito(PosicaoCda p) {
             return p instanceof PosicaoCda.CreditoPrivado
-                    || (p instanceof PosicaoCda.OutroAtivo o
-                            && o.natureza() == PosicaoCda.Natureza.ATIVO
-                            && o.emissor().isPresent());
+                    || (p instanceof PosicaoCda.OutroAtivo o && o.natureza() == PosicaoCda.Natureza.ATIVO
+                    && o.aplicacao().tipoAplicacao() != null
+                    && CODIGOS_DE_CREDITO_FORA_DO_BLOCO.contains(o.aplicacao().tipoAplicacao()));
         }
 
         private boolean cota(PosicaoCda p) {
