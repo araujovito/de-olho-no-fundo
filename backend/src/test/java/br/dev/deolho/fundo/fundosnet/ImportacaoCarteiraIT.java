@@ -90,7 +90,8 @@ class ImportacaoCarteiraIT {
 
     @BeforeEach
     void limpar() {
-        banco.execute("truncate documento_fundosnet, documento_fundosnet_divergente, verificacao_documento, "
+        banco.execute("truncate rastreabilidade_trimestral, documento_fundosnet, documento_fundosnet_divergente, "
+                + "verificacao_documento, "
                 + "carteira_cda, posicao_cda");
         FUNDOS_NET.pedidos.clear();
     }
