@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: de-olho-no-fundo
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:5432/fundos}
+    username: ${SPRING_DATASOURCE_USERNAME:fundo}
+    password: ${SPRING_DATASOURCE_PASSWORD:fundo_local}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
