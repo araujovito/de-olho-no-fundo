@@ -30,7 +30,10 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref == 'refs/heads/main' && github.event.before) || 'origin/main' }}
       - run: mvn -B -ntp -f backend/pom.xml verify
       - run: docker compose config --quiet
-      - run: docker compose up --build --wait --wait-timeout 120
+      # A imagem do backend reaproveita o ~/.m2 do passo anterior (ver backend/Dockerfile): sem isso, o build
+      # baixava tudo do Maven Central de novo e falhava com HTTP 429. O nome é o que o Compose daria à imagem.
+      - run: docker buildx build --load --build-context m2="$HOME/.m2" -t de-olho-no-fundo-backend backend
+      - run: docker compose up --wait --wait-timeout 120
       - run: curl --fail --silent --show-error http://127.0.0.1:8797/actuator/health
       - if: failure()
         run: docker compose logs --no-color
