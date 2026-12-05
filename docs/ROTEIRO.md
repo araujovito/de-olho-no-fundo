@@ -1,69 +1,205 @@
-# De Olho no Fundo | Roteiro v2
+# De Olho no Fundo | Roteiro v3
 
-**Objetivo:** abrir o RURA11 no celular e, em até 30 segundos, entender o que há na carteira de crédito, quem deve o dinheiro quando a fonte permite identificar, qual é a exposição e de quando são os dados. O projeto é independente, usa dados públicos e também serve como portfólio Java para a vaga-alvo da ANBIMA. Não é recomendação de investimento.
+> **Produto:** abrir o RURA11 no celular e, em 30 segundos, saber **quem deve dinheiro ao fundo**, quanto do patrimônio está com cada devedor, o que mudou desde o último trimestre e **onde a própria gestora e o documento entregue à CVM não dizem a mesma coisa**. Cada número leva à página e ao trecho do documento oficial de onde saiu.
+>
+> **Por que existe:** a qualidade do crédito dentro da carteira é o que move o valor de um Fiagro, e hoje ela está espalhada em documentos que não conversam entre si. O projeto é também o portfólio para a vaga-alvo **ANBIMA: Analista Desenvolvedor Java Júnior**. O assunto (conciliação de informação regulatória de fundos, com rastreabilidade) é o próprio domínio da vaga.
+>
+> **Não é** recomendação de investimento nem avaliação de crédito. O site mostra o que os documentos dizem e onde eles divergem, sem nota de risco própria.
 
-**Recorte inicial:** um FIAGRO (RURA11), uma competência mensal para validar dados patrimoniais e uma competência de carteira para validar exposições. As competências podem ser diferentes e devem aparecer separadas. Sem misturar dados da Walprint ou do Ecalc. Sem login, ranking geral, alertas ou AWS no MVP.
+Este roteiro substitui o v2 (commit `0eaefb3`, de 04/12/2026) e **preserva tudo o que o v2 já entregou e validou**. O que muda vem de uma investigação feita em 04/12/2026, descrita na seção 2.
 
-## Fases e critérios de aceite
+---
 
-### 0. Fundação | parcialmente validada
+## 1. A empresa: orquestração de agentes
 
-- [x] Java 21 e Spring Boot com Maven, PostgreSQL 16 e migração Flyway.
-- [x] API respondeu `UP`; migração aplicada e duas verificações de integração passaram contra PostgreSQL real na nuvem, com inicialização independente do Docker.
-- [x] Compose, Redis 7 disponível para uso futuro e definição de CI preparados.
-- [ ] Validar a subida ponta a ponta por Docker Compose. Publicar no repositório pessoal `araujovito/de-olho-no-fundo` e confirmar a execução verde no GitHub Actions. Não incluir dados pessoais, arquivos crus desnecessários ou segredos.
+O projeto é tocado como uma empresa enxuta. Cada agente tem cargo, responsabilidade e critério de entrega. **Thoth é o P.O.**: mantém o backlog, define o aceite de cada fase e revisa cada entrega antes de ela chegar ao Vitor. **Vitor é o dono do produto**: aprova a direção, testa e dá o veredito final.
 
-**Pronto quando:** o app sobe pelo README a partir de ambiente limpo, aplica a migração e o CI executa o teste original com Testcontainers e o teste de subida. Não confundir a validação local do banco com CI verde.
+| Cargo | Responsabilidade | Entra |
+|---|---|---|
+| **P.O. (Thoth)** | Backlog, prioridade, critérios de aceite, revisão de cada entrega, decisões de escopo, registro de decisões | Sempre |
+| **Engenheiro de Dados** | Coleta na CVM e no Fundos.NET, arquivo cru versionado, parsers de XML e CSV, importadores idempotentes | Fases 1, 2, 5 |
+| **Engenheiro de Documentos** | Extração de tabelas de PDF por coordenada, autoverificação da extração, perfis de layout | Fase 2 |
+| **Backend** | Java 21 + Spring Boot: motor de conciliação, regras, API, contratos | Fases 3 em diante |
+| **Analista de Crédito** | Papéis de crédito (emissor, securitizadora, devedor, lastro), interpretação de divergências, linha do tempo de devedores, *look-through* | Fases 2, 3, 5 |
+| **Frontend** | Next.js/React, mobile primeiro: página do fundo, devedor, divergências, proveniência | Fases 4 em diante |
+| **QA** | Testes, conferência contra fonte oficial, **teste fora da amostra**, auditoria manual de pares conciliados | Toda fase, antes do aceite |
+| **DevOps** | Docker, CI, publicação, custo | Fases 0 e 7 |
 
-### 1. Informe mensal do RURA11 | importação manual validada
+**Regras da empresa** (iguais ao v2, mais duas):
+1. Nenhuma entrega vai ao Vitor sem passar pelo P.O., que confere o critério de aceite da fase.
+2. Nenhum agente decide escopo sozinho; mudança de prioridade passa pelo P.O.
+3. Nenhum número sem fonte, competência e data de coleta visíveis.
+4. O Vitor recebe o resumo da fase pronta e aprova (ou pede ajuste) em uma mensagem.
+5. **Uma fase por vez, sem trabalho paralelo duplicado.** Antes de mexer em arquivo, conferir `git status`: mais de um agente usa este repositório.
+6. **Regra calibrada em um mês é testada em outro.** Tolerâncias e heurísticas só valem depois de passar em competências que não serviram para construí-las.
 
-- [x] Usar o [Informe Mensal FIAGRO da CVM](https://dados.cvm.gov.br/dataset/fiagro-doc-inf_mensal). Validar o ZIP e o dicionário antes de fixar o layout. Identificar o fundo por CNPJ e preservar os identificadores de classe/subclasse quando a fonte os trouxer; não usar o ticker como chave do informe.
-- [x] Importar uma competência e comparar patrimônio líquido, valor patrimonial por cota e número de cotistas com o informe oficial do mesmo recorte. Registrar competência, URL, hash do arquivo, data de coleta e data de publicação ou entrega quando disponíveis.
-- [x] Gravar com chave única e escrita transacional. Repetir o mesmo arquivo não duplica; reapresentação validada substitui a versão vigente, mantendo a trilha anterior. Arquivo inválido ou falha da CVM mantém os últimos dados válidos e registra a falha.
-- [x] Preparar o comando para revisitar os 12 meses publicados sem fabricar cotas diárias.
-- [ ] Homologar o Compose e executar uma rodada da janela completa antes de instalar o agendamento semanal; não está ativado.
+## 2. O que a investigação de 04/12/2026 mudou
 
-**Pronto quando:** os três números batem com a fonte oficial; duas importações idênticas mantêm a mesma quantidade de registros; o teste de reapresentação altera só a observação correta; falha de leitura não vira zero.
+Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão descritos na seção 3.
 
-### 2. Carteira de crédito e primeira API útil
+1. **O RURA11 não está no Informe Diário nem na CDA dos dados abertos da CVM.** No `cda_fi_202610` ele aparece só como ativo na carteira de outros fundos. O item do v2 que manda "inspecionar o CDA da CVM para FIAGRO" não encontra o fundo ali.
+2. **A CDA do RURA11 existe no Fundos.NET**, entregue a cada trimestre como XML (`urn:cda`): dez/2025, mar/2026, jun/2026, set/2026. Traz 46 CRAs com CNPJ da **securitizadora**, vencimento, indexador, taxa e valor, e 18 posições em cotas de outros Fiagros por CNPJ. **Não traz o devedor.**
+3. **O Relatório Gerencial mensal (PDF) traz a tabela por devedor**: setor, região, garantia, tipo, indexador, taxa, R$ e %PL, com cerca de 55 a 57 devedores. **Não traz CNPJ** de ninguém.
+4. **A ligação entre devedor e ativo funciona.** Uma prova de conceito extraiu a tabela do PDF pela posição das palavras e conciliou com a CDA em cinco etapas:
 
-- [ ] Inspecionar o arquivo estruturado do [CDA da CVM](https://dados.cvm.gov.br/dataset/fi-doc-cda) para FIAGRO antes de definir chave de posição ou automatizar. A obrigação é trimestral, em até 45 dias, conforme o [Anexo VI, art. 33](https://conteudo.cvm.gov.br/export/sites/cvm/legislacao/resolucoes/anexos/100/resol175consolid_Anexo06.pdf). Um ZIP por mês não significa carteira nova todo mês.
-- [ ] Conciliar uma competência do RURA11 com o [CDA oficial de setembro de 2026](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746): conferir patrimônio, valor de uma posição e seu peso no patrimônio da **mesma** competência e série. Não presumir que o CSV reproduz todos os detalhes sem verificar.
-- [ ] Preservar **emissor**, **devedor/lastro** e **instrumento** como papéis distintos. Somente vincular um devedor quando houver evidência com identificador e data; o [CRA das demonstrações financeiras do fundo](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=22) é um exemplo. Não juntar pelo nome da securitizadora. Permitir múltiplos devedores sem atribuir a exposição integral a cada um; manter “devedor não identificado” ou “exposição indireta” quando não houver base para detalhar.
-- [ ] Entregar API Spring Boot de perfil e carteira por fundo e competência. Retornar estado de divulgação, fonte e datas junto com os valores. Tratar posição confidencial, não disponível e valor zero como casos distintos.
+   | Trimestre | Linhas extraídas | Soma das linhas × TOTAL do relatório | Valor conciliado |
+   |---|---|---|---|
+   | dez/2025 | 69 | +R$ 0,1 mi | 100% |
+   | mar/2026 | 68 | −R$ 0,2 mi | 98,5% |
+   | jun/2026 | 69 | R$ 0,0 | 94,5% |
+   | set/2026 | 71 | −R$ 0,3 mi | 100% (menos R$ 0,1 mi) |
 
-**Pronto quando:** um cliente consulta a carteira, consegue rastrear ao menos uma posição à origem oficial e os testes cobrem atribuição de papéis, competência, campo faltante e ausência de dupla contagem.
+   Em todos os quatro, o TOTAL do relatório é igual ao PL da CDA. As regras foram montadas em set/2026; dez, mar e jun serviram de teste fora da amostra e expuseram dois defeitos de extração, já corrigidos (cabeçalho sem a coluna "Taxa" e garantia longa invadindo a coluna "Tipo").
+5. **As duas fontes divergem, e a divergência é informação:**
+   - a taxa difere em vários CRAs (Frialto: 6,50% no relatório × 5% na CDA; José Domingos Lot: 5% × 2%);
+   - Leal, set/2026: R$ 19,4 mi no relatório, mas %PL de 1,7%, que corresponde aos R$ 27,8 mi da CDA;
+   - Consentini, jun/2026: R$ 75,8 mi × R$ 72,2 mi, com a mesma taxa;
+   - mar/2026: a cota que em setembro é da Portal Agro aparece dividida entre "Biotrop" e "Portal Agro".
+6. **Cerca de 42% do PL está em cotas de outros Fiagros.** Para chegar às empresas, é preciso abrir esses fundos também.
+7. **Antes de 05/2025** o RURA11 reportava como FII: `FII/DOC/INF_TRIMESTRAL` tem a carteira ativo a ativo até 31/03/2025. A série do informe mensal de Fiagro na CVM começa em 05/2025.
+8. **Universo comparável:** o informe de 10/2026 lista 316 Fiagros, 37 deles abertos ao público geral e negociados em bolsa.
 
-### 3. Página do RURA11 | MVP
+## 3. Ativos herdados
 
-- [ ] Fazer uma página Next.js/React simples, mobile primeiro. Mostrar patrimônio, valor patrimonial por cota e maiores exposições divulgadas. Exibir competência, última coleta e fonte em cada bloco. Se o relatório é parcial, sinalizar que a lista não representa a carteira inteira.
-- [ ] Mostrar comparações entre competências apenas quando ambas as observações forem comparáveis. Não tratar posição confidencial ou ausente como saída de carteira.
-- [ ] Fazer teste de uso no celular: identificar as maiores exposições, dizer de quando são e abrir a documentação oficial.
+- **Do v2 (Thoth):** Fase 0 quase pronta; Fase 1 com importação manual validada (out e set/2026), versões por (classe, competência, versão), SHA-256 do arquivo, reapresentação sem apagar histórico, e o achado de que `BRRURAR01M16` é o recibo RURA13, não a cota RURA11 (`BRRURACTF004`).
+- **Da investigação:** uma prova de conceito descartável, em Python, mantida fora do repositório. Ela serve de especificação executável para a Fase 3, que a reimplementa em Java; não é código a ser portado linha a linha.
 
-**Pronto quando:** Vitor consegue cumprir as três ações sem ajuda em 30 segundos. Thoth revisa a evidência, demonstra o fluxo e aguarda aprovação antes de avançar.
+---
 
-### 4. Cotação de bolsa, posição pessoal e comparador
+## 4. Backlog: fases e critérios de aceite
 
-- [ ] Trazer preço de fechamento por arquivo oficial ou provedor autorizado; sem robô no site. Mostrar data de pregão e manter o preço separado do valor patrimonial. Se houver ágio/deságio, exibir as duas datas e não supor contemporaneidade.
-- [ ] Separar variação do preço de retorno total. Para calcular retorno total, validar proventos, amortizações e ajustes; se faltarem dados, omitir o cálculo. [B3: COTAHIST](https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/mercado-a-vista/cotacoes-historicas/).
-- [ ] Guardar a quantidade de cotas apenas no navegador. Nunca colocar a posição ou meta real do Vitor no repositório, no servidor ou nos testes públicos.
-- [ ] Incluir dois ou três FIAGROs de crédito comparáveis. Só fazer ranking quando houver período, método de cálculo e cobertura comparáveis. Adiar a watchlist maior.
+### Fase 0: Fundação | quase pronta (v2)
+**Responsáveis:** P.O. + DevOps
+- [x] Java 21, Spring Boot, Maven, PostgreSQL 16, Flyway, Redis 7 disponível, Compose, CI definido.
+- [ ] Subida ponta a ponta pelo Compose em ambiente limpo; publicar em `araujovito/de-olho-no-fundo`; CI verde no GitHub Actions.
+- [ ] **Guardas de qualidade desde o início:** ArchUnit para as fronteiras entre módulos (coleta, extração, conciliação, API), PITest com limite mínimo de mutação nos módulos de regra, e formatação verificada no CI.
+- **Pronto quando:** o app sobe pelo README a partir de ambiente limpo, o CI fica verde e um teste de arquitetura falha se a API importar a camada de coleta diretamente.
 
-**Pronto quando:** a tela distingue as séries e uma comparação explica o período, a metodologia e o que não pode ser comparado.
+### Fase 1: Informe mensal | importação validada (v2)
+**Responsáveis:** Eng. de Dados + QA
+- [x] Informe Mensal FIAGRO da CVM: PL, cota patrimonial e cotistas conferidos com a ficha oficial; reimportação idempotente; reapresentação versionada.
+- [ ] Homologar o Compose e uma rodada da janela de 12 meses antes de agendar.
+- [ ] **Série longa:** juntar `FII/DOC/INF_MENSAL` e `INF_TRIMESTRAL` (até 03/2025) ao `FIAGRO/DOC/INF_MENSAL` (desde 05/2025). Verificar onde está abril/2025; se não existir, a lacuna aparece como lacuna.
+- **Pronto quando:** a série de PL e cota patrimonial cobre desde a entrada em bolsa (2022), com a fonte de cada ponto e as lacunas declaradas.
 
-### 5. Publicação e portfólio
+### Fase 2: Coleta e extração da carteira (nova)
+**Responsáveis:** Eng. de Dados + Eng. de Documentos + Analista de Crédito + QA
+- [ ] **Coletor do Fundos.NET:** listar os documentos do fundo (`pesquisarGerenciadorDocumentosDados?cnpjFundo=`), baixar (`downloadDocumento?id=`) e guardar o arquivo cru com id, categoria, competência, data de entrega e SHA-256. Ritmo espaçado, repetição com espera crescente, nunca dois downloads do mesmo id. **Antes de automatizar:** registrar as condições de uso do Fundos.NET. A interface não é uma API documentada e pode mudar sem aviso.
+- [ ] **Parser da CDA (XML `urn:cda`):** tipos Java (records) para cada bloco (`TIT_PUB`, `TIT_AGRO_CRED_PRIV`, `COTAS`, `DEMAIS_N_CODIF`); procurar o XSD oficial e validar contra ele quando existir. Valores em `BigDecimal`, vírgula decimal tratada no parser, nunca no domínio.
+- [ ] **Extrator do Relatório Gerencial (PDF):** Apache PDFBox com coordenadas de cada palavra. Colunas de texto livre separadas pela fronteira do cabeçalho; colunas numéricas reconhecidas pelo **formato do valor** (tipo, indexador, taxa, R$, %PL), não pela posição. Notas de rodapé descartadas pela altura da fonte. O layout é tratado como **perfil por gestora**, para que um segundo layout seja um perfil novo, não um `if`.
+- [ ] **Autoverificação da extração**, que barra a importação quando falha: soma das linhas = TOTAL declarado (tolerância do arredondamento); TOTAL = PL da CDA da mesma data; R$/PL coerente com %PL linha a linha (incoerência vira divergência registrada, não erro).
+- [ ] **Proveniência fina:** cada célula extraída guarda documento, página e retângulo da palavra; cada posição da CDA guarda o caminho do nó XML.
+- [ ] **Papéis distintos** (regra do v2, mantida): instrumento, securitizadora (emissora do CRA) e devedor nunca se confundem. Um devedor pode ter vários instrumentos e um instrumento pode ter mais de um devedor.
+- **Pronto quando:** os quatro trimestres com CDA (dez/2025 a set/2026) e os 12 relatórios mensais são coletados, extraídos e passam na autoverificação; um teste com o PDF real de cada trimestre falha se uma única linha sumir.
 
-- [ ] Antes de publicar dados ou derivadas, registrar condições de reutilização e atribuição da fonte. No README, incluir diagrama, comandos, evidência do CI e uma demo curta.
-- [ ] Definir versão suportada do framework, monitoramento, capacidade de restauração e orçamento antes de provisionar AWS. Não tratar plano gratuito ou alerta de orçamento como trava de cobrança. Ativar cache, fila, alertas ou serviços extras apenas com necessidade demonstrada.
-- [ ] Preparar uma demo de entrevista: importar o mesmo arquivo duas vezes, explicar chave única/transação, simular reapresentação e mostrar por que emissor e devedor não são a mesma entidade. Descrever em termos honestos o trabalho em Java, SQL, Maven, testes e CI; não listar tecnologias não usadas como se tivessem sido implementadas. Post no LinkedIn só após aprovação do rascunho.
+### Fase 3: Motor de conciliação (nova, o centro técnico do projeto)
+**Responsáveis:** Backend + Analista de Crédito + QA
+- [ ] **Conciliação em etapas, da regra mais estrita à mais frouxa.** Cada par guarda a etapa que o casou e a evidência:
+  1. mesma taxa e valor dentro do arredondamento do relatório;
+  2. só valor (CDA sem taxa, ou taxa divergente entre as fontes);
+  3. cota de Fiagro por valor relativo (as fontes avaliam a cota de jeitos diferentes);
+  4. várias linhas do relatório que somam um único ativo da CDA (séries de CRA, tranches de cota);
+  5. mesma taxa, com o %PL do relatório batendo com a CDA.
 
-## Como trabalhar
+  O que não fecha fica **não conciliado**. Nenhuma etapa adivinha.
+- [ ] **Atribuição ótima, não gulosa:** algoritmo húngaro (custo = erro normalizado) dentro de cada etapa, implementado e testado no projeto. O número de candidatos por linha vira a medida de ambiguidade e define a confiança (alta, média, baixa).
+- [ ] **Livro de divergências:** taxa diverge, valor diverge, %PL incoerente com R$, linha agregada, nome trocado entre trimestres. Cada divergência traz os dois lados com proveniência e redação neutra ("o relatório informa X; a CDA informa Y").
+- [ ] **Terceira fonte como gabarito:** as Demonstrações Financeiras anuais (Fundos.NET, por exemplo o id 1329258, ref. 30/06/2026) listam os CRAs. A QA usa a DF de jun/2026 para auditar manualmente uma amostra de pares e medir **falsos pares**, não só cobertura.
+- [ ] **Testes que chamam atenção pelo método:**
+  - testes de propriedade (jqwik): permutar as linhas não muda o resultado; dividir um ativo em tranches é recomposto pela etapa 4; nenhum ativo da CDA é usado duas vezes;
+  - arquivos de referência (*golden files*) dos quatro trimestres reais;
+  - protocolo fora da amostra documentado: a tolerância de cada etapa é escolhida em um trimestre e avaliada nos outros, e o resultado vai para `docs/conciliacao.md`;
+  - mutação (PITest) no módulo de regras, com limite no CI.
+- **Pronto quando:** nos quatro trimestres, ≥ 94% do valor está conciliado (o patamar da prova de conceito); a auditoria contra a DF de jun/2026 não encontra par falso na amostra; toda sobra aparece no livro de divergências com o motivo.
 
-- **Vitor:** dono do produto, aprova a direção e o aceite de fase.
-- **Thoth (P.O.):** organiza o backlog, define o aceite e revisa as entregas.
-- **Dados e domínio:** validam fontes, layout, identificação de série e papéis de crédito. **Backend:** Java, SQL e contratos. **Frontend:** tela mobile. **QA:** compara com fontes e testa reapresentação/falhas. **DevOps:** busca reprodução local e CI antes do deploy. As funções entram quando a fase precisa, sem criar trabalho paralelo duplicado.
-- Uma fase por vez. Em cada entrega: mostrar o que mudou, teste executado e o que ainda falta. Não inventar dados; usar exemplos fictícios apenas em testes identificados.
+### Fase 4: Página do RURA11 | MVP
+**Responsáveis:** Frontend + Backend + QA
+- [ ] Página mobile primeiro: PL, cota patrimonial, **exposição por devedor** (R$, %PL, setor, região, garantia, instrumento, securitizadora), concentração (top 5, top 10), competência de cada bloco e fonte.
+- [ ] **Proveniência visível:** tocar em um número abre o documento oficial na página certa, com o trecho destacado (retângulo guardado na Fase 2).
+- [ ] **Linha do tempo do devedor:** quando entrou, como o valor mudou, quando passou a ter provisão (texto do relatório), quando saiu.
+- [ ] **Selo de divergência** onde as fontes discordam, com os dois lados.
+- [ ] Meses sem CDA mostram só o relatório, com o aviso de que a ligação ao ativo vem do último trimestre.
+- **Pronto quando:** o Vitor, no celular e sem ajuda, encontra os cinco maiores devedores, diz de quando é o dado, abre o documento de origem de um deles e acha uma divergência, tudo em 30 segundos cada. Thoth revisa e demonstra antes do aceite.
 
-**Validação já feita:** importação real de outubro (1 versão nova, 0 na repetição) e setembro (1 versão), API conferida com as fichas oficiais e oito testes aprovados com PostgreSQL 16 isolado, usando inicialização independente do Docker.
+### Fase 5: *Look-through*, abrir os Fiagros dentro do Fiagro
+**Responsáveis:** Eng. de Dados + Analista de Crédito + Backend
+- [ ] Aplicar coleta, extração e conciliação às cotas de Fiagro que o RURA11 tem (cerca de 42% do PL), começando pelas maiores.
+- [ ] Exposição indireta proporcional à participação, separada da direta e **sem dupla contagem**; quando o fundo investido não divulga carteira, a parcela aparece como "exposição indireta não detalhada".
+- [ ] Os casos de recuperação (Consentini → Fiagro TPUO, Portal Agro → Fiagro Jatobá) ganham a ligação entre o CRA original e o veículo que o sucedeu.
+- **Pronto quando:** a exposição por devedor soma direta + indireta, e a parcela não detalhada aparece com seu tamanho.
 
-**Próxima ação:** homologar o Compose no computador de casa e validar o CI depois de publicar no repositório pessoal. A carteira fica para a próxima fase, após aceite.
+### Fase 6: Cotação, posição pessoal e comparador (v2, Fase 4)
+**Responsáveis:** Eng. de Dados + Backend + Frontend
+- [ ] Preço de fechamento por arquivo oficial ou provedor autorizado, separado do valor patrimonial; ágio/deságio só com as duas datas visíveis. **Verificar a licença antes de publicar:** em outro projeto (B3 Quant) ficou registrado que a B3 veda a redistribuição dos dados.
+- [ ] Variação de preço separada de retorno total; sem proventos validados, sem retorno total.
+- [ ] Quantidade de cotas só no navegador; nunca a posição do Vitor no repositório, no servidor ou em testes públicos.
+- [ ] Comparador com 2 ou 3 Fiagros de crédito dentre os 37 listados ao público geral, só com período, método e cobertura comparáveis. **O comparador inclui a métrica do próprio projeto:** quanto da carteira de cada fundo é rastreável até o devedor.
+- **Pronto quando:** a tela distingue as séries e a comparação diz o que não é comparável.
+
+### Fase 7: Publicação e portfólio (v2, Fase 5)
+**Responsáveis:** DevOps + P.O. + QA
+- [ ] Condições de reutilização e atribuição de cada fonte registradas antes de publicar.
+- [ ] Publicação na AWS reaproveitando o desenho do De Olho no Deputado (Terraform, EC2 pequena com Compose, CloudFront). Avaliar se os dois projetos cabem na mesma instância. Plano gratuito e alerta de orçamento não travam a cobrança.
+- [ ] README com diagrama, a tabela de conciliação por trimestre, o livro de divergências como exemplo e evidência do CI.
+- [ ] Demo de entrevista em 5 minutos: (1) reimportar sem duplicar; (2) extrair o PDF e mostrar a autoverificação barrando um layout quebrado; (3) a conciliação ligando "Hohl" a um CRA da True Securitizadora; (4) uma divergência com os dois documentos lado a lado.
+- [ ] Post no LinkedIn só após aprovação do rascunho pelo Vitor.
+- **Pronto quando:** o site está no ar, o Vitor compartilha o link e o post sai.
+
+---
+
+## 5. Fontes de dados
+
+| Fonte | O que traz | Formato | Periodicidade | Situação |
+|---|---|---|---|---|
+| CVM, `FIAGRO/DOC/INF_MENSAL` | PL, cota patrimonial, cotistas, totais por tipo de ativo | ZIP/CSV `;` latin-1 | Mensal, desde 05/2025 | Em uso (Fase 1) |
+| CVM, `FII/DOC/INF_TRIMESTRAL` e `INF_MENSAL` | Carteira ativo a ativo e informe do período FII | ZIP/CSV | Até 03/2025 para o RURA11 | Fase 1 (série longa) |
+| Fundos.NET, CDA | Posição por ativo: securitizadora, taxa, vencimento, valor; cotas por CNPJ | XML `urn:cda` | Trimestral, até 45 dias | Fase 2 |
+| Fundos.NET, Relatório Gerencial | Devedor, setor, região, garantia, taxa, R$, %PL; texto sobre provisões | PDF | Mensal | Fase 2 |
+| Fundos.NET, Demonstrações Financeiras | Lista anual auditada de ativos | PDF | Anual (jun) | Fase 3 (gabarito) |
+| B3, COTAHIST | Preço de fechamento | TXT | Diária | Fase 6, licença a verificar |
+
+**Não usar:** API paga da ANBIMA; dados em tempo real; robô em site sem condições de uso registradas.
+
+## 6. Stack e escolhas que mostram qualidade
+
+Java 21 (records, *sealed interfaces* para estados como publicado, confidencial ou não disponível) · Spring Boot · PostgreSQL 16 + Flyway · Apache PDFBox · JUnit 5, Mockito, Testcontainers, jqwik, PITest, ArchUnit · Next.js/React · GitHub Actions · Docker · AWS.
+
+Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta que não foi usada não entra no README.
+
+## 7. Regras do produto (o P.O. cobra)
+
+1. **Fonte, competência e coleta em todo número.** Proveniência até a página e o trecho.
+2. **Nunca apresentar palpite como fato:** rentabilidade passada não é promessa; par conciliado mostra a confiança.
+3. **Cota patrimonial ≠ preço de mercado.** RURA11 é Fiagro negociado em bolsa, não ETF.
+4. **Carteira com atraso:** a CDA é trimestral; a tela mostra a competência e nunca a apresenta como a de hoje.
+5. **Reapresentação versionada, nunca append cego** (já implementado na Fase 1).
+6. **Divergência é dado.** O que as fontes discordam é mostrado com redação neutra, nunca escondido nem "corrigido" escolhendo um lado.
+7. **Securitizadora não é devedora.** Ligar devedor a instrumento só com evidência.
+8. **Neutralidade:** nenhuma nota de risco própria. Inadimplência e provisão aparecem como a gestora as declarou, com a fonte.
+
+## 8. Riscos que o P.O. monitora
+
+| Risco | Mitigação |
+|---|---|
+| Fundos.NET muda a interface ou restringe acesso | Arquivo cru guardado; coletor isolado atrás de uma interface; falha alta, nunca dado vazio |
+| Layout do PDF muda | Autoverificação barra a importação; perfil de layout versionado; teste com PDF real por trimestre |
+| Tolerâncias ajustadas a um só mês | Protocolo fora da amostra (regra 6 da empresa) |
+| Par falso parecendo certo | Auditoria contra a DF; confiança por par; etapa e evidência visíveis |
+| Divergência lida como acusação | Redação neutra; os dois lados; fonte de cada lado |
+| Dupla contagem no *look-through* | Exposição direta e indireta separadas; teste de propriedade que soma ao PL |
+| Licença de dados da B3 | Verificar antes de publicar preço |
+| Dispersão de escopo | P.O. corta o que não cabe na fase atual |
+
+## 9. Backlog futuro
+
+- **Detector "relatório × CDA" para os 37 Fiagros abertos:** quanto de cada carteira é rastreável e onde as fontes divergem. É o achado com mais potencial de virar texto público.
+- Alerta quando um devedor, uma securitizadora ou um fundo investido publica fato relevante (ligação com o `radar-cvm`).
+- Perfis de layout para outras gestoras.
+- Fundos de crédito comuns (Informe Diário + CDA da CVM), com a mesma página.
+- Indicador de concentração e de provisão ao longo do tempo, sem nota própria.
+
+## 10. Próxima ação
+
+1. **Vitor:** entregar este roteiro ao Thoth e aprovar (ou ajustar) a nova ordem das fases.
+2. **Thoth:** fechar a Fase 0 (Compose, publicação, CI verde) e a homologação da Fase 1, sem abrir a Fase 2 antes do aceite.
+3. **Eng. de Dados:** primeira tarefa da Fase 2, registrar as condições de uso do Fundos.NET e coletar os quatro trimestres de CDA e os relatórios correspondentes.
