@@ -21,13 +21,16 @@ Para produção local: `npm run build && npm start -- --port 3000`.
 
 | Rota | O que mostra | API |
 |---|---|---|
-| `/` | A ficha como sequência de perguntas (docs/design/briefing.md, "Páginas"): identificação e faixa de indicadores com data; **Quem deve ao fundo?** (número-resposta, barras dos 10 maiores, tabela com sparkline de %PL por trimestre e "ver origem"); **Quanto está com os maiores?** (top 5 e top 10); **Como o PL se divide?** (decomposição da última CDA, com a nota de que a indireta para no emissor); **O que mudou desde o trimestre anterior?** (slope entre os dois últimos trimestres com CDA, com os nomes que mudaram de grafia apontados); **Onde as fontes divergem?** (dumbbell e o livro inteiro); **De onde vem cada número?** (documentos, método, licença e a ficha técnica num `details`). Depois: histórico (série longa), sua posição, carteira e consulta de CRA. `?competencia=AAAA-MM` escolhe o relatório | `informes-mensais`, `relatorios-gerenciais`, `exposicao/{AAAA-MM}` (o mês, os fins de trimestre da sparkline e os dois trimestres comparados), `divergencias/{AAAA-MM}`, `lookthrough/{AAAA-MM}[/devedores]`, `serie-longa`, `carteiras/atual` |
-| `/devedores` | Todos os devedores do relatório, com a mesma tabela da home (a home mostra os 10 maiores e liga para cá, para o HTML do celular ficar leve) | as mesmas da exposição |
+| `/` | A ficha como sequência de perguntas (docs/design/briefing.md, "Páginas"), cada uma com o número-resposta, um gráfico, no máximo uma tabela curta e o link para a página com tudo: identificação e faixa de indicadores com data; **Quem deve ao fundo?** (barras dos 10 maiores → `/devedores`); **Quanto está com os maiores?** (top 5 e top 10); **Como o PL se divide?** (R$ e % da última CDA → `/lookthrough`); **O que mudou desde o trimestre anterior?** (slope entre os dois últimos trimestres com CDA); **Onde as fontes divergem?** (as 3 maiores diferenças → `/divergencias`); **De onde vem cada número?** (documentos e a ficha técnica num `details`); uma frase da série longa (→ `/historico`) e "Sua posição". `?competencia=AAAA-MM` escolhe o relatório | `informes-mensais`, `relatorios-gerenciais`, `exposicao/{AAAA-MM}` (o mês e os dois trimestres comparados), `divergencias/{AAAA-MM}`, `lookthrough/{AAAA-MM}[/devedores]`, `serie-longa`, `carteiras/atual` |
+| `/devedores` | Todos os devedores do relatório: tabela com sparkline de %PL por trimestre, "ver origem" em cada linha, securitizadora na CDA, setor, região e garantia | as mesmas da exposição |
+| `/divergencias` | O livro de divergências de um trimestre com CDA: contagem por tipo, as 5 maiores diferenças de valor e todas as entradas com os dois lados. `?competencia=AAAA-MM` | as mesmas da exposição |
+| `/carteira` | Posições de crédito da CDA vigente, com filtro e ordem (`?busca=`, `?ordem=maior\|menor`), e a consulta de CRA por código da demonstração financeira (`?codigo=`). Formulários GET renderizados no servidor, sem JavaScript | `carteiras/atual` |
+| `/historico` | Série longa do PL e da cota patrimonial (FII até 05/2025, Fiagro desde 06/2025) e a tabela mensal do Informe Mensal | `serie-longa`, `informes-mensais` |
 | `/devedor/{chave}` | Linha do tempo em degraus (mês sem relatório aceito quebra a linha) e a tabela mês a mês com a origem de cada número | `devedores/{chave}/linha-do-tempo` |
 | `/lookthrough` | Divisão do PL em R$ e em % por competência (todas as publicadas), resumo, não detalhado por motivo, emissores declarados, parcelas não detalhadas e casos de recuperação | `lookthrough`, `lookthrough/{AAAA-MM}[/devedores\|/emissores\|/nao-detalhado\|/ligacoes-de-recuperacao]` |
 | `/comparador` | Small multiples de % do PL rastreável de RURA11, KNCA11 e XPAG11, na mesma escala, e a tabela com os documentos | `/api/comparador/rastreabilidade` |
 | `/sobre`, `/en/about` | Página de case (PT e EN): problema, tese, método, decisões, números do projeto (`app/case.mjs`) e créditos | nenhuma |
-| 404 | Mensagem neutra e os caminhos que existem (`app/not-found.jsx`) | nenhuma |
+| 404 | Mensagem neutra e os caminhos que existem (`app/not-found.jsx`); `/devedor/{chave}` com chave desconhecida também responde 404 | nenhuma |
 
 Cada página tem título, descrição, Open Graph e Twitter (`app/metadados.mjs`). As imagens de compartilhamento são PNG
 de 1200 × 630 em `public/og/`, desenhadas pelos mesmos componentes de gráfico com as amostras reais de
@@ -40,22 +43,40 @@ vazio. Cada bloco tem o seu aviso neutro para API não configurada, competência
 (timeout de 2,5 a 4 s), e `app/error.jsx` cobre um erro inesperado ao montar a página. Um `loading.jsx` foi testado e
 retirado: com ele, o React manda a página inteira escondida e depende de JavaScript para mostrá-la.
 
-**Desempenho (medido em 05/12/2026, `next start`, primeira visita sem cache, `scripts/capturas-paginas.sh`).**
+**Desempenho (medido em 05/12/2026, imagem de produção com dados reais, primeira visita sem cache,
+`scripts/capturas-paginas.sh`).** Lighthouse, axe e teclado por rota, antes e depois da revisão de qualidade:
+[docs/design/qualidade-visual.md](../docs/design/qualidade-visual.md).
 
-| Rota | JS transferido (gzip) | HTML transferido (gzip) |
-|---|---|---|
-| `/` | 144,8 KB | 73,3 KB |
-| `/devedores` | 136,7 KB | 39,1 KB |
-| `/devedor/hohl` | 136,7 KB | 15,2 KB |
-| `/lookthrough` | 136,7 KB | 39,1 KB |
-| `/comparador` | 136,7 KB | 20,9 KB |
-| `/sobre`, `/en/about` | 136,7 KB | 9,0 KB, 9,5 KB |
+| Rota | JS transferido (gzip) | HTML transferido (gzip) | Altura no computador / celular |
+|---|---|---|---|
+| `/` | 139,9 KB | 45,4 KB | 5.358 / 7.777 px |
+| `/devedores` | 136,7 KB | 47,9 KB | 7.310 / 8.511 px |
+| `/devedor/hohl` | 136,7 KB | 24,3 KB | 1.733 / 2.464 px |
+| `/divergencias` | 136,7 KB | 27,6 KB | 2.538 / 3.534 px |
+| `/carteira` | 136,7 KB | 23,3 KB | 3.746 / 8.374 px |
+| `/historico` | 136,7 KB | 28,0 KB | 1.171 / 1.674 px |
+| `/lookthrough` | 136,7 KB | 49,0 KB | 9.726 / 16.470 px |
+| `/comparador` | 136,7 KB | 29,6 KB | 1.725 / 3.014 px |
+| `/sobre`, `/en/about` | 136,7 KB | 20,1 KB, 20,8 KB | 3.567 / 6.762 px |
 
-Os 136,7 KB são o piso do Next 16 com App Router (React DOM, roteador e runtime), iguais em toda rota. O código
-próprio no cliente é de 8,1 KB gzip, só na home: `posicao.jsx` (a quantidade de cotas fica no navegador), `carteira.jsx`
-(filtro), `credito.jsx` (consulta de CRA) e `error.jsx`. Os gráficos não mandam JS. A meta do briefing (JS da home
-≤ 70 KB gzip) não é alcançável com o Next 16: o piso do framework já passa dela. O HTML da home fica abaixo de 100 KB
-gzip; cerca de 41 KB dele é o payload do React Server Components, que repete o conteúdo.
+Os 136,7 KB são o piso do Next 16 com App Router (React DOM, roteador e runtime), iguais em toda rota. O único código
+próprio no cliente é `posicao.jsx` (a quantidade de cotas fica no navegador), na home, e `error.jsx`; carteira e
+consulta de CRA são formulários GET renderizados no servidor. Os gráficos não mandam JS. A meta do briefing (JS da home
+≤ 70 KB gzip) não é alcançável com o Next 16: o piso do framework já passa dela. O CSS vai embutido no HTML
+(`next.config.mjs`, `experimental.inlineCss`), cerca de 6 KB gzip por página, para a primeira pintura no celular não
+esperar outro arquivo. O payload do React Server Components na home é de 26 KB gzip (era 41,8 KB, quando a carteira
+atravessava para o navegador como propriedade de componente de cliente).
+
+**Acessibilidade no CI.** O job `acessibilidade` (`.github/workflows/ci.yml`) roda `scripts/axe.mjs` em todas as rotas,
+em 1366 e 390 px, contra o build de produção e `scripts/api-amostras.mjs` (as respostas reais de `scripts/amostras/`),
+e falha em violação séria ou crítica. Localmente, da pasta `frontend/`, com um Chromium instalado:
+
+```sh
+npm run build
+node scripts/api-amostras.mjs 8797 &
+FUNDO_API_URL=http://127.0.0.1:8797 npx next start --port 3000 &
+CHROME_PATH=/usr/bin/chromium node scripts/axe.mjs http://127.0.0.1:3000
+```
 
 Regras que a tela segue (ROTEIRO, seção 7):
 
