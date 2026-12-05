@@ -175,6 +175,13 @@ Contagem no livro: dez 12, mar 19, jun 14, set 22 (taxa 23, valor 28, linhas som
 
 **Linhas somadas:** o relatório abre em várias linhas o que a CDA declara numa posição só: Goplan, Ubyfol, DC Mav, Sete Águas e Portal Agro (cotas) e Vilas Boas (séries de CRA, dez/2025).
 
+## Outras gestoras (Fase 6)
+
+O motor foi aplicado sem reajuste às CDAs e aos relatórios da Kinea (KNCA11) e da XP (XPAG11); resultado e limites em [`comparador.md`](comparador.md). Duas mudanças vieram dessas carteiras, sem alterar os números do RURA11:
+
+- **Crédito fora de `TIT_AGRO_CRED_PRIV` é decidido pelo código de aplicação (48 e 152)**, não por ter emissor: compromissada e depósito a prazo têm emissor e não são crédito ao agro, e o CRI que a XP declara só com o código (`DEMAIS_CODIF`) não tem emissor.
+- **Cota rotulada "FIDC" passa pela mesma etapa da rotulada "FIAGRO"**: as duas são `COTAS` na CDA.
+
 ## Pendências
 
 1. **Ligação entre trimestres: feita, com o histórico passado em memória** (`HistoricoDePares`). Fica para o P.O.: onde o histórico é guardado quando houver banco (e se guarda os pares já desempatados, como hoje, ou os do valor sozinho); e se a escolha de quais tranches de cota somar (etapas 3 e 4) deve considerar o histórico, o que hoje não acontece. dez/2025, o primeiro trimestre, não tem histórico e continua com Biotrop e Ponto Rural de confiança baixa.

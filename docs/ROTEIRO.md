@@ -137,10 +137,10 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 
 ### Fase 6: Cotação, posição pessoal e comparador (v2, Fase 4)
 **Responsáveis:** Eng. de Dados + Backend + Frontend
-- [ ] Preço de fechamento por arquivo oficial ou provedor autorizado, separado do valor patrimonial; ágio/deságio só com as duas datas visíveis. **Verificar a licença antes de publicar:** em outro projeto (B3 Quant) ficou registrado que a B3 veda a redistribuição dos dados.
-- [ ] Variação de preço separada de retorno total; sem proventos validados, sem retorno total.
+- [x] ~~Preço de fechamento por arquivo oficial ou provedor autorizado~~ **Licença verificada em 05/12/2026: a B3 não permite publicar o preço** (termos do site e da página do COTAHIST; ver `docs/fontes.md` e `docs/decisoes.md`). A página fica só com a cota patrimonial e explica cota × preço; sem ágio/deságio.
+- [x] Variação de preço separada de retorno total; sem proventos validados, sem retorno total. Sem preço publicável, nenhum dos dois é mostrado; o comparador diz por quê.
 - [ ] Quantidade de cotas só no navegador; nunca a posição do Vitor no repositório, no servidor ou em testes públicos.
-- [ ] Comparador com 2 ou 3 Fiagros de crédito dentre os 37 listados ao público geral, só com período, método e cobertura comparáveis. **O comparador inclui a métrica do próprio projeto:** quanto da carteira de cada fundo é rastreável até o devedor.
+- [x] Comparador com 2 ou 3 Fiagros de crédito dentre os 37 listados ao público geral, só com período, método e cobertura comparáveis. **O comparador inclui a métrica do próprio projeto:** quanto da carteira de cada fundo é rastreável até o devedor. **Feito (backend):** RURA11, KNCA11 e XPAG11, de dez/2025 a set/2026, as quatro competências comparáveis. % do PL rastreável: RURA11 86,29 / 85,82 / 79,10 / 80,56; KNCA11 96,80 / 90,81 / 83,12 / 85,98; XPAG11 79,33 / 82,12 / 76,92 / 79,91. Método, regra de escolha e limites em `docs/comparador.md`; `GET /api/comparador/rastreabilidade`. Falta a tela.
 - **Pronto quando:** a tela distingue as séries e a comparação diz o que não é comparável.
 
 ### Fase 7: Publicação e portfólio (v2, Fase 5)
