@@ -2,14 +2,14 @@
 
 O Relatório Gerencial (PDF da gestora) diz **quem deve** ao fundo, mas não traz CNPJ. A CDA (XML entregue à CVM) traz **o que o fundo tem**, com o CNPJ da securitizadora, mas não diz quem é o devedor. Não há chave comum. A conciliação liga uma linha do relatório a uma posição da CDA pela combinação de taxa, valor e %PL, e registra onde os dois documentos não dizem a mesma coisa.
 
-Código: `backend/src/main/java/br/dev/deolho/fundo/carteira/conciliacao/`. Entrada: uma `CarteiraCda` e um `RelatorioGerencial` da mesma data. Saída: `ResultadoConciliacao`, imutável.
+Código: `backend/src/main/java/br/dev/deolho/fundo/carteira/conciliacao/`. Entrada: uma `CarteiraCda` e um `RelatorioGerencial` da mesma data e, opcionalmente, o `HistoricoDePares` dos trimestres anteriores (ver [Ligação entre trimestres](#ligação-entre-trimestres)). Saída: `ResultadoConciliacao`, imutável.
 
 ## O que o resultado traz
 
 - **Pares**: uma linha do relatório (ou várias, somadas) ligada a uma posição da CDA, com a etapa que fez a ligação, a **evidência** (valor, %PL e taxa dos dois lados, diferença, erro normalizado e a regra com a tolerância usada) e a **confiança**.
-- **Confiança**: quantos candidatos cabiam na regra da etapa (o maior entre os da linha e os da posição). 1 = alta, 2 = média, 3 ou mais = baixa. Baixa não quer dizer par errado; quer dizer que outro par também cabia e a escolha foi pelo menor erro. É a lista para auditoria manual.
+- **Confiança**: quantos candidatos cabiam na regra da etapa (o maior entre os da linha e os da posição). 1 = alta, 2 = média, 3 ou mais = baixa. Baixa não quer dizer par errado; quer dizer que outro par também cabia e a escolha foi pelo menor erro. É a lista para auditoria manual. Com histórico, o par traz também a **concordância com o histórico** (confirma, contraria, sem histórico); o que o histórico confirma sobe um nível de confiança e o que ele contraria fica baixa.
 - **Sobras** dos dois lados, **cada uma com motivo**. Sobra do relatório leva a posição mais próxima (de mesma taxa, se houver) só como informação, nunca como par. Sobra da CDA diz se é caixa e equivalentes (título público, saldos, derivativos), se o valor bate com uma linha de caixa do relatório, ou se nenhuma linha coube.
-- **Livro de divergências**: taxa diverge, valor diverge, %PL incoerente com o R$, várias linhas somando uma posição. Redação neutra, sempre no formato "o relatório informa X; a CDA informa Y", com o caminho do nó no XML (`LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]`).
+- **Livro de divergências**: taxa diverge, valor diverge, %PL incoerente com o R$, várias linhas somando uma posição e, com histórico, nome trocado entre trimestres e par mudado por desempate histórico. Redação neutra, sempre no formato "o relatório informa X; a CDA informa Y", com o caminho do nó no XML (`LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]`).
 
 Linhas sem devedor ("Caixa, contas a pagar, e outros", "Caixa Fiagro Itaúba") ficam fora: o percentual conciliado é sobre as linhas com devedor.
 
@@ -28,6 +28,61 @@ Da regra mais estrita à mais frouxa. O que casa numa etapa sai das seguintes. D
 **Taxa comparável.** O relatório escreve "CDI+ 4,75%" ou "%CDI 106,50%"; a CDA, percentual do indexador e cupom ("OUT 100% + 4,75", "OUT 106,5% + 0"). As duas viram spread ou percentual do indexador. O indexador `OUT` da CDA não diz qual é o índice (aparece em CDI+, USD+ e %CDI, ver `docs/fontes.md`) e por isso é compatível com qualquer família; nada além disso é deduzido.
 
 **Etapas 3 e 4 das cotas são resolvidas juntas.** Em sequência, a etapa 3 entrega a uma tranche sozinha a cota que outra linha precisava, e a soma da etapa 4 não fecha mais. Em mar/2026, "Portal Agro R$ 16,1 mi" e "Fiagro Biotrop R$ 16,1 mi" cabem na mesma cota de R$ 16,01 mi; só a Portal Agro tem outra tranche (R$ 5,3 mi), e 16,1 + 5,3 fecha com a cota de R$ 21,40 mi. A prova de conceito, gulosa e sequencial, deixava R$ 21,4 mi sem par nesse trimestre. Agora, para cada devedor com várias linhas de cota, todo jeito de somá-las (cada uma sozinha, ou um subconjunto de duas ou mais somado) é testado, cada combinação é uma atribuição ótima, e fica a que concilia mais valor. Cada par continua marcado com a etapa 3 ou 4. Somas que não cabem em cota nenhuma nem entram, e há um teto explícito de combinações (o motor recusa acima dele, em vez de cortar a busca em silêncio).
+
+## Ligação entre trimestres
+
+Um trimestre isolado não decide entre duas posições de valor quase igual. A ligação entre trimestres usa os pares já conciliados nos trimestres anteriores como **evidência**: desempata e mexe na confiança, mas nunca troca um par que o valor decide.
+
+**Identificador estável da posição** (`IdentificadorEstavel`). A ordem no XML muda a cada documento e o nome do emissor não é chave (ver `docs/fontes.md`). Cota de fundo: CNPJ do fundo investido. Título de crédito: CNPJ do emissor + vencimento + indexador e percentual do indexador. **O spread fica fora de propósito**: a mesma posição da Copagri (OPEA, vencimento 2026-11-18) aparece com 100% + 6,5 de dez a jun e 100% + 13 em set/2026; com o spread na chave, o histórico perderia a posição justamente quando a taxa já diverge. O identificador não é único dentro de um trimestre (o mesmo fundo aparece em duas linhas de COTAS em set/2026); isso só deixa a evidência menos específica. Do lado do relatório, o devedor é comparado pelo nome normalizado (sem acento, sem caixa, só letras e dígitos): é o único nome disponível, escrito pela mesma gestora a cada trimestre.
+
+**O que o histórico diz de um par** (devedor ↔ posição):
+
+1. **Confirma** se, no trimestre mais recente em que o devedor aparece, ele estava ligado a esse identificador.
+2. **Contraria** se, no trimestre mais recente em que o identificador aparece, ele estava ligado só a outros devedores: a mesma posição, outro nome.
+3. **Sem histórico** nos outros casos, inclusive devedor que aparece com posição nova. O mesmo devedor pode ganhar outro título (Minerva em set/2026 tem três títulos novos e continua com o da Habitasec), e a posição antiga pode ter vencido. Isso é a carteira mudando, não indício de par errado; o par errado aparece pela regra 2, porque a posição dele fica com outro devedor. (Uma primeira versão também contrariava o devedor cuja posição antiga continuava na CDA; nos documentos oficiais, isso marcou como contrariados os títulos novos de FS Bio em jun/2026 (VORTX, além do da ECO, que continua com ela) e de Minerva em set/2026, sem par errado nenhum, e a regra saiu.)
+
+**Regra de desempate.** Lexicográfica: primeiro o erro, exatamente como sem histórico; depois a concordância. A atribuição ótima de cada etapa é calculada como antes. Em seguida o motor procura trocas entre dois pares da própria solução (a linha A, ligada a X, passa para Y, e a linha B, ligada a Y, passa para X), e só troca se:
+
+- os dois pares novos cabem na regra da etapa;
+- mais pares passam a concordar com o histórico (confirma = +1, sem histórico = 0, contraria = −1);
+- o erro normalizado total sobe **no máximo o que o arredondamento do relatório explica**: meia unidade da última casa impressa da linha, na escala da etapa, a menor das duas linhas. Nas cotas de R$ 15,7 mi, 0,05 ÷ 15,7 ÷ 6,5% = 0,049; na etapa 2, 0,05 ÷ 0,14 = 0,36; nas etapas 1, 4 (crédito) e 5, em que a tolerância já é o próprio arredondamento, 1.
+
+Cada linha troca no máximo uma vez, sempre a partir do par que o valor escolheu; havendo várias trocas possíveis, vai primeiro a que mais ganha concordância e, empatando, a de menor aumento de erro.
+
+Por que assim, e não um termo de histórico somado ao custo do húngaro: um peso somado ao custo é um número livre a mais (quanto vale um trimestre de histórico em unidades de erro?) e, com qualquer peso, existe uma diferença de valor que ele passa a sobrepor. A margem do arredondamento não é parâmetro: sai do documento, como as tolerâncias das etapas 1 e 5. Abaixo dela, o valor impresso não distingue as duas alternativas; acima, o valor decide e o histórico não entra. E, como a troca é entre pares que já existiam, **as mesmas linhas e as mesmas posições continuam ligadas**: o valor conciliado e a entrada das etapas seguintes não mudam, por construção. A escolha de quais tranches de cota somar (etapas 3 e 4) continua sendo só pelo valor.
+
+**API e ordem.** Sem banco: `motor.conciliar(cda, relatorio, historico)`, com `HistoricoDePares.vazio().com(resultadoDez).com(resultadoMar)...`. `com` recusa trimestre que não seja posterior ao último, e o motor recusa histórico com trimestre igual ou posterior ao da CDA. Com histórico vazio, o resultado é idêntico ao da conciliação de um trimestre só (propriedade com jqwik). Outras duas propriedades: histórico de outra carteira não muda pares nem divergências entre as fontes; e um histórico que embaralha os devedores nunca reduz o valor conciliado (as mesmas linhas e posições continuam ligadas, e todo par mudado está no livro).
+
+**Livro de divergências.** Duas entradas novas:
+
+- *Nome trocado entre trimestres*: o mesmo identificador ligado a devedores diferentes no trimestre anterior do histórico e no atual. Não diz qual nome está certo: pode ser troca de nome, par errado num dos trimestres ou duas posições com o mesmo identificador.
+- *Par mudou por desempate histórico*: para auditoria, cada par que não é o de menor erro, com o par que o valor sozinho daria, o registro do histórico que decidiu e o erro antes e depois.
+
+### Resultado nos quatro trimestres (dez → mar → jun → set)
+
+Conciliando em ordem, cada trimestre com o histórico dos anteriores, e comparando com cada trimestre sozinho (`ConciliacaoDocumentosOficiaisTest.ligacaoEntreTrimestres`, que grava `target/ligacao-trimestres.md`):
+
+| Trimestre | Pares que mudaram | Erro total (antes → depois) | Margem |
+|---|---|---|---|
+| dez/2025 | nenhum (sem histórico) | | |
+| mar/2026 | **TerraMagna** (R$ 26,3 mi): fundo 51550112000157 → **43616501000100**; **Goplan** (14,8 + 11,6 = R$ 26,4 mi): 43616501000100 → **51550112000157** | 0,3496 → 0,3498 | 0,0292 |
+| jun/2026 | nenhum | | |
+| set/2026 | **Biotrop** (R$ 15,7 mi): fundo 57131490000182 → **52908543000105**; **Ponto Rural** (R$ 15,8 mi): 52908543000105 → **57131490000182** | 0,1238 → 0,1239 | 0,0487 |
+
+O par de set/2026 era o esperado. O de mar/2026 **não tinha sido notado**: as cotas de R$ 26,01 e 26,09 mi para linhas de 26,3 e 26,4 mi têm erro praticamente igual nas duas atribuições, e o motor sem histórico dava à TerraMagna o fundo que a Goplan tem em dez, jun e set. Nenhum outro par muda; o valor conciliado e as divergências entre as fontes (taxa, valor, %PL, linhas somadas) ficam iguais em tipo e quantidade em todos os trimestres.
+
+Com o histórico, cada devedor de cota fica com o mesmo fundo em todos os trimestres em que aparece (DC Mav tem dois fundos, os mesmos nos quatro). Os que mudaram:
+
+| Devedor | Fundo investido (CNPJ) | Trimestres |
+|---|---|---|
+| Fiagro Biotrop | 52908543000105 | os quatro |
+| FIAGRO Ponto Rural | 57131490000182 | os quatro |
+| Fiagro Goplan | 51550112000157 | os quatro |
+| TerraMagna | 43616501000100 | dez, mar, jun |
+
+**Divergências novas no livro:** quatro "par mudou por desempate histórico" (os pares acima, dois em mar e dois em set). **Nenhum "nome trocado entre trimestres"** nos documentos oficiais: depois do desempate, nenhuma posição aparece com devedores diferentes em trimestres consecutivos. Sem o desempate, as duas trocas apareceriam como nomes trocados.
+
+**Confiança.** Concordância com o histórico: mar 56 pares confirmam e 7 sem histórico; jun 55 e 8; set 58 e 7; nenhum contraria. Pares de confiança baixa: dez 2 (sem histórico, Biotrop e Ponto Rural); mar, jun e set **0** (eram 2, 3 e 2): sobem para média com a confirmação do histórico. Um cuidado: a confirmação se apoia em parte em dez, em que o par Biotrop/Ponto Rural também é de confiança baixa; quem ancora a cadeia é jun/2026, em que os valores (R$ 16,52 e 15,17 mi para linhas de 16,8 e 15,2) separam as duas cotas sem ambiguidade.
 
 ## Tolerâncias: de onde vieram
 
@@ -91,7 +146,7 @@ Comparado à prova de conceito: mar/2026 sobe de 98,5% para 100% (a soma conjunt
 | set/2026 | FIAGRO Ponto Rural, R$ 15,8 mi | `COTAS[5]`, fundo **52908543000105**, R$ 15,67 mi | 4 |
 | set/2026 | Fiagro Biotrop, R$ 15,7 mi | `COTAS[7]`, fundo **57131490000182**, R$ 15,70 mi | 4 |
 
-**Achado da auditoria:** em dez, mar e jun a Biotrop fica com o fundo 52908543000105 e a Ponto Rural com o 57131490000182. Em set/2026 o motor inverte os dois: os valores são quase iguais (R$ 15,67 e 15,70 mi contra 15,8 e 15,7 mi) e o erro total das duas atribuições é praticamente o mesmo. Pelo valor, um trimestre isolado não decide. O CNPJ do fundo investido, que se repete entre trimestres, decide, e isso é pendência (abaixo). Até lá o par aparece com confiança baixa, que é exatamente o que ela existe para sinalizar.
+A tabela é da conciliação de cada trimestre sozinho. **Achado da auditoria:** em dez, mar e jun a Biotrop fica com o fundo 52908543000105 e a Ponto Rural com o 57131490000182. Em set/2026 o motor, sem histórico, inverte os dois: os valores são quase iguais (R$ 15,67 e 15,70 mi contra 15,8 e 15,7 mi) e o erro total das duas atribuições é praticamente o mesmo. Pelo valor, um trimestre isolado não decide. Com a [ligação entre trimestres](#ligação-entre-trimestres), o histórico desempata, o par volta a ser o dos outros três trimestres (e o mesmo acontece com TerraMagna e Goplan em mar/2026, que não estavam nesta lista por terem confiança média), e mar, jun e set ficam sem par de confiança baixa.
 
 A soma conjunta também deixa mar/2026 coerente com jun e set: a cota do fundo 63884798000100 é Portal Agro nos três (16,1 + 5,3; 15,5 + 5,6; 15,2 + 5,8), e não "dividida entre Biotrop e Portal Agro" como a prova de conceito leu.
 
@@ -118,8 +173,8 @@ Contagem no livro: dez 12, mar 19, jun 14, set 22 (taxa 23, valor 28, linhas som
 
 ## Pendências
 
-1. **Ligação entre trimestres pelo CNPJ do fundo investido.** Resolveria a troca Biotrop × Ponto Rural de set/2026 e alimentaria a divergência "nome trocado entre trimestres" do roteiro. Não entrou porque o motor recebe um trimestre por vez; precisa de decisão do P.O. sobre onde fica o histórico.
-2. ~~Auditoria contra a Demonstração Financeira de jun/2026~~ feita: `docs/auditoria-df-2026-06.md`. Nenhum par de jun/2026 contradito; a DF confirma que o par Ponto Rural de set/2026 está trocado (pendência 1) e indica que a Consentini é a devedora do CRA da Canal de R$ 72,22 mi, com diferença de valor entre relatório e CDA.
+1. **Ligação entre trimestres: feita, com o histórico passado em memória** (`HistoricoDePares`). Fica para o P.O.: onde o histórico é guardado quando houver banco (e se guarda os pares já desempatados, como hoje, ou os do valor sozinho); e se a escolha de quais tranches de cota somar (etapas 3 e 4) deve considerar o histórico, o que hoje não acontece. dez/2025, o primeiro trimestre, não tem histórico e continua com Biotrop e Ponto Rural de confiança baixa.
+2. ~~Auditoria contra a Demonstração Financeira de jun/2026~~ feita: `docs/auditoria-df-2026-06.md`. Nenhum par de jun/2026 contradito; a DF confirma que o par Ponto Rural de set/2026 estava trocado sem histórico (corrigido pela ligação entre trimestres) e indica que a Consentini é a devedora do CRA da Canal de R$ 72,22 mi, com diferença de valor entre relatório e CDA. A troca TerraMagna × Goplan de mar/2026 ainda não foi auditada contra uma terceira fonte.
 3. **Margem da tolerância de cotas.** A diferença de avaliação das maiores cotas cresce a cada trimestre (4,2% em set/2026 contra 6,5% de tolerância). Rever quando chegar dez/2026, sem reabrir a escolha a cada trimestre: a regra é a mesma, e o resultado fora da amostra é o que conta.
 4. **jun/2026 passa raspando** (94,54% para um patamar de 94%) por causa de um único crédito, o Consentini. Se o patamar subir, este trimestre reprova, e não há regra honesta para ligá-lo.
 5. **Mutação (PITest)** no pacote de conciliação e limite no CI, previstos no roteiro, não foram configurados.
@@ -132,4 +187,4 @@ FUNDO_FIXTURES=/caminho/com/cda-AAAA-MM.xml/e/relatorio-AAAA-MM.pdf mvn -f backe
 
 Os documentos oficiais não ficam no repositório (são do administrador e da gestora do fundo); os nomes esperados são `cda-2025-12.xml` + `relatorio-2025-12.pdf`, e o mesmo para 2026-03, 2026-06 e 2026-09.
 
-Com os documentos presentes, `CalibracaoTest` grava a varredura em `target/calibracao.md` e `ConciliacaoDocumentosOficiaisTest` grava pares, sobras e livro de cada trimestre em `target/conciliacao-oficial.md`. Sem eles, os dois testes são pulados e o resto (algoritmo húngaro contra força bruta, exemplos de cada etapa e as propriedades com jqwik) roda normalmente.
+Com os documentos presentes, `CalibracaoTest` grava a varredura em `target/calibracao.md` e `ConciliacaoDocumentosOficiaisTest` grava pares, sobras e livro de cada trimestre em `target/conciliacao-oficial.md` e a comparação com e sem histórico em `target/ligacao-trimestres.md`. Sem eles, os dois testes são pulados e o resto (algoritmo húngaro contra força bruta, exemplos de cada etapa e as propriedades com jqwik) roda normalmente.
