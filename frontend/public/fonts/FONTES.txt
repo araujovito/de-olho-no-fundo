@@ -1,0 +1,23 @@
+Fontes servidas pelo site (subsets latin, auto-hospedados; licença em IBM-Plex-OFL.txt, SIL Open Font License 1.1)
+
+ibm-plex-sans-latin.woff2
+  Origem: IBM/plex no GitHub, release @ibm/plex-sans-variable@0.2.0, arquivo plex-sans-variable.zip
+          (SHA-256 do zip f83825d527be6cd39c8971c932b9bf22688a3ad3e5ac6305b6143d02f52b87b6),
+          fonts/complete/ttf/IBM Plex Sans Var-Roman.ttf (SHA-256 3ed3ea3b...c7408713).
+  Processo (fontTools, 05/12/2026): eixo wdth fixado em 100 (varLib.instancer); eixo wght 100–700 mantido;
+          pyftsubset com Latin básico, Latin-1, pontuação geral (– — ‘ ’ “ ” • … ‰), €, setas ← ↑ → ↓, menos (−), ≈ ≤ ≥;
+          features kern, liga, ccmp, locl, mark, mkmk, lnum, frac, numr, dnom, case, zero.
+  Algarismos: a IBM Plex Sans não tem a feature tnum (nem pnum) na fonte oficial; os algarismos padrão já são
+          tabulares e de altura de caixa-alta: 600 unidades cada, em 400, 600 e 700. O CSS declara
+          font-variant-numeric: tabular-nums lining-nums mesmo assim (sem efeito nesta fonte, garante o comportamento
+          na fonte de reserva enquanto a Plex carrega).
+
+ibm-plex-mono-latin-400.woff2
+  Origem: IBM/plex no GitHub, release @ibm/plex-mono@2.5.0, arquivo ibm-plex-mono.zip
+          (SHA-256 do zip 6d23f01257663d8cc49a0d64c22ced630b79e0e2a0ac08a0da86e9a38bbc481c),
+          fonts/complete/ttf/IBMPlexMono-Regular.ttf.
+  Processo: pyftsubset com Latin básico, Latin-1, – — …; features kern, liga, ccmp, locl, zero.
+  Uso: só identificadores que o leitor confere caractere a caractere (nó do XML, id de documento, hash).
+
+Os subsets são versões modificadas no sentido da OFL, usadas só por este site como fonte web; não são distribuídos
+como fonte independente.
