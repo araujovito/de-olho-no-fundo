@@ -6,7 +6,6 @@ import br.dev.deolho.fundo.carteira.cda.PosicaoCda.*;
 import br.dev.deolho.fundo.carteira.relatorio.PalavraPdf.Retangulo;
 import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial;
 import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial.Linha;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -40,20 +39,32 @@ final class Cenario {
     /** CRA com vencimento próprio: o vencimento entra no {@link IdentificadorEstavel}, e o padrão é o mesmo para todos. */
     Cenario cra(String spread, String valorReais, LocalDate vencimento) {
         int n = posicoes.size() + 1;
-        posicoes.add(new CreditoPrivado(n, "LISTA_ATIV/TIT_AGRO_CRED_PRIV[" + n + "]", 36,
-                new Parte("02773542000122", "OPEA SECURITIZADORA S.A."), vencimento,
+        posicoes.add(new CreditoPrivado(
+                n,
+                "LISTA_ATIV/TIT_AGRO_CRED_PRIV[" + n + "]",
+                36,
+                new Parte("02773542000122", "OPEA SECURITIZADORA S.A."),
+                vencimento,
                 new Remuneracao.PosFixada("OUT", new BigDecimal("100"), spread == null ? null : new BigDecimal(spread)),
-                true, new BigDecimal(valorReais), APLICACAO));
+                true,
+                new BigDecimal(valorReais),
+                APLICACAO));
         return this;
     }
 
     /** CRA na CDA com percentual do DI e cupom zero (ex.: 106,5% do DI + 0). */
     Cenario craPercentual(String percentual, String valorReais) {
         int n = posicoes.size() + 1;
-        posicoes.add(new CreditoPrivado(n, "LISTA_ATIV/TIT_AGRO_CRED_PRIV[" + n + "]", 36,
-                new Parte("10753164000143", "ECO SECURITIZADORA"), LocalDate.of(2030, 1, 1),
-                new Remuneracao.PosFixada("OUT", new BigDecimal(percentual), BigDecimal.ZERO), true,
-                new BigDecimal(valorReais), APLICACAO));
+        posicoes.add(new CreditoPrivado(
+                n,
+                "LISTA_ATIV/TIT_AGRO_CRED_PRIV[" + n + "]",
+                36,
+                new Parte("10753164000143", "ECO SECURITIZADORA"),
+                LocalDate.of(2030, 1, 1),
+                new Remuneracao.PosFixada("OUT", new BigDecimal(percentual), BigDecimal.ZERO),
+                true,
+                new BigDecimal(valorReais),
+                APLICACAO));
         return this;
     }
 
@@ -65,8 +76,13 @@ final class Cenario {
 
     Cenario tituloPublico(String valorReais) {
         int n = posicoes.size() + 1;
-        posicoes.add(new TituloPublico(n, "LISTA_ATIV/TIT_PUB[" + n + "]", "760199", LocalDate.of(2027, 5, 15),
-                new BigDecimal(valorReais), APLICACAO));
+        posicoes.add(new TituloPublico(
+                n,
+                "LISTA_ATIV/TIT_PUB[" + n + "]",
+                "760199",
+                LocalDate.of(2027, 5, 15),
+                new BigDecimal(valorReais),
+                APLICACAO));
         return this;
     }
 
@@ -78,9 +94,19 @@ final class Cenario {
 
     /** Linha do relatório; {@code pct} é o %PL impresso. Devedor null = linha de caixa. */
     Cenario linha(String devedor, String tipo, String indexador, String taxa, String valorMilhoes, String pct) {
-        linhas.add(new Linha(linhas.size() + 1, Optional.ofNullable(devedor), devedor == null ? "Caixa" : "Setor", "UF",
-                "Garantia", Optional.ofNullable(tipo), tipo == null ? "" : tipo, indexador,
-                taxa == null ? null : new BigDecimal(taxa), new BigDecimal(valorMilhoes), new BigDecimal(pct), origem));
+        linhas.add(new Linha(
+                linhas.size() + 1,
+                Optional.ofNullable(devedor),
+                devedor == null ? "Caixa" : "Setor",
+                "UF",
+                "Garantia",
+                Optional.ofNullable(tipo),
+                tipo == null ? "" : tipo,
+                indexador,
+                taxa == null ? null : new BigDecimal(taxa),
+                new BigDecimal(valorMilhoes),
+                new BigDecimal(pct),
+                origem));
         return this;
     }
 
@@ -95,7 +121,10 @@ final class Cenario {
     }
 
     private String percentual(BigDecimal valorMilhoes) {
-        return valorMilhoes.movePointRight(8).divide(plOuSoma(), 1, RoundingMode.HALF_UP).toPlainString();
+        return valorMilhoes
+                .movePointRight(8)
+                .divide(plOuSoma(), 1, RoundingMode.HALF_UP)
+                .toPlainString();
     }
 
     private BigDecimal plOuSoma() {
@@ -105,7 +134,8 @@ final class Cenario {
     }
 
     CarteiraCda cda() {
-        return new CarteiraCda("42479593000160", competencia, competencia.plusMonths(1).atDay(10), plOuSoma(), posicoes);
+        return new CarteiraCda(
+                "42479593000160", competencia, competencia.plusMonths(1).atDay(10), plOuSoma(), posicoes);
     }
 
     RelatorioGerencial relatorio() {
