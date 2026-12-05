@@ -2,6 +2,29 @@
 
 Projeto de portfólio independente: entender de onde vem o risco de um fundo, com fontes públicas, data de referência e distinção entre preço negociado e valor patrimonial. O primeiro recorte é o FIAGRO RURA11. Não é recomendação de investimento.
 
+## Plano de unificação
+
+O De Olho no Fundo é o ponto de entrada para entender a carteira e o risco de um fundo,
+não uma plataforma geral de finanças. O primeiro recorte permanece RURA11, sem dados
+privados, sem nota de crédito automática e sem dependência dos outros repositórios em produção.
+
+| Ordem | Entrega | Critério de aceite |
+| --- | --- | --- |
+| 1 | Ficha com dados reais da API; incorporar do Raio-X a conferência da fonte e competência. | Informe mensal e CDA têm datas separadas; o dado abre a fonte, duplicatas não são criadas e ausência não vira zero. |
+| 2 | Um CRA com evidência, reaproveitando a extração do Credit Radar. | Rastrear posição, instrumento, emissor, devedor e garantia quando divulgados; manter vínculos ambíguos como não confirmados. |
+| 3 | Histórico de documentos do Radar CVM. | Começar com emissores ou devedores comprovados; informar cobertura e deduplicar antes de emitir alertas. |
+| 4 | Comparador do Capital Allocators Backtest. | Validar cotação, proventos e amortizações; comparar períodos equivalentes e distinguir retorno nominal, retorno real e referência. |
+
+A interface continua em Next.js e o núcleo em Java 21 / Spring Boot + PostgreSQL.
+Preferir comandos em lote para reutilizar Python; filas e serviços separados só quando houver
+necessidade medida. Do Liquidação PIX, usar idempotência e rastreabilidade de reprocessamento,
+não promessa de entrega exatamente uma vez. A transparência do documento não mede a chance de calote.
+Os outros repositórios continuam independentes; conferir licenças e termos de código, documentos e
+dados de terceiros antes de incorporar ou redistribuir. Projetos de política, finanças públicas
+e jogos ficam fora.
+
+Ver [roteiro técnico](docs/ROTEIRO.md), [fontes e limites](docs/fontes.md) e [frontend](frontend/README.md).
+
 ## Fase 0: fundação
 
 Java 21 + Spring Boot, Maven, PostgreSQL 16, Flyway, Redis 7, Docker Compose e GitHub Actions. Redis fica disponível para uso futuro; o projeto ainda não usa cache.
@@ -97,29 +120,37 @@ repetição espaçada (ver [Fontes e decisões](docs/fontes.md)).
 Passada de 04/12/2026: 304 documentos listados; 6 CDAs (jun/2025 a set/2026) e 54 relatórios
 gerenciais guardados; as 6 CDAs aceitas, com 78, 77, 71, 71, 73 e 73 posições.
 
-Próximo recorte: o extrator do relatório gerencial (PDF), que entra como um processador novo sobre
-os arquivos já guardados. Ver [Roteiro](docs/ROTEIRO.md) e [Fontes e decisões](docs/fontes.md).
-
-## Fase 5: look-through (os fundos dentro do RURA11)
+Depois da importação, a carteira fica disponível para a ficha, uma competência por CDA:
 
 ```sh
-export FUNDO_LOOKTHROUGH_DADOS=/caminho/fora/do/repositorio/fundosnet   # o diretório da coleta, com manifesto.tsv
-./scripts/importar-lookthrough.sh            # todas as competências com CDA do RURA11 no manifesto
-./scripts/importar-lookthrough.sh 2026-09    # esperado: versão 1 (já gravada com o mesmo conteúdo)
-curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough
-curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09
-curl -fsS 'http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09/emissores?ordem=indireta&limite=10'
-curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09/nao-detalhado
-curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09/ligacoes-de-recuperacao
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/carteiras          # vigente por competência
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/carteiras/2026-09  # posições e verificações
 ```
 
-A importação lê o diretório da coleta (montado só para leitura; o caminho vem da variável, não do
-código), confere o SHA-256 de cada CDA contra o manifesto, calcula o look-through e grava uma versão
-por competência. Reimportar com o mesmo resultado não grava nada; resultado diferente (regra ou
-documento novo) vira a versão seguinte, e a anterior continua consultável com `?versao=N`. Cada
-número da API traz os ids dos documentos do Fundos.NET de onde saiu e a data da coleta. A lista por
-emissor é por **emissor declarado** na CDA (num CRA, a securitizadora), não por devedor. Método,
-resultados e exemplo de resposta em [Look-through](docs/lookthrough.md).
+Cada posição traz o documento de origem (link do Fundos.NET, SHA-256 e caminho no XML). Campo que a
+CDA não traz sai `null`, e `outrasVersoes` lista os identificadores das demais versões conhecidas. As posições com prazo de confidencialidade positivo ficam de fora até confirmação de divulgação; a API não presume liberação pela passagem do tempo.
+
+O extrator PDF e a conciliação entre fontes estão descritos em [Conciliação](docs/conciliacao.md).
+A ficha consome a CDA importada. A conciliação entre posição e devedor continua pendente
+quando não há identificação suficiente. Ver [Roteiro](docs/ROTEIRO.md).
+
+Veja a [consulta documental por código](docs/evidencias-credito.md), com oito CRAs, data-base e fontes próprias, separada da conciliação da carteira.
+
+### Conferir o recorte da carteira no navegador
+
+Depois de importar os informes e a CDA conforme acima:
+
+```sh
+curl -fsS 'http://127.0.0.1:8797/api/fundos/rura11/carteiras/atual'
+cd frontend
+npm ci
+FUNDO_API_URL=http://127.0.0.1:8797 npm run dev
+```
+
+Abra http://127.0.0.1:3000. A rota `/carteiras/atual` procura a CDA mais recente conhecida.
+Versão cancelada, recusada ou indisponível não é substituída silenciosamente por uma antiga.
+A carteira mostra o recorte divulgado de crédito; associações de devedores exigem evidência
+e não são inferidas a partir do emissor. O XML original não é redistribuído pela API.
 
 ## Arquitetura
 
@@ -143,8 +174,9 @@ flowchart LR
     API --> PAG[Página Next.js]
 ```
 
-Hoje a API serve o informe mensal e a série longa; a conciliação roda sobre os documentos oficiais nos testes
-(`ConciliacaoDocumentosOficiaisTest`) e ainda não é servida pela API (linha tracejada). Publicação na AWS:
+Hoje a API serve o informe mensal, a série longa, as carteiras da CDA, o *look-through* e o comparador de
+rastreabilidade; os pares e o livro de divergências da conciliação rodam sobre os documentos oficiais nos testes
+(`ConciliacaoDocumentosOficiaisTest`) e ainda não são servidos pela API (linha tracejada). Publicação na AWS:
 [docs/deploy-aws.md](docs/deploy-aws.md). Por que cada ferramenta: [docs/decisoes.md](docs/decisoes.md).
 
 ## Conciliação por trimestre: Relatório Gerencial × CDA
