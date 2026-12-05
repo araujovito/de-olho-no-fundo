@@ -1,8 +1,6 @@
 package br.dev.deolho.fundo.carteira.lookthrough;
 
-import br.dev.deolho.fundo.carteira.lookthrough.Item.Classe;
 import br.dev.deolho.fundo.carteira.lookthrough.ResultadoLookThrough.*;
-
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -37,6 +35,7 @@ import java.util.*;
 public final class LookThrough {
     /** Casas decimais de cada valor atribuído (R$ 0,00000001). */
     static final int ESCALA = 8;
+
     private static final MathContext CONTEXTO = MathContext.DECIMAL128;
 
     /**
@@ -68,17 +67,28 @@ public final class LookThrough {
         var diretas = new ArrayList<Direta>();
         for (var item : raiz.itens()) {
             switch (item.classe()) {
-                case COTA_DE_FUNDO -> acumulador.abrirCota(List.of(), raiz, item, item.valorDeclarado(), 1,
-                        Set.of(raiz.cnpj()));
-                case DERIVATIVO -> acumulador.fora.add(new ForaDoPatrimonio(List.of(), raiz.cnpj(), item, item.valorDeclarado()));
+                case COTA_DE_FUNDO ->
+                    acumulador.abrirCota(List.of(), raiz, item, item.valorDeclarado(), 1, Set.of(raiz.cnpj()));
+                case DERIVATIVO ->
+                    acumulador.fora.add(new ForaDoPatrimonio(List.of(), raiz.cnpj(), item, item.valorDeclarado()));
                 // na raiz, a posição não classificada é do próprio fundo: direta, com o valor do documento
                 default -> diretas.add(new Direta(item, item.valorPatrimonial()));
             }
         }
         var diferenca = raiz.patrimonioLiquido().subtract(raiz.saldo());
-        return new ResultadoLookThrough(raiz.cnpj(), raiz.competencia(), raiz.geradoEm(), raiz.patrimonioLiquido(),
-                raiz.documento(), parametros, diretas, diferenca, acumulador.indiretas, acumulador.naoDetalhadas,
-                acumulador.abertos, acumulador.fora);
+        return new ResultadoLookThrough(
+                raiz.cnpj(),
+                raiz.competencia(),
+                raiz.geradoEm(),
+                raiz.patrimonioLiquido(),
+                raiz.documento(),
+                parametros,
+                diretas,
+                diferenca,
+                acumulador.indiretas,
+                acumulador.naoDetalhadas,
+                acumulador.abertos,
+                acumulador.fora);
     }
 
     /**
@@ -89,8 +99,7 @@ public final class LookThrough {
         var pl = c.patrimonioLiquido();
         if (valor.signum() <= 0) return Optional.of("valor atribuído não positivo: " + valor);
         if (pl.signum() <= 0) return Optional.of("PL declarado " + pl);
-        if (valor.compareTo(pl) > 0)
-            return Optional.of("valor atribuído " + valor + " maior que o PL declarado " + pl);
+        if (valor.compareTo(pl) > 0) return Optional.of("valor atribuído " + valor + " maior que o PL declarado " + pl);
         var diferenca = c.saldo().subtract(pl).abs();
         if (diferenca.compareTo(pl.multiply(tolerancia)) > 0)
             return Optional.of("PL declarado " + pl + "; posições declaradas somam " + c.saldo() + " ("
@@ -116,8 +125,13 @@ public final class LookThrough {
          * Abre a cota {@code cota} da carteira {@code detentor}, à qual a raiz atribui {@code valor}. Tudo o que
          * esta chamada acrescenta às listas soma exatamente {@code valor}.
          */
-        void abrirCota(List<Passo> caminhoAteDetentor, Carteira detentor, Item cota, BigDecimal valor, int nivel,
-                       Set<String> noCaminho) {
+        void abrirCota(
+                List<Passo> caminhoAteDetentor,
+                Carteira detentor,
+                Item cota,
+                BigDecimal valor,
+                int nivel,
+                Set<String> noCaminho) {
             var investido = cota.cnpjFundoInvestido();
             var caminho = new ArrayList<>(caminhoAteDetentor);
             caminho.add(new Passo(detentor.cnpj(), cota.caminho(), investido));
@@ -126,7 +140,11 @@ public final class LookThrough {
                 return;
             }
             if (nivel > parametros.niveisMaximos()) {
-                naoDetalhada(caminho, Motivo.LIMITE_DE_NIVEIS, "nível " + nivel + " de " + parametros.niveisMaximos(), valor);
+                naoDetalhada(
+                        caminho,
+                        Motivo.LIMITE_DE_NIVEIS,
+                        "nível " + nivel + " de " + parametros.niveisMaximos(),
+                        valor);
                 return;
             }
             var carteira = selecionar(investido);
@@ -142,8 +160,19 @@ public final class LookThrough {
                 return;
             }
             var fator = valor.divide(c.patrimonioLiquido(), CONTEXTO);
-            abertos.add(new FundoAberto(caminho, investido, nivel, raiz.competencia(), c.competencia(), c.geradoEm(),
-                    c.documento(), valor, c.patrimonioLiquido(), c.saldo(), fator, c.avisos()));
+            abertos.add(new FundoAberto(
+                    caminho,
+                    investido,
+                    nivel,
+                    raiz.competencia(),
+                    c.competencia(),
+                    c.geradoEm(),
+                    c.documento(),
+                    valor,
+                    c.patrimonioLiquido(),
+                    c.saldo(),
+                    fator,
+                    c.avisos()));
             var detalhado = BigDecimal.ZERO;
             var dentro = new HashSet<>(noCaminho);
             dentro.add(investido);
@@ -151,28 +180,48 @@ public final class LookThrough {
                 var parte = item.valorPatrimonial().multiply(fator, CONTEXTO).setScale(ESCALA, RoundingMode.HALF_EVEN);
                 switch (item.classe()) {
                     case COTA_DE_FUNDO -> abrirCota(caminho, c, item, parte, nivel + 1, Set.copyOf(dentro));
-                    case DERIVATIVO -> fora.add(new ForaDoPatrimonio(caminho, investido, item,
-                            item.valorDeclarado().multiply(fator, CONTEXTO).setScale(ESCALA, RoundingMode.HALF_EVEN)));
-                    case NAO_CLASSIFICADO -> naoDetalhadas.add(new NaoDetalhada(caminho, Motivo.ITEM_NAO_CLASSIFICADO,
-                            item.codigo() + (item.emissor() != null && investido.equals(item.emissor().cnpj())
-                                    ? "; o emissor declarado é o próprio fundo" : ""), item, parte));
+                    case DERIVATIVO ->
+                        fora.add(new ForaDoPatrimonio(
+                                caminho,
+                                investido,
+                                item,
+                                item.valorDeclarado()
+                                        .multiply(fator, CONTEXTO)
+                                        .setScale(ESCALA, RoundingMode.HALF_EVEN)));
+                    case NAO_CLASSIFICADO ->
+                        naoDetalhadas.add(new NaoDetalhada(
+                                caminho,
+                                Motivo.ITEM_NAO_CLASSIFICADO,
+                                item.codigo()
+                                        + (item.emissor() != null
+                                                        && investido.equals(
+                                                                item.emissor().cnpj())
+                                                ? "; o emissor declarado é o próprio fundo"
+                                                : ""),
+                                item,
+                                parte));
                     default -> indiretas.add(new Indireta(caminho, investido, c.competencia(), item, fator, parte));
                 }
                 detalhado = detalhado.add(parte);
             }
             var resto = valor.subtract(detalhado);
             if (resto.signum() != 0)
-                naoDetalhada(caminho, Motivo.DIFERENCA_SALDO_PL, "PL " + c.patrimonioLiquido() + "; posições "
-                        + c.saldo() + "; inclui o arredondamento de cada parcela", resto);
+                naoDetalhada(
+                        caminho,
+                        Motivo.DIFERENCA_SALDO_PL,
+                        "PL " + c.patrimonioLiquido() + "; posições " + c.saldo()
+                                + "; inclui o arredondamento de cada parcela",
+                        resto);
         }
 
         /** A CDA do investido na competência da raiz ou, se a defasagem permitir, a mais recente antes dela. */
         private Optional<Carteira> selecionar(String cnpj) {
             var limite = raiz.competencia().minusMonths(parametros.defasagemMaximaMeses());
             return carteiras.doFundo(cnpj).stream()
-                    .filter(c -> !c.competencia().isAfter(raiz.competencia()) && !c.competencia().isBefore(limite))
-                    .max(Comparator.comparing(Carteira::competencia).thenComparing(Carteira::documento,
-                            Comparator.nullsFirst(Comparator.naturalOrder())));
+                    .filter(c -> !c.competencia().isAfter(raiz.competencia())
+                            && !c.competencia().isBefore(limite))
+                    .max(Comparator.comparing(Carteira::competencia)
+                            .thenComparing(Carteira::documento, Comparator.nullsFirst(Comparator.naturalOrder())));
         }
 
         private void naoDetalhada(List<Passo> caminho, Motivo motivo, String detalhe, BigDecimal valor) {

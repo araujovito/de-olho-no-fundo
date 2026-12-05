@@ -1,15 +1,14 @@
 package br.dev.deolho.fundo.carteira.lookthrough;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import br.dev.deolho.fundo.carteira.lookthrough.Item.Classe;
 import br.dev.deolho.fundo.carteira.lookthrough.ResultadoLookThrough.Passo;
-import net.jqwik.api.*;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import net.jqwik.api.*;
 
 /**
  * Propriedades do look-through em redes de fundos geradas: cotas entre os fundos (inclusive do próprio fundo raiz,
@@ -27,9 +26,14 @@ class LookThroughPropriedadesTest {
 
     @Provide
     Arbitrary<List<FundoGerado>> redes() {
-        var spec = Combinators.combine(Arbitraries.integers().between(0, 5),
-                Arbitraries.longs().between(0, 50_000_000_00L), Arbitraries.integers().between(0, FUNDOS + 1)).as(Spec::new);
-        var fundo = Combinators.combine(spec.list().ofMinSize(1).ofMaxSize(7), Arbitraries.integers().between(0, 4))
+        var spec = Combinators.combine(
+                        Arbitraries.integers().between(0, 5),
+                        Arbitraries.longs().between(0, 50_000_000_00L),
+                        Arbitraries.integers().between(0, FUNDOS + 1))
+                .as(Spec::new);
+        var fundo = Combinators.combine(
+                        spec.list().ofMinSize(1).ofMaxSize(7),
+                        Arbitraries.integers().between(0, 4))
                 .as(FundoGerado::new);
         return fundo.list().ofMinSize(1).ofMaxSize(FUNDOS);
     }
@@ -64,16 +68,22 @@ class LookThroughPropriedadesTest {
                 }
                 var bloco = classe.name();
                 var caminho = "LISTA_ATIV/" + bloco + "[" + contagem.merge(bloco, 1, Integer::sum) + "]";
-                var emissor = classe == Classe.CREDITO_PRIVADO ? new Item.Emissor(cnpj(90 + s.alvo()), "E" + s.alvo(), false) : null;
-                itens.add(new Item(itens.size() + 1, caminho, classe, bloco, valor, null, investido, emissor, null, null));
+                var emissor = classe == Classe.CREDITO_PRIVADO
+                        ? new Item.Emissor(cnpj(90 + s.alvo()), "E" + s.alvo(), false)
+                        : null;
+                itens.add(new Item(
+                        itens.size() + 1, caminho, classe, bloco, valor, null, investido, emissor, null, null));
             }
             var saldo = itens.stream().map(Item::valorPatrimonial).reduce(BigDecimal.ZERO, BigDecimal::add);
-            var pl = switch (rede.get(f).modoPl()) {
-                case 0, 1 -> saldo; // a maioria coerente
-                case 2 -> saldo.multiply(new BigDecimal("1.01")).setScale(2, RoundingMode.HALF_UP); // dentro da tolerância
-                case 3 -> saldo.multiply(new BigDecimal("1.5")).setScale(2, RoundingMode.HALF_UP); // incoerente
-                default -> saldo.negate();
-            };
+            var pl =
+                    switch (rede.get(f).modoPl()) {
+                        case 0, 1 -> saldo; // a maioria coerente
+                        case 2 ->
+                            saldo.multiply(new BigDecimal("1.01"))
+                                    .setScale(2, RoundingMode.HALF_UP); // dentro da tolerância
+                        case 3 -> saldo.multiply(new BigDecimal("1.5")).setScale(2, RoundingMode.HALF_UP); // incoerente
+                        default -> saldo.negate();
+                    };
             if (f == 0 && pl.signum() <= 0) pl = saldo.abs().add(BigDecimal.ONE); // a raiz tem PL positivo
             carteiras.add(new Carteira(cnpj(f), Montagem.SET, null, pl, "doc" + f, itens, List.of()));
         }
@@ -81,7 +91,8 @@ class LookThroughPropriedadesTest {
     }
 
     private static ResultadoLookThrough abrir(List<Carteira> carteiras) {
-        return new LookThrough(LookThrough.Parametros.PADRAO).abrir(carteiras.getFirst(), Carteiras.emMemoria(carteiras));
+        return new LookThrough(LookThrough.Parametros.PADRAO)
+                .abrir(carteiras.getFirst(), Carteiras.emMemoria(carteiras));
     }
 
     @Property(tries = 400)
@@ -116,12 +127,18 @@ class LookThroughPropriedadesTest {
         // cada posição de cada carteira aberta, em cada caminho, vai para exatamente um lugar
         var destinos = new HashMap<String, Integer>();
         r.indiretas().forEach(i -> destinos.merge(i.caminho() + "|" + i.item().caminho(), 1, Integer::sum));
-        r.foraDoPatrimonio().forEach(f -> destinos.merge(f.caminho() + "|" + f.item().caminho(), 1, Integer::sum));
-        r.naoDetalhadas().stream().filter(n -> n.item() != null)
+        r.foraDoPatrimonio()
+                .forEach(f -> destinos.merge(f.caminho() + "|" + f.item().caminho(), 1, Integer::sum));
+        r.naoDetalhadas().stream()
+                .filter(n -> n.item() != null)
                 .forEach(n -> destinos.merge(n.caminho() + "|" + n.item().caminho(), 1, Integer::sum));
-        r.naoDetalhadas().stream().filter(n -> n.item() == null && n.motivo() != ResultadoLookThrough.Motivo.DIFERENCA_SALDO_PL)
-                .forEach(n -> destinos.merge(pai(n.caminho()) + "|" + n.caminho().getLast().caminhoXml(), 1, Integer::sum));
-        r.fundosAbertos().forEach(f -> destinos.merge(pai(f.caminho()) + "|" + f.caminho().getLast().caminhoXml(), 1, Integer::sum));
+        r.naoDetalhadas().stream()
+                .filter(n -> n.item() == null && n.motivo() != ResultadoLookThrough.Motivo.DIFERENCA_SALDO_PL)
+                .forEach(n -> destinos.merge(
+                        pai(n.caminho()) + "|" + n.caminho().getLast().caminhoXml(), 1, Integer::sum));
+        r.fundosAbertos()
+                .forEach(f -> destinos.merge(
+                        pai(f.caminho()) + "|" + f.caminho().getLast().caminhoXml(), 1, Integer::sum));
         assertThat(destinos.values()).allMatch(v -> v == 1);
         for (var f : r.fundosAbertos())
             for (var item : porCnpj.get(f.cnpj()).itens())
@@ -136,15 +153,15 @@ class LookThroughPropriedadesTest {
     }
 
     @Property(tries = 300)
-    void permutarAOrdemDosFundosEDasPosicoesNaoMudaOResultado(@ForAll("redes") List<FundoGerado> rede,
-                                                             @ForAll Random random) {
+    void permutarAOrdemDosFundosEDasPosicoesNaoMudaOResultado(
+            @ForAll("redes") List<FundoGerado> rede, @ForAll Random random) {
         var carteiras = montar(rede);
         var embaralhadas = new ArrayList<Carteira>();
         for (var c : carteiras) {
             var itens = new ArrayList<>(c.itens());
             Collections.shuffle(itens, random);
-            embaralhadas.add(new Carteira(c.cnpj(), c.competencia(), c.geradoEm(), c.patrimonioLiquido(), c.documento(),
-                    itens, c.avisos()));
+            embaralhadas.add(new Carteira(
+                    c.cnpj(), c.competencia(), c.geradoEm(), c.patrimonioLiquido(), c.documento(), itens, c.avisos()));
         }
         var raiz = embaralhadas.getFirst();
         var demais = new ArrayList<>(embaralhadas);
@@ -167,11 +184,20 @@ class LookThroughPropriedadesTest {
     /** O resultado como conjunto ordenado de (chave, valor), sem depender da ordem das listas. */
     private static List<String> canonico(ResultadoLookThrough r) {
         var linhas = new ArrayList<String>();
-        r.diretas().forEach(d -> linhas.add("D " + d.item().caminho() + " " + d.valor().stripTrailingZeros().toPlainString()));
-        r.indiretas().forEach(i -> linhas.add("I " + i.chave() + " " + i.valor().stripTrailingZeros().toPlainString()));
-        r.naoDetalhadas().forEach(n -> linhas.add("N " + n.chave() + " " + n.valor().stripTrailingZeros().toPlainString()));
-        r.fundosAbertos().forEach(f -> linhas.add("F " + f.caminho() + " " + f.valorAtribuido().stripTrailingZeros().toPlainString()));
-        r.foraDoPatrimonio().forEach(f -> linhas.add("X " + f.caminho() + f.item().caminho()));
+        r.diretas()
+                .forEach(d -> linhas.add("D " + d.item().caminho() + " "
+                        + d.valor().stripTrailingZeros().toPlainString()));
+        r.indiretas()
+                .forEach(i -> linhas.add(
+                        "I " + i.chave() + " " + i.valor().stripTrailingZeros().toPlainString()));
+        r.naoDetalhadas()
+                .forEach(n -> linhas.add(
+                        "N " + n.chave() + " " + n.valor().stripTrailingZeros().toPlainString()));
+        r.fundosAbertos()
+                .forEach(f -> linhas.add("F " + f.caminho() + " "
+                        + f.valorAtribuido().stripTrailingZeros().toPlainString()));
+        r.foraDoPatrimonio()
+                .forEach(f -> linhas.add("X " + f.caminho() + f.item().caminho()));
         Collections.sort(linhas);
         return linhas;
     }

@@ -26,7 +26,8 @@ public interface Carteiras {
     /** Carteiras em memória; a falta é sempre "carteira não divulgada". */
     static Carteiras emMemoria(Collection<Carteira> carteiras) {
         var porFundo = new HashMap<String, List<Carteira>>();
-        for (var c : carteiras) porFundo.computeIfAbsent(c.cnpj(), k -> new ArrayList<>()).add(c);
+        for (var c : carteiras)
+            porFundo.computeIfAbsent(c.cnpj(), k -> new ArrayList<>()).add(c);
         return new Carteiras() {
             @Override
             public List<Carteira> doFundo(String cnpj) {
@@ -35,7 +36,8 @@ public interface Carteiras {
 
             @Override
             public Falta motivoDaFalta(String cnpj, YearMonth competencia) {
-                return new Falta(ResultadoLookThrough.Motivo.CARTEIRA_NAO_DIVULGADA,
+                return new Falta(
+                        ResultadoLookThrough.Motivo.CARTEIRA_NAO_DIVULGADA,
                         "nenhuma CDA de " + cnpj + " em " + competencia);
             }
         };

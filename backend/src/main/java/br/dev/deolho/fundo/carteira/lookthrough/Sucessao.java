@@ -20,8 +20,14 @@ import java.util.Objects;
  * @param evidencias  os documentos que ligam o caso ao veículo, com id e página
  * @param lacunas     o que nenhum documento diz e foi preenchido por outra via (ou ficou em aberto)
  */
-public record Sucessao(String devedor, CraOriginal original, String veiculo, String nomeVeiculo,
-                       YearMonth primeiraCompetenciaDoVeiculo, List<Evidencia> evidencias, List<String> lacunas) {
+public record Sucessao(
+        String devedor,
+        CraOriginal original,
+        String veiculo,
+        String nomeVeiculo,
+        YearMonth primeiraCompetenciaDoVeiculo,
+        List<Evidencia> evidencias,
+        List<String> lacunas) {
 
     public Sucessao {
         Objects.requireNonNull(devedor);
@@ -30,14 +36,19 @@ public record Sucessao(String devedor, CraOriginal original, String veiculo, Str
         evidencias = List.copyOf(evidencias);
         lacunas = List.copyOf(lacunas);
         if (evidencias.stream().noneMatch(Evidencia::documental))
-            throw new IllegalArgumentException("sem evidência documental, não há ligação entre " + devedor + " e " + veiculo);
+            throw new IllegalArgumentException(
+                    "sem evidência documental, não há ligação entre " + devedor + " e " + veiculo);
     }
 
     /**
      * @param ligacaoAoDevedor como a posição da CDA foi ligada ao devedor do relatório (a CDA não tem devedor)
      */
-    public record CraOriginal(String securitizadora, LocalDate vencimento, BigDecimal spread,
-                              YearMonth ultimaCompetencia, String ligacaoAoDevedor) {}
+    public record CraOriginal(
+            String securitizadora,
+            LocalDate vencimento,
+            BigDecimal spread,
+            YearMonth ultimaCompetencia,
+            String ligacaoAoDevedor) {}
 
     /**
      * @param fonte     tipo do documento (Relatório Gerencial, Demonstração Financeira, cadastro do Fundos.NET)

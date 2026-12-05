@@ -1,17 +1,16 @@
 package br.dev.deolho.fundo.carteira.lookthrough;
 
-import br.dev.deolho.fundo.carteira.lookthrough.ResultadoLookThrough.Motivo;
-import br.dev.deolho.fundo.carteira.lookthrough.ResultadoLookThrough.NaoDetalhada;
-import br.dev.deolho.fundo.carteira.lookthrough.ResultadoLookThrough.Passo;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.time.YearMonth;
-import java.util.List;
-
 import static br.dev.deolho.fundo.carteira.lookthrough.Montagem.bd;
 import static br.dev.deolho.fundo.carteira.lookthrough.Montagem.fundo;
 import static org.assertj.core.api.Assertions.*;
+
+import br.dev.deolho.fundo.carteira.lookthrough.ResultadoLookThrough.Motivo;
+import br.dev.deolho.fundo.carteira.lookthrough.ResultadoLookThrough.NaoDetalhada;
+import br.dev.deolho.fundo.carteira.lookthrough.ResultadoLookThrough.Passo;
+import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class LookThroughTest {
     static final String RAIZ = "42479593000160";
@@ -30,12 +29,18 @@ class LookThroughTest {
     @Test
     void separaDiretaDeIndiretaEReparteNaProporcaoDoValorSobreOPl() {
         var raiz = fundo(RAIZ, "1000").credito(SEC, "700").cota(A, "300").carteira();
-        var a = fundo(A, "1200").credito(SEC, "900").credito("55555555000155", "400").pagar("100").carteira();
+        var a = fundo(A, "1200")
+                .credito(SEC, "900")
+                .credito("55555555000155", "400")
+                .pagar("100")
+                .carteira();
 
         var r = abrir(raiz, a);
 
-        assertThat(r.diretas()).singleElement().satisfies(d -> assertThat(d.valor()).isEqualByComparingTo("700"));
-        assertThat(r.indiretas()).extracting(i -> i.valor().stripTrailingZeros().toPlainString())
+        assertThat(r.diretas()).singleElement().satisfies(d -> assertThat(d.valor())
+                .isEqualByComparingTo("700"));
+        assertThat(r.indiretas())
+                .extracting(i -> i.valor().stripTrailingZeros().toPlainString())
                 .containsExactly("225", "100", "-25");
         assertThat(r.indiretas()).allSatisfy(i -> {
             assertThat(i.fator()).isEqualByComparingTo("0.25");
@@ -67,7 +72,8 @@ class LookThroughTest {
 
         var r = abrir(raiz, a);
 
-        assertThat(r.indiretas()).singleElement().satisfies(i -> assertThat(i.valor()).isEqualByComparingTo("99"));
+        assertThat(r.indiretas()).singleElement().satisfies(i -> assertThat(i.valor())
+                .isEqualByComparingTo("99"));
         assertThat(r.naoDetalhadas()).singleElement().satisfies(n -> {
             assertThat(n.motivo()).isEqualTo(Motivo.DIFERENCA_SALDO_PL);
             assertThat(n.valor()).isEqualByComparingTo("1");
@@ -109,12 +115,18 @@ class LookThroughTest {
     void carteiraDeOutraCompetenciaSoServeDentroDaDefasagemEAparece() {
         var raiz = fundo(RAIZ, "100").cota(A, "100").carteira();
         var junho = fundo(A, YearMonth.of(2026, 6), "1000").credito(SEC, "1000").carteira();
-        var maio = fundo(A, YearMonth.of(2026, 5), "1000").credito("55555555000155", "1000").carteira();
-        var outubro = fundo(A, YearMonth.of(2026, 10), "1000").credito("66666666000166", "1000").carteira();
+        var maio = fundo(A, YearMonth.of(2026, 5), "1000")
+                .credito("55555555000155", "1000")
+                .carteira();
+        var outubro = fundo(A, YearMonth.of(2026, 10), "1000")
+                .credito("66666666000166", "1000")
+                .carteira();
         var carteiras = Carteiras.emMemoria(List.of(maio, junho, outubro));
 
         var exata = new LookThrough(LookThrough.Parametros.PADRAO).abrir(raiz, carteiras);
-        assertThat(exata.naoDetalhadas()).extracting(NaoDetalhada::motivo).containsExactly(Motivo.CARTEIRA_NAO_DIVULGADA);
+        assertThat(exata.naoDetalhadas())
+                .extracting(NaoDetalhada::motivo)
+                .containsExactly(Motivo.CARTEIRA_NAO_DIVULGADA);
 
         var tresMeses = new LookThrough(new LookThrough.Parametros(3, 3, bd("0.02"))).abrir(raiz, carteiras);
         assertThat(tresMeses.fundosAbertos()).singleElement().satisfies(f -> {
@@ -135,13 +147,20 @@ class LookThroughTest {
     void naMesmaCompetenciaODesempateEPeloDocumento() {
         var raiz = fundo(RAIZ, "100").cota(A, "100").carteira();
         var v1 = fundo(A, "1000").documento("100").credito(SEC, "1000").carteira();
-        var v2 = fundo(A, "1000").documento("200").credito("55555555000155", "1000").carteira();
+        var v2 = fundo(A, "1000")
+                .documento("200")
+                .credito("55555555000155", "1000")
+                .carteira();
 
         var r1 = abrir(raiz, v1, v2);
         var r2 = abrir(raiz, v2, v1);
 
-        assertThat(r1.fundosAbertos()).extracting(ResultadoLookThrough.FundoAberto::documento).containsExactly("200");
-        assertThat(r2.fundosAbertos()).extracting(ResultadoLookThrough.FundoAberto::documento).containsExactly("200");
+        assertThat(r1.fundosAbertos())
+                .extracting(ResultadoLookThrough.FundoAberto::documento)
+                .containsExactly("200");
+        assertThat(r2.fundosAbertos())
+                .extracting(ResultadoLookThrough.FundoAberto::documento)
+                .containsExactly("200");
     }
 
     @Test
@@ -153,7 +172,9 @@ class LookThroughTest {
         var r = abrir(raiz, a, b);
 
         assertThat(r.naoDetalhadas()).extracting(NaoDetalhada::motivo).containsOnly(Motivo.PL_INCOERENTE);
-        assertThat(r.naoDetalhadas()).extracting(NaoDetalhada::detalhe).containsExactly("PL declarado 0", "PL declarado -5");
+        assertThat(r.naoDetalhadas())
+                .extracting(NaoDetalhada::detalhe)
+                .containsExactly("PL declarado 0", "PL declarado -5");
         assertThat(r.total()).isEqualByComparingTo("100");
     }
 
@@ -175,8 +196,8 @@ class LookThroughTest {
         var raiz = fundo(RAIZ, "100").cota(A, "50").carteira();
         var a = fundo(A, "50").credito(SEC, "50").carteira();
 
-        assertThat(abrir(raiz, a).indiretas()).singleElement()
-                .satisfies(i -> assertThat(i.fator()).isEqualByComparingTo("1"));
+        assertThat(abrir(raiz, a).indiretas()).singleElement().satisfies(i -> assertThat(i.fator())
+                .isEqualByComparingTo("1"));
     }
 
     @Test
@@ -194,15 +215,24 @@ class LookThroughTest {
 
     @Test
     void toleranciaDeSaldoContraPlTemFronteiraInclusiva() {
-        var raiz = fundo(RAIZ, "100").cota(A, "10").cota(B, "10").cota(C, "10").credito(SEC, "70").carteira();
+        var raiz = fundo(RAIZ, "100")
+                .cota(A, "10")
+                .cota(B, "10")
+                .cota(C, "10")
+                .credito(SEC, "70")
+                .carteira();
         var noLimite = fundo(A, "1000").credito(SEC, "1020").carteira(); // exatamente 2%
         var abaixo = fundo(B, "1000").credito(SEC, "980").carteira(); // exatamente 2%, para baixo
         var acima = fundo(C, "1000").credito(SEC, "1020.01").carteira();
 
         var r = abrir(raiz, noLimite, abaixo, acima);
 
-        assertThat(r.fundosAbertos()).extracting(ResultadoLookThrough.FundoAberto::cnpj).containsExactly(A, B);
-        assertThat(r.naoDetalhadas()).filteredOn(n -> n.motivo() == Motivo.PL_INCOERENTE).singleElement()
+        assertThat(r.fundosAbertos())
+                .extracting(ResultadoLookThrough.FundoAberto::cnpj)
+                .containsExactly(A, B);
+        assertThat(r.naoDetalhadas())
+                .filteredOn(n -> n.motivo() == Motivo.PL_INCOERENTE)
+                .singleElement()
                 .satisfies(n -> assertThat(n.detalhe())
                         .isEqualTo("PL declarado 1000; posições declaradas somam 1020.01 (2.0% do PL)"));
         assertThat(r.total()).isEqualByComparingTo("100");
@@ -233,8 +263,12 @@ class LookThroughTest {
 
         var r = abrir(raiz, a, b);
 
-        assertThat(r.fundosAbertos()).extracting(ResultadoLookThrough.FundoAberto::cnpj).containsExactly(A, B);
-        assertThat(r.fundosAbertos()).extracting(ResultadoLookThrough.FundoAberto::nivel).containsExactly(1, 2);
+        assertThat(r.fundosAbertos())
+                .extracting(ResultadoLookThrough.FundoAberto::cnpj)
+                .containsExactly(A, B);
+        assertThat(r.fundosAbertos())
+                .extracting(ResultadoLookThrough.FundoAberto::nivel)
+                .containsExactly(1, 2);
         assertThat(r.naoDetalhadas()).singleElement().satisfies(n -> {
             assertThat(n.motivo()).isEqualTo(Motivo.CICLO);
             assertThat(n.valor()).isEqualByComparingTo("20");
@@ -254,8 +288,12 @@ class LookThroughTest {
         var r = abrir(raiz, a, b, d);
 
         assertThat(r.naoDetalhadas()).isEmpty();
-        assertThat(r.fundosAbertos()).extracting(ResultadoLookThrough.FundoAberto::cnpj).containsExactly(A, D, B, D);
-        assertThat(r.indiretas()).filteredOn(i -> i.fundo().equals(D)).extracting(i -> i.valor().stripTrailingZeros().toPlainString())
+        assertThat(r.fundosAbertos())
+                .extracting(ResultadoLookThrough.FundoAberto::cnpj)
+                .containsExactly(A, D, B, D);
+        assertThat(r.indiretas())
+                .filteredOn(i -> i.fundo().equals(D))
+                .extracting(i -> i.valor().stripTrailingZeros().toPlainString())
                 .containsExactly("50", "25");
         assertThat(r.chaves()).doesNotHaveDuplicates();
         assertThat(r.total()).isEqualByComparingTo("100");
@@ -270,7 +308,9 @@ class LookThroughTest {
 
         var r = umNivel.abrir(raiz, Carteiras.emMemoria(List.of(a, b)));
 
-        assertThat(r.fundosAbertos()).extracting(ResultadoLookThrough.FundoAberto::cnpj).containsExactly(A);
+        assertThat(r.fundosAbertos())
+                .extracting(ResultadoLookThrough.FundoAberto::cnpj)
+                .containsExactly(A);
         assertThat(r.naoDetalhadas()).singleElement().satisfies(n -> {
             assertThat(n.motivo()).isEqualTo(Motivo.LIMITE_DE_NIVEIS);
             assertThat(n.detalhe()).isEqualTo("nível 2 de 1");
@@ -278,21 +318,28 @@ class LookThroughTest {
         });
 
         var doisNiveis = new LookThrough(new LookThrough.Parametros(2, 0, bd("0.02")));
-        assertThat(doisNiveis.abrir(raiz, Carteiras.emMemoria(List.of(a, b))).naoDetalhadas()).isEmpty();
+        assertThat(doisNiveis.abrir(raiz, Carteiras.emMemoria(List.of(a, b))).naoDetalhadas())
+                .isEmpty();
     }
 
     @Test
     void naoClassificadoEDerivativoNoInvestido() {
         var raiz = fundo(RAIZ, "100").cota(A, "100").carteira();
-        var a = fundo(A, "200").credito(SEC, "150").naoClassificado("40", A).naoClassificado("10", null)
-                .derivativo("999").carteira();
+        var a = fundo(A, "200")
+                .credito(SEC, "150")
+                .naoClassificado("40", A)
+                .naoClassificado("10", null)
+                .derivativo("999")
+                .carteira();
 
         var r = abrir(raiz, a);
 
-        assertThat(r.naoDetalhadas()).filteredOn(n -> n.motivo() == Motivo.ITEM_NAO_CLASSIFICADO)
+        assertThat(r.naoDetalhadas())
+                .filteredOn(n -> n.motivo() == Motivo.ITEM_NAO_CLASSIFICADO)
                 .extracting(NaoDetalhada::detalhe)
                 .containsExactly("SWAP; o emissor declarado é o próprio fundo", "SWAP");
-        assertThat(r.naoDetalhadas()).filteredOn(n -> n.motivo() == Motivo.ITEM_NAO_CLASSIFICADO)
+        assertThat(r.naoDetalhadas())
+                .filteredOn(n -> n.motivo() == Motivo.ITEM_NAO_CLASSIFICADO)
                 .allSatisfy(n -> assertThat(n.item()).isNotNull());
         assertThat(r.totalIndiretoNaoDetalhado()).isEqualByComparingTo("25");
         assertThat(r.foraDoPatrimonio()).singleElement().satisfies(f -> {
@@ -304,7 +351,11 @@ class LookThroughTest {
 
     @Test
     void naRaizDerivativoFicaForaENaoClassificadoEDireta() {
-        var raiz = fundo(RAIZ, "100").credito(SEC, "90").naoClassificado("10", null).derivativo("7").carteira();
+        var raiz = fundo(RAIZ, "100")
+                .credito(SEC, "90")
+                .naoClassificado("10", null)
+                .derivativo("7")
+                .carteira();
 
         var r = abrir(raiz);
 
@@ -318,8 +369,18 @@ class LookThroughTest {
 
     @Test
     void porCotaDaRaizEPorEmissor() {
-        var raiz = fundo(RAIZ, "1000").credito(SEC, "400").cota(A, "300").cota(A, "200").cota(B, "100").carteira();
-        var a = fundo(A, "1000").credito(SEC, "600").credito("55555555000155", "300").pagar("50").receber("150").carteira();
+        var raiz = fundo(RAIZ, "1000")
+                .credito(SEC, "400")
+                .cota(A, "300")
+                .cota(A, "200")
+                .cota(B, "100")
+                .carteira();
+        var a = fundo(A, "1000")
+                .credito(SEC, "600")
+                .credito("55555555000155", "300")
+                .pagar("50")
+                .receber("150")
+                .carteira();
 
         var r = abrir(raiz, a);
 
@@ -335,7 +396,8 @@ class LookThroughTest {
         assertThat(terceira.naoDetalhado()).containsOnlyKeys(Motivo.CARTEIRA_NAO_DIVULGADA);
         assertThat(terceira.total()).isEqualByComparingTo("100");
 
-        assertThat(r.porEmissor()).extracting(ResultadoLookThrough.PorEmissor::cnpj)
+        assertThat(r.porEmissor())
+                .extracting(ResultadoLookThrough.PorEmissor::cnpj)
                 .containsExactly(SEC, "55555555000155");
         var sec = r.porEmissor().getFirst();
         assertThat(sec.direta()).isEqualByComparingTo("400");
@@ -349,58 +411,104 @@ class LookThroughTest {
 
     @Test
     void porEmissorOrdenaPeloTotalEEmpataPeloCnpj() {
-        var raiz = fundo(RAIZ, "300").credito("99999999000199", "100").credito("11111111000111", "100")
-                .credito("55555555000155", "100").credito(null, "0").carteira();
+        var raiz = fundo(RAIZ, "300")
+                .credito("99999999000199", "100")
+                .credito("11111111000111", "100")
+                .credito("55555555000155", "100")
+                .credito(null, "0")
+                .carteira();
 
-        assertThat(abrir(raiz).porEmissor()).extracting(ResultadoLookThrough.PorEmissor::cnpj)
+        assertThat(abrir(raiz).porEmissor())
+                .extracting(ResultadoLookThrough.PorEmissor::cnpj)
                 .containsExactly("11111111000111", "55555555000155", "99999999000199");
     }
 
     @Test
     void nomeDoEmissorNaoDependeDaOrdem() {
-        var raiz = fundo(RAIZ, "200").item("TIT_AGRO_CRED_PRIV", Item.Classe.CREDITO_PRIVADO, "100", null,
+        var raiz = fundo(RAIZ, "200")
+                .item(
+                        "TIT_AGRO_CRED_PRIV",
+                        Item.Classe.CREDITO_PRIVADO,
+                        "100",
+                        null,
                         new Item.Emissor(SEC, "ZETA", false))
-                .item("TIT_AGRO_CRED_PRIV", Item.Classe.CREDITO_PRIVADO, "100", null, new Item.Emissor(SEC, "ALFA", false))
+                .item(
+                        "TIT_AGRO_CRED_PRIV",
+                        Item.Classe.CREDITO_PRIVADO,
+                        "100",
+                        null,
+                        new Item.Emissor(SEC, "ALFA", false))
                 .carteira();
 
         assertThat(abrir(raiz).porEmissor().getFirst().nome()).isEqualTo("ALFA");
-        var invertida = fundo(RAIZ, "200").item("TIT_AGRO_CRED_PRIV", Item.Classe.CREDITO_PRIVADO, "100", null,
+        var invertida = fundo(RAIZ, "200")
+                .item(
+                        "TIT_AGRO_CRED_PRIV",
+                        Item.Classe.CREDITO_PRIVADO,
+                        "100",
+                        null,
                         new Item.Emissor(SEC, "ALFA", false))
-                .item("TIT_AGRO_CRED_PRIV", Item.Classe.CREDITO_PRIVADO, "100", null, new Item.Emissor(SEC, "ZETA", false))
+                .item(
+                        "TIT_AGRO_CRED_PRIV",
+                        Item.Classe.CREDITO_PRIVADO,
+                        "100",
+                        null,
+                        new Item.Emissor(SEC, "ZETA", false))
                 .carteira();
         assertThat(abrir(invertida).porEmissor().getFirst().nome()).isEqualTo("ALFA");
     }
 
     @Test
     void chavesTemUmaEntradaPorParcelaContada() {
-        var raiz = fundo(RAIZ, "100").credito(SEC, "50").cota(A, "30").cota(B, "20").carteira();
+        var raiz = fundo(RAIZ, "100")
+                .credito(SEC, "50")
+                .cota(A, "30")
+                .cota(B, "20")
+                .carteira();
         var a = fundo(A, "60").credito(SEC, "60").carteira();
 
         var r = abrir(raiz, a);
 
-        assertThat(r.chaves()).hasSize(r.diretas().size() + r.indiretas().size() + r.naoDetalhadas().size())
-                .hasSize(3).anyMatch(k -> k.startsWith("direta|")).doesNotHaveDuplicates();
+        assertThat(r.chaves())
+                .hasSize(r.diretas().size()
+                        + r.indiretas().size()
+                        + r.naoDetalhadas().size())
+                .hasSize(3)
+                .anyMatch(k -> k.startsWith("direta|"))
+                .doesNotHaveDuplicates();
         assertThat(Item.Emissor.pessoaFisicaOmitida()).isEqualTo(new Item.Emissor(null, null, true));
     }
 
     @Test
     void emissorPessoaFisicaOuSemCnpjNaoEntraNoPorEmissor() {
-        var raiz = fundo(RAIZ, "200").item("TIT_AGRO_CRED_PRIV", Item.Classe.CREDITO_PRIVADO, "100", null,
+        var raiz = fundo(RAIZ, "200")
+                .item(
+                        "TIT_AGRO_CRED_PRIV",
+                        Item.Classe.CREDITO_PRIVADO,
+                        "100",
+                        null,
                         Item.Emissor.pessoaFisicaOmitida())
-                .credito(SEC, "100").carteira();
+                .credito(SEC, "100")
+                .carteira();
 
-        assertThat(abrir(raiz).porEmissor()).extracting(ResultadoLookThrough.PorEmissor::cnpj).containsExactly(SEC);
+        assertThat(abrir(raiz).porEmissor())
+                .extracting(ResultadoLookThrough.PorEmissor::cnpj)
+                .containsExactly(SEC);
     }
 
     @Test
     void passivoComEmissorNaoEExposicaoAoEmissor() {
         var banco = new Item.Emissor("62232889000190", "BANCO", false);
-        var raiz = fundo(RAIZ, "100").credito(SEC, "150")
+        var raiz = fundo(RAIZ, "100")
+                .credito(SEC, "150")
                 .item("DEMAIS_N_CODIF", Item.Classe.VALOR_A_PAGAR, "50", null, banco)
                 .item("SWAP", Item.Classe.NAO_CLASSIFICADO, "7", null, banco)
-                .item("DEMAIS_N_CODIF", Item.Classe.DERIVATIVO, "9", null, banco).carteira();
+                .item("DEMAIS_N_CODIF", Item.Classe.DERIVATIVO, "9", null, banco)
+                .carteira();
 
-        assertThat(abrir(raiz).porEmissor()).extracting(ResultadoLookThrough.PorEmissor::cnpj).containsExactly(SEC);
+        assertThat(abrir(raiz).porEmissor())
+                .extracting(ResultadoLookThrough.PorEmissor::cnpj)
+                .containsExactly(SEC);
     }
 
     @Test
@@ -423,26 +531,34 @@ class LookThroughTest {
     void faltaSoComMotivoDeDisponibilidade() {
         assertThatIllegalArgumentException().isThrownBy(() -> new Carteiras.Falta(Motivo.CICLO, "x"));
         for (var m : Motivo.values())
-            assertThat(m.disponibilidade).isEqualTo(m == Motivo.CARTEIRA_NAO_DIVULGADA || m == Motivo.NAO_COLETADO
-                    || m == Motivo.CDA_ILEGIVEL);
+            assertThat(m.disponibilidade)
+                    .isEqualTo(
+                            m == Motivo.CARTEIRA_NAO_DIVULGADA || m == Motivo.NAO_COLETADO || m == Motivo.CDA_ILEGIVEL);
         assertThat(new Carteiras.Falta(Motivo.NAO_COLETADO, "x").detalhe()).isEqualTo("x");
     }
 
     @Test
     void itemSoTemFundoInvestidoQuandoECota() {
-        assertThatIllegalArgumentException().isThrownBy(() -> new Item(1, "x", Item.Classe.COTA_DE_FUNDO, "COTAS",
-                BigDecimal.ONE, null, null, null, null, null));
-        assertThatIllegalArgumentException().isThrownBy(() -> new Item(1, "x", Item.Classe.CREDITO_PRIVADO, "T",
-                BigDecimal.ONE, null, A, null, null, null));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new Item(
+                        1, "x", Item.Classe.COTA_DE_FUNDO, "COTAS", BigDecimal.ONE, null, null, null, null, null));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() ->
+                        new Item(1, "x", Item.Classe.CREDITO_PRIVADO, "T", BigDecimal.ONE, null, A, null, null, null));
         assertThatIllegalArgumentException().isThrownBy(() -> new Item.Emissor(SEC, null, true));
         assertThatIllegalArgumentException().isThrownBy(() -> new Item.Emissor(null, "Fulano", true));
     }
 
     @Test
     void valorPatrimonialPorNatureza() {
-        var montagem = fundo(A, "0").credito(SEC, "10").pagar("3").derivativo("5").naoClassificado("-2", null)
+        var montagem = fundo(A, "0")
+                .credito(SEC, "10")
+                .pagar("3")
+                .derivativo("5")
+                .naoClassificado("-2", null)
                 .carteira();
-        assertThat(montagem.itens()).extracting(i -> i.valorPatrimonial().toPlainString())
+        assertThat(montagem.itens())
+                .extracting(i -> i.valorPatrimonial().toPlainString())
                 .containsExactly("10", "-3", "0", "-2");
         assertThat(montagem.saldo()).isEqualByComparingTo("5");
     }

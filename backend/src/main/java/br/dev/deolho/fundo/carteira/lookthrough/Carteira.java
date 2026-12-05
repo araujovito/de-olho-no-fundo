@@ -13,8 +13,14 @@ import java.util.Objects;
  * @param avisos    o que a leitura precisou ajustar ou omitir (CNPJ completado com zero, emissor pessoa física
  *                  omitido), para que nada seja corrigido em silêncio
  */
-public record Carteira(String cnpj, YearMonth competencia, LocalDate geradoEm, BigDecimal patrimonioLiquido,
-                       String documento, List<Item> itens, List<String> avisos) {
+public record Carteira(
+        String cnpj,
+        YearMonth competencia,
+        LocalDate geradoEm,
+        BigDecimal patrimonioLiquido,
+        String documento,
+        List<Item> itens,
+        List<String> avisos) {
 
     public Carteira {
         Objects.requireNonNull(cnpj);

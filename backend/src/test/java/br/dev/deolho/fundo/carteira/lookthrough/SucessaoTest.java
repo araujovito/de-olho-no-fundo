@@ -1,29 +1,38 @@
 package br.dev.deolho.fundo.carteira.lookthrough;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class SucessaoTest {
-    private static final Sucessao.CraOriginal CRA = new Sucessao.CraOriginal("41811375000119", LocalDate.of(2030, 5, 6),
-            BigDecimal.ONE, YearMonth.of(2026, 6), "conciliação");
+    private static final Sucessao.CraOriginal CRA = new Sucessao.CraOriginal(
+            "41811375000119", LocalDate.of(2030, 5, 6), BigDecimal.ONE, YearMonth.of(2026, 6), "conciliação");
 
     @Test
     void semEvidenciaDocumentalNaoHaLigacao() {
-        assertThatIllegalArgumentException().isThrownBy(() -> new Sucessao("X", CRA, "61080311000100", "V",
-                        YearMonth.of(2026, 9), List.of(), List.of()))
+        assertThatIllegalArgumentException()
+                .isThrownBy(() ->
+                        new Sucessao("X", CRA, "61080311000100", "V", YearMonth.of(2026, 9), List.of(), List.of()))
                 .withMessage("sem evidência documental, não há ligação entre X e 61080311000100");
         var apoio = new Sucessao.Evidencia("Relatório", 1, 4, "trecho", false);
-        assertThatIllegalArgumentException().isThrownBy(() -> new Sucessao("X", CRA, "61080311000100", "V",
-                YearMonth.of(2026, 9), List.of(apoio), List.of()));
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> new Sucessao(
+                        "X", CRA, "61080311000100", "V", YearMonth.of(2026, 9), List.of(apoio), List.of()));
         var afirma = new Sucessao.Evidencia("Relatório", 1, 4, "trecho", true);
-        assertThat(new Sucessao("X", CRA, "61080311000100", "V", YearMonth.of(2026, 9), List.of(apoio, afirma), List.of())
-                .evidencias()).hasSize(2);
+        assertThat(new Sucessao(
+                                "X",
+                                CRA,
+                                "61080311000100",
+                                "V",
+                                YearMonth.of(2026, 9),
+                                List.of(apoio, afirma),
+                                List.of())
+                        .evidencias())
+                .hasSize(2);
     }
 
     @Test

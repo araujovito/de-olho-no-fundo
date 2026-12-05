@@ -2,7 +2,6 @@ package br.dev.deolho.fundo.carteira.lookthrough;
 
 import br.dev.deolho.fundo.carteira.lookthrough.Item.Classe;
 import br.dev.deolho.fundo.carteira.lookthrough.Item.Emissor;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -50,7 +49,11 @@ final class Montagem {
     }
 
     Montagem credito(String emissorCnpj, String valor) {
-        return item("TIT_AGRO_CRED_PRIV", Classe.CREDITO_PRIVADO, valor, null,
+        return item(
+                "TIT_AGRO_CRED_PRIV",
+                Classe.CREDITO_PRIVADO,
+                valor,
+                null,
                 emissorCnpj == null ? null : new Emissor(emissorCnpj, "SEC " + emissorCnpj, false));
     }
 
@@ -71,19 +74,42 @@ final class Montagem {
     }
 
     Montagem naoClassificado(String valor, String emissorCnpj) {
-        return item("SWAP", Classe.NAO_CLASSIFICADO, valor, null,
+        return item(
+                "SWAP",
+                Classe.NAO_CLASSIFICADO,
+                valor,
+                null,
                 emissorCnpj == null ? null : new Emissor(emissorCnpj, "E " + emissorCnpj, false));
     }
 
     Montagem item(String bloco, Classe classe, String valor, String investido, Emissor emissor) {
-        long n = itens.stream().filter(i -> i.caminho().startsWith("LISTA_ATIV/" + bloco + "[")).count() + 1;
-        itens.add(new Item(itens.size() + 1, "LISTA_ATIV/" + bloco + "[" + n + "]", classe, bloco, new BigDecimal(valor),
-                null, investido, emissor, null, null));
+        long n = itens.stream()
+                        .filter(i -> i.caminho().startsWith("LISTA_ATIV/" + bloco + "["))
+                        .count()
+                + 1;
+        itens.add(new Item(
+                itens.size() + 1,
+                "LISTA_ATIV/" + bloco + "[" + n + "]",
+                classe,
+                bloco,
+                new BigDecimal(valor),
+                null,
+                investido,
+                emissor,
+                null,
+                null));
         return this;
     }
 
     Carteira carteira() {
-        return new Carteira(cnpj, competencia, LocalDate.of(competencia.getYear(), competencia.getMonthValue(), 1)
-                .plusMonths(1), pl, documento, itens, avisos);
+        return new Carteira(
+                cnpj,
+                competencia,
+                LocalDate.of(competencia.getYear(), competencia.getMonthValue(), 1)
+                        .plusMonths(1),
+                pl,
+                documento,
+                itens,
+                avisos);
     }
 }

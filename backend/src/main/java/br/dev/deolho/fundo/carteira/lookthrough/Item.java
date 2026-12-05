@@ -18,9 +18,17 @@ import java.util.Objects;
  * @param cnpjFundoInvestido só em {@link Classe#COTA_DE_FUNDO}
  * @param emissor           quem a CDA declara como emissor; num CRA é a securitizadora, nunca o devedor
  */
-public record Item(int ordem, String caminho, Classe classe, String codigo, BigDecimal valorDeclarado,
-                   BigDecimal quantidade, String cnpjFundoInvestido, Emissor emissor, String descricao,
-                   LocalDate vencimento) {
+public record Item(
+        int ordem,
+        String caminho,
+        Classe classe,
+        String codigo,
+        BigDecimal valorDeclarado,
+        BigDecimal quantidade,
+        String cnpjFundoInvestido,
+        Emissor emissor,
+        String descricao,
+        LocalDate vencimento) {
 
     public Item {
         Objects.requireNonNull(caminho);
@@ -55,7 +63,12 @@ public record Item(int ordem, String caminho, Classe classe, String codigo, BigD
         }
     }
 
-    public enum Natureza {ATIVO, PASSIVO, FORA_DO_PATRIMONIO, DESCONHECIDA}
+    public enum Natureza {
+        ATIVO,
+        PASSIVO,
+        FORA_DO_PATRIMONIO,
+        DESCONHECIDA
+    }
 
     /**
      * Emissor declarado. Pessoa física (produtor rural numa CPR, por exemplo) não tem documento nem nome

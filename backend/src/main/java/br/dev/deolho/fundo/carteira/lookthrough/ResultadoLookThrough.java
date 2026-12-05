@@ -18,11 +18,19 @@ import java.util.stream.Stream;
  * </ul>
  * Uma cota aberta não aparece como exposição: aparece o que há dentro dela. Assim nada é contado duas vezes.
  */
-public record ResultadoLookThrough(String cnpjRaiz, YearMonth competencia, LocalDate geradoEm,
-                                   BigDecimal patrimonioLiquido, String documento, LookThrough.Parametros parametros,
-                                   List<Direta> diretas, BigDecimal diferencaSaldoPlRaiz, List<Indireta> indiretas,
-                                   List<NaoDetalhada> naoDetalhadas, List<FundoAberto> fundosAbertos,
-                                   List<ForaDoPatrimonio> foraDoPatrimonio) {
+public record ResultadoLookThrough(
+        String cnpjRaiz,
+        YearMonth competencia,
+        LocalDate geradoEm,
+        BigDecimal patrimonioLiquido,
+        String documento,
+        LookThrough.Parametros parametros,
+        List<Direta> diretas,
+        BigDecimal diferencaSaldoPlRaiz,
+        List<Indireta> indiretas,
+        List<NaoDetalhada> naoDetalhadas,
+        List<FundoAberto> fundosAbertos,
+        List<ForaDoPatrimonio> foraDoPatrimonio) {
 
     public ResultadoLookThrough {
         diretas = List.copyOf(diretas);
@@ -74,8 +82,13 @@ public record ResultadoLookThrough(String cnpjRaiz, YearMonth competencia, Local
      * @param fator   fração do PL de {@code fundo} que cabe à raiz
      * @param valor   valor patrimonial da posição × fator
      */
-    public record Indireta(List<Passo> caminho, String fundo, YearMonth competenciaFundo, Item item, BigDecimal fator,
-                           BigDecimal valor) {
+    public record Indireta(
+            List<Passo> caminho,
+            String fundo,
+            YearMonth competenciaFundo,
+            Item item,
+            BigDecimal fator,
+            BigDecimal valor) {
         public Indireta {
             caminho = List.copyOf(caminho);
         }
@@ -108,10 +121,19 @@ public record ResultadoLookThrough(String cnpjRaiz, YearMonth competencia, Local
      * @param valorAtribuido       quanto do patrimônio da raiz está neste fundo por este caminho
      * @param participacao         valorAtribuido ÷ PL do investido
      */
-    public record FundoAberto(List<Passo> caminho, String cnpj, int nivel, YearMonth competenciaRaiz,
-                              YearMonth competenciaInvestido, LocalDate geradoEm, String documento,
-                              BigDecimal valorAtribuido, BigDecimal plInvestido, BigDecimal saldoInvestido,
-                              BigDecimal participacao, List<String> avisos) {
+    public record FundoAberto(
+            List<Passo> caminho,
+            String cnpj,
+            int nivel,
+            YearMonth competenciaRaiz,
+            YearMonth competenciaInvestido,
+            LocalDate geradoEm,
+            String documento,
+            BigDecimal valorAtribuido,
+            BigDecimal plInvestido,
+            BigDecimal saldoInvestido,
+            BigDecimal participacao,
+            List<String> avisos) {
         public FundoAberto {
             caminho = List.copyOf(caminho);
             avisos = List.copyOf(avisos);
@@ -162,10 +184,13 @@ public record ResultadoLookThrough(String cnpjRaiz, YearMonth competencia, Local
     public Map<Passo, Abertura> porCotaDaRaiz() {
         var mapa = new LinkedHashMap<Passo, Abertura>();
         for (var i : indiretas)
-            mapa.computeIfAbsent(i.caminho().getFirst(), Abertura::nova).detalhado.add(i.valor());
+            mapa.computeIfAbsent(i.caminho().getFirst(), Abertura::nova)
+                    .detalhado
+                    .add(i.valor());
         for (var n : naoDetalhadas)
             if (!n.caminho().isEmpty())
-                mapa.computeIfAbsent(n.caminho().getFirst(), Abertura::nova).naoDetalhado
+                mapa.computeIfAbsent(n.caminho().getFirst(), Abertura::nova)
+                        .naoDetalhado
                         .merge(n.motivo(), n.valor(), BigDecimal::add);
         return mapa;
     }
@@ -222,26 +247,33 @@ public record ResultadoLookThrough(String cnpjRaiz, YearMonth competencia, Local
         var cnpjs = new TreeSet<String>(direta.keySet());
         cnpjs.addAll(indireta.keySet());
         return cnpjs.stream()
-                .map(c -> new PorEmissor(c, nomes.get(c), direta.getOrDefault(c, BigDecimal.ZERO),
+                .map(c -> new PorEmissor(
+                        c,
+                        nomes.get(c),
+                        direta.getOrDefault(c, BigDecimal.ZERO),
                         indireta.getOrDefault(c, BigDecimal.ZERO)))
                 .sorted(Comparator.comparing(PorEmissor::total).reversed().thenComparing(PorEmissor::cnpj))
                 .toList();
     }
 
     private static void acumular(Map<String, BigDecimal> mapa, Map<String, String> nomes, Item item, BigDecimal valor) {
-        if (item.classe().natureza != Item.Natureza.ATIVO || item.emissor() == null || item.emissor().cnpj() == null)
-            return;
+        if (item.classe().natureza != Item.Natureza.ATIVO
+                || item.emissor() == null
+                || item.emissor().cnpj() == null) return;
         mapa.merge(item.emissor().cnpj(), valor, BigDecimal::add);
         // o primeiro nome visto em ordem de CNPJ do declarante não é estável; fica o menor, para não depender da ordem
-        if (item.emissor().nome() != null) nomes.merge(item.emissor().cnpj(), item.emissor().nome(),
-                (a, b) -> a.compareTo(b) <= 0 ? a : b);
+        if (item.emissor().nome() != null)
+            nomes.merge(item.emissor().cnpj(), item.emissor().nome(), (a, b) -> a.compareTo(b) <= 0 ? a : b);
     }
 
     /** Todas as chaves de posições contadas (diretas, indiretas e não detalhadas), para conferir unicidade. */
     public List<String> chaves() {
-        return Stream.of(diretas.stream().map(d -> "direta|" + d.item().caminho()),
-                        indiretas.stream().map(Indireta::chave), naoDetalhadas.stream().map(NaoDetalhada::chave))
-                .flatMap(s -> s).collect(Collectors.toList());
+        return Stream.of(
+                        diretas.stream().map(d -> "direta|" + d.item().caminho()),
+                        indiretas.stream().map(Indireta::chave),
+                        naoDetalhadas.stream().map(NaoDetalhada::chave))
+                .flatMap(s -> s)
+                .collect(Collectors.toList());
     }
 
     private static BigDecimal soma(Stream<BigDecimal> valores) {

@@ -3,13 +3,6 @@ package br.dev.deolho.fundo.carteira.lookthrough;
 import br.dev.deolho.fundo.carteira.DocumentoRecusado;
 import br.dev.deolho.fundo.carteira.lookthrough.Item.Classe;
 import br.dev.deolho.fundo.carteira.lookthrough.Item.Emissor;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.xml.sax.SAXException;
-
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -19,6 +12,12 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.regex.Pattern;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.xml.sax.SAXException;
 
 /**
  * Lê a CDA ({@code urn:cda}) de um fundo investido para o <i>look-through</i>.
@@ -50,7 +49,10 @@ public final class LeitorCarteiraInvestida {
         if (xml.length > LIMITE_BYTES) throw new DocumentoRecusado(documento, "XML acima do limite");
         Element raiz;
         try {
-            raiz = fabricaSegura().newDocumentBuilder().parse(new ByteArrayInputStream(xml)).getDocumentElement();
+            raiz = fabricaSegura()
+                    .newDocumentBuilder()
+                    .parse(new ByteArrayInputStream(xml))
+                    .getDocumentElement();
         } catch (SAXException | IOException | ParserConfigurationException e) {
             throw new DocumentoRecusado(documento, "XML ilegível", e);
         }
@@ -72,9 +74,14 @@ public final class LeitorCarteiraInvestida {
                 var caminho = "LISTA_ATIV/" + bloco + "[" + contagem.merge(bloco, 1, Integer::sum) + "]";
                 itens.add(item(ativo, bloco, itens.size() + 1, caminho, avisos));
             }
-            return new Carteira(cnpjFundo, YearMonth.parse(texto(cabecalho, "DT_COMPT"), MES),
-                    LocalDate.parse(texto(cabecalho, "DT_GERAC_ARQ"), DATA), decimal(texto(informe, "VL_PL")),
-                    documento, itens, avisos);
+            return new Carteira(
+                    cnpjFundo,
+                    YearMonth.parse(texto(cabecalho, "DT_COMPT"), MES),
+                    LocalDate.parse(texto(cabecalho, "DT_GERAC_ARQ"), DATA),
+                    decimal(texto(informe, "VL_PL")),
+                    documento,
+                    itens,
+                    avisos);
         } catch (IllegalArgumentException | DateTimeParseException e) {
             throw new DocumentoRecusado(documento, "CDA fora do formato conhecido: " + e.getMessage(), e);
         }
@@ -84,12 +91,15 @@ public final class LeitorCarteiraInvestida {
         var aplicacao = unico(ativo, "APLIC");
         var posicaoFinal = unico(aplicacao, "POS_FIM");
         var valor = decimal(texto(posicaoFinal, "MERC_POS_FIM"));
-        var quantidade = opcional(posicaoFinal, "QTDE_POS_FIM").map(LeitorCarteiraInvestida::decimal).orElse(null);
+        var quantidade = opcional(posicaoFinal, "QTDE_POS_FIM")
+                .map(LeitorCarteiraInvestida::decimal)
+                .orElse(null);
         var codigoAplicacao = opcional(aplicacao, "COD_TP_APLIC").orElse(null);
         var codigo = codigoAplicacao == null ? bloco : bloco + "/" + codigoAplicacao;
         var classe = classe(bloco, codigoAplicacao);
         var descricao = opcional(ativo, "DESC").orElse(null);
-        var vencimento = opcional(ativo, "DT_VENC").map(v -> data(v, caminho, avisos)).orElse(null);
+        var vencimento =
+                opcional(ativo, "DT_VENC").map(v -> data(v, caminho, avisos)).orElse(null);
         String cnpjInvestido = null;
         if (classe == Classe.COTA_DE_FUNDO) {
             var bruto = texto(ativo, "CNPJ_FDO");
@@ -101,7 +111,8 @@ public final class LeitorCarteiraInvestida {
             }
         }
         var emissor = emissor(ativo, caminho, avisos);
-        return new Item(ordem, caminho, classe, codigo, valor, quantidade, cnpjInvestido, emissor, descricao, vencimento);
+        return new Item(
+                ordem, caminho, classe, codigo, valor, quantidade, cnpjInvestido, emissor, descricao, vencimento);
     }
 
     /**
@@ -115,14 +126,15 @@ public final class LeitorCarteiraInvestida {
             case "TIT_AGRO_CRED_PRIV" -> Classe.CREDITO_PRIVADO;
             case "DEP_PRAZO_TIT_IF" -> Classe.DEPOSITO_E_TITULO_DE_IF;
             case "COTAS" -> Classe.COTA_DE_FUNDO;
-            case "DEMAIS_N_CODIF" -> switch (codigoAplicacao == null ? "" : codigoAplicacao) {
-                case "48", "152" -> Classe.ATIVO_COM_DESCRICAO_LIVRE;
-                case "94" -> Classe.DISPONIBILIDADES;
-                case "97" -> Classe.VALOR_A_RECEBER;
-                case "96" -> Classe.VALOR_A_PAGAR;
-                case "102", "103" -> Classe.DERIVATIVO;
-                default -> Classe.NAO_CLASSIFICADO;
-            };
+            case "DEMAIS_N_CODIF" ->
+                switch (codigoAplicacao == null ? "" : codigoAplicacao) {
+                    case "48", "152" -> Classe.ATIVO_COM_DESCRICAO_LIVRE;
+                    case "94" -> Classe.DISPONIBILIDADES;
+                    case "97" -> Classe.VALOR_A_RECEBER;
+                    case "96" -> Classe.VALOR_A_PAGAR;
+                    case "102", "103" -> Classe.DERIVATIVO;
+                    default -> Classe.NAO_CLASSIFICADO;
+                };
             default -> Classe.NAO_CLASSIFICADO;
         };
     }
@@ -132,8 +144,9 @@ public final class LeitorCarteiraInvestida {
         if (emis == null) return null;
         // TIT_AGRO_CRED_PRIV e DEMAIS_N_CODIF usam NR_PF_PJ_EMIS; DEP_PRAZO_TIT_IF usa CNPJ_EMIS
         var numero = opcional(emis, "NR_PF_PJ_EMIS").or(() -> opcional(emis, "CNPJ_EMIS"));
-        if (numero.isEmpty() || DIGITOS.matcher(numero.get()).matches() && numero.get().chars().allMatch(c -> c == '0'))
-            return null;
+        if (numero.isEmpty()
+                || DIGITOS.matcher(numero.get()).matches()
+                        && numero.get().chars().allMatch(c -> c == '0')) return null;
         var tipo = opcional(emis, "TP_PF_PJ_EMIS").orElse("PJ");
         if ("PF".equals(tipo)) {
             avisos.add(caminho + ": emissor pessoa física; documento e nome omitidos");
@@ -167,14 +180,16 @@ public final class LeitorCarteiraInvestida {
 
     static boolean cnpjValido(String cnpj) {
         if (cnpj.length() != 14 || !DIGITOS.matcher(cnpj).matches()) return false;
-        return digito(cnpj, 12, new int[]{5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2}) == cnpj.charAt(12) - '0'
-                && digito(cnpj, 13, new int[]{6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2}) == cnpj.charAt(13) - '0';
+        return digito(cnpj, 12, new int[] {5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2}) == cnpj.charAt(12) - '0'
+                && digito(cnpj, 13, new int[] {6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2}) == cnpj.charAt(13) - '0';
     }
 
     static boolean cpfValido(String cpf) {
-        if (cpf.length() != 11 || !DIGITOS.matcher(cpf).matches() || cpf.chars().distinct().count() == 1) return false;
-        return digito(cpf, 9, new int[]{10, 9, 8, 7, 6, 5, 4, 3, 2}) == cpf.charAt(9) - '0'
-                && digito(cpf, 10, new int[]{11, 10, 9, 8, 7, 6, 5, 4, 3, 2}) == cpf.charAt(10) - '0';
+        if (cpf.length() != 11
+                || !DIGITOS.matcher(cpf).matches()
+                || cpf.chars().distinct().count() == 1) return false;
+        return digito(cpf, 9, new int[] {10, 9, 8, 7, 6, 5, 4, 3, 2}) == cpf.charAt(9) - '0'
+                && digito(cpf, 10, new int[] {11, 10, 9, 8, 7, 6, 5, 4, 3, 2}) == cpf.charAt(10) - '0';
     }
 
     private static int digito(String numero, int tamanho, int[] pesos) {
@@ -218,11 +233,14 @@ public final class LeitorCarteiraInvestida {
     }
 
     private static Optional<String> opcional(Element pai, String nome) {
-        return Optional.ofNullable(unicoOuNulo(pai, nome)).map(e -> e.getTextContent().strip()).filter(s -> !s.isEmpty());
+        return Optional.ofNullable(unicoOuNulo(pai, nome))
+                .map(e -> e.getTextContent().strip())
+                .filter(s -> !s.isEmpty());
     }
 
     private static String texto(Element pai, String nome) {
-        return opcional(pai, nome).orElseThrow(() -> new IllegalArgumentException(nome + " vazio em " + pai.getLocalName()));
+        return opcional(pai, nome)
+                .orElseThrow(() -> new IllegalArgumentException(nome + " vazio em " + pai.getLocalName()));
     }
 
     /** O vencimento não entra no cálculo: ilegível, fica ausente e registrado, sem recusar a carteira. */
