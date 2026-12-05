@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  *
  * <p>O {@code LeitorCda} da Fase 2 recusa o documento inteiro diante de qualquer coisa desconhecida, e é o certo
  * para a carteira do próprio RURA11: um bloco ignorado poderia ser um passivo. Nas CDAs dos fundos investidos,
- * conferidas em 05/12/2026, essa regra recusaria 26 de 57 documentos por coisas que não impedem a leitura do
+ * conferidas em 05/12/2026, essa regra recusaria 32 de 60 documentos por coisas que não impedem a leitura do
  * resto: blocos {@code SWAP} e {@code DEP_PRAZO_TIT_IF}, códigos de aplicação 37 e 200, CNPJ com 13 dígitos (o
  * zero à esquerda perdido), CPF de produtor rural como emissor de CPR. Aqui a recusa é <b>por posição</b>:
  * <ul>
@@ -116,7 +116,7 @@ public final class LeitorCarteiraInvestida {
             case "DEP_PRAZO_TIT_IF" -> Classe.DEPOSITO_E_TITULO_DE_IF;
             case "COTAS" -> Classe.COTA_DE_FUNDO;
             case "DEMAIS_N_CODIF" -> switch (codigoAplicacao == null ? "" : codigoAplicacao) {
-                case "48", "152" -> Classe.TITULO_COM_DESCRICAO_LIVRE;
+                case "48", "152" -> Classe.ATIVO_COM_DESCRICAO_LIVRE;
                 case "94" -> Classe.DISPONIBILIDADES;
                 case "97" -> Classe.VALOR_A_RECEBER;
                 case "96" -> Classe.VALOR_A_PAGAR;

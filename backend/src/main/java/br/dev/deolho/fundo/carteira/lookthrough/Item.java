@@ -38,7 +38,8 @@ public record Item(int ordem, String caminho, Classe classe, String codigo, BigD
         TITULO_PUBLICO(Natureza.ATIVO),
         CREDITO_PRIVADO(Natureza.ATIVO),
         DEPOSITO_E_TITULO_DE_IF(Natureza.ATIVO),
-        TITULO_COM_DESCRICAO_LIVRE(Natureza.ATIVO),
+        /** Código 48 ou 152: CRA pré e CRI no RURA11; imóvel rural ("Imovel/MAT") em fundos investidos. */
+        ATIVO_COM_DESCRICAO_LIVRE(Natureza.ATIVO),
         DISPONIBILIDADES(Natureza.ATIVO),
         VALOR_A_RECEBER(Natureza.ATIVO),
         COTA_DE_FUNDO(Natureza.ATIVO),

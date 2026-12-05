@@ -74,7 +74,7 @@ class LeitorCarteiraInvestidaTest {
         assertThat(c.documento()).isEqualTo("teste");
         assertThat(c.itens()).extracting(Item::classe).containsExactly(
                 Classe.COTA_DE_FUNDO, Classe.NAO_CLASSIFICADO, Classe.TITULO_PUBLICO, Classe.CREDITO_PRIVADO,
-                Classe.DEPOSITO_E_TITULO_DE_IF, Classe.TITULO_COM_DESCRICAO_LIVRE, Classe.TITULO_COM_DESCRICAO_LIVRE,
+                Classe.DEPOSITO_E_TITULO_DE_IF, Classe.ATIVO_COM_DESCRICAO_LIVRE, Classe.ATIVO_COM_DESCRICAO_LIVRE,
                 Classe.DISPONIBILIDADES, Classe.VALOR_A_RECEBER, Classe.VALOR_A_PAGAR, Classe.DERIVATIVO,
                 Classe.DERIVATIVO, Classe.NAO_CLASSIFICADO, Classe.NAO_CLASSIFICADO, Classe.NAO_CLASSIFICADO);
         assertThat(c.itens()).extracting(Item::ordem).startsWith(1, 2, 3);
