@@ -33,9 +33,14 @@ final class Cenario {
 
     /** CRA na CDA: 100% do DI + spread (ou sem cupom, se {@code spread} for null). Valor em reais. */
     Cenario cra(String spread, String valorReais) {
+        return cra(spread, valorReais, LocalDate.of(2030, 1, 1));
+    }
+
+    /** CRA com vencimento próprio: o vencimento entra no {@link IdentificadorEstavel}, e o padrão é o mesmo para todos. */
+    Cenario cra(String spread, String valorReais, LocalDate vencimento) {
         int n = posicoes.size() + 1;
         posicoes.add(new CreditoPrivado(n, "LISTA_ATIV/TIT_AGRO_CRED_PRIV[" + n + "]", 36,
-                new Parte("02773542000122", "OPEA SECURITIZADORA S.A."), LocalDate.of(2030, 1, 1),
+                new Parte("02773542000122", "OPEA SECURITIZADORA S.A."), vencimento,
                 new Remuneracao.PosFixada("OUT", new BigDecimal("100"), spread == null ? null : new BigDecimal(spread)),
                 true, new BigDecimal(valorReais), APLICACAO));
         return this;
