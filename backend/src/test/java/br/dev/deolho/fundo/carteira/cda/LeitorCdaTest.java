@@ -3,6 +3,7 @@ package br.dev.deolho.fundo.carteira.cda;
 import br.dev.deolho.fundo.carteira.DocumentoRecusado;
 import br.dev.deolho.fundo.carteira.Verificacao;
 import br.dev.deolho.fundo.carteira.cda.PosicaoCda.*;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -140,6 +141,7 @@ class LeitorCdaTest {
      * arquivos {@code cda-AAAA-MM.xml}). Os documentos não ficam no repositório: são do administrador do fundo.
      */
     @Test
+    @Tag("documentos-oficiais")
     void confereAsCdasOficiaisSeDisponiveis() throws IOException {
         var dir = System.getenv("FUNDO_FIXTURES");
         assumeTrue(dir != null && !dir.isBlank(), "CDAs oficiais locais são opcionais");

@@ -71,6 +71,12 @@
             <version>1.9.3</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <!-- O plugin JUnit 5 do PITest usa o launcher da versão do projeto em vez de trazer o seu. -->
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -91,6 +97,60 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <!--
+                    Teste de mutação das regras de leitura e conciliação (docs/qualidade.md). Não está ligado a
+                    nenhuma fase: roda só quando chamado (mvn test-compile org.pitest:pitest-maven:mutationCoverage),
+                    para o verify do dia a dia continuar rápido.
+                -->
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>1.30.2</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>1.2.3</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <targetClasses>
+                        <param>br.dev.deolho.fundo.carteira.cda.*</param>
+                        <param>br.dev.deolho.fundo.carteira.relatorio.*</param>
+                        <param>br.dev.deolho.fundo.carteira.conciliacao.*</param>
+                        <param>br.dev.deolho.fundo.carteira.Verificacao*</param>
+                    </targetClasses>
+                    <excludedClasses>
+                        <!-- Só grava no banco; quem o exercita é o ImportacaoCarteiraIT, que precisa de Testcontainers. -->
+                        <param>br.dev.deolho.fundo.carteira.cda.ProcessadorCda</param>
+                    </excludedClasses>
+                    <targetTests>
+                        <param>br.dev.deolho.fundo.carteira.*</param>
+                    </targetTests>
+                    <!--
+                        Testes que leem os documentos oficiais em FUNDO_FIXTURES: o CI não os tem, e numa máquina que
+                        tem eles matariam mutantes que o CI não mata. Fora, o score é o mesmo em qualquer lugar.
+                        As duas classes só fazem isso; nas outras, o método é marcado com a tag.
+                    -->
+                    <excludedTestClasses>
+                        <param>br.dev.deolho.fundo.**IT</param>
+                        <param>br.dev.deolho.fundo.carteira.conciliacao.ConciliacaoDocumentosOficiaisTest</param>
+                        <param>br.dev.deolho.fundo.carteira.conciliacao.CalibracaoTest</param>
+                    </excludedTestClasses>
+                    <excludedGroups>
+                        <param>documentos-oficiais</param>
+                    </excludedGroups>
+                    <mutators>
+                        <mutator>DEFAULTS</mutator>
+                    </mutators>
+                    <outputFormats>
+                        <param>HTML</param>
+                        <param>XML</param>
+                    </outputFormats>
+                    <timestampedReports>false</timestampedReports>
+                    <threads>4</threads>
+                </configuration>
             </plugin>
         </plugins>
     </build>

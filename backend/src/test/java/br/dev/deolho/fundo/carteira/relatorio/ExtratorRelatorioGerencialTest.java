@@ -3,6 +3,7 @@ package br.dev.deolho.fundo.carteira.relatorio;
 import br.dev.deolho.fundo.carteira.DocumentoRecusado;
 import br.dev.deolho.fundo.carteira.Verificacao;
 import br.dev.deolho.fundo.carteira.cda.LeitorCda;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -162,6 +163,7 @@ class ExtratorRelatorioGerencialTest {
      * ({@code pdftotext}), e não pelo código sob teste.
      */
     @Test
+    @Tag("documentos-oficiais")
     void confereOsRelatoriosOficiaisSeDisponiveis() throws IOException {
         var dir = System.getenv("FUNDO_FIXTURES");
         assumeTrue(dir != null && !dir.isBlank(), "Relatórios oficiais locais são opcionais");
