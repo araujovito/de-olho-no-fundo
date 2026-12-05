@@ -1,8 +1,8 @@
 import Moldura, { ultimaColeta } from '../moldura';
 import { consultar } from '../api.mjs';
 import { linkDocumento } from '../devedores.mjs';
-import { cnpjFormatado, competencia, descreverCaminho, devedoresLookThroughValidos, emMilhoes, escolherCompetencia,
-  evidencias, linhasDeEmissores, linhasNaoDetalhadas, partesDoResumo, pct, resumoValido, situacaoDoVeiculo,
+import { cnpjFormatado, competencia, descreverCaminho, detalheLegivel, devedoresLookThroughValidos, emMilhoes,
+  escolherCompetencia, evidencias, linhasDeEmissores, linhasNaoDetalhadas, motivoCurto, partesDoResumo, pct, resumoValido, situacaoDoVeiculo,
   somaConfere } from '../lookthrough.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +11,7 @@ export const metadata = { title: 'Look-through | RURA11 | De Olho no Fundo' };
 
 const BASE = '/api/fundos/rura11/lookthrough';
 const LIMITE_EMISSORES = 20;
+const PARCELAS_VISIVEIS = 12;
 const dataPt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' });
 const data = iso => iso && !Number.isNaN(Date.parse(iso)) ? dataPt.format(new Date(iso)) : 'não informada';
 const dataSimples = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : 'não informada';
@@ -97,6 +98,27 @@ function Emissores({ resposta, estado }) {
   </section>;
 }
 
+function TabelaNaoDetalhada({ linhas, nomes, rotulo }) {
+  return <div className="table-wrap" tabIndex={0} role="region" aria-label={rotulo}>
+    <table className="densa">
+      <thead><tr><th scope="col" className="fixa">Fundo</th><th scope="col" className="numero">Valor (R$ mi)</th>
+        <th scope="col" className="numero">% do PL</th><th scope="col">Motivo</th><th scope="col">Detalhe</th>
+        <th scope="col">Origem (documento e nó)</th></tr></thead>
+      <tbody>{linhas.map(p => <tr key={p.ordem}>
+        <th scope="row" className="fixa nome-fundo">{p.fundo}<small>{p.cnpjFundo ? 'CNPJ ' + cnpjFormatado(p.cnpjFundo) + ' · ' : ''}nível {p.nivel}
+          {p.nivel > 1 && <> · via {descreverCaminho(p.caminho.slice(0, -1), nomes)}</>}</small></th>
+        <td className="numero">{emMilhoes(p.valor)}</td><td className="numero">{pct(p.percentualDoPl)}</td>
+        <td className="quebra">{motivoCurto(p.motivo, p.motivoDescricao)}</td>
+        <td className="quebra-larga">{detalheLegivel(p.detalhe)}</td>
+        <td>{p.linkOrigem ? <a href={p.linkOrigem} target="_blank" rel="noreferrer">CDA {p.documentoId}</a> : '–'}
+          {p.caminhoXml && <small><code>{p.caminhoXml}</code></small>}
+          {p.linkInvestido && <small>CDA do investido: <a href={p.linkInvestido} target="_blank" rel="noreferrer">{p.documentoInvestidoId}</a></small>}
+          <small>coleta {data(p.coletadoEm)}</small></td>
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
+
 function NaoDetalhado({ resposta, estado, nomes }) {
   const linhas = linhasNaoDetalhadas(resposta);
   return <section id="nao-detalhado" className="secao" aria-labelledby="titulo-nao-detalhado">
@@ -108,24 +130,14 @@ function NaoDetalhado({ resposta, estado, nomes }) {
       <p className="muted">Cada parcela com o motivo, os números que o justificam e o nó do XML de onde saiu. Divergência
         é dado: quando o PL do investido não fecha com as posições que ele declara, os dois números aparecem e o projeto
         não escolhe um lado.</p>
-      <div className="table-wrap" tabIndex={0} role="region" aria-label="Parcelas não detalhadas">
-        <table className="densa">
-          <thead><tr><th scope="col" className="fixa">Fundo</th><th scope="col" className="numero">Valor (R$ mi)</th>
-            <th scope="col" className="numero">% do PL</th><th scope="col">Motivo</th><th scope="col">Detalhe</th>
-            <th scope="col">Origem (documento e nó)</th><th scope="col">Caminho</th></tr></thead>
-          <tbody>{linhas.map(p => <tr key={p.ordem}>
-            <th scope="row" className="fixa quebra">{p.fundo}<small>{p.cnpjFundo ? 'CNPJ ' + cnpjFormatado(p.cnpjFundo) + ' · ' : ''}nível {p.nivel}</small></th>
-            <td className="numero">{emMilhoes(p.valor)}</td><td className="numero">{pct(p.percentualDoPl)}</td>
-            <td className="quebra">{p.motivoDescricao}</td>
-            <td className="quebra-larga">{p.detalhe || '–'}</td>
-            <td>{p.linkOrigem ? <a href={p.linkOrigem} target="_blank" rel="noreferrer">CDA {p.documentoId}</a> : '–'}
-              {p.caminhoXml && <small><code>{p.caminhoXml}</code></small>}
-              {p.linkInvestido && <small>CDA do investido: <a href={p.linkInvestido} target="_blank" rel="noreferrer">{p.documentoInvestidoId}</a></small>}
-              <small>coleta {data(p.coletadoEm)}</small></td>
-            <td className="quebra">{descreverCaminho(p.caminho, nomes)}</td>
-          </tr>)}</tbody>
-        </table>
-      </div>
+      <TabelaNaoDetalhada linhas={linhas.slice(0, PARCELAS_VISIVEIS)} nomes={nomes} rotulo="Maiores parcelas não detalhadas" />
+      {linhas.length > PARCELAS_VISIVEIS && <details className="historico">
+        <summary>Demais parcelas ({linhas.length - PARCELAS_VISIVEIS})</summary>
+        <TabelaNaoDetalhada linhas={linhas.slice(PARCELAS_VISIVEIS)} nomes={nomes} rotulo="Demais parcelas não detalhadas" />
+      </details>}
+      <p className="legenda">Nível 1 é cota que o RURA11 detém; nível 2 ou 3, cota dentro de um fundo investido ("via"
+        diz por onde). O nó do XML está na CDA indicada; a CDA do investido é a que traz os números do detalhe. Valores
+        do detalhe em reais, como declarados.</p>
     </>}
   </section>;
 }

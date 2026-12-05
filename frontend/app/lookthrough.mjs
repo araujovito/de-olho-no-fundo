@@ -81,6 +81,35 @@ export function linhasNaoDetalhadas(resposta) {
       fundo: p.nomeFundo || (p.cnpjFundo ? 'CNPJ ' + cnpjFormatado(p.cnpjFundo) : 'Fundo não identificado') }));
 }
 
+const motivosCurtos = {
+  PL_INCOERENTE: 'PL do investido incoerente',
+  CARTEIRA_NAO_DIVULGADA: 'Sem CDA na competência',
+  NAO_COLETADO: 'CDA não coletada',
+  CDA_ILEGIVEL: 'CDA ilegível',
+  POSICOES_RESTRITAS: 'Posições restritas, agregadas',
+  CICLO: 'Ciclo entre fundos',
+  LIMITE_DE_NIVEIS: 'Abaixo do último nível',
+  ITEM_NAO_CLASSIFICADO: 'Posição não classificada',
+  DIFERENCA_SALDO_PL: 'Diferença entre PL e posições',
+};
+
+/** Rótulo curto do motivo para a tabela; a descrição inteira da API fica no resumo por motivo. */
+export function motivoCurto(motivo, descricao) {
+  return motivosCurtos[motivo] ?? descricao ?? String(motivo ?? 'Motivo não informado');
+}
+
+const reaisDoDetalhe = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * O detalhe vem do cálculo com valores em reais no formato da máquina ("152333764.44"). Só esses números (ponto e
+ * duas casas) são reescritos em pt-BR, com o prefixo R$; o texto e os percentuais ("29.9%") ficam como vieram.
+ */
+export function detalheLegivel(texto) {
+  if (typeof texto !== 'string' || !texto) return '–';
+  return texto.replace(/(?<![\w./])(-?\d+)\.(\d{2})\b(?![\d.%])/g, (_, inteiro, dec) =>
+    'R$ ' + reaisDoDetalhe.format(Number(inteiro + '.' + dec)));
+}
+
 /** Soma do não detalhado por motivo, para conferir com o resumo (a API agrupa do mesmo jeito). */
 export function totalPorMotivo(linhas) {
   const mapa = new Map();

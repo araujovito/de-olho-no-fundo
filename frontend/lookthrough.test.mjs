@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cnpjFormatado, descreverCaminho, devedoresLookThroughValidos, emMilhoes, escolherCompetencia, evidencias,
+import { cnpjFormatado, descreverCaminho, detalheLegivel, motivoCurto, devedoresLookThroughValidos, emMilhoes, escolherCompetencia, evidencias,
   linhasDeEmissores, linhasNaoDetalhadas, partesDoResumo, pct, resumoValido, situacaoDoVeiculo, somaConfere,
   totalPorMotivo } from './app/lookthrough.mjs';
 
@@ -107,4 +107,15 @@ test('exposição por devedor do look-through: só aparece com lista de nome e v
   assert.equal(devedoresLookThroughValidos({ devedores: [] }), false);
   assert.equal(devedoresLookThroughValidos({ devedores: [{ nome: 'DEVEDOR A' }] }), false);
   assert.equal(devedoresLookThroughValidos({ itens: [{ nome: 'DEVEDOR A', total: 10 }] }), false);
+});
+
+test('detalhe: só os valores em reais viram pt-BR; percentual, CNPJ e competência ficam como vieram', () => {
+  assert.equal(detalheLegivel('PL declarado 152333764.44; posições declaradas somam 197936907.79 (29.9% do PL)'),
+    'PL declarado R$ 152.333.764,44; posições declaradas somam R$ 197.936.907,79 (29.9% do PL)');
+  assert.equal(detalheLegivel('PL declarado 0.00'), 'PL declarado R$ 0,00');
+  assert.equal(detalheLegivel('a listagem guardada de 57131490000182 não tem CDA ativa de 2026-09'),
+    'a listagem guardada de 57131490000182 não tem CDA ativa de 2026-09');
+  assert.equal(detalheLegivel(null), '–');
+  assert.equal(motivoCurto('PL_INCOERENTE', 'descrição longa'), 'PL do investido incoerente');
+  assert.equal(motivoCurto('MOTIVO_NOVO', 'descrição da API'), 'descrição da API');
 });
