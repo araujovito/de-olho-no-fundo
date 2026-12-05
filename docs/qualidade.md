@@ -55,6 +55,27 @@ O pacote de relatório tinha 95% das linhas cobertas e só 62% dos mutantes mort
 mostra. Os testes novos estão em `LeitorCdaLimitesTest`, `ExtratorRelatorioGerencialLimitesTest`,
 `RelatorioGerencialTest`, `MotorConciliacaoLimitesTest` e `TaxaTest`.
 
+### Segunda rodada: ligação entre trimestres
+
+A tabela acima foi medida antes de o código da ligação entre trimestres (`HistoricoDePares`, `IdentificadorEstavel` e
+o desempate em `MotorConciliacao`) entrar. Com ele, o módulo passou a 682 mutantes, e o score caiu para 86,4%, abaixo
+do limite de 91%: o desempate só tinha teste na etapa das cotas, e as regras do histórico só eram exercitadas através
+do motor. Medição completa (`verify` + análise) no mesmo código, antes e depois dos testes novos:
+
+| Pacote | Score antes | Score depois | Linhas depois |
+| --- | ---: | ---: | ---: |
+| `carteira` (Verificacao) | 100% (6/6) | 100% (6/6) | 100% |
+| `carteira.cda` | 93,2% (69/74) | 93,2% (69/74) | 99% |
+| `carteira.conciliacao` | 86,0% (374/435) | 95,2% (414/435) | 99% |
+| `carteira.relatorio` | 83,8% (140/167) | 88,0% (147/167) | 99% |
+| **Total** | **86,4% (589/682)** | **93,3% (636/682)** | **99% (937/942)** |
+
+Antes, 98% das linhas (926/942). Os testes novos estão em `HistoricoDeParesTest`, `IdentificadorEstavelTest`,
+`LigacaoEntreTrimestresLimitesTest` (a margem de cada etapa, a soma de concordância, a escolha entre duas trocas e a
+redação do livro) e `LeitorPalavrasPdfTest`. Este último derrubou mutantes que a primeira rodada tinha aceitado sem
+teste: o operador `Tc` do PDF (espaçamento entre letras) reproduz kerning negativo e fonte abaixo de um ponto com as
+fontes padrão do PDFBox, sem precisar de um PDF real. Nenhum defeito novo apareceu.
+
 ### Defeito encontrado
 
 - **Cabeçalho sem uma coluna do perfil sai como `IllegalStateException`, não como `DocumentoRecusado`**
@@ -65,45 +86,56 @@ mostra. Os testes novos estão em `LeitorCdaLimitesTest`, `ExtratorRelatorioGere
 
 ## Os 46 sobreviventes
 
-### Equivalentes (30): nenhum teste pode distinguir o mutante do original
+Contagem da segunda rodada. Os números de linha são os do código no commit medido.
+
+### Equivalentes (35): nenhum teste pode distinguir o mutante do original
 
 | Onde | Mutantes | Por quê |
 | --- | ---: | --- |
 | `LeitorCda.fabricaSegura` | 5 | Com `disallow-doctype-decl`, todo DOCTYPE é recusado antes; processamento seguro, XInclude, expansão de entidades e acesso externo a DTD/schema só agem sobre o que já foi recusado. Ficam como defesa em profundidade. |
-| `AlgoritmoHungaro.resolver` | 2 | `c == -∞` já é pego por `c < 0`; o atalho `m == 0` dá o mesmo resultado que o caminho geral. |
-| `AlgoritmoHungaro.minimizar` | 4 | Fronteiras de `<` em empates de custo escolhem outro caminho de aumento com o mesmo custo (o contrato é: máximo de pares, depois menor custo); `j1 < 0` é inalcançável, porque a matriz completada sempre tem solução finita. |
-| `MotorConciliacao.cotas` | 4 | `size < 2` e `deste.size() == 1` filtram o mesmo caso duas vezes; `mascara <= 1 << n` gera só subconjunto vazio; aceitar o grupo vazio na disputa não muda a contagem (erro NaN para toda posição). |
-| `MotorConciliacao.cotas` (linha 249) | 2 | Trocar `custo < melhor − 1e-9` por `≤` ou `+ 1e-9` só muda o resultado quando os custos diferem menos que 1e-9, isto é, em ruído de ponto flutuante. |
+| `AlgoritmoHungaro.resolver` (linha 44) | 1 | `c == -∞` já é pego por `c < 0`. Os outros mutantes do húngaro que a primeira rodada listava como equivalentes (atalho `m == 0`, fronteiras de `<` em empates, `j1 < 0`) saem desta rodada mortos por estouro de tempo; continuam equivalentes pelo mesmo motivo. |
+| `MotorConciliacao.cotas` (linhas 344, 353, 357, 366) | 4 | `size < 2` e `deste.size() == 1` filtram o mesmo caso duas vezes; `b <= size` só testa um bit que a máscara (menor que `1 << size`) nunca tem; aceitar o grupo vazio na disputa não muda a contagem (erro NaN para toda posição). |
+| `MotorConciliacao.cotas` (linha 382) | 1 | Trocar `custo < melhor − 1e-9` por `+ 1e-9` só muda o resultado quando os custos diferem menos que 1e-9, isto é, em ruído de ponto flutuante. |
 | `MotorConciliacao.nomes` | 1 | Todas as linhas de um par têm o mesmo devedor, então o redutor que junta nomes diferentes nunca roda. |
+| `MotorConciliacao.desempatar` (linha 263) | 1 | Com histórico vazio toda avaliação é SEM_HISTORICO, o ganho de toda troca é zero e nada troca: o atalho só evita a busca. |
+| `MotorConciliacao.desempatar` (linha 270) | 1 | A chave do cache `i × 1.000.003 − j` continua única para menos de um milhão de posições. |
+| `MotorConciliacao.desempatar` (linha 279) | 1 | Tirar um dos dois testes de par proibido: com tolerância maior que zero a margem é finita e o aumento de erro de um par proibido é infinito, então `delta > limite` já barra a troca; com tolerância zero, só valor idêntico casa, e os dois pares cruzados são ambos permitidos ou ambos proibidos. |
+| `MotorConciliacao.desempatar` (linha 282) | 1 | Aceitar ganho zero: uma troca de ganho zero só seria escolhida com aumento de erro negativo, e a atribuição de cada etapa é ótima, então trocar dois pares nunca baixa o erro. |
+| `MotorConciliacao.desempatar` (linhas 286 e 287) | 3 | Fronteiras e o sinal da folga de 1e-12 na comparação de erros: só mudam o resultado quando dois erros diferem exatamente por 1e-12. |
+| `MotorConciliacao.desempatar` (linha 310) | 3 | O erro total da solução desempatada é recalculado, mas nada depois do desempate o lê (`registrar` usa a matriz de custo e a atribuição). |
+| `MotorConciliacao.cotas`, margem (linha 336) | 2 | A margem de uma soma menor ou igual a zero nunca é calculada: essa soma não cabe em cota nenhuma (`relativa` devolve o máximo), e a margem só é pedida para unidades que já têm par. |
+| `MotorConciliacao.nomesTrocados` (linha 604) | 1 | Toda posição ligada é crédito ou cota, e as duas têm identificador estável. |
 | `ExtratorRelatorioGerencial.extrair` (linha 57) | 2 | Trocar `fimCabecalho + 1` por `− 1` ou `>=` só traz para o corpo palavras do próprio cabeçalho, que não têm R$ nem %PL e são descartadas. |
 | `ExtratorRelatorioGerencial.linha` | 1 | Uma célula nunca é texto em branco: as palavras não têm espaço. |
 | `LeitorPalavrasPdf` (construtor) | 1 | `setSortByPosition(false)` é o padrão do PDFBox; a chamada deixa a intenção explícita. |
-| `LeitorPalavrasPdf.writeString` | 8 | O `PDFTextStripper` do PDFBox 3 já entrega cada palavra numa chamada própria, separada nos espaços e nos vãos; dentro de uma chamada não há espaço nem salto, e o fechamento de palavra na troca de trecho repete um fechamento que já acontece. A numeração de trecho decrescente (`trecho − 1`) continua única. Equivalentes com esta versão do PDFBox. |
+| `LeitorPalavrasPdf.writeString` (linhas 70, 71 e 73) | 6 | O PDFBox 3 só entrega numa mesma chamada letras com vão de até cerca de 1,4 pt em fonte 10 (medido em `LeitorPalavrasPdfTest`); acima disso cada palavra vem numa chamada própria, e a troca de linha também fecha a chamada. Por isso o "salto" (vão maior que um quinto da fonte) e a troca de linha dentro de uma chamada nunca acontecem, e guardar o espaço como letra anterior não muda nada (o vão do espaço para a letra seguinte é zero). Equivalentes com esta versão do PDFBox. |
 
-### Aceitos sem teste (16): mudam o resultado, mas testar exige um caso artificial
+### Aceitos sem teste (11): mudam o resultado, mas testar exige um caso artificial
 
 | Onde | Mutantes | O que o teste precisaria |
 | --- | ---: | --- |
-| `LeitorPalavrasPdf.vao` | 5 | PDF com kerning negativo (letras que se sobrepõem); as fontes padrão do PDFBox usadas em `PdfDeTeste` não geram isso. |
-| `LeitorPalavrasPdf.tamanho` | 2 | Texto com tamanho de fonte 0 em pontos (o tamanho vem só da matriz de texto). |
-| `LeitorPalavrasPdf` (linhas 65 e 86), `ExtratorRelatorioGerencial` (linhas 116, 121, 147, 191) | 6 | Fronteiras `>`/`>=` em coordenadas `float`: o teste teria de acertar a igualdade exata depois das conversões do PDF (a altura A4 é 841,89 pt). |
+| `LeitorPalavrasPdf` (linhas 65, 82 e 86), `ExtratorRelatorioGerencial` (linhas 116, 121, 147, 191) | 8 | Fronteiras `>`/`>=` em coordenadas `float`: o teste teria de acertar a igualdade exata depois das conversões do PDF (a altura A4 é 841,89 pt). |
 | `ExtratorRelatorioGerencial.Colunas.distribuir` (linha 116, retorno `true`) | 1 | Texto centralizado encostado (menos de 1,5 fonte) na coluna Tipo e que troca de coluna quando o bloco se funde com os números. |
 | `ExtratorRelatorioGerencial.comeca` (linha 202) | 1 | Uma linha de exatamente duas palavras, "Devedor Setor", numa página antes da tabela: hoje é tomada por cabeçalho e o extrator falha; com o mutante, é pulada. |
-| `MotorConciliacao.cotas` (linha 227) | 1 | Exatamente 65.536 combinações de somas, que roda as 65.536 atribuições. |
+| `MotorConciliacao.cotas` (linha 360) | 1 | Exatamente 65.536 combinações de somas, que roda as 65.536 atribuições. |
 
-Score sem os equivalentes: 508 ÷ (554 − 30) = 96,9%.
+Score sem os equivalentes: 636 ÷ (682 − 35) = 98,3%.
 
 ## Limite
 
-`mutationThreshold` = **91**: o score alcançado (91,7%) arredondado para baixo. O build falha se o score ficar abaixo
-disso. Entre rodadas o score varia um pouco (alguns mutantes morrem por estourar o tempo, e isso depende da máquina):
-foram necessários 4 mutantes mortos a menos para cair abaixo de 91%. Ao matar sobreviventes, suba o limite para o novo
-score arredondado para baixo; não baixe o limite para fazer o build passar.
+`mutationThreshold` = **92**. O build falha se o score ficar abaixo disso. Entre rodadas do mesmo código o score varia
+(alguns mutantes morrem por estourar o tempo, e isso depende da máquina e da carga): no código anterior aos testes
+desta rodada, três medições deram 588, 589 e 592 mortos de 682. Por isso o limite não é o score arredondado para baixo
+(93%, que cairia com 2 mortos a menos), e sim um ponto abaixo: com 636 mortos, são precisos 9 a menos para cair abaixo
+de 92%. A primeira rodada usava 91 (91,7% arredondado para baixo, a 4 mortos da falha). Ao matar sobreviventes, suba o
+limite mantendo essa folga; não baixe o limite para fazer o build passar.
 
 ## CI
 
-Job `mutacao` em `.github/workflows/ci.yml`, separado do `backend` e só em push para o `main`. A análise leva cerca de
-2,5 min além do build (4 threads); fora do job dos testes, ela não atrasa o resultado de cada push. O relatório
+Job `mutacao` em `.github/workflows/ci.yml`, separado do `backend` e só em push para o `main`. A análise levou cerca de
+2,5 min além do build (4 threads) com 554 mutantes; com 682, a medição da segunda rodada levou 9 min 46 s numa máquina
+com outras compilações em paralelo (tempo de CI ainda não medido). Fora do job dos testes, ela não atrasa o resultado
+de cada push. O relatório
 HTML/XML (`backend/target/pit-reports/`) é publicado como artefato `relatorio-mutacao`, também quando o limite falha.
 
 ## Como rodar localmente

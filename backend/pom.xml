@@ -144,8 +144,8 @@
                     <mutators>
                         <mutator>DEFAULTS</mutator>
                     </mutators>
-                    <!-- Score alcançado em dez/2026 (91,7%) arredondado para baixo; ver docs/qualidade.md. -->
-                    <mutationThreshold>91</mutationThreshold>
+                    <!-- Score medido em dez/2026 (93,3%) menos a variação entre rodadas; ver docs/qualidade.md. -->
+                    <mutationThreshold>92</mutationThreshold>
                     <outputFormats>
                         <param>HTML</param>
                         <param>XML</param>
