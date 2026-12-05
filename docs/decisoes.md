@@ -19,6 +19,7 @@ Um porquê curto para cada escolha (ROTEIRO, seção 6). As decisões sobre os d
 | **JUnit 5** | Base dos testes; os documentos oficiais ficam fora do repositório e os testes que os usam são pulados sem eles. |
 | **Testcontainers** | Os testes de integração (`*IT`) usam um PostgreSQL de verdade, descartável, em vez de um banco em memória com outro dialeto. |
 | **jqwik** | Propriedades que valem para qualquer entrada: permutar linhas não muda o resultado, nenhum ativo da CDA é usado duas vezes, histórico vazio dá o mesmo que um trimestre só. |
+| **ArchUnit** | As fronteiras entre coleta, leitura, domínio e API viram teste: cruzá-las quebra o build. Detalhes em [ArchUnit](#archunit-fronteiras-entre-módulos-como-teste). |
 | **PITest** | Mede se os testes conferem o comportamento, não só se passam pela linha. Limite de 91% no CI do `main` ([qualidade.md](qualidade.md)). |
 | **Next.js 16 / React 19** | A página lê a API pelo servidor Next: o navegador não fala com a API, e um erro dela aparece como erro, sem troca silenciosa pela amostra. |
 | **Docker Compose** | O mesmo arquivo sobe o projeto em casa, no CI e, com `compose.aws.yaml`, em produção. As importações rodam como `docker compose run` da mesma imagem. |
@@ -30,5 +31,50 @@ Um porquê curto para cada escolha (ROTEIRO, seção 6). As decisões sobre os d
 | Item | Situação |
 |---|---|
 | **Redis** | Sobe no Compose local desde a Fase 0, mas o código não usa cache. Fica fora da produção (`compose.aws.yaml`). |
-| **ArchUnit** | Previsto para as fronteiras entre coleta, extração, conciliação e API (Fase 0); não configurado. |
 | **Mockito** | Vem no `spring-boot-starter-test`, mas nenhum teste o usa: as regras são funções sobre dados, testadas com dados. |
+
+## ArchUnit: fronteiras entre módulos como teste
+
+**O quê.** `ArchUnit 1.4.1` (`archunit-junit5`), regras em `backend/src/test/java/br/dev/deolho/fundo/ArquiteturaTest.java`,
+rodando no `mvn verify` como qualquer teste.
+
+**Por quê.** As fronteiras do roteiro (coleta, leitura, domínio, API) só existem enquanto alguém as confere. Um
+teste falha no CI na hora em que a fronteira é cruzada; uma regra escrita num documento, não. A alternativa de
+separar em módulos Maven daria a mesma garantia pelo compilador, mas obrigaria a reorganizar o projeto inteiro
+enquanto outros branches estão abertos; o ArchUnit dá a garantia sem mover nenhum arquivo.
+
+**Os módulos, como o código está hoje (dez/2026):**
+
+| Módulo | Pacote | O que faz |
+| --- | --- | --- |
+| Coleta | `fundosnet` | Lista e baixa documentos do Fundos.NET, guarda o arquivo cru |
+| Leitura | `carteira.cda`, `carteira.relatorio` | Transforma XML e PDF em tipos Java |
+| Domínio | todo o resto de `carteira` (hoje `carteira.conciliacao` e os tipos comuns de `carteira`) | Regras: conciliação, e depois o *look-through* |
+| Raiz | `br.dev.deolho.fundo` | Aplicação, importadores e controllers (API) |
+
+O domínio é definido por exclusão ("`carteira`, menos a leitura") de propósito: um pacote novo, como o
+`carteira.lookthrough`, entra nas regras de domínio sem ninguém precisar lembrar de incluí-lo.
+`ArquiteturaRegrasTest.pacoteNovoEmCarteiraEhDominioSemAjuste` confere isso com um pacote de exemplo que grava no
+banco.
+
+**Regras:**
+
+1. O domínio não depende de Spring, de JDBC (`java.sql`, `javax.sql`, `org.springframework.jdbc`, driver do
+   PostgreSQL), de HTTP (`java.net.http`, `org.springframework.web`/`http`, servlet), da coleta nem da raiz.
+2. A leitura não depende do domínio (fora os tipos comuns `carteira.Verificacao` e `carteira.DocumentoRecusado`).
+3. A leitura não depende de JDBC, de HTTP nem da coleta, **fora os `Processador*`** (abaixo).
+4. A coleta não depende de `carteira` nem da raiz: ela chama quem processa o documento pela interface
+   `fundosnet.ProcessadorDocumento`.
+5. Nada depende dos controllers (classes com `@RestController`/`@Controller` e as aninhadas nelas).
+6. Os controllers não dependem da coleta: a API serve o que já foi importado. É o critério de pronto da Fase 0
+   ("um teste de arquitetura falha se a API importar a camada de coleta diretamente"), conferido também com um
+   controller de exemplo em `ArquiteturaRegrasTest`.
+7. Sem ciclos entre pacotes abaixo da raiz.
+
+**Violação real encontrada e decisão.** O `ProcessadorCda` mora em `carteira.cda`, mas é o adaptador entre a coleta
+e a leitura: implementa `fundosnet.ProcessadorDocumento` e grava as posições com `JdbcTemplate`. A regra desejável
+("a leitura não sabe de banco nem de coleta") é violada por ele, e só por ele. Mover a classe para a raiz resolveria,
+mas mexe num arquivo que outros branches tocam; ficou a exceção pelo nome (`Processador*`), com um teste
+(`aExcecaoDoProcessadorCdaContinuaNecessaria`) que falha quando a exceção deixar de ser necessária. Os leitores
+(`LeitorCda`, `ExtratorRelatorioGerencial`) usam `@Component` do Spring; isso é permitido na leitura (é só a
+anotação de registro do bean) e proibido no domínio.

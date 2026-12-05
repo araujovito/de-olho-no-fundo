@@ -72,6 +72,13 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <!-- Fronteiras entre coleta, leitura, domínio e API verificadas como teste (ArquiteturaTest). -->
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.4.1</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <!-- O plugin JUnit 5 do PITest usa o launcher da versão do projeto em vez de trazer o seu. -->
             <groupId>org.junit.platform</groupId>
             <artifactId>junit-platform-launcher</artifactId>
