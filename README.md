@@ -100,6 +100,27 @@ gerenciais guardados; as 6 CDAs aceitas, com 78, 77, 71, 71, 73 e 73 posições.
 Próximo recorte: o extrator do relatório gerencial (PDF), que entra como um processador novo sobre
 os arquivos já guardados. Ver [Roteiro](docs/ROTEIRO.md) e [Fontes e decisões](docs/fontes.md).
 
+## Fase 5: look-through (os fundos dentro do RURA11)
+
+```sh
+export FUNDO_LOOKTHROUGH_DADOS=/caminho/fora/do/repositorio/fundosnet   # o diretório da coleta, com manifesto.tsv
+./scripts/importar-lookthrough.sh            # todas as competências com CDA do RURA11 no manifesto
+./scripts/importar-lookthrough.sh 2026-09    # esperado: versão 1 (já gravada com o mesmo conteúdo)
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09
+curl -fsS 'http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09/emissores?ordem=indireta&limite=10'
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09/nao-detalhado
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09/ligacoes-de-recuperacao
+```
+
+A importação lê o diretório da coleta (montado só para leitura; o caminho vem da variável, não do
+código), confere o SHA-256 de cada CDA contra o manifesto, calcula o look-through e grava uma versão
+por competência. Reimportar com o mesmo resultado não grava nada; resultado diferente (regra ou
+documento novo) vira a versão seguinte, e a anterior continua consultável com `?versao=N`. Cada
+número da API traz os ids dos documentos do Fundos.NET de onde saiu e a data da coleta. A lista por
+emissor é por **emissor declarado** na CDA (num CRA, a securitizadora), não por devedor. Método,
+resultados e exemplo de resposta em [Look-through](docs/lookthrough.md).
+
 ## Arquitetura
 
 [![Testes e build](https://github.com/araujovito/de-olho-no-fundo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/araujovito/de-olho-no-fundo/actions/workflows/ci.yml)
