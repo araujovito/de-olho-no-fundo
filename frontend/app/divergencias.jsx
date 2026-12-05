@@ -24,9 +24,9 @@ function LadoCda({ lado }) {
 
 export default function Divergencias({ estado, livro, competenciaExposicao }) {
   return <section id="divergencias" className="secao" aria-labelledby="titulo-divergencias">
-    <div className="section-head">
-      <div><div className="rotulo">03 / Relatório × CDA</div><h2 id="titulo-divergencias">Onde as fontes discordam</h2></div>
-      {livro && <span className="selo">CDA e relatório {competencia(livro.competencia)} · versão {livro.versao?.versao}</span>}
+    <div className="secao-cab">
+      <h2 id="titulo-divergencias">Divergências entre relatório e CDA</h2>
+      {livro && <span className="data-base">Competência <strong>{competencia(livro.competencia)}</strong> · conciliação versão {livro.versao?.versao}</span>}
     </div>
     {!livro ? <p className="notice">{estado === 'sem-api'
       ? 'O livro de divergências vem da API do projeto, que não está configurada aqui.'
@@ -37,10 +37,10 @@ export default function Divergencias({ estado, livro, competenciaExposicao }) {
           {competencia(livro.competencia)}, o último com CDA; as linhas do relatório de {competencia(competenciaExposicao)}{' '}
           não são comparadas com ele.</>}</p>
       <p className="result">{livro.divergencias.length} entradas: {Object.entries(livro.porTipo ?? {})
-        .map(([t, n]) => tipoDivergencia(t).toLowerCase() + ' ' + n).join(' · ')}</p>
+        .map(([t, n]) => tipoDivergencia(t) + ': ' + n).join(' · ')}</p>
       <div className="divergencias">
         {livro.divergencias.map(d => <details key={d.ordem} id={'divergencia-' + d.ordem} className="divergencia">
-          <summary><span className="selo-div">{tipoDivergencia(d.tipo)}</span>{' '}
+          <summary><span className="tipo-div">{tipoDivergencia(d.tipo)}:</span>{' '}
             {d.relatorio?.linhas?.map(l => l.devedor).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'Entrada ' + d.ordem}</summary>
           <div className="lados">
             <div><h3 className="sub">O relatório informa</h3><LadoRelatorio lado={d.relatorio} /></div>

@@ -3,8 +3,9 @@ import CreditoDocumentado from './credito';
 import Devedores from './devedores';
 import Divergencias from './divergencias';
 import LookThrough from './lookthrough';
+import Moldura, { ultimaColeta } from './moldura';
 import { consultar } from './api.mjs';
-import { amostra, brl, fontes, mes, ptInt, validos, adaptarCarteira } from './dados.mjs';
+import { amostra, brl, dia, fontes, mes, ptInt, validos, adaptarCarteira } from './dados.mjs';
 import { competenciaValida, exposicaoValida } from './devedores.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -63,60 +64,62 @@ export default async function Fundo({ searchParams }) {
   const [{ series, modo }, carteira, devedores] = await Promise.all([
     carregarInformes(), carregarCarteira(), carregarDevedores(typeof pedida === 'string' ? pedida : null)]);
   const atual = series[0];
-  return <>
-    <a className="skip" href="#conteudo">Pular para o conteúdo</a>
-    <header className="masthead"><div className="shell mast-inner">
-      <a className="brand" href="#conteudo"><span aria-hidden="true" className="marca"><i/><i/><i/></span> De Olho no Fundo</a>
-      <a className="mast-link" href="#fontes">Fontes e método</a>
-    </div></header>
-    <main className="shell" id="conteudo">
-      <div className="intro">
-        <p className="rotulo">Ficha de investimento / FIAGRO</p>
-        <div className="headline"><div><h1>RURA11</h1><p className="nome">Itaú Asset Rural Fiagro</p></div>
-          <div className="ident"><span>CNPJ da classe</span><strong>42.479.593/0001-60</strong></div>
-        </div>
+  const atualizacao = ultimaColeta(atual?.coletadoEm, devedores.exposicao?.relatorio?.coletadoEm,
+    devedores.exposicao?.ligacao?.cda?.coletadoEm);
+  return <Moldura atualizacao={atualizacao}>
+    <div className="produto">
+      <p className="tipo">Fiagro · cotas negociadas em bolsa</p>
+      <h1>RURA11<small>Itaú Asset Rural Fiagro</small></h1>
+    </div>
+    <section id="panorama" className="secao" aria-labelledby="titulo-panorama">
+      <div className="secao-cab">
+        <h2 id="titulo-panorama">Visão geral</h2>
+        {atual && <span className="data-base">{modo === 'amostra' ? 'Amostra oficial' : 'Base importada'} · Data-base <strong>{mes(atual.competencia)}</strong> · Informe Mensal (CVM)</span>}
       </div>
-      <nav aria-label="Seções da ficha"><a href="#panorama">Visão geral</a><a href="#devedores">Devedores</a><a href="#divergencias">Divergências</a><a href="#carteira">Carteira</a><a href="#credito">Crédito</a><a href="#fontes">Fontes e limites</a></nav>
-      <section id="panorama" className="secao" aria-labelledby="titulo-panorama">
-        <div className="section-head">
-          <div><div className="rotulo">01 / Informe mensal</div><h2 id="titulo-panorama">Visão patrimonial</h2></div>
-          {atual && <span className="selo">{modo === 'amostra' ? 'Amostra oficial' : 'Base importada'} · {mes(atual.competencia)}</span>}
-        </div>
-        {atual ? <>
-          <dl className="metricas">
-            <div><dt>Patrimônio líquido</dt><dd>{brl.format(atual.patrimonioLiquido)}</dd></div>
-            <div><dt>Cota patrimonial</dt><dd>{brl.format(atual.valorPatrimonialCota)}</dd></div>
-            <div><dt>Cotistas</dt><dd>{ptInt.format(atual.numeroCotistas)}</dd></div>
-          </dl>
-          <div className="meta"><span>Competência {mes(atual.competencia)}, Informe Mensal entregue à CVM. Cota patrimonial não é preço de bolsa: o site não mostra preço. {modo === 'amostra' && 'Recorte fixo, sem atualização automática.'}</span><a href={atual.fonteUrl} target="_blank" rel="noreferrer">Abrir informe oficial</a></div>
-          <details className="historico"><summary>Ver histórico patrimonial ({series.length} {series.length === 1 ? 'mês' : 'meses'})</summary>
-            <div className="table-wrap" tabIndex={0} role="region" aria-label="Histórico patrimonial">
-              <table><thead><tr><th scope="col">Competência</th><th scope="col" className="numero">Patrimônio</th><th scope="col" className="numero">Cota patrimonial</th><th scope="col" className="numero">Cotistas</th></tr></thead>
-                <tbody>{series.map(row => <tr key={row.competencia}><th scope="row"><a href={row.fonteUrl} target="_blank" rel="noreferrer">{mes(row.competencia)}</a></th><td className="numero">{brl.format(row.patrimonioLiquido)}</td><td className="numero">{brl.format(row.valorPatrimonialCota)}</td><td className="numero">{ptInt.format(row.numeroCotistas)}</td></tr>)}</tbody></table>
-            </div>
-          </details>
-        </> : <p className="notice">{modo === 'erro' ? 'Não foi possível consultar a API patrimonial agora. Tente recarregar.' : 'Ainda não há informes importados. Nenhum valor foi estimado.'}</p>}
-      </section>
-      <Devedores estado={devedores.estado} exposicao={devedores.exposicao} livro={devedores.livro?.dados}
-        meses={devedores.meses} selecionada={devedores.selecionada} />
-      <Divergencias estado={devedores.livro?.modo ?? devedores.estado} livro={devedores.livro?.dados}
-        competenciaExposicao={devedores.exposicao?.competencia} />
-      <LookThrough estado={devedores.lookthrough?.modo ?? devedores.estado} dados={devedores.lookthrough?.dados} />
-      <Carteira carteira={carteira} />
-      <CreditoDocumentado />
-      <section id="fontes" className="secao" aria-labelledby="titulo-fontes">
-        <div className="rotulo">07 / Proveniência</div><h2 id="titulo-fontes">Fontes e limites</h2>
-        <div className="sources">
-          <div><a href={fontes.outubro}>Informe Mensal FIAGRO</a><p>Patrimônio, cota patrimonial e cotistas. Competência mensal.</p></div>
-          <div><a href={carteira.dados?.fonteUrl ?? "https://fnet.bmfbovespa.com.br/fnet/publico/abrirGerenciadorDocumentosCVM"}>CDA no Fundos.NET</a><p>Posições e valores conforme a competência identificada no bloco da carteira.</p></div>
-          <div><a href={fontes.csv}>Acervo aberto da CVM</a><p>Conferência independente de valores e tipos de ativos.</p></div>
-        </div>
-        <p className="muted">Esta ficha não atribui devedor sem evidência e não é recomendação de investimento nem avaliação de crédito: não dá nota de risco, só mostra o que os documentos declaram, com a fonte.</p>
-        <p className="muted">Cota patrimonial é o patrimônio líquido dividido pelo número de cotas, informada pelo administrador à CVM uma vez por mês. O preço é quanto a cota foi negociada na bolsa num dia; os dois costumam diferir, e o site mostra só a cota patrimonial (a licença da B3 não permite publicar o preço).</p>
-        <p className="muted">Rastreabilidade comparada com outros Fiagros de crédito: <a href="/comparador">comparador</a>.</p>
-        <p className="atribuicao">Contém dados do <a href="https://dados.cvm.gov.br/">Portal de Dados Abertos da CVM</a>, disponibilizados sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. Documentos do Fundos.NET (CDA e Relatório Gerencial) são do administrador e da gestora do fundo; o site mostra números derivados e aponta para o original, sem servir o arquivo.</p>
-      </section>
-    </main>
-    <footer><div className="shell footer"><strong>De Olho no Fundo</strong><span>Dados públicos · Projeto independente · Não é recomendação de investimento · Contém dados da CVM sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></span></div></footer>
-  </>;
+      {atual ? <>
+        <dl className="indicadores">
+          <div><dt>Patrimônio líquido</dt><dd>{brl.format(atual.patrimonioLiquido)}</dd></div>
+          <div><dt>Cota patrimonial</dt><dd>{brl.format(atual.valorPatrimonialCota)}</dd><dd className="nota">Não é preço de bolsa</dd></div>
+          <div><dt>Cotistas</dt><dd>{ptInt.format(atual.numeroCotistas)}</dd></div>
+          <div><dt>Competência</dt><dd>{mes(atual.competencia)}</dd><dd className="nota"><a href={atual.fonteUrl} target="_blank" rel="noreferrer">Informe oficial</a></dd></div>
+        </dl>
+        <h3>Ficha técnica</h3>
+        <dl className="ficha">
+          <div><dt>Nome</dt><dd>Itaú Asset Rural Fiagro</dd></div>
+          <div><dt>Código de negociação</dt><dd>RURA11</dd></div>
+          <div><dt>CNPJ da classe</dt><dd>42.479.593/0001-60</dd></div>
+          <div><dt>ISIN informado</dt><dd>{atual.isinInformado ?? 'BRRURAR01M16'}</dd></div>
+          <div><dt>Classe</dt><dd>Fiagro (Informe Mensal FIAGRO da CVM)</dd></div>
+          <div><dt>Gestora</dt><dd>Itaú Asset</dd></div>
+          <div><dt>Administrador</dt><dd>Não consta nos dados importados</dd></div>
+          <div><dt>Data-base do informe</dt><dd>{mes(atual.competencia)}{atual.dataEntrega && ', entregue em ' + dia(atual.dataEntrega)}</dd></div>
+        </dl>
+        <details className="historico"><summary>Histórico patrimonial ({series.length} {series.length === 1 ? 'mês' : 'meses'})</summary>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Histórico patrimonial">
+            <table><thead><tr><th scope="col">Competência</th><th scope="col" className="numero">Patrimônio líquido</th><th scope="col" className="numero">Cota patrimonial</th><th scope="col" className="numero">Cotistas</th></tr></thead>
+              <tbody>{series.map(row => <tr key={row.competencia}><th scope="row"><a href={row.fonteUrl} target="_blank" rel="noreferrer">{mes(row.competencia)}</a></th><td className="numero">{brl.format(row.patrimonioLiquido)}</td><td className="numero">{brl.format(row.valorPatrimonialCota)}</td><td className="numero">{ptInt.format(row.numeroCotistas)}</td></tr>)}</tbody></table>
+          </div>
+        </details>
+      </> : <p className="notice">{modo === 'erro' ? 'Não foi possível consultar a API patrimonial agora. Tente recarregar.' : 'Ainda não há informes importados. Nenhum valor foi estimado.'}</p>}
+    </section>
+    <Devedores estado={devedores.estado} exposicao={devedores.exposicao} livro={devedores.livro?.dados}
+      meses={devedores.meses} selecionada={devedores.selecionada} />
+    <Divergencias estado={devedores.livro?.modo ?? devedores.estado} livro={devedores.livro?.dados}
+      competenciaExposicao={devedores.exposicao?.competencia} />
+    <LookThrough estado={devedores.lookthrough?.modo ?? devedores.estado} dados={devedores.lookthrough?.dados} />
+    <Carteira carteira={carteira} />
+    <CreditoDocumentado />
+    <section id="fontes" className="secao" aria-labelledby="titulo-fontes">
+      <div className="secao-cab"><h2 id="titulo-fontes">Fontes e limites</h2></div>
+      <div className="sources">
+        <div><a href={fontes.outubro}>Informe Mensal FIAGRO</a><p>Patrimônio, cota patrimonial e cotistas. Competência mensal.</p></div>
+        <div><a href={carteira.dados?.fonteUrl ?? "https://fnet.bmfbovespa.com.br/fnet/publico/abrirGerenciadorDocumentosCVM"}>CDA no Fundos.NET</a><p>Posições e valores conforme a competência identificada no bloco da carteira.</p></div>
+        <div><a href={fontes.csv}>Acervo aberto da CVM</a><p>Conferência independente de valores e tipos de ativos.</p></div>
+      </div>
+      <p className="muted">Esta ficha não atribui devedor sem evidência e não é recomendação de investimento nem avaliação de crédito: não dá nota de risco, só mostra o que os documentos declaram, com a fonte.</p>
+      <p className="muted">Cota patrimonial é o patrimônio líquido dividido pelo número de cotas, informada pelo administrador à CVM uma vez por mês. O preço é quanto a cota foi negociada na bolsa num dia; os dois costumam diferir, e o site mostra só a cota patrimonial (a licença da B3 não permite publicar o preço).</p>
+      <p className="muted">Rastreabilidade comparada com outros Fiagros de crédito: <a href="/comparador">comparador</a>.</p>
+      <p className="atribuicao">Contém dados do <a href="https://dados.cvm.gov.br/">Portal de Dados Abertos da CVM</a>, disponibilizados sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>. Documentos do Fundos.NET (CDA e Relatório Gerencial) são do administrador e da gestora do fundo; o site mostra números derivados e aponta para o original, sem servir o arquivo.</p>
+    </section>
+  </Moldura>;
 }

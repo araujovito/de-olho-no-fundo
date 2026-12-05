@@ -25,9 +25,9 @@ export default function CreditoDocumentado() {
   const { linha, garantia, quadro, cartas } = resultado;
   const leituraGestora = quadro?.leituraGestora?.dataBase === linha?.dataBase ? quadro?.leituraGestora : null;
   return <section id="credito" className="secao" aria-labelledby="titulo-credito">
-    <div className="section-head">
-      <div><div className="rotulo">06 / Evidência de crédito</div><h2 id="titulo-credito">Consultar CRA por código</h2></div>
-      <span className="selo">Histórico · {dia(inicial.dataBase)}</span>
+    <div className="secao-cab">
+      <h2 id="titulo-credito">Consulta de CRA por código</h2>
+      <span className="data-base">Demonstração financeira · data-base <strong>{dia(inicial.dataBase)}</strong></span>
     </div>
     <p className="muted">Recorte de {posicoesDocumentadas.length} títulos da demonstração financeira. Não atribui devedores às posições da CDA acima.</p>
     <form className="tools" onSubmit={e => { e.preventDefault(); setResultado(conciliarEvidencia(busca)); }}>

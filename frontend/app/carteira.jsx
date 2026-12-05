@@ -20,9 +20,9 @@ export default function Carteira({ carteira }) {
   }));
   const linhas = selecionar(itens, busca, ordem);
   return <section id="carteira" className="secao" aria-labelledby="titulo-carteira">
-    <div className="section-head">
-      <div><div className="rotulo">05 / Carteira trimestral</div><h2 id="titulo-carteira">Posições de crédito</h2></div>
-      {disponivel && <span className="selo">{amostra ? 'Amostra oficial · 09/2026' : 'CDA importada · ' + mes(dados.competencia)}</span>}
+    <div className="secao-cab">
+      <h2 id="titulo-carteira">Carteira: posições de crédito (CDA)</h2>
+      {disponivel && <span className="data-base">{amostra ? 'Amostra oficial · 09/2026' : 'CDA importada · ' + mes(dados.competencia)}</span>}
     </div>
     <p className="muted">{amostra ? 'Amostra de três posições oficiais, não a carteira inteira.' : 'Recorte de crédito privado e agronegócio divulgado na CDA.'} Emissor não é devedor.</p>
     {!disponivel ? <p className="notice">{modo === 'sem-cda' ? 'Nenhuma CDA vigente e validada disponível na base.' : 'Não foi possível consultar a carteira. Nenhuma amostra foi usada no lugar.'}</p> : <>
