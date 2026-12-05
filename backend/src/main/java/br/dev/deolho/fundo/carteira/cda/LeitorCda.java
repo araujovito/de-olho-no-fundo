@@ -95,6 +95,15 @@ public class LeitorCda {
             case "DEMAIS_N_CODIF" -> new OutroAtivo(ordem, caminho, Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
                     texto(ativo, "DESC"), emissor(ativo), Natureza.doCodigoAplicacao(dados.tipoAplicacao()),
                     valor, dados);
+            // Depósito a prazo e outros títulos de instituição financeira (CDB, LCI, LCA): ativo do fundo, mas o
+            // devedor é o banco; a conciliação o trata como caixa e equivalentes. O emissor vem em CNPJ_EMIS.
+            case "DEP_PRAZO_TIT_IF" -> new OutroAtivo(ordem, caminho, Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
+                    "depósito a prazo ou título de instituição financeira, vencimento " + texto(ativo, "DT_VENC"),
+                    emissorDeInstituicao(ativo), Natureza.ATIVO, valor, dados);
+            // Título identificado só pelo código (CRI na CDA da XP): sem emissor, sem taxa
+            case "DEMAIS_CODIF" -> new OutroAtivo(ordem, caminho, Integer.parseInt(texto(ativo, "COD_TP_ATIV")),
+                    "código " + texto(ativo, "COD_ATIV"), Optional.empty(),
+                    Natureza.doCodigoAplicacao(dados.tipoAplicacao()), valor, dados);
             default -> throw new IllegalArgumentException("bloco desconhecido " + bloco + " em " + caminho);
         };
     }
@@ -109,6 +118,13 @@ public class LeitorCda {
             // CPF de emissor pessoa física não é necessário ao projeto e não deve ser gravado; não há caso hoje
             throw new IllegalArgumentException("emissor pessoa física não é tratado");
         return Optional.of(new Parte(cnpj(documento.get()), opcional(emis, "NM_EMIS").orElse(null)));
+    }
+
+    /** O bloco EMIS de DEP_PRAZO_TIT_IF traz CNPJ_EMIS e NM_EMIS, não o tipo e o número de pessoa. */
+    private static Optional<Parte> emissorDeInstituicao(Element ativo) {
+        var emis = unicoOuNulo(ativo, "EMIS");
+        if (emis == null) return Optional.empty();
+        return opcional(emis, "CNPJ_EMIS").map(c -> new Parte(cnpj(c), opcional(emis, "NM_EMIS").orElse(null)));
     }
 
     private static Remuneracao remuneracao(Element ativo) {

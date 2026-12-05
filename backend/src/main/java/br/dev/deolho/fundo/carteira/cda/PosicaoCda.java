@@ -62,8 +62,8 @@ public sealed interface PosicaoCda {
         ATIVO, PASSIVO, DERIVATIVO;
 
         /**
-         * Classificação pelos códigos observados no bloco DEMAIS_N_CODIF das CDAs do RURA11 (dez/2025 a
-         * set/2026). Não vem de tabela oficial da CVM; por isso um código nunca visto recusa o documento em vez de
+         * Classificação pelos códigos observados nos blocos DEMAIS_N_CODIF e DEMAIS_CODIF das CDAs do RURA11, do
+         * KNCA11 e do XPAG11 (dez/2025 a set/2026). Não vem de tabela oficial da CVM; por isso um código nunca visto recusa o documento em vez de
          * virar ativo: se fosse um passivo, seria somado em vez de subtraído.
          */
         static Natureza doCodigoAplicacao(Integer codigo) {
@@ -71,6 +71,7 @@ public sealed interface PosicaoCda {
             return switch (codigo) {
                 case 48, 152 -> ATIVO; // títulos de crédito com descrição livre (CRA pré, CRI isento)
                 case 94, 97 -> ATIVO; // disponibilidades, valores a receber
+                case 147 -> ATIVO; // operação compromissada com lastro em CRA (CDA da Kinea, "CRA COMP POS REVERSE")
                 case 96 -> PASSIVO; // valores a pagar
                 case 102, 103 -> DERIVATIVO; // futuros de dólar e de DI × dólar
                 default -> throw new IllegalArgumentException("COD_TP_APLIC " + codigo + " nunca observado em DEMAIS_N_CODIF");
