@@ -178,6 +178,28 @@ não grava nada; regra ou documento novos viram versão nova (`?versao=N` consul
 relatório ainda não é extraído. Detalhes e números servidos nos quatro trimestres em
 [Conciliação](docs/conciliacao.md#persistência-e-api-fase-4-parte-do-backend).
 
+### Look-through e exposição por devedor pela API
+
+Depois de `importar-conciliacao.sh`, o look-through lê o diretório da coleta (fora do repositório, só leitura) e, para
+cada competência, grava o look-through e a exposição por devedor que soma direta e indireta.
+
+```sh
+FUNDO_LOOKTHROUGH_DADOS=/caminho/fundosnet ./scripts/importar-lookthrough.sh
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough                        # competências e versões
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09                # direta, indireta e não detalhada = PL
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09/emissores      # por emissor declarado (não é devedor)
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09/nao-detalhado  # cada parcela com motivo e nó do XML
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/lookthrough/2026-09/devedores      # por devedor: direta + indireta
+```
+
+`/devedores` reparte o PL em cinco partes que somam exatamente: direta e indireta por devedor, direta sem devedor
+(caixa, título público, posição sem par), indireta só até o emissor (com o motivo de cada fundo investido) e não
+detalhada. Cada devedor traz a direta e a indireta por fundo investido, com a CDA e o nó do XML, o Relatório
+Gerencial, a página e a linha. Em set/2026, 54,0% do PL chega ao devedor, tudo pela direta: nenhum fundo investido
+pelo RURA11 publica Relatório Gerencial no Fundos.NET, e a indireta (26,0% do PL) fica só até o emissor, com esse
+motivo. Posição com prazo de confidencialidade não aparece. Método e números em
+[Look-through](docs/lookthrough.md#por-devedor-direta--indireta).
+
 ## Arquitetura
 
 [![Testes e build](https://github.com/araujovito/de-olho-no-fundo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/araujovito/de-olho-no-fundo/actions/workflows/ci.yml)
