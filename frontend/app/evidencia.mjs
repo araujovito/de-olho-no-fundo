@@ -11,6 +11,7 @@ export const posicoesDocumentadas = Object.freeze([
   posicao('CRA024006HE', 6, 22, 'Virgo Companhia de Securitização', 'Avivar Alimentos S.A.', '2030-06-19', 37856),
   posicao('CRA02300I7L', 7, 22, 'Eco Securitizadora de Direitos Creditórios do Agronegócio S.A.', 'Vale Grande Indústria e Comércio de Alimentos S.A.', '2029-12-10', 37669),
   posicao('CRA026001JL', 9, 22, 'Eco Securitizadora de Direitos Creditórios do Agronegócio S.A.', 'Lar Cooperativa Agroindustrial', '2031-03-17', 35640),
+  posicao('CRA024002S4', 1, 22, 'Canal Companhia de Securitização', 'Pessoa física', '2030-05-06', 72218),
   posicao('CRA021005QS', 43, 23, 'Vert Companhia Securitizadora', 'Usinas Itamarati S.A.', '2027-12-28', 2424),
 ]);
 
@@ -18,6 +19,7 @@ const notaDf = (nota, pagina, estado, tipos = []) => Object.freeze({
   nota, documento: df, dataBase, fonte: df + '#page=' + pagina, estado, tipos: Object.freeze(tipos),
 });
 const notas = Object.freeze([
+  notaDf(1, 25, 'DESCRITA', ['Aval', 'Alienação fiduciária']),
   notaDf(2, 25, 'DESCRITA', ['Aval', 'Alienação fiduciária']),
   notaDf(3, 25, 'DESCRITA', ['Aval', 'Garantias reais (sem detalhamento)']),
   notaDf(6, 25, 'DESCRITA', ['Aval', 'Cessão fiduciária']),
@@ -29,6 +31,20 @@ const notas = Object.freeze([
 const anexo = 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=671448#page=177';
 const quadros = Object.freeze([
   Object.freeze({ codigo: 'CRA02300LWZ', emissao: 74, serie: 1, vencimento: '2029-10-18', fonte: anexo }),
+  Object.freeze({
+    codigo: 'CRA024002S4', emissao: 89, serie: 1, vencimento: '2030-05-06',
+    fonte: 'https://www.canalsecuritizadora.com.br/emissao/cra024002s4',
+    operacao: 'Consentini',
+    leituraGestora: Object.freeze({
+      dataBase, valor: 75800000, garantia: 'Alienação fiduciária de terras',
+      fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1244447#page=11',
+    }),
+    evento: Object.freeze({
+      mes: '08/2026',
+      texto: 'A gestora informou que o CRA saiu da carteira e foi substituído por cotas de um Fiagro destinado à consolidação da garantia.',
+      fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316908#page=4',
+    }),
+  }),
   Object.freeze({ codigo: 'CRA02300M2H', emissao: 74, serie: 2, vencimento: '2033-10-18', fonte: anexo }),
 ]);
 

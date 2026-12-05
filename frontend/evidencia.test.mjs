@@ -24,7 +24,7 @@ test('não atribui posições à série vizinha, a outro período ou a prefixo',
 });
 
 test('títulos do recorte são distintos e notas vagas não viram ausência de garantia', () => {
-  assert.equal(posicoesDocumentadas.length, 6);
+  assert.equal(posicoesDocumentadas.length, 7);
   for (const p of posicoesDocumentadas) assert.equal(conciliarEvidencia(p.codigo).linha, p);
   assert.equal(conciliarEvidencia('CRA026001JL').garantia.estado, 'SEM_GARANTIA_DECLARADA');
   assert.equal(conciliarEvidencia('CRA02300I7L').garantia.estado, 'SEM_DETALHE');
@@ -54,4 +54,17 @@ test('nota de outro documento ou data não confirma garantia; metadados conflita
   assert.equal(ambiguo.garantia, null);
   assert.equal(ambiguo.garantiaAmbigua, true);
   assert.equal(ambiguo.quadro, null);
+});
+
+test('Consentini é documentado pelo código sem substituir os valores de cada fonte', () => {
+  const r = conciliarEvidencia('CRA024002S4');
+  assert.equal(r.linha.devedor, 'Pessoa física');
+  assert.equal(r.quadro.operacao, 'Consentini');
+  assert.equal(r.quadro.emissao, 89);
+  assert.equal(r.quadro.serie, 1);
+  assert.match(r.quadro.fonte, /cra024002s4$/);
+  assert.equal(r.linha.valor, 72_218_000);
+  assert.equal(r.quadro.leituraGestora.valor - r.linha.valor, 3_582_000);
+  assert.match(r.quadro.evento.fonte, /1316908#page=4$/);
+  assert.deepEqual(conciliarEvidencia('CRA024002S4', '2026-09-30'), { estado: 'NAO_CONFIRMADO' });
 });

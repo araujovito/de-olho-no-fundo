@@ -23,6 +23,7 @@ export default function CreditoDocumentado() {
   const [busca, setBusca] = useState(inicial.codigo);
   const [resultado, setResultado] = useState(() => conciliarEvidencia(inicial.codigo));
   const { linha, garantia, quadro } = resultado;
+  const leituraGestora = quadro?.leituraGestora?.dataBase === linha?.dataBase ? quadro?.leituraGestora : null;
   return <section id="credito" className="secao" aria-labelledby="titulo-credito">
     <div className="section-head">
       <div><div className="rotulo">03 / Evidência de crédito</div><h2 id="titulo-credito">Consultar CRA por código</h2></div>
@@ -46,6 +47,7 @@ export default function CreditoDocumentado() {
         <tr><th scope="row">Título</th><td>{linha.codigo}{quadro && ' · ' + quadro.emissao + 'ª emissão, série ' + quadro.serie}</td></tr>
         <tr><th scope="row">Emissor na demonstração</th><td>{linha.emissor}</td></tr>
         <tr><th scope="row">Devedor na demonstração</th><td>{linha.devedor}</td></tr>
+        {quadro?.operacao && <tr><th scope="row">Operação na fonte da emissora</th><td>{quadro.operacao}</td></tr>}
         <tr><th scope="row">Valor na data-base</th><td>{brl.format(linha.valor)} <small>(publicado em milhares de reais)</small></td></tr>
         <tr><th scope="row">Vencimento informado</th><td>{dia(linha.vencimento)}</td></tr>
         <tr><th scope="row">Garantias na nota</th><td>{descricaoGarantia(garantia, resultado.garantiaAmbigua)}</td></tr>
@@ -53,7 +55,14 @@ export default function CreditoDocumentado() {
     </div>
     <p className="muted legenda"><a href={linha.fonte} target="_blank" rel="noreferrer">Demonstração do fundo, posição {linha.nota}</a>
       {garantia && <> · <a href={garantia.fonte} target="_blank" rel="noreferrer">Nota sobre garantias, item {garantia.nota}</a></>}
-      {quadro && <> · <a href={quadro.fonte} target="_blank" rel="noreferrer">Quadro histórico da emissora, emissão e série</a></>}</p>
+      {quadro && <> · <a href={quadro.fonte} target="_blank" rel="noreferrer">Fonte da emissora, emissão e série</a></>}</p>
+    {leituraGestora && <p className="muted legenda">
+      A <a href={leituraGestora.fonte} target="_blank" rel="noreferrer">carta da gestora na mesma data-base</a> informa {brl.format(leituraGestora.valor)}
+      {' e descreve a garantia como: '}{leituraGestora.garantia}.
+      Diferença em relação à demonstração: {brl.format(leituraGestora.valor - linha.valor)}. As fontes não são tratadas como equivalentes.
+    </p>}
+    {quadro?.evento && <p className="muted legenda"><a href={quadro.evento.fonte} target="_blank" rel="noreferrer">Carta da gestora · {quadro.evento.mes}</a>
+      {' · '}{quadro.evento.texto}</p>}
     {resultado.quadroAmbiguo && <p className="notice">Emissão e série não confirmadas no quadro consultado.</p>}
     <p className="muted legenda">O registro não confirma vigência, suficiência ou valor atual das garantias, nem é uma nota de crédito.</p>
     </>}

@@ -1,6 +1,6 @@
 # Consulta documental por código: RURA11
 
-A interface pesquisa **seis CRAs** da demonstração financeira do RURA11 de 30/06/2026.
+A interface pesquisa **sete CRAs** da demonstração financeira do RURA11 de 30/06/2026.
 Os registros são transcrições revisadas, não extração automática de PDFs nem a carteira completa.
 
 | Código | Posição na DF | Nota de garantia | Devedor na DF |
@@ -10,11 +10,25 @@ Os registros são transcrições revisadas, não extração automática de PDFs 
 | CRA024006HE | 6, [p. 22][df22] | 6, [p. 25][df25] | Avivar Alimentos |
 | CRA02300I7L | 7, [p. 22][df22] | 7, [p. 25][df25]: sem detalhamento | Vale Grande |
 | CRA026001JL | 9, [p. 22][df22] | 9, [p. 25][df25]: sem garantias declaradas pela nota | Lar Cooperativa Agroindustrial |
+| CRA024002S4 | 1, [p. 22][df22] | 1, [p. 25][df25] | Pessoa física (operação Consentini na emissora) |
 | CRA021005QS | 43, [p. 23][df23] | 43, [p. 29][df29] | Usinas Itamarati |
 
 [Quadro histórico da emissora, p. 177](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=671448#page=177):
 **CRA02300LWZ** é a 74ª emissão, série 1. A série 2 tem outro código (**CRA02300M2H**), e não aparece
 neste recorte da DF do fundo. O quadro é um anexo histórico, não o termo integral nem prova de vigência.
+
+## Consentini: mesma operação, valores distintos
+
+A [DF de junho][df22] registra R$ 72,218 milhões e identifica o devedor como pessoa física.
+A [Canal](https://www.canalsecuritizadora.com.br/emissao/cra024002s4) liga o mesmo código,
+a 89ª emissão, série 1, e o vencimento de 06/05/2030 à operação Consentini.
+A [gestora](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1244447#page=11) informa
+R$ 75,8 milhões e alienação fiduciária de terras. O vínculo documental preserva a divergência de
+R$ 3,582 milhões. A causa dessa diferença não é presumida e o motor de conciliação não foi alterado.
+
+Na [carta de agosto](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316908#page=4),
+a gestora registra a saída do CRA e a substituição por cotas de um Fiagro para consolidar a garantia.
+Os instrumentos não são tratados como o mesmo título nem somados como posições simultâneas.
 
 ## Regra e limites
 
