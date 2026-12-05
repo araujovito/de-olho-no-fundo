@@ -37,8 +37,8 @@ O projeto é tocado como uma empresa enxuta. Cada agente tem cargo, responsabili
 
 Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão descritos na seção 3.
 
-1. **O RURA11 não está no Informe Diário nem na CDA dos dados abertos da CVM.** No `cda_fi_202610` ele aparece só como ativo na carteira de outros fundos. O item do v2 que manda "inspecionar o CDA da CVM para FIAGRO" não encontra o fundo ali.
-2. **A CDA do RURA11 existe no Fundos.NET**, entregue a cada trimestre como XML (`urn:cda`): dez/2025, mar/2026, jun/2026, set/2026. Traz 46 CRAs com CNPJ da **securitizadora**, vencimento, indexador, taxa e valor, e 18 posições em cotas de outros Fiagros por CNPJ. **Não traz o devedor.**
+1. **O RURA11 consta no [CDA aberto da CVM](https://dados.cvm.gov.br/dataset/fi-doc-cda) na competência trimestral de setembro de 2026.** O arquivo `cda_fie_202609.csv` tem 77 posições com o RURA11 como titular (CNPJ 42.479.593/0001-60, documento 1348746). Entre as 46 posições classificadas como títulos do agronegócio, há 45 CRAs e uma CPR. Os códigos do ativo e os identificadores do emissor vieram vazios nessas 46 linhas. No arquivo de outubro o RURA11 aparece apenas como ativo de outros fundos; isso não contradiz a entrega trimestral de setembro. Use o CSV para conferir quantidade, valores e PL da CDA, sem sobrescrever o PL do Informe Mensal.
+2. **O [XML da CDA no Fundos.NET](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746) traz mais detalhes.** Há entregas trimestrais (dez/2025, mar/2026, jun/2026 e set/2026). O XML fornece campos de emissor, vencimento, indexador, taxa e valor quando preenchidos, além do CNPJ em posições em cotas de outros fundos. **Emissor não é devedor**: o XML não permite afirmar quem é o devedor só a partir do CNPJ do emissor.
 3. **O Relatório Gerencial mensal (PDF) traz a tabela por devedor**: setor, região, garantia, tipo, indexador, taxa, R$ e %PL, com cerca de 55 a 57 devedores. **Não traz CNPJ** de ninguém.
 4. **A ligação entre devedor e ativo funciona.** Uma prova de conceito extraiu a tabela do PDF pela posição das palavras e conciliou com a CDA em cinco etapas:
 
