@@ -1,0 +1,97 @@
+{
+  "chave": "hohl",
+  "nome": "Hohl",
+  "pontos": [
+    {
+      "competencia": "2025-10",
+      "situacao": "PRESENTE",
+      "percentualPl": 4.6,
+      "valorMilhoes": 75.4,
+      "motivo": null
+    },
+    {
+      "competencia": "2025-11",
+      "situacao": "PRESENTE",
+      "percentualPl": 4.6,
+      "valorMilhoes": 75.3,
+      "motivo": null
+    },
+    {
+      "competencia": "2025-12",
+      "situacao": "PRESENTE",
+      "percentualPl": 4.5,
+      "valorMilhoes": 74.2,
+      "motivo": null
+    },
+    {
+      "competencia": "2026-01",
+      "situacao": "PRESENTE",
+      "percentualPl": 4.4,
+      "valorMilhoes": 73.0,
+      "motivo": null
+    },
+    {
+      "competencia": "2026-02",
+      "situacao": "PRESENTE",
+      "percentualPl": 4.3,
+      "valorMilhoes": 71.4,
+      "motivo": null
+    },
+    {
+      "competencia": "2026-03",
+      "situacao": "PRESENTE",
+      "percentualPl": 4.3,
+      "valorMilhoes": 70.2,
+      "motivo": null
+    },
+    {
+      "competencia": "2026-04",
+      "situacao": "PRESENTE",
+      "percentualPl": 4.2,
+      "valorMilhoes": 68.9,
+      "motivo": null
+    },
+    {
+      "competencia": "2026-05",
+      "situacao": "PRESENTE",
+      "percentualPl": 4.1,
+      "valorMilhoes": 67.4,
+      "motivo": null
+    },
+    {
+      "competencia": "2026-06",
+      "situacao": "PRESENTE",
+      "percentualPl": 4.0,
+      "valorMilhoes": 66.1,
+      "motivo": null
+    },
+    {
+      "competencia": "2026-07",
+      "situacao": "SEM_RELATORIO",
+      "percentualPl": null,
+      "valorMilhoes": null,
+      "motivo": "o Relatório Gerencial vigente deste mês foi recusado na extração"
+    },
+    {
+      "competencia": "2026-08",
+      "situacao": "PRESENTE",
+      "percentualPl": 3.9,
+      "valorMilhoes": 63.6,
+      "motivo": null
+    },
+    {
+      "competencia": "2026-09",
+      "situacao": "PRESENTE",
+      "percentualPl": 3.8,
+      "valorMilhoes": 62.3,
+      "motivo": null
+    },
+    {
+      "competencia": "2026-10",
+      "situacao": "PRESENTE",
+      "percentualPl": 3.7,
+      "valorMilhoes": 61.0,
+      "motivo": null
+    }
+  ]
+}

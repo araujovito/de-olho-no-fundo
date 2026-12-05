@@ -1,0 +1,978 @@
+{
+  "cnpjClasse": "42479593000160",
+  "inicio": "2022-02",
+  "fim": "2026-10",
+  "meses": 57,
+  "lacunas": [],
+  "serie": [
+    {
+      "competencia": "2022-02",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-03-15",
+          "patrimonioLiquido": 600311737.55,
+          "valorPatrimonialCota": 10.0052775023542000,
+          "numeroCotistas": 5097,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-03",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-04-14",
+          "patrimonioLiquido": 599487289.39,
+          "valorPatrimonialCota": 9.9915365872410700,
+          "numeroCotistas": 5595,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-04",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-05-09",
+          "patrimonioLiquido": 598616577.08,
+          "valorPatrimonialCota": 9.9770245966512800,
+          "numeroCotistas": 6127,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-05",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-06-13",
+          "patrimonioLiquido": 598540231.12,
+          "valorPatrimonialCota": 9.9757521535717900,
+          "numeroCotistas": 6633,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-06",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-07-12",
+          "patrimonioLiquido": 598440232.05,
+          "valorPatrimonialCota": 9.9740854887662500,
+          "numeroCotistas": 7158,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-07",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-08-12",
+          "patrimonioLiquido": 597474394.03,
+          "valorPatrimonialCota": 9.9579880567022600,
+          "numeroCotistas": 7699,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-08",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-09-14",
+          "patrimonioLiquido": 599131289.69,
+          "valorPatrimonialCota": 9.9856032103529400,
+          "numeroCotistas": 8447,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-09",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-10-11",
+          "patrimonioLiquido": 600912637.93,
+          "valorPatrimonialCota": 10.0152925906444000,
+          "numeroCotistas": 9350,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-10",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-11-11",
+          "patrimonioLiquido": 599737270.82,
+          "valorPatrimonialCota": 9.9957029785027100,
+          "numeroCotistas": 10399,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-11",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2022-12-14",
+          "patrimonioLiquido": 672445305.70,
+          "valorPatrimonialCota": 10.0188852455587000,
+          "numeroCotistas": 11757,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2022-12",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2022.zip",
+          "versao": 1,
+          "dataEntrega": "2023-01-13",
+          "patrimonioLiquido": 795433622.93,
+          "valorPatrimonialCota": 10.0130243488357000,
+          "numeroCotistas": 12682,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:13.320562Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-01",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-02-14",
+          "patrimonioLiquido": 980451202.99,
+          "valorPatrimonialCota": 10.0456571250784000,
+          "numeroCotistas": 14140,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-02",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-03-15",
+          "patrimonioLiquido": 980394457.65,
+          "valorPatrimonialCota": 10.0450757149813000,
+          "numeroCotistas": 19103,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-03",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-04-14",
+          "patrimonioLiquido": 982155461.43,
+          "valorPatrimonialCota": 10.0631188772681000,
+          "numeroCotistas": 20927,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-04",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-05-15",
+          "patrimonioLiquido": 982662409.55,
+          "valorPatrimonialCota": 10.0683130439724000,
+          "numeroCotistas": 21982,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-05",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-06-13",
+          "patrimonioLiquido": 982681136.28,
+          "valorPatrimonialCota": 10.0685049171713000,
+          "numeroCotistas": 23691,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-06",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-07-13",
+          "patrimonioLiquido": 977910788.26,
+          "valorPatrimonialCota": 10.0196281546867000,
+          "numeroCotistas": 28122,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-07",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-08-14",
+          "patrimonioLiquido": 1072259270.34,
+          "valorPatrimonialCota": 10.0019717434452000,
+          "numeroCotistas": 33381,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-08",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-09-14",
+          "patrimonioLiquido": 1464042413.84,
+          "valorPatrimonialCota": 10.0467631285362000,
+          "numeroCotistas": 38077,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-09",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-10-13",
+          "patrimonioLiquido": 1604185848.95,
+          "valorPatrimonialCota": 10.0199298484419000,
+          "numeroCotistas": 47185,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-10",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-11-13",
+          "patrimonioLiquido": 1602038295.15,
+          "valorPatrimonialCota": 10.0065159796961000,
+          "numeroCotistas": 50325,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-11",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2023-12-12",
+          "patrimonioLiquido": 1602674964.16,
+          "valorPatrimonialCota": 10.0104926877696000,
+          "numeroCotistas": 56109,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2023-12",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2023.zip",
+          "versao": 1,
+          "dataEntrega": "2024-01-12",
+          "patrimonioLiquido": 1603068599.14,
+          "valorPatrimonialCota": 10.0129513772588000,
+          "numeroCotistas": 60021,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:16.963154Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-01",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-02-09",
+          "patrimonioLiquido": 1603608180.81,
+          "valorPatrimonialCota": 10.0163216666080000,
+          "numeroCotistas": 63795,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-02",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-03-14",
+          "patrimonioLiquido": 1604302375.88,
+          "valorPatrimonialCota": 10.0206576890876000,
+          "numeroCotistas": 67051,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-03",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-04-11",
+          "patrimonioLiquido": 1603892827.83,
+          "valorPatrimonialCota": 10.0180996047277000,
+          "numeroCotistas": 70241,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-04",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-05-15",
+          "patrimonioLiquido": 1602860205.51,
+          "valorPatrimonialCota": 10.0116497266085000,
+          "numeroCotistas": 72320,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-05",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-06-12",
+          "patrimonioLiquido": 1601536895.62,
+          "valorPatrimonialCota": 10.0033841803975000,
+          "numeroCotistas": 76440,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-06",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-07-12",
+          "patrimonioLiquido": 1600504830.85,
+          "valorPatrimonialCota": 9.9969377847998300,
+          "numeroCotistas": 79312,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-07",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-08-13",
+          "patrimonioLiquido": 1603261622.96,
+          "valorPatrimonialCota": 10.0141570263029000,
+          "numeroCotistas": 83258,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-08",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-09-11",
+          "patrimonioLiquido": 1603842567.89,
+          "valorPatrimonialCota": 10.0177856753452000,
+          "numeroCotistas": 86162,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-09",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-10-09",
+          "patrimonioLiquido": 1607468731.09,
+          "valorPatrimonialCota": 10.0404351089546000,
+          "numeroCotistas": 89256,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-10",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-11-12",
+          "patrimonioLiquido": 1598221623.39,
+          "valorPatrimonialCota": 9.9826766076465600,
+          "numeroCotistas": 90630,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-11",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2024-12-12",
+          "patrimonioLiquido": 1601888824.02,
+          "valorPatrimonialCota": 10.0055823657773000,
+          "numeroCotistas": 89174,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2024-12",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2024.zip",
+          "versao": 1,
+          "dataEntrega": "2025-01-10",
+          "patrimonioLiquido": 1623933250.85,
+          "valorPatrimonialCota": 10.1432743984868000,
+          "numeroCotistas": 87689,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:20.388225Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-01",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2025.zip",
+          "versao": 1,
+          "dataEntrega": "2025-02-12",
+          "patrimonioLiquido": 1621815226.30,
+          "valorPatrimonialCota": 10.1300449728425000,
+          "numeroCotistas": 86238,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:23.880486Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-02",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2025.zip",
+          "versao": 1,
+          "dataEntrega": "2025-03-13",
+          "patrimonioLiquido": 1627057597.99,
+          "valorPatrimonialCota": 10.1627894311031000,
+          "numeroCotistas": 85522,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:23.880486Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-03",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2025.zip",
+          "versao": 1,
+          "dataEntrega": "2025-04-09",
+          "patrimonioLiquido": 1630914765.41,
+          "valorPatrimonialCota": 10.1868817437160000,
+          "numeroCotistas": 86525,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:23.880486Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-04",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2025.zip",
+          "versao": 1,
+          "dataEntrega": "2025-05-12",
+          "patrimonioLiquido": 1635392258.51,
+          "valorPatrimonialCota": 10.2148486820781000,
+          "numeroCotistas": 86703,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:23.880486Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-05",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FII",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2025.zip",
+          "versao": 1,
+          "dataEntrega": "2025-06-09",
+          "patrimonioLiquido": 1638806127.60,
+          "valorPatrimonialCota": 10.2361721021893000,
+          "numeroCotistas": 87443,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:23.880486Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-06",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202506.zip",
+          "versao": 1,
+          "dataEntrega": "2025-07-15",
+          "patrimonioLiquido": 1638848963.18,
+          "valorPatrimonialCota": 1638848963.1800000000,
+          "numeroCotistas": 87262,
+          "cotaCoerente": false,
+          "coletadoEm": "2026-12-05T17:27:34.098887Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-07",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202507.zip",
+          "versao": 1,
+          "dataEntrega": "2025-08-14",
+          "patrimonioLiquido": 1644550430.41,
+          "valorPatrimonialCota": 1644550430.4100000000,
+          "numeroCotistas": 86588,
+          "cotaCoerente": false,
+          "coletadoEm": "2026-12-05T17:27:42.591944Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-08",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202508.zip",
+          "versao": 1,
+          "dataEntrega": "2025-09-10",
+          "patrimonioLiquido": 1649728358.55,
+          "valorPatrimonialCota": 1649728358.5500000000,
+          "numeroCotistas": 85313,
+          "cotaCoerente": false,
+          "coletadoEm": "2026-12-05T17:27:50.66912Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-09",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202509.zip",
+          "versao": 1,
+          "dataEntrega": "2025-10-10",
+          "patrimonioLiquido": 1647757171.54,
+          "valorPatrimonialCota": 10.2900000000,
+          "numeroCotistas": 85489,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:27:58.776004Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-10",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202510.zip",
+          "versao": 1,
+          "dataEntrega": "2025-11-12",
+          "patrimonioLiquido": 1649956552.28,
+          "valorPatrimonialCota": 10.3100000000,
+          "numeroCotistas": 85730,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:28:06.970053Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-11",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202511.zip",
+          "versao": 1,
+          "dataEntrega": "2025-12-10",
+          "patrimonioLiquido": 1649960772.19,
+          "valorPatrimonialCota": 10.3100000000,
+          "numeroCotistas": 86321,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:28:15.161602Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-12",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202512.zip",
+          "versao": 1,
+          "dataEntrega": "2026-01-13",
+          "patrimonioLiquido": 1649333681.27,
+          "valorPatrimonialCota": 10.3000000000,
+          "numeroCotistas": 87991,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:28:23.041846Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-01",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202601.zip",
+          "versao": 2,
+          "dataEntrega": "2026-06-25",
+          "patrimonioLiquido": 1651938530.27,
+          "valorPatrimonialCota": 10.3200000000,
+          "numeroCotistas": 90706,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:28:31.539717Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-02",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202602.zip",
+          "versao": 2,
+          "dataEntrega": "2026-06-25",
+          "patrimonioLiquido": 1649846081.01,
+          "valorPatrimonialCota": 10.3100000000,
+          "numeroCotistas": 94162,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:28:39.727584Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-03",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202603.zip",
+          "versao": 2,
+          "dataEntrega": "2026-06-25",
+          "patrimonioLiquido": 1651445126.96,
+          "valorPatrimonialCota": 10.3200000000,
+          "numeroCotistas": 98780,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:28:47.830521Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-04",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202604.zip",
+          "versao": 2,
+          "dataEntrega": "2026-06-25",
+          "patrimonioLiquido": 1644259992.21,
+          "valorPatrimonialCota": 10.2700000000,
+          "numeroCotistas": 103376,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:28:54.480699Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-05",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202605.zip",
+          "versao": 2,
+          "dataEntrega": "2026-06-25",
+          "patrimonioLiquido": 1644517339.67,
+          "valorPatrimonialCota": 10.2700000000,
+          "numeroCotistas": 106843,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:29:01.331479Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-06",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202606.zip",
+          "versao": 1,
+          "dataEntrega": "2026-07-15",
+          "patrimonioLiquido": 1650484962.11,
+          "valorPatrimonialCota": 10.3100000000,
+          "numeroCotistas": 120265,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:29:07.994737Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-07",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202607.zip",
+          "versao": 1,
+          "dataEntrega": "2026-08-14",
+          "patrimonioLiquido": 1646198293.41,
+          "valorPatrimonialCota": 10.2800000000,
+          "numeroCotistas": 110267,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:29:14.749764Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-08",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202608.zip",
+          "versao": 1,
+          "dataEntrega": "2026-09-14",
+          "patrimonioLiquido": 1648636089.87,
+          "valorPatrimonialCota": 10.3000000000,
+          "numeroCotistas": 110734,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:29:21.301014Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-09",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202609.zip",
+          "versao": 1,
+          "dataEntrega": "2026-10-14",
+          "patrimonioLiquido": 1645126021.12,
+          "valorPatrimonialCota": 10.2800000000,
+          "numeroCotistas": 111826,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:29:27.96459Z"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-10",
+      "situacao": "INFORMADO",
+      "pontos": [
+        {
+          "regime": "FIAGRO",
+          "fonteUrl": "https://dados.cvm.gov.br/dados/FIAGRO/DOC/INF_MENSAL/DADOS/inf_mensal_fiagro_202610.zip",
+          "versao": 1,
+          "dataEntrega": "2026-11-12",
+          "patrimonioLiquido": 1637532924.20,
+          "valorPatrimonialCota": 10.2300000000,
+          "numeroCotistas": 112101,
+          "cotaCoerente": true,
+          "coletadoEm": "2026-12-05T17:29:34.730291Z"
+        }
+      ]
+    }
+  ]
+}

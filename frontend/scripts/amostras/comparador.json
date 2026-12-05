@@ -1,0 +1,312 @@
+{
+  "metrica": "% do PL rastreável até o devedor",
+  "fundos": [
+    {
+      "ticker": "RURA11",
+      "cnpj": "42479593000160",
+      "nome": "Itaú Asset Rural Fiagro",
+      "gestora": "Itaú Asset",
+      "perfilDeLeitura": "itau-asset-rural"
+    },
+    {
+      "ticker": "KNCA11",
+      "cnpj": "41745701000137",
+      "nome": "Kinea Crédito Agro Fiagro",
+      "gestora": "Kinea",
+      "perfilDeLeitura": "kinea-credito-agro"
+    },
+    {
+      "ticker": "XPAG11",
+      "cnpj": "43741189000186",
+      "nome": "XP Crédito Agro Fiagro",
+      "gestora": "XP Asset",
+      "perfilDeLeitura": "xp-credito-agro"
+    }
+  ],
+  "competencias": [
+    {
+      "competencia": "2025-06",
+      "comparavel": false,
+      "faltas": [
+        "RURA11: escala-em-milhoes: total 1638848963: a tabela parece impressa em reais, não em R$ milhões; layout não suportado",
+        "KNCA11: Fundos.NET id 943888: linha de total não encontrada (perfil kinea-credito-agro)",
+        "XPAG11: sem CDA e Relatório Gerencial desta competência"
+      ],
+      "fundos": [
+        {
+          "ticker": "RURA11",
+          "situacao": "LEITURA_RECUSADA",
+          "percentualDoPl": null,
+          "percentualCreditoDoPl": null,
+          "plCdaMilhoes": 1638.85,
+          "conciliadoMilhoes": null,
+          "creditoMilhoes": null,
+          "cotasMilhoes": null,
+          "motivo": "escala-em-milhoes: total 1638848963: a tabela parece impressa em reais, não em R$ milhões; layout não suportado",
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=943198",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=943896"
+        },
+        {
+          "ticker": "KNCA11",
+          "situacao": "LEITURA_RECUSADA",
+          "percentualDoPl": null,
+          "percentualCreditoDoPl": null,
+          "plCdaMilhoes": 2215.48,
+          "conciliadoMilhoes": null,
+          "creditoMilhoes": null,
+          "cotasMilhoes": null,
+          "motivo": "Fundos.NET id 943888: linha de total não encontrada (perfil kinea-credito-agro)",
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=943199",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=943888"
+        },
+        {
+          "ticker": "XPAG11",
+          "situacao": "DOCUMENTO_AUSENTE",
+          "percentualDoPl": null,
+          "percentualCreditoDoPl": null,
+          "plCdaMilhoes": null,
+          "conciliadoMilhoes": null,
+          "creditoMilhoes": null,
+          "cotasMilhoes": null,
+          "motivo": "sem CDA e Relatório Gerencial desta competência",
+          "cdaUrl": null,
+          "relatorioUrl": null
+        }
+      ]
+    },
+    {
+      "competencia": "2025-09",
+      "comparavel": false,
+      "faltas": [
+        "RURA11: escala-em-milhoes: total 1647757172: a tabela parece impressa em reais, não em R$ milhões; layout não suportado; soma-contra-total: soma 1652949676 − total 1647757172 = 5192504 (limite ±3.70)",
+        "KNCA11: Fundos.NET id 1008351: linha de total não encontrada (perfil kinea-credito-agro)",
+        "XPAG11: Fundos.NET id 1026391: cabeçalho sem a coluna / Série (perfil xp-credito-agro)"
+      ],
+      "fundos": [
+        {
+          "ticker": "RURA11",
+          "situacao": "LEITURA_RECUSADA",
+          "percentualDoPl": null,
+          "percentualCreditoDoPl": null,
+          "plCdaMilhoes": 1647.76,
+          "conciliadoMilhoes": null,
+          "creditoMilhoes": null,
+          "cotasMilhoes": null,
+          "motivo": "escala-em-milhoes: total 1647757172: a tabela parece impressa em reais, não em R$ milhões; layout não suportado; soma-contra-total: soma 1652949676 − total 1647757172 = 5192504 (limite ±3.70)",
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1009561",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1010980"
+        },
+        {
+          "ticker": "KNCA11",
+          "situacao": "LEITURA_RECUSADA",
+          "percentualDoPl": null,
+          "percentualCreditoDoPl": null,
+          "plCdaMilhoes": 2213.28,
+          "conciliadoMilhoes": null,
+          "creditoMilhoes": null,
+          "cotasMilhoes": null,
+          "motivo": "Fundos.NET id 1008351: linha de total não encontrada (perfil kinea-credito-agro)",
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1013270",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1008351"
+        },
+        {
+          "ticker": "XPAG11",
+          "situacao": "LEITURA_RECUSADA",
+          "percentualDoPl": null,
+          "percentualCreditoDoPl": null,
+          "plCdaMilhoes": 1449.89,
+          "conciliadoMilhoes": null,
+          "creditoMilhoes": null,
+          "cotasMilhoes": null,
+          "motivo": "Fundos.NET id 1026391: cabeçalho sem a coluna / Série (perfil xp-credito-agro)",
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1027006",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1026391"
+        }
+      ]
+    },
+    {
+      "competencia": "2025-12",
+      "comparavel": true,
+      "faltas": [],
+      "fundos": [
+        {
+          "ticker": "RURA11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 86.29,
+          "percentualCreditoDoPl": 67.49,
+          "plCdaMilhoes": 1649.33,
+          "conciliadoMilhoes": 1423.22,
+          "creditoMilhoes": 1113.09,
+          "cotasMilhoes": 310.13,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759"
+        },
+        {
+          "ticker": "KNCA11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 96.80,
+          "percentualCreditoDoPl": 82.58,
+          "plCdaMilhoes": 2189.70,
+          "conciliadoMilhoes": 2119.59,
+          "creditoMilhoes": 1808.21,
+          "cotasMilhoes": 311.38,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078777",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1081182"
+        },
+        {
+          "ticker": "XPAG11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 79.33,
+          "percentualCreditoDoPl": 61.10,
+          "plCdaMilhoes": 1453.06,
+          "conciliadoMilhoes": 1152.66,
+          "creditoMilhoes": 887.82,
+          "cotasMilhoes": 264.83,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1102774",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1096382"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-03",
+      "comparavel": true,
+      "faltas": [],
+      "fundos": [
+        {
+          "ticker": "RURA11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 85.82,
+          "percentualCreditoDoPl": 61.80,
+          "plCdaMilhoes": 1651.45,
+          "conciliadoMilhoes": 1417.21,
+          "creditoMilhoes": 1020.58,
+          "cotasMilhoes": 396.63,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157777",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1164713"
+        },
+        {
+          "ticker": "KNCA11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 90.81,
+          "percentualCreditoDoPl": 76.67,
+          "plCdaMilhoes": 2185.41,
+          "conciliadoMilhoes": 1984.47,
+          "creditoMilhoes": 1675.45,
+          "cotasMilhoes": 309.02,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157780",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1155540"
+        },
+        {
+          "ticker": "XPAG11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 82.12,
+          "percentualCreditoDoPl": 60.93,
+          "plCdaMilhoes": 1468.55,
+          "conciliadoMilhoes": 1205.98,
+          "creditoMilhoes": 894.73,
+          "cotasMilhoes": 311.25,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1191879",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1172589"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-06",
+      "comparavel": true,
+      "faltas": [],
+      "fundos": [
+        {
+          "ticker": "RURA11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 79.10,
+          "percentualCreditoDoPl": 57.41,
+          "plCdaMilhoes": 1650.48,
+          "conciliadoMilhoes": 1305.47,
+          "creditoMilhoes": 947.50,
+          "cotasMilhoes": 357.97,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1243612",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1244447"
+        },
+        {
+          "ticker": "KNCA11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 83.12,
+          "percentualCreditoDoPl": 69.48,
+          "plCdaMilhoes": 2172.68,
+          "conciliadoMilhoes": 1805.93,
+          "creditoMilhoes": 1509.49,
+          "cotasMilhoes": 296.44,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1243605",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1244448"
+        },
+        {
+          "ticker": "XPAG11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 76.92,
+          "percentualCreditoDoPl": 55.24,
+          "plCdaMilhoes": 1475.84,
+          "conciliadoMilhoes": 1135.21,
+          "creditoMilhoes": 815.23,
+          "cotasMilhoes": 319.98,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1290061",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1269863"
+        }
+      ]
+    },
+    {
+      "competencia": "2026-09",
+      "comparavel": true,
+      "faltas": [],
+      "fundos": [
+        {
+          "ticker": "RURA11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 80.56,
+          "percentualCreditoDoPl": 53.98,
+          "plCdaMilhoes": 1645.13,
+          "conciliadoMilhoes": 1325.39,
+          "creditoMilhoes": 888.00,
+          "cotasMilhoes": 437.40,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030"
+        },
+        {
+          "ticker": "KNCA11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 85.98,
+          "percentualCreditoDoPl": 72.31,
+          "plCdaMilhoes": 2164.73,
+          "conciliadoMilhoes": 1861.28,
+          "creditoMilhoes": 1565.32,
+          "cotasMilhoes": 295.97,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348747",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345687"
+        },
+        {
+          "ticker": "XPAG11",
+          "situacao": "MEDIDA",
+          "percentualDoPl": 79.91,
+          "percentualCreditoDoPl": 57.96,
+          "plCdaMilhoes": 1463.55,
+          "conciliadoMilhoes": 1169.48,
+          "creditoMilhoes": 848.22,
+          "cotasMilhoes": 321.26,
+          "motivo": null,
+          "cdaUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360609",
+          "relatorioUrl": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1356252"
+        }
+      ]
+    }
+  ]
+}

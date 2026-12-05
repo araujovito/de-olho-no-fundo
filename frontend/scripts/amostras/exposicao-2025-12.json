@@ -1,0 +1,998 @@
+{
+  "competencia": "2025-12",
+  "relatorio": {
+    "documentoId": 1082759,
+    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+    "competencia": "2025-12",
+    "entregueEm": "2026-01-14T22:15:00Z",
+    "coletadoEm": "2026-12-05T17:31:05.528768Z"
+  },
+  "devedores": [
+    {
+      "chave": "hohl",
+      "nome": "Hohl",
+      "valorMilhoes": 74.2,
+      "percentualPl": 4.5,
+      "linhas": [
+        {
+          "ordem": 1
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "fiagroquatrogeracoes",
+      "nome": "Fiagro Quatro Gerações",
+      "valorMilhoes": 71.9,
+      "percentualPl": 4.4,
+      "linhas": [
+        {
+          "ordem": 2
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "consentini",
+      "nome": "Consentini",
+      "valorMilhoes": 66.1,
+      "percentualPl": 4.0,
+      "linhas": [
+        {
+          "ordem": 3
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "fiagrofiicapsicum",
+      "nome": "Fiagro FII Capsicum",
+      "valorMilhoes": 61.6,
+      "percentualPl": 3.7,
+      "linhas": [
+        {
+          "ordem": 4
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "morroverde",
+      "nome": "Morro Verde",
+      "valorMilhoes": 52.2,
+      "percentualPl": 3.2,
+      "linhas": [
+        {
+          "ordem": 5
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "frialto",
+      "nome": "Frialto",
+      "valorMilhoes": 50.7,
+      "percentualPl": 3.1,
+      "linhas": [
+        {
+          "ordem": 7
+        },
+        {
+          "ordem": 56
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        },
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "jumasa",
+      "nome": "Jumasa",
+      "valorMilhoes": 47.8,
+      "percentualPl": 2.9,
+      "linhas": [
+        {
+          "ordem": 6
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "lermen",
+      "nome": "Lermen",
+      "valorMilhoes": 42.3,
+      "percentualPl": 2.6,
+      "linhas": [
+        {
+          "ordem": 8
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "avivaralimentos",
+      "nome": "Avivar Alimentos",
+      "valorMilhoes": 40.2,
+      "percentualPl": 2.4,
+      "linhas": [
+        {
+          "ordem": 9
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "tecohamelcher",
+      "nome": "Tecoha - Melcher",
+      "valorMilhoes": 37.3,
+      "percentualPl": 2.3,
+      "linhas": [
+        {
+          "ordem": 10
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "josedomingoslot",
+      "nome": "José Domingos Lot",
+      "valorMilhoes": 36.9,
+      "percentualPl": 2.2,
+      "linhas": [
+        {
+          "ordem": 11
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "jb",
+      "nome": "JB",
+      "valorMilhoes": 35.9,
+      "percentualPl": 2.2,
+      "linhas": [
+        {
+          "ordem": 12
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "itapecurubioenergia",
+      "nome": "Itapecuru Bioenergia",
+      "valorMilhoes": 35.8,
+      "percentualPl": 2.2,
+      "linhas": [
+        {
+          "ordem": 13
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "agronorte",
+      "nome": "Agronorte",
+      "valorMilhoes": 35.1,
+      "percentualPl": 2.1,
+      "linhas": [
+        {
+          "ordem": 14
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "impactobioenergia",
+      "nome": "Impacto Bioenergia",
+      "valorMilhoes": 35.0,
+      "percentualPl": 2.1,
+      "linhas": [
+        {
+          "ordem": 15
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "schmidt",
+      "nome": "Schmidt",
+      "valorMilhoes": 33.4,
+      "percentualPl": 2.0,
+      "linhas": [
+        {
+          "ordem": 16
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "comber",
+      "nome": "Comber",
+      "valorMilhoes": 33.1,
+      "percentualPl": 2.0,
+      "linhas": [
+        {
+          "ordem": 17
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "horita",
+      "nome": "Horita",
+      "valorMilhoes": 33.0,
+      "percentualPl": 2.0,
+      "linhas": [
+        {
+          "ordem": 18
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "coplana",
+      "nome": "Coplana",
+      "valorMilhoes": 31.8,
+      "percentualPl": 1.9,
+      "linhas": [
+        {
+          "ordem": 19
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "coopintegrada",
+      "nome": "Coop. Integrada",
+      "valorMilhoes": 31.7,
+      "percentualPl": 1.9,
+      "linhas": [
+        {
+          "ordem": 20
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "agrosepac",
+      "nome": "Agrosepac",
+      "valorMilhoes": 31.5,
+      "percentualPl": 1.9,
+      "linhas": [
+        {
+          "ordem": 21
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "uisa",
+      "nome": "UISA",
+      "valorMilhoes": 28.4,
+      "percentualPl": 1.7,
+      "linhas": [
+        {
+          "ordem": 25
+        },
+        {
+          "ordem": 62
+        },
+        {
+          "ordem": 63
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        },
+        {
+          "confianca": "ALTA"
+        },
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "fiagrogoplan",
+      "nome": "Fiagro Goplan",
+      "valorMilhoes": 25.2,
+      "percentualPl": 1.6,
+      "linhas": [
+        {
+          "ordem": 36
+        },
+        {
+          "ordem": 44
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "MEDIA"
+        }
+      ]
+    },
+    {
+      "chave": "terramagna",
+      "nome": "TerraMagna",
+      "valorMilhoes": 25.1,
+      "percentualPl": 1.5,
+      "linhas": [
+        {
+          "ordem": 22
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "MEDIA"
+        }
+      ]
+    },
+    {
+      "chave": "leal",
+      "nome": "Leal",
+      "valorMilhoes": 23.3,
+      "percentualPl": 1.4,
+      "linhas": [
+        {
+          "ordem": 23
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "packem",
+      "nome": "Packem",
+      "valorMilhoes": 23.3,
+      "percentualPl": 1.4,
+      "linhas": [
+        {
+          "ordem": 24
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "aliancaagricola",
+      "nome": "Aliança Agrícola",
+      "valorMilhoes": 21.8,
+      "percentualPl": 1.3,
+      "linhas": [
+        {
+          "ordem": 26
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "portalagro",
+      "nome": "Portal Agro",
+      "valorMilhoes": 21.3,
+      "percentualPl": 1.3,
+      "linhas": [
+        {
+          "ordem": 32
+        },
+        {
+          "ordem": 57
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        },
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "solinftec",
+      "nome": "Solinftec",
+      "valorMilhoes": 19.3,
+      "percentualPl": 1.2,
+      "linhas": [
+        {
+          "ordem": 27
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "terrafortecmaa",
+      "nome": "Terra Forte (CMAA)",
+      "valorMilhoes": 18.2,
+      "percentualPl": 1.1,
+      "linhas": [
+        {
+          "ordem": 28
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "capal",
+      "nome": "Capal",
+      "valorMilhoes": 17.2,
+      "percentualPl": 1.0,
+      "linhas": [
+        {
+          "ordem": 30
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "fertz",
+      "nome": "Fertz",
+      "valorMilhoes": 17.2,
+      "percentualPl": 1.0,
+      "linhas": [
+        {
+          "ordem": 29
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "nativamt",
+      "nome": "Nativa MT",
+      "valorMilhoes": 17.1,
+      "percentualPl": 1.0,
+      "linhas": [
+        {
+          "ordem": 31
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "fiagrodcmav",
+      "nome": "FIAGRO DC Mav",
+      "valorMilhoes": 16.6,
+      "percentualPl": 1.0,
+      "linhas": [
+        {
+          "ordem": 50
+        },
+        {
+          "ordem": 54
+        },
+        {
+          "ordem": 67
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        },
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "fiagroubyfol",
+      "nome": "Fiagro Ubyfol",
+      "valorMilhoes": 16.6,
+      "percentualPl": 1.0,
+      "linhas": [
+        {
+          "ordem": 49
+        },
+        {
+          "ordem": 52
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "MEDIA"
+        }
+      ]
+    },
+    {
+      "chave": "santacolomba",
+      "nome": "Santa Colomba",
+      "valorMilhoes": 15.7,
+      "percentualPl": 0.9,
+      "linhas": [
+        {
+          "ordem": 33
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "fiagrobiotrop",
+      "nome": "Fiagro Biotrop",
+      "valorMilhoes": 15.2,
+      "percentualPl": 0.9,
+      "linhas": [
+        {
+          "ordem": 34
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "BAIXA"
+        }
+      ]
+    },
+    {
+      "chave": "fiagropontorural",
+      "nome": "FIAGRO Ponto Rural",
+      "valorMilhoes": 15.2,
+      "percentualPl": 0.9,
+      "linhas": [
+        {
+          "ordem": 35
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "BAIXA"
+        }
+      ]
+    },
+    {
+      "chave": "agrivale",
+      "nome": "Agrivale",
+      "valorMilhoes": 13.8,
+      "percentualPl": 0.8,
+      "linhas": [
+        {
+          "ordem": 37
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "cibra",
+      "nome": "Cibra",
+      "valorMilhoes": 13.1,
+      "percentualPl": 0.8,
+      "linhas": [
+        {
+          "ordem": 38
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "dacalda",
+      "nome": "Dacalda",
+      "valorMilhoes": 13.0,
+      "percentualPl": 0.8,
+      "linhas": [
+        {
+          "ordem": 39
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "copagri",
+      "nome": "Copagri",
+      "valorMilhoes": 12.3,
+      "percentualPl": 0.7,
+      "linhas": [
+        {
+          "ordem": 40
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "agrologica",
+      "nome": "Agrológica",
+      "valorMilhoes": 11.9,
+      "percentualPl": 0.7,
+      "linhas": [
+        {
+          "ordem": 41
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "itaueira",
+      "nome": "Itaueira",
+      "valorMilhoes": 11.3,
+      "percentualPl": 0.7,
+      "linhas": [
+        {
+          "ordem": 42
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "pedromerola",
+      "nome": "Pedro Merola",
+      "valorMilhoes": 11.3,
+      "percentualPl": 0.7,
+      "linhas": [
+        {
+          "ordem": 43
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "fiagronagro",
+      "nome": "FIAGRO Nagro",
+      "valorMilhoes": 11.0,
+      "percentualPl": 0.7,
+      "linhas": [
+        {
+          "ordem": 45
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "MEDIA"
+        }
+      ]
+    },
+    {
+      "chave": "tecnomyl",
+      "nome": "Tecnomyl",
+      "valorMilhoes": 10.2,
+      "percentualPl": 0.6,
+      "linhas": [
+        {
+          "ordem": 46
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "vilasboas",
+      "nome": "Vilas Boas",
+      "valorMilhoes": 10.2,
+      "percentualPl": 0.6,
+      "linhas": [
+        {
+          "ordem": 55
+        },
+        {
+          "ordem": 60
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "nativa",
+      "nome": "Nativa",
+      "valorMilhoes": 9.9,
+      "percentualPl": 0.6,
+      "linhas": [
+        {
+          "ordem": 47
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "agromave",
+      "nome": "Agromave",
+      "valorMilhoes": 9.3,
+      "percentualPl": 0.6,
+      "linhas": [
+        {
+          "ordem": 48
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "solubio",
+      "nome": "Solubio",
+      "valorMilhoes": 8.5,
+      "percentualPl": 0.5,
+      "linhas": [
+        {
+          "ordem": 51
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "usinasaojose",
+      "nome": "Usina São José",
+      "valorMilhoes": 7.1,
+      "percentualPl": 0.4,
+      "linhas": [
+        {
+          "ordem": 53
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "edsonignacio",
+      "nome": "Edson Ignácio",
+      "valorMilhoes": 5.1,
+      "percentualPl": 0.3,
+      "linhas": [
+        {
+          "ordem": 58
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "paranatex",
+      "nome": "Paranatex",
+      "valorMilhoes": 4.2,
+      "percentualPl": 0.3,
+      "linhas": [
+        {
+          "ordem": 59
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "santahelena",
+      "nome": "Santa Helena",
+      "valorMilhoes": 3.3,
+      "percentualPl": 0.2,
+      "linhas": [
+        {
+          "ordem": 61
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "fiagrolavoro",
+      "nome": "FIAGRO Lavoro",
+      "valorMilhoes": 2.3,
+      "percentualPl": 0.1,
+      "linhas": [
+        {
+          "ordem": 64
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "hortsoy",
+      "nome": "Hortsoy",
+      "valorMilhoes": 2.2,
+      "percentualPl": 0.1,
+      "linhas": [
+        {
+          "ordem": 65
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "cocari",
+      "nome": "Cocari",
+      "valorMilhoes": 1.8,
+      "percentualPl": 0.1,
+      "linhas": [
+        {
+          "ordem": 66
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    },
+    {
+      "chave": "primato",
+      "nome": "Primato",
+      "valorMilhoes": 0.9,
+      "percentualPl": 0.1,
+      "linhas": [
+        {
+          "ordem": 68
+        }
+      ],
+      "ativosNaCda": [
+        {
+          "confianca": "ALTA"
+        }
+      ]
+    }
+  ]
+}

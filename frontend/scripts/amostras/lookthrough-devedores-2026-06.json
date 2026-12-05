@@ -1,0 +1,33 @@
+{
+  "cnpjRaiz": "42479593000160",
+  "competencia": "2026-06",
+  "versao": {
+    "versao": 1
+  },
+  "patrimonioLiquido": 1650484962.11,
+  "documentoCdaRaiz": 1243612,
+  "documentoRelatorioRaiz": 1244447,
+  "coletadoEmCdaRaiz": "2026-12-05T11:54:36.735184Z",
+  "diretaPorDevedor": {
+    "valor": 947502979.27,
+    "percentualDoPl": 57.41
+  },
+  "indiretaPorDevedor": {
+    "valor": 0,
+    "percentualDoPl": 0.00
+  },
+  "diretaSemDevedor": {
+    "valor": 345014314.00,
+    "percentualDoPl": 20.90
+  },
+  "indiretaAteEmissor": {
+    "valor": 77908679.77841035,
+    "percentualDoPl": 4.72
+  },
+  "naoDetalhada": {
+    "valor": 280058989.06158965,
+    "percentualDoPl": 16.97
+  },
+  "soma": 1650484962.11000000,
+  "somaIgualAoPl": true
+}

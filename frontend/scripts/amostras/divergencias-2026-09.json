@@ -1,0 +1,813 @@
+{
+  "competencia": "2026-09",
+  "divergencias": [
+    {
+      "ordem": 1,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 1,
+            "devedor": "Fiagro Quatro Gerações",
+            "valorMilhoes": 82.6,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[9]",
+          "valor": 79210541.32
+        }
+      }
+    },
+    {
+      "ordem": 2,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 2,
+            "devedor": "Fiagro FII Capsicum",
+            "valorMilhoes": 62.4,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[8]",
+          "valor": 59768733.20
+        }
+      }
+    },
+    {
+      "ordem": 3,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 7,
+            "devedor": "Fiagro Sete Aguas - NH Agro",
+            "valorMilhoes": 41.4,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[14]",
+          "valor": 40593216.10
+        }
+      }
+    },
+    {
+      "ordem": 4,
+      "tipo": "TAXA_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 8,
+            "devedor": "José Domingos Lot",
+            "valorMilhoes": 41.0,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[13]",
+          "valor": 41039961.32
+        }
+      }
+    },
+    {
+      "ordem": 5,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 9,
+            "devedor": "Fiagro Agrosepac",
+            "valorMilhoes": 39.1,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[16]",
+          "valor": 38899066.51
+        }
+      }
+    },
+    {
+      "ordem": 6,
+      "tipo": "TAXA_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 14,
+            "devedor": "Frialto",
+            "valorMilhoes": 35.0,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[4]",
+          "valor": 35023988.4
+        }
+      }
+    },
+    {
+      "ordem": 7,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 21,
+            "devedor": "Fiagro Maqcampo",
+            "valorMilhoes": 26.9,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[12]",
+          "valor": 26676740.66
+        }
+      }
+    },
+    {
+      "ordem": 8,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 24,
+            "devedor": "Leal",
+            "valorMilhoes": 19.4,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
+          "valor": 27770152.77
+        }
+      }
+    },
+    {
+      "ordem": 9,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 26,
+            "devedor": "Fiagro Sete Aguas - NH Agro",
+            "valorMilhoes": 18.0,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[13]",
+          "valor": 17630827.01
+        }
+      }
+    },
+    {
+      "ordem": 10,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 28,
+            "devedor": "FIAGRO Ponto Rural",
+            "valorMilhoes": 15.8,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[7]",
+          "valor": 15699115.27
+        }
+      }
+    },
+    {
+      "ordem": 11,
+      "tipo": "LINHAS_SOMADAS",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 30,
+            "devedor": "Portal Agro",
+            "valorMilhoes": 15.2,
+            "origem": {
+              "pagina": 11
+            }
+          },
+          {
+            "ordem": 52,
+            "devedor": "Portal Agro",
+            "valorMilhoes": 5.8,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[15]",
+          "valor": 20892934.20
+        }
+      }
+    },
+    {
+      "ordem": 12,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 30,
+            "devedor": "Portal Agro",
+            "valorMilhoes": 15.2,
+            "origem": {
+              "pagina": 11
+            }
+          },
+          {
+            "ordem": 52,
+            "devedor": "Portal Agro",
+            "valorMilhoes": 5.8,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[15]",
+          "valor": 20892934.20
+        }
+      }
+    },
+    {
+      "ordem": 13,
+      "tipo": "LINHAS_SOMADAS",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 33,
+            "devedor": "Fiagro Goplan",
+            "valorMilhoes": 14.6,
+            "origem": {
+              "pagina": 11
+            }
+          },
+          {
+            "ordem": 40,
+            "devedor": "Fiagro Goplan",
+            "valorMilhoes": 11.3,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[4]",
+          "valor": 25755510.18
+        }
+      }
+    },
+    {
+      "ordem": 14,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 33,
+            "devedor": "Fiagro Goplan",
+            "valorMilhoes": 14.6,
+            "origem": {
+              "pagina": 11
+            }
+          },
+          {
+            "ordem": 40,
+            "devedor": "Fiagro Goplan",
+            "valorMilhoes": 11.3,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[4]",
+          "valor": 25755510.18
+        }
+      }
+    },
+    {
+      "ordem": 15,
+      "tipo": "TAXA_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 35,
+            "devedor": "UISA",
+            "valorMilhoes": 13.2,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[42]",
+          "valor": 13192515.88
+        }
+      }
+    },
+    {
+      "ordem": 16,
+      "tipo": "TAXA_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 38,
+            "devedor": "Copagri",
+            "valorMilhoes": 12.3,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+          "valor": 12386836.85
+        }
+      }
+    },
+    {
+      "ordem": 17,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 38,
+            "devedor": "Copagri",
+            "valorMilhoes": 12.3,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+          "valor": 12386836.85
+        }
+      }
+    },
+    {
+      "ordem": 18,
+      "tipo": "LINHAS_SOMADAS",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 47,
+            "devedor": "FIAGRO DC Mav",
+            "valorMilhoes": 8.9,
+            "origem": {
+              "pagina": 11
+            }
+          },
+          {
+            "ordem": 65,
+            "devedor": "FIAGRO DC Mav",
+            "valorMilhoes": 1.1,
+            "origem": {
+              "pagina": 12
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[3]",
+          "valor": 10000000.30
+        }
+      }
+    },
+    {
+      "ordem": 19,
+      "tipo": "TAXA_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 51,
+            "devedor": "Minerva",
+            "valorMilhoes": 6.4,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[21]",
+          "valor": 6353296.46
+        }
+      }
+    },
+    {
+      "ordem": 20,
+      "tipo": "VALOR_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 53,
+            "devedor": "Fiagro BBM",
+            "valorMilhoes": 5.4,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[17]",
+          "valor": 5323537.36
+        }
+      }
+    },
+    {
+      "ordem": 21,
+      "tipo": "TAXA_DIVERGE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 62,
+            "devedor": "UISA",
+            "valorMilhoes": 2.0,
+            "origem": {
+              "pagina": 12
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[44]",
+          "valor": 2040039.69
+        }
+      }
+    },
+    {
+      "ordem": 22,
+      "tipo": "PERCENTUAL_INCOERENTE",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 24,
+            "devedor": "Leal",
+            "valorMilhoes": 19.4,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
+          "valor": 27770152.77
+        }
+      }
+    },
+    {
+      "ordem": 23,
+      "tipo": "PAR_MUDOU_POR_DESEMPATE_HISTORICO",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 28,
+            "devedor": "FIAGRO Ponto Rural",
+            "valorMilhoes": 15.8,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[7]",
+          "valor": 15699115.27
+        }
+      }
+    },
+    {
+      "ordem": 24,
+      "tipo": "PAR_MUDOU_POR_DESEMPATE_HISTORICO",
+      "relatorio": {
+        "fonte": {
+          "documentoId": 1350030,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+        },
+        "linhas": [
+          {
+            "ordem": 29,
+            "devedor": "Fiagro Biotrop",
+            "valorMilhoes": 15.7,
+            "origem": {
+              "pagina": 11
+            }
+          }
+        ]
+      },
+      "cda": {
+        "fonte": {
+          "documentoId": 1348746,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+          "coletadoEm": "2026-12-05T17:31:23.835387Z"
+        },
+        "posicao": {
+          "caminhoXml": "LISTA_ATIV/COTAS[5]",
+          "valor": 15673761.38
+        }
+      }
+    }
+  ]
+}
