@@ -148,7 +148,8 @@ public class ProcessadorCda implements ProcessadorDocumento {
                 fundoInvestido = c.cnpjFundo();
             }
             case OutroAtivo o -> {
-                bloco = "DEMAIS_N_CODIF";
+                // DEMAIS_N_CODIF, DEMAIS_CODIF ou DEP_PRAZO_TIT_IF: o bloco de origem está no caminho
+                bloco = o.caminho().substring("LISTA_ATIV/".length(), o.caminho().indexOf('['));
                 tipoAtivo = o.tipoAtivo();
                 descricao = o.descricao();
                 emissor = o.emissor().orElse(null);

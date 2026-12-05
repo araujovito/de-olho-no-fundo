@@ -17,31 +17,31 @@ import java.util.List;
  * Monta um PDF com texto em posições exatas, para reproduzir num teste as armadilhas de layout encontradas
  * nos relatórios reais. Coordenadas como o extrator as vê: origem no canto superior esquerdo, y na linha de base.
  */
-final class PdfDeTeste {
+public final class PdfDeTeste {
     private record Texto(int pagina, float x, float base, float fonte, String texto) {}
 
     private final List<Texto> textos = new ArrayList<>();
     private int pagina = 0;
 
-    PdfDeTeste novaPagina() {
+    public PdfDeTeste novaPagina() {
         pagina++;
         return this;
     }
 
-    PdfDeTeste em(float x, float base, float fonte, String texto) {
+    public PdfDeTeste em(float x, float base, float fonte, String texto) {
         if (pagina == 0) novaPagina();
         textos.add(new Texto(pagina, x, base, fonte, texto));
         return this;
     }
 
     /** Uma linha com várias células: pares (x, texto) na mesma linha de base e fonte. */
-    PdfDeTeste linha(float base, float fonte, Object... xTexto) {
+    public PdfDeTeste linha(float base, float fonte, Object... xTexto) {
         for (int i = 0; i < xTexto.length; i += 2)
             em(((Number) xTexto[i]).floatValue(), base, fonte, (String) xTexto[i + 1]);
         return this;
     }
 
-    byte[] bytes() {
+    public byte[] bytes() {
         try (var doc = new PDDocument(); var saida = new ByteArrayOutputStream()) {
             var fonte = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
             for (int p = 1; p <= pagina; p++) {
