@@ -1,5 +1,8 @@
 'use client';
 
+import Aviso from './componentes/Aviso';
+import FaixaIndicadores from './componentes/Indicadores';
+import TabelaDados from './componentes/TabelaDados';
 // Fase 6: posição pessoal só no navegador. O campo não tem "name" e o formulário não é enviado: a quantidade não
 // vai para a URL nem para o servidor; fica no localStorage até o botão "Apagar".
 import { useEffect, useState } from 'react';
@@ -39,7 +42,7 @@ export default function Posicao({ cota, devedores, relatorio, naoDetalhado }) {
       {cota && <span className="data-base">Cota patrimonial de <strong>{mesDe(cota.competencia)}</strong></span>}</div>
     <p className="muted">A quantidade de cotas fica guardada só neste navegador (localStorage). Ela não é enviada ao
       servidor, não entra no endereço da página e não é registrada em log. Para tirar, use "Apagar".</p>
-    {!cota ? <p className="notice">Sem cota patrimonial importada, não há como calcular a posição.</p> : <>
+    {!cota ? <Aviso>Sem cota patrimonial importada, não há como calcular a posição.</Aviso> : <>
       <form className="tools" onSubmit={guardar} autoComplete="off">
         <div><label htmlFor="cotas-pessoais">Quantidade de cotas</label>
           <input id="cotas-pessoais" inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={13}
@@ -49,19 +52,18 @@ export default function Posicao({ cota, devedores, relatorio, naoDetalhado }) {
       </form>
       <p className="result" aria-live="polite">{aviso}</p>
       {posicao && <>
-        <dl className="indicadores">
-          <div><dt>Cotas</dt><dd>{inteiro.format(posicao.cotas)}</dd></div>
-          <div><dt>Cota patrimonial</dt><dd>{reais.format(cota.valor)}</dd><dd className="nota">{mesDe(cota.competencia)}, Informe Mensal (CVM)</dd></div>
-          <div><dt>Valor patrimonial da posição</dt><dd>{reais.format(posicao.valor)}</dd><dd className="nota">Não é preço de mercado</dd></div>
-          <div><dt>Data da cota</dt><dd>{mesDe(cota.competencia)}</dd>{cota.fonteUrl && <dd className="nota">
-            <a href={cota.fonteUrl} target="_blank" rel="noreferrer">Informe oficial</a></dd>}</div>
-        </dl>
+        <FaixaIndicadores itens={[
+          { rotulo: 'Cotas', valor: inteiro.format(posicao.cotas), nota: 'Guardadas só neste navegador' },
+          { rotulo: 'Cota patrimonial', valor: reais.format(cota.valor), asOf: mesDe(cota.competencia) + ', Informe Mensal (CVM)' },
+          { rotulo: 'Valor patrimonial da posição', valor: reais.format(posicao.valor), nota: 'Não é preço de mercado',
+            asOf: 'em ' + mesDe(cota.competencia) },
+          { rotulo: 'Data da cota', valor: mesDe(cota.competencia), href: cota.fonteUrl, hrefTexto: 'Informe oficial' },
+        ]} />
         <p className="legenda">Valor patrimonial = cotas × cota patrimonial ({mesDe(cota.competencia)}). É o patrimônio do fundo
           dividido pelo número de cotas, não o preço de bolsa: o site não mostra preço (licença da B3), e vender as cotas
           hoje daria outro valor.</p>
         <h3>Quanto da posição está, proporcionalmente, com cada parte</h3>
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Posição proporcional por devedor">
-          <table className="densa">
+        <TabelaDados rotulo="Posição proporcional por devedor" densa>
             <thead><tr><th scope="col" className="fixa">Parte</th><th scope="col" className="numero">% do PL</th>
               <th scope="col" className="numero">Na sua posição (R$)</th><th scope="col">Data do dado</th></tr></thead>
             <tbody>
@@ -76,9 +78,8 @@ export default function Posicao({ cota, devedores, relatorio, naoDetalhado }) {
                 <td className="numero">{reais.format(posicao.naoDetalhado.valor)}</td>
                 <td><a href={'/lookthrough?competencia=' + posicao.naoDetalhado.competencia}>CDA {competencia(posicao.naoDetalhado.competencia)}</a></td></tr>}
             </tbody>
-          </table>
-        </div>
-        {posicao.devedores.length === 0 && <p className="notice">Sem Relatório Gerencial aceito: os devedores não aparecem.</p>}
+          </TabelaDados>
+        {posicao.devedores.length === 0 && <Aviso>Sem Relatório Gerencial aceito: os devedores não aparecem.</Aviso>}
         <p className="legenda">Cada linha é o valor patrimonial da posição × o %PL do documento indicado. É uma proporção do
           patrimônio, não um valor a receber de cada devedor, e as datas diferem: o %PL dos devedores é o impresso no
           relatório, o não detalhado vem da última CDA com look-through, e a cota é a do Informe Mensal mais recente.

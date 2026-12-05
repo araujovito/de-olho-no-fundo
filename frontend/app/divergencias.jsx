@@ -1,3 +1,4 @@
+import Aviso from './componentes/Aviso';
 import { competencia, linkPagina, tipoDivergencia, trecho } from './devedores.mjs';
 
 function LadoRelatorio({ lado }) {
@@ -28,10 +29,10 @@ export default function Divergencias({ estado, livro, competenciaExposicao }) {
       <h2 id="titulo-divergencias">Divergências entre relatório e CDA</h2>
       {livro && <span className="data-base">Competência <strong>{competencia(livro.competencia)}</strong> · conciliação versão {livro.versao?.versao}</span>}
     </div>
-    {!livro ? <p className="notice">{estado === 'sem-api'
+    {!livro ? <Aviso>{estado === 'sem-api'
       ? 'O livro de divergências vem da API do projeto, que não está configurada aqui.'
       : estado === 'ausente' ? 'Não há conciliação com CDA para comparar as fontes até esta competência.'
-        : 'Não foi possível consultar o livro de divergências agora.'}</p> : <>
+        : 'Não foi possível consultar o livro de divergências agora.'}</Aviso> : <>
       <p className="muted">{livro.aviso}
         {competenciaExposicao && competenciaExposicao !== livro.competencia && <> Este livro é do trimestre de{' '}
           {competencia(livro.competencia)}, o último com CDA; as linhas do relatório de {competencia(competenciaExposicao)}{' '}

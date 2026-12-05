@@ -1,5 +1,7 @@
 'use client';
 
+import Aviso from './componentes/Aviso';
+import TabelaDados from './componentes/TabelaDados';
 import { useState } from 'react';
 import { brl, dia } from './dados.mjs';
 import { conciliarEvidencia, posicoesDocumentadas } from './evidencia.mjs';
@@ -41,9 +43,8 @@ export default function CreditoDocumentado() {
       <button type="submit" className="credito-buscar">Consultar</button>
     </form>
     <div aria-live="polite">
-    {!linha ? <p className="notice">{mensagens[resultado.estado]}</p> : <>
-    <div className="table-wrap" tabIndex={0} role="region" aria-label={'Evidência de ' + linha.codigo}>
-      <table><tbody>
+    {!linha ? <Aviso>{mensagens[resultado.estado]}</Aviso> : <>
+    <TabelaDados rotulo={'Evidência de ' + linha.codigo}><tbody>
         <tr><th scope="row">Título</th><td>{linha.codigo}{quadro && ' · ' + quadro.emissao + 'ª emissão, série ' + quadro.serie}</td></tr>
         <tr><th scope="row">Emissor na demonstração</th><td>{linha.emissor}</td></tr>
         <tr><th scope="row">Devedor na demonstração</th><td>{linha.devedor}</td></tr>
@@ -51,8 +52,7 @@ export default function CreditoDocumentado() {
         <tr><th scope="row">Valor na data-base</th><td>{brl.format(linha.valor)} <small>(publicado em milhares de reais)</small></td></tr>
         <tr><th scope="row">Vencimento informado</th><td>{dia(linha.vencimento)}</td></tr>
         <tr><th scope="row">Garantias na nota</th><td>{descricaoGarantia(garantia, resultado.garantiaAmbigua)}</td></tr>
-      </tbody></table>
-    </div>
+      </tbody></TabelaDados>
     <p className="muted legenda"><a href={linha.fonte} target="_blank" rel="noreferrer">Demonstração do fundo, posição {linha.nota}</a>
       {garantia && <> · <a href={garantia.fonte} target="_blank" rel="noreferrer">Nota sobre garantias, item {garantia.nota}</a></>}
       {quadro && <> · <a href={quadro.fonte} target="_blank" rel="noreferrer">Fonte da emissora, emissão e série</a></>}</p>
@@ -73,7 +73,7 @@ export default function CreditoDocumentado() {
       </ul>
       <p className="muted">As cartas citam a operação pelo nome. Este histórico não confirma posição atual, quitação ou recuperação integral.</p>
     </div>}
-    {resultado.quadroAmbiguo && <p className="notice">Emissão e série não confirmadas no quadro consultado.</p>}
+    {resultado.quadroAmbiguo && <Aviso>Emissão e série não confirmadas no quadro consultado.</Aviso>}
     <p className="muted legenda">O registro não confirma vigência, suficiência ou valor atual das garantias, nem é uma nota de crédito.</p>
     </>}
     </div>

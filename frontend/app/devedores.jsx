@@ -1,9 +1,12 @@
-import { competencia, divergenciasDoDevedor, linkPagina, milhoes, ordenar, pontos, posicaoNoPdf,
-  reaisCda } from './devedores.mjs';
+import Aviso from './componentes/Aviso';
+import LinhaDeFonte from './componentes/LinhaDeFonte';
+import PainelOrigem from './componentes/PainelOrigem';
+import Selo from './componentes/Selo';
+import TabelaDados from './componentes/TabelaDados';
+import { casasDaColuna, numeroFixo } from './componentes/formato.mjs';
+import { competencia, divergenciasDoDevedor, linkPagina, milhoes, ordenar, pontos, reaisCda } from './devedores.mjs';
 
 const VISIVEIS = 10;
-const numero = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
-const valor = v => Number.isFinite(v) ? numero.format(v) : '–';
 
 /** O ativo da CDA ligado ao devedor: securitizadora/emissor num CRA ou CRI, fundo investido numa cota. */
 function descreverAtivo(a) {
@@ -14,7 +17,23 @@ function descreverAtivo(a) {
   return 'Emissor não informado na CDA';
 }
 
-function Linha({ d, posicao, ligacao, livro, competenciaExposicao }) {
+/** Endereço de uma linha do relatório no PDF e, quando há, da posição da CDA ligada a ela. */
+function origemDaLinha(l, d, relatorio, competenciaExposicao) {
+  return { documento: 'Relatório Gerencial', competencia: competenciaExposicao, documentoId: l.origem?.documentoId,
+    pagina: l.origem?.pagina, linha: l.ordem, retangulo: l.origem, coletadoEm: relatorio?.coletadoEm,
+    sha256: relatorio?.arquivoSha256, url: linkPagina(l.origem) };
+}
+
+function ativosComoCampos(d) {
+  const varios = d.ativosNaCda.length > 1;
+  return d.ativosNaCda.flatMap((a, i) => {
+    const n = varios ? ' (' + (i + 1) + ')' : '';
+    return [{ rotulo: 'Nó do XML na CDA' + n, valor: a.posicao?.caminhoXml, href: a.posicao?.url, mono: true },
+      { rotulo: 'Ligação' + n, valor: 'etapa ' + a.etapa + ', confiança ' + String(a.confianca).toLowerCase().replace('media', 'média') }];
+  });
+}
+
+function Linha({ d, posicao, ligacao, livro, competenciaExposicao, relatorio, casas }) {
   const divergencias = divergenciasDoDevedor(livro, d, competenciaExposicao);
   const [primeira] = d.linhas;
   const href = linkPagina(primeira.origem);
@@ -23,9 +42,9 @@ function Linha({ d, posicao, ligacao, livro, competenciaExposicao }) {
     <th scope="row" className="fixa quebra"><span className="muted">{posicao}.</span> <a href={'/devedor/' + d.chave}>{d.nome}</a>
       <small>{d.instrumentos.join(', ')}</small></th>
     <td className="numero"><a href={href} target="_blank" rel="noreferrer"
-      aria-label={`${milhoes(d.valorMilhoes)}: abrir o Relatório Gerencial na página ${pagina}`}>{valor(d.valorMilhoes)}</a></td>
+      aria-label={`${milhoes(d.valorMilhoes)}: abrir o Relatório Gerencial na página ${pagina}`}>{numeroFixo(d.valorMilhoes, casas.valor)}</a></td>
     <td className="numero"><a href={href} target="_blank" rel="noreferrer"
-      aria-label={`${pontos(d.percentualPl)} do PL: abrir o Relatório Gerencial na página ${pagina}`}>{valor(d.percentualPl)}</a></td>
+      aria-label={`${pontos(d.percentualPl)} do PL: abrir o Relatório Gerencial na página ${pagina}`}>{numeroFixo(d.percentualPl, casas.pl)}</a></td>
     <td>{d.setores.join(', ')}</td>
     <td>{d.regioes.join(', ')}</td>
     <td>{d.garantias.join(', ') || 'Não informada'}</td>
@@ -33,18 +52,17 @@ function Linha({ d, posicao, ligacao, livro, competenciaExposicao }) {
       : d.ativosNaCda.map(a => <span key={a.par + a.posicao?.caminhoXml} className="bloco">{descreverAtivo(a)}
         <small><a href={a.posicao?.url} target="_blank" rel="noreferrer"><code>{a.posicao?.caminhoXml}</code></a>
           {' · '}{reaisCda(a.posicao?.valor)} · etapa {a.etapa}, confiança {String(a.confianca).toLowerCase()}</small></span>)}</td>
-    <td>{d.linhas.map(l => <span key={l.ordem} className="bloco">
-      <a href={linkPagina(l.origem)} target="_blank" rel="noreferrer">p. {l.origem?.pagina}, linha {l.ordem}</a>
-      <span className="posicao-pdf bloco">{posicaoNoPdf(l.origem)}</span></span>)}</td>
+    <td>{d.linhas.map(l => <PainelOrigem key={l.ordem} rotulo={`p. ${l.origem?.pagina}, linha ${l.ordem}`}
+      descricao={'ver origem de ' + d.nome} origem={origemDaLinha(l, d, relatorio, competenciaExposicao)}
+      extras={ativosComoCampos(d)} />)}</td>
     {ligacao?.mesmoMes && <td>{divergencias.length > 0
-      ? <a href={'#divergencia-' + divergencias[0].ordem}>Sim{divergencias.length > 1 ? ' (' + divergencias.length + ')' : ''}</a>
-      : 'Não'}</td>}
+      ? <a href={'#divergencia-' + divergencias[0].ordem}><Selo tipo="divergencia">Sim{divergencias.length > 1 ? ' (' + divergencias.length + ')' : ''}</Selo></a>
+      : <Selo>Não</Selo>}</td>}
   </tr>;
 }
 
-function Tabela({ lista, inicio, rotulo, ligacao, livro, competenciaExposicao }) {
-  return <div className="table-wrap" tabIndex={0} role="region" aria-label={rotulo}>
-    <table className="densa">
+function Tabela({ lista, inicio, rotulo, ligacao, livro, competenciaExposicao, relatorio, casas }) {
+  return <TabelaDados rotulo={rotulo} densa>
       <thead><tr>
         <th scope="col" className="fixa">Devedor (relatório)</th>
         <th scope="col" className="numero">Valor (R$ mi)</th>
@@ -57,9 +75,8 @@ function Tabela({ lista, inicio, rotulo, ligacao, livro, competenciaExposicao })
         {ligacao?.mesmoMes && <th scope="col">Divergência</th>}
       </tr></thead>
       <tbody>{lista.map((d, i) => <Linha key={d.chave} d={d} posicao={inicio + i + 1} ligacao={ligacao} livro={livro}
-        competenciaExposicao={competenciaExposicao} />)}</tbody>
-    </table>
-  </div>;
+        competenciaExposicao={competenciaExposicao} relatorio={relatorio} casas={casas} />)}</tbody>
+    </TabelaDados>;
 }
 
 export default function Devedores({ estado, exposicao, livro, meses, selecionada }) {
@@ -70,20 +87,27 @@ export default function Devedores({ estado, exposicao, livro, meses, selecionada
   </div>;
   if (!exposicao) return <section id="devedores" className="secao" aria-labelledby="titulo-devedores">
     {cabecalho}
-    <p className="notice">{estado === 'sem-api'
+    <Aviso>{estado === 'sem-api'
       ? 'A exposição por devedor vem da API do projeto, que não está configurada aqui. Nenhum devedor é mostrado sem fonte.'
       : estado === 'ausente' ? 'Não há Relatório Gerencial aceito nesta competência. Nenhum valor foi estimado.'
-        : 'Não foi possível consultar a exposição por devedor agora. Nenhuma amostra foi usada no lugar.'}</p>
+        : 'Não foi possível consultar a exposição por devedor agora. Nenhuma amostra foi usada no lugar.'}</Aviso>
   </section>;
   const lista = ordenar(exposicao.devedores);
   const { relatorio, ligacao, top5, top10 } = exposicao;
-  const comum = { ligacao, livro, competenciaExposicao: exposicao.competencia };
+  // Mesma precisão em toda a coluna, nas duas tabelas (maiores e demais), sem perder casa impressa.
+  const casas = { valor: casasDaColuna(lista.map(d => d.valorMilhoes), { minimo: 1 }),
+    pl: casasDaColuna(lista.map(d => d.percentualPl), { minimo: 1 }) };
+  const grupos = [top5, top10].filter(Boolean);
+  const casasGrupo = { valor: casasDaColuna([...grupos.map(c => c.valorMilhoes), exposicao.totalRelatorioMilhoes], { minimo: 1 }),
+    pl: casasDaColuna(grupos.map(c => c.percentualPl), { minimo: 1 }),
+    total: casasDaColuna(grupos.map(c => c.percentualDoTotal), { minimo: 1 }) };
+  const comum = { ligacao, livro, competenciaExposicao: exposicao.competencia, relatorio, casas };
   return <section id="devedores" className="secao" aria-labelledby="titulo-devedores">
     {cabecalho}
     <p className="muted">Devedor é o nome que a gestora dá a cada linha do{' '}
       <a href={relatorio.url} target="_blank" rel="noreferrer">Relatório Gerencial de {competencia(exposicao.competencia)}</a>
       {' '}(Fundos.NET, documento {relatorio.documentoId}). Valores como impressos, em R$ milhões. Valor e % do PL abrem o
-      documento na página da linha; a posição da linha na página vem na última coluna.</p>
+      documento na página da linha; "p. N, linha M" abre o endereço completo da linha (posição no PDF, nó do XML, etapa e confiança).</p>
     {meses.length > 1 && <form className="tools" method="get" action="/#devedores">
       <div><label htmlFor="competencia">Competência do relatório</label>
         <select id="competencia" name="competencia" defaultValue={selecionada}>
@@ -92,23 +116,23 @@ export default function Devedores({ estado, exposicao, livro, meses, selecionada
         </select></div>
       <button type="submit" className="credito-buscar">Consultar</button>
     </form>}
-    {!ligacao ? <p className="notice">Não há conciliação com CDA até este mês: o relatório é mostrado sem ligação ao ativo.</p>
-      : !ligacao.mesmoMes && <p className="notice" role="note"><strong>Mês sem CDA.</strong> Valores do relatório de{' '}
+    {!ligacao ? <Aviso>Não há conciliação com CDA até este mês: o relatório é mostrado sem ligação ao ativo.</Aviso>
+      : !ligacao.mesmoMes && <Aviso role="note"><strong>Mês sem CDA.</strong> Valores do relatório de{' '}
         {competencia(exposicao.competencia)}. A ligação ao ativo (securitizadora/emissor, nó do XML, etapa e confiança) vem da{' '}
         <a href={ligacao.cda.url} target="_blank" rel="noreferrer">CDA de {competencia(ligacao.competenciaCda)}</a>, o último
-        trimestre com CDA, e não acompanha o que mudou depois dele. Devedor que entrou depois fica sem ativo ligado.</p>}
+        trimestre com CDA, e não acompanha o que mudou depois dele. Devedor que entrou depois fica sem ativo ligado.</Aviso>}
     <h3>Concentração</h3>
-    <div className="table-wrap">
-      <table>
+    <TabelaDados rotulo="Concentração">
         <thead><tr><th scope="col">Grupo</th><th scope="col" className="numero">Valor (R$ mi)</th>
           <th scope="col" className="numero">% do PL</th><th scope="col" className="numero">% do total</th></tr></thead>
-        <tbody>{[top5, top10].filter(Boolean).map(c => <tr key={c.maiores}>
-          <th scope="row">{c.maiores} maiores</th><td className="numero">{valor(c.valorMilhoes)}</td>
-          <td className="numero">{valor(c.percentualPl)}</td><td className="numero">{valor(c.percentualDoTotal)}</td></tr>)}</tbody>
+        <tbody>{grupos.map(c => <tr key={c.maiores}>
+          <th scope="row">{c.maiores} maiores</th><td className="numero">{numeroFixo(c.valorMilhoes, casasGrupo.valor)}</td>
+          <td className="numero">{numeroFixo(c.percentualPl, casasGrupo.pl)}</td>
+          <td className="numero">{numeroFixo(c.percentualDoTotal, casasGrupo.total)}</td></tr>)}</tbody>
         <tfoot><tr><th scope="row">Total ({lista.length} devedores)</th>
-          <td className="numero">{valor(exposicao.totalRelatorioMilhoes)}</td><td></td><td className="numero">100,0</td></tr></tfoot>
-      </table>
-    </div>
+          <td className="numero">{numeroFixo(exposicao.totalRelatorioMilhoes, casasGrupo.valor)}</td><td></td>
+          <td className="numero">{numeroFixo(100, casasGrupo.total)}</td></tr></tfoot>
+      </TabelaDados>
     <p className="legenda">% do PL soma os percentuais impressos; % do total é R$ ÷ total da tabela. Concentração é a soma dos maiores valores; não é nota de risco.</p>
     <h3>Maiores devedores</h3>
     <Tabela lista={lista.slice(0, VISIVEIS)} inicio={0} rotulo={'Os ' + VISIVEIS + ' maiores devedores'} {...comum} />
@@ -119,6 +143,8 @@ export default function Devedores({ estado, exposicao, livro, meses, selecionada
     {exposicao.linhasSemDevedor?.length > 0 && <p className="legenda">Linhas sem devedor (caixa e equivalentes):{' '}
       {exposicao.linhasSemDevedor.map((l, i) => <span key={l.ordem}>{i > 0 && '; '}
         <a href={linkPagina(l.origem)} target="_blank" rel="noreferrer">{l.setor}</a> {milhoes(l.valorMilhoes)}</span>)}.</p>}
+    <LinhaDeFonte documento="Relatório Gerencial" url={relatorio.url} id={relatorio.documentoId}
+      competencia={exposicao.competencia} coletadoEm={relatorio.coletadoEm} />
     <p className="legenda">Securitizadora/emissor é quem a CDA declara como emissor do título; não é o devedor. Etapa e
       confiança dizem como a linha do relatório foi ligada à posição da CDA. Provisão para perda: o texto do relatório
       ainda não é extraído; consulte o documento de cada mês.

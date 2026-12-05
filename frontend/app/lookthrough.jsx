@@ -1,3 +1,5 @@
+import Aviso from './componentes/Aviso';
+import TabelaDados from './componentes/TabelaDados';
 import { competencia, linkDocumento, pontos, reaisCda } from './devedores.mjs';
 
 const partes = [
@@ -19,13 +21,12 @@ export default function LookThrough({ estado, dados }) {
       <h2 id="titulo-lookthrough">Look-through: Fiagros dentro do Fiagro</h2>
       {dados && <span className="data-base">CDA <strong>{competencia(dados.competencia)}</strong> · cálculo versão {dados.versao?.versao}</span>}
     </div>
-    {!dados ? <p className="notice">{estado === 'sem-api' ? 'O look-through vem da API do projeto, que não está configurada aqui.'
+    {!dados ? <Aviso>{estado === 'sem-api' ? 'O look-through vem da API do projeto, que não está configurada aqui.'
       : estado === 'ausente' ? 'Não há look-through publicado para a competência da CDA usada acima.'
-        : 'Não foi possível consultar o look-through agora.'}</p> : <>
+        : 'Não foi possível consultar o look-through agora.'}</Aviso> : <>
       <p className="muted">Patrimônio de {competencia(dados.competencia)} dividido sem contar nada duas vezes. A parte indireta
         é por emissor declarado nas CDAs dos fundos investidos, não por devedor.</p>
-      <div className="table-wrap" tabIndex={0} role="region" aria-label="Look-through do patrimônio">
-        <table className="densa">
+      <TabelaDados rotulo="Look-through do patrimônio" densa>
           <thead><tr><th scope="col" className="fixa">Parcela</th><th scope="col" className="numero">Valor (R$)</th>
             <th scope="col" className="numero">% do PL</th><th scope="col">Fonte</th></tr></thead>
           <tbody>{partes.map(([campo, nome, texto]) => <tr key={campo}>
@@ -36,8 +37,7 @@ export default function LookThrough({ estado, dados }) {
           </tr>)}</tbody>
           <tfoot><tr><th scope="row" className="fixa">Soma</th><td className="numero">{reaisCda(dados.soma)}</td><td className="numero">100,0%</td>
             <td>{dados.somaIgualAoPl ? 'Igual ao PL da CDA' : 'Diferente do PL da CDA'} ({reaisCda(dados.patrimonioLiquido)})</td></tr></tfoot>
-        </table>
-      </div>
+        </TabelaDados>
       {dados.naoDetalhadoPorMotivo?.length > 0 && <p className="legenda">Não detalhado, por motivo:{' '}
         {dados.naoDetalhadoPorMotivo.map(m => m.descricao + ' (' + pontos(m.percentualDoPl) + ' do PL)').join('; ')}.</p>}
       <p className="legenda"><a href={'/lookthrough?competencia=' + dados.competencia}>Detalhe do look-through de{' '}
