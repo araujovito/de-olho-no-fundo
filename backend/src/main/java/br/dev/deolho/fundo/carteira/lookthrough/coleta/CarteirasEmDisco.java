@@ -30,8 +30,7 @@ public final class CarteirasEmDisco implements Carteiras {
         var leitor = new LeitorCarteiraInvestida();
         var escolhidos = new TreeMap<String, ArquivoLocalFundosNet.Registro>();
         for (var r : arquivo.registros()) {
-            if (!ArquivoLocalFundosNet.TIPO_CDA.equals(r.tipo()) || !"AC".equals(r.status()) || r.competencia() == null)
-                continue;
+            if (!ArquivoLocalFundosNet.TIPO_CDA.equals(r.tipo()) || !"AC".equals(r.status())) continue;
             escolhidos.merge(chave(r.cnpj(), r.competencia()), r, (a, b) -> a.versao() >= b.versao() ? a : b);
         }
         for (var r : escolhidos.values()) {

@@ -150,7 +150,7 @@
                         <!-- Só grava no banco; quem o exercita é o ImportacaoCarteiraIT, que precisa de Testcontainers. -->
                         <param>br.dev.deolho.fundo.carteira.cda.ProcessadorCda</param>
                         <!-- Só liga o ClienteFundosNet real ao disco e imprime; a lógica da coleta está em ColetorLookThrough. -->
-                        <param>br.dev.deolho.fundo.carteira.lookthrough.coleta.ColetaLookThroughCli</param>
+                        <param>br.dev.deolho.fundo.carteira.lookthrough.coleta.ColetaLookThroughCli*</param>
                     </excludedClasses>
                     <targetTests>
                         <param>br.dev.deolho.fundo.carteira.*</param>

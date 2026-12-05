@@ -364,6 +364,23 @@ class LookThroughTest {
                 .carteira();
 
         assertThat(abrir(raiz).porEmissor().getFirst().nome()).isEqualTo("ALFA");
+        var invertida = fundo(RAIZ, "200").item("TIT_AGRO_CRED_PRIV", Item.Classe.CREDITO_PRIVADO, "100", null,
+                        new Item.Emissor(SEC, "ALFA", false))
+                .item("TIT_AGRO_CRED_PRIV", Item.Classe.CREDITO_PRIVADO, "100", null, new Item.Emissor(SEC, "ZETA", false))
+                .carteira();
+        assertThat(abrir(invertida).porEmissor().getFirst().nome()).isEqualTo("ALFA");
+    }
+
+    @Test
+    void chavesTemUmaEntradaPorParcelaContada() {
+        var raiz = fundo(RAIZ, "100").credito(SEC, "50").cota(A, "30").cota(B, "20").carteira();
+        var a = fundo(A, "60").credito(SEC, "60").carteira();
+
+        var r = abrir(raiz, a);
+
+        assertThat(r.chaves()).hasSize(r.diretas().size() + r.indiretas().size() + r.naoDetalhadas().size())
+                .hasSize(3).anyMatch(k -> k.startsWith("direta|")).doesNotHaveDuplicates();
+        assertThat(Item.Emissor.pessoaFisicaOmitida()).isEqualTo(new Item.Emissor(null, null, true));
     }
 
     @Test

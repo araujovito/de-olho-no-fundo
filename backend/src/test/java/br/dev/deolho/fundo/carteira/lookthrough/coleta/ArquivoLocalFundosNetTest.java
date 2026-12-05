@@ -78,6 +78,18 @@ class ArquivoLocalFundosNetTest {
     }
 
     @Test
+    void campoAusenteNaListagemViraVazio() throws Exception {
+        var semCampos = new br.dev.deolho.fundo.fundosnet.DocumentoListado(12, null, null, "09/2026", SET,
+                OffsetDateTime.parse("2026-10-14T12:00-03:00"), 1, null, null);
+        var fonte = new FonteFalsa().fundo(FUNDO, semCampos);
+        new ArquivoLocalFundosNet(dir, fonte).documentos(FUNDO);
+
+        var lido = new ArquivoLocalFundosNet(dir, fonte).documentos(FUNDO).getFirst();
+        assertThat(lido.categoria()).isNullOrEmpty();
+        assertThat(lido.status()).isNullOrEmpty();
+    }
+
+    @Test
     void idNoManifestoComArquivoSumidoParaEmVezDeBaixarDeNovo() throws Exception {
         var fonte = new FonteFalsa().fundo(FUNDO, cda(10, SET, 1, "AC", "2026-10-14T12:00-03:00")).arquivo(10, XML);
         var arquivo = new ArquivoLocalFundosNet(dir, fonte);

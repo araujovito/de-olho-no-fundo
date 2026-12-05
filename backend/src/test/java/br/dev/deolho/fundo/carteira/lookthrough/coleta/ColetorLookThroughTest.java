@@ -134,6 +134,33 @@ class ColetorLookThroughTest {
     }
 
     @Test
+    void raizComPlZeroNaoAbreFilhos() throws Exception {
+        var fonte = rede().arquivo(1, xml(R, SET, "0", A, "300"));
+        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
+
+        assertThat(coletor.coletar(R, List.of(SET), 3, BigDecimal.ZERO, TOLERANCIA).cdas()).containsOnlyKeys(R);
+    }
+
+    @Test
+    void diferencaEntrePlEPosicoesDaRaizNaoImpedeAColeta() throws Exception {
+        // PL 1000 e posições 1300: na raiz a diferença fica na exposição direta, e as cotas são abertas
+        var fonte = rede().arquivo(1, xml(R, SET, "1000", null, "900", A, "300", B, "100"));
+        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
+
+        assertThat(coletor.coletar(R, List.of(SET), 3, BigDecimal.ZERO, TOLERANCIA).cdas()).containsOnlyKeys(R, A, C, D);
+    }
+
+    @Test
+    void noUltimoNivelACdaEGuardadaSemSerLida() throws Exception {
+        var fonte = rede().arquivo(3, "<?xml version=\"1.0\"?><OUTRO/>");
+        var log = new ArrayList<String>();
+        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), log::add);
+
+        assertThat(coletor.coletar(R, List.of(SET), 1, BigDecimal.ZERO, TOLERANCIA).cdas()).containsOnlyKeys(R, A);
+        assertThat(log).noneMatch(l -> l.contains("recusada"));
+    }
+
+    @Test
     void ordemPeloMaiorValorEEmpatePeloCnpj() {
         var ordem = ColetorLookThrough.emOrdemDeValor(Map.of(
                 "B", Map.of(SET, new BigDecimal("5")),
@@ -197,6 +224,18 @@ class ColetorLookThroughTest {
         var carteiras = new CarteirasEmDisco(new ArquivoLocalFundosNet(dir, new FonteFalsa()));
 
         assertThat(carteiras.doFundo(A)).singleElement()
+                .satisfies(c -> assertThat(c.patrimonioLiquido()).isEqualByComparingTo("2"));
+    }
+
+    @Test
+    void versaoMaiorVenceEmQualquerOrdemDeListagem() throws Exception {
+        var fonte = new FonteFalsa()
+                .fundo(A, cda(11, SET, 2, "AC", ENTREGA), cda(10, SET, 1, "AC", ENTREGA))
+                .arquivo(10, xml(A, SET, "1", null, "1")).arquivo(11, xml(A, SET, "2", null, "2"));
+        var arquivo = new ArquivoLocalFundosNet(dir, fonte);
+        for (var d : arquivo.documentos(A)) arquivo.guardar(A, d);
+
+        assertThat(new CarteirasEmDisco(arquivo).doFundo(A)).singleElement()
                 .satisfies(c -> assertThat(c.patrimonioLiquido()).isEqualByComparingTo("2"));
     }
 

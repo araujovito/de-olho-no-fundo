@@ -219,6 +219,11 @@ class LeitorCarteiraInvestidaTest {
         assertThat(LeitorCarteiraInvestida.cnpjValido("0617569600017A")).isFalse();
         // resto 0 e 1 dão dígito 0
         assertThat(LeitorCarteiraInvestida.cnpjValido("11444777000161")).isTrue();
+        // resto 2 dá dígito 9 (11 − 2), não 0
+        assertThat(LeitorCarteiraInvestida.cnpjValido("99962283038869")).isTrue();
+        assertThat(LeitorCarteiraInvestida.cnpjValido("99962283038860")).isFalse();
+        // os 14 primeiros formam um CNPJ válido, mas são 15 dígitos
+        assertThat(LeitorCarteiraInvestida.cnpjValido("424795930001600")).isFalse();
         assertThat(LeitorCarteiraInvestida.cpfValido("52998224725")).isTrue();
         assertThat(LeitorCarteiraInvestida.cpfValido("11144477735")).isTrue();
         assertThat(LeitorCarteiraInvestida.cpfValido("52998224724")).isFalse();
@@ -237,5 +242,23 @@ class LeitorCarteiraInvestidaTest {
         assertThat(LeitorCarteiraInvestida.decimal("-1234,56")).isEqualByComparingTo("-1234.56");
         assertThat(LeitorCarteiraInvestida.decimal("7")).isEqualByComparingTo("7");
         assertThatIllegalArgumentException().isThrownBy(() -> LeitorCarteiraInvestida.decimal("1,2,3"));
+    }
+
+    @Test
+    void codigoAusenteEmDemaisNaoClassificaEEmissorVazioNaoGeraAviso() {
+        assertThat(LeitorCarteiraInvestida.classe("DEMAIS_N_CODIF", null)).isEqualTo(Classe.NAO_CLASSIFICADO);
+        var c = ler(cda("66331205000168", "10", demais("48", "CRA", emis("", "", ""), "10")));
+        assertThat(c.itens().getFirst().emissor()).isNull();
+        assertThat(c.avisos()).isEmpty();
+    }
+
+    @Test
+    void limiteDeTamanhoIncluiOProprioLimite() {
+        var noLimite = new byte[LeitorCarteiraInvestida.LIMITE_BYTES];
+        assertThatThrownBy(() -> leitor.ler(noLimite, "teste")).isInstanceOf(DocumentoRecusado.class)
+                .hasMessageNotContaining("limite");
+        var acima = new byte[LeitorCarteiraInvestida.LIMITE_BYTES + 1];
+        assertThatThrownBy(() -> leitor.ler(acima, "teste")).isInstanceOf(DocumentoRecusado.class)
+                .hasMessageContaining("acima do limite");
     }
 }
