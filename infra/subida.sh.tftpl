@@ -1,0 +1,46 @@
+#!/bin/bash
+# Roda uma vez, na primeira subida da instância: instala Docker, baixa o código, escreve o
+# .env com a senha lida do Parameter Store e sobe a pilha. Não importa dados: a carga inicial
+# é manual (docs/deploy-aws.md), porque chama a CVM e o Fundos.NET.
+set -euxo pipefail
+
+dnf install -y docker git
+systemctl enable --now docker
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+# O Docker do Amazon Linux não traz o buildx, e o Compose recusa o build sem ele (lição do
+# De Olho no Deputado). O arquivo leva a versão no nome, lida do redirecionamento.
+versao_buildx="$(curl -fsSLI -o /dev/null -w '%%{url_effective}' https://github.com/docker/buildx/releases/latest | sed 's#.*/##')"
+curl -fsSL "https://github.com/docker/buildx/releases/download/$versao_buildx/buildx-$versao_buildx.linux-amd64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-buildx
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose /usr/local/lib/docker/cli-plugins/docker-buildx
+
+# O build do Maven e do Next acontece na própria instância, que tem 2 GiB.
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+git clone --depth 1 --branch "${ramo}" "${repositorio}" /opt/${prefixo}
+cd /opt/${prefixo}
+
+# A permissão do papel pode levar alguns segundos para valer depois de criada.
+segredo() {
+  local tentativa
+  for tentativa in 1 2 3 4 5 6 7 8 9 10; do
+    if aws ssm get-parameter --region "${regiao}" --with-decryption --name "$1" \
+        --query Parameter.Value --output text; then
+      return 0
+    fi
+    sleep 15
+  done
+  return 1
+}
+
+umask 077
+# COMPOSE_FILE faz os scripts/*.sh (que chamam "docker compose" sem -f) usarem o arquivo de produção.
+cat > .env <<ENV
+COMPOSE_FILE=compose.aws.yaml
+FUNDO_SENHA_DO_BANCO=$(segredo "${nome_segredo}")
+ENV
+
+docker compose up -d --build --wait --wait-timeout 600
