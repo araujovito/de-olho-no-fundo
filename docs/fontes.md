@@ -37,8 +37,8 @@ A CDA e o Relatório Gerencial do RURA11 só existem no [Fundos.NET](https://fne
 
 Decisões que decorrem disso:
 
-1. **Não redistribuir o arquivo original.** O arquivo baixado fica só em `data/raw/` (fora do Git) e no armazenamento do servidor; o site mostra dado derivado e aponta para o documento no Fundos.NET.
-2. **Ritmo de pessoa, não de robô:** uma requisição por vez, intervalo mínimo entre chamadas, repetição com espera crescente, e nunca baixar de novo um id já guardado com o mesmo hash.
+1. **Não redistribuir o arquivo original.** O arquivo baixado fica só no PostgreSQL local (`documento_fundosnet.arquivo`, fora do Git) e no banco do servidor; o site mostra dado derivado e aponta para o documento no Fundos.NET. Guardar no banco, e não em `data/raw/`, mantém arquivo, hash e metadados na mesma transação e deixa o backup do banco cobrir tudo.
+2. **Ritmo de pessoa, não de robô:** uma requisição por vez, intervalo mínimo entre chamadas (1,5 s), repetição com espera crescente (2 s, 4 s, 8 s; até 4 tentativas), e nunca baixar de novo um id já guardado. Se um id voltar com outro conteúdo, o original fica e o novo é registrado à parte. A listagem usa páginas de 100: em 04/12/2026, `l=400` devolveu HTTP 200 com corpo vazio.
 3. **Identificação genérica:** o cliente HTTP se identifica pelo nome do projeto, sem nome ou e-mail pessoal.
 4. **Falha alta:** mudança no formato da lista ou do arquivo interrompe a importação daquele documento e registra o motivo; nunca vira carteira vazia.
 5. **Reavaliar antes de publicar** (Fase 7): se a B3 publicar condições específicas para o Fundos.NET, elas prevalecem sobre estas decisões.
