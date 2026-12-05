@@ -13,12 +13,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
+        with:
+          # a formatação compara com a base pelo Git: precisa do histórico e do origin/main
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
+      # Só os arquivos Java alterados (docs/decisoes.md). Base: no push ao main, o commit anterior ao push; num pull
+      # request, o branch de destino; em outro branch, o origin/main.
+      - name: Formatação dos arquivos alterados
+        run: ./ferramentas/formatacao.sh check "$BASE"
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref == 'refs/heads/main' && github.event.before) || 'origin/main' }}
       - run: mvn -B -ntp -f backend/pom.xml verify
       - run: docker compose config --quiet
       - run: docker compose up --build --wait --wait-timeout 120

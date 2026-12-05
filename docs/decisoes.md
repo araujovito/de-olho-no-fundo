@@ -78,3 +78,31 @@ mas mexe num arquivo que outros branches tocam; ficou a exceção pelo nome (`Pr
 (`aExcecaoDoProcessadorCdaContinuaNecessaria`) que falha quando a exceção deixar de ser necessária. Os leitores
 (`LeitorCda`, `ExtratorRelatorioGerencial`) usam `@Component` do Spring; isso é permitido na leitura (é só a
 anotação de registro do bean) e proibido no domínio.
+
+## Formatação: palantir-java-format, só nos arquivos alterados
+
+**O quê.** Spotless (`spotless-maven-plugin` 2.46.1) com o `palantir-java-format` 2.75.0, chamado por
+`ferramentas/formatacao.sh`, que passa ao Spotless (`-DspotlessFiles`) só os arquivos Java alterados desde o ponto em
+que o branch saiu da base (padrão `origin/main`), incluindo mudanças não commitadas e arquivos novos. O CI roda
+`./ferramentas/formatacao.sh check` antes dos testes; para formatar, `./ferramentas/formatacao.sh apply`.
+
+**Por que o palantir-java-format.** O código já segue o estilo dele de perto: 4 espaços, linhas de até 120
+colunas, continuação com 8. O `google-java-format` puro usa 2 espaços e 100 colunas, e a variante AOSP, 4 espaços
+e 100 colunas: as duas mudariam quase toda linha longa do projeto. Medido no `main` de 05/12/2026: o palantir mexe
+em 56 dos 65 arquivos Java, mas em proporção pequena de linhas (109 de 661 no `MotorConciliacao`, por exemplo),
+quase sempre quebrando de outro jeito uma expressão longa.
+
+**Por que só os alterados.** Reformatar o repositório inteiro de uma vez conflitaria com todos os branches abertos
+(há vários agentes trabalhando em paralelo). Conferindo só o que cada branch altera, o projeto converge para o
+formato à medida que os arquivos são tocados, e nenhum branch herda conflito de formatação de outro. O custo: um
+arquivo tocado sai formatado por inteiro, não só nas linhas mudadas. A formatação por linha (`--lines`) foi testada
+e não serve: o palantir ignora o intervalo e formata o arquivo todo.
+
+**Por que um script, e não o `ratchetFrom` do Spotless.** O `ratchetFrom` faz a mesma escolha de arquivos, mas pelo
+JGit, que não reconhece uma worktree do Git (o `.git` dela é um arquivo, não um diretório) e falha com "Cannot find
+git repository". Neste projeto vários agentes trabalham em worktrees; o script usa o `git` de linha de comando e
+funciona nos dois casos.
+
+**Base no CI.** Num pull request, o branch de destino; num push a outro branch, o `origin/main`; num push ao `main`,
+o commit anterior ao push (`github.event.before`), porque ali o `origin/main` já é o próprio commit e nada seria
+conferido. O checkout usa `fetch-depth: 0` para essas bases existirem.

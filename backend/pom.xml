@@ -107,6 +107,23 @@
             </plugin>
             <plugin>
                 <!--
+                    Formatação (palantir-java-format). Não está ligado a nenhuma fase e não deve ser chamado sem
+                    -DspotlessFiles: quem escolhe os arquivos é ferramentas/formatacao.sh (só os alterados desde o
+                    main), para o código existente não ser reformatado de uma vez (docs/decisoes.md).
+                -->
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>2.46.1</version>
+                <configuration>
+                    <java>
+                        <palantirJavaFormat>
+                            <version>2.75.0</version>
+                        </palantirJavaFormat>
+                    </java>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!--
                     Teste de mutação das regras de leitura e conciliação (docs/qualidade.md). Não está ligado a
                     nenhuma fase: roda só quando chamado (mvn test-compile org.pitest:pitest-maven:mutationCoverage),
                     para o verify do dia a dia continuar rápido.
