@@ -107,6 +107,19 @@ porque nomes iguais dão o mesmo nome; a fronteira `>=` na escolha da versão em
 duas CDAs ativas da mesma versão na mesma competência, o que o Fundos.NET não publica; e o `interrupt()` de
 `CarteirasEmDisco.motivoDaFalta`, sem cobertura porque exigiria interromper a thread no meio de uma leitura de disco.
 
+### Quarta rodada: look-through gravado
+
+`LookThroughGravavel` (o resultado achatado com a proveniência) e `LookThroughDoDisco` (o cálculo pelo diretório da
+coleta, com o SHA-256 conferido) entraram no pacote `lookthrough`, que já estava no escopo. A gravação
+(`LookThroughGravado`), o comando e o controller ficam na raiz, fora da mutação, exercitados pelo `LookThroughIT`.
+Medido em 05/12/2026: `LookThroughGravavel` 90,9% (50/55), `LookThroughDoDisco` 91,7% (22/24); o pacote `lookthrough`
+fica em 95,0% (172/181) e o total do módulo em **95,1% (1166/1226)**. Os 7 que ficam nas duas classes novas: duas guardas de estado
+que o cálculo não produz (parcela não detalhada sem caminho, caminho sem fundo aberto), que só existem para falhar alto
+se o domínio mudar; dois testes de emissor nulo na montagem da linha (`LookThroughGravavel`, linhas 418 e 419), em que o
+ramo do emissor ausente coincide com o resultado nos dados de teste; a junção de motivos quando o mesmo veículo tem mais
+de um (nenhum cenário produz dois); o `null` devolvido para um id fora do manifesto, que o chamador já recusa com a
+mesma mensagem; e o `interrupt()` da leitura da listagem, sem cobertura pelo mesmo motivo do de `CarteirasEmDisco`.
+
 ## Os 46 sobreviventes
 
 Contagem da segunda rodada. Os números de linha são os do código no commit medido.
