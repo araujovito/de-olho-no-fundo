@@ -4,6 +4,12 @@ import Devedores from './devedores';
 import Divergencias from './divergencias';
 import LookThrough from './lookthrough';
 import Moldura, { ultimaColeta } from './moldura';
+import Aviso from './componentes/Aviso';
+import FichaChaveValor from './componentes/FichaChaveValor';
+import FaixaIndicadores from './componentes/Indicadores';
+import LinhaDeFonte from './componentes/LinhaDeFonte';
+import TabelaDados, { ColunaNumero } from './componentes/TabelaDados';
+import { competencia, numeroFixo } from './componentes/formato.mjs';
 import Posicao from './posicao';
 import { consultar } from './api.mjs';
 import { amostra, brl, dia, fontes, mes, ptInt, validos, adaptarCarteira } from './dados.mjs';
@@ -67,7 +73,13 @@ export default async function Fundo({ searchParams }) {
   const atual = series[0];
   const atualizacao = ultimaColeta(atual?.coletadoEm, devedores.exposicao?.relatorio?.coletadoEm,
     devedores.exposicao?.ligacao?.cda?.coletadoEm);
-  return <Moldura atualizacao={atualizacao}>
+  const secoes = [['#panorama', 'Visão geral'], ['#devedores', 'Devedores'], ['#divergencias', 'Divergências'],
+    ['#lookthrough', 'Look-through'], ['#posicao', 'Sua posição'], ['#carteira', 'Carteira'], ['#credito', 'Consulta CRA'],
+    ['#fontes', 'Fontes']];
+  const asOf = [{ rotulo: 'Informe', valor: atual && mes(atual.competencia) },
+    { rotulo: 'Relatório', valor: devedores.exposicao && competencia(devedores.exposicao.competencia) },
+    { rotulo: 'CDA', valor: devedores.exposicao?.ligacao && competencia(devedores.exposicao.ligacao.competenciaCda) }];
+  return <Moldura atualizacao={atualizacao} pagina="ficha" secoes={secoes} asOf={asOf}>
     <div className="produto">
       <p className="tipo">Fiagro · cotas negociadas em bolsa</p>
       <h1>RURA11<small>Itaú Asset Rural Fiagro</small></h1>
@@ -78,30 +90,30 @@ export default async function Fundo({ searchParams }) {
         {atual && <span className="data-base">{modo === 'amostra' ? 'Amostra oficial' : 'Base importada'} · Data-base <strong>{mes(atual.competencia)}</strong> · Informe Mensal (CVM)</span>}
       </div>
       {atual ? <>
-        <dl className="indicadores">
-          <div><dt>Patrimônio líquido</dt><dd>{brl.format(atual.patrimonioLiquido)}</dd></div>
-          <div><dt>Cota patrimonial</dt><dd>{brl.format(atual.valorPatrimonialCota)}</dd><dd className="nota">Não é preço de bolsa</dd></div>
-          <div><dt>Cotistas</dt><dd>{ptInt.format(atual.numeroCotistas)}</dd></div>
-          <div><dt>Competência</dt><dd>{mes(atual.competencia)}</dd><dd className="nota"><a href={atual.fonteUrl} target="_blank" rel="noreferrer">Informe oficial</a></dd></div>
-        </dl>
+        <FaixaIndicadores itens={[
+          { rotulo: 'Patrimônio líquido', valor: brl.format(atual.patrimonioLiquido), asOf: 'em ' + mes(atual.competencia) },
+          { rotulo: 'Cota patrimonial', valor: brl.format(atual.valorPatrimonialCota), nota: 'Não é preço de bolsa', asOf: 'em ' + mes(atual.competencia) },
+          { rotulo: 'Cotistas', valor: ptInt.format(atual.numeroCotistas), asOf: 'em ' + mes(atual.competencia) },
+          { rotulo: 'Competência', valor: mes(atual.competencia), href: atual.fonteUrl, hrefTexto: 'Informe oficial',
+            asOf: atual.dataEntrega && 'entregue em ' + dia(atual.dataEntrega) },
+        ]} />
+        <LinhaDeFonte documento={modo === 'amostra' ? 'Informe Mensal FIAGRO (amostra)' : 'Informe Mensal FIAGRO'} url={atual.fonteUrl}
+          origem="CVM" competencia={atual.competencia} coletadoEm={atual.coletadoEm} />
         <h3>Ficha técnica</h3>
-        <dl className="ficha">
-          <div><dt>Nome</dt><dd>Itaú Asset Rural Fiagro</dd></div>
-          <div><dt>Código de negociação</dt><dd>RURA11</dd></div>
-          <div><dt>CNPJ da classe</dt><dd>42.479.593/0001-60</dd></div>
-          <div><dt>ISIN informado</dt><dd>{atual.isinInformado ?? 'BRRURAR01M16'}</dd></div>
-          <div><dt>Classe</dt><dd>Fiagro (Informe Mensal FIAGRO da CVM)</dd></div>
-          <div><dt>Gestora</dt><dd>Itaú Asset</dd></div>
-          <div><dt>Administrador</dt><dd>Não consta nos dados importados</dd></div>
-          <div><dt>Data-base do informe</dt><dd>{mes(atual.competencia)}{atual.dataEntrega && ', entregue em ' + dia(atual.dataEntrega)}</dd></div>
-        </dl>
+        <FichaChaveValor itens={[
+          ['Nome', 'Itaú Asset Rural Fiagro'], ['Código de negociação', 'RURA11'], ['CNPJ da classe', '42.479.593/0001-60'],
+          ['ISIN informado', atual.isinInformado ?? 'BRRURAR01M16'], ['Classe', 'Fiagro (Informe Mensal FIAGRO da CVM)'],
+          ['Gestora', 'Itaú Asset'], ['Administrador', 'Não consta nos dados importados'],
+          ['Data-base do informe', mes(atual.competencia) + (atual.dataEntrega ? ', entregue em ' + dia(atual.dataEntrega) : '')],
+        ]} />
         <details className="historico"><summary>Histórico patrimonial ({series.length} {series.length === 1 ? 'mês' : 'meses'})</summary>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Histórico patrimonial">
-            <table><thead><tr><th scope="col">Competência</th><th scope="col" className="numero">Patrimônio líquido</th><th scope="col" className="numero">Cota patrimonial</th><th scope="col" className="numero">Cotistas</th></tr></thead>
-              <tbody>{series.map(row => <tr key={row.competencia}><th scope="row"><a href={row.fonteUrl} target="_blank" rel="noreferrer">{mes(row.competencia)}</a></th><td className="numero">{brl.format(row.patrimonioLiquido)}</td><td className="numero">{brl.format(row.valorPatrimonialCota)}</td><td className="numero">{ptInt.format(row.numeroCotistas)}</td></tr>)}</tbody></table>
-          </div>
+          <TabelaDados rotulo="Histórico patrimonial" legenda="Histórico patrimonial por competência do Informe Mensal">
+            <thead><tr><th scope="col">Competência</th><ColunaNumero titulo="Patrimônio líquido" unidade="R$" />
+              <ColunaNumero titulo="Cota patrimonial" unidade="R$" /><th scope="col" className="numero">Cotistas</th></tr></thead>
+            <tbody>{series.map(row => <tr key={row.competencia}><th scope="row"><a href={row.fonteUrl} target="_blank" rel="noreferrer">{mes(row.competencia)}</a></th><td className="numero">{numeroFixo(row.patrimonioLiquido, 2)}</td><td className="numero">{numeroFixo(row.valorPatrimonialCota, 2)}</td><td className="numero">{ptInt.format(row.numeroCotistas)}</td></tr>)}</tbody>
+          </TabelaDados>
         </details>
-      </> : <p className="notice">{modo === 'erro' ? 'Não foi possível consultar a API patrimonial agora. Tente recarregar.' : 'Ainda não há informes importados. Nenhum valor foi estimado.'}</p>}
+      </> : <Aviso>{modo === 'erro' ? 'Não foi possível consultar a API patrimonial agora. Tente recarregar.' : 'Ainda não há informes importados. Nenhum valor foi estimado.'}</Aviso>}
     </section>
     <Devedores estado={devedores.estado} exposicao={devedores.exposicao} livro={devedores.livro?.dados}
       meses={devedores.meses} selecionada={devedores.selecionada} />

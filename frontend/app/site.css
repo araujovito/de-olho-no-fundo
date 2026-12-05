@@ -1,156 +1,291 @@
 /* Direção visual: área de fundos de instituição financeira (docs/decisoes.md). Uma cor institucional, texto quase
-   preto, bordas finas, tabelas densas; hierarquia por tamanho e peso, não por cor. */
+   preto, bordas finas, tabelas densas; hierarquia por tamanho e peso, não por cor.
+   Design System: docs/design/sistema.md (tokens, contrastes, tipografia, grade e componentes). */
+
+/* ---------- Tokens ----------------------------------------------------------------------------------------------
+   Os nomes são contrato: componentes e gráficos (app/graficos) usam só var(--...). Contrastes na fórmula da WCAG,
+   registrados em docs/design/sistema.md. */
+:root{
+  color-scheme:light;
+  /* Superfícies e texto */
+  --cor-fundo:#f4f5f7;            /* página */
+  --cor-superficie:#fff;          /* painéis, tabelas */
+  --cor-superficie-2:#f8f9fa;     /* zebra, aviso */
+  --cor-superficie-3:#eef0f3;     /* cabeçalho de tabela */
+  --cor-rodape:#e9ecf0;
+  --cor-texto:#16191d;            /* 17,63:1 na superfície; 16,16:1 no fundo */
+  --cor-texto-2:#4b5563;          /* rótulo, fonte, nota: 7,56:1 na superfície; 6,38:1 no rodapé */
+  /* Marca */
+  --cor-marca:#0a2d5c;            /* faixa, links, botão: 13,61:1 na superfície */
+  --cor-marca-forte:#071f40;      /* hover do botão */
+  --cor-marca-claro:#e8edf4;      /* hover de linha, destaque de âncora */
+  --cor-marca-texto:#fff;         /* texto sobre a marca: 13,61:1 */
+  --cor-marca-texto-2:#d7e0ec;    /* texto secundário sobre a marca: 10,22:1 */
+  /* Linhas */
+  --cor-filete:#d5d9df;           /* divisória decorativa (1,42:1): nunca borda de controle */
+  --cor-filete-leve:#e7eaee;      /* divisória entre linhas de tabela */
+  --cor-borda-controle:#767f8c;   /* campo, seletor, selo: 4,05:1 na superfície; 3,71:1 no fundo */
+  --cor-foco:#0a2d5c;             /* contorno de foco; sobre a faixa da marca usa --cor-marca-texto */
+  /* Dados (gráficos). Divergência e "não detalhado" se distinguem por textura e palavra, nunca por cor de alerta. */
+  --cor-dado-1:#3d6ea8;           /* série principal: 5,26:1 na superfície; 4,82:1 no fundo */
+  --cor-dado-2:#7a8594;           /* segunda série, "outros": 3,74:1; 3,43:1 */
+  --cor-dado-3:#2b3440;           /* terceira série: 12,59:1; 11,54:1; 2,39:1 contra dado-1 e 3,36:1 contra dado-2 */
+  --cor-dado-fundo:#e3e7ec;       /* trilho/base de barra (decorativo) */
+  --hachura:repeating-linear-gradient(135deg,transparent 0 3px,rgb(22 25 29 / .28) 3px 4px);
+  /* Tipografia */
+  --fonte-sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --fonte-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+  --tam-12:.75rem;    /* legenda, fonte, nota */
+  --tam-13:.8125rem;  /* rótulo de tabela, data-base */
+  --tam-15:.9375rem;  /* corpo e células */
+  --tam-16:1rem;      /* corpo no celular */
+  --tam-17:1.0625rem; /* h3, subtítulo */
+  --tam-21:1.3125rem; /* h2, valores da faixa de indicadores */
+  --tam-24:1.5rem;    /* h1 no celular */
+  --tam-28:1.75rem;   /* h1 */
+  --tam-36:2.25rem;   /* só o número-resposta da home */
+  --peso-normal:400;
+  --peso-forte:600;
+  --peso-marca:700;
+  --entrelinha:1.5;
+  --entrelinha-titulo:1.25;
+  --entrelinha-celula:1.35;
+  /* Espaço: múltiplos de 4 px */
+  --esp-1:4px;--esp-2:8px;--esp-3:12px;--esp-4:16px;--esp-5:24px;--esp-6:32px;--esp-7:48px;--esp-8:64px;
+  /* Grade e forma */
+  --largura-max:1180px;
+  --margem:16px;
+  --calha:24px;
+  --colunas:12;
+  --raio:2px;
+  --linha-tabela:36px;            /* densa; 44 px no celular */
+  --altura-faixa:48px;
+  --altura-ancoras:0px;           /* vira 44px quando a página tem barra de âncoras */
+  /* Movimento */
+  --duracao:160ms;
+  --curva:ease-out;
+}
+:root:has(.ancoras){--altura-ancoras:44px}
+
 @font-face{font-family:'IBM Plex Sans';src:url('/fonts/ibm-plex-sans-latin.woff2') format('woff2');font-style:normal;font-weight:100 700;font-display:swap}
-:root{color-scheme:light;--ink:#16191d;--muted:#4b5563;--brand:#0a2d5c;--brand-claro:#e8edf4;--line:#d5d9df;--line-leve:#e7eaee;--fundo:#f4f5f7;--branco:#fff;--zebra:#f8f9fa;--focus:#0a2d5c}
+@font-face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-latin-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+
+/* ---------- Base ------------------------------------------------------------------------------------------------ */
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:104px}
-body{margin:0;background:var(--fundo);color:var(--ink);font-family:'IBM Plex Sans',system-ui,Arial,sans-serif;font-size:15px;line-height:1.5}
-a{color:var(--brand);text-underline-offset:.2em}
+/* O cabeçalho fixo não pode cobrir o alvo de âncora nem o foco (WCAG 2.4.11). */
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--altura-faixa) + var(--altura-ancoras) + var(--esp-4))}
+body{margin:0;background:var(--cor-fundo);color:var(--cor-texto);font-family:var(--fonte-sans);font-size:var(--tam-15);line-height:var(--entrelinha)}
+a{color:var(--cor-marca);text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:focus-visible{outline:2px solid var(--cor-foco);outline-offset:2px}
 h1,h2,h3,p{margin-top:0}
-.shell{width:min(1180px,100% - 32px);margin-inline:auto}
-.skip{position:absolute;left:12px;top:-100px;background:var(--branco);padding:8px;z-index:20}.skip:focus{top:8px}
+code,.mono{font-family:var(--fonte-mono);font-size:var(--tam-12);font-weight:400;overflow-wrap:anywhere}
+.shell{width:min(var(--largura-max),100% - 2 * var(--margem));margin-inline:auto}
+.skip{position:absolute;left:var(--esp-3);top:-100px;background:var(--cor-superficie);padding:var(--esp-2);z-index:20}.skip:focus{top:var(--esp-2)}
+.so-leitor{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Algarismos tabulares e de altura de caixa-alta em todo número (a Plex já desenha assim; a regra cobre a fonte de
+   reserva enquanto a Plex carrega). */
+.numero,.indicadores dd,.ficha dd,.num{font-variant-numeric:tabular-nums lining-nums}
 
-/* Cabeçalho fixo: faixa institucional e navegação em texto. */
-.topo{position:sticky;top:0;z-index:10;background:var(--branco);border-bottom:1px solid var(--line)}
-.faixa{background:var(--brand);color:#fff}
-.faixa .shell{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
-.marca{color:#fff;text-decoration:none;font-weight:700;font-size:16px;letter-spacing:-.01em}
-.faixa span{font-size:12px;color:#d7e0ec}
-.navegacao{display:flex;gap:22px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
-.navegacao a{display:inline-block;padding:11px 0 9px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}
-.navegacao a:hover,.navegacao a:focus-visible{border-bottom-color:var(--brand);color:var(--brand)}
+/* ---------- Grade: 12 colunas até 1180 px; 4 no celular ------------------------------------------------------- */
+.grade{display:grid;grid-template-columns:repeat(var(--colunas),minmax(0,1fr));column-gap:var(--calha)}
+.grade>*{grid-column:1/-1;min-width:0}
+.col-3{grid-column:span 3}.col-4{grid-column:span 4}.col-6{grid-column:span 6}.col-8{grid-column:span 8}.col-12{grid-column:1/-1}
 
-/* Identificação do produto. */
-.produto{padding:22px 0 14px}
-.produto .tipo{font-size:13px;color:var(--muted);margin:0 0 2px}
-h1{font-size:28px;line-height:1.2;letter-spacing:-.01em;margin:0}
-h1 small{display:block;font-size:17px;font-weight:400;color:var(--muted);letter-spacing:0;margin-top:2px}
+/* ---------- Cabeçalho fixo: faixa institucional e barra de âncoras -------------------------------------------- */
+.topo{position:sticky;top:0;z-index:10;background:var(--cor-superficie);border-bottom:1px solid var(--cor-filete)}
+.faixa{background:var(--cor-marca);color:var(--cor-marca-texto)}
+.faixa .shell{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-4);min-height:var(--altura-faixa)}
+.faixa :focus-visible{outline-color:var(--cor-marca-texto)}
+.marca{color:var(--cor-marca-texto);text-decoration:none;font-weight:var(--peso-marca);font-size:var(--tam-16);letter-spacing:-.01em;white-space:nowrap}
+.site-nav{display:flex;gap:var(--esp-5);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.site-nav a{color:var(--cor-marca-texto);font-size:var(--tam-13);font-weight:var(--peso-forte);text-decoration:none;padding:var(--esp-3) 0;border-bottom:2px solid transparent;display:inline-block}
+.site-nav a:hover,.site-nav a[aria-current="page"]{border-bottom-color:var(--cor-marca-texto)}
+.ancoras .shell{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-2) var(--esp-5)}
+.ancoras ul{display:flex;gap:var(--esp-5);margin:0;padding:0;list-style:none;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;min-width:0}
+.ancoras a{display:inline-block;padding:10px 0 8px;font-size:var(--tam-15);font-weight:var(--peso-forte);color:var(--cor-texto);text-decoration:none;border-bottom:2px solid transparent}
+.ancoras a:hover,.ancoras a:focus-visible{border-bottom-color:var(--cor-marca);color:var(--cor-marca)}
+.ancoras .as-of{margin:0;font-size:var(--tam-12);color:var(--cor-texto-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ancoras .as-of strong{color:var(--cor-texto);font-weight:var(--peso-forte)}
 
-/* Faixa de indicadores, como num extrato. */
-.indicadores{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--branco);border:1px solid var(--line);border-top:3px solid var(--brand)}
-.indicadores div{padding:12px 16px;border-right:1px solid var(--line-leve);min-width:0}
-.indicadores div:last-child{border-right:0}
-dt{font-size:12px;font-weight:600;color:var(--muted)}
+/* ---------- Identificação do produto ---------------------------------------------------------------------------- */
+.produto{padding:var(--esp-5) 0 var(--esp-4)}
+.produto .tipo{font-size:var(--tam-13);color:var(--cor-texto-2);margin:0 0 2px}
+h1{font-size:var(--tam-28);line-height:var(--entrelinha-titulo);letter-spacing:-.01em;margin:0}
+h1 small{display:block;font-size:var(--tam-17);font-weight:var(--peso-normal);color:var(--cor-texto-2);letter-spacing:0;margin-top:2px}
+
+/* ---------- Faixa de indicadores, como num extrato -------------------------------------------------------------- */
+.indicadores{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--cor-superficie);border:1px solid var(--cor-filete);border-top:3px solid var(--cor-marca)}
+.indicadores>div{padding:var(--esp-3) var(--esp-4);border-right:1px solid var(--cor-filete-leve);min-width:0}
+.indicadores>div:last-child{border-right:0}
+dt{font-size:var(--tam-12);font-weight:var(--peso-forte);color:var(--cor-texto-2)}
 dd{margin:2px 0 0}
-.indicadores dd{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;overflow-wrap:anywhere}
-.indicadores .nota,dd.nota{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:0;line-height:1.4}
+.indicadores dd{font-size:var(--tam-21);font-weight:var(--peso-forte);letter-spacing:-.01em;overflow-wrap:anywhere;line-height:var(--entrelinha-titulo)}
+.indicadores .nota,dd.nota,.indicadores .as-of{font-size:var(--tam-12);font-weight:var(--peso-normal);color:var(--cor-texto-2);letter-spacing:0;line-height:1.4}
+.indicadores .as-of{margin-top:var(--esp-1)}
 
-/* Seções em painéis brancos com borda fina. */
-.secao{background:var(--branco);border:1px solid var(--line);padding:20px;margin:16px 0}
-.secao-cab{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
-h2{font-size:19px;line-height:1.3;margin:0}
-.data-base{font-size:13px;color:var(--muted)}
-.data-base strong{color:var(--ink);font-weight:600}
-h3,.sub{font-size:15px;font-weight:600;margin:18px 0 8px}
-.rotulo{font-size:12px;color:var(--muted);font-weight:600;margin:0}
-.selo{display:inline-block;font-size:12px;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:0 6px;background:var(--branco);white-space:nowrap}
-.selo-div{display:inline-block;font-size:12px;font-weight:600;color:var(--ink);border:1px solid var(--muted);border-radius:2px;padding:0 6px;background:var(--zebra)}
-.muted,.legenda,.result{font-size:13px;color:var(--muted)}
-.legenda{margin:10px 0 0}
+/* ---------- Seções em painéis brancos com borda fina ------------------------------------------------------------ */
+.secao{background:var(--cor-superficie);border:1px solid var(--cor-filete);padding:var(--esp-5);margin:var(--esp-4) 0}
+.secao-cab{display:flex;justify-content:space-between;align-items:baseline;gap:6px var(--esp-4);flex-wrap:wrap;border-bottom:1px solid var(--cor-filete);padding-bottom:var(--esp-3);margin-bottom:var(--esp-4)}
+h2{font-size:var(--tam-21);line-height:var(--entrelinha-titulo);margin:0}
+.data-base{font-size:var(--tam-13);color:var(--cor-texto-2)}
+.data-base strong{color:var(--cor-texto);font-weight:var(--peso-forte)}
+h3,.sub{font-size:var(--tam-17);font-weight:var(--peso-forte);line-height:var(--entrelinha-titulo);margin:var(--esp-5) 0 var(--esp-2)}
+.rotulo{font-size:var(--tam-12);color:var(--cor-texto-2);font-weight:var(--peso-forte);margin:0}
+.muted,.legenda,.result{font-size:var(--tam-13);color:var(--cor-texto-2)}
+.legenda{margin:var(--esp-3) 0 0}
 .result{margin:0 0 6px}
-.notice{padding:10px 12px;background:var(--zebra);border:1px solid var(--line);border-left:3px solid var(--brand);font-size:14px}
-.notice p{margin:6px 0 0}
 
-/* Ficha técnica: chave-valor. */
-.ficha{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
-.ficha div{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:12px;padding:7px 0;border-bottom:1px solid var(--line-leve);font-size:14px}
-.ficha dt{font-size:13px}
-.ficha dd{margin:0;font-variant-numeric:tabular-nums}
+/* Selo: palavra com moldura, nunca só cor. A variante de divergência e a de ausência levam textura. */
+.selo{display:inline-block;font-size:var(--tam-12);font-weight:var(--peso-forte);line-height:1.5;color:var(--cor-texto);border:1px solid var(--cor-borda-controle);border-radius:var(--raio);padding:0 6px;background:var(--cor-superficie);white-space:nowrap;vertical-align:baseline}
+.selo-marca{border-color:var(--cor-marca);color:var(--cor-marca)}
+.selo-ausente{border-style:dashed;color:var(--cor-texto-2)}
+.selo-divergencia{background:var(--cor-superficie) var(--hachura)}
+.selo-divergencia>span{background:var(--cor-superficie);padding:0 2px}
 
-/* Tabelas densas. */
-.table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
-th,td{padding:7px 10px;border-bottom:1px solid var(--line-leve);vertical-align:top}
-thead th{background:#eef0f3;color:var(--muted);font-size:12px;font-weight:600;border-bottom:1px solid var(--line);white-space:nowrap}
-tbody tr:nth-child(even){background:var(--zebra)}
-tbody tr:hover{background:var(--brand-claro)}
-tbody th{font-weight:600}
-tbody th small,td small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
-tfoot td,tfoot th{font-weight:600;border-top:1px solid var(--line);border-bottom:0}
-.numero{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fixa{position:sticky;left:0;z-index:1;background:var(--branco);box-shadow:1px 0 0 var(--line-leve)}
-tbody tr:nth-child(even) .fixa{background:var(--zebra)}
-tbody tr:hover .fixa{background:var(--brand-claro)}
-thead .fixa{background:#eef0f3}
+/* Aviso neutro: borda esquerda na cor da marca, nunca amarelo nem vermelho. */
+.aviso,.notice{padding:var(--esp-3) var(--esp-3);background:var(--cor-superficie-2);border:1px solid var(--cor-filete);border-left:3px solid var(--cor-marca);font-size:var(--tam-15);margin:0 0 var(--esp-4)}
+.aviso p,.notice p{margin:6px 0 0}
+.aviso>:first-child{margin-top:0}
+.aviso ul{margin:6px 0 0;padding-left:18px;font-size:var(--tam-13)}
+
+/* ---------- Ficha técnica: chave-valor ------------------------------------------------------------------------- */
+.ficha{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--calha)}
+.ficha-1{grid-template-columns:minmax(0,1fr)}
+.ficha>div{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:var(--esp-3);padding:var(--esp-2) 0;border-bottom:1px solid var(--cor-filete-leve);font-size:var(--tam-15)}
+.ficha dt{font-size:var(--tam-13)}
+.ficha dd{margin:0}
+
+/* ---------- Linha de fonte: Fonte · Competência · Coletado em · Licença ---------------------------------------- */
+.linha-fonte{font-size:var(--tam-12);color:var(--cor-texto-2);margin:var(--esp-2) 0 0;line-height:1.5}
+.linha-fonte>span+span::before{content:" · ";color:var(--cor-texto-2)}
+.linha-fonte strong{font-weight:var(--peso-forte);color:var(--cor-texto)}
+
+/* ---------- Tabelas densas -------------------------------------------------------------------------------------- */
+/* position:relative prende o texto só para leitor de tela (absoluto) dentro da região rolável: sem isso ele alarga a página. */
+.table-wrap{position:relative;overflow-x:auto;max-width:100%;border:1px solid var(--cor-filete)}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:var(--tam-15);line-height:var(--entrelinha-celula)}
+caption{caption-side:top;text-align:left;font-size:var(--tam-13);font-weight:var(--peso-forte);color:var(--cor-texto);padding:var(--esp-2) var(--esp-3)}
+th,td{padding:var(--esp-2) var(--esp-3);border-bottom:1px solid var(--cor-filete-leve);vertical-align:top}
+thead th{background:var(--cor-superficie-3);color:var(--cor-texto-2);font-size:var(--tam-12);font-weight:var(--peso-forte);border-bottom:1px solid var(--cor-filete);white-space:nowrap;vertical-align:bottom}
+thead th .unidade-inline{font-weight:var(--peso-normal)}
+tbody tr:nth-child(even){background:var(--cor-superficie-2)}
+tbody tr:hover{background:var(--cor-marca-claro)}
+tbody th{font-weight:var(--peso-forte)}
+tbody th small,td small{display:block;font-size:var(--tam-12);font-weight:var(--peso-normal);color:var(--cor-texto-2)}
+tfoot td,tfoot th{font-weight:var(--peso-forte);border-top:1px solid var(--cor-filete);border-bottom:0;background:var(--cor-superficie-3)}
+.numero{text-align:right;white-space:nowrap}
+.fixa{position:sticky;left:0;z-index:1;background:var(--cor-superficie);box-shadow:1px 0 0 var(--cor-filete-leve)}
+tbody tr:nth-child(even) .fixa{background:var(--cor-superficie-2)}
+tbody tr:hover .fixa{background:var(--cor-marca-claro)}
+thead .fixa,tfoot .fixa{background:var(--cor-superficie-3)}
 .densa td,.densa th{white-space:nowrap}
 .densa .quebra{white-space:normal;min-width:11em}
 .densa .quebra-larga{white-space:normal;min-width:19em}
-.posicao-pdf{font-size:11px;color:var(--muted);white-space:nowrap}
+.posicao-pdf{font-size:var(--tam-12);color:var(--cor-texto-2);white-space:nowrap}
 .bloco{display:block}
-code{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
 
-/* Formulários e botões. */
-.tools{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin:10px 0}
-.tools div{display:grid;gap:3px;min-width:0}
-label{font-weight:600;font-size:13px}
-input,select{padding:7px 9px;font:inherit;font-size:14px;border:1px solid #8a94a3;border-radius:2px;background:var(--branco);color:var(--ink)}
+/* ---------- Painel "ver origem": disclosure nativo, a microinteração-assinatura -------------------------------- */
+.origem{position:relative;display:block;white-space:normal}
+.origem+.origem{margin-top:var(--esp-1)}
+.origem>summary{display:inline-flex;align-items:center;gap:var(--esp-1);min-height:24px;font-size:var(--tam-13);font-weight:var(--peso-forte);color:var(--cor-marca);list-style:none;white-space:nowrap}
+.origem>summary::-webkit-details-marker{display:none}
+.origem>summary::before{content:"";width:0;height:0;border-left:5px solid currentColor;border-block:4px solid transparent;transition:transform var(--duracao) var(--curva)}
+.origem[open]>summary::before{transform:rotate(90deg)}
+.origem>summary .origem-rotulo{text-decoration:underline;text-underline-offset:.2em}
+.origem-corpo{margin:var(--esp-1) 0 var(--esp-2);padding:var(--esp-2) var(--esp-3);border-left:2px solid var(--cor-marca);background:var(--cor-superficie);width:22em;max-width:calc(100vw - 9em);font-size:var(--tam-13);line-height:1.4;font-weight:var(--peso-normal);color:var(--cor-texto)}
+.origem[open]>.origem-corpo{animation:origem-abre var(--duracao) var(--curva)}
+.origem-corpo dl{margin:0;display:grid;grid-template-columns:minmax(6.5em,auto) minmax(0,1fr);gap:2px var(--esp-3)}
+.origem-corpo dt{font-size:var(--tam-12);font-weight:var(--peso-forte);color:var(--cor-texto-2)}
+.origem-corpo dd{margin:0;overflow-wrap:anywhere}
+.origem-corpo .abrir{display:inline-block;margin-top:var(--esp-2);font-weight:var(--peso-forte)}
+@keyframes origem-abre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* Chegou por âncora: destaque breve da linha de destino (linha de tabela, entrada recolhível, item marcado). */
+tr:target>*,details:target,li:target,.destino:target{animation:destaque 1s var(--curva)}
+@keyframes destaque{from{background-color:var(--cor-marca-claro)}}
+
+/* ---------- Formulários e botões -------------------------------------------------------------------------------- */
+.tools{display:flex;gap:var(--esp-3);align-items:flex-end;flex-wrap:wrap;margin:var(--esp-3) 0}
+.tools div{display:grid;gap:var(--esp-1);min-width:0}
+label{font-weight:var(--peso-forte);font-size:var(--tam-13)}
+input,select{min-height:36px;padding:6px var(--esp-2);font:inherit;font-size:var(--tam-15);border:1px solid var(--cor-borda-controle);border-radius:var(--raio);background:var(--cor-superficie);color:var(--cor-texto)}
 input{width:min(260px,100%)}
-.credito-buscar{min-height:36px;padding:6px 16px;border:1px solid var(--brand);border-radius:2px;background:var(--brand);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.credito-buscar:hover{background:#071f40}
-summary{color:var(--brand);cursor:pointer;font-weight:600;font-size:14px;width:fit-content;padding-block:4px}
-.historico{margin-top:12px}
+.credito-buscar,.botao{min-height:36px;padding:6px var(--esp-4);border:1px solid var(--cor-marca);border-radius:var(--raio);background:var(--cor-marca);color:var(--cor-marca-texto);font:inherit;font-size:var(--tam-15);font-weight:var(--peso-forte);cursor:pointer}
+.credito-buscar:hover,.botao:hover{background:var(--cor-marca-forte)}
+.botao-secundario{min-height:36px;padding:6px var(--esp-4);border:1px solid var(--cor-marca);border-radius:var(--raio);background:var(--cor-superficie);color:var(--cor-marca);font:inherit;font-size:var(--tam-15);font-weight:var(--peso-forte);cursor:pointer}
+.botao-secundario:hover{background:var(--cor-marca-claro)}
+summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font-size:var(--tam-15);width:fit-content;padding-block:var(--esp-1)}
+.historico{margin-top:var(--esp-3)}
 
-/* Divergências: lista recolhível, os dois lados lado a lado. */
-.divergencias{border-top:1px solid var(--line)}
-.divergencia{border-bottom:1px solid var(--line-leve);padding:6px 0}
-.divergencia summary{width:auto;color:var(--ink);font-weight:600}
-.tipo-div{font-weight:400;color:var(--muted)}
-.lados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;font-size:14px;margin:8px 0 6px}
-.lados h3{margin:0 0 4px;font-size:13px;color:var(--muted)}
-.lados p{margin:0 0 4px}
-.lados ul{margin:4px 0;padding-left:18px;font-size:13px}
+/* ---------- Divergências: lista recolhível, os dois lados lado a lado ------------------------------------------- */
+.divergencias{border-top:1px solid var(--cor-filete)}
+.divergencia{border-bottom:1px solid var(--cor-filete-leve);padding:6px 0}
+.divergencia>summary{width:auto;color:var(--cor-texto);font-weight:var(--peso-forte)}
+.tipo-div{font-weight:var(--peso-normal);color:var(--cor-texto-2)}
+.lados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--esp-3) var(--calha);font-size:var(--tam-15);margin:var(--esp-2) 0 6px}
+.lados h3{margin:0 0 var(--esp-1);font-size:var(--tam-13);color:var(--cor-texto-2)}
+.lados p{margin:0 0 var(--esp-1)}
+.lados ul{margin:var(--esp-1) 0;padding-left:18px;font-size:var(--tam-13)}
 
 /* Linha do tempo e comparador usam as mesmas tabelas. */
-.sem-relatorio td,.sem-relatorio th{color:var(--muted)}
+.sem-relatorio td,.sem-relatorio th{color:var(--cor-texto-2)}
 
-/* Fontes e rodapé institucional. */
-.sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.sources div{border-top:1px solid var(--line);padding-top:8px}
-.sources a{font-weight:600}
-.sources p{margin:3px 0 10px;color:var(--muted);font-size:13px}
-.atribuicao{font-size:14px;padding:10px 12px;border:1px solid var(--line);background:var(--zebra)}
-.rodape{margin-top:24px;background:#e9ecf0;border-top:1px solid var(--line);font-size:13px;color:var(--ink)}
-.rodape .shell{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:20px 0}
-.rodape h2{font-size:13px;margin:0 0 4px}
-.rodape p{margin:0 0 4px;color:var(--muted)}
+/* ---------- Fontes e rodapé institucional ----------------------------------------------------------------------- */
+.sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--esp-4)}
+.sources div{border-top:1px solid var(--cor-filete);padding-top:var(--esp-2)}
+.sources a{font-weight:var(--peso-forte)}
+.sources p{margin:var(--esp-1) 0 var(--esp-3);color:var(--cor-texto-2);font-size:var(--tam-13)}
+.atribuicao{font-size:var(--tam-15);padding:var(--esp-3);border:1px solid var(--cor-filete);background:var(--cor-superficie-2)}
+.rodape{margin-top:var(--esp-5);background:var(--cor-rodape);border-top:1px solid var(--cor-filete);font-size:var(--tam-13);color:var(--cor-texto)}
+.rodape .grade{padding:var(--esp-5) 0;row-gap:var(--esp-4)}
+.rodape h2{font-size:var(--tam-13);margin:0 0 var(--esp-1)}
+.rodape p{margin:0 0 var(--esp-1);color:var(--cor-texto-2)}
 
+/* Look-through: linhas "via fundo" recuadas sob o emissor, casos de recuperação. */
+.via th,.via td{font-weight:var(--peso-normal);color:var(--cor-texto-2);font-size:var(--tam-13)}
+.recuo{padding-left:var(--esp-3);display:inline-block}
+.indice{display:flex;flex-wrap:wrap;gap:var(--esp-1) var(--esp-4);font-size:var(--tam-15);font-weight:var(--peso-forte);margin-top:var(--esp-2)}
+.docs summary{font-size:var(--tam-13);font-weight:var(--peso-normal)}
+.ligacao{border-top:1px solid var(--cor-filete);padding-top:var(--esp-1);margin-top:var(--esp-4)}
+.ligacao:first-of-type{border-top:0;margin-top:0}
+.lacunas{margin-top:var(--esp-3)}
+.densa .nome-fundo{white-space:normal;min-width:15em;max-width:22em}
+
+/* ---------- Celular: 4 colunas, margem 16 px, corpo 16 px, linha de tabela 44 px ------------------------------- */
 @media(max-width:760px){
-  body{font-size:14px}
-  html{scroll-padding-top:96px}
-  .faixa span{display:none}
-  .navegacao{gap:16px}
-  h1{font-size:24px}
+  :root{--colunas:4;--calha:16px;--linha-tabela:44px;--altura-faixa:44px}
+  :root:has(.ancoras){--altura-ancoras:44px}
+  body{font-size:var(--tam-16)}
+  .col-3,.col-4,.col-6,.col-8{grid-column:1/-1}
+  .col-m-2{grid-column:span 2}
+  .faixa .shell{gap:var(--esp-3)}
+  .marca{font-size:var(--tam-15)}
+  .site-nav{gap:var(--esp-3)}
+  .site-nav .longo{display:none}
+  .ancoras .as-of{display:none}
+  .ancoras ul{gap:var(--esp-4)}
+  h1{font-size:var(--tam-24)}
   .indicadores{grid-template-columns:1fr 1fr}
-  .indicadores dd{font-size:18px;overflow-wrap:normal}
-  .indicadores div:first-child{grid-column:1/-1;border-right:0}
-  .indicadores div:nth-child(3){border-right:0}
-  .indicadores div:nth-child(2){border-right:1px solid var(--line-leve)}
-  .indicadores div:nth-child(-n+3){border-bottom:1px solid var(--line-leve)}
-  .indicadores div:last-child{grid-column:1/-1}
-  .secao{padding:14px 12px;margin:12px 0}
+  .indicadores dd{font-size:var(--tam-17);overflow-wrap:normal}
+  .indicadores>div:first-child{grid-column:1/-1;border-right:0}
+  .indicadores>div:nth-child(3){border-right:0}
+  .indicadores>div:nth-child(2){border-right:1px solid var(--cor-filete-leve)}
+  .indicadores>div:nth-child(-n+3){border-bottom:1px solid var(--cor-filete-leve)}
+  .indicadores>div:last-child{grid-column:1/-1}
+  .secao{padding:var(--esp-4) var(--esp-3);margin:var(--esp-3) 0}
   .ficha{grid-template-columns:1fr}
-  table{font-size:13px}
-  th,td{padding:6px 8px}
+  table{font-size:var(--tam-15)}
+  th,td{padding:var(--esp-3) var(--esp-2)}
+  thead th{padding-block:var(--esp-2)}
   .lados{grid-template-columns:1fr}
   .sources{grid-template-columns:1fr;gap:0}
-  .rodape .shell{grid-template-columns:1fr}
+  .densa .nome-fundo{min-width:10em;max-width:12em}
 }
 @media(max-width:540px){#carteira .detail-col{display:none}#carteira table{min-width:310px}#carteira .numero{white-space:nowrap}
-  .tools{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:9px}.tools input,.tools select{width:100%;min-width:0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-
-/* Look-through: linhas "via fundo" recuadas sob o emissor, índice da página, casos de recuperação. */
-.via th,.via td{font-weight:400;color:var(--muted);font-size:13px}
-.recuo{padding-left:14px;display:inline-block}
-.indice{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;font-weight:600;margin-top:8px}
-.docs summary{font-size:13px;font-weight:400}
-.ligacao{border-top:1px solid var(--line);padding-top:4px;margin-top:14px}
-.ligacao:first-of-type{border-top:0;margin-top:0}
-.lacunas{margin-top:12px}
-.lacunas ul{margin:6px 0 0;padding-left:18px;font-size:13px}
-.botao-secundario{min-height:36px;padding:6px 16px;border:1px solid var(--brand);border-radius:2px;background:var(--branco);color:var(--brand);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.botao-secundario:hover{background:var(--brand-claro)}
-.densa .nome-fundo{white-space:normal;min-width:15em;max-width:22em}
-@media(max-width:760px){.densa .nome-fundo{min-width:10em;max-width:12em}}
+  .tools{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--esp-2)}.tools input,.tools select{width:100%;min-width:0}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  /* O destaque do destino fica estático. */
+  tr:target>*,details:target,li:target,.destino:target{background-color:var(--cor-marca-claro)}
+}
