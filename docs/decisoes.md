@@ -151,4 +151,7 @@ celular, as tabelas largas rolam na horizontal com a primeira coluna fixa; a ord
 texto, para o top 5, a data do dado e o link do documento caberem na primeira tela.
 
 **Próximo passo da direção visual.** O [briefing de design](design/briefing.md) (05/12/2026) mantém esta direção e
-a detalha para inscrição em prêmios: tese, referências, critérios dos júris e metas por cargo.
+a detalha para inscrição em prêmios: tese, referências, critérios dos júris e metas por cargo. O
+[Design System](design/sistema.md) (05/12/2026) põe essa direção em tokens (cores com contraste medido, escala
+tipográfica, espaço em múltiplos de 4, grade de 12/4 colunas) e em componentes compartilhados (linha de fonte,
+"ver origem", tabela de dados, faixa de indicadores, ficha chave-valor, selo e aviso).
