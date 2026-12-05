@@ -1,10 +1,17 @@
 import { preload } from 'react-dom';
+import { SITE, baseDoSite } from './metadados.mjs';
 import './site.css';
 
+// Ícones: app/icon.svg (vetorial) e app/favicon.ico (16, 32 e 48 px), servidos pelo Next a partir dos arquivos.
 export const metadata = {
-  title: 'RURA11 | De Olho no Fundo',
-  description: 'Ficha patrimonial e fontes oficiais do RURA11.',
+  metadataBase: baseDoSite(),
+  title: { default: SITE, template: '%s | ' + SITE },
+  description: 'Ficha de Fiagro com a fonte de cada número: devedores, look-through e divergências entre documentos oficiais.',
+  applicationName: SITE,
+  formatDetection: { telephone: false },
 };
+
+export const viewport = { themeColor: '#0a2d5c', colorScheme: 'light' };
 
 export default function Layout({ children }) {
   // Só a fonte principal é pré-carregada; a Plex Mono (identificadores) baixa quando aparece um <code>.
