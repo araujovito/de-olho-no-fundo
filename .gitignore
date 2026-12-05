@@ -8,3 +8,4 @@ data/raw/
 .DS_Store
 .idea/
 .vscode/
+**/.jqwik-database
