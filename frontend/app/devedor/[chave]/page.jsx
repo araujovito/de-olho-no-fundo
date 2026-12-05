@@ -1,14 +1,27 @@
 import Aviso from '../../componentes/Aviso';
 import PainelOrigem from '../../componentes/PainelOrigem';
 import Selo from '../../componentes/Selo';
+import LinhaDeFonte from '../../componentes/LinhaDeFonte';
 import TabelaDados from '../../componentes/TabelaDados';
 import Moldura, { ultimaColeta } from '../../moldura';
 import { consultar } from '../../api.mjs';
+import { LinhaDoTempoDevedor, linhaDoTempo } from '../../graficos/index.mjs';
 import { chaveValida, competencia, linkPagina, milhoes, montarLinhaDoTempo, situacaoNoMes } from '../../devedores.mjs';
+import { metadados } from '../../metadados.mjs';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = { title: 'Linha do tempo do devedor | RURA11 | De Olho no Fundo' };
+const consultarLinha = chave => chaveValida(chave)
+  ? consultar('/api/fundos/rura11/devedores/' + chave + '/linha-do-tempo') : Promise.resolve({ modo: 'ausente' });
+
+export async function generateMetadata({ params }) {
+  const { chave } = await params;
+  const { dados } = await consultarLinha(chave);
+  const nome = dados?.nome ?? 'Devedor';
+  return metadados({ titulo: nome + ': % do PL do RURA11 mês a mês',
+    descricao: `Quanto ${nome} representa no patrimônio do RURA11 em cada Relatório Gerencial aceito, com a página e a linha de cada número; mês sem relatório aceito aparece como tal.`,
+    caminho: '/devedor/' + chave, imagem: 'ficha' });
+}
 
 const numero = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 const valor = v => Number.isFinite(v) ? numero.format(v) : '–';
@@ -49,10 +62,10 @@ function Linha({ i }) {
 
 export default async function LinhaDoTempo({ params }) {
   const { chave } = await params;
-  const resposta = chaveValida(chave)
-    ? await consultar('/api/fundos/rura11/devedores/' + chave + '/linha-do-tempo') : { modo: 'ausente' };
+  const resposta = await consultarLinha(chave);
   const dados = resposta.dados;
   const itens = montarLinhaDoTempo(dados);
+  const ultimo = [...itens].reverse().find(i => i.situacao === 'PRESENTE' && i.relatorio);
   const atualizacao = ultimaColeta((dados?.pontos ?? []).map(p => p.relatorio?.coletadoEm));
   return <Moldura atualizacao={atualizacao} pagina="ficha">
     <div className="produto">
@@ -68,6 +81,11 @@ export default async function LinhaDoTempo({ params }) {
         <span className="data-base">Relatórios Gerenciais aceitos · {itens.length ? intervalo({ de: itens[0].de, ate: itens.at(-1).ate }) : ''}</span></div>
       <p className="muted">Valor e % do PL como impressos em cada Relatório Gerencial. Entrada e saída são as que a série de
         relatórios aceitos mostra; mês sem relatório aceito aparece como tal, não como ausência.</p>
+      <LinhaDoTempoDevedor {...linhaDoTempo(dados)} titulo={`${dados.nome}: % do PL mês a mês`}
+        fonte={ultimo && <LinhaDeFonte documento="Relatório Gerencial" url={ultimo.relatorio?.url}
+          id={ultimo.relatorio?.documentoId} competencia={ultimo.de} coletadoEm={ultimo.relatorio?.coletadoEm}
+          proximo="o mês seguinte, um documento por mês (links de cada mês na tabela)" />} />
+      <h3>Mês a mês, com a origem de cada número</h3>
       {dados.periodos?.map((p, n) => <p key={n} className="legenda">
         Período {n + 1}: {p.entradaObservada ? 'entrada em ' + competencia(p.entrada) + ' (fora do relatório em ' + competencia(p.ausenteAntesEm) + ')'
           : 'já estava no primeiro relatório lido (' + competencia(p.entrada) + ')'}; última presença em {competencia(p.ultimaPresenca)}

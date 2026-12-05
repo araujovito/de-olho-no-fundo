@@ -6,13 +6,55 @@ import TabelaDados from '../componentes/TabelaDados';
 import Moldura, { ultimaColeta } from '../moldura';
 import { consultar } from '../api.mjs';
 import { linkDocumento } from '../devedores.mjs';
+import { DecomposicaoPl, decomposicaoDoLookThrough } from '../graficos/index.mjs';
+import { metadados } from '../metadados.mjs';
+import { respostaDoPl } from '../narrativa.mjs';
 import { cnpjFormatado, competencia, descreverCaminho, detalheLegivel, devedoresLookThroughValidos, emMilhoes,
   escolherCompetencia, evidencias, linhasDeEmissores, linhasNaoDetalhadas, motivoCurto, partesDoResumo, pct, resumoValido, situacaoDoVeiculo,
   somaConfere } from '../lookthrough.mjs';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = { title: 'Look-through | RURA11 | De Olho no Fundo' };
+export const metadata = metadados({
+  titulo: 'Look-through do RURA11: os Fiagros dentro do Fiagro',
+  descricao: 'Como o patrimônio do RURA11 se divide entre carteira direta, cotas de outros Fiagros abertas até o emissor e o que não pôde ser detalhado, por competência da CDA, com o nó do XML de cada parcela.',
+  caminho: '/lookthrough', imagem: 'lookthrough',
+});
+
+const pct1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** O PL em cinco partes, em R$ (competência escolhida) e em % (todas as competências publicadas). */
+function Divisao({ respostas, selecionada }) {
+  const porMes = respostas.filter(r => r?.modo === 'api' && r.dados).map(r => r.dados)
+    .sort((a, b) => a.competencia.localeCompare(b.competencia));
+  const competencias = porMes.map(decomposicaoDoLookThrough).filter(Boolean);
+  const escolhida = porMes.find(r => r.competencia === selecionada);
+  const r = escolhida ? respostaDoPl(escolhida) : null;
+  return <section id="divisao" className="secao" aria-labelledby="titulo-divisao">
+    <div className="secao-cab"><h2 id="titulo-divisao">Como o PL se divide</h2>
+      {competencias.length > 0 && <span className="data-base">{competencias.length} competências da CDA · R$ e % do PL</span>}</div>
+    {competencias.length === 0 ? <Aviso>{respostas.some(x => x?.modo === 'erro')
+      ? 'Não foi possível consultar a divisão do PL por devedor agora.'
+      : 'Não há divisão do PL por devedor publicada. Nenhum valor foi estimado.'}</Aviso> : <>
+      {r && <p className="resposta"><strong className="num-resposta">{pct1.format(r.percentual)}% do PL</strong>{' '}
+        chega a um devedor com nome em {competencia(escolhida.competencia)}; a parte indireta
+        {r.percentualAteEmissor !== null ? ' (' + pct1.format(r.percentualAteEmissor) + '% do PL)' : ''} para no emissor.</p>}
+      <DecomposicaoPl competencias={competencias} destaque={selecionada}
+        titulo={`Como o PL se divide: ${competencia(competencias[0].competencia)} a ${competencia(competencias.at(-1).competencia)}`}
+        fonte={escolhida && <>
+          <LinhaDeFonte documento="CDA do RURA11" url={linkDocumento(escolhida.documentoCdaRaiz)} id={escolhida.documentoCdaRaiz}
+            competencia={escolhida.competencia} coletadoEm={escolhida.coletadoEmCdaRaiz} />
+          <LinhaDeFonte documento="Relatório Gerencial" url={linkDocumento(escolhida.documentoRelatorioRaiz)}
+            id={escolhida.documentoRelatorioRaiz} competencia={escolhida.competencia} />
+        </>} />
+      {r?.indiretaParaNoEmissor && <Aviso role="note" titulo="Por que &quot;Indireta, com devedor&quot; é R$ 0,00.">
+        A CDA de cada Fiagro investido diz o emissor de cada título, não o devedor. O nome do devedor só aparece no
+        Relatório Gerencial, e nenhum fundo investido pelo RURA11 publica Relatório Gerencial no Fundos.NET. A parte
+        indireta, então, chega ao emissor declarado e para nele. É o que os documentos permitem afirmar hoje, não uma
+        falha de leitura.</Aviso>}
+    </>}
+  </section>;
+}
 
 const BASE = '/api/fundos/rura11/lookthrough';
 const LIMITE_EMISSORES = 20;
@@ -205,6 +247,7 @@ export default async function PaginaLookThrough({ searchParams }) {
     consultar(BASE + '/' + selecionada + '/nao-detalhado'), consultar(BASE + '/' + selecionada + '/ligacoes-de-recuperacao'),
     consultar(BASE + '/' + selecionada + '/devedores'),
   ]) : [];
+  const divisoes = await Promise.all(meses.map(m => m === selecionada ? devedores : consultar(BASE + '/' + m + '/devedores')));
   const r = resumo?.modo === 'api' && resumoValido(resumo.dados) ? resumo.dados : null;
   const nomes = Object.fromEntries((naoDetalhado?.dados?.parcelas ?? []).filter(p => p.cnpjFundo && p.nomeFundo)
     .map(p => [p.cnpjFundo, p.nomeFundo]));
@@ -212,7 +255,7 @@ export default async function PaginaLookThrough({ searchParams }) {
     if (f.cnpjFundo && f.nomeFundo) nomes[f.cnpjFundo] ??= f.nomeFundo;
   const atualizacao = ultimaColeta(vigente?.coletadoEm, r?.indiretaDetalhada?.fonte?.coletadoEmAte,
     r?.indiretaNaoDetalhada?.fonte?.coletadoEmAte);
-  const secoes = selecionada ? [['#resumo', 'Resumo'],
+  const secoes = selecionada ? [['#divisao', 'Divisão do PL'], ['#resumo', 'Resumo'],
     ...(devedores?.modo === 'api' && devedoresLookThroughValidos(devedores.dados) ? [['#devedores-lookthrough', 'Por devedor']] : []),
     ['#emissores', 'Por emissor declarado'], ['#nao-detalhado', 'Não detalhado'], ['#recuperacao', 'Casos de recuperação']] : [];
   return <Moldura atualizacao={atualizacao} pagina="lookthrough" secoes={secoes}
@@ -221,7 +264,7 @@ export default async function PaginaLookThrough({ searchParams }) {
       <p className="tipo">RURA11 · look-through</p>
       <h1>Fiagros dentro do Fiagro<small>Direta, indireta detalhada e não detalhada, por competência da CDA</small></h1>
     </div>
-    <p><a href="/#lookthrough">Voltar à ficha do RURA11</a></p>
+    <p><a href="/#pl">Voltar à ficha do RURA11</a></p>
     {!selecionada ? <Aviso>{lista.modo === 'sem-api' ? 'O look-through vem da API do projeto, que não está configurada aqui.'
       : lista.modo === 'erro' ? 'Não foi possível consultar o look-through agora.'
         : 'Não há look-through publicado. Nenhum valor foi estimado.'}</Aviso> : <>
@@ -240,6 +283,7 @@ export default async function PaginaLookThrough({ searchParams }) {
         {vigente && <LinhaDeFonte documento="CDA do RURA11" url={linkDocumento(vigente.documentoRaiz)} id={vigente.documentoRaiz}
           competencia={selecionada} coletadoEm={vigente.coletadoEm} />}
       </div>
+      <Divisao respostas={divisoes} selecionada={selecionada} />
       {r ? <Resumo r={r} /> : <Aviso>{resumo?.modo === 'ausente'
         ? 'Não há look-through publicado nesta competência.' : 'Não foi possível consultar o resumo do look-through agora.'}</Aviso>}
       {devedores?.modo === 'api' && <DevedoresLookThrough resposta={devedores.dados} />}

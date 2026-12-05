@@ -1,16 +1,23 @@
 import Aviso from '../componentes/Aviso';
+import LinhaDeFonte from '../componentes/LinhaDeFonte';
 import Selo from '../componentes/Selo';
 import TabelaDados from '../componentes/TabelaDados';
 import Moldura from '../moldura';
 import { consultar } from '../api.mjs';
 import { competencia } from '../devedores.mjs';
+import { ComparadorRastreabilidade } from '../graficos/index.mjs';
+import { metadados } from '../metadados.mjs';
 
 const duas = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pontos = v => duas.format(v) + '%';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = { title: 'Rastreabilidade comparada | De Olho no Fundo' };
+export const metadata = metadados({
+  titulo: 'Rastreabilidade comparada de Fiagros de crédito',
+  descricao: 'Quanto do patrimônio de RURA11, KNCA11 e XPAG11 os documentos públicos permitem ligar a um devedor, trimestre a trimestre, na mesma escala e com o motivo de cada falta.',
+  caminho: '/comparador', imagem: 'comparador',
+});
 
 export default async function Comparador() {
   const { modo, dados } = await consultar('/api/comparador/rastreabilidade');
@@ -28,6 +35,12 @@ export default async function Comparador() {
       {competencias.length === 0 ? <Aviso>{modo === 'sem-api' ? 'O comparador vem da API do projeto, que não está configurada aqui.'
         : modo === 'api' ? 'Ainda não há competência calculada para o comparador.' : 'Não foi possível consultar o comparador agora.'}</Aviso> : <>
         <p className="muted">{dados.metodo}</p>
+        <ComparadorRastreabilidade titulo={dados?.metrica ? dados.metrica + ', por Fiagro' : '% do PL rastreável até o devedor, por Fiagro'}
+          fundos={fundos} competencias={[...competencias].reverse()}
+          fonte={<LinhaDeFonte documento="CDA e Relatório Gerencial de cada fundo" origem="Fundos.NET"
+            url="https://fnet.bmfbovespa.com.br/fnet/publico/abrirGerenciadorDocumentosCVM"
+            competencia={competencias[0]?.competencia?.slice(0, 7)} />} />
+        <h3>Os números, com os documentos</h3>
         <TabelaDados rotulo="Rastreabilidade por fundo e competência">
             <thead><tr><th scope="col" className="fixa">Competência</th>{fundos.map(f => <th key={f.ticker} scope="col" className="numero">{f.ticker}</th>)}</tr></thead>
             <tbody>{competencias.map(c => <tr key={c.competencia}>
