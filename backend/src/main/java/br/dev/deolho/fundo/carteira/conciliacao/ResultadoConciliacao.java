@@ -1,0 +1,153 @@
+package br.dev.deolho.fundo.carteira.conciliacao;
+
+import br.dev.deolho.fundo.carteira.cda.PosicaoCda;
+import br.dev.deolho.fundo.carteira.relatorio.RelatorioGerencial.Linha;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.YearMonth;
+import java.util.*;
+
+/**
+ * O que a conciliação de um relatório com a CDA da mesma data encontrou. Imutável.
+ *
+ * @param linhasDeCaixa linhas sem devedor ("Caixa, contas a pagar, e outros"), que ficam fora da conciliação
+ */
+public record ResultadoConciliacao(YearMonth competencia, Tolerancias tolerancias, List<Par> pares,
+                                   List<SobraRelatorio> sobrasRelatorio, List<SobraCda> sobrasCda,
+                                   List<Linha> linhasDeCaixa, List<Divergencia> divergencias) {
+
+    public ResultadoConciliacao {
+        pares = List.copyOf(pares);
+        sobrasRelatorio = List.copyOf(sobrasRelatorio);
+        sobrasCda = List.copyOf(sobrasCda);
+        linhasDeCaixa = List.copyOf(linhasDeCaixa);
+        divergencias = List.copyOf(divergencias);
+    }
+
+    /** Da regra mais estrita à mais frouxa. */
+    public enum Etapa {
+        TAXA_E_VALOR(1, "mesma taxa e valor dentro do arredondamento do relatório"),
+        SO_VALOR(2, "só valor (taxa ausente na CDA ou diferente entre as fontes)"),
+        COTA_VALOR_RELATIVO(3, "cota de Fiagro por valor relativo"),
+        SOMA_DE_LINHAS(4, "várias linhas do relatório somando uma posição da CDA"),
+        TAXA_E_PERCENTUAL_PL(5, "mesma taxa, com o %PL do relatório batendo com o valor da CDA");
+
+        public final int numero;
+        public final String descricao;
+
+        Etapa(int numero, String descricao) {
+            this.numero = numero;
+            this.descricao = descricao;
+        }
+    }
+
+    /**
+     * Quantos candidatos a linha (ou a posição) tinha na etapa que a casou: 1 é alta, 2 é média, 3 ou mais é
+     * baixa. Confiança baixa não quer dizer par errado; quer dizer que outro par também cabia na tolerância e
+     * que a escolha foi pelo menor erro.
+     */
+    public enum Confianca {
+        ALTA, MEDIA, BAIXA;
+
+        static Confianca deCandidatos(int candidatos) {
+            return candidatos <= 1 ? ALTA : candidatos == 2 ? MEDIA : BAIXA;
+        }
+    }
+
+    /**
+     * Os dois lados do par, lado a lado.
+     *
+     * @param valorRelatorioMilhoes  soma das linhas, como impressas
+     * @param valorCdaMilhoes        valor da posição na CDA, em R$ milhões, sem arredondar
+     * @param percentualPlRelatorio  soma do %PL impresso nas linhas
+     * @param percentualPlCda        valor da posição ÷ PL da CDA, em %
+     * @param erroNormalizado        erro da regra da etapa dividido pela tolerância dela (0 = exato, 1 = no limite)
+     * @param regra                  a regra que aceitou o par, com a tolerância usada
+     */
+    public record Evidencia(BigDecimal valorRelatorioMilhoes, BigDecimal valorCdaMilhoes,
+                            BigDecimal percentualPlRelatorio, BigDecimal percentualPlCda,
+                            Optional<Taxa> taxaRelatorio, Optional<Taxa> taxaCda, double erroNormalizado,
+                            String regra) {
+        public BigDecimal diferencaMilhoes() {
+            return valorCdaMilhoes.subtract(valorRelatorioMilhoes);
+        }
+    }
+
+    /** Uma ou mais linhas do relatório ligadas a uma posição da CDA. */
+    public record Par(Etapa etapa, List<Linha> linhas, PosicaoCda posicao, Evidencia evidencia, int candidatos,
+                      Confianca confianca) {
+        public Par {
+            linhas = List.copyOf(linhas);
+        }
+
+        public BigDecimal valorRelatorioMilhoes() {
+            return evidencia.valorRelatorioMilhoes();
+        }
+    }
+
+    public enum TipoDivergencia { TAXA_DIVERGE, VALOR_DIVERGE, PERCENTUAL_INCOERENTE, LINHAS_SOMADAS }
+
+    /**
+     * Onde as fontes (ou o relatório consigo mesmo) não dizem a mesma coisa. A redação é neutra: diz o que cada
+     * documento informa e não escolhe um lado.
+     */
+    public record Divergencia(TipoDivergencia tipo, List<Linha> linhas, Optional<PosicaoCda> posicao,
+                              String relatorioInforma, String cdaInforma) {
+        public Divergencia {
+            linhas = List.copyOf(linhas);
+        }
+
+        public String redacao() {
+            return "o relatório informa " + relatorioInforma + "; a CDA informa " + cdaInforma;
+        }
+    }
+
+    public enum MotivoSobraRelatorio { SEM_POSICAO_NAS_TOLERANCIAS, TIPO_NAO_RECONHECIDO }
+
+    public record SobraRelatorio(Linha linha, MotivoSobraRelatorio motivo, String detalhe) {}
+
+    public enum MotivoSobraCda {
+        /** Título público, disponibilidades, valores a pagar e a receber, derivativos: o relatório os agrega no caixa. */
+        CAIXA_E_EQUIVALENTES,
+        /** Cota cujo valor bate com uma linha de caixa do relatório, que fica fora da conciliação. */
+        CORRESPONDE_A_LINHA_DE_CAIXA,
+        SEM_LINHA_NAS_TOLERANCIAS
+    }
+
+    public record SobraCda(PosicaoCda posicao, MotivoSobraCda motivo, String detalhe) {}
+
+    public record ResumoEtapa(Etapa etapa, int linhas, int pares, BigDecimal valorMilhoes) {}
+
+    /** Soma das linhas com devedor: o que a conciliação tenta ligar. */
+    public BigDecimal valorConciliavelMilhoes() {
+        var linhas = new ArrayList<BigDecimal>();
+        pares.forEach(p -> p.linhas().forEach(l -> linhas.add(l.valorMilhoes())));
+        sobrasRelatorio.forEach(s -> linhas.add(s.linha().valorMilhoes()));
+        return linhas.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public BigDecimal valorConciliadoMilhoes() {
+        return pares.stream().map(Par::valorRelatorioMilhoes).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /** Fração do valor conciliável que ficou conciliada, entre 0 e 1. */
+    public BigDecimal fracaoConciliada() {
+        var total = valorConciliavelMilhoes();
+        return total.signum() == 0 ? BigDecimal.ONE : valorConciliadoMilhoes().divide(total, 6, RoundingMode.HALF_UP);
+    }
+
+    public List<ResumoEtapa> porEtapa() {
+        var resumo = new ArrayList<ResumoEtapa>();
+        for (var etapa : Etapa.values()) {
+            var daEtapa = pares.stream().filter(p -> p.etapa() == etapa).toList();
+            resumo.add(new ResumoEtapa(etapa, daEtapa.stream().mapToInt(p -> p.linhas().size()).sum(), daEtapa.size(),
+                    daEtapa.stream().map(Par::valorRelatorioMilhoes).reduce(BigDecimal.ZERO, BigDecimal::add)));
+        }
+        return resumo;
+    }
+
+    public List<Par> paresDeConfiancaBaixa() {
+        return pares.stream().filter(p -> p.confianca() == Confianca.BAIXA).toList();
+    }
+}
