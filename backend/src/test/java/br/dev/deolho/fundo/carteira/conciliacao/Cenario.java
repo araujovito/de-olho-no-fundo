@@ -24,6 +24,7 @@ final class Cenario {
     final List<Linha> linhas = new ArrayList<>();
     private BigDecimal pl;
     private YearMonth competencia = YearMonth.of(2026, 9);
+    private Retangulo origem = ORIGEM;
 
     /** Competência da CDA (padrão: set/2026). Para montar trimestres encadeados com histórico. */
     Cenario em(YearMonth competencia) {
@@ -69,11 +70,17 @@ final class Cenario {
         return this;
     }
 
+    /** Página do PDF das linhas seguintes (padrão: 1). Para conferir a proveniência na redação. */
+    Cenario naPagina(int pagina) {
+        this.origem = new Retangulo(pagina, 0, 0, 1, 1);
+        return this;
+    }
+
     /** Linha do relatório; {@code pct} é o %PL impresso. Devedor null = linha de caixa. */
     Cenario linha(String devedor, String tipo, String indexador, String taxa, String valorMilhoes, String pct) {
         linhas.add(new Linha(linhas.size() + 1, Optional.ofNullable(devedor), devedor == null ? "Caixa" : "Setor", "UF",
                 "Garantia", Optional.ofNullable(tipo), tipo == null ? "" : tipo, indexador,
-                taxa == null ? null : new BigDecimal(taxa), new BigDecimal(valorMilhoes), new BigDecimal(pct), ORIGEM));
+                taxa == null ? null : new BigDecimal(taxa), new BigDecimal(valorMilhoes), new BigDecimal(pct), origem));
         return this;
     }
 

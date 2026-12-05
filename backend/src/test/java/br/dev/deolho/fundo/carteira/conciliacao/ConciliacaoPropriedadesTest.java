@@ -62,6 +62,12 @@ class ConciliacaoPropriedadesTest {
      *                nomes entre os ativos, e é assim que se monta um histórico que contradiz a carteira
      */
     static Documentos montar(List<Ativo> ativos, java.util.function.IntUnaryOperator devedor, java.time.YearMonth competencia) {
+        return montarComNomes(ativos, i -> "Devedor " + devedor.applyAsInt(i), competencia);
+    }
+
+    /** Como {@link #montar(List, java.util.function.IntUnaryOperator, java.time.YearMonth)}, com o nome inteiro de cada devedor. */
+    static Documentos montarComNomes(List<Ativo> ativos, java.util.function.IntFunction<String> devedor,
+                                     java.time.YearMonth competencia) {
         var c = new Cenario().em(competencia);
         for (int i = 0; i < ativos.size(); i++) {
             var a = ativos.get(i);
@@ -76,7 +82,7 @@ class ConciliacaoPropriedadesTest {
             var valor = BigDecimal.valueOf(a.valorMil() * 1000L + i).movePointLeft(6);
             if (a.cota()) valor = valor.multiply(BigDecimal.valueOf(1000 + a.ruidoPorMil())).movePointLeft(3);
             for (var parte : tranches(valor, a.tranches()))
-                c.linha("Devedor " + devedor.applyAsInt(i), a.cota() ? "FIAGRO" : "CRA", taxa(a.spread(), a.taxaDiverge()), parte.toPlainString());
+                c.linha(devedor.apply(i), a.cota() ? "FIAGRO" : "CRA", taxa(a.spread(), a.taxaDiverge()), parte.toPlainString());
         }
         return new Documentos(c.cda(), c.relatorio());
     }
@@ -256,6 +262,60 @@ class ConciliacaoPropriedadesTest {
                 .filter(x -> x.tipo() == ResultadoConciliacao.TipoDivergencia.PAR_MUDOU_POR_DESEMPATE_HISTORICO).count())
                 .isEqualTo(mudaram);
         Statistics.label("pares mudados pelo histórico").collect(mudaram > 0);
+    }
+
+    /** Só cotas, cada uma de um fundo (CNPJ) diferente: o identificador estável de cada posição é único. */
+    private static List<Ativo> soCotas(List<Ativo> ativos) {
+        return ativos.stream().map(a -> new Ativo(true, a.valorMil(), a.spread(), 1, a.ruidoPorMil(), false,
+                Presenca.AMBOS)).toList();
+    }
+
+    @Property(tries = 300)
+    void renomearDevedoresGeraNomeTrocadoExatamenteOndeAPosicaoMudouDeNome(@ForAll("carteiras") List<Ativo> ativos,
+                                                                         @ForAll Random aleatorio) {
+        var cotas = soCotas(ativos);
+        var renomeados = new HashSet<Integer>();
+        for (int i = 0; i < cotas.size(); i++) if (aleatorio.nextBoolean()) renomeados.add(i);
+        var jun = montarComNomes(cotas, i -> "Devedor " + i, java.time.YearMonth.of(2026, 6));
+        var set = montarComNomes(cotas, i -> renomeados.contains(i) ? "Novo " + i : "Devedor " + i,
+                java.time.YearMonth.of(2026, 9));
+        var anterior = motor.conciliar(jun.cda(), jun.relatorio());
+
+        var r = motor.conciliar(set.cda(), set.relatorio(), HistoricoDePares.vazio().com(anterior));
+
+        // oráculo independente do histórico: o par de jun/2026 com o mesmo fundo investido, se houver
+        var nomeEmJunho = new HashMap<String, String>();
+        anterior.pares().forEach(p -> nomeEmJunho.put(((PosicaoCda.CotaDeFundo) p.posicao()).cnpjFundo(),
+                p.linhas().getFirst().devedor().orElseThrow()));
+        record Troca(String antes, String agora) {}
+        var esperadas = new ArrayList<Troca>();
+        for (var p : r.pares()) {
+            var antes = nomeEmJunho.get(((PosicaoCda.CotaDeFundo) p.posicao()).cnpjFundo());
+            var agora = p.linhas().getFirst().devedor().orElseThrow();
+            if (antes != null && !antes.equals(agora)) esperadas.add(new Troca(antes, agora));
+        }
+        var nomesTrocados = r.divergencias().stream()
+                .filter(x -> x.tipo() == ResultadoConciliacao.TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES).toList();
+        assertThat(nomesTrocados).hasSameSizeAs(esperadas);
+        for (var t : esperadas)
+            assertThat(nomesTrocados).anySatisfy(d -> assertThat(d.redacao())
+                    .startsWith("em jun/2026 o relatório chama de " + t.antes() + " (linha ")
+                    .contains("; em set/2026, de " + t.agora() + " (linha "));
+        // a divergência só lê o resultado: as mesmas linhas e posições ficam ligadas, com ou sem os nomes trocados
+        assertThat(r.pares().stream().map(p -> p.linhas().stream().map(Linha::ordem).toList() + "→" + p.posicao().ordem()).sorted().toList())
+                .isEqualTo(motor.conciliar(set.cda(), set.relatorio()).pares().stream()
+                        .map(p -> p.linhas().stream().map(Linha::ordem).toList() + "→" + p.posicao().ordem()).sorted().toList());
+        Statistics.label("nomes trocados").collect(nomesTrocados.isEmpty() ? "nenhum" : "algum");
+    }
+
+    @Property(tries = 200)
+    void outraGrafiaDoMesmoNomeNaoEhNomeTrocado(@ForAll("carteiras") List<Ativo> ativos) {
+        var cotas = soCotas(ativos);
+        var jun = montarComNomes(cotas, i -> "Devedor Agrícola " + i, java.time.YearMonth.of(2026, 6));
+        var set = montarComNomes(cotas, i -> "DEVEDOR  AGRICOLA-" + i, java.time.YearMonth.of(2026, 9));
+        var r = motor.conciliar(set.cda(), set.relatorio(),
+                HistoricoDePares.vazio().com(motor.conciliar(jun.cda(), jun.relatorio())));
+        assertThat(r.divergencias()).noneMatch(x -> x.tipo() == ResultadoConciliacao.TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES);
     }
 
     @Example
