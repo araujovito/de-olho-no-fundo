@@ -1,18 +1,17 @@
-package br.dev.deolho.fundo.carteira.lookthrough.coleta;
+package br.dev.deolho.fundo.lookthrough;
+
+import static br.dev.deolho.fundo.lookthrough.FonteFalsa.cda;
+import static org.assertj.core.api.Assertions.*;
 
 import br.dev.deolho.fundo.fundosnet.FormatoInesperado;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.util.List;
-
-import static br.dev.deolho.fundo.carteira.lookthrough.coleta.FonteFalsa.cda;
-import static org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class ArquivoLocalFundosNetTest {
     static final String FUNDO = "61080311000100";
@@ -24,7 +23,9 @@ class ArquivoLocalFundosNetTest {
 
     @Test
     void guardaArquivoEManifestoENuncaBaixaOMesmoIdDuasVezes() throws Exception {
-        var fonte = new FonteFalsa().fundo(FUNDO, cda(10, SET, 1, "AC", "2026-10-14T12:00-03:00")).arquivo(10, XML);
+        var fonte = new FonteFalsa()
+                .fundo(FUNDO, cda(10, SET, 1, "AC", "2026-10-14T12:00-03:00"))
+                .arquivo(10, XML);
         var arquivo = new ArquivoLocalFundosNet(dir, fonte);
         var documento = arquivo.documentos(FUNDO).getFirst();
 
@@ -62,15 +63,32 @@ class ArquivoLocalFundosNetTest {
     @Test
     void listagemGuardadaPreservaOsCampos() throws Exception {
         var original = cda(10, SET, 2, "IC", "2026-10-14T12:00-03:00");
-        var semCompetencia = new br.dev.deolho.fundo.fundosnet.DocumentoListado(11, "Assembleia", "AGE",
-                "27/11/2026 09:00", null, OffsetDateTime.parse("2026-12-03T12:46-03:00"), 1, "AC", null);
+        var semCompetencia = new br.dev.deolho.fundo.fundosnet.DocumentoListado(
+                11,
+                "Assembleia",
+                "AGE",
+                "27/11/2026 09:00",
+                null,
+                OffsetDateTime.parse("2026-12-03T12:46-03:00"),
+                1,
+                "AC",
+                null);
         var fonte = new FonteFalsa().fundo(FUNDO, original, semCompetencia);
         new ArquivoLocalFundosNet(dir, fonte).documentos(FUNDO);
 
         var lidos = new ArquivoLocalFundosNet(dir, fonte).documentos(FUNDO);
 
-        assertThat(lidos.getFirst()).isEqualTo(new br.dev.deolho.fundo.fundosnet.DocumentoListado(10,
-                original.categoria(), original.tipo(), "09/2026", SET, original.dataEntrega(), 2, "IC", "FUNDO COM TAB"));
+        assertThat(lidos.getFirst())
+                .isEqualTo(new br.dev.deolho.fundo.fundosnet.DocumentoListado(
+                        10,
+                        original.categoria(),
+                        original.tipo(),
+                        "09/2026",
+                        SET,
+                        original.dataEntrega(),
+                        2,
+                        "IC",
+                        "FUNDO COM TAB"));
         assertThat(lidos.get(1).competencia()).isNull();
         assertThat(lidos.get(1).descricaoFundo()).isNull();
         assertThat(lidos.get(1).dataReferenciaTexto()).isEqualTo("27/11/2026 09:00");
@@ -79,8 +97,8 @@ class ArquivoLocalFundosNetTest {
 
     @Test
     void campoAusenteNaListagemViraVazio() throws Exception {
-        var semCampos = new br.dev.deolho.fundo.fundosnet.DocumentoListado(12, null, null, "09/2026", SET,
-                OffsetDateTime.parse("2026-10-14T12:00-03:00"), 1, null, null);
+        var semCampos = new br.dev.deolho.fundo.fundosnet.DocumentoListado(
+                12, null, null, "09/2026", SET, OffsetDateTime.parse("2026-10-14T12:00-03:00"), 1, null, null);
         var fonte = new FonteFalsa().fundo(FUNDO, semCampos);
         new ArquivoLocalFundosNet(dir, fonte).documentos(FUNDO);
 
@@ -91,25 +109,33 @@ class ArquivoLocalFundosNetTest {
 
     @Test
     void idNoManifestoComArquivoSumidoParaEmVezDeBaixarDeNovo() throws Exception {
-        var fonte = new FonteFalsa().fundo(FUNDO, cda(10, SET, 1, "AC", "2026-10-14T12:00-03:00")).arquivo(10, XML);
+        var fonte = new FonteFalsa()
+                .fundo(FUNDO, cda(10, SET, 1, "AC", "2026-10-14T12:00-03:00"))
+                .arquivo(10, XML);
         var arquivo = new ArquivoLocalFundosNet(dir, fonte);
         var documento = arquivo.documentos(FUNDO).getFirst();
         arquivo.guardar(FUNDO, documento);
         Files.delete(dir.resolve(FUNDO + "/10.xml"));
 
         var outra = new ArquivoLocalFundosNet(dir, fonte);
-        assertThatIllegalStateException().isThrownBy(() -> outra.guardar(FUNDO, documento)).withMessageContaining("sumiu");
+        assertThatIllegalStateException()
+                .isThrownBy(() -> outra.guardar(FUNDO, documento))
+                .withMessageContaining("sumiu");
         assertThat(fonte.baixados).containsExactly(10L);
     }
 
     @Test
     void arquivoForaDoManifestoParaAColeta() throws Exception {
-        var fonte = new FonteFalsa().fundo(FUNDO, cda(10, SET, 1, "AC", "2026-10-14T12:00-03:00")).arquivo(10, XML);
+        var fonte = new FonteFalsa()
+                .fundo(FUNDO, cda(10, SET, 1, "AC", "2026-10-14T12:00-03:00"))
+                .arquivo(10, XML);
         Files.createDirectories(dir.resolve(FUNDO));
         Files.writeString(dir.resolve(FUNDO + "/10.xml"), "x");
         var arquivo = new ArquivoLocalFundosNet(dir, fonte);
 
-        assertThatIllegalStateException().isThrownBy(() -> arquivo.guardar(FUNDO, arquivo.documentos(FUNDO).getFirst()))
+        assertThatIllegalStateException()
+                .isThrownBy(
+                        () -> arquivo.guardar(FUNDO, arquivo.documentos(FUNDO).getFirst()))
                 .withMessageContaining("fora do manifesto");
         assertThat(fonte.baixados).isEmpty();
     }
@@ -117,18 +143,26 @@ class ArquivoLocalFundosNetTest {
     @Test
     void formatoOuIdInesperadoNaoGrava() throws Exception {
         var fonte = new FonteFalsa()
-                .fundo(FUNDO, cda(10, SET, 1, "AC", "2026-10-14T12:00-03:00"), FonteFalsa.relatorio(11, SET),
+                .fundo(
+                        FUNDO,
+                        cda(10, SET, 1, "AC", "2026-10-14T12:00-03:00"),
+                        FonteFalsa.relatorio(11, SET),
                         FonteFalsa.relatorio(12, SET))
-                .arquivo(10, "%PDF-1.4 x").arquivo(11, XML).arquivo(12, "%PDF-1.7 relatório");
+                .arquivo(10, "%PDF-1.4 x")
+                .arquivo(11, XML)
+                .arquivo(12, "%PDF-1.7 relatório");
         fonte.idTrocado.put(12L, 99L);
         var arquivo = new ArquivoLocalFundosNet(dir, fonte);
         var docs = arquivo.documentos(FUNDO);
 
-        assertThatThrownBy(() -> arquivo.guardar(FUNDO, docs.get(0))).isInstanceOf(FormatoInesperado.class)
+        assertThatThrownBy(() -> arquivo.guardar(FUNDO, docs.get(0)))
+                .isInstanceOf(FormatoInesperado.class)
                 .hasMessageContaining("veio em PDF, esperado XML");
-        assertThatThrownBy(() -> arquivo.guardar(FUNDO, docs.get(1))).isInstanceOf(FormatoInesperado.class)
+        assertThatThrownBy(() -> arquivo.guardar(FUNDO, docs.get(1)))
+                .isInstanceOf(FormatoInesperado.class)
                 .hasMessageContaining("veio em XML, esperado PDF");
-        assertThatThrownBy(() -> arquivo.guardar(FUNDO, docs.get(2))).isInstanceOf(FormatoInesperado.class)
+        assertThatThrownBy(() -> arquivo.guardar(FUNDO, docs.get(2)))
+                .isInstanceOf(FormatoInesperado.class)
                 .hasMessageContaining("pedido o id 12, veio o 99");
         assertThat(arquivo.registros()).isEmpty();
         assertThat(Files.exists(dir.resolve("manifesto.tsv"))).isFalse();
@@ -156,11 +190,14 @@ class ArquivoLocalFundosNetTest {
                 cda(5, SET.minusMonths(3), 9, "AC", "2026-10-05T10:00-03:00"),
                 FonteFalsa.relatorio(6, SET));
 
-        assertThat(ArquivoLocalFundosNet.cdaAtiva(documentos, SET)).hasValueSatisfying(d -> assertThat(d.id()).isEqualTo(4));
+        assertThat(ArquivoLocalFundosNet.cdaAtiva(documentos, SET))
+                .hasValueSatisfying(d -> assertThat(d.id()).isEqualTo(4));
         assertThat(ArquivoLocalFundosNet.cdaAtiva(documentos.subList(0, 3), SET))
                 .hasValueSatisfying(d -> assertThat(d.id()).isEqualTo(2));
-        assertThat(ArquivoLocalFundosNet.cdaAtiva(documentos, SET.minusMonths(1))).isEmpty();
-        assertThat(ArquivoLocalFundosNet.cdaAtiva(List.of(cda(1, SET, 1, "IC", "2026-10-01T10:00-03:00")), SET)).isEmpty();
+        assertThat(ArquivoLocalFundosNet.cdaAtiva(documentos, SET.minusMonths(1)))
+                .isEmpty();
+        assertThat(ArquivoLocalFundosNet.cdaAtiva(List.of(cda(1, SET, 1, "IC", "2026-10-01T10:00-03:00")), SET))
+                .isEmpty();
     }
 
     @Test
@@ -174,21 +211,32 @@ class ArquivoLocalFundosNetTest {
     @Test
     void manifestoOuListagemCorrompidosParam() throws Exception {
         Files.writeString(dir.resolve("manifesto.tsv"), "outro cabeçalho\n");
-        assertThatIllegalStateException().isThrownBy(() -> new ArquivoLocalFundosNet(dir, new FonteFalsa()))
+        assertThatIllegalStateException()
+                .isThrownBy(() -> new ArquivoLocalFundosNet(dir, new FonteFalsa()))
                 .withMessageContaining("cabeçalho");
         Files.writeString(dir.resolve("manifesto.tsv"), "");
         assertThatIllegalStateException().isThrownBy(() -> new ArquivoLocalFundosNet(dir, new FonteFalsa()));
-        var linha = "10\t" + FUNDO + "\tComposição da Carteira (CDA)\t09/2026\t2026-09\t1\tAC\t2026-10-14T12:00-03:00\tsha\t5\t2026-12-05T12:00:00Z\t"
+        var linha = "10\t" + FUNDO
+                + "\tComposição da Carteira (CDA)\t09/2026\t2026-09\t1\tAC\t2026-10-14T12:00-03:00\tsha\t5\t2026-12-05T12:00:00Z\t"
                 + FUNDO + "/10.xml";
-        Files.writeString(dir.resolve("manifesto.tsv"), ArquivoLocalFundosNet.CABECALHO_MANIFESTO + "\n" + linha + "\n" + linha + "\n");
-        assertThatIllegalStateException().isThrownBy(() -> new ArquivoLocalFundosNet(dir, new FonteFalsa()))
+        Files.writeString(
+                dir.resolve("manifesto.tsv"),
+                ArquivoLocalFundosNet.CABECALHO_MANIFESTO + "\n" + linha + "\n" + linha + "\n");
+        assertThatIllegalStateException()
+                .isThrownBy(() -> new ArquivoLocalFundosNet(dir, new FonteFalsa()))
                 .withMessageContaining("repetido");
         Files.writeString(dir.resolve("manifesto.tsv"), ArquivoLocalFundosNet.CABECALHO_MANIFESTO + "\n" + "1\t2\n");
-        assertThatIllegalStateException().isThrownBy(() -> new ArquivoLocalFundosNet(dir, new FonteFalsa()))
+        assertThatIllegalStateException()
+                .isThrownBy(() -> new ArquivoLocalFundosNet(dir, new FonteFalsa()))
                 .withMessageContaining("2 colunas");
-        Files.writeString(dir.resolve("manifesto.tsv"), ArquivoLocalFundosNet.CABECALHO_MANIFESTO + "\n"
-                + linha.replace("\t09/2026\t2026-09\t", "\t\t\t") + "\n");
-        var semCompetencia = new ArquivoLocalFundosNet(dir, new FonteFalsa()).registros().iterator().next();
+        Files.writeString(
+                dir.resolve("manifesto.tsv"),
+                ArquivoLocalFundosNet.CABECALHO_MANIFESTO + "\n" + linha.replace("\t09/2026\t2026-09\t", "\t\t\t")
+                        + "\n");
+        var semCompetencia = new ArquivoLocalFundosNet(dir, new FonteFalsa())
+                .registros()
+                .iterator()
+                .next();
         assertThat(semCompetencia.competencia()).isNull();
         assertThat(semCompetencia.dataReferencia()).isNull();
 
@@ -196,11 +244,16 @@ class ArquivoLocalFundosNetTest {
         Files.createDirectories(dir.resolve("listagens"));
         Files.writeString(dir.resolve("listagens/" + FUNDO + ".tsv"), "errado\n", StandardCharsets.UTF_8);
         var arquivo = new ArquivoLocalFundosNet(dir, new FonteFalsa());
-        assertThatIllegalStateException().isThrownBy(() -> arquivo.documentos(FUNDO)).withMessageContaining("cabeçalho");
+        assertThatIllegalStateException()
+                .isThrownBy(() -> arquivo.documentos(FUNDO))
+                .withMessageContaining("cabeçalho");
         Files.writeString(dir.resolve("listagens/" + FUNDO + ".tsv"), "", StandardCharsets.UTF_8);
         assertThatIllegalStateException().isThrownBy(() -> arquivo.documentos(FUNDO));
-        Files.writeString(dir.resolve("listagens/" + FUNDO + ".tsv"),
+        Files.writeString(
+                dir.resolve("listagens/" + FUNDO + ".tsv"),
                 "id\tcategoria\ttipo\tdata_referencia\tcompetencia\tdata_entrega\tversao\tstatus\tdescricao_fundo\n1\t2\n");
-        assertThatIllegalStateException().isThrownBy(() -> arquivo.documentos(FUNDO)).withMessageContaining("2 colunas");
+        assertThatIllegalStateException()
+                .isThrownBy(() -> arquivo.documentos(FUNDO))
+                .withMessageContaining("2 colunas");
     }
 }

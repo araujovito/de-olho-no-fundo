@@ -2,7 +2,7 @@
 
 Fase 5 do roteiro. O RURA11 tem parte do patrimônio em cotas de outros fundos, identificados na CDA só pelo CNPJ. Para saber a que o patrimônio está exposto, é preciso abrir a carteira desses fundos, na proporção que cabe ao RURA11, sem contar nada duas vezes e sem esconder o que não pôde ser aberto.
 
-Código: `backend/src/main/java/br/dev/deolho/fundo/carteira/lookthrough/` (cálculo) e `.../lookthrough/coleta/` (coleta em disco). Sem banco e sem API nesta entrega: o cálculo recebe carteiras e devolve um `ResultadoLookThrough` imutável.
+Código: `backend/src/main/java/br/dev/deolho/fundo/carteira/lookthrough/` (cálculo, domínio: não conhece Fundos.NET, banco nem HTTP) e `backend/src/main/java/br/dev/deolho/fundo/lookthrough/` (coleta em disco, o adaptador entre o Fundos.NET e o cálculo; fica fora de `carteira` pela regra do `ArquiteturaTest`). Sem banco e sem API nesta entrega: o cálculo recebe carteiras e devolve um `ResultadoLookThrough` imutável.
 
 ## O resultado em uma tabela
 
@@ -186,7 +186,7 @@ docker run --rm -v "$PWD":/w -w /w -v deolho-m2:/root/.m2 maven:3.9-eclipse-temu
 DIR=/caminho/fora/do/repositorio/fundosnet
 docker run --rm --network host -v "$PWD":/w -w /w -v deolho-m2:/root/.m2 -v "$DIR":/dados maven:3.9-eclipse-temurin-21 \
   bash -c 'java -cp backend/target/classes:$(cat backend/target/cp.txt) \
-    br.dev.deolho.fundo.carteira.lookthrough.coleta.ColetaLookThroughCli \
+    br.dev.deolho.fundo.lookthrough.ColetaLookThroughCli \
     cdas /dados 42479593000160 2025-12,2026-03,2026-06,2026-09 3 1000000'
 
 # documentos usados como evidência dos casos de recuperação

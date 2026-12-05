@@ -11,11 +11,12 @@ que nenhum teste confere.
 - **PITest 1.30.2** (`pitest-maven`) com **pitest-junit5-plugin 1.2.3**. O plugin roda qualquer engine da JUnit
   Platform, então os testes de propriedade do **jqwik** entram na análise normalmente; nada foi excluído por causa
   dele. O `junit-platform-launcher` entra como dependência de teste porque o plugin usa o do projeto.
-- **Classes mutadas:** `carteira.cda.*`, `carteira.relatorio.*`, `carteira.conciliacao.*`, `carteira.lookthrough.*`
-  (com `lookthrough.coleta`) e `carteira.Verificacao` (pacote `br.dev.deolho.fundo`).
+- **Classes mutadas:** `carteira.cda.*`, `carteira.relatorio.*`, `carteira.conciliacao.*`, `carteira.lookthrough.*`,
+  `lookthrough.*` (a coleta em disco do look-through, fora de `carteira` por depender do Fundos.NET) e
+  `carteira.Verificacao` (pacote `br.dev.deolho.fundo`).
 - **Mutadores:** `DEFAULTS` (fronteira de condição, condição negada ou removida, operações matemáticas, incremento,
   chamada `void` removida e retornos trocados por vazio, nulo, zero, `true` ou `false`).
-- **Testes usados:** os de `carteira.*`.
+- **Testes usados:** os de `carteira.*` e `lookthrough.*`.
 
 ### Exclusões
 
@@ -97,8 +98,8 @@ com PL zero e com diferença entre PL e posições, último nível sem leitura, 
 | Pacote | Score |
 | --- | ---: |
 | `carteira.lookthrough` | 96,7% (176/182) |
-| `carteira.lookthrough.coleta` | 98,0% (100/102) |
-| **Total do módulo** | **94,0% (908/966)** |
+| `lookthrough` (coleta) | 98,0% (100/102) |
+| **Total do módulo** | **94,1% (916/973)** |
 
 Os 8 que ficam: os 5 de `LeitorCarteiraInvestida.fabricaSegura`, equivalentes pelo mesmo motivo dos de
 `LeitorCda.fabricaSegura`; a fronteira `<=` na escolha do nome do emissor (`ResultadoLookThrough.acumular`), equivalente

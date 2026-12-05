@@ -1,11 +1,10 @@
-package br.dev.deolho.fundo.carteira.lookthrough.coleta;
+package br.dev.deolho.fundo.lookthrough;
 
 import br.dev.deolho.fundo.carteira.DocumentoRecusado;
 import br.dev.deolho.fundo.carteira.lookthrough.Carteira;
 import br.dev.deolho.fundo.carteira.lookthrough.Item;
 import br.dev.deolho.fundo.carteira.lookthrough.LeitorCarteiraInvestida;
 import br.dev.deolho.fundo.carteira.lookthrough.LookThrough;
-
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -42,11 +41,15 @@ public final class ColetorLookThrough {
      * @param downloads   arquivos baixados nesta execução
      * @param listagens   listagens pedidas ao Fundos.NET nesta execução
      */
-    public record Resumo(Map<String, SortedMap<YearMonth, Long>> cdas, Map<String, SortedSet<YearMonth>> semCda,
-                         Map<String, BigDecimal> abaixoDoMinimo, int downloads, int listagens) {}
+    public record Resumo(
+            Map<String, SortedMap<YearMonth, Long>> cdas,
+            Map<String, SortedSet<YearMonth>> semCda,
+            Map<String, BigDecimal> abaixoDoMinimo,
+            int downloads,
+            int listagens) {}
 
-    public Resumo coletar(String cnpjRaiz, List<YearMonth> competencias, int niveis, BigDecimal valorMinimo,
-                         BigDecimal tolerancia)
+    public Resumo coletar(
+            String cnpjRaiz, List<YearMonth> competencias, int niveis, BigDecimal valorMinimo, BigDecimal tolerancia)
             throws IOException, InterruptedException {
         if (niveis < 0) throw new IllegalArgumentException("níveis negativos: " + niveis);
         var cdas = new LinkedHashMap<String, SortedMap<YearMonth, Long>>();
@@ -83,16 +86,20 @@ public final class ColetorLookThrough {
                     try {
                         carteira = leitor.ler(Files.readAllBytes(arquivo.caminho(registro)), registro.arquivo());
                     } catch (DocumentoRecusado e) {
-                        log.accept("nível " + nivel + ": " + fundo + " " + competencia + " CDA recusada: " + e.getMessage());
+                        log.accept("nível " + nivel + ": " + fundo + " " + competencia + " CDA recusada: "
+                                + e.getMessage());
                         continue;
                     }
                     var atribuido = nivel == 0 ? carteira.patrimonioLiquido() : valorDoFundo.get(competencia);
                     // filhos de um fundo cujo PL não sustenta a divisão não serão abertos: não há o que coletar
                     if (carteira.patrimonioLiquido().signum() <= 0
-                            || nivel > 0 && LookThrough.incoerencia(carteira, atribuido, tolerancia).isPresent()) continue;
+                            || nivel > 0
+                                    && LookThrough.incoerencia(carteira, atribuido, tolerancia)
+                                            .isPresent()) continue;
                     var fator = atribuido.divide(carteira.patrimonioLiquido(), CONTEXTO);
                     for (var item : carteira.itens()) {
-                        if (item.classe() != Item.Classe.COTA_DE_FUNDO || vistos.contains(item.cnpjFundoInvestido())) continue;
+                        if (item.classe() != Item.Classe.COTA_DE_FUNDO || vistos.contains(item.cnpjFundoInvestido()))
+                            continue;
                         proximo.computeIfAbsent(item.cnpjFundoInvestido(), k -> new TreeMap<>())
                                 .merge(competencia, item.valorDeclarado().multiply(fator, CONTEXTO), BigDecimal::add);
                     }
@@ -107,7 +114,8 @@ public final class ColetorLookThrough {
     /** Do maior valor atribuído para o menor; empate pelo CNPJ, para a ordem não depender de hash. */
     static List<String> emOrdemDeValor(Map<String, Map<YearMonth, BigDecimal>> fundos) {
         return fundos.keySet().stream()
-                .sorted(Comparator.comparing((String f) -> maior(fundos.get(f))).reversed()
+                .sorted(Comparator.comparing((String f) -> maior(fundos.get(f)))
+                        .reversed()
                         .thenComparing(Comparator.naturalOrder()))
                 .toList();
     }

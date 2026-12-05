@@ -1,10 +1,9 @@
-package br.dev.deolho.fundo.carteira.lookthrough.coleta;
+package br.dev.deolho.fundo.lookthrough;
 
 import br.dev.deolho.fundo.fundosnet.ArquivoBaixado;
 import br.dev.deolho.fundo.fundosnet.DocumentoListado;
 import br.dev.deolho.fundo.fundosnet.Formato;
 import br.dev.deolho.fundo.fundosnet.FormatoInesperado;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -49,21 +48,53 @@ public final class ArquivoLocalFundosNet {
     }
 
     /** Uma linha do manifesto: um arquivo guardado. */
-    public record Registro(long id, String cnpj, String tipo, String dataReferencia, YearMonth competencia, int versao,
-                           String status, OffsetDateTime dataEntrega, String sha256, long bytes, String coletadoEm,
-                           String arquivo) {
+    public record Registro(
+            long id,
+            String cnpj,
+            String tipo,
+            String dataReferencia,
+            YearMonth competencia,
+            int versao,
+            String status,
+            OffsetDateTime dataEntrega,
+            String sha256,
+            long bytes,
+            String coletadoEm,
+            String arquivo) {
         String linha() {
-            return String.join("\t", Long.toString(id), cnpj, tipo, texto(dataReferencia), texto(competencia),
-                    Integer.toString(versao), status, dataEntrega.toString(), sha256, Long.toString(bytes), coletadoEm,
+            return String.join(
+                    "\t",
+                    Long.toString(id),
+                    cnpj,
+                    tipo,
+                    texto(dataReferencia),
+                    texto(competencia),
+                    Integer.toString(versao),
+                    status,
+                    dataEntrega.toString(),
+                    sha256,
+                    Long.toString(bytes),
+                    coletadoEm,
                     arquivo);
         }
 
         static Registro daLinha(String linha) {
             var c = linha.split("\t", -1);
-            if (c.length != 12) throw new IllegalStateException("linha do manifesto com " + c.length + " colunas: " + linha);
-            return new Registro(Long.parseLong(c[0]), c[1], c[2], nulo(c[3]),
-                    c[4].isEmpty() ? null : YearMonth.parse(c[4]), Integer.parseInt(c[5]), c[6],
-                    OffsetDateTime.parse(c[7]), c[8], Long.parseLong(c[9]), c[10], c[11]);
+            if (c.length != 12)
+                throw new IllegalStateException("linha do manifesto com " + c.length + " colunas: " + linha);
+            return new Registro(
+                    Long.parseLong(c[0]),
+                    c[1],
+                    c[2],
+                    nulo(c[3]),
+                    c[4].isEmpty() ? null : YearMonth.parse(c[4]),
+                    Integer.parseInt(c[5]),
+                    c[6],
+                    OffsetDateTime.parse(c[7]),
+                    c[8],
+                    Long.parseLong(c[9]),
+                    c[10],
+                    c[11]);
         }
     }
 
@@ -125,9 +156,17 @@ public final class ArquivoLocalFundosNet {
         var linhas = new ArrayList<String>();
         linhas.add(CABECALHO_LISTAGEM);
         for (var d : documentos) {
-            linhas.add(String.join("\t", Long.toString(d.id()), limpo(d.categoria()), limpo(d.tipo()),
-                    texto(d.dataReferenciaTexto()), texto(d.competencia()), d.dataEntrega().toString(),
-                    Integer.toString(d.versao()), limpo(d.status()), texto(d.descricaoFundo())));
+            linhas.add(String.join(
+                    "\t",
+                    Long.toString(d.id()),
+                    limpo(d.categoria()),
+                    limpo(d.tipo()),
+                    texto(d.dataReferenciaTexto()),
+                    texto(d.competencia()),
+                    d.dataEntrega().toString(),
+                    Integer.toString(d.versao()),
+                    limpo(d.status()),
+                    texto(d.descricaoFundo())));
         }
         escreverAtomico(arquivo, String.join("\n", linhas) + "\n");
         return documentos;
@@ -140,9 +179,9 @@ public final class ArquivoLocalFundosNet {
      */
     public static Optional<DocumentoListado> cdaAtiva(List<DocumentoListado> documentos, YearMonth competencia) {
         return documentos.stream()
-                .filter(d -> TIPO_CDA.equals(d.tipo()) && competencia.equals(d.competencia()) && "AC".equals(d.status()))
-                .max(Comparator.comparingInt(DocumentoListado::versao)
-                        .thenComparing(DocumentoListado::dataEntrega));
+                .filter(d ->
+                        TIPO_CDA.equals(d.tipo()) && competencia.equals(d.competencia()) && "AC".equals(d.status()))
+                .max(Comparator.comparingInt(DocumentoListado::versao).thenComparing(DocumentoListado::dataEntrega));
     }
 
     /**
@@ -153,15 +192,16 @@ public final class ArquivoLocalFundosNet {
         var existente = manifesto.get(documento.id());
         if (existente != null) {
             if (!Files.exists(caminho(existente)))
-                throw new IllegalStateException("id " + documento.id() + " está no manifesto, mas " + existente.arquivo()
-                        + " sumiu; o id não é baixado de novo: confira o diretório");
+                throw new IllegalStateException("id " + documento.id() + " está no manifesto, mas "
+                        + existente.arquivo() + " sumiu; o id não é baixado de novo: confira o diretório");
             return existente;
         }
         var esperado = TIPO_CDA.equals(documento.tipo()) ? Formato.XML : Formato.PDF;
         var relativo = cnpj + "/" + documento.id() + "." + esperado.name().toLowerCase(Locale.ROOT);
         var destino = raiz.resolve(relativo);
         if (Files.exists(destino))
-            throw new IllegalStateException(relativo + " existe fora do manifesto; confira o diretório antes de coletar");
+            throw new IllegalStateException(
+                    relativo + " existe fora do manifesto; confira o diretório antes de coletar");
         var arquivo = fonte.baixar(documento.id());
         downloads++;
         if (arquivo.id() != documento.id())
@@ -173,9 +213,19 @@ public final class ArquivoLocalFundosNet {
         var temporario = destino.resolveSibling(destino.getFileName() + ".parcial");
         Files.write(temporario, arquivo.conteudo());
         Files.move(temporario, destino, StandardCopyOption.ATOMIC_MOVE);
-        var registro = new Registro(documento.id(), cnpj, limpo(documento.tipo()), documento.dataReferenciaTexto(),
-                documento.competencia(), documento.versao(), limpo(documento.status()), documento.dataEntrega(),
-                arquivo.sha256(), arquivo.conteudo().length, arquivo.coletadoEm().toString(), relativo);
+        var registro = new Registro(
+                documento.id(),
+                cnpj,
+                limpo(documento.tipo()),
+                documento.dataReferenciaTexto(),
+                documento.competencia(),
+                documento.versao(),
+                limpo(documento.status()),
+                documento.dataEntrega(),
+                arquivo.sha256(),
+                arquivo.conteudo().length,
+                arquivo.coletadoEm().toString(),
+                relativo);
         anexarAoManifesto(registro);
         manifesto.put(registro.id(), registro);
         return registro;
@@ -184,7 +234,8 @@ public final class ArquivoLocalFundosNet {
     private void anexarAoManifesto(Registro registro) throws IOException {
         var arquivo = raiz.resolve(MANIFESTO);
         if (!Files.exists(arquivo))
-            Files.writeString(arquivo, CABECALHO_MANIFESTO + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
+            Files.writeString(
+                    arquivo, CABECALHO_MANIFESTO + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
         Files.writeString(arquivo, registro.linha() + "\n", StandardCharsets.UTF_8, StandardOpenOption.APPEND);
     }
 
@@ -195,10 +246,18 @@ public final class ArquivoLocalFundosNet {
         var documentos = new ArrayList<DocumentoListado>();
         for (var linha : linhas.subList(1, linhas.size())) {
             var c = linha.split("\t", -1);
-            if (c.length != 9) throw new IllegalStateException("linha da listagem com " + c.length + " colunas: " + linha);
-            documentos.add(new DocumentoListado(Long.parseLong(c[0]), c[1], c[2], nulo(c[3]),
-                    c[4].isEmpty() ? null : YearMonth.parse(c[4]), OffsetDateTime.parse(c[5]), Integer.parseInt(c[6]),
-                    c[7], nulo(c[8])));
+            if (c.length != 9)
+                throw new IllegalStateException("linha da listagem com " + c.length + " colunas: " + linha);
+            documentos.add(new DocumentoListado(
+                    Long.parseLong(c[0]),
+                    c[1],
+                    c[2],
+                    nulo(c[3]),
+                    c[4].isEmpty() ? null : YearMonth.parse(c[4]),
+                    OffsetDateTime.parse(c[5]),
+                    Integer.parseInt(c[6]),
+                    c[7],
+                    nulo(c[8])));
         }
         return documentos;
     }

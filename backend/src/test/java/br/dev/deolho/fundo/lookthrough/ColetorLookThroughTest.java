@@ -1,10 +1,10 @@
-package br.dev.deolho.fundo.carteira.lookthrough.coleta;
+package br.dev.deolho.fundo.lookthrough;
+
+import static br.dev.deolho.fundo.lookthrough.FonteFalsa.cda;
+import static org.assertj.core.api.Assertions.*;
 
 import br.dev.deolho.fundo.carteira.lookthrough.LeitorCarteiraInvestida;
 import br.dev.deolho.fundo.carteira.lookthrough.ResultadoLookThrough.Motivo;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,9 +12,8 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
-import static br.dev.deolho.fundo.carteira.lookthrough.coleta.FonteFalsa.cda;
-import static org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class ColetorLookThroughTest {
     static final String R = "42479593000160";
@@ -34,15 +33,17 @@ class ColetorLookThroughTest {
         var ativos = new StringBuilder();
         for (int i = 0; i < cotasEValores.length; i += 2) {
             var aplic = "<APLIC><POS_FIM><MERC_POS_FIM>" + cotasEValores[i + 1] + "</MERC_POS_FIM></POS_FIM></APLIC>";
-            ativos.append(cotasEValores[i] == null
-                    ? "<TIT_PUB><COD_SELIC>1</COD_SELIC>" + aplic + "</TIT_PUB>"
-                    : "<COTAS><CNPJ_FDO>" + cotasEValores[i] + "</CNPJ_FDO>" + aplic + "</COTAS>");
+            ativos.append(
+                    cotasEValores[i] == null
+                            ? "<TIT_PUB><COD_SELIC>1</COD_SELIC>" + aplic + "</TIT_PUB>"
+                            : "<COTAS><CNPJ_FDO>" + cotasEValores[i] + "</CNPJ_FDO>" + aplic + "</COTAS>");
         }
         return """
                 <?xml version="1.0"?>
                 <DOC_ARQ xmlns="urn:cda"><CAB_INFORM><DT_COMPT>%02d/%d</DT_COMPT><DT_GERAC_ARQ>01/11/2026</DT_GERAC_ARQ></CAB_INFORM>
                 <LISTA_INFORM><INFORM><CNPJ_FDO>%s</CNPJ_FDO><VL_PL>%s</VL_PL><LISTA_ATIV>%s</LISTA_ATIV></INFORM></LISTA_INFORM></DOC_ARQ>
-                """.formatted(competencia.getMonthValue(), competencia.getYear(), cnpj, pl, ativos);
+                """
+                .formatted(competencia.getMonthValue(), competencia.getYear(), cnpj, pl, ativos);
     }
 
     /** R tem A (300) e B (100) em set, e só A em jun; A tem C e uma cota de R; C tem D. */
@@ -65,7 +66,8 @@ class ColetorLookThroughTest {
     void coletaNivelANivelDoMaiorParaOMenorSemRepetirFundo() throws Exception {
         var fonte = rede();
         var log = new ArrayList<String>();
-        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), log::add);
+        var coletor =
+                new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), log::add);
 
         var resumo = coletor.coletar(R, List.of(JUN, SET), 3, BigDecimal.ZERO, TOLERANCIA);
 
@@ -78,10 +80,12 @@ class ColetorLookThroughTest {
         assertThat(resumo.abaixoDoMinimo()).isEmpty();
         assertThat(resumo.downloads()).isEqualTo(6);
         assertThat(resumo.listagens()).isEqualTo(5);
-        assertThat(log).contains("nível 1: " + B + " sem CDA ativa em " + SET, "nível 0: " + R + " " + SET + " CDA id 1");
+        assertThat(log)
+                .contains("nível 1: " + B + " sem CDA ativa em " + SET, "nível 0: " + R + " " + SET + " CDA id 1");
 
         // de novo: nada vai à rede
-        var outro = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
+        var outro =
+                new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
         var segundo = outro.coletar(R, List.of(JUN, SET), 3, BigDecimal.ZERO, TOLERANCIA);
         assertThat(segundo.downloads()).isZero();
         assertThat(segundo.listagens()).isZero();
@@ -92,7 +96,8 @@ class ColetorLookThroughTest {
     void valorMinimoUsaOValorAtribuidoARaiz() throws Exception {
         var fonte = rede();
         var log = new ArrayList<String>();
-        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), log::add);
+        var coletor =
+                new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), log::add);
 
         // C recebe 300 ÷ 600 × 120 = 60; D recebe 60 ÷ 200 × 100 = 30
         var resumo = coletor.coletar(R, List.of(SET), 3, new BigDecimal("60"), TOLERANCIA);
@@ -107,19 +112,25 @@ class ColetorLookThroughTest {
     @Test
     void niveisLimitamAColetaEZeroSoBuscaARaiz() throws Exception {
         var fonte = rede();
-        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
+        var coletor =
+                new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
 
-        assertThat(coletor.coletar(R, List.of(SET), 0, BigDecimal.ZERO, TOLERANCIA).cdas()).containsOnlyKeys(R);
-        assertThat(coletor.coletar(R, List.of(SET), 1, BigDecimal.ZERO, TOLERANCIA).cdas()).containsOnlyKeys(R, A);
-        assertThatIllegalArgumentException().isThrownBy(() -> coletor.coletar(R, List.of(SET), -1, BigDecimal.ZERO, TOLERANCIA));
+        assertThat(coletor.coletar(R, List.of(SET), 0, BigDecimal.ZERO, TOLERANCIA)
+                        .cdas())
+                .containsOnlyKeys(R);
+        assertThat(coletor.coletar(R, List.of(SET), 1, BigDecimal.ZERO, TOLERANCIA)
+                        .cdas())
+                .containsOnlyKeys(R, A);
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> coletor.coletar(R, List.of(SET), -1, BigDecimal.ZERO, TOLERANCIA));
     }
 
     @Test
     void naoAbreFilhosDeFundoComPlIncoerenteNemDeCdaIlegivel() throws Exception {
-        var fonte = rede()
-                .arquivo(3, xml(A, SET, "10", null, "420", C, "120")); // PL 10 e posições 540
+        var fonte = rede().arquivo(3, xml(A, SET, "10", null, "420", C, "120")); // PL 10 e posições 540
         var log = new ArrayList<String>();
-        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), log::add);
+        var coletor =
+                new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), log::add);
 
         var resumo = coletor.coletar(R, List.of(SET), 3, BigDecimal.ZERO, TOLERANCIA);
         assertThat(resumo.cdas()).containsOnlyKeys(R, A);
@@ -127,7 +138,8 @@ class ColetorLookThroughTest {
         var ilegivel = rede().arquivo(3, "<?xml version=\"1.0\"?><OUTRO/>");
         var outroDir = Files.createDirectory(dir.resolve("outro"));
         var log2 = new ArrayList<String>();
-        var resumo2 = new ColetorLookThrough(new ArquivoLocalFundosNet(outroDir, ilegivel), new LeitorCarteiraInvestida(), log2::add)
+        var resumo2 = new ColetorLookThrough(
+                        new ArquivoLocalFundosNet(outroDir, ilegivel), new LeitorCarteiraInvestida(), log2::add)
                 .coletar(R, List.of(SET), 3, BigDecimal.ZERO, TOLERANCIA);
         assertThat(resumo2.cdas()).containsOnlyKeys(R, A);
         assertThat(log2).anyMatch(l -> l.startsWith("nível 1: " + A + " " + SET + " CDA recusada"));
@@ -136,27 +148,36 @@ class ColetorLookThroughTest {
     @Test
     void raizComPlZeroNaoAbreFilhos() throws Exception {
         var fonte = rede().arquivo(1, xml(R, SET, "0", A, "300"));
-        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
+        var coletor =
+                new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
 
-        assertThat(coletor.coletar(R, List.of(SET), 3, BigDecimal.ZERO, TOLERANCIA).cdas()).containsOnlyKeys(R);
+        assertThat(coletor.coletar(R, List.of(SET), 3, BigDecimal.ZERO, TOLERANCIA)
+                        .cdas())
+                .containsOnlyKeys(R);
     }
 
     @Test
     void diferencaEntrePlEPosicoesDaRaizNaoImpedeAColeta() throws Exception {
         // PL 1000 e posições 1300: na raiz a diferença fica na exposição direta, e as cotas são abertas
         var fonte = rede().arquivo(1, xml(R, SET, "1000", null, "900", A, "300", B, "100"));
-        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
+        var coletor =
+                new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), s -> {});
 
-        assertThat(coletor.coletar(R, List.of(SET), 3, BigDecimal.ZERO, TOLERANCIA).cdas()).containsOnlyKeys(R, A, C, D);
+        assertThat(coletor.coletar(R, List.of(SET), 3, BigDecimal.ZERO, TOLERANCIA)
+                        .cdas())
+                .containsOnlyKeys(R, A, C, D);
     }
 
     @Test
     void noUltimoNivelACdaEGuardadaSemSerLida() throws Exception {
         var fonte = rede().arquivo(3, "<?xml version=\"1.0\"?><OUTRO/>");
         var log = new ArrayList<String>();
-        var coletor = new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), log::add);
+        var coletor =
+                new ColetorLookThrough(new ArquivoLocalFundosNet(dir, fonte), new LeitorCarteiraInvestida(), log::add);
 
-        assertThat(coletor.coletar(R, List.of(SET), 1, BigDecimal.ZERO, TOLERANCIA).cdas()).containsOnlyKeys(R, A);
+        assertThat(coletor.coletar(R, List.of(SET), 1, BigDecimal.ZERO, TOLERANCIA)
+                        .cdas())
+                .containsOnlyKeys(R, A);
         assertThat(log).noneMatch(l -> l.contains("recusada"));
     }
 
@@ -172,15 +193,16 @@ class ColetorLookThroughTest {
 
     @Test
     void carteirasEmDiscoDizemPorQueFaltam() throws Exception {
-        var fonte = rede()
-                .fundo(B, cda(7, SET, 1, "AC", ENTREGA), cda(8, JUN, 1, "AC", ENTREGA))
-                .arquivo(7, "<?xml version=\"1.0\"?><OUTRO/>").arquivo(8, xml(C, JUN, "1", null, "1"));
+        var fonte = rede().fundo(B, cda(7, SET, 1, "AC", ENTREGA), cda(8, JUN, 1, "AC", ENTREGA))
+                .arquivo(7, "<?xml version=\"1.0\"?><OUTRO/>")
+                .arquivo(8, xml(C, JUN, "1", null, "1"));
         var arquivo = new ArquivoLocalFundosNet(dir, fonte);
         new ColetorLookThrough(arquivo, new LeitorCarteiraInvestida(), s -> {})
                 .coletar(R, List.of(SET), 1, BigDecimal.ZERO, TOLERANCIA);
         arquivo.guardar(B, arquivo.documentos(B).get(1)); // CDA de jun declara outro fundo
         Files.createDirectories(dir.resolve("listagens"));
-        Files.writeString(dir.resolve("listagens/" + D + ".tsv"),
+        Files.writeString(
+                dir.resolve("listagens/" + D + ".tsv"),
                 "id\tcategoria\ttipo\tdata_referencia\tcompetencia\tdata_entrega\tversao\tstatus\tdescricao_fundo\n");
 
         var carteiras = new CarteirasEmDisco(new ArquivoLocalFundosNet(dir, new FonteFalsa()));
@@ -214,28 +236,36 @@ class ColetorLookThroughTest {
     @Test
     void carteirasEmDiscoUsamACdaAtivaDeMaiorVersaoEIgnoramOResto() throws Exception {
         var fonte = new FonteFalsa()
-                .fundo(A, cda(10, SET, 1, "AC", ENTREGA), cda(11, SET, 2, "AC", ENTREGA), cda(12, SET, 3, "IC", ENTREGA),
+                .fundo(
+                        A,
+                        cda(10, SET, 1, "AC", ENTREGA),
+                        cda(11, SET, 2, "AC", ENTREGA),
+                        cda(12, SET, 3, "IC", ENTREGA),
                         FonteFalsa.relatorio(13, SET))
-                .arquivo(10, xml(A, SET, "1", null, "1")).arquivo(11, xml(A, SET, "2", null, "2"))
-                .arquivo(12, xml(A, SET, "3", null, "3")).arquivo(13, "%PDF-1.4");
+                .arquivo(10, xml(A, SET, "1", null, "1"))
+                .arquivo(11, xml(A, SET, "2", null, "2"))
+                .arquivo(12, xml(A, SET, "3", null, "3"))
+                .arquivo(13, "%PDF-1.4");
         var arquivo = new ArquivoLocalFundosNet(dir, fonte);
         for (var d : arquivo.documentos(A)) arquivo.guardar(A, d);
 
         var carteiras = new CarteirasEmDisco(new ArquivoLocalFundosNet(dir, new FonteFalsa()));
 
-        assertThat(carteiras.doFundo(A)).singleElement()
-                .satisfies(c -> assertThat(c.patrimonioLiquido()).isEqualByComparingTo("2"));
+        assertThat(carteiras.doFundo(A)).singleElement().satisfies(c -> assertThat(c.patrimonioLiquido())
+                .isEqualByComparingTo("2"));
     }
 
     @Test
     void versaoMaiorVenceEmQualquerOrdemDeListagem() throws Exception {
         var fonte = new FonteFalsa()
                 .fundo(A, cda(11, SET, 2, "AC", ENTREGA), cda(10, SET, 1, "AC", ENTREGA))
-                .arquivo(10, xml(A, SET, "1", null, "1")).arquivo(11, xml(A, SET, "2", null, "2"));
+                .arquivo(10, xml(A, SET, "1", null, "1"))
+                .arquivo(11, xml(A, SET, "2", null, "2"));
         var arquivo = new ArquivoLocalFundosNet(dir, fonte);
         for (var d : arquivo.documentos(A)) arquivo.guardar(A, d);
 
-        assertThat(new CarteirasEmDisco(arquivo).doFundo(A)).singleElement()
+        assertThat(new CarteirasEmDisco(arquivo).doFundo(A))
+                .singleElement()
                 .satisfies(c -> assertThat(c.patrimonioLiquido()).isEqualByComparingTo("2"));
     }
 
