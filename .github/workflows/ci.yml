@@ -78,3 +78,31 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  # axe-core em todas as rotas, no computador e no celular, contra o build de produção. Sem banco: a página consulta
+  # uma API de mentira que serve as respostas reais guardadas em frontend/scripts/amostras/ (gráficos, tabelas e os
+  # avisos de dado ausente). Falha em violação séria ou crítica. Leva cerca de dois minutos.
+  acessibilidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: axe nas rotas, com a API de amostras
+        env:
+          FUNDO_API_URL: http://127.0.0.1:8797
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          node scripts/api-amostras.mjs 8797 &
+          npx next start --hostname 127.0.0.1 --port 3000 &
+          for i in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:3000/sobre && break; sleep 1; done
+          node scripts/axe.mjs http://127.0.0.1:3000
