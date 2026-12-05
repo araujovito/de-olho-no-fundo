@@ -149,3 +149,6 @@ destaque) parecia peça de apresentação.
 com palavra ("Sim", "Não", "Sem relatório aceito"), nunca só cor; contraste AA; divergência sem cor de alerta. No
 celular, as tabelas largas rolam na horizontal com a primeira coluna fixa; a ordem das colunas põe valor e %PL antes do
 texto, para o top 5, a data do dado e o link do documento caberem na primeira tela.
+
+**Próximo passo da direção visual.** O [briefing de design](design/briefing.md) (05/12/2026) mantém esta direção e
+a detalha para inscrição em prêmios: tese, referências, critérios dos júris e metas por cargo.
