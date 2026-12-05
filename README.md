@@ -47,6 +47,38 @@ Nada é agendado por padrão.
 O teste com ZIP real é opcional no CI; em ambiente preparado,
 rode `FUNDO_FIXTURE_OUTUBRO_ZIP=/caminho/inf_mensal_fiagro_202610.zip mvn -f backend/pom.xml test`.
 
+### Série longa: o período em que o RURA11 reportava como FII
+
+Até mai/2025 o RURA11 entregava os informes da CVM como FII; o informe Fiagro dele começa em jun/2025.
+A série longa junta as duas fontes mês a mês:
+
+```sh
+docker compose up -d --build --wait
+./scripts/importar-serie-fii.sh            # FII mensal e trimestral, 2022 a 2025 (um ZIP anual por vez)
+for m in 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2026-01 2026-02 2026-03 \
+         2026-04 2026-05 2026-06 2026-07 2026-08 2026-09 2026-10; do ./scripts/importar-informe.sh "$m"; done
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/serie-longa
+curl -fsS http://127.0.0.1:8797/api/fundos/rura11/serie-longa/carteiras-fii/2025-03-31
+```
+
+Cada mês traz o que cada fonte entregou (regime FII ou FIAGRO), com versão vigente, data de entrega, URL do ZIP,
+CSVs de origem, SHA-256 do ZIP na primeira coleta e data da coleta. Um mês sem informe em nenhuma fonte aparece
+em `lacunas` e com situação `LACUNA`, sem valor repetido do vizinho; se duas fontes cobrirem o mesmo mês, as duas
+aparecem (`DUAS_FONTES`). Quando a cota declarada não bate com PL ÷ cotas emitidas, ela fica como veio, com
+`cotaCoerente: false` e a conta ao lado. A importação segue as regras do informe Fiagro: reprocessar não grava
+nada, versão maior vira vigente sem apagar a anterior, mesma versão com outro valor falha sem sobrescrever.
+
+Conferido nos arquivos oficiais em 05/12/2026: 57 meses de fev/2022 a out/2026, **sem lacuna**. Abr/2025 está no
+informe mensal FII (PL de R$ 1.635.392.258,51, 86.703 cotistas, entregue em 12/05/2025); o ZIP Fiagro de 05/2025
+não traz o RURA11 e o de 04/2025 não existe. Em jun, jul e ago/2025 o informe Fiagro declara a cota patrimonial
+igual ao PL (R$ 1.638.848.963,18 em jun); a série mostra o valor e marca a incoerência. A carteira ativo a ativo
+do informe trimestral FII vai de 31/03/2022 (entregue sem ativo listado) a 31/03/2025 (84 ativos, R$ 1.608.628.687,29).
+Detalhes em [Fontes e decisões](docs/fontes.md#série-longa-informes-do-período-fii).
+
+Com os ZIPs oficiais numa pasta (nomes como na CVM: `inf_mensal_fii_AAAA.zip`, `inf_trimestral_fii_AAAA.zip`,
+`inf_mensal_fiagro_AAAAMM.zip`), `FUNDO_FIXTURE_CVM_FII_DIR=/pasta mvn -f backend/pom.xml verify` confere a série
+inteira; sem a variável, os testes usam recortes dos CSVs de 2025 com as linhas reais do RURA11.
+
 ## Fase 2: carteira do RURA11 pelo Fundos.NET
 
 ```sh

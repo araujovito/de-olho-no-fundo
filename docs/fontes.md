@@ -27,6 +27,44 @@ Para a etapa de cotação, a [série histórica COTAHIST](https://www.b3.com.br/
   identifica como o recibo RURA13 da primeira emissão. O mesmo aviso identifica a cota de bolsa como RURA11 / BRRURACTF004.
   O importador guarda o ISIN bruto como evidência, sem equiparar os dois instrumentos.
 
+## Série longa: informes do período FII
+
+Fontes, baixadas em 05/12/2026 (um ZIP por ano, sem paralelismo; os ZIPs não entram no Git):
+
+- [`FII/DOC/INF_MENSAL`](https://dados.cvm.gov.br/dataset/fii-doc-inf_mensal), `inf_mensal_fii_AAAA.zip`: o CSV `geral`
+  traz versão, entrega, nome e ISIN; o `complemento` traz PL, cota patrimonial, cotistas, cotas emitidas e valor do ativo.
+  Uma competência só é aceita com as duas linhas (mesma data e versão).
+- [`FII/DOC/INF_TRIMESTRAL`](https://dados.cvm.gov.br/dataset/fii-doc-inf_trimestral), `inf_trimestral_fii_AAAA.zip`:
+  `geral` (versão e entrega) e `ativo` (tipo, emissor, CNPJ do emissor, emissão, série, quantidade e valor, na ordem do arquivo).
+- [`FIAGRO/DOC/INF_MENSAL`](https://dados.cvm.gov.br/dataset/fiagro-doc-inf_mensal), já importado na Fase 1.
+
+| Fonte | RURA11 presente | Observações |
+|---|---|---|
+| FII mensal | fev/2022 a mai/2025 (40 meses, todos versão 1) | Nada em 2021 nem em 2026. Primeiro mês: PL R$ 600.311.737,55, cota 10,0052775023542, 5.097 cotistas, 59.999.509 cotas. |
+| FII trimestral | 31/03/2022 a 31/03/2025 (13 informes) | 31/03/2022 foi entregue sem nenhum ativo listado (fica com zero posições, não "carteira vazia"). Depois: 17, 34, 49, 53, 60, 68, 94, 96, 96, 80, 83 e 84 ativos. Datas são o último dia útil (29/09/2023, 29/12/2023, 28/03/2024, 28/06/2024). |
+| Fiagro mensal | jun/2025 a out/2026 (17 meses) | O ZIP de 05/2025 existe, mas só com 3 fundos, sem o RURA11; o de 04/2025 responde 404. jan a mai/2026 estão na versão 2, entregue em 25/06/2026. |
+
+**Abril/2025 não é lacuna:** está no informe mensal FII (PL R$ 1.635.392.258,51, cota 10,2148486820781, 86.703 cotistas,
+entregue em 12/05/2025). Mai/2025 também veio como FII (entregue em 09/06/2025); a troca de regime nos dados abertos é entre
+mai e jun/2025, não entre abr e mai como o roteiro supunha. A série de fev/2022 a out/2026 tem 57 meses e nenhuma lacuna.
+
+O que os arquivos ensinaram:
+
+- **O arquivo anual só guarda a última versão.** Em 31/12/2023 o trimestral está na versão 4 (entregue em 24/10/2024) e em
+  28/03/2024 na versão 2; as versões anteriores não estão nos dados abertos. O importador guarda o que encontrar e não
+  apaga o que já tinha.
+- **A CVM regera os ZIPs anuais** (os de 2025 têm CSVs datados de 28/11/2026). O SHA-256 do ZIP muda sem o dado mudar; por
+  isso a reimportação compara valores (e, no trimestral, um resumo dos ativos), não o hash do ZIP.
+- **Cota declarada igual ao PL** no Fiagro de jun, jul e ago/2025 (ex.: jun/2025, cota e PL ambos 1638848963.18). PL ÷ cotas
+  dá 10,2364. A série mostra o valor da fonte, marca `cotaCoerente: false` e põe a conta ao lado; não corrige. A tolerância
+  é 0,1% (o Fiagro publica a cota com duas casas).
+- **Cota do FII com 13 casas** (10.1300449728425): guardada como veio, em `numeric(30,16)`.
+- **CNPJ do emissor perde o zero à esquerda** em 309 das 814 linhas do RURA11 (Virgo `8769451000108`, Opea `2773542000122`,
+  Caixa `360305000104`). Guarda-se o texto como veio e, à parte, os 14 dígitos recompostos só quando os dígitos verificadores
+  conferem; nas 814 linhas todos conferiram.
+- **Valor com resíduo de ponto flutuante:** um swap de 30/06/2023 vale `61161.420000003`. Guardado como veio, sem arredondar.
+- Emissor do informe trimestral é quem emitiu o título (a securitizadora, no CRA). O informe não traz devedor.
+
 ## Fundos.NET | condições de uso registradas em 04/12/2026 (Fase 2)
 
 A CDA e o Relatório Gerencial do RURA11 só existem no [Fundos.NET](https://fnet.bmfbovespa.com.br/), o sistema da B3 em que administradores entregam os documentos de fundos à CVM. O que foi verificado antes de automatizar:
