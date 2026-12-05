@@ -160,7 +160,7 @@ class ImportacaoCarteiraIT {
         assertThat(banco.queryForList("""
                 select regra from verificacao_documento where documento_id=10 and aprovada order by regra
                 """, String.class)).containsExactly("cnpj-do-fundo", "competencia-da-listagem", "ha-posicoes",
-                "leitura-cda", "patrimonio-positivo", "saldo-contra-pl");
+                "leitura-cda", "patrimonio-positivo", "saldo-contra-pl", "sem-posicao-confidencial");
     }
 
     @Test
