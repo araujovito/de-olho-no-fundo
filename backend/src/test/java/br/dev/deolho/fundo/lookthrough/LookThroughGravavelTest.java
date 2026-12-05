@@ -139,8 +139,9 @@ class LookThroughGravavelTest {
         assertThat(g.totalIndiretoNaoDetalhado()).isEqualByComparingTo("130.5");
         assertThat(g.parametros()).isEqualTo(LookThrough.Parametros.PADRAO);
         assertThat(g.regra())
-                .isEqualTo("proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 "
-                        + "mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL");
+                .isEqualTo(
+                        "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 "
+                                + "mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL");
 
         assertThat(g.documentos())
                 .extracting(LookThroughGravavel.Documento::id, LookThroughGravavel.Documento::papel)

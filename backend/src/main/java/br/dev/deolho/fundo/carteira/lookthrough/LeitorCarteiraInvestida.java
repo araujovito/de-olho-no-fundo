@@ -94,8 +94,8 @@ public final class LeitorCarteiraInvestida {
         var codigoAplicacao = opcional(aplicacao, "COD_TP_APLIC").orElse(null);
         var codigo = codigoAplicacao == null ? bloco : bloco + "/" + codigoAplicacao;
         var classe = classe(bloco, codigoAplicacao);
-        var dias =
-                opcional(aplicacao, "QTDE_DIAS_CONFID").map(Integer::parseInt).orElse(0);
+        var marco = unicoOuNulo(aplicacao, "QTDE_DIAS_CONFID");
+        var dias = marco == null ? 0 : Integer.parseInt(marco.getTextContent().strip());
         if (dias != 0) return new Item(ordem, caminho, classe, null, valor, null, null, null, null, null, dias);
         var quantidade = opcional(posicaoFinal, "QTDE_POS_FIM")
                 .map(LeitorCarteiraInvestida::decimal)
