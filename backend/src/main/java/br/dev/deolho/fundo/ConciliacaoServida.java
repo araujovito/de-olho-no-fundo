@@ -252,7 +252,7 @@ class ConciliacaoServida {
         var versoes = banco.query(
                 """
                 select id, versao, regra, historico::text, conteudo_sha256, importado_em from conciliacao_versao
-                where cnpj_fundo=? and competencia=? order by versao
+                where cnpj_fundo=? and competencia=? and apto_publicacao order by versao
                 """,
                 (rs, i) -> Map.entry(
                         rs.getLong("id"),

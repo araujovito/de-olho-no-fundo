@@ -279,6 +279,17 @@ class DevedoresDosInvestidosTest {
     }
 
     @Test
+    void cdaConfidencialNaoCriaVinculoNoInvestido() throws Exception {
+        var charset = Charset.forName("windows-1252");
+        var xml = new String(cda(X, "100000000,00"), charset)
+                .replaceFirst("<QTDE_DIAS_CONFID>0</QTDE_DIAS_CONFID>", "<QTDE_DIAS_CONFID>90</QTDE_DIAS_CONFID>")
+                .getBytes(charset);
+        var f = (Fonte.SemDevedor) fonte(coletar(X, xml, relatorio(true, "100,0"), List.of()), COM_PERFIL);
+        assertThat(f.motivo()).isEqualTo(Motivo.CDA_RECUSADA_NA_CONCILIACAO);
+        assertThat(f.detalhe()).contains("confidencialidade");
+    }
+
+    @Test
     void cdaIlegivelNaLeituraEstritaNaoConcilia() throws Exception {
         var xml = "<?xml version=\"1.0\"?><DOC_ARQ xmlns=\"urn:cda\"/>".getBytes();
         var f = (Fonte.SemDevedor) fonte(coletar(X, xml, relatorio(true, "100,0"), List.of()), COM_PERFIL);

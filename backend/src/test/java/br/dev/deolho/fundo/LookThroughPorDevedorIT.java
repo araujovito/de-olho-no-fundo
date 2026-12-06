@@ -104,8 +104,8 @@ class LookThroughPorDevedorIT {
                 insert into conciliacao_versao(cnpj_fundo,competencia,versao,regra,tolerancia_so_valor_milhoes,
                     tolerancia_cota_relativa,historico,documento_cda,documento_relatorio,patrimonio_liquido_cda,
                     total_relatorio_milhoes,valor_conciliavel_milhoes,valor_conciliado_milhoes,fracao_conciliada,
-                    conteudo_sha256,importado_em)
-                values (?,?,1,'teste',0.14,0.065,'[]'::jsonb,?,1350030,1000,0.001,0.0007,0.0006,0.85,?,now()) returning id
+                    conteudo_sha256,importado_em,apto_publicacao)
+                values (?,?,1,'teste',0.14,0.065,'[]'::jsonb,?,1350030,1000,0.001,0.0007,0.0006,0.85,?,now(),true) returning id
                 """,
                 Long.class,
                 R,
@@ -305,6 +305,17 @@ class LookThroughPorDevedorIT {
         banco.update("update lookthrough_versao set apto_publicacao=false");
         mvc.perform(get(ROTA)).andExpect(status().isNotFound());
         mvc.perform(get(ROTA).param("versao", "1")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void conciliacaoNaoAptaBloqueiaConsultaERecalculo() throws Exception {
+        gravado.gravar(calculo(), IMPORTACAO);
+        conciliacaoDoRaiz(1348746);
+        gravar(SEM_RELATORIO);
+        banco.update("update conciliacao_versao set apto_publicacao=false");
+        mvc.perform(get(ROTA)).andExpect(status().isNotFound());
+        mvc.perform(get(ROTA).param("versao", "1")).andExpect(status().isNotFound());
+        assertThat(gravar(SEM_RELATORIO).pulada()).contains("sem conciliação");
     }
 
     @Test

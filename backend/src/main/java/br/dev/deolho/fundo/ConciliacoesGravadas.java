@@ -64,6 +64,10 @@ class ConciliacoesGravadas {
     /** Concilia todas as competências com CDA vigente e aceita, da mais antiga à mais recente. */
     @Transactional
     public Execucao conciliar(String cnpj, Instant agora) {
+        banco.query(
+                "select pg_advisory_xact_lock(hashtext(?))",
+                (ResultSetExtractor<Void>) rs -> null,
+                "conciliacao-publicacao:" + cnpj);
         var cdas = relatorios.vigentes(cnpj, TipoColetado.CDA);
         var doRelatorio = relatorios.vigentes(cnpj, TipoColetado.RELATORIO_GERENCIAL);
         var motor = new MotorConciliacao();
@@ -74,6 +78,15 @@ class ConciliacoesGravadas {
         for (var e : cdas.entrySet()) {
             var mes = e.getKey();
             long idCda = e.getValue();
+            // Revoga versões de outra CDA quando a origem vigente muda, ainda que a nova seja recusada.
+            banco.update(
+                    """
+                    update conciliacao_versao set apto_publicacao=false
+                    where cnpj_fundo=? and competencia=? and documento_cda<>? and apto_publicacao
+                    """,
+                    cnpj,
+                    mes.atDay(1),
+                    idCda);
             if (!aceita(idCda)) {
                 puladas.add(new Pulada(mes, "a CDA vigente (id " + idCda + ") não foi aceita na importação", true));
                 continue;
@@ -96,6 +109,18 @@ class ConciliacoesGravadas {
                 // a CDA foi aceita na importação; se o leitor de hoje a recusa, o trimestre fica sem conciliação
                 puladas.add(
                         new Pulada(mes, "a CDA vigente não é mais lida pelo leitor atual: " + ex.getMessage(), false));
+                continue;
+            }
+            if (!cda.permiteConciliacaoPublica()) {
+                banco.update(
+                        """
+                        update conciliacao_versao set apto_publicacao=false
+                        where cnpj_fundo=? and (competencia=? or jsonb_exists(historico, ?)) and apto_publicacao
+                        """,
+                        cnpj,
+                        mes.atDay(1),
+                        mes.toString());
+                puladas.add(new Pulada(mes, "CDA com posição sob confidencialidade; conciliação não publicada", false));
                 continue;
             }
             var resultado = motor.conciliar(cda, relatorio.get(), historico);
@@ -121,7 +146,7 @@ class ConciliacoesGravadas {
         var sha = c.conteudoSha256();
         var ultima = banco.query(
                 """
-                select versao, conteudo_sha256 from conciliacao_versao
+                select versao, case when apto_publicacao then conteudo_sha256 else '' end from conciliacao_versao
                 where cnpj_fundo=? and competencia=? order by versao desc limit 1
                 """,
                 (rs, i) -> Map.entry(rs.getInt(1), rs.getString(2)),
@@ -135,8 +160,8 @@ class ConciliacoesGravadas {
                 insert into conciliacao_versao(cnpj_fundo,competencia,versao,regra,tolerancia_so_valor_milhoes,
                     tolerancia_cota_relativa,historico,documento_cda,documento_relatorio,patrimonio_liquido_cda,
                     total_relatorio_milhoes,valor_conciliavel_milhoes,valor_conciliado_milhoes,fracao_conciliada,
-                    conteudo_sha256,importado_em)
-                values (?,?,?,?,?,?,?::jsonb,?,?,?,?,?,?,?,?,?) returning id
+                    conteudo_sha256,importado_em,apto_publicacao)
+                values (?,?,?,?,?,?,?::jsonb,?,?,?,?,?,?,?,?,?,true) returning id
                 """,
                 Long.class,
                 c.cnpjFundo(),
