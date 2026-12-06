@@ -1,12 +1,15 @@
 import Aviso from '../componentes/Aviso';
+import BotaoLista from '../componentes/BotaoLista';
 import LinhaDeFonte from '../componentes/LinhaDeFonte';
 import Selo from '../componentes/Selo';
 import TabelaDados from '../componentes/TabelaDados';
 import Moldura from '../moldura';
 import { consultar } from '../api.mjs';
 import { competencia } from '../devedores.mjs';
+import { cnpjFormatado } from '../lookthrough.mjs';
 import { ComparadorRastreabilidade } from '../graficos/index.mjs';
 import { metadados } from '../metadados.mjs';
+import { FUNDOS_COBERTOS } from '../minha-lista.mjs';
 
 const duas = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pontos = v => duas.format(v) + '%';
@@ -29,6 +32,13 @@ export default async function Comparador() {
       <h1>Rastreabilidade comparada<small>{dados?.metrica ?? '% do PL rastreável até o devedor'}</small></h1>
     </div>
     <p><a href="/">Voltar à ficha do RURA11</a></p>
+    <section className="secao" aria-labelledby="titulo-fundos-comparados">
+      <div className="secao-cab"><h2 id="titulo-fundos-comparados">Fundos comparados</h2>
+        <span className="data-base">Marque na <a href="/minha-lista">minha lista</a>, guardada só neste navegador</span></div>
+      <ul className="lista-fundos">{FUNDOS_COBERTOS.map(f => <li key={f.cnpj}>
+        <span><strong>{f.rotulo}</strong> · {f.nome} <span className="muted">CNPJ {cnpjFormatado(f.cnpj)}</span></span>
+        <BotaoLista item={{ tipo: f.tipo, cnpj: f.cnpj, rotulo: f.rotulo }} /></li>)}</ul>
+    </section>
     <section className="secao" aria-labelledby="titulo-comparador">
       <div className="secao-cab"><h2 id="titulo-comparador">Por competência</h2>
         <span className="data-base">% do PL, CDA e Relatório Gerencial da mesma competência</span></div>

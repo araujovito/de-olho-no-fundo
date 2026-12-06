@@ -6,6 +6,7 @@ import Devedores from './devedores';
 import Divergencias from './divergencias';
 import Moldura, { ultimaColeta } from './moldura';
 import Aviso from './componentes/Aviso';
+import BotaoLista from './componentes/BotaoLista';
 import FaixaIndicadores from './componentes/Indicadores';
 import LinhaDeFonte from './componentes/LinhaDeFonte';
 import { competencia } from './componentes/formato.mjs';
@@ -16,6 +17,9 @@ import { brl, dia, mes, ptInt } from './dados.mjs';
 import { ordenar } from './devedores.mjs';
 import { carregarCarteira, carregarDevedores, carregarInformes, parametro } from './carga.mjs';
 import { metadados } from './metadados.mjs';
+import { FUNDOS_COBERTOS } from './minha-lista.mjs';
+
+const RURA11 = FUNDOS_COBERTOS.find(f => f.rotulo === 'RURA11');
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +52,7 @@ export default async function Fundo({ searchParams }) {
     <section id="panorama" className="produto" aria-labelledby="titulo-panorama">
       <p className="tipo">Fiagro · cotas negociadas em bolsa</p>
       <h1 id="titulo-panorama">RURA11<small>Itaú Asset Rural Fiagro</small></h1>
+      <BotaoLista item={{ tipo: RURA11.tipo, cnpj: RURA11.cnpj, rotulo: RURA11.rotulo }} />
       {atual && <p className="data-base datas-ficha">{modo === 'amostra' ? 'Amostra oficial' : 'Base importada'} · Informe
         Mensal <strong>{mes(atual.competencia)}</strong>
         {exposicao && <> · Relatório Gerencial <strong>{competencia(exposicao.competencia)}</strong></>}

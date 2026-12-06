@@ -245,6 +245,16 @@ input{width:min(260px,100%)}
 .botao:hover{background:var(--cor-marca-forte)}
 .botao-secundario{min-height:36px;padding:6px var(--esp-4);border:1px solid var(--cor-marca);border-radius:var(--raio);background:var(--cor-superficie);color:var(--cor-marca);font:inherit;font-size:var(--tam-15);font-weight:var(--peso-forte);cursor:pointer}
 .botao-secundario:hover{background:var(--cor-marca-claro)}
+/* Minha lista: o botão de marcar é secundário; marcado, fica com o fundo da marca (o estado também vai em aria-pressed) */
+.botao-lista{min-height:36px;padding:6px var(--esp-3);border:1px solid var(--cor-marca);border-radius:var(--raio);background:var(--cor-superficie);color:var(--cor-marca);font:inherit;font-size:var(--tam-15);font-weight:var(--peso-forte);cursor:pointer}
+.botao-lista:hover{background:var(--cor-marca-claro)}
+.botao-lista[aria-pressed=true]{background:var(--cor-marca);color:var(--cor-marca-texto)}
+.botao-lista[aria-pressed=true]:hover{background:var(--cor-marca-forte)}
+.botao-lista .sinal{display:inline-block;width:1em;text-align:center}
+.marcar-lista{display:inline-block;margin:var(--esp-2) 0}
+.lista-fundos{list-style:none;padding:0;margin:var(--esp-3) 0;display:grid;gap:var(--esp-2)}
+.lista-fundos li{display:flex;flex-wrap:wrap;gap:var(--esp-1) var(--esp-4);align-items:center;justify-content:space-between;border-bottom:1px solid var(--cor-filete-leve);padding-bottom:var(--esp-2)}
+.lista-fundos .marcar-lista{margin:0}
 summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font-size:var(--tam-15);width:fit-content;padding-block:var(--esp-1)}
 .historico{margin-top:var(--esp-3)}
 
