@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ComparadorRastreabilidade, DecomposicaoPl, DevedoresMaiores, decomposicaoDoLookThrough, devedoresDaExposicao }
   from '../app/graficos/index.mjs';
+import { SITE } from '../app/metadados.mjs';
 import { competencia } from '../app/graficos/base.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
@@ -77,7 +78,7 @@ const CSS = readFileSync(join(aqui, '../app/site.css'), 'utf8').replaceAll("url(
 
 for (const [nome, img] of Object.entries(IMAGENS)) {
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>og-${nome}</title><style>${CSS}</style></head>`
-    + `<body><div class="og${img.lado ? ' lado' : ''}"><div class="og-faixa">De Olho no Fundo</div>`
+    + `<body><div class="og${img.lado ? ' lado' : ''}"><div class="og-faixa">${SITE}</div>`
     + `<div class="og-cab"><h1>${img.titulo}</h1><p>${img.sub}</p></div>`
     + `<div class="og-graf">${renderToStaticMarkup(img.grafico)}</div><div class="og-rodape">${img.fonte}</div></div></body></html>`;
   writeFileSync(join(saida, `og-${nome}.html`), html);

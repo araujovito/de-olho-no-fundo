@@ -1,4 +1,4 @@
-# Kit de inscrição: De Olho no Fundo
+# Kit de inscrição: Carteira Aberta
 
 Preparado em 05/12/2026, depois da revisão de qualidade ([qualidade-visual.md](qualidade-visual.md)). Os critérios e
 as categorias vêm do [briefing](briefing.md#c-critérios-dos-prêmios-e-como-o-site-pontua); os links marcados "lido em
@@ -9,7 +9,7 @@ na abertura das inscrições (as categorias mudam de um ano para outro).
 
 ### Português (145 palavras)
 
-> **De Olho no Fundo** é uma ficha do Fiagro RURA11 em que cada número tem endereço no documento oficial.
+> **Carteira Aberta** é uma ficha do Fiagro RURA11 em que cada número tem endereço no documento oficial.
 >
 > Três documentos públicos descrevem o mesmo fundo e não conversam: o informe mensal da CVM, a carteira trimestral
 > (CDA) e o relatório da gestora. O projeto lê os três, liga cada devedor do relatório a uma posição da carteira e
@@ -22,7 +22,7 @@ na abertura das inscrições (as categorias mudam de um ano para outro).
 
 ### English (149 words)
 
-> **De Olho no Fundo** ("Eye on the Fund") is a fact sheet for RURA11, a Brazilian agribusiness credit fund, in which
+> **Carteira Aberta** is a fact sheet for RURA11, a Brazilian agribusiness credit fund, in which
 > every number has an address in an official document.
 >
 > Three public filings describe the same fund and do not talk to each other: the regulator's monthly report, the
@@ -76,7 +76,7 @@ de formulário costuma pedir; o que o formulário pedir e não estiver aqui, dec
 
 | Campo | Valor |
 |---|---|
-| Título | De Olho no Fundo |
+| Título | Carteira Aberta |
 | URL | https://dtzljvdhpfcyx.cloudfront.net |
 | Descrição | O texto em inglês de [Texto do case](#english-149-words) (a Awwwards é em inglês) |
 | Descrição curta | Fact sheet for RURA11, a Brazilian agribusiness credit fund, where every number links to the official filing it came from. |
@@ -108,6 +108,8 @@ Lighthouse 12.8 (perfis padrão) e axe-core 4.14, como em [qualidade-visual.md](
 CLS 0 no celular em todas; no máximo 0,01 no computador. axe: nenhuma violação nas 11 rotas, em computador e celular.
 
 ### Imagens (1600 × 1200)
+
+Recapturar as imagens e o vídeo na versão publicada com a marca Carteira Aberta antes de enviar.
 
 Geradas da URL pública em 06/12/2026, em `~/Documents/de-olho-no-fundo-capturas/awwwards/` (fora do Git):
 

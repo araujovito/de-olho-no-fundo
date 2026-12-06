@@ -2,12 +2,12 @@
 // decisões, os números do projeto e os créditos. Texto informativo, sem marketing. Versão em inglês em /en/about.
 import Moldura from '../moldura';
 import TabelaDados from '../componentes/TabelaDados';
-import { metadados } from '../metadados.mjs';
+import { metadados, SITE } from '../metadados.mjs';
 import { NUMEROS } from '../case.mjs';
 
 export const metadata = metadados({
   titulo: 'Sobre o projeto',
-  descricao: 'O problema, a tese de design, o método (fontes, conciliação, look-through, testes), as decisões e os números do De Olho no Fundo.',
+  descricao: 'O problema, a tese de design, o método (fontes, conciliação, look-through, testes), as decisões e os números do ' + SITE + '.',
   caminho: '/sobre', imagem: 'sobre',
 });
 
@@ -19,7 +19,7 @@ export default function Sobre() {
   return <Moldura pagina="sobre" secoes={secoes}>
     <div className="produto">
       <p className="tipo">Sobre o projeto · <a href="/en/about" lang="en" hrefLang="en">English version</a></p>
-      <h1>De Olho no Fundo<small>Uma ficha de Fiagro em que cada número tem endereço no documento oficial</small></h1>
+      <h1>{SITE}<small>Uma ficha de Fiagro em que cada número tem endereço no documento oficial</small></h1>
     </div>
     <div className="texto-case">
       <section id="problema" className="secao" aria-labelledby="t-problema">
