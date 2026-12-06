@@ -69,6 +69,16 @@ test('decomposição: a tabela fecha cada competência em 100,00% com o PL, e a 
   assert.doesNotMatch(html, /não somam o PL/);
 });
 
+test('decomposição na home (só o painel A): mede em % do PL e a ponta da barra leva um número só', () => {
+  const html = renderToStaticMarkup(h(DecomposicaoPl, { titulo: 'X', painelB: false,
+    competencias: [decomposicaoDoLookThrough(amostra('lookthrough-devedores-2026-09'))] }));
+  assert.match(html, />Em % do PL · 09\/2026</);
+  assert.match(html, />53,98%</);
+  assert.doesNotMatch(html, /mi · /, 'sem "R$ … mi · …%" na ponta');
+  assert.match(html, /<td class="numero">888,0[0-9]<\/td>/, 'o R$ continua na tabela');
+  assert.match(html, /R\$ 888,0[0-9] mi/, 'e na dica');
+});
+
 test('decomposição: partes que não fecham com o PL viram aviso, não uma barra 100% silenciosa', () => {
   const html = renderToStaticMarkup(h(DecomposicaoPl, { titulo: 'X', competencias: [{ competencia: '2026-09', patrimonioLiquido: 100e6,
     partes: [{ chave: 'diretaPorDevedor', nome: 'A', valor: 60e6 }, { chave: 'naoDetalhada', nome: 'B', valor: 30e6 }] }] }));

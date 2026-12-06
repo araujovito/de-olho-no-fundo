@@ -194,6 +194,10 @@ chega, do que vai mais longe ao que não foi aberto:
 **Regras:**
 - Painel A em R$ milhões, uma barra por parte e todas do zero, na competência `destaque` (padrão: a última). Painel B
   em % do PL, uma barra 100% por competência.
+- Com `painelB={false}` (a home), o painel A mede em % do PL, que é a pergunta da home, e a ponta da barra leva só o
+  percentual. O R$ fica na dica e na tabela. Antes a ponta levava "R$ 888,00 mi · 53,98%": dois números competindo
+  numa ponta de barra, um dos anti-padrões da skill de visualização.
+- Com o painel B, o painel A serve de legenda das cores: cada parte tem o nome ao lado da barra na cor dela.
 - As partes precisam somar o PL ao centavo (`barra100(...).somaConfere`). Se não somam, a barra mostra a soma das
   partes e a nota escreve os dois números.
 - Os percentuais são arredondados pelo maior resto, para cada barra somar 100,00%. Podem diferir em 0,01 do

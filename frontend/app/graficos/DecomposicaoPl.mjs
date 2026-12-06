@@ -39,7 +39,8 @@ function Padroes({ ids }) {
  * @param {string} props.titulo o que o gráfico mostra, sem adjetivo
  * @param {import('react').ReactNode} [props.fonte] linha de fonte (LinhaDeFonte)
  * @param {boolean} [props.painelB=true] false desenha só o painel A (a home, com uma competência só: a barra 100% repetiria
- *   o painel A; a hachura continua nomeada no rótulo "Não detalhada")
+ *   o painel A; a hachura continua nomeada no rótulo "Não detalhada"). Aí o painel A mede em % do PL, a pergunta da
+ *   home, e o R$ fica na dica e na tabela: a ponta da barra leva um número só
  */
 export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mostrarTitulo = true, painelB = true }) {
   const id = useIdGrafico('decomposicao');
@@ -66,11 +67,12 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
     let y = 0;
 
     // ---------------- painel A: R$ por parte, do zero
-    conteudo.push(h(Texto, { key: 'ta', x: 0, y: y + 8, tam: 13, peso: 600 }, `${painelB ? 'A. ' : ''}Em R$ milhões${painelB ? '' : ' e % do PL'} · ${competencia(a.competencia)}`));
+    conteudo.push(h(Texto, { key: 'ta', x: 0, y: y + 8, tam: 13, peso: 600 }, `${painelB ? 'A. Em R$ milhões' : 'Em % do PL'} · ${competencia(a.competencia)}`));
     y += 26;
-    const maxA = Math.max(...barraA.partes.map(p => p.valor / 1e6), 0);
+    const medida = p => (painelB ? p.valor / 1e6 : p.percentual);
+    const maxA = Math.max(...barraA.partes.map(medida), 0);
     const tA = ticks(0, maxA, compacto ? 3 : 4);
-    const sA = linear([0, tA.at(-1)], [colNome, (compacto ? fimBarra - 92 : fimBarra) - (painelB ? 0 : 56)]);
+    const sA = linear([0, tA.at(-1)], [colNome, compacto ? fimBarra - 92 : fimBarra]);
     const passoA = tA[1] - tA[0];
     const linhaA = compacto ? 40 : 28;
     const topoA = y;
@@ -79,8 +81,8 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
     barraA.partes.forEach((p, i) => {
       const yl = topoA + i * linhaA;
       const yb = compacto ? yl + 18 : yl + 5;
-      const fim = sA(Math.max(0, p.valor / 1e6));
-      const valor = milhoes(p.valor / 1e6) + (painelB ? '' : ' · ' + pct(p.percentual));
+      const fim = sA(Math.max(0, medida(p)));
+      const valor = painelB ? milhoes(p.valor / 1e6) : pct(p.percentual);
       if (compacto) conteudo.push(h(Texto, { key: 'na' + i, x: 0, y: yl + 8, tam: 13 }, p.nome));
       else conteudo.push(h(Texto, { key: 'na' + i, x: colNome - 12, y: yb + 9, tam: 13, ancora: 'end' }, p.nome));
       const d = caminhoBarra(sA(0), yb, fim - sA(0), 18);
@@ -92,7 +94,7 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
     });
     y = topoA + barraA.partes.length * linhaA + 4;
     tA.forEach((t, k) => conteudo.push(h(Texto, { key: 'xa' + k, x: sA(t), y: y + 8, tam: 12, classe: 'gf-t2',
-      ancora: k === 0 ? 'start' : 'middle' }, numero(t, casasDoPasso(passoA)))));
+      ancora: k === 0 ? 'start' : 'middle' }, numero(t, casasDoPasso(passoA)) + (painelB ? '' : '%'))));
     y += 34;
     if (!painelB) return { altura: Math.ceil(y - 12), conteudo: [...conteudo, ...acertos] };
 
