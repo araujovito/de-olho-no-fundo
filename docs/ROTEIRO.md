@@ -1,4 +1,4 @@
-# De Olho no Fundo | Roteiro v3
+# De Olho no Fundo | Roteiro v4
 
 > **Produto:** abrir o RURA11 no celular e, em 30 segundos, saber **quem deve dinheiro ao fundo**, quanto do patrimônio está com cada devedor, o que mudou desde o último trimestre e **onde a própria gestora e o documento entregue à CVM não dizem a mesma coisa**. Cada número leva à página e ao trecho do documento oficial de onde saiu.
 >
@@ -7,6 +7,8 @@
 > **Não é** recomendação de investimento nem avaliação de crédito. O site mostra o que os documentos dizem e onde eles divergem, sem nota de risco própria.
 
 Este roteiro substitui o v2 (commit `0eaefb3`, de 04/12/2026) e **preserva tudo o que o v2 já entregou e validou**. O que muda vem de uma investigação feita em 04/12/2026, descrita na seção 2.
+
+**v4 (06/12/2026):** o site passa a servir quem acompanha uma carteira própria de fundos e ações. Cada visitante marca os seus itens numa lista que **só existe no navegador**. O conjunto que o site cobre é escolhido por critério público, escrito neste roteiro, e não pela carteira de ninguém. Os fundos continuam; entram as companhias abertas (Fase 9). A Fase 8 (FIIs de papel) segue válida, com prioridade menor.
 
 ---
 
@@ -155,7 +157,7 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 - [ ] Post no LinkedIn só após aprovação do rascunho pelo Vitor.
 - **Pronto quando:** o site está no ar, o Vitor compartilha o link e o post sai.
 
-### Fase 8: FIIs de papel, outros fundos (nova, 06/12/2026)
+### Fase 8: FIIs de papel, outros fundos (nova, 06/12/2026; prioridade menor desde a v4)
 **Responsáveis:** Eng. de Dados + Eng. de Documentos + Backend + Frontend + QA
 
 O projeto passa do RURA11 para os maiores FIIs de papel. A diferença de fundo: esses fundos não entregam CDA, mas o **informe trimestral de FII da CVM** traz cada CRI com o **código**, e o relatório gerencial da Kinea também traz. Com a chave comum, a ligação é pelo código, e as etapas por taxa e valor do RURA11 deixam de ser o caminho principal. Investigação e motor: [fiis-de-papel.md](fiis-de-papel.md). Extração: [metodologia-extracao.md](metodologia-extracao.md).
@@ -190,6 +192,37 @@ O projeto passa do RURA11 para os maiores FIIs de papel. A diferença de fundo: 
   - o Fundos.NET pode mudar sem aviso;
   - mais fundos na mesma t3.small (hoje ~640 MB usados de 1,9 GB). Medir a memória depois da 1ª leva antes de pensar em outra instância.
 
+### Fase 9: Minha lista e companhias abertas (nova, 06/12/2026)
+**Responsáveis:** Eng. de Dados + Backend + Frontend + Analista de Crédito + QA
+
+O site cobre fundos e ações. Quem usa marca os seus itens, e a página "Minha lista" mostra o painel de cada um. A cobertura é pública e ampla; a lista é privada.
+
+- [ ] **Minha lista, só no navegador.** Marcar e desmarcar qualquer fundo ou companhia coberta; `localStorage`, como a quantidade de cotas da Fase 6 (sem `name`, sem envio, botão "Apagar tudo"); exportar e importar um arquivo local é opcional. Página "Minha lista" com o painel de cada item e a data de cada dado. Testes: a lista não aparece em requisição nenhuma nem na URL (interceptação de `fetch` no teste); apagar limpa tudo.
+- [ ] **Universo de companhias, por critério público.** Cadastro da CVM (`CIA_ABERTA/CAD`, ODbL): registro ativo, categoria A e negociação em bolsa. Em 06/12/2026 são **307 companhias** (305 com DFP de 2025). O cadastro repete o CNPJ em várias linhas, uma por tipo de mercado (93 repetições entre as ativas): o universo é contado por CNPJ.
+- [ ] **Camada larga, para todas as 307.** DFP e ITR da CVM em lote (`CIA_ABERTA/DOC/DFP` e `ITR`, ODbL): ativo, caixa, dívida bruta, patrimônio líquido, receita e resultado, cada número com arquivo, linha, versão e data de entrega; a dívida líquida aparece como cálculo, rotulada. As contas vêm do plano padrão da CVM e são conferidas contra a DF em PDF numa amostra antes de valer para todas. Bancos e seguradoras têm plano próprio e ficam com "não se aplica" onde a conta não existe. Fatos relevantes e comunicados pelo `CIA_ABERTA/DOC/IPE` (disponível em 06/12/2026): data, assunto e o link do documento, sem resumo automático.
+- [ ] **Camada funda, por tipo de empresa, não por nome.** O tipo vem do setor declarado no cadastro da CVM. Cada tipo estreia pela maior empresa do tipo pelo ativo total da DFP mais recente, calculada pelo importador, e depois se estende às outras do mesmo tipo.
+  - *Holdings* (setor "Emp. Adm. Part. – …", 65 no universo; a CVM inclui aqui empresas operacionais com controladas): participações e equivalência patrimonial por investida, pela nota explicativa da DF e pelo Formulário de Referência (`FCA`/`FRE`), com a página. Mesma regra da Fase 5: direta e indireta separadas, sem dupla contagem, soma conferida contra o patrimônio.
+  - *Empresas reguladas* (energia elétrica, saneamento): o que a empresa declara × a fonte do regulador. Fonte e licença do regulador são verificadas antes, como foi feito com a B3.
+  - *Endividamento:* cronograma de vencimento da dívida pela nota explicativa da DF, extraído com perfil e autoverificação como o relatório gerencial (soma das parcelas = dívida declarada).
+- [ ] **Painel de risco por item, sem nota própria.**
+  - *Fundo:* concentração por devedor, divergências entre fontes, parcela não detalhada e provisões como a gestora as declarou.
+  - *Companhia:* dívida que vence em 12 e 24 meses ao lado do caixa, dívida em moeda estrangeira quando declarada, e os fatos relevantes recentes.
+
+  Ponto de partida: o branch `feat/painel-risco-rura11` (rota `/risco`), revisado e juntado ao main.
+- [ ] **Gráficos revisados** pelo método do design system ([design/graficos.md](design/graficos.md)):
+  - paleta validada por script (série 2 de verdade no lugar do grafite, cinza só como neutro);
+  - valor no hover e no foco de teclado em todos os gráficos, sem tirar a tabela equivalente.
+- **Pronto quando:**
+  - a lista pessoal funciona sem que nada dela saia do navegador (teste);
+  - as 307 companhias têm a camada larga com proveniência, conferida na amostra;
+  - ao menos um tipo tem a camada funda completa, com autoverificação;
+  - o painel de risco existe para fundo e para companhia;
+  - a paleta passa no validador.
+- **Riscos próprios:**
+  - a profundidade por tipo pode sugerir interesse, mitigada pela regra 9 e pelo critério escrito;
+  - preço continua fora (licença da B3): sem cotação, sem rendimento sobre preço;
+  - a DF em PDF muda de layout entre empresas, o que pede um perfil por empresa, e o trabalho cresce com o universo.
+
 ---
 
 ## 5. Fontes de dados
@@ -221,6 +254,7 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 6. **Divergência é dado.** O que as fontes discordam é mostrado com redação neutra, nunca escondido nem "corrigido" escolhendo um lado.
 7. **Securitizadora não é devedora.** Ligar devedor a instrumento só com evidência.
 8. **Neutralidade:** nenhuma nota de risco própria. Inadimplência e provisão aparecem como a gestora as declarou, com a fonte.
+9. **A carteira de quem usa não sai do navegador.** A lista pessoal fica no `localStorage`: sem envio, sem URL, sem log, sem análise de uso. O que o site cobre e a ordem em que cada item ganha profundidade seguem critério escrito aqui; nenhuma prioridade é justificada pela carteira de alguém.
 
 ## 8. Riscos que o P.O. monitora
 
@@ -234,6 +268,8 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 | Dupla contagem no *look-through* | Exposição direta e indireta separadas; teste de propriedade que soma ao PL |
 | Licença de dados da B3 | Verificar antes de publicar preço |
 | Dispersão de escopo | P.O. corta o que não cabe na fase atual |
+| Carteira de alguém deduzida pelo que o site cobre ou pela ordem do que ganhou profundidade | Universo amplo por critério público; profundidade por tipo, estreando pela maior empresa do tipo; lista pessoal só no navegador (regra 9) |
+| Plano de contas diferente por setor (bancos, seguradoras) | A camada larga marca "não se aplica" em vez de calcular índice com conta errada |
 
 ## 9. Backlog futuro
 
@@ -246,13 +282,14 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 
 ## 10. Próxima ação
 
-Atualizado em 06/12/2026. As Fases 0 a 6 estão entregues e o site está no ar. A Fase 7 depende do Vitor. A Fase 8 (FIIs de papel) tem a investigação, o motor e a metodologia prontos.
+Atualizado em 06/12/2026 (v4). As Fases 0 a 6 estão entregues e o site está no ar. A Fase 7 depende do Vitor. A Fase 9 é a prioridade; a Fase 8 tem investigação, motor e metodologia prontos e espera.
 
-1. **Fase 8, extrator:** código na `Linha`, coluna de ordem, `ordem-continua` e perfil `kinea-cri`, com os arquivos de referência do KNCR11.
-2. **Fase 8, informe trimestral com código** e verificações; depois, persistência e API por fundo.
-3. **Fase 8, site com vários fundos**, começando pelo KNCR11 ao lado do RURA11.
-4. **Vitor:** aprovar (ou ajustar) o rascunho do post no LinkedIn; só depois ele sai.
-5. **Vitor:** ensaiar a demo de 5 minutos do `README.md` contra o site publicado.
-6. **Vitor:** teste com leitor de tela (NVDA ou Orca) e, depois, a inscrição na Awwwards (US$ 65, alvo Honorable Mention), com o kit de [design/inscricao.md](design/inscricao.md).
-7. **Vitor (P.O.):** escolher a fonte para os devedores dentro dos Fiagros investidos, ou deixar a indireta parada no emissor ([lookthrough.md](lookthrough.md#pendências)).
-8. **Pendência técnica:** a propriedade `historicoSemRelacaoComACarteiraNaoMudaNada` (conciliação do RURA11) às vezes sorteia um caso acima do teto de 65.536 combinações de cotas, e o motor lança exceção. O CI pode falhar de vez em quando sem mudança de código. O caso que falhou foi guardado fora do repositório, numa pasta temporária. Decidir se o teste limita o sorteio ou se o motor passa a comparar pela soma acima do teto, como faz o motor da Fase 8.
+1. **Fase 9, gráficos:** paleta validada e hover/foco em todos os gráficos.
+2. **Fase 9, painel de risco:** revisar o branch `feat/painel-risco-rura11` e juntar ao main; depois, o painel de companhia.
+3. **Fase 9, Minha lista** no navegador, com o teste de que nada sai dele.
+4. **Fase 9, universo e camada larga** das 307 companhias, conferida numa amostra.
+5. **Vitor:** aprovar (ou ajustar) o rascunho do post no LinkedIn; só depois ele sai.
+6. **Vitor:** ensaiar a demo de 5 minutos do `README.md` contra o site publicado.
+7. **Vitor:** teste com leitor de tela (NVDA ou Orca) e, depois, a inscrição na Awwwards (US$ 65, alvo Honorable Mention), com o kit de [design/inscricao.md](design/inscricao.md).
+8. **Vitor (P.O.):** escolher a fonte para os devedores dentro dos Fiagros investidos, ou deixar a indireta parada no emissor ([lookthrough.md](lookthrough.md#pendências)).
+9. **Pendência técnica:** a propriedade `historicoSemRelacaoComACarteiraNaoMudaNada` (conciliação do RURA11) às vezes sorteia um caso acima do teto de 65.536 combinações de cotas, e o motor lança exceção. O CI pode falhar de vez em quando sem mudança de código. Decidir se o teste limita o sorteio ou se o motor compara pela soma acima do teto, como faz o motor da Fase 8.
