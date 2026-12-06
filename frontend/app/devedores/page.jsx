@@ -27,6 +27,7 @@ export default async function TodosOsDevedores({ searchParams }) {
       <h1>Todos os devedores<small>Como impressos no Relatório Gerencial, com a origem de cada linha</small></h1>
     </div>
     <p><a href={'/' + (exposicao ? '?competencia=' + exposicao.competencia : '') + '#devedores'}>Voltar à ficha do RURA11</a></p>
+    <p><a href="/risco">Painel de crédito: casos, garantias e próximos sinais</a></p>
     <Devedores todos estado={d.estado} exposicao={exposicao} livro={livro} meses={d.meses} selecionada={d.selecionada}
       sparklines={montarSparklines(d.spark ?? [], exposicao)} />
   </Moldura>;
