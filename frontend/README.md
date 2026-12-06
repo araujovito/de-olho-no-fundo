@@ -29,6 +29,7 @@ Para produção local: `npm run build && npm start -- --port 3000`.
 | `/devedor/{chave}` | Linha do tempo em degraus (mês sem relatório aceito quebra a linha) e a tabela mês a mês com a origem de cada número | `devedores/{chave}/linha-do-tempo` |
 | `/lookthrough` | Divisão do PL em R$ e em % por competência (todas as publicadas), resumo, não detalhado por motivo, emissores declarados, parcelas não detalhadas e casos de recuperação | `lookthrough`, `lookthrough/{AAAA-MM}[/devedores\|/emissores\|/nao-detalhado\|/ligacoes-de-recuperacao]` |
 | `/comparador` | Small multiples de % do PL rastreável de RURA11, KNCA11 e XPAG11, na mesma escala, e a tabela com os documentos | `/api/comparador/rastreabilidade` |
+| `/minha-lista` | Os itens marcados neste navegador ("Minha lista"), cada um com o painel resumido (PL e cota do Informe Mensal, PL da CDA e % do PL rastreável, com a competência e o documento de cada dado, e o link para a página do item), estado vazio, "Tirar da lista", "Apagar tudo" (com confirmação) e exportar/importar um arquivo JSON local. O servidor monta o painel de todos os itens cobertos; o navegador escolhe quais mostrar | `informes-mensais`, `/api/comparador/rastreabilidade` |
 | `/sobre`, `/en/about` | Página de case (PT e EN): problema, tese, método, decisões, números do projeto (`app/case.mjs`) e créditos | nenhuma |
 | 404 | Mensagem neutra e os caminhos que existem (`app/not-found.jsx`); `/devedor/{chave}` com chave desconhecida também responde 404 | nenhuma |
 
@@ -59,8 +60,9 @@ retirado: com ele, o React manda a página inteira escondida e depende de JavaSc
 | `/comparador` | 136,7 KB | 29,6 KB | 1.725 / 2.998 px |
 | `/sobre`, `/en/about` | 136,7 KB | 20,1 KB, 20,8 KB | 3.567 / 6.746 px |
 
-Os 136,7 KB são o piso do Next 16 com App Router (React DOM, roteador e runtime), iguais em toda rota. O único código
-próprio no cliente é `posicao.jsx` (a quantidade de cotas fica no navegador), na home, e `error.jsx`; carteira e
+Os 136,7 KB são o piso do Next 16 com App Router (React DOM, roteador e runtime), iguais em toda rota. O código
+próprio no cliente é `posicao.jsx` (a quantidade de cotas fica no navegador), na home, `componentes/BotaoLista.jsx` (o
+botão de marcar na Minha lista, na home e no comparador), `minha-lista/lista.jsx` e `error.jsx`; carteira e
 consulta de CRA são formulários GET renderizados no servidor. Os gráficos não mandam JS. A meta do briefing (JS da home
 ≤ 70 KB gzip) não é alcançável com o Next 16: o piso do framework já passa dela. O CSS vai embutido no HTML
 (`next.config.mjs`, `experimental.inlineCss`), cerca de 6 KB gzip por página, para a primeira pintura no celular não
@@ -69,14 +71,22 @@ atravessava para o navegador como propriedade de componente de cliente).
 
 **Acessibilidade no CI.** O job `acessibilidade` (`.github/workflows/ci.yml`) roda `scripts/axe.mjs` em todas as rotas,
 em 1366 e 390 px, contra o build de produção e `scripts/api-amostras.mjs` (as respostas reais de `scripts/amostras/`),
-e falha em violação séria ou crítica. Localmente, da pasta `frontend/`, com um Chromium instalado:
+e falha em violação séria ou crítica. `/minha-lista` entra duas vezes: vazia e com uma lista fictícia gravada no
+`localStorage` antes de a página abrir (`/minha-lista+itens`: os três fundos cobertos e uma companhia inventada). No
+mesmo servidor, `scripts/privacidade-lista.mjs` marca itens na ficha (mouse) e no comparador (teclado), abre a lista,
+tira um item e apaga tudo, e falha se a lista aparecer em URL, corpo ou cabeçalho de requisição, em chamada de `fetch`
+ou `sendBeacon`, se a URL mudar ou se surgir cookie. Localmente, da pasta `frontend/`, com um Chromium instalado:
 
 ```sh
 npm run build
 node scripts/api-amostras.mjs 8797 &
 FUNDO_API_URL=http://127.0.0.1:8797 npx next start --port 3000 &
 CHROME_PATH=/usr/bin/chromium node scripts/axe.mjs http://127.0.0.1:3000
+CHROME_PATH=/usr/bin/chromium node scripts/privacidade-lista.mjs http://127.0.0.1:3000
 ```
+
+Sem Chromium, os dois scripts aceitam o Firefox: `NAVEGADOR=firefox CHROME_PATH=/usr/bin/firefox` (no Firefox o
+puppeteer não mostra o corpo das requisições; os corpos ficam cobertos pelo registro de `fetch` e `sendBeacon`).
 
 Regras que a tela segue (ROTEIRO, seção 7):
 
@@ -97,12 +107,23 @@ Regras que a tela segue (ROTEIRO, seção 7):
   `deolho-fundo:rura11:cotas`, só o número). O campo não tem `name` e o formulário não é enviado: nada vai para a URL,
   para o servidor ou para log. O valor é cotas × cota patrimonial, com a data da cota e o aviso de que não é preço de
   mercado; cada parte é a posição × o %PL do documento citado na linha. "Apagar" remove a chave.
+- **Minha lista só no navegador (regra 9).** Chave `deolho-fundo:minha-lista` no `localStorage`, com
+  `{ versao: 1, itens: [{ tipo: 'fundo' | 'companhia', cnpj, rotulo }] }` e nada mais (sem data, sem identificação). O
+  botão de marcar tem `aria-pressed` e o mesmo nome acessível nos dois estados; a página da lista não tem formulário
+  nem campo com `name`, não chama `fetch` e não muda a URL. A página recebe do servidor o painel de **todos** os itens
+  cobertos e filtra no navegador: nenhuma consulta depende da lista. Conteúdo guardado corrompido, de outra versão ou
+  com item inválido (CNPJ sem dígito verificador certo, rótulo com marcação, tipo desconhecido) é descartado sem quebrar a
+  tela. Companhia já passa na validação (CNPJ numérico ou alfanumérico); a tela dela vem com a API das companhias, e até
+  lá o item aparece na lista com um aviso. Exportar gera o arquivo no próprio navegador (`blob:`); importar lê o arquivo
+  local e junta sem duplicar.
 - **Sem preço e sem nota.** Só cota patrimonial (licença da B3, `docs/decisoes.md`); concentração é soma, não nota de
   risco. A atribuição da ODbL da CVM está na seção de fontes e no rodapé.
 
 A lógica de dados (formato, ordenação, top N, selo, linha do tempo, validação) fica em `app/devedores.mjs`, testada
 em `devedores.test.mjs`; a do look-through, em `app/lookthrough.mjs` (`lookthrough.test.mjs`); a da posição pessoal,
-em `app/posicao.mjs` (`posicao.test.mjs`, com `localStorage` simulado e quantidades fictícias). Direção visual: `docs/decisoes.md` ("área de fundos de instituição financeira").
+em `app/posicao.mjs` (`posicao.test.mjs`, com `localStorage` simulado e quantidades fictícias); a da Minha lista, em
+`app/minha-lista.mjs` (`minha-lista.test.mjs`: validação, `localStorage` corrompido, importação, painéis e a prova de
+privacidade com `fetch`, `XMLHttpRequest`, `sendBeacon`, cookie, histórico e `console` interceptados). Direção visual: `docs/decisoes.md` ("área de fundos de instituição financeira").
 
 Referências de interface: páginas de fundos de bancos e gestoras, informes de investimento e as fichas da ANBIMA/CVM
 (faixa de indicadores, ficha técnica, tabelas densas).
