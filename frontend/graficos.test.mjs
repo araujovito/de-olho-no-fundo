@@ -120,7 +120,18 @@ test('barra 100%: percentuais pelo maior resto somam exatamente 100 e a última 
   assert.equal(zero.partes[1].largura, 0, 'parte zero não ocupa espaço');
   const naoFecha = barra100([{ valor: 5 }, { valor: 4 }], 10, 100);
   assert.equal(naoFecha.somaConfere, false);
-  assert.equal(naoFecha.partes.reduce((s, p) => s + p.percentual, 0), 100);
+  assert.deepEqual(naoFecha.partes.map(p => p.percentual), [50, 40]);
+  assert.deepEqual(naoFecha.partes.map(p => p.largura), [50, 40]);
+  assert.equal(naoFecha.percentualSomado, 90);
+  assert.equal(naoFecha.diferenca, 1);
+  const zeros = barra100([{ valor: 0 }, { valor: 0 }], 10);
+  assert.deepEqual(zeros.partes.map(p => p.percentual), [0, 0]);
+  assert.equal(zeros.diferenca, 10);
+  for (const valores of [[6, 5], [10, -1], [9, null]]) {
+    const incerta = barra100(valores.map(valor => ({ valor })), 10);
+    assert.equal(incerta.exibivel, false);
+    assert.deepEqual(incerta.partes.map(p => p.largura), [0, 0]);
+  }
 });
 
 test('barra 100% com os quatro trimestres reais do look-through: soma ao PL ao centavo e 100,00%', () => {

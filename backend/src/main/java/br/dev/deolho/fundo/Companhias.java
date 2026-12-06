@@ -101,7 +101,10 @@ class Companhias {
 
     public record ListaUniverso(String criterio, int total, int comDfp, List<ItemUniverso> companhias) {}
 
-    public record Detalhe(Companhia companhia, List<Exercicio> exercicios) {}
+    public record EntregaIndexada(
+            LocalDate dataReferencia, int versao, LocalDate dataEntrega, long idDocumento, String linkDocumento) {}
+
+    public record Detalhe(Companhia companhia, List<Exercicio> exercicios, EntregaIndexada ultimaEntregaIndexada) {}
 
     @Transactional
     public int gravarUniverso(CompanhiasCvm.LoteCadastro lote) {
@@ -305,7 +308,23 @@ class Companhias {
             order by data_referencia, versao desc
             """,
                 cnpj);
-        return Optional.of(new Detalhe(companhia.getFirst(), exercicios.getOrDefault(cnpj, List.of())));
+        // O índice pode trazer uma DFP de exercício ou versão ainda sem camada numérica aceita.
+        var entregas = banco.query(
+                """
+            select data_referencia, versao, data_entrega, id_documento, link_documento
+            from dfp_entrega where cnpj=? order by data_referencia desc, versao desc limit 1
+            """,
+                (rs, i) -> new EntregaIndexada(
+                        rs.getObject("data_referencia", LocalDate.class),
+                        rs.getInt("versao"),
+                        rs.getObject("data_entrega", LocalDate.class),
+                        rs.getLong("id_documento"),
+                        rs.getString("link_documento")),
+                cnpj);
+        return Optional.of(new Detalhe(
+                companhia.getFirst(),
+                exercicios.getOrDefault(cnpj, List.of()),
+                entregas.isEmpty() ? null : entregas.getFirst()));
     }
 
     /** As camadas devolvidas pela consulta, com números, cálculos e versões entregues, por CNPJ. */

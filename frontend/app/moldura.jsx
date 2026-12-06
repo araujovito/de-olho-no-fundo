@@ -11,7 +11,7 @@ const PAGINAS = {
   pt: [['ficha', '/', <>Ficha<span className="longo"> do RURA11</span></>], ['devedores', '/devedores', 'Devedores'],
     ['divergencias', '/divergencias', 'Divergências'], ['carteira', '/carteira', 'Carteira'],
     ['lookthrough', '/lookthrough', 'Look-through'], ['comparador', '/comparador', 'Comparador'], ['minha-lista', '/minha-lista', 'Minha lista'],
-    ['sobre', '/sobre', 'Sobre']],
+    ['companhias', '/companhias', 'Companhias'], ['sobre', '/sobre', 'Sobre']],
   en: [['ficha', '/', <>RURA11<span className="longo"> fact sheet (PT)</span></>], ['lookthrough', '/lookthrough', 'Look-through'],
     ['comparador', '/comparador', 'Comparison'], ['sobre', '/en/about', 'About']],
 };
@@ -42,7 +42,7 @@ function Rodape({ idioma, atualizacao }) {
 }
 
 /**
- * pagina: 'ficha' | 'devedores' | 'divergencias' | 'carteira' | 'historico' | 'lookthrough' | 'comparador' | 'minha-lista' | 'sobre' (marca o link atual); secoes: [[href, nome]] da barra de
+ * pagina: 'ficha' | 'devedores' | 'divergencias' | 'carteira' | 'historico' | 'lookthrough' | 'comparador' | 'minha-lista' | 'companhias' | 'sobre' (marca o link atual); secoes: [[href, nome]] da barra de
  * âncoras; asOf: [{ rotulo, valor }] datas das bases mostradas; atualizacao: data da coleta mais recente (dd/mm/aaaa);
  * idioma: 'pt' (padrão) ou 'en' (página de case em inglês: navegação, rodapé e lang do conteúdo).
  */

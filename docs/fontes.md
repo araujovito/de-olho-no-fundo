@@ -167,3 +167,22 @@ Conferido em 05/12/2026 nos bytes do arquivo baixado do Fundos.NET: a CDA de 09/
 vem como `SECURITIZA` + dois espaços + `O`, e o arquivo inteiro não tem nenhum "Ç". As CDAs de 12/2025, 03/2026 e
 06/2026 trazem `0xC7 0xC3` ("ÇÃ") no mesmo nome e são lidas corretamente. O defeito está no arquivo entregue, não na
 leitura; a página mostra o nome como veio, pela regra de não corrigir a fonte.
+
+### Auditoria manual de links das fichas e da agenda
+
+`cd frontend && node scripts/verificar-fontes.mjs > relatorio-fontes.json`
+verifica um recorte das fontes públicas do painel, da agenda e documentos
+de referência de companhias. Não roda automaticamente na CI nem altera fontes
+ou dados. A checagem de transporte não valida identidade, versão, conteúdo ou
+a página do PDF. O fragmento `#page=11` não é enviado ao servidor.
+
+- HTTP 404/410 pede revisão de fonte; 403/5xx/timeout é inconclusivo, não “link quebrado”.
+- [Carta de outubro, PDF direto](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11):
+  confira a carteira na página 11 do PDF (13 páginas). O
+  [visualizador](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1385016#page=11)
+  é HTML e não prova que o PDF chegou à página.
+- [Informe mensal estruturado, id 1379676](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1379676):
+  HTML é um formato válido nesse caso.
+- [CVM, consulta da DFP da Petrobras, id 155122](https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=155122):
+  a consulta é alternativa para conferir identidade e versão se o link direto
+  de download não responder no leitor, sem substituir automaticamente a origem.

@@ -288,3 +288,17 @@ protótipo ainda não tinha a regra da base.
 - Subcontas de empréstimos (.01, .02 e .03) na API, para separar o arrendamento da dívida bruta.
 - Coluna `PENÚLTIMO` (comparativa reapresentada) ao lado do número original, como divergência entre versões.
 - Conferir a amostra contra a DF em PDF publicada pela própria companhia, para os 10 números sem visão independente.
+
+### Aceite da ficha e dos períodos fiscais
+
+A ficha separa a DFP mais nova no índice (por exercício, depois versão) da
+origem dos números importados. Se a camada nova faltar, o valor antigo continua
+com sua data e seu documento; o documento mais novo não vira a fonte desse valor.
+
+Antes de mostrar ITR, usar a BrasilAgro como teste: a [ITR V1 de 31/12/2025](https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=154614)
+e o [release, p. 26](https://filemanager-cdn.mziq.com/published/2c1e0dd9-31eb-4dc0-ab4d-844683600488/e08fdafd-0281-4b60-831e-1387dfaac07c_release_6m26_pt.pdf#page=26)
+distinguem lucro líquido consolidado de R$ 2.511.000 no trimestre fiscal 2T26
+de prejuízo líquido de R$ 61.764.000 nos seis meses acumulados. Os dois terminam
+na mesma data. Não deduplicar pelo fim do período nem deduzir trimestre fiscal
+pelo mês civil. A [DFP V1 de 30/06/2026](https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161221)
+já existe na CVM; não tratar o acervo padrão de 2023–2025 como cobertura do exercício de 2026.
