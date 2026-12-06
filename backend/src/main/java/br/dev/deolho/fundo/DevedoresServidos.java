@@ -172,7 +172,10 @@ class DevedoresServidos {
             linhas = lido.get().linhas().stream().map(DevedoresServidos::plana).toList();
             documentoRelatorio = id;
             total = lido.get().totalMilhoes();
-            ligada = conciliacoes.ultimaAte(cnpj, mes);
+            // Uma CDA presente mas não liberada não deve virar um vínculo de outro trimestre.
+            ligada = relatorios.vigentes(cnpj, TipoColetado.CDA).containsKey(mes)
+                    ? Optional.empty()
+                    : conciliacoes.ultimaAte(cnpj, mes);
         }
         var fontes = documentos.fontes(
                 ligada.isPresent()

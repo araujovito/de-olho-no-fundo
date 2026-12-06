@@ -92,7 +92,7 @@ class LookThroughPorDevedor {
         var conc = banco.query(
                 """
                 select id, versao, documento_cda, documento_relatorio from conciliacao_versao
-                where cnpj_fundo=? and competencia=? order by versao desc limit 1
+                where cnpj_fundo=? and competencia=? and apto_publicacao order by versao desc limit 1
                 """,
                 (rs, i) -> new Base(rs.getLong(1), rs.getInt(2), rs.getLong(3), rs.getLong(4)),
                 CNPJ,
@@ -184,7 +184,7 @@ class LookThroughPorDevedor {
         var sha = sha256(REGRA + "|" + look.id() + "|" + c.id() + "|" + resultado);
         var ultima = banco.query(
                 """
-                select versao, conteudo_sha256 from lookthrough_devedor_versao
+                select versao, case when apto_publicacao then conteudo_sha256 else '' end from lookthrough_devedor_versao
                 where cnpj_raiz=? and competencia=? order by versao desc limit 1
                 """,
                 (rs, i) -> Map.entry(rs.getInt(1), rs.getString(2)),
@@ -198,8 +198,8 @@ class LookThroughPorDevedor {
                 insert into lookthrough_devedor_versao(cnpj_raiz,competencia,versao,regra,lookthrough_versao_id,
                     conciliacao_versao_id,documento_raiz,documento_relatorio_raiz,patrimonio_liquido,
                     direta_por_devedor,indireta_por_devedor,direta_sem_devedor,indireta_ate_emissor,nao_detalhada,
-                    conteudo_sha256,importado_em)
-                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id
+                    conteudo_sha256,importado_em,apto_publicacao)
+                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,true) returning id
                 """,
                 Long.class,
                 CNPJ,
@@ -450,7 +450,8 @@ class LookThroughPorDevedor {
                 select d.*, l.versao versao_lt, c.versao versao_conc from lookthrough_devedor_versao d
                 join lookthrough_versao l on l.id=d.lookthrough_versao_id
                 join conciliacao_versao c on c.id=d.conciliacao_versao_id
-                where d.cnpj_raiz=? and d.competencia=? and l.apto_publicacao and (?::int is null or d.versao=?)
+                where d.cnpj_raiz=? and d.competencia=? and d.apto_publicacao and l.apto_publicacao and c.apto_publicacao
+                    and (?::int is null or d.versao=?)
                 order by d.versao desc limit 1
                 """,
                 (rs, i) -> rs.getLong("id"),

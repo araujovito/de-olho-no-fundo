@@ -180,8 +180,8 @@ class ComparadorIT {
             banco.update(
                     """
                     insert into rastreabilidade_trimestral(cnpj_fundo,competencia,situacao,pl_cda,valor_conciliado,
-                        valor_credito,valor_cotas,pares,linhas_relatorio,motivo,perfil,calculado_em)
-                    values (?,?,?,?,?,?,?,?,?,?,?,now())
+                        valor_credito,valor_cotas,pares,linhas_relatorio,motivo,perfil,calculado_em,apto_publicacao)
+                    values (?,?,?,?,?,?,?,?,?,?,?,now(),true)
                     """,
                     f.cnpj(),
                     SET,
@@ -199,15 +199,15 @@ class ComparadorIT {
         banco.update(
                 """
                 insert into rastreabilidade_trimestral(cnpj_fundo,competencia,situacao,pl_cda,valor_conciliado,
-                    valor_credito,valor_cotas,pares,linhas_relatorio,perfil,calculado_em)
-                values (?,'2026-06-01','MEDIDA',100,50,50,0,1,1,'x',now())""",
+                    valor_credito,valor_cotas,pares,linhas_relatorio,perfil,calculado_em,apto_publicacao)
+                values (?,'2026-06-01','MEDIDA',100,50,50,0,1,1,'x',now(),true)""",
                 FundoComparado.RURA11.cnpj());
         // fundo fora do comparador não aparece
         banco.update(
                 """
                 insert into rastreabilidade_trimestral(cnpj_fundo,competencia,situacao,pl_cda,valor_conciliado,
-                    valor_credito,valor_cotas,pares,linhas_relatorio,perfil,calculado_em)
-                values ('12345678000199','2026-09-01','MEDIDA',100,50,50,0,1,1,'x',now())""");
+                    valor_credito,valor_cotas,pares,linhas_relatorio,perfil,calculado_em,apto_publicacao)
+                values ('12345678000199','2026-09-01','MEDIDA',100,50,50,0,1,1,'x',now(),true)""");
 
         mvc.perform(get("/api/comparador/rastreabilidade"))
                 .andExpect(status().isOk())
