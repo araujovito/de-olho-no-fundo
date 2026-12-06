@@ -38,7 +38,7 @@ test('ordena exposição, mantém lacunas e não traz emissor do trimestre anter
   const linhas = linhasDoPainel({ devedores, ligacao: { mesmoMes: false } });
   assert.deepEqual(linhas.map(d => d.chave), ['maior', 'sem-valor']);
   assert.deepEqual(linhas[0].ativosDoMes, []);
-  assert.deepEqual(linhas[0].fontes, [fonteDaPosicao]);
+  assert.deepEqual(linhas[0].fontes, [{ url: fonteDaPosicao, pagina: 11 }]);
   assert.deepEqual(linhas[1].fontes, []);
   assert.deepEqual(linhasDoPainel({ devedores, ligacao: { mesmoMes: true } })[0].ativosDoMes, [ativo]);
 });

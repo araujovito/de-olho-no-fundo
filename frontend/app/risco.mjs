@@ -80,6 +80,8 @@ export function linhasDoPainel(exposicao) {
     ...d,
     // O vínculo do trimestre anterior permanece na ficha detalhada, não vira emissor atual.
     ativosDoMes: exposicao.ligacao?.mesmoMes === true ? (d.ativosNaCda ?? []) : [],
-    fontes: [...new Set((d.linhas ?? []).map(l => linkPagina(l.origem)).filter(Boolean))],
+    // Uma entrada por página distinta, com o número da página para o rótulo do link.
+    fontes: [...new Map((d.linhas ?? []).map(l => [linkPagina(l.origem), l.origem?.pagina]).filter(([url]) => url))]
+      .map(([url, pagina]) => ({ url, pagina: Number.isSafeInteger(pagina) ? pagina : null })),
   }));
 }

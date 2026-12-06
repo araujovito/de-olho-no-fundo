@@ -58,7 +58,7 @@ export default async function PainelDeCredito() {
         <TabelaDados rotulo="Exposição por devedor, maior valor primeiro" densa>
           <thead><tr><th scope="col">Nome no relatório</th><th scope="col">Exposição · % do PL</th>
             <th scope="col">Título, região e setor</th><th scope="col">Garantia reportada</th>
-            <th scope="col">Emissor ligado na CDA do mês</th><th scope="col">Fonte</th></tr></thead>
+            <th scope="col">Emissor do título na CDA do mês (securitizadora, não o devedor)</th><th scope="col">Fonte</th></tr></thead>
           <tbody>{linhas.map(d => {
             const nomes = emissores({ ativosNaCda: d.ativosDoMes });
             return <tr key={d.chave}>
@@ -67,7 +67,7 @@ export default async function PainelDeCredito() {
               <td>{[d.instrumentos, d.regioes, d.setores].map(itens => itens?.join(', ')).filter(Boolean).join(' · ') || 'Não informado'}</td>
               <td>{d.garantias?.join(', ') || 'Não informada'}</td>
               <td>{nomes.join(', ') || 'Sem emissor ligado na competência'}</td>
-              <td>{d.fontes.length ? d.fontes.map((url, i) => <span key={url}><a href={url}>PDF {i + 1}</a>{' '}</span>) : 'Página não disponível'}</td>
+              <td>{d.fontes.length ? d.fontes.map(f => <span key={f.url}><a href={f.url}>{f.pagina ? 'p. ' + f.pagina : 'PDF'}</a>{' '}</span>) : 'Página não disponível'}</td>
             </tr>;
           })}</tbody>
         </TabelaDados>
