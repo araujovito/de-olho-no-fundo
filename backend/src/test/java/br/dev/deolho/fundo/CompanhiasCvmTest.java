@@ -79,6 +79,84 @@ class CompanhiasCvmTest {
     }
 
     @Test
+    void itrDoRecorteComUmaCamadaPorTrimestreNaVersaoDasDemonstracoes() throws Exception {
+        var zip = CompanhiasAmostra.itr(2025);
+        var universo = Set.of(CompanhiasAmostra.PETROBRAS, CompanhiasAmostra.BRADESCO, CompanhiasAmostra.TIM);
+        var lote = leitor.lerItr(zip, 2025, universo, COLETA);
+        assertThat(lote.fonte())
+                .isEqualTo(
+                        URI.create("https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/ITR/DADOS/itr_cia_aberta_2025.zip"));
+        assertThat(lote.sha256()).isEqualTo(CsvCvm.sha256(zip));
+        assertThat(lote.ano()).isEqualTo(2025);
+        assertThat(lote.coleta()).isEqualTo(COLETA);
+        assertThat(lote.recusas()).isEmpty();
+        // o índice tem 11 entregas (duas versões do 2º trimestre da Petrobras e duas do 1º da TIM)
+        assertThat(lote.entregas()).hasSize(11);
+        assertThat(lote.camadas())
+                .extracting(c -> c.camada().cnpj() + " " + c.camada().dataReferencia() + " v"
+                        + c.camada().versao())
+                .containsExactly(
+                        "02421421000111 2025-09-30 v1",
+                        "33000167000101 2025-03-31 v1",
+                        "33000167000101 2025-06-30 v2",
+                        "33000167000101 2025-09-30 v1",
+                        "60746948000112 2025-09-30 v1");
+    }
+
+    @Test
+    void itrSemUmCsvOuComCsvDefeituosoFalha() throws Exception {
+        var arquivos = CompanhiasAmostra.arquivosItr(2025);
+        arquivos.remove("itr_cia_aberta_BPP_con_2025.csv");
+        assertThatThrownBy(() -> leitor.lerItr(CompanhiasAmostra.zip(arquivos), 2025, Set.of(), COLETA))
+                .hasMessage("CSV não localizado: itr_cia_aberta_BPP_con_2025.csv");
+        var invalido = CompanhiasAmostra.arquivosItr(2025);
+        invalido.put("itr_cia_aberta_DRE_con_2025.csv", "CNPJ_CIA\r\nx\r\n".getBytes(StandardCharsets.UTF_8));
+        assertThatThrownBy(() -> leitor.lerItr(CompanhiasAmostra.zip(invalido), 2025, Set.of(), COLETA))
+                .hasMessageStartingWith("ITR 2025 inválido: Cabeçalho de itr_cia_aberta_DRE_con_2025.csv");
+        // o ZIP da DFP não serve como ITR
+        assertThatThrownBy(() -> leitor.lerItr(CompanhiasAmostra.dfp(2025), 2025, Set.of(), COLETA))
+                .hasMessage("CSV não localizado: itr_cia_aberta_2025.csv");
+    }
+
+    @Test
+    void ipeDoRecorteSoComOUniverso() throws Exception {
+        var zip = CompanhiasAmostra.ipe(2025);
+        var universo = Set.of(CompanhiasAmostra.PETROBRAS, CompanhiasAmostra.BRADESCO, CompanhiasAmostra.TIM);
+        var lote = leitor.lerIpe(zip, 2025, universo, COLETA);
+        assertThat(lote.fonte())
+                .isEqualTo(
+                        URI.create("https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/IPE/DADOS/ipe_cia_aberta_2025.zip"));
+        assertThat(lote.sha256()).isEqualTo(CsvCvm.sha256(zip));
+        assertThat(lote.documentos()).hasSize(15);
+        assertThat(lote.ano()).isEqualTo(2025);
+    }
+
+    @Test
+    void ipeSemOCsvComCsvDuplicadoOuDefeituosoFalha() throws Exception {
+        var outroAno = CompanhiasAmostra.ipe(2025);
+        assertThatThrownBy(() -> leitor.lerIpe(outroAno, 2024, Set.of(), COLETA))
+                .hasMessage("CSV não localizado: ipe_cia_aberta_2024.csv");
+        var cabecalho = "CNPJ_Companhia;Nome_Companhia\r\n".getBytes(StandardCharsets.UTF_8);
+        assertThatThrownBy(() -> leitor.lerIpe(
+                        CompanhiasAmostra.zip(java.util.Map.of("ipe_cia_aberta_2025.csv", cabecalho)),
+                        2025,
+                        Set.of(),
+                        COLETA))
+                .hasMessageStartingWith("IPE 2025 inválido: Cabeçalho de ipe_cia_aberta_2025.csv");
+        var bytes = new java.io.ByteArrayOutputStream();
+        try (var zip = new java.util.zip.ZipOutputStream(bytes)) {
+            for (int i = 0; i < 2; i++) {
+                zip.putNextEntry(new java.util.zip.ZipEntry(i == 0 ? "ipe_cia_aberta_2025.csv" : "outro/../x.csv"));
+                zip.write(CompanhiasAmostra.recorte("ipe_cia_aberta_2025.csv"));
+                zip.closeEntry();
+            }
+        }
+        // um CSV com outro nome é ignorado
+        assertThat(leitor.lerIpe(bytes.toByteArray(), 2025, Set.of(), COLETA).documentos())
+                .isEmpty();
+    }
+
+    @Test
     void demonstracaoSemIndiceERecusada() {
         var linha = new LinhaDfp(
                 "b.csv",
