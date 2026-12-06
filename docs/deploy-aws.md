@@ -244,6 +244,24 @@ O Flyway aplica as migrações novas na subida da API. O volume do banco continu
 - A janela de 12 meses (`./scripts/importar-informe.sh --janela`) pode ir para o cron da instância depois de homologada
   (README, Fase 1). Nada é agendado por padrão.
 
+### Atualização de 06/12/2026 (migrações V11 a V14, site "Carteira Aberta")
+
+Feita pelo Run Command do SSM, nesta ordem, com o site no ar:
+
+1. Backup antes das migrações (`/root/fundos-2026-12-06-antes-v11-v14.dump`, 194 MB, 36 tabelas lidas pelo
+   `pg_restore -l`).
+2. `git pull --ff-only` e `docker compose up -d --build --wait`: o Flyway aplicou V11 (companhias), V12 (publicação
+   segura da conciliação), V13 (ITR) e V14 (IPE).
+3. Reimportação exigida pela V12 ([sigilo-conciliacao.md](sigilo-conciliacao.md)), sem ir à rede:
+   `./scripts/importar-conciliacao.sh`, o look-through com `FUNDO_LOOKTHROUGH_DADOS=/opt/deolhofundo-dados/fundosnet`
+   e o comparador (comandos do passo 5 da seção 3). Entre os passos 2 e 3 a home caiu com `TypeError` (ligação sem
+   conciliação liberada); corrigido no frontend em 5988a8c, e a página agora mostra "sem ligação" nesse intervalo.
+4. Companhias: `./scripts/importar-companhias.sh dfp` com o limite padrão, e ITR e IPE com
+   `FUNDO_LIMITE_BACKEND=1536m ./scripts/importar-companhias.sh itr ipe`. Com 768m, o ITR de 2023 (ZIP de 32 MB)
+   estourou o heap (`OutOfMemoryError`); o limite maior vale só para essa execução, a API continua com 768m.
+   Resultado igual ao uso local: 307 companhias, ITR 903/918/918/889 trimestres (2023 a 2026), IPE 6.662/6.398/5.843.
+5. Invalidação `/*` no CloudFront: a `/sobre` e as imagens de `/og/` estavam em cache com o nome antigo.
+
 Backup manual do banco, guardado fora da instância pelo dono:
 
 ```sh

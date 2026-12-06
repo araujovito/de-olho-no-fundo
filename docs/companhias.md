@@ -489,6 +489,9 @@ instituição financeira; `frontend/scripts/privacidade-lista.mjs` marca a prime
 - **Painel de risco da companhia** (Fase 9): dívida que vence em 12 e 24 meses ao lado do caixa e fatos relevantes;
   depende do cronograma de dívida.
 - **Navegação no celular:** com "Companhias", a faixa do topo passa a ocupar três linhas em 390 px.
+- **Memória do ITR:** a leitura do ZIP anual do ITR não cabe no heap de 460 MiB da instância (limite de 768m); na
+  AWS a importação roda com `FUNDO_LIMITE_BACKEND=1536m` ([deploy-aws.md](deploy-aws.md)). Ler o ZIP em fluxo, entrada
+  por entrada, tiraria essa exceção.
 - `dfp_cia_aberta_2026.zip`, para as companhias com exercício encerrado antes de dezembro.
 - Subcontas de empréstimos (.01, .02 e .03) na API, para separar o arrendamento da dívida bruta.
 - Coluna `PENÚLTIMO` (comparativa reapresentada) ao lado do número original, como divergência entre versões.
