@@ -1,0 +1,88 @@
+import Moldura from '../moldura';
+import Aviso from '../componentes/Aviso';
+import TabelaDados from '../componentes/TabelaDados';
+import { carregarExposicao } from '../carga.mjs';
+import { competencia, emissores, linkPagina, milhoes, pontos } from '../devedores.mjs';
+import { metadados } from '../metadados.mjs';
+import { baseDosCasos, casos, fonteDaPosicao, linhasDoPainel, relatorios, situacoes } from '../risco.mjs';
+import estilos from './painel.module.css';
+import Cenarios from './Cenarios';
+
+export const dynamic = 'force-dynamic';
+export const metadata = metadados({
+  titulo: 'Painel de crédito do RURA11',
+  descricao: 'Onde o fundo está exposto, fatos documentados e o que acompanhar nas próximas divulgações.',
+  caminho: '/risco',
+});
+
+export default async function PainelDeCredito() {
+  const { exposicao } = await carregarExposicao();
+  const linhas = linhasDoPainel(exposicao);
+  const fonteOutubro = linkPagina({ documentoId: relatorios[baseDosCasos], pagina: 4 });
+  const fonteSetembro = linkPagina({ documentoId: relatorios['2026-09'], pagina: 4 });
+  return <Moldura secoes={[['#casos-credito', 'Casos em acompanhamento'], ['#carteira-credito', 'Exposição'], ['#cenarios', 'Choques externos'], ['#proximos-sinais', 'Próximos sinais']]}>
+    <div className="produto">
+      <p className="tipo">RURA11 · monitoramento de crédito</p>
+      <h1>Painel de crédito</h1>
+      <p>Onde está a exposição do fundo, o que aconteceu e o que vale acompanhar.</p>
+    </div>
+    <section className="secao" id="casos-credito" aria-labelledby="titulo-casos">
+      <h2 id="titulo-casos">Casos em acompanhamento</h2>
+      <p>Última carta analisada neste painel: <a href={fonteOutubro}>outubro de 2026, p. 4</a>. A gestora informou que
+        os casos marcados com provisão somam 9,3% de valor bruto e que a provisão marcada é de 3,0%. Provisão é uma
+        estimativa contábil, não uma perda já realizada. A <a href={fonteSetembro}>carta de setembro (p. 4)</a> contava
+        seis casos com provisão e nomeava quatro (Leal, Dacalda, Lot e Portal Agro); a Consentini aparece na mesma
+        página, pela recuperação da garantia. Os casos abaixo são os que a carta detalha, não a relação completa.</p>
+      <div className={estilos.casos}>{casos.map(c => <article key={c.id} className={estilos.caso} aria-labelledby={c.id}>
+        <p className={estilos.situacao}>{situacoes[c.situacao]}</p>
+        <h3 id={c.id}>{c.nome}</h3>
+        <p>{c.instrumento} · {c.uf}<br />Garantia indicada: {c.garantia}</p>
+        {c.posicoes.length > 0 ? <p><a href={fonteDaPosicao}>Exposição na carta de {competencia(baseDosCasos)}</a>:{' '}
+          {c.posicoes.map(p => milhoes(p.valor) + ' (' + pontos(p.pl) + ' do PL)').join(' e ')}</p>
+          : <p>Exposição não consolidada neste cartão; veja as posições por competência abaixo.</p>}
+        {c.notaPosicao && <p className="legenda">{c.notaPosicao.texto} <a href={c.notaPosicao.fonte}>Carta de 09/2026, p. 11</a>.</p>}
+        <ol className={estilos.historico}>{c.fatos.map(f => <li key={f.mes}>
+          <a href={f.fonte} aria-label={c.nome + ': carta de ' + competencia(f.mes) + ', página 4'}>{competencia(f.mes)}</a>{' '}
+          {f.texto}
+        </li>)}</ol>
+        <p><strong>Próximo ponto de controle:</strong> {c.acompanhar}</p>
+      </article>)}</div>
+      <p className="legenda">O andamento aqui vem das cartas da gestora. Não é consulta judicial em tempo real.
+        A localização é a região indicada para a exposição, não o foro da ação nem o endereço da garantia.</p>
+    </section>
+    <section className="secao" id="carteira-credito" aria-labelledby="titulo-exposicao">
+      <h2 id="titulo-exposicao">Onde o fundo está exposto</h2>
+      {linhas.length ? <>
+        <p>Relatório Gerencial de {competencia(exposicao.competencia)}. Valores da posição do fundo, não da dívida total do devedor.
+          <a href={'/devedores?competencia=' + exposicao.competencia}> Ver conciliação e evolução por devedor.</a></p>
+        <TabelaDados rotulo="Exposição por devedor, maior valor primeiro" densa>
+          <thead><tr><th scope="col">Nome no relatório</th><th scope="col">Exposição · % do PL</th>
+            <th scope="col">Título, região e setor</th><th scope="col">Garantia reportada</th>
+            <th scope="col">Emissor do título na CDA do mês (securitizadora, não o devedor)</th><th scope="col">Fonte</th></tr></thead>
+          <tbody>{linhas.map(d => {
+            const nomes = emissores({ ativosNaCda: d.ativosDoMes });
+            return <tr key={d.chave}>
+              <th scope="row"><a href={'/devedor/' + d.chave}>{d.nome}</a></th>
+              <td>{milhoes(d.valorMilhoes)} · {pontos(d.percentualPl)}</td>
+              <td>{[d.instrumentos, d.regioes, d.setores].map(itens => itens?.join(', ')).filter(Boolean).join(' · ') || 'Não informado'}</td>
+              <td>{d.garantias?.join(', ') || 'Não informada'}</td>
+              <td>{nomes.join(', ') || 'Sem emissor ligado na competência'}</td>
+              <td>{d.fontes.length ? d.fontes.map(f => <span key={f.url}><a href={f.url}>{f.pagina ? 'p. ' + f.pagina : 'PDF'}</a>{' '}</span>) : 'Página não disponível'}</td>
+            </tr>;
+          })}</tbody>
+        </TabelaDados>
+      </> : <Aviso>O relatório da carteira não está disponível nesta conexão. Os cartões acima continuam com a data e a fonte próprias; eles não substituem a carteira.</Aviso>}
+    </section>
+    <Cenarios />
+    <section className="secao" id="proximos-sinais" aria-labelledby="titulo-sinais">
+      <h2 id="titulo-sinais">O que observar nos próximos meses</h2>
+      <ul>
+        <li><strong>Primeiro, os casos com atraso ou execução informados:</strong> conferir parcelas, pagamentos e acordos nas próximas divulgações.</li>
+        <li><strong>Em recuperação:</strong> acompanhar a conversão das garantias em recebimentos. Imóvel em garantia não é dinheiro recuperado.</li>
+        <li><strong>Para risco novo:</strong> verificar vencimentos e amortizações nos próximos 90 dias, quebra de cláusulas contratuais e liquidez do devedor, quando houver documentos.</li>
+      </ul>
+      <p>Não há calendário completo, dados financeiros comparáveis nem base histórica validada para estimar probabilidade
+        de inadimplência. Sem evidência pública, a situação é desconhecida, não baixo risco.</p>
+    </section>
+  </Moldura>;
+}

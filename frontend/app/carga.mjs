@@ -12,11 +12,8 @@ const exposicaoDe = async c => {
   return r.modo === 'api' && exposicaoValida(r.dados) ? r.dados : null;
 };
 
-/**
- * Relatório escolhido (ou o mais recente aceito) e o que a narrativa precisa em volta dele: o livro e o look-through
- * da CDA ligada, os dois últimos trimestres com CDA (o que mudou) e os fins de trimestre da sparkline.
- */
-export async function carregarDevedores(pedida) {
+/** Relatório aceito mais recente (ou o escolhido), sem carregar séries, divergências ou look-through. */
+export async function carregarExposicao(pedida) {
   const relatorios = await consultar('/api/fundos/rura11/relatorios-gerenciais');
   if (relatorios.modo !== 'api') return { estado: relatorios.modo, meses: [] };
   const meses = (Array.isArray(relatorios.dados) ? relatorios.dados : [])
@@ -27,7 +24,18 @@ export async function carregarDevedores(pedida) {
   const exposicao = await consultar('/api/fundos/rura11/exposicao/' + selecionada);
   if (exposicao.modo !== 'api') return { estado: exposicao.modo, meses, selecionada };
   if (!exposicaoValida(exposicao.dados)) return { estado: 'erro', meses, selecionada };
-  const cda = exposicao.dados.ligacao?.competenciaCda;
+  return { estado: 'api', meses, selecionada, exposicao: exposicao.dados };
+}
+
+/**
+ * Relatório escolhido (ou o mais recente aceito) e o que a narrativa precisa em volta dele: o livro e o look-through
+ * da CDA ligada, os dois últimos trimestres com CDA (o que mudou) e os fins de trimestre da sparkline.
+ */
+export async function carregarDevedores(pedida) {
+  const base = await carregarExposicao(pedida);
+  const { exposicao, meses, selecionada } = base;
+  if (!exposicao) return base;
+  const cda = exposicao.ligacao?.competenciaCda;
   const comparar = trimestresParaComparar(meses, selecionada);
   const sparkMeses = trimestresDaSparkline(meses, selecionada);
   const outros = [...new Set([...sparkMeses, comparar?.antes, comparar?.depois].filter(m => m && m !== selecionada))];
@@ -36,8 +44,8 @@ export async function carregarDevedores(pedida) {
     competenciaValida(cda) ? consultar('/api/fundos/rura11/lookthrough/' + cda) : { modo: 'ausente' },
     competenciaValida(cda) ? consultar('/api/fundos/rura11/lookthrough/' + cda + '/devedores') : { modo: 'ausente' },
     ...outros.map(exposicaoDe)]);
-  const porMes = new Map([[selecionada, exposicao.dados], ...outros.map((m, i) => [m, exposicoes[i]])]);
-  return { estado: 'api', meses, selecionada, exposicao: exposicao.dados, livro, lookthrough, ltDevedores,
+  const porMes = new Map([[selecionada, exposicao], ...outros.map((m, i) => [m, exposicoes[i]])]);
+  return { ...base, livro, lookthrough, ltDevedores,
     comparar: comparar && { antes: porMes.get(comparar.antes), depois: porMes.get(comparar.depois) },
     spark: sparkMeses.map(m => porMes.get(m)).filter(Boolean) };
 }

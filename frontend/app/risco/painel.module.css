@@ -1,0 +1,19 @@
+.casos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: var(--esp-4);
+}
+.caso {
+  padding: var(--esp-4);
+  border: 1px solid var(--cor-filete);
+  background: var(--cor-superficie);
+}
+.caso h3 { margin-block: 0 var(--esp-2); }
+.situacao {
+  margin: 0 0 var(--esp-1);
+  font-size: var(--tam-13);
+  font-weight: var(--peso-forte);
+  color: var(--cor-texto-2);
+}
+.historico { padding-inline-start: 1.35rem; }
+.historico li + li { margin-block-start: var(--esp-2); }
