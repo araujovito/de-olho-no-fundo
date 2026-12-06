@@ -32,7 +32,7 @@ export default function Carteira({ carteira, busca = '', ordem = 'maior', codigo
     {(!amostra && dados.temRestricoes) && <Aviso>Posições com prazo de confidencialidade não são exibidas no recorte.</Aviso>}
     <form className="tools" method="get" action="/carteira#carteira" role="search" aria-label="Filtrar posições da CDA">
       <div><label htmlFor="filtro">Filtrar posições</label>
-        <input id="filtro" name="busca" type="search" placeholder="Ex.: VERT ou CRA" defaultValue={busca} maxLength={64} /></div>
+        <input id="filtro" name="busca" type="search" placeholder="Ex.: VERT ou True" defaultValue={busca} maxLength={64} /></div>
       <div><label htmlFor="ordem">Ordenar por valor</label>
         <select id="ordem" name="ordem" defaultValue={ordemValida}>
           <option value="maior">Maior primeiro</option><option value="menor">Menor primeiro</option></select></div>

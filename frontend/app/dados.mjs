@@ -25,7 +25,8 @@ export function dia(data) { return data ? data.split('-').reverse().join('/') : 
 export function selecionar(itens, busca, ordem) {
   const normalizar = v => v.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
   const q = normalizar(busca.trim());
-  return itens.filter(p => normalizar([p.nome, p.tipo, p.devedor].join(' ')).includes(q))
+  // emissor e tipo; o campo devedor é sempre o aviso "Não confirmado nesta ficha" e casaria com qualquer "nao"
+  return itens.filter(p => normalizar([p.nome, p.tipo].join(' ')).includes(q))
     .sort((a, b) => ordem === 'menor' ? a.valor - b.valor : b.valor - a.valor);
 }
 export function validos(informes) {

@@ -7,6 +7,19 @@ test('as duas posições VERT continuam distintas e ordenáveis', () => {
   assert.equal(Math.round(rows.reduce((s,x) => s + x.valor, 0) * 100), 392394095);
   assert.deepEqual(selecionar(posicoes, 'nenhum', 'maior'), []);
 });
+test('a busca olha emissor e tipo, não o aviso de devedor não confirmado', () => {
+  // o campo devedor de toda posição é o aviso "Não confirmado nesta ficha": buscar "nao" ou "confirmado" não pode
+  // devolver a carteira inteira. O tipo segue na busca (no modo amostra ele é CRA ou CPR)
+  const linhas = [
+    { id: 'a', nome: 'Securitizadora Árvore', tipo: 'CRA', devedor: 'Não confirmado nesta ficha', valor: 20 },
+    { id: 'b', nome: 'Companhia VERT', tipo: 'CPR', devedor: 'Não confirmado nesta ficha', valor: 10 },
+  ];
+  assert.deepEqual(selecionar(linhas, '  arvore ', 'maior').map(x => x.id), ['a']);
+  assert.deepEqual(selecionar(linhas, 'vert', 'maior').map(x => x.id), ['b']);
+  assert.deepEqual(selecionar(linhas, 'CRA', 'maior').map(x => x.id), ['a']);
+  assert.deepEqual(selecionar(linhas, 'nao', 'maior'), []);
+  assert.deepEqual(selecionar(linhas, 'confirmado', 'maior'), []);
+});
 test('a resposta patrimonial recusa datas, nulos e links fora das fontes', () => {
   assert.ok(validos(amostra));
   assert.ok(validos([]));

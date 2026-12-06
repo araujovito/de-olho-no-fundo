@@ -57,7 +57,7 @@ export default function Moldura({ children, atualizacao, pagina, secoes, asOf, i
       </div></div>
     </header>
     <BarraDeAncoras secoes={secoes} asOf={asOf} />
-    <main className="shell" id="conteudo" lang={en ? 'en' : undefined}>{children}</main>
+    <main className="shell" id="conteudo" tabIndex={-1} lang={en ? 'en' : undefined}>{children}</main>
     <Rodape idioma={idioma} atualizacao={atualizacao} />
   </>;
 }
