@@ -17,6 +17,8 @@ final class CompanhiasAmostra {
     static final String BRADESCO = "60746948000112";
     static final String TIM = "02421421000111";
     static final String AERIS = "12528708000107";
+    /** Data da coleta do recorte, gravada sem fuso: o ZIP sai igual em qualquer máquina. */
+    private static final java.time.LocalDateTime DATA_FIXA = java.time.LocalDateTime.of(2026, 12, 6, 12, 0);
 
     private CompanhiasAmostra() {}
 
@@ -51,7 +53,10 @@ final class CompanhiasAmostra {
         var bytes = new ByteArrayOutputStream();
         try (var zip = new ZipOutputStream(bytes)) {
             for (var a : arquivos.entrySet()) {
-                zip.putNextEntry(new ZipEntry(a.getKey()));
+                // data fixa: o mesmo recorte dá sempre o mesmo SHA-256 (as amostras do frontend o citam)
+                var entrada = new ZipEntry(a.getKey());
+                entrada.setTimeLocal(DATA_FIXA);
+                zip.putNextEntry(entrada);
                 zip.write(a.getValue());
                 zip.closeEntry();
             }

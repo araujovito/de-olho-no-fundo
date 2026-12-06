@@ -15,33 +15,40 @@ const VALOR = {
   reais: v => reais.format(v),
   milhoes: v => 'R$ ' + duas.format(v) + ' mi',
   percentual: v => duas.format(v) + '%',
+  texto: v => v,
 };
 
 function armazenamento() {
   try { return window.localStorage; } catch { return null; }
 }
 
-function Painel({ item, painel, amostra }) {
-  if (!painel) return <Aviso>{item.tipo === 'companhia'
-    ? 'Companhias abertas ainda não têm página no site. O item fica guardado, e o painel aparece aqui quando a cobertura chegar.'
-    : 'Este fundo não tem painel no site hoje. O item fica guardado na lista.'}</Aviso>;
+function Painel({ item, painel, amostra, semCompanhias }) {
+  if (!painel) return <Aviso>{item.tipo !== 'companhia' ? 'Este fundo não tem painel no site hoje. O item fica guardado na lista.'
+    : semCompanhias ? 'Não foi possível consultar as companhias agora. O item fica guardado, e o painel volta quando a consulta responder.'
+      : 'Esta companhia não está no universo que o site cobre hoje. O item fica guardado na lista.'}</Aviso>;
+  // companhia: todos os dados vêm da mesma entrega da DFP, citada uma vez embaixo da tabela
+  const { fonte } = painel;
   return <>
-    {painel.dados.length === 0 ? <Aviso>Ainda não há dado importado para este fundo. Nenhum valor foi estimado.</Aviso>
+    {painel.dados.length === 0 ? <Aviso>{item.tipo === 'companhia' ? 'Não há DFP importada para esta companhia. Nenhum valor foi estimado.'
+      : 'Ainda não há dado importado para este fundo. Nenhum valor foi estimado.'}</Aviso>
       : <TabelaDados rotulo={'Painel resumido de ' + painel.rotulo} densa>
         <thead><tr><th scope="col" className="fixa">Dado</th><th scope="col" className="numero">Valor</th>
-          <th scope="col">Data do dado</th><th scope="col">Documento</th></tr></thead>
+          {!fonte && <><th scope="col">Data do dado</th><th scope="col">Documento</th></>}</tr></thead>
         <tbody>{painel.dados.map(d => <tr key={d.rotulo}>
           <th scope="row" className="fixa quebra">{d.rotulo}{d.nota && <small>{d.nota}</small>}</th>
           <td className="numero">{VALOR[d.tipo](d.valor)}</td>
-          <td>Competência {competencia(d.competencia)}</td>
+          {!fonte && <><td>Competência {competencia(d.competencia)}</td>
           <td>{d.url ? <a href={d.url} target="_blank" rel="noreferrer">{d.documento}</a> : d.documento}
-            {amostra && d.documento.startsWith('Informe') ? ' (amostra)' : ''}</td></tr>)}</tbody>
+            {amostra && d.documento.startsWith('Informe') ? ' (amostra)' : ''}</td></>}</tr>)}</tbody>
       </TabelaDados>}
-    <p><a href={painel.pagina}>{painel.pagina === '/' ? 'Abrir a ficha do ' + painel.rotulo : 'Ver ' + painel.rotulo + ' no comparador'}</a></p>
+    {fonte && painel.dados.length > 0 && <p className="legenda">{fonte.data}.{' '}
+      {fonte.url ? <a href={fonte.url} target="_blank" rel="noreferrer">{fonte.documento}</a> : fonte.documento}.
+      Valores em R$ milhões; a dívida líquida é um cálculo (empréstimos e financiamentos menos caixa), não uma linha da DFP.</p>}
+    <p><a href={painel.pagina}>{painel.textoLink ?? (painel.pagina === '/' ? 'Abrir a ficha do ' + painel.rotulo : 'Ver ' + painel.rotulo + ' no comparador')}</a></p>
   </>;
 }
 
-export default function MinhaLista({ paineis, amostra = false }) {
+export default function MinhaLista({ paineis, amostra = false, semCompanhias = false }) {
   const [itens, setItens] = useState(null);
   const [aviso, setAviso] = useState('');
   const [confirmando, setConfirmando] = useState(false);
@@ -91,14 +98,15 @@ export default function MinhaLista({ paineis, amostra = false }) {
     {itens === null ? <p className="muted">Lendo a lista guardada neste navegador. Ela depende de JavaScript, porque só
       existe no navegador.</p>
       : itens.length === 0 ? <Aviso titulo="Sua lista está vazia." bloco>
-        <p>Use o botão &quot;na minha lista&quot; na <a href="/">ficha do RURA11</a> ou no <a href="/comparador">comparador</a>,
-          que tem também KNCA11 e XPAG11. Os itens marcados aparecem aqui, com o painel resumido de cada um.</p></Aviso>
+        <p>Use o botão &quot;na minha lista&quot; na <a href="/">ficha do RURA11</a>, no <a href="/comparador">comparador</a>,
+          que tem também KNCA11 e XPAG11, ou na página de cada <a href="/companhias">companhia aberta</a>. Os itens marcados
+          aparecem aqui, com o painel resumido de cada um.</p></Aviso>
       : itens.map(item => {
         const painel = paineis?.[chaveDoItem(item)];
         const id = 'item-' + item.tipo + '-' + item.cnpj;
         return <article key={chaveDoItem(item)} className="item-lista" aria-labelledby={id}>
           <h3 id={id}>{item.rotulo}{painel?.nome && <small> · {painel.nome}</small>}</h3>
-          <Painel item={item} painel={painel} amostra={amostra} />
+          <Painel item={item} painel={painel} amostra={amostra} semCompanhias={semCompanhias} />
           <button type="button" className="botao-secundario" onClick={() => tirar(item)}>Tirar {item.rotulo} da lista</button>
         </article>;
       })}
@@ -112,7 +120,7 @@ export default function MinhaLista({ paineis, amostra = false }) {
         <input id="importar-lista" type="file" accept="application/json,.json" onChange={importar} /></div>
     </div>}
     <p className="legenda">O arquivo exportado é gerado no navegador e baixado direto para o seu aparelho; importar lê o
-      arquivo aqui mesmo, sem enviá-lo. A lista guarda só o tipo, o CNPJ e o código de cada item, sem data nem identificação.
+      arquivo aqui mesmo, sem enviá-lo. A lista guarda só o tipo, o CNPJ e o código ou nome de cada item, sem data nem identificação.
       Não é recomendação de investimento.</p>
   </section>;
 }

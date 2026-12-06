@@ -20,6 +20,8 @@ const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const [base = 'http://127.0.0.1:3000', lista] = process.argv.slice(2);
 const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/divergencias', '/carteira', '/historico',
   '/lookthrough', '/comparador', '/risco', '/minha-lista', '/minha-lista+itens', '/sobre', '/en/about', '/pagina-que-nao-existe'];
+// Companhias: a lista e, do recorte de teste, a de maior ativo total no plano de empresas e no de instituição financeira.
+if (!lista) ROTAS.push('/companhias', '/companhias/33000167000101', '/companhias/60746948000112');
 const LISTA_FICTICIA = JSON.stringify({ versao: 1, itens: [
   { tipo: 'fundo', cnpj: '42479593000160', rotulo: 'RURA11' }, { tipo: 'fundo', cnpj: '41745701000137', rotulo: 'KNCA11' },
   { tipo: 'fundo', cnpj: '43741189000186', rotulo: 'XPAG11' },

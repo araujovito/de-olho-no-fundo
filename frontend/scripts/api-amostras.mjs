@@ -27,7 +27,10 @@ export function responder(caminho) {
   if (p === 'carteiras/atual') return 'carteira-atual';
   if (caminho === '/api/comparador/rastreabilidade') return 'comparador';
   if (p === 'lookthrough') return 'lookthrough';
+  // companhias: respostas da API sobre o recorte de teste da CVM (CompanhiasApiIT confere que são iguais)
+  if (caminho === '/api/companhias') return 'companhias';
   let m;
+  if ((m = /^\/api\/companhias\/([0-9A-Z]{14})$/.exec(caminho))) return 'companhia-' + m[1];
   if ((m = /^exposicao\/(\d{4}-\d{2})$/.exec(p))) return 'exposicao-' + m[1];
   if ((m = /^divergencias\/(\d{4}-\d{2})$/.exec(p))) return 'divergencias-' + m[1];
   if ((m = /^lookthrough\/(\d{4}-\d{2})$/.exec(p))) return 'lookthrough-' + m[1];
