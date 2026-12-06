@@ -27,4 +27,8 @@ test('indicadores de outubro e novembro são comparáveis; ausência não vira z
   assert.equal(variacao(0, 12), null);
   assert.equal(variacao(12, null), null);
   assert.equal(variacao(12, 12), 0);
+  // Valores e páginas conferidos na Pink Sheet de 02/12/2026.
+  assert.deepEqual(mercado.series.map(s => [s.anterior, s.recente, s.pagina]),
+    [[420.0, 414.4, 2], [803.1, 779.8, 2], [125.0, 95.3, 1]]);
+  assert.doesNotMatch(mercado.fonte, /#page=/);
 });

@@ -19,7 +19,8 @@ export default function Cenarios() {
         <thead><tr><th scope="col">Referência</th><th scope="col">{mercado.anterior}</th>
           <th scope="col">{mercado.recente}</th><th scope="col">Variação mensal</th></tr></thead>
         <tbody>{mercado.series.map(s => <tr key={s.nome}>
-          <th scope="row">{s.nome} ({s.unidade})</th><td>{numero.format(s.anterior)}</td>
+          <th scope="row"><a href={mercado.fonte + '#page=' + s.pagina}>{s.nome}</a> ({s.unidade})<small>{s.especificacao} · p. {s.pagina}</small></th>
+          <td>{numero.format(s.anterior)}</td>
           <td>{numero.format(s.recente)}</td><td>{numero.format(variacao(s.anterior, s.recente))}%</td>
         </tr>)}</tbody>
       </TabelaDados>

@@ -6,7 +6,7 @@ const fontes = {
   clima: 'https://portal.inmet.gov.br/noticias/el-ni%C3%B1o',
   safra: 'https://www.gov.br/agricultura/pt-br/campanhas/el-nino-agro',
   guerra: 'https://thedocs.worldbank.org/en/doc/2ac43f46629cf90c2ea5b8929a343593-0050012026/related/CMO-October-2026-Special-Focus.pdf#page=8',
-  insumos: 'https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf#page=2',
+  insumos: 'https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/related/CMO-Pink-Sheet-December-2026.pdf',
   diesel: 'https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/serie-historica-de-precos-de-combustiveis',
   fertz: 'https://fertz.com.br/',
 };
@@ -17,9 +17,10 @@ export const mercado = {
   recente: '11/2026',
   fonte: fontes.insumos,
   series: [
-    { nome: 'Ureia', unidade: 'US$/t', anterior: 420.0, recente: 414.4 },
-    { nome: 'DAP (fosfato diamônico)', unidade: 'US$/t', anterior: 803.1, recente: 779.8 },
-    { nome: 'Brent', unidade: 'US$/barril', anterior: 125.0, recente: 95.3 },
+    // Especificação e página como na Pink Sheet: o petróleo está na p. 1, os fertilizantes na p. 2.
+    { nome: 'Ureia', especificacao: 'Europa Oriental, spot f.o.b. Oriente Médio', unidade: 'US$/t', anterior: 420.0, recente: 414.4, pagina: 2 },
+    { nome: 'DAP (fosfato diamônico)', especificacao: 'spot f.o.b. Golfo dos EUA', unidade: 'US$/t', anterior: 803.1, recente: 779.8, pagina: 2 },
+    { nome: 'Brent', especificacao: 'petróleo do Reino Unido, 38° API', unidade: 'US$/barril', anterior: 125.0, recente: 95.3, pagina: 1 },
   ],
 };
 
@@ -67,7 +68,7 @@ export const cenarios = [
     id: 'fertilizantes', titulo: 'Insumos · fertilizantes mais caros',
     tese: 'Custos de adubação podem pressionar margem e caixa dos produtores. Fabricantes e revendas podem repassar preços, mas podem precisar de mais capital de giro.',
     observacao: 'Conferir compras já travadas, câmbio, estoque e capacidade de repasse. Preço internacional não é custo contratado no Brasil.',
-    fontes: [['Banco Mundial · preços de referência', fontes.insumos], ['Fertz · atividade declarada pela empresa', fontes.fertz]],
+    fontes: [['Banco Mundial · preços de referência', fontes.insumos + '#page=2'], ['Fertz · atividade declarada pela empresa', fontes.fertz]],
     expostos: [
       ['lermen', 'Algodão e grãos: conferir compras de insumos já contratadas e relação entre preço de venda e custo de adubação.'],
       ['agronorte', 'Grãos: checar o custo efetivo da próxima safra e as trocas de insumos por produção futura.'],
