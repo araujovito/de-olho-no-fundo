@@ -1,0 +1,61 @@
+package br.dev.deolho.fundo;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+/**
+ * ZIPs da DFP montados com os recortes reais de src/test/resources/cvm-cia (ver o README de lá), com os nomes que os
+ * CSVs têm no ZIP da CVM.
+ */
+final class CompanhiasAmostra {
+    static final String PETROBRAS = "33000167000101";
+    static final String BRADESCO = "60746948000112";
+    static final String TIM = "02421421000111";
+    static final String AERIS = "12528708000107";
+
+    private CompanhiasAmostra() {}
+
+    static byte[] recorte(String nome) throws IOException {
+        try (var in = CompanhiasAmostra.class.getResourceAsStream("/cvm-cia/" + nome)) {
+            return Objects.requireNonNull(in, nome).readAllBytes();
+        }
+    }
+
+    static byte[] cadastro() throws IOException {
+        return recorte("cad_cia_aberta.csv");
+    }
+
+    static Map<String, byte[]> arquivosDfp(int ano) throws IOException {
+        var arquivos = new LinkedHashMap<String, byte[]>();
+        arquivos.put("dfp_cia_aberta_" + ano + ".csv", recorte("dfp_cia_aberta_" + ano + ".csv"));
+        for (var d : new String[] {"BPA", "BPP", "DRE"})
+            for (var b : new String[] {"con", "ind"}) {
+                var nome = "dfp_cia_aberta_" + d + "_" + b + "_" + ano + ".csv";
+                arquivos.put(nome, recorte(nome));
+            }
+        // um CSV que a camada larga não usa, como os da DFC e da DVA no ZIP real
+        arquivos.put("dfp_cia_aberta_DVA_con_" + ano + ".csv", "CNPJ_CIA;X\r\n".getBytes());
+        return arquivos;
+    }
+
+    static byte[] dfp(int ano) throws IOException {
+        return zip(arquivosDfp(ano));
+    }
+
+    static byte[] zip(Map<String, byte[]> arquivos) throws IOException {
+        var bytes = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(bytes)) {
+            for (var a : arquivos.entrySet()) {
+                zip.putNextEntry(new ZipEntry(a.getKey()));
+                zip.write(a.getValue());
+                zip.closeEntry();
+            }
+        }
+        return bytes.toByteArray();
+    }
+}
