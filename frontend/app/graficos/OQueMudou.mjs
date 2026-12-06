@@ -1,7 +1,7 @@
 // 3. O que mudou entre dois trimestres: slope dos maiores devedores, com quem entrou, saiu, subiu ou caiu escrito
 // em palavra. Quem não está num dos lados não ganha ponto nesse lado (ausência não é zero).
-import { h, Figura, Tabela, Texto, useIdGrafico } from './figura.mjs';
-import { afastarRotulos, competencia, encurtar, linear, passoRedondo, pct, pp } from './base.mjs';
+import { h, Acerto, Figura, Tabela, Texto, dica, useIdGrafico } from './figura.mjs';
+import { afastarRotulos, competencia, encurtar, larguraTexto, linear, passoRedondo, pct, pp } from './base.mjs';
 
 /**
  * Junta os dois lados pela chave: os `limite` maiores de cada lado, com a classe da mudança. Diferença menor que
@@ -76,21 +76,35 @@ export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mos
     const yEsq = afastarRotulos(esq.map(l => sy(l.antes)), ALT_ROT, topo, topo + alturaPlot);
     const yDir = afastarRotulos(dir.map(l => sy(l.depois)), ALT_ROT, topo, topo + alturaPlot);
 
+    // dica: um grupo por devedor; os alvos são os dois pontos (24 × 24) e os rótulos, por cima de tudo
+    const grupo = new Map(linhas.map((l, i) => [l.chave, 'm' + i]));
+    const dados = new Map(linhas.map(l => [l.chave, dica(grupo.get(l.chave), l.nome, [
+      [l.antes === null ? 'não consta' : pct(l.antes, 1), ca],
+      [l.depois === null ? 'não consta' : pct(l.depois, 1), cd],
+      l.delta === null ? [PALAVRA[l.classe], ''] : [pp(l.delta), PALAVRA[l.classe]],
+    ])]));
+    const acertos = [];
+    const alvoDoPonto = (l, x, y, k) => acertos.push(h(Acerto, { key: k, x, y, largura: 0, altura: 0, dados: dados.get(l.chave) }));
+    const alvoDoRotulo = (l, x, y, largura, k) => acertos.push(h(Acerto, { key: k, x, y: y - ALT_ROT / 2, largura,
+      altura: ALT_ROT, minAltura: ALT_ROT, dados: dados.get(l.chave) }));
+
     for (const l of linhas) {
+      const g = grupo.get(l.chave);
       if (l.antes !== null && l.depois !== null) conteudo.push(h('line', { key: 'l' + l.chave, x1, x2, y1: sy(l.antes),
-        y2: sy(l.depois), stroke: 'var(--cor-dado-1)', strokeWidth: 2, strokeLinecap: 'round', 'data-marca': l.classe },
-      h('title', null, `${l.nome}: ${pct(l.antes, 1)} em ${ca}, ${pct(l.depois, 1)} em ${cd} (${PALAVRA[l.classe]})`)));
+        y2: sy(l.depois), stroke: 'var(--cor-dado-1)', strokeWidth: 2, strokeLinecap: 'round', 'data-marca': l.classe,
+        'data-dica-grupo': g }));
       // quem entrou ou saiu: um traço curto do lado que existe, sem ligar a zero
       if (l.antes === null) conteudo.push(h('line', { key: 'se' + l.chave, x1: x2 - 22, x2, y1: sy(l.depois), y2: sy(l.depois),
-        stroke: 'var(--cor-dado-2)', strokeWidth: 2, strokeLinecap: 'round' }));
+        stroke: 'var(--cor-dado-2)', strokeWidth: 2, strokeLinecap: 'round', 'data-marca': l.classe, 'data-dica-grupo': g }));
       if (l.depois === null) conteudo.push(h('line', { key: 'ss' + l.chave, x1, x2: x1 + 22, y1: sy(l.antes), y2: sy(l.antes),
-        stroke: 'var(--cor-dado-2)', strokeWidth: 2, strokeLinecap: 'round' }));
+        stroke: 'var(--cor-dado-2)', strokeWidth: 2, strokeLinecap: 'round', 'data-marca': l.classe, 'data-dica-grupo': g }));
     }
-    const ponto = (x, y, k, cor) => h('circle', { key: k, cx: x, cy: y, r: 4, fill: cor, stroke: 'var(--cor-superficie)',
-      strokeWidth: 2, 'data-marca': 'ponto' });
+    const ponto = (x, y, k, cor, l) => h('circle', { key: k, cx: x, cy: y, r: 4, fill: cor, stroke: 'var(--cor-superficie)',
+      strokeWidth: 2, 'data-marca': 'ponto', 'data-dica-grupo': grupo.get(l.chave) });
     esq.forEach((l, i) => {
       const y = sy(l.antes), yr = yEsq[i];
-      conteudo.push(ponto(x1, y, 'pe' + l.chave, l.depois === null ? 'var(--cor-dado-2)' : 'var(--cor-dado-1)'));
+      conteudo.push(ponto(x1, y, 'pe' + l.chave, l.depois === null ? 'var(--cor-dado-2)' : 'var(--cor-dado-1)', l));
+      alvoDoPonto(l, x1, y, 'ae' + l.chave);
       if (Math.abs(yr - y) > 2) conteudo.push(h('line', { key: 'le' + l.chave, x1: x1 - 6, x2: x1 - 12, y1: y, y2: yr,
         stroke: 'var(--cor-texto-2)', strokeWidth: 1 }));
       const texto = l.classe === 'saiu'
@@ -98,18 +112,26 @@ export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mos
         : pct(l.antes, 1);
       conteudo.push(h(Texto, { key: 're' + l.chave, x: x1 - 14, y: yr, tam: 12, ancora: 'end',
         classe: l.classe === 'saiu' ? undefined : 'gf-t2' }, texto));
+      const w = larguraTexto(texto, 12);
+      alvoDoRotulo(l, x1 - 14 - w, yr, w, 'are' + l.chave);
     });
     dir.forEach((l, i) => {
       const y = sy(l.depois), yr = yDir[i];
-      conteudo.push(ponto(x2, y, 'pd' + l.chave, l.antes === null ? 'var(--cor-dado-2)' : 'var(--cor-dado-1)'));
+      conteudo.push(ponto(x2, y, 'pd' + l.chave, l.antes === null ? 'var(--cor-dado-2)' : 'var(--cor-dado-1)', l));
+      alvoDoPonto(l, x2, y, 'ad' + l.chave);
       if (Math.abs(yr - y) > 2) conteudo.push(h('line', { key: 'ld' + l.chave, x1: x2 + 6, x2: x2 + 12, y1: y, y2: yr,
         stroke: 'var(--cor-texto-2)', strokeWidth: 1 }));
       const sufixo = l.classe === 'entrou' ? ' · entrou' : '';
       const nome = encurtar(l.nome, larguraRotDir - 44 - (sufixo ? 46 : 0), 12);
-      conteudo.push(h(Texto, { key: 'rd' + l.chave, x: x2 + 14, y: yr, tam: 12 }, `${pct(l.depois, 1)} ${nome}${sufixo}`));
+      const texto = `${pct(l.depois, 1)} ${nome}${sufixo}`;
+      conteudo.push(h(Texto, { key: 'rd' + l.chave, x: x2 + 14, y: yr, tam: 12 }, texto));
+      alvoDoRotulo(l, x2 + 14, yr, larguraTexto(texto, 12), 'ard' + l.chave);
     });
     if (compacto && conta('saiu').length) conteudo.push(h(Texto, { key: 'ns', x: 0, y: topo + alturaPlot + 16, tam: 12,
       classe: 'gf-t2' }, 'Nomes à esquerda: saíram da lista.'));
+    // na ordem das linhas (do maior para o menor depois), que é a ordem das setas do teclado
+    const ordem = el => Number(el.props.dados['data-dica-grupo'].slice(1));
+    conteudo.push(...acertos.sort((a, b) => ordem(a) - ordem(b)));
     return { altura: topo + alturaPlot + (compacto ? 26 : 12), conteudo };
   };
 

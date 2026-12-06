@@ -1,6 +1,10 @@
 // Peças comuns dos gráficos: a figura com duas versões do SVG (larga e compacta, trocadas por container query, sem
 // JS), title/desc, a tabela equivalente num <details> e o lugar da linha de fonte. Cores e fontes só por variável
 // CSS do design system; nenhum valor fixo de cor aqui.
+//
+// Dica (valor no hover e no foco): o SVG sai do servidor com tudo marcado em data-atributos, e um único componente
+// de cliente (componentes/DicasDosGraficos.jsx → dicas.mjs) mostra a caixa por delegação. Sem JS, o gráfico fica
+// como antes: as áreas de acerto são transparentes e a mira nasce com visibility="hidden".
 import { createElement as h, Fragment, useId } from 'react';
 
 export { h, Fragment };
@@ -27,6 +31,43 @@ const CSS = `.gf{container-type:inline-size;margin:0;color:var(--cor-texto);font
 .gf .gf-nota{font-size:var(--tam-12);color:var(--cor-texto-2);margin:8px 0 0}
 @media (forced-colors:active){.gf svg [data-marca]{forced-color-adjust:none}}`;
 
+/**
+ * O <svg> que tem dicas: recebe o foco pelo Tab (um ponto de parada por gráfico; as setas andam entre os alvos) e é
+ * onde o cliente procura os alvos.
+ */
+export const ATRIBUTOS_COM_DICA = { tabIndex: 0, 'data-dicas': '' };
+
+/** Lado mínimo da área de acerto de um alvo, em unidades do viewBox (≈ px na versão que está na tela). */
+export const ACERTO_MINIMO = 24;
+
+/**
+ * Data-atributos de uma dica: o grupo (liga a área de acerto, as marcas que se destacam e a mira), o título (a
+ * categoria ou o mês, em segundo plano na caixa) e as linhas [valor, rótulo, cor?]. O valor vem primeiro e em
+ * destaque; a cor, só quando a linha é de uma série (o cliente aceita só var(--cor-…)). Os textos já vêm
+ * formatados em pt-BR, como no gráfico e na tabela.
+ */
+export function dica(grupo, titulo, linhas) {
+  return { 'data-dica-grupo': grupo, 'data-dica-titulo': titulo,
+    'data-dica-linhas': JSON.stringify(linhas.filter(Boolean).map(([valor, rotulo = '', cor]) =>
+      cor ? [valor, rotulo, cor] : [valor, rotulo])) };
+}
+
+/**
+ * Área de acerto transparente de um alvo, por cima das marcas. Cresce em volta do centro até o mínimo de 24 nas
+ * duas direções; `minLargura` menor serve onde crescer cobriria o vizinho (segmento de barra empilhada, coluna de
+ * mês, que já ladrilham o gráfico inteiro).
+ */
+export function Acerto({ x, y, largura, altura, dados, minLargura = ACERTO_MINIMO, minAltura = ACERTO_MINIMO }) {
+  const w = Math.max(largura, minLargura), a = Math.max(altura, minAltura);
+  return h('rect', { className: 'gf-alvo', x: x - (w - largura) / 2, y: y - (a - altura) / 2, width: w, height: a,
+    fill: 'none', pointerEvents: 'all', ...dados });
+}
+
+/** Propriedades de um elemento da mira (fio, ponto): invisível até o grupo ficar ativo, e sem roubar o ponteiro. */
+export function mira(grupo) {
+  return { className: 'gf-mira', visibility: 'hidden', pointerEvents: 'none', 'data-dica-grupo': grupo };
+}
+
 /** Id estável e válido em url(#…) a partir do useId do React. */
 export function useIdGrafico(prefixo) {
   return prefixo + '-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -51,7 +92,7 @@ export function Figura({ id, titulo, mostrarTitulo = true, cabecalho, descricao,
       return h('svg', {
         key: sufixo, className: compacto ? 'gf-' + sufixo : undefined, viewBox: `0 0 ${largura} ${altura}`,
         width: largura, height: altura, role: 'img', 'aria-labelledby': ids.titulo + ' ' + ids.desc,
-        xmlns: 'http://www.w3.org/2000/svg',
+        xmlns: 'http://www.w3.org/2000/svg', ...ATRIBUTOS_COM_DICA,
       },
       h('title', { id: ids.titulo }, titulo),
       h('desc', { id: ids.desc }, descricao),

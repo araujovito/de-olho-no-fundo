@@ -1,6 +1,6 @@
 // 6. Quanto de cada Fiagro é rastreável até o devedor: small multiples, um painel por fundo, mesma escala (0 a
 // 100% do PL) e mesmas competências. Coluna = % do PL rastreável; a parte de crédito embaixo, a de cotas em cima.
-import { h, Figura, Tabela, Texto, caminhoColuna, useIdGrafico } from './figura.mjs';
+import { h, Acerto, Figura, Tabela, Texto, caminhoColuna, dica, useIdGrafico } from './figura.mjs';
 import { competencia, competenciaCurta, linear, numero, pct } from './base.mjs';
 
 const SEM_NUMERO = { LEITURA_RECUSADA: 'leitura recusada', DOCUMENTO_AUSENTE: 'sem documento', AUSENTE: 'sem número' };
@@ -44,6 +44,7 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
     const cab = 40, rodape = 36;
     const alturaPainel = cab + alturaPlot + rodape;
     const conteudo = [];
+    const acertos = [];
     // legenda única para os painéis
     conteudo.push(h('rect', { key: 'l1', x: 0, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-1)' }));
     conteudo.push(h(Texto, { key: 'l1t', x: 18, y: 10, tam: 12 }, 'crédito com devedor'));
@@ -67,8 +68,16 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
           stroke: v === 0 ? 'var(--cor-texto-2)' : 'var(--cor-filete)', strokeWidth: 1 }));
         conteudo.push(h(Texto, { key: `gt${k}-${v}`, x: esquerda - 4, y: sy(v), tam: 12, ancora: 'end', classe: 'gf-t2' }, v + '%'));
       });
+      const passo = (larguraPainel - 30) / comps.length;
       p.celulas.forEach((c, i) => {
         const x = sx(i) - larguraColuna / 2;
+        const grupo = `c${k}-${i}`;
+        // alvo: a faixa inteira da competência no painel, do topo ao rótulo do mês (as faixas ladrilham o painel)
+        acertos.push(h(Acerto, { key: `a${k}-${i}`, x: sx(i) - passo / 2, y: py + cab, largura: passo, altura: alturaPlot + 30,
+          minLargura: 0, dados: dica(grupo, `${p.ticker} · ${competencia(c.competencia)}`, c.total === null
+            ? [[SEM_NUMERO[c.situacao] ?? 'sem número', c.motivo ?? '']]
+            : [[pct(c.total), 'rastreável até o devedor'], [pct(c.credito), 'crédito com devedor', 'var(--cor-dado-1)'],
+              [pct(c.cotas), 'cotas de FIDC/Fiagro com nome', 'var(--cor-dado-2)']]) }));
         const [mes, ano] = competenciaCurta(c.competencia).split('/');
         conteudo.push(h(Texto, { key: `x${k}-${i}`, x: sx(i), y: base + 12, tam: 12, ancora: 'middle', classe: 'gf-t2' }, mes));
         if (i === 0 || p.celulas[i - 1].competencia.slice(0, 4) !== c.competencia.slice(0, 4))
@@ -83,17 +92,18 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
         const hCred = sy(0) - sy(c.credito ?? 0);
         const hTot = sy(0) - sy(c.total);
         const dCred = caminhoColuna(x, base, larguraColuna, hCred, c.cotas > 0 ? 0 : 4);
-        if (dCred) conteudo.push(h('path', { key: `c${k}-${i}`, d: dCred, fill: 'var(--cor-dado-1)', 'data-marca': 'credito' },
-          h('title', null, `${p.ticker} ${competencia(c.competencia)}: crédito ${pct(c.credito)} do PL`)));
+        if (dCred) conteudo.push(h('path', { key: `c${k}-${i}`, d: dCred, fill: 'var(--cor-dado-1)', 'data-marca': 'credito',
+          'data-dica-grupo': grupo }));
         if (c.cotas > 0) {
           const dCot = caminhoColuna(x, base - hCred - 2, larguraColuna, hTot - hCred - 2);
-          if (dCot) conteudo.push(h('path', { key: `q${k}-${i}`, d: dCot, fill: 'var(--cor-dado-2)', 'data-marca': 'cotas' },
-            h('title', null, `${p.ticker} ${competencia(c.competencia)}: cotas ${pct(c.cotas)} do PL`)));
+          if (dCot) conteudo.push(h('path', { key: `q${k}-${i}`, d: dCot, fill: 'var(--cor-dado-2)', 'data-marca': 'cotas',
+            'data-dica-grupo': grupo }));
         }
         conteudo.push(h(Texto, { key: `v${k}-${i}`, x: sx(i), y: sy(c.total) - 9, tam: 12, peso: 600, ancora: 'middle' },
           numero(c.total, apertado ? 0 : 1) + '%'));
       });
     });
+    conteudo.push(...acertos);
     const linhasDePaineis = Math.ceil(paineis.length / porLinha);
     return { altura: Math.ceil(y0 + linhasDePaineis * (alturaPainel + 12)), conteudo };
   };

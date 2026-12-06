@@ -1,6 +1,6 @@
 // 1. Como o PL se divide: painel A em R$ (uma barra por parte, do zero) e painel B em participação (barra 100% por
 // competência). As partes vêm prontas da API (/lookthrough/{AAAA-MM}/devedores) e precisam somar o PL.
-import { h, Figura, Tabela, Hachura, Texto, caminhoBarra, useIdGrafico } from './figura.mjs';
+import { h, Acerto, Figura, Tabela, Hachura, Texto, caminhoBarra, dica, useIdGrafico } from './figura.mjs';
 import { barra100, competencia, linear, milhoes, numero, pct, ticks, casasDoPasso, larguraTexto } from './base.mjs';
 
 /** Aparência de cada parte: preenchimento, textura e tinta do rótulo dentro da barra. */
@@ -62,6 +62,7 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
     const colNome = compacto ? 0 : 184;
     const fimBarra = largura - (compacto ? 0 : 96);
     const conteudo = [h(Padroes, { key: 'p', ids })];
+    const acertos = []; // áreas de acerto, desenhadas por último para ficar por cima das marcas e dos rótulos
     let y = 0;
 
     // ---------------- painel A: R$ por parte, do zero
@@ -83,15 +84,17 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
       if (compacto) conteudo.push(h(Texto, { key: 'na' + i, x: 0, y: yl + 8, tam: 13 }, p.nome));
       else conteudo.push(h(Texto, { key: 'na' + i, x: colNome - 12, y: yb + 9, tam: 13, ancora: 'end' }, p.nome));
       const d = caminhoBarra(sA(0), yb, fim - sA(0), 18);
-      if (d) conteudo.push(h('path', { key: 'ba' + i, d, fill: preenchimento(p.chave, ids), 'data-marca': p.chave },
-        h('title', null, `${p.nome}: ${valor}`)));
+      if (d) conteudo.push(h('path', { key: 'ba' + i, d, fill: preenchimento(p.chave, ids), 'data-marca': p.chave,
+        'data-dica-grupo': 'a' + i }));
+      acertos.push(h(Acerto, { key: 'aa' + i, x: 0, y: yl, largura, altura: linhaA, dados: dica('a' + i,
+        `${p.nome} · ${competencia(a.competencia)}`, [[milhoes(p.valor / 1e6), ''], [pct(p.percentual), 'do PL']]) }));
       conteudo.push(h(Texto, { key: 'va' + i, x: Math.max(fim, sA(0)) + 6, y: yb + 9, tam: 13 }, valor));
     });
     y = topoA + barraA.partes.length * linhaA + 4;
     tA.forEach((t, k) => conteudo.push(h(Texto, { key: 'xa' + k, x: sA(t), y: y + 8, tam: 12, classe: 'gf-t2',
       ancora: k === 0 ? 'start' : 'middle' }, numero(t, casasDoPasso(passoA)))));
     y += 34;
-    if (!painelB) return { altura: Math.ceil(y - 12), conteudo };
+    if (!painelB) return { altura: Math.ceil(y - 12), conteudo: [...conteudo, ...acertos] };
 
     // ---------------- painel B: % do PL, barra 100% por competência
     conteudo.push(h(Texto, { key: 'tb', x: 0, y: y + 8, tam: 13, peso: 600 }, 'B. Em % do PL (cada barra soma 100%)'));
@@ -111,9 +114,13 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
         const x1 = sB(p.x + p.largura) - (k < visiveis.length - 1 ? VAO / 2 : 0);
         const w = Math.max(0.5, x1 - x0);
         const e = ESTILO_DAS_PARTES[p.chave] ?? {};
+        const grupo = `b${r}-${k}`;
         conteudo.push(h('rect', { key: `sb${r}-${k}`, x: x0, y: yb, width: w, height: altB, rx: 2,
-          fill: preenchimento(p.chave, ids), 'data-marca': p.chave },
-        h('title', null, `${p.nome}: ${pct(p.percentual)} do PL (${milhoes(p.valor / 1e6)})`)));
+          fill: preenchimento(p.chave, ids), 'data-marca': p.chave, 'data-dica-grupo': grupo }));
+        // o alvo inclui o vão até o vizinho e não cresce além disso (cobriria o vizinho); a altura é a da linha inteira
+        acertos.push(h(Acerto, { key: `ab${r}-${k}`, x: sB(p.x), y: yl, largura: sB(p.x + p.largura) - sB(p.x),
+          altura: linhaB, minLargura: 0,
+          dados: dica(grupo, `${p.nome} · ${rotulo}`, [[pct(p.percentual), 'do PL'], [milhoes(p.valor / 1e6), '']]) }));
         // rótulo dentro do segmento só se couber com folga; senão a tabela e o painel A carregam o número
         const porcento = pct(p.percentual, 1);
         const longo = e.rotulo ? `${e.rotulo} ${porcento}` : null;
@@ -136,7 +143,7 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
         compacto ? 'hachura: não detalhado (motivo na tabela)' : 'hachura: não detalhado, cota que não pôde ser aberta (o motivo está na tabela da página)'));
       y += 12;
     }
-    return { altura: Math.ceil(y), conteudo };
+    return { altura: Math.ceil(y), conteudo: [...conteudo, ...acertos] };
   };
 
   const colunas = [{ titulo: 'Parte' }, ...lista.flatMap(c => [

@@ -286,6 +286,23 @@ summary{color:var(--cor-marca);cursor:pointer;font-weight:var(--peso-forte);font
 .densa .nome-fundo{white-space:normal;min-width:15em;max-width:22em}
 
 /* ---------- Celular: 4 colunas, margem 16 px, corpo 16 px, linha de tabela 44 px ------------------------------- */
+/* Dica dos gráficos (graficos/dicas.mjs): a mesma caixa no hover e no foco de teclado, com o valor em destaque e o
+   nome em segundo plano. A marca do alvo fica e as outras recuam; a mira (fio e ponto) só aparece no alvo ativo. Sem
+   sombra e sem transição, como o resto do design system: a caixa se separa pela borda de controle. */
+svg[data-dicas] .gf-mira.gf-ativo{visibility:visible}
+svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity:.35}
+.gf-dica{position:fixed;z-index:50;left:0;top:0;max-width:min(320px,calc(100vw - 12px));padding:var(--esp-2) 10px;
+  background:var(--cor-superficie);color:var(--cor-texto);border:1px solid var(--cor-borda-controle);border-radius:4px;
+  font-family:var(--fonte-sans);font-size:var(--tam-13);line-height:1.4;pointer-events:none;
+  font-variant-numeric:tabular-nums lining-nums}
+.gf-dica[hidden]{display:none}
+.gf-dica-titulo{color:var(--cor-texto-2);margin-bottom:2px}
+.gf-dica-linha strong{font-weight:600;color:var(--cor-texto)}
+.gf-dica-linha span{color:var(--cor-texto-2)}
+/* chave de linha (não quadrado), na cor da série, só quando a caixa lista mais de uma série */
+.gf-dica-chave{display:inline-block;width:12px;height:0;border-top:2px solid var(--gf-chave);vertical-align:middle;margin-right:6px}
+.gf-dica-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(forced-colors:active){.gf-dica{border-color:CanvasText}.gf-dica-chave{forced-color-adjust:none}}
 @media(max-width:760px){
   :root{--colunas:4;--calha:16px;--linha-tabela:44px;--altura-faixa:44px}
   /* Só a barra de âncoras fica fixa; a faixa rola junto e quebra em duas linhas (marca; navegação), sem cortar itens. */

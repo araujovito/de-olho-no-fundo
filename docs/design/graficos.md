@@ -8,8 +8,9 @@ props e um exemplo de uso.
 ## Como são feitos
 
 - **SVG gerado no servidor.** São React Server Components escritos em `.mjs` com `createElement`, sem JSX, para os testes
-  rodarem com `node --test`. Não há biblioteca de gráficos e não há JS no cliente: nenhum componente usa estado, efeito
-  ou `'use client'`.
+  rodarem com `node --test`. Não há biblioteca de gráficos e nenhum gráfico usa estado, efeito ou `'use client'`. O
+  único JS de cliente ligado a eles é a camada de dica (seção [Dica](#dica-valor-no-hover-e-no-foco)), que lê
+  data-atributos do SVG e não desenha o gráfico.
 - **Duas versões em cada figura.** Uma larga (viewBox de 720) e uma compacta (340), trocadas por *container query*
   quando a figura fica com menos de 560 px. A troca depende da largura do contêiner, não da tela: o mesmo gráfico numa
   coluna estreita do desktop também usa a versão compacta. A versão escondida fica com `display: none` e sai da árvore
@@ -91,12 +92,72 @@ node <skill dataviz>/scripts/validate_palette.js "#3d6ea8,#e76624" --mode light 
 - Vão entre segmentos, anel de pontos e halo de texto usam `--cor-superficie`.
 - Texto nunca usa a cor da série; a exceção é o texto dentro de um segmento, na tinta da tabela acima.
 
+## Dica: valor no hover e no foco
+
+Segue `interaction.md` da skill de visualização. Todo gráfico mostra, numa caixa, os números do ponto em que o
+ponteiro está ou do alvo em foco. A caixa é a mesma nas duas entradas e não é o único caminho: os números continuam
+nos rótulos diretos, no `<desc>` e na tabela equivalente de cada figura.
+
+**Como funciona.**
+- O servidor marca tudo no SVG. Ninguém precisa de JS para desenhar o gráfico:
+  - `data-dicas` e `tabindex="0"` no `<svg>`;
+  - cada alvo é um `<rect class="gf-alvo">` transparente, com `data-dica-grupo`, `data-dica-titulo` e
+    `data-dica-linhas`. Este último é um JSON de `[valor, rótulo, cor?]`, com os textos já formatados em pt-BR, como
+    no gráfico e na tabela;
+  - as marcas do alvo levam o mesmo `data-dica-grupo`;
+  - a mira (fio e ponto) nasce com `visibility="hidden"`.
+
+  As peças estão em `figura.mjs`: `ATRIBUTOS_COM_DICA`, `dica()`, `Acerto` e `mira()`.
+- `componentes/DicasDosGraficos.jsx` (`'use client'`, montado uma vez no `layout.jsx`) chama `ligarDicas` de
+  `graficos/dicas.mjs`. A camada funciona por delegação de eventos no `document`, para todos os gráficos da página.
+  - Ponteiro (mouse, caneta e toque): o alvo sob o ponteiro fica ativo.
+  - Teclado: o Tab para uma vez em cada gráfico. As setas andam de alvo em alvo, Home e End vão às pontas e Esc
+    fecha a caixa (WCAG 1.4.13).
+  - No foco, uma região `aria-live` lê a mesma frase. A caixa em si é `aria-hidden`, porque o `<desc>` e a tabela já
+    dão tudo ao leitor de tela.
+- O texto entra só por `textContent`, nunca por `innerHTML`: nomes de devedor e de documento vêm de fora. A cor da
+  chave só é aceita se for `var(--cor-…)`.
+- O alvo ativo mantém as suas marcas, e as outras recuam para 35% de opacidade. A mira aparece. Não há animação.
+- Sem JS, a área de acerto é transparente e a mira fica escondida: o gráfico é o mesmo de antes. O SVG continua
+  focável, e o leitor de tela lê o `<title>` e o `<desc>`.
+- O `<title>` nativo que as marcas tinham saiu. Ele abria uma segunda caixa, só no mouse e com outro texto.
+
+**Na caixa.** O título (devedor, mês ou fundo e competência) vem em segundo plano. Em cada linha, o valor vem em
+destaque e o rótulo depois. Quando a caixa lista mais de uma série (relatório e CDA, crédito e cotas), cada linha leva
+uma chave curta em traço, na cor da série.
+
+**Áreas de acerto.** O mínimo é de 24 px nas duas direções, com estas exceções:
+
+| Gráfico | Alvo |
+|---|---|
+| Barras (`DevedoresMaiores`, painel A do `DecomposicaoPl`) e dumbbell (`Divergencias`) | a linha inteira do item (30 a 80 px de altura), do nome à ponta |
+| Barra 100% (painel B) | o segmento, com o vão até o vizinho e a altura da linha. Não cresce para os lados, porque cobriria o vizinho; um segmento estreito demais se alcança pelo teclado e pela tabela |
+| Colunas (`ComparadorRastreabilidade`) | a faixa da competência no painel, do topo ao rótulo do mês |
+| Linhas (`LinhaDoTempoDevedor`, `SerieLonga`, `Sparkline`) | uma faixa por mês ou trimestre. As faixas ladrilham o eixo, então o ponteiro sempre cai num mês: é a mira que encaixa no mês mais próximo. Na série longa, a faixa cobre os dois painéis e a caixa traz PL e cota juntos |
+| Slope (`OQueMudou`) | 24 × 24 em cada ponto e o retângulo do rótulo de cada lado, que tem a altura da linha de rótulo (17 ou 18 px) para não invadir o vizinho |
+
+**Sparkline.** Cada sparkline da tabela de devedores é um ponto de parada do Tab. Isso põe uma parada a mais por
+linha da tabela. Sem ela, quem usa teclado e enxerga não teria como ler os trimestres: o `aria-label` só chega ao
+leitor de tela.
+
+**Testes.** `frontend/dicas.test.mjs` confere, em cada gráfico e em cada versão:
+- `tabindex` e `data-dicas` no `<svg>`;
+- alvos com título e linhas, transparentes e com o tamanho mínimo;
+- cada grupo das marcas e da mira com o seu alvo;
+- a mira escondida e sem `<title>` nas marcas;
+- os números de cada gráfico (o %PL e o R$ de um devedor, os dois lados de uma divergência, o mês sem relatório).
+
+Também confere as funções puras da camada: a leitura das linhas (JSON ruim ou cor fora de token são descartados), a
+ordem do teclado e a posição da caixa. O comportamento no navegador (eventos, foco, posição real) não tem teste
+automático. Ele foi conferido nas capturas (seção [Capturas](#capturas)).
+
 ## Arquivos
 
 | Arquivo | O que tem |
 |---|---|
 | `base.mjs` | formatação, escala linear, ticks redondos, escala comum, largura estimada de texto, afastamento de rótulos, trechos e lacunas, caminho em degraus, barra 100% (maior resto) |
-| `figura.mjs` | `Figura` (as duas versões, title/desc, tabela, nota e fonte), `Tabela`, `Hachura`, `Texto`, caminhos de barra e coluna com a ponta arredondada |
+| `figura.mjs` | `Figura` (as duas versões, title/desc, tabela, nota e fonte), `Tabela`, `Hachura`, `Texto`, caminhos de barra e coluna com a ponta arredondada, e as peças da dica (`ATRIBUTOS_COM_DICA`, `dica`, `Acerto`, `mira`) |
+| `dicas.mjs` | a camada de dica no navegador (`ligarDicas`) e as funções puras dela; não é importado pelos gráficos |
 | `adaptadores.mjs` | resposta da API → props, sem calcular valor novo |
 | `index.mjs` | o que a página importa |
 | um arquivo por gráfico | `DecomposicaoPl`, `DevedoresMaiores`, `OQueMudou`, `Sparkline`, `LinhaDoTempoDevedor`, `Divergencias`, `ComparadorRastreabilidade`, `SerieLonga` |
@@ -367,6 +428,9 @@ O script tem três passos:
 2. `scripts/capturar-graficos.cjs` captura cada HTML com Chromium headless, no container
    `zenika/alpine-chrome:with-puppeteer`.
 3. As capturas ficam em computador (1280 px de tela, figura com 760 px) e celular (390 px).
+4. `scripts/capturar-dicas.cjs` captura a dica de cada gráfico, recortada: `viz-*-hover.png` (ponteiro sobre o
+   terceiro alvo) e `viz-*-teclado.png` (foco no SVG e duas setas). O catálogo embute `app/graficos/dicas.mjs` no
+   HTML para isso.
 
 As amostras saíram de uma base local carregada pelos scripts de importação em 05/12/2026 e foram recortadas aos campos
 que os gráficos usam. Posição com prazo de confidencialidade não aparece nelas: a API já não a identifica (fica
