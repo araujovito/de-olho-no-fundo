@@ -33,7 +33,11 @@ public final class ExtratorCamadaLarga {
 
     /** Nulo quando a consolidada serve; senão, por que a individual foi usada. */
     static String motivoParaIndividual(List<LinhaDfp> consolidado) {
-        if (consolidado.isEmpty()) return "A DFP não tem demonstração consolidada.";
+        return motivoParaIndividual(Formulario.DFP, consolidado);
+    }
+
+    static String motivoParaIndividual(Formulario formulario, List<LinhaDfp> consolidado) {
+        if (consolidado.isEmpty()) return formulario.comArtigo() + " não tem demonstração consolidada.";
         var ativo = procurar(Indicador.ATIVO_TOTAL, consolidado);
         if (!(ativo instanceof Numero.Informado informado))
             return "Ativo total não localizado na demonstração consolidada.";

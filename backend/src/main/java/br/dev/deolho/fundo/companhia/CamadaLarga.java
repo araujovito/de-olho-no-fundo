@@ -37,7 +37,7 @@ public record CamadaLarga(
                         .collect(Collectors.joining("\n"));
     }
 
-    private static String resumo(Numero numero) {
+    static String resumo(Numero numero) {
         return switch (numero) {
             case Numero.Informado i ->
                 "INFORMADO|" + i.origem().codigoConta() + "|" + i.origem().descricaoConta() + "|"

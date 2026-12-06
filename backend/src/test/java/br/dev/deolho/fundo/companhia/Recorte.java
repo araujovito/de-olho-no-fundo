@@ -3,6 +3,7 @@ package br.dev.deolho.fundo.companhia;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.Charset;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -46,6 +47,28 @@ final class Recorte {
                 cnpj,
                 primeira.dataReferencia(),
                 primeira.versao(),
+                linhas.stream().filter(l -> l.base() == Base.CONSOLIDADO).toList(),
+                linhas.stream().filter(l -> l.base() == Base.INDIVIDUAL).toList());
+    }
+
+    /** As seis demonstrações do ITR do ano, filtradas para o universo do recorte. */
+    static List<LinhaDfp> linhasItr(int ano) {
+        return Stream.of(Demonstracao.values())
+                .flatMap(d -> Stream.of(Base.values()).flatMap(b -> {
+                    var nome = Formulario.ITR.arquivo(d, b, ano);
+                    return LeitorDfp.lerDemonstracao(Formulario.ITR, nome, texto(nome), d, b, UNIVERSO).stream();
+                }))
+                .toList();
+    }
+
+    static CamadaTrimestral trimestre(String cnpj, LocalDate referencia) {
+        var linhas = linhasItr(referencia.getYear()).stream()
+                .filter(l -> l.cnpj().equals(cnpj) && l.dataReferencia().equals(referencia))
+                .toList();
+        return ExtratorTrimestre.extrair(
+                cnpj,
+                referencia,
+                linhas.getFirst().versao(),
                 linhas.stream().filter(l -> l.base() == Base.CONSOLIDADO).toList(),
                 linhas.stream().filter(l -> l.base() == Base.INDIVIDUAL).toList());
     }
