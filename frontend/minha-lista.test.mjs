@@ -153,7 +153,7 @@ test('privacidade: marcar, listar e apagar não geram requisição, não mudam a
 // saída no código da lista, nenhum campo com name, nenhum formulário. O caminho real no navegador é conferido no CI
 // por scripts/privacidade-lista.mjs, com as requisições interceptadas.
 test('privacidade: o código da lista não tem fetch, beacon, cookie, mudança de URL, log, formulário nem name', () => {
-  for (const arquivo of ['app/minha-lista.mjs', 'app/componentes/BotaoLista.jsx']) {
+  for (const arquivo of ['app/minha-lista.mjs', 'app/minha-lista/lista.jsx', 'app/componentes/BotaoLista.jsx']) {
     const codigo = readFileSync(new URL('./' + arquivo, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     for (const proibido of [/\bfetch\s*\(/, /sendBeacon/, /XMLHttpRequest/, /WebSocket/, /EventSource/, /document\.cookie/,
       /\bhistory\./, /location\.(href|assign|replace|search|hash)\s*=?/, /\brouter\b/, /useRouter|useSearchParams/,
