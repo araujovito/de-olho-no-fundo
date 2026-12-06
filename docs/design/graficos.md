@@ -336,7 +336,7 @@ Os outros tipos (taxa, linhas somadas, nome trocado) ficam no livro de divergên
 **Regras:**
 - Dumbbell: relatório em círculo (`--cor-dado-2`), CDA em quadrado vazado (`--cor-dado-1`), ligados por um traço. O
   quadrado é desenhado primeiro e o círculo por cima, para os dois continuarem visíveis quando os valores quase
-  coincidem.
+  coincidem. O círculo leva o anel de 2 px na cor da superfície (era 1,5 px), a medida de todos os pontos do site.
 - Cada valor fica escrito do seu lado. Embaixo vêm a diferença em R$ e em pontos do PL (`plMilhoes`), sem sinal, e a
   fonte de cada lado: página do relatório e nó do XML da CDA. O texto não diz qual lado está certo.
 - O eixo começa no zero e é comum às linhas. Entram as `limite` maiores diferenças.

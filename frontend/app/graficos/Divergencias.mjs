@@ -70,7 +70,7 @@ export function Divergencias({ itens, competencia: comp, plMilhoes, limite = 5, 
       conteudo.push(h('rect', { key: 'c' + i, x: xc - 5, y: y - 5, width: 10, height: 10, fill: 'var(--cor-superficie)',
         stroke: 'var(--cor-dado-1)', strokeWidth: 2, 'data-marca': 'cda', 'data-dica-grupo': grupo }));
       conteudo.push(h('circle', { key: 'r' + i, cx: xr, cy: y, r: 4, fill: 'var(--cor-dado-2)', stroke: 'var(--cor-superficie)',
-        strokeWidth: 1.5, 'data-marca': 'relatorio', 'data-dica-grupo': grupo }));
+        strokeWidth: 2, 'data-marca': 'relatorio', 'data-dica-grupo': grupo }));
       // valores fora do intervalo, cada um do seu lado; diferença escrita embaixo
       const [vEsq, vDir] = xr <= xc ? [d.relatorio.valorMilhoes, d.cda.valorMilhoes] : [d.cda.valorMilhoes, d.relatorio.valorMilhoes];
       conteudo.push(h(Texto, { key: 've' + i, x: esquerda - 10, y, tam: 12, ancora: 'end', classe: 'gf-t2' }, numero(vEsq, 2)));
