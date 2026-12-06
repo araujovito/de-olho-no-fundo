@@ -5,6 +5,7 @@ import {
   CHAVE, FUNDOS_COBERTOS, MAXIMO_ITENS, alternarItem, apagarLista, carregarLista, chaveDoItem, cnpjValido, estaNaLista,
   guardarLista, importarLista, lerLista, montarPaineis, normalizarItem, serializarLista,
 } from './app/minha-lista.mjs';
+import { paineisDeCompanhias, rotuloDaCompanhia } from './app/companhias.mjs';
 
 // Itens dos testes: os fundos que o site já cobre, sem dizer que alguém os tem, e uma companhia fictícia com CNPJ
 // alfanumérico inventado ("FICT..."), com dígitos verificadores calculados. Nenhuma carteira real entra aqui.
@@ -136,6 +137,7 @@ test('privacidade: marcar, listar e apagar não geram requisição, não mudam a
     const lista = carregarLista(a);
     assert.equal(lista.length, 4);
     montarPaineis({ informes: [], comparador: amostra('comparador') });
+    paineisDeCompanhias(amostra('companhias'));
     const exportado = serializarLista(lista);
     importarLista(exportado, []);
     alternarItem(a, KNCA);
@@ -153,7 +155,7 @@ test('privacidade: marcar, listar e apagar não geram requisição, não mudam a
 // saída no código da lista, nenhum campo com name, nenhum formulário. O caminho real no navegador é conferido no CI
 // por scripts/privacidade-lista.mjs, com as requisições interceptadas.
 test('privacidade: o código da lista não tem fetch, beacon, cookie, mudança de URL, log, formulário nem name', () => {
-  for (const arquivo of ['app/minha-lista.mjs', 'app/minha-lista/lista.jsx', 'app/componentes/BotaoLista.jsx']) {
+  for (const arquivo of ['app/minha-lista.mjs', 'app/minha-lista/lista.jsx', 'app/componentes/BotaoLista.jsx', 'app/companhias.mjs']) {
     const codigo = readFileSync(new URL('./' + arquivo, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     for (const proibido of [/\bfetch\s*\(/, /sendBeacon/, /XMLHttpRequest/, /WebSocket/, /EventSource/, /document\.cookie/,
       /\bhistory\./, /location\.(href|assign|replace|search|hash)\s*=?/, /\brouter\b/, /useRouter|useSearchParams/,
@@ -183,4 +185,29 @@ test('painéis: montados para todos os itens cobertos, sem depender da lista, ca
   // link que não é de fonte oficial não vira href
   const torto = montarPaineis({ informes: [{ ...informes[0], fonteUrl: 'javascript:alert(1)' }] });
   assert.equal(torto[chaveDoItem(RURA)].dados[0].url, null);
+});
+
+// Companhia: o mesmo caminho dos fundos. O botão da página da companhia grava { tipo: 'companhia', cnpj, rotulo } com a
+// denominação como rótulo; a página /minha-lista recebe o painel de TODAS as companhias do universo e mostra só o das
+// marcadas. A companhia usada é a primeira da amostra com DFP, na ordem em que a API devolve (alfabética).
+test('companhia: o item do botão é válido, entra e sai da lista, e o painel dela existe sem depender da lista', () => {
+  const lista = amostra('companhias');
+  const { companhia } = lista.companhias.find(i => i.ultimoExercicio);
+  const item = { tipo: 'companhia', cnpj: companhia.cnpj, rotulo: rotuloDaCompanhia(companhia) };
+  assert.deepEqual(normalizarItem(item), item);
+  const antes = paineisDeCompanhias(lista);
+  const a = armazenamentoSimulado();
+  alternarItem(a, RURA);
+  assert.equal(alternarItem(a, item).marcado, true);
+  assert.deepEqual(JSON.parse(a.getItem(CHAVE)), { versao: 1, itens: [RURA, item] }, 'só tipo, CNPJ e rótulo');
+  const paineis = { ...montarPaineis({ comparador: amostra('comparador') }), ...paineisDeCompanhias(lista) };
+  assert.equal(Object.keys(paineis).length, FUNDOS_COBERTOS.length + lista.companhias.length, 'nenhuma chave se sobrepõe');
+  assert.ok(carregarLista(a).every(i => paineis[chaveDoItem(i)]), 'cada item marcado tem painel');
+  assert.equal(paineis[chaveDoItem(FICTICIA)], undefined, 'companhia fora do universo não ganha painel');
+  // com a companhia na lista, os painéis são os mesmos de antes: a montagem não depende do que foi marcado
+  assert.deepEqual(paineisDeCompanhias(lista), antes);
+  apagarLista(a);
+  assert.equal(alternarItem(a, item).marcado, true);
+  assert.equal(alternarItem(a, item).marcado, false);
+  assert.equal(a.getItem(CHAVE), null);
 });

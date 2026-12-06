@@ -6,19 +6,23 @@ import MinhaLista from './lista';
 import { consultar } from '../api.mjs';
 import { carregarInformes } from '../carga.mjs';
 import { montarPaineis } from '../minha-lista.mjs';
+import { paineisDeCompanhias } from '../companhias.mjs';
 import { metadados } from '../metadados.mjs';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = metadados({
   titulo: 'Minha lista',
-  descricao: 'Os fundos que você marcou, com o painel resumido de cada um e a data de cada dado. A lista fica só no seu navegador: não é enviada ao servidor.',
+  descricao: 'Os fundos e as companhias que você marcou, com o painel resumido de cada um e a data de cada dado. A lista fica só no seu navegador: não é enviada ao servidor.',
   caminho: '/minha-lista', imagem: 'sobre',
 });
 
 export default async function PaginaMinhaLista() {
-  const [{ series, modo }, comparador] = await Promise.all([carregarInformes(), consultar('/api/comparador/rastreabilidade')]);
-  const paineis = montarPaineis({ informes: series, comparador: comparador.modo === 'api' ? comparador.dados : null });
+  // a lista inteira das companhias, não as marcadas: o servidor não sabe o que está na lista de ninguém
+  const [{ series, modo }, comparador, companhias] = await Promise.all([carregarInformes(),
+    consultar('/api/comparador/rastreabilidade'), consultar('/api/companhias')]);
+  const paineis = { ...montarPaineis({ informes: series, comparador: comparador.modo === 'api' ? comparador.dados : null }),
+    ...paineisDeCompanhias(companhias.modo === 'api' ? companhias.dados : null) };
   return <Moldura atualizacao={null} pagina="minha-lista">
     <div className="produto">
       <p className="tipo">Só neste navegador</p>
@@ -28,6 +32,6 @@ export default async function PaginaMinhaLista() {
       no endereço da página, não vai para cookie, log ou análise de uso. Esta página traz do servidor o painel de todos os
       itens que o site cobre e mostra, aqui mesmo, só os que você marcou. Outro navegador ou outro aparelho tem outra
       lista; para levar a sua, exporte o arquivo.</p>
-    <MinhaLista paineis={paineis} amostra={modo === 'amostra'} />
+    <MinhaLista paineis={paineis} amostra={modo === 'amostra'} semCompanhias={companhias.modo !== 'api'} />
   </Moldura>;
 }

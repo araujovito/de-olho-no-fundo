@@ -3,8 +3,8 @@
 // como parâmetro para os testes usarem um simulado. A página /minha-lista recebe do servidor o painel de TODOS os
 // itens cobertos e escolhe no navegador quais mostrar: nenhuma consulta depende do que está na lista.
 //
-// Item: { tipo: 'fundo' | 'companhia', cnpj: 14 caracteres sem pontuação, rotulo: texto curto }. Companhia já passa
-// na validação, para quando a API delas existir; hoje o site só tem tela de fundo.
+// Item: { tipo: 'fundo' | 'companhia', cnpj: 14 caracteres sem pontuação, rotulo: texto curto }. Os painéis de
+// companhia são montados por paineisDeCompanhias (companhias.mjs), com o universo inteiro, do mesmo jeito.
 export const CHAVE = 'deolho-fundo:minha-lista';
 export const VERSAO = 1;
 export const TIPOS = ['fundo', 'companhia'];
