@@ -2,7 +2,7 @@
 // cenários (o leitor compara tamanhos entre quadros sem reler o eixo). A barra mede o impacto potencial no fundo se a
 // posição deixar de pagar, não a chance de isso acontecer. Não há total: a mesma posição aparece em mais de um
 // cenário, e um total por quadro convidaria a somar os quadros.
-import { h, Figura, Tabela, Texto, caminhoBarra, useIdGrafico } from '../graficos/figura.mjs';
+import { h, Acerto, Figura, Tabela, Texto, caminhoBarra, dica, useIdGrafico } from '../graficos/figura.mjs';
 import { casasDoPasso, competencia, encurtar, linear, milhoes, numero, pct, ticks } from '../graficos/base.mjs';
 
 /** Maior % do PL primeiro; empate pelo nome. Posição sem % do PL fica fora do desenho, mas a lacuna é contada. */
@@ -41,6 +41,7 @@ export function ConcentracaoCenario({ titulo, posicoes, competencia: comp, maxim
     const topo = 4, base = topo + barras.length * linha;
     const conteudo = t.map((v, k) => h('line', { key: 'g' + k, x1: s(v), x2: s(v), y1: topo, y2: base,
       stroke: 'var(--cor-filete)', strokeWidth: 1 }));
+    const acertos = [];
     barras.forEach((p, i) => {
       const yl = topo + i * linha;
       const yb = compacto ? yl + 20 : yl + (linha - altBarra) / 2;
@@ -52,12 +53,20 @@ export function ConcentracaoCenario({ titulo, posicoes, competencia: comp, maxim
         classe: 'gf-t2' }, milhoes(p.valor, 1)));
       const fim = s(Math.max(0, p.pl));
       const caminho = caminhoBarra(s(0), yb, fim - s(0), altBarra);
-      if (caminho) conteudo.push(h('path', { key: 'b' + i, d: caminho, fill: 'var(--cor-dado-1)', 'data-marca': 'posicao' },
-        h('title', null, `${p.nome}: ${pct(p.pl, 1)} do PL, ${milhoes(p.valor, 1)}`)));
+      const grupo = 'p' + i;
+      if (caminho) conteudo.push(h('path', { key: 'b' + i, d: caminho, fill: 'var(--cor-dado-1)', 'data-marca': 'posicao',
+        'data-dica-grupo': grupo }));
+      acertos.push(h(Acerto, { key: 'a' + i, x: 0, y: yl, largura, altura: linha, dados: dica(grupo, p.nome, [
+        [pct(p.pl, 1), 'do PL (impacto potencial, não probabilidade)'],
+        Number.isFinite(p.valor) ? [milhoes(p.valor, 1), 'na carta da gestora'] : null,
+        [p.setor, p.uf].filter(Boolean).length ? [[p.setor, p.uf].filter(Boolean).join(' · '), 'setor · região na carta'] : null,
+      ]) }));
       conteudo.push(h(Texto, { key: 'p' + i, x: fim + 6, y: meio + 1, tam: 13, peso: 600 }, pct(p.pl, 1)));
     });
     t.forEach((v, k) => conteudo.push(h(Texto, { key: 'x' + k, x: s(v), y: base + 12, tam: 12, classe: 'gf-t2',
       ancora: k === 0 ? 'start' : 'middle' }, numero(v, casasDoPasso(t[1] - t[0])) + '%')));
+    // áreas de acerto por cima das marcas: a linha inteira é o alvo da dica
+    conteudo.push(...acertos);
     return { altura: base + 24, conteudo };
   };
 

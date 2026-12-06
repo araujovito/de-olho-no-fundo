@@ -24,6 +24,12 @@ test('a figura usa os componentes comuns, só cores por variável, tabela equiva
     assert.doesNotMatch(html, /[Ss]oma|[Tt]otal/);
     assert.match(html, /não é probabilidade|Não é probabilidade/);
     for (const p of posicoes) assert.ok(html.includes(p.nome));
+    // camada de dica: um alvo por posição desenhada, em cada uma das duas versões do SVG (larga e compacta)
+    const desenhadas = posicoes.filter(p => Number.isFinite(p.pl)).length;
+    assert.match(html, /data-dicas=""/);
+    assert.equal((html.match(/class="gf-alvo"/g) ?? []).length, 2 * desenhadas);
+    assert.match(html, /data-dica-linhas="[^"]*impacto potencial/);
+    assert.doesNotMatch(html, /<title>[^<]*do PL,/);
   }
   assert.equal(renderToStaticMarkup(h(ConcentracaoCenario, { titulo: 'x', posicoes: [], competencia: '2026-10' })), '');
 });
