@@ -68,7 +68,10 @@ test('look-through de amostra passa nos validadores da página e fecha o PL', ()
 test('cada rota servida aponta para uma amostra que existe, e toda amostra é servida', () => {
   const servidos = new Set();
   for (const n of nomes) {
-    const caminho = n === 'comparador' ? '/api/comparador/rastreabilidade' : RURA + n
+    const caminho = n === 'comparador' ? '/api/comparador/rastreabilidade'
+      : n === 'companhias' ? '/api/companhias'
+      : n.startsWith('companhia-') ? '/api/companhias/' + n.slice('companhia-'.length)
+      : RURA + n
       .replace(/^carteira-atual$/, 'carteiras/atual')
       .replace(/^(exposicao|divergencias)-/, '$1/')
       .replace(/^linha-do-tempo-(.+)$/, 'devedores/$1/linha-do-tempo')
