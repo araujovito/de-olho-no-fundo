@@ -19,6 +19,7 @@ export default async function PainelDeCredito() {
   const { exposicao } = await carregarExposicao();
   const linhas = linhasDoPainel(exposicao);
   const fonteOutubro = linkPagina({ documentoId: relatorios[baseDosCasos], pagina: 4 });
+  const fonteSetembro = linkPagina({ documentoId: relatorios['2026-09'], pagina: 4 });
   return <Moldura secoes={[['#casos-credito', 'Casos em acompanhamento'], ['#carteira-credito', 'Exposição'], ['#cenarios', 'Choques externos'], ['#proximos-sinais', 'Próximos sinais']]}>
     <div className="produto">
       <p className="tipo">RURA11 · monitoramento de crédito</p>
@@ -27,9 +28,11 @@ export default async function PainelDeCredito() {
     </div>
     <section className="secao" id="casos-credito" aria-labelledby="titulo-casos">
       <h2 id="titulo-casos">Casos em acompanhamento</h2>
-      <p>Última carta analisada neste painel: <a href={fonteOutubro}>outubro de 2026, p. 4</a>. A gestora informou
-        9,3% de exposição bruta em casos com provisão e 3,0% de provisão marcada. Provisão é uma estimativa contábil,
-        não uma perda já realizada. Os casos abaixo são os que detalhamos, não a relação completa da gestora.</p>
+      <p>Última carta analisada neste painel: <a href={fonteOutubro}>outubro de 2026, p. 4</a>. A gestora informou que
+        os casos marcados com provisão somam 9,3% de valor bruto e que a provisão marcada é de 3,0%. Provisão é uma
+        estimativa contábil, não uma perda já realizada. A <a href={fonteSetembro}>carta de setembro (p. 4)</a> contava
+        seis casos com provisão e nomeava quatro (Leal, Dacalda, Lot e Portal Agro); a Consentini aparece na mesma
+        página, pela recuperação da garantia. Os casos abaixo são os que a carta detalha, não a relação completa.</p>
       <div className={estilos.casos}>{casos.map(c => <article key={c.id} className={estilos.caso} aria-labelledby={c.id}>
         <p className={estilos.situacao}>{situacoes[c.situacao]}</p>
         <h3 id={c.id}>{c.nome}</h3>
@@ -37,6 +40,7 @@ export default async function PainelDeCredito() {
         {c.posicoes.length > 0 ? <p><a href={fonteDaPosicao}>Exposição na carta de {competencia(baseDosCasos)}</a>:{' '}
           {c.posicoes.map(p => milhoes(p.valor) + ' (' + pontos(p.pl) + ' do PL)').join(' e ')}</p>
           : <p>Exposição não consolidada neste cartão; veja as posições por competência abaixo.</p>}
+        {c.notaPosicao && <p className="legenda">{c.notaPosicao.texto} <a href={c.notaPosicao.fonte}>Carta de 09/2026, p. 11</a>.</p>}
         <ol className={estilos.historico}>{c.fatos.map(f => <li key={f.mes}>
           <a href={f.fonte} aria-label={c.nome + ': carta de ' + competencia(f.mes) + ', página 4'}>{competencia(f.mes)}</a>{' '}
           {f.texto}

@@ -33,7 +33,7 @@ export const casos = [
     garantia: 'Alienação fiduciária de imóvel rural',
     posicoes: [{ valor: 8.3, pl: 0.5 }],
     fatos: [
-      fato('2026-09', 'A carta registrou atraso, provisão e pagamento dos juros devidos no início de outubro.'),
+      fato('2026-09', 'A carta registrou atraso, aplicação de provisão e pagamento dos juros devidos no início de outubro.'),
       fato('2026-10', 'A gestora registrou pagamento de juros e amortização e informou que o caso segue em acompanhamento.'),
     ],
     acompanhar: 'Conferir a próxima parcela e eventual reversão da provisão. Pagamento parcial não é quitação.',
@@ -41,7 +41,11 @@ export const casos = [
   {
     id: 'portal-agro', nome: 'Portal Agro', situacao: 'reestruturacao', uf: 'PA e MA', instrumento: 'Cotas de Fiagro',
     garantia: 'Terras, como descrito no relatório',
-    posicoes: [],
+    posicoes: [{ valor: 5.9, pl: 0.4 }],
+    notaPosicao: {
+      texto: 'A carta de 09/2026 imprimia duas linhas com esse nome (R$ 15,2 mi e R$ 5,8 mi); a de 10/2026, só uma. A carta não explica a mudança.',
+      fonte: linkPagina({ documentoId: relatorios['2026-09'], pagina: 11 }),
+    },
     fatos: [
       fato('2026-09', 'A carta apontou uma solução de reestruturação pela troca da dívida por ativos reais.'),
       fato('2026-10', 'O Fiagro Jatobá arrematou as unidades produtivas. A gestão disse que aguardava as cartas de arrematação para consolidar os imóveis.'),
@@ -54,7 +58,7 @@ export const casos = [
     posicoes: [{ valor: 50.2, pl: 3.1 }, { valor: 11.8, pl: 0.7 }],
     fatos: [
       fato('2026-09', 'A gestora informou recebimento de metade da fazenda em dação e posse do imóvel inteiro.'),
-      fato('2026-10', 'Os leilões terminaram sem compradores. A carta relatou avanço na adjudicação da outra metade em nome do Fiagro TPUO.'),
+      fato('2026-10', 'A gestora informou que os leilões terminaram sem compradores e que segue com a adjudicação da outra metade em nome do Fiagro TPUO.'),
     ],
     acompanhar: 'Conferir conclusão da adjudicação, alienação e caixa recebido. As cotas de Fiagro não são a antiga posição em CRA.',
   },

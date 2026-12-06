@@ -18,6 +18,17 @@ test('todo evento tem data e página da carta, sem projetar uma atualização ma
   assert.equal(casos.find(c => c.id === 'consentini').posicoes.length, 2);
 });
 
+test('posições transcritas da carta de outubro (p. 11) e a mudança de linhas da Portal Agro com a fonte de setembro', () => {
+  const pl = Object.fromEntries(casos.map(c => [c.id, c.posicoes.map(p => [p.valor, p.pl])]));
+  assert.deepEqual(pl, {
+    leal: [[28.2, 1.7]], dacalda: [[8.3, 0.5]], 'portal-agro': [[5.9, 0.4]],
+    consentini: [[50.2, 3.1], [11.8, 0.7]], lot: [[40.4, 2.5]],
+  });
+  const nota = casos.find(c => c.id === 'portal-agro').notaPosicao;
+  assert.match(nota.fonte, /id=1350030#page=11$/);
+  assert.match(nota.texto, /15,2.*5,8/);
+});
+
 test('ordena exposição, mantém lacunas e não traz emissor do trimestre anterior', () => {
   assert.deepEqual(linhasDoPainel(undefined), []);
   const ativo = { securitizadora: { nome: 'Securitizadora' } };
