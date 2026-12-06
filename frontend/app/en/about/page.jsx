@@ -1,12 +1,12 @@
 // Case page in English for international juries; same content as /sobre. The site itself is in Portuguese.
 import Moldura from '../../moldura';
 import TabelaDados from '../../componentes/TabelaDados';
-import { metadados } from '../../metadados.mjs';
+import { metadados, SITE } from '../../metadados.mjs';
 import { NUMEROS, valorEn } from '../../case.mjs';
 
 export const metadata = metadados({
   titulo: 'About the project',
-  descricao: 'The problem, the design thesis, the method (sources, reconciliation, look-through, tests), the decisions and the figures behind De Olho no Fundo.',
+  descricao: 'The problem, the design thesis, the method (sources, reconciliation, look-through, tests), the decisions and the figures behind ' + SITE + '.',
   caminho: '/en/about', imagem: 'sobre', idioma: 'en',
 });
 
@@ -18,7 +18,7 @@ export default function About() {
   return <Moldura pagina="sobre" secoes={secoes} idioma="en">
     <div className="produto">
       <p className="tipo">About the project · <a href="/sobre" lang="pt-BR" hrefLang="pt-BR">Versão em português</a></p>
-      <h1>De Olho no Fundo<small>A Brazilian agribusiness fund fact sheet where every number has an address in the official document</small></h1>
+      <h1>{SITE}<small>A Brazilian agribusiness fund fact sheet where every number has an address in the official document</small></h1>
     </div>
     <div className="texto-case">
       <section id="problem" className="secao" aria-labelledby="t-problem">

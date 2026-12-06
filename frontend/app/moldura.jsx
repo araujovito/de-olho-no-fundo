@@ -2,6 +2,7 @@
 // No computador a faixa e a barra ficam fixas; no celular só a barra fica fixa e a faixa quebra em duas linhas, para
 // nenhum item da navegação ser cortado. A altura do que fica fixo entra no scroll-padding-top (site.css), para não
 // cobrir o foco nem o alvo da âncora.
+import { SITE } from './metadados.mjs';
 import BarraDeAncoras from './componentes/BarraDeAncoras';
 import { ultimaColeta } from './componentes/coleta.mjs';
 
@@ -51,7 +52,7 @@ export default function Moldura({ children, atualizacao, pagina, secoes, asOf, i
     <a className="skip" href="#conteudo">{en ? 'Skip to content' : 'Pular para o conteúdo'}</a>
     <header className="topo" lang={en ? 'en' : undefined}>
       <div className="faixa"><div className="shell">
-        <a className="marca" href="/">De Olho no Fundo</a>
+        <a className="marca" href="/">{SITE}</a>
         <nav className="site-nav" aria-label="Site">{PAGINAS[en ? 'en' : 'pt'].map(([id, href, nome]) =>
           <a key={id} href={href} aria-current={pagina === id ? 'page' : undefined}>{nome}</a>)}</nav>
       </div></div>

@@ -1,10 +1,10 @@
-# De Olho no Fundo
+# Carteira Aberta
 
 Projeto de portfólio independente: entender de onde vem o risco de um fundo, com fontes públicas, data de referência e distinção entre preço negociado e valor patrimonial. O primeiro recorte é o FIAGRO RURA11. Não é recomendação de investimento.
 
 ## Plano de unificação
 
-O De Olho no Fundo é o ponto de entrada para entender a carteira e o risco de um fundo,
+O Carteira Aberta é o ponto de entrada para entender a carteira e o risco de um fundo,
 não uma plataforma geral de finanças. O primeiro recorte permanece RURA11, sem dados
 privados, sem nota de crédito automática e sem dependência dos outros repositórios em produção.
 

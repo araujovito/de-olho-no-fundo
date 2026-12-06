@@ -5,9 +5,11 @@ import { IMAGENS, baseDoSite, metadados } from './app/metadados.mjs';
 
 test('metadados: título, descrição, Open Graph e Twitter com a imagem de 1200 × 630 da página', () => {
   const m = metadados({ titulo: 'Sobre o projeto', descricao: 'D', caminho: '/sobre', imagem: 'sobre' });
-  assert.equal(m.title, 'Sobre o projeto');
+  assert.deepEqual(m.title, { absolute: 'Sobre o projeto | Carteira Aberta' });
   assert.equal(m.alternates.canonical, '/sobre');
-  assert.equal(m.openGraph.title, 'Sobre o projeto | De Olho no Fundo');
+  assert.equal(m.openGraph.title, 'Sobre o projeto | Carteira Aberta');
+  assert.equal(m.openGraph.siteName, 'Carteira Aberta');
+  assert.equal(m.twitter.title, 'Sobre o projeto | Carteira Aberta');
   assert.equal(m.openGraph.locale, 'pt_BR');
   assert.deepEqual(m.openGraph.images[0], { url: '/og/sobre.png', width: 1200, height: 630, alt: IMAGENS.sobre, type: 'image/png' });
   assert.equal(m.twitter.card, 'summary_large_image');
