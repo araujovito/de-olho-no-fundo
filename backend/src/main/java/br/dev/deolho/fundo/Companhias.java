@@ -4,6 +4,7 @@ import br.dev.deolho.fundo.companhia.Calculo;
 import br.dev.deolho.fundo.companhia.Calculos;
 import br.dev.deolho.fundo.companhia.CamadaLarga;
 import br.dev.deolho.fundo.companhia.Cnpj;
+import br.dev.deolho.fundo.companhia.EntregaDfp;
 import br.dev.deolho.fundo.companhia.Indicador;
 import br.dev.deolho.fundo.companhia.LeitorCadastro;
 import br.dev.deolho.fundo.companhia.Numero;
@@ -141,14 +142,17 @@ class Companhias {
         return new HashSet<>(banco.queryForList("select cnpj from companhia where no_universo", String.class));
     }
 
-    /** Devolve quantas versões novas de camada larga foram gravadas. */
-    @Transactional
-    public int gravarDfp(CompanhiasCvm.LoteDfp lote) {
-        var coleta = lote.coleta().atOffset(ZoneOffset.UTC);
-        var fonte = lote.fonte().toString();
-        for (var e : lote.entregas()) {
+    /**
+     * As versões entregues do índice da DFP ou do ITR ({@code dfp_entrega} ou {@code itr_entrega}, mesmas colunas). Uma
+     * versão já gravada fica como está; com documento, data ou link diferentes, a importação falha.
+     */
+    void gravarEntregas(String tabela, List<EntregaDfp> entregas, String fonte, String sha256, OffsetDateTime coleta) {
+        if (!tabela.equals("dfp_entrega") && !tabela.equals("itr_entrega"))
+            throw new IllegalArgumentException("Tabela de entregas desconhecida: " + tabela);
+        for (var e : entregas) {
             var atual = banco.queryForList(
-                    "select id_documento, data_entrega, link_documento from dfp_entrega where cnpj=? and data_referencia=? and versao=?",
+                    "select id_documento, data_entrega, link_documento from " + tabela
+                            + " where cnpj=? and data_referencia=? and versao=?",
                     e.cnpj(),
                     e.dataReferencia(),
                     e.versao());
@@ -161,8 +165,9 @@ class Companhias {
                 continue;
             }
             banco.update(
-                    """
-                insert into dfp_entrega(cnpj,data_referencia,versao,denominacao_informada,id_documento,data_entrega,
+                    "insert into " + tabela
+                            + """
+                (cnpj,data_referencia,versao,denominacao_informada,id_documento,data_entrega,
                     link_documento,fonte_url,arquivo_csv,numero_linha,arquivo_sha256,coletado_em)
                 values (?,?,?,?,?,?,?,?,?,?,?,?)
                 """,
@@ -176,9 +181,25 @@ class Companhias {
                     fonte,
                     e.arquivo(),
                     e.linha(),
-                    lote.sha256(),
+                    sha256,
                     coleta);
         }
+    }
+
+    /** A companhia pelo CNPJ (com ou sem pontuação); vazio se nunca entrou no universo. CNPJ inválido: exceção. */
+    public Optional<Companhia> companhia(String cnpjInformado) {
+        var cnpj = Cnpj.normalizar(cnpjInformado);
+        if (cnpj == null) throw new IllegalArgumentException("CNPJ inválido");
+        return banco.query("select * from companhia where cnpj=?", (rs, i) -> companhia(rs), cnpj).stream()
+                .findFirst();
+    }
+
+    /** Devolve quantas versões novas de camada larga foram gravadas. */
+    @Transactional
+    public int gravarDfp(CompanhiasCvm.LoteDfp lote) {
+        var coleta = lote.coleta().atOffset(ZoneOffset.UTC);
+        var fonte = lote.fonte().toString();
+        gravarEntregas("dfp_entrega", lote.entregas(), fonte, lote.sha256(), coleta);
         int novas = 0;
         for (var c : lote.camadas()) {
             var conteudo = CsvCvm.sha256(c.conteudo().getBytes(StandardCharsets.UTF_8));
@@ -224,7 +245,7 @@ class Companhias {
         return novas;
     }
 
-    private Object[] linhaNumero(CamadaLarga c, Indicador indicador, Numero numero) {
+    Object[] linhaNumero(CamadaLarga c, Indicador indicador, Numero numero) {
         return switch (numero) {
             case Numero.Informado i ->
                 new Object[] {
@@ -410,7 +431,7 @@ class Companhias {
                 indicador, rotulo, true, c.situacao().name(), plano(c.valor()), c.formula(), c.motivo());
     }
 
-    private static NumeroServido numero(ResultSet rs) throws SQLException {
+    static NumeroServido numero(ResultSet rs) throws SQLException {
         var indicador = Indicador.valueOf(rs.getString("indicador"));
         var linha = rs.getInt("numero_linha");
         Integer linhaOuNulo = rs.wasNull() ? null : linha;
@@ -431,7 +452,7 @@ class Companhias {
                 rs.getString("motivo"));
     }
 
-    private static Companhia companhia(ResultSet rs) throws SQLException {
+    static Companhia companhia(ResultSet rs) throws SQLException {
         return new Companhia(
                 rs.getString("cnpj"),
                 rs.getString("codigo_cvm"),

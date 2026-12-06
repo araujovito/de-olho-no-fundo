@@ -49,6 +49,28 @@ final class CompanhiasAmostra {
         return zip(arquivosDfp(ano));
     }
 
+    static Map<String, byte[]> arquivosItr(int ano) throws IOException {
+        var arquivos = new LinkedHashMap<String, byte[]>();
+        arquivos.put("itr_cia_aberta_" + ano + ".csv", recorte("itr_cia_aberta_" + ano + ".csv"));
+        for (var d : new String[] {"BPA", "BPP", "DRE"})
+            for (var b : new String[] {"con", "ind"}) {
+                var nome = "itr_cia_aberta_" + d + "_" + b + "_" + ano + ".csv";
+                arquivos.put(nome, recorte(nome));
+            }
+        // CSVs que a camada larga não usa, como no ZIP real
+        arquivos.put("itr_cia_aberta_DVA_con_" + ano + ".csv", "CNPJ_CIA;X\r\n".getBytes());
+        arquivos.put("itr_cia_aberta_parecer_" + ano + ".csv", "CNPJ_CIA;X\r\n".getBytes());
+        return arquivos;
+    }
+
+    static byte[] itr(int ano) throws IOException {
+        return zip(arquivosItr(ano));
+    }
+
+    static byte[] ipe(int ano) throws IOException {
+        return zip(Map.of("ipe_cia_aberta_" + ano + ".csv", recorte("ipe_cia_aberta_" + ano + ".csv")));
+    }
+
     static byte[] zip(Map<String, byte[]> arquivos) throws IOException {
         var bytes = new ByteArrayOutputStream();
         try (var zip = new ZipOutputStream(bytes)) {

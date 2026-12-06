@@ -47,6 +47,18 @@ class CamadaLargaPropriedadesTest {
         }
     }
 
+    /** No ITR, embaralhar as linhas não troca os períodos da DRE nem muda o conteúdo. */
+    @Property
+    void ordemDasLinhasNaoTrocaOsPeriodosDoItr(@ForAll long semente) {
+        var original = ExtratorTrimestreTest.empresa(LocalDate.of(2025, 7, 1), LocalDate.of(2025, 1, 1));
+        var antes = ExtratorTrimestre.extrair("1", LocalDate.of(2025, 9, 30), 1, original, List.of());
+        var embaralhadas = new ArrayList<>(original);
+        Collections.shuffle(embaralhadas, new Random(semente));
+        var depois = ExtratorTrimestre.extrair("1", LocalDate.of(2025, 9, 30), 1, embaralhadas, List.of());
+        assertThat(depois.conteudo()).isEqualTo(antes.conteudo());
+        assertThat(depois.periodos()).isEqualTo(antes.periodos());
+    }
+
     /** A mesma conta em MIL vale mil vezes a mesma conta em UNIDADE. */
     @Property
     void escalaMilEMilVezesUnidade(

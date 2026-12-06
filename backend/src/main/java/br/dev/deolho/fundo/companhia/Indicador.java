@@ -105,6 +105,13 @@ public enum Indicador {
         return descricoes;
     }
 
+    /** Os números que saem da DRE (receita e lucro): no ITR, têm o período do trimestre e o acumulado. */
+    public static Set<Indicador> daDre() {
+        var dre = EnumSet.noneOf(Indicador.class);
+        for (var i : values()) if (i.demonstracao == Demonstracao.DRE) dre.add(i);
+        return dre;
+    }
+
     public boolean aplicaSe(Plano plano) {
         return planos.contains(plano);
     }
