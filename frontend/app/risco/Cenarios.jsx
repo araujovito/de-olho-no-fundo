@@ -18,7 +18,8 @@ export default function Cenarios() {
       Uma posição pode estar em mais de um cenário; não some os quadros.</p>
     <details>
       <summary>Referências de mercado mais recentes neste recorte</summary>
-      <p><a href={mercado.fonte}>Pink Sheet publicada em {mercado.publicacao}</a>. Médias internacionais,
+      <p><a href={mercado.fonte}>Pink Sheet publicada em {mercado.publicacao}</a> (Banco Mundial,
+        licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>). Médias internacionais,
         não preços pagos pelos devedores.</p>
       <TabelaDados rotulo="Preços internacionais" densa>
         <thead><tr><th scope="col">Referência</th><th scope="col">{mercado.anterior}</th>

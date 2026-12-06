@@ -136,6 +136,10 @@ O que fica para o dono decidir antes de publicar:
    prevalecem (decisão 5 da seção anterior).
 3. **A atribuição precisa aparecer na página** (rodapé ou seção "Fontes e método"), não só no README.
 
+## Preços internacionais de commodities | licença consultada em 06/12/2026 (painel de risco)
+
+O painel `/risco` cita poucos valores da Pink Sheet (Commodity Markets Outlook, Banco Mundial): ureia, DAP e Brent, com a página do PDF. O catálogo de dados do Banco Mundial declara **Creative Commons Attribution 4.0** para os conjuntos de preços de commodities ([Commodity Prices – History and Projections](https://datacatalog.worldbank.org/search/dataset/0038238/commodity-prices-history-and-projections), consultado em 06/12/2026; o espelho do conjunto "Commodity Markets" também lista cc-by). O PDF mensal da Pink Sheet não traz aviso de licença próprio; vale a do conjunto. A CC BY exige atribuição e a indicação da licença: a página escreve "Banco Mundial, licença CC BY 4.0" ao lado do link do documento. Nenhum arquivo do Banco Mundial é guardado no repositório.
+
 ## Preço de bolsa | licença consultada em 05/12/2026 (Fase 6)
 
 Pergunta: o fechamento diário das cotas (RURA11 e outros Fiagros) pode ser republicado num site público e gratuito?
