@@ -218,5 +218,6 @@ de 92% não mudou.
 Com as regras do ITR (`Formulario`, `PeriodosItr`, `CamadaTrimestral`, `ExtratorTrimestre`) e a leitura do IPE
 (`LeitorIpe`, `DocumentoIpe`) no pacote `companhia`, a medição completa deu **240 de 241 (99,6%)** no pacote e
 **1.733 de 1.827 (94,9%)** no projeto. O sobrevivente era a escolha das colunas exigidas pela DFP no `LeitorDfp` (sem
-teste que lesse uma DFP sem as colunas de período do ITR); o caso entrou no `LeitorItrTest`, e a rodada depois dele
-não foi repetida, então os 241 de 241 esperados são uma conta, não uma medição. O limite de 92% não mudou.
+teste que lesse uma DFP sem as colunas de período do ITR); o caso entrou no `LeitorItrTest`. Medido de novo no main
+depois do merge (`verify` com `mutationCoverage`, 06/12/2026): **241 de 241 (100%)** no pacote e **1.736 de 1.833
+(95%)** no projeto. O limite de 92% não mudou.
