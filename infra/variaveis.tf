@@ -29,9 +29,9 @@ variable "email_do_alerta" {
 }
 
 variable "limite_mensal_usd" {
-  description = "Gasto mensal da conta inteira, em dólares, que serve de base para o alerta (aviso a 80%). As duas instâncias juntas, sob demanda, dão cerca de US$ 41 por mês."
+  description = "Gasto mensal da conta inteira, em dólares e antes do crédito, que serve de base para o alerta (aviso a 80%). Com o Fundo ligado e o Deputado desligado (disco e IPv4 dele seguem cobrados), a conta dá cerca de US$ 26 por mês; o aviso em US$ 28 só dispara se algo fugir disso. Com as duas instâncias ligadas (~US$ 41), subir o limite."
   type        = number
-  default     = 50
+  default     = 35
 }
 
 variable "repositorio" {

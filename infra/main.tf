@@ -54,6 +54,13 @@ resource "aws_budgets_budget" "mensal" {
   # Sem filtro por etiqueta: filtrar por "Projeto" exige ativar a etiqueta de alocação de
   # custo no console de cobrança, e sem isso o orçamento ficaria sempre em zero. O alerta
   # vale para a conta inteira, incluindo o De Olho no Deputado.
+
+  # Conta o gasto antes do crédito. No padrão da AWS o crédito é descontado, e no plano
+  # gratuito o crédito cobre tudo: o gasto ficaria em zero e o alerta nunca dispararia.
+  cost_types {
+    include_credit = false
+  }
+
   notification {
     comparison_operator        = "GREATER_THAN"
     threshold                  = 80

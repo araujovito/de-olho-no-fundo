@@ -139,6 +139,9 @@ Os passos marcados com **(aprovação)** criam recurso cobrado ou chamam fonte e
    ```
 
    Para o alerta de cobrança: `terraform plan -var email_do_alerta=... -out plano.tfplan`. O e-mail não vai para o Git.
+   O orçamento conta o gasto **antes do crédito** (`include_credit = false`): no padrão da AWS o crédito é descontado e,
+   no plano gratuito, o gasto ficaria em zero e o alerta nunca dispararia. Limite padrão de US$ 35 para a conta inteira,
+   aviso em 80% (US$ 28), acima dos ~US$ 26 esperados com o Fundo ligado e o Deputado desligado.
    O `terraform.tfstate` gerado contém a senha do banco: fica só na máquina de quem aplicou (está no `.gitignore`).
 4. A instância se configura sozinha (`infra/subida.sh.tftpl`): Docker, Compose, buildx, 2 GiB de swap, clone do
    repositório em `/opt/deolhofundo`, `.env` e `docker compose up -d --build --wait`. O build leva alguns minutos.
