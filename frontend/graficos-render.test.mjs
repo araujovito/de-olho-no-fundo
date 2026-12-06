@@ -101,6 +101,9 @@ test('o que mudou: entradas e saídas escritas, sem ponto no lado que falta', ()
   assert.match(html, /· entrou/);
   assert.match(html, /saiu/);
   assert.match(html, /<td class="numero">não consta<\/td>/);
+  // duas séries (azul com par, laranja sem par): legenda com chave em traço nas duas versões
+  assert.equal((html.match(/>nos dois trimestres</g) ?? []).length, 2);
+  assert.equal((html.match(/>só num deles \(entrou ou saiu\)</g) ?? []).length, 2);
 });
 
 test('divergências: os dois lados com formas diferentes e a fonte de cada um', () => {

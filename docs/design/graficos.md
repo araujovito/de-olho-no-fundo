@@ -257,7 +257,9 @@ A lista inteira de cada lado é necessária: só assim "entrou/saiu" quer dizer 
 - Entram os `limite` maiores de cada lado (`compararTrimestres`). A classe vem escrita: entrou, saiu, subiu, caiu ou
   igual. Igual é uma diferença menor que 0,05 p.p., o arredondamento do relatório.
 - Quem entrou ou saiu tem só o ponto do lado em que existe, com um traço curto e cor `--cor-dado-2`. Não há linha até
-  zero.
+  zero. Com as duas séries no gráfico, uma legenda embaixo diz o que é cada cor ("nos dois trimestres", "só num deles
+  (entrou ou saiu)"), com a chave em traço como a marca. Antes, a cor só era explicada pela nota, que ainda falava em
+  "ponto claro" de quando a cor era o grafite.
 - Rótulos diretos dos dois lados (à esquerda só o %, ou nome e % para quem saiu; à direita % e nome). Rótulos que se
   tocariam são afastados por `afastarRotulos`, com fio de chamada até o ponto.
 - O eixo vai de um valor redondo abaixo do menor a um acima do maior (`dominioDoSlope`), sem grade, porque todo ponto

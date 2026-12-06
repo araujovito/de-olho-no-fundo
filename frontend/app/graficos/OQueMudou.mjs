@@ -127,12 +127,30 @@ export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mos
       conteudo.push(h(Texto, { key: 'rd' + l.chave, x: x2 + 14, y: yr, tam: 12 }, texto));
       alvoDoRotulo(l, x2 + 14, yr, larguraTexto(texto, 12), 'ard' + l.chave);
     });
-    if (compacto && conta('saiu').length) conteudo.push(h(Texto, { key: 'ns', x: 0, y: topo + alturaPlot + 16, tam: 12,
-      classe: 'gf-t2' }, 'Nomes à esquerda: saíram da lista.'));
+    let fim = topo + alturaPlot;
+    if (compacto && conta('saiu').length) {
+      conteudo.push(h(Texto, { key: 'ns', x: 0, y: fim + 16, tam: 12, classe: 'gf-t2' }, 'Nomes à esquerda: saíram da lista.'));
+      fim += 14;
+    }
+    // legenda das duas séries (as duas cores), com a chave em traço como a marca: só quando as duas aparecem
+    const comPar = linhas.some(l => l.antes !== null && l.depois !== null);
+    const semPar = linhas.some(l => l.antes === null || l.depois === null);
+    if (comPar && semPar) {
+      const itens = [['var(--cor-dado-1)', 'nos dois trimestres'], ['var(--cor-dado-2)', 'só num deles (entrou ou saiu)']];
+      let x = 0, y = fim + 22;
+      itens.forEach(([cor, texto], k) => {
+        const w = 22 + larguraTexto(texto, 12);
+        if (k > 0 && x + w > largura) { x = 0; y += 18; }
+        conteudo.push(h('line', { key: 'lg' + k, x1: x, x2: x + 16, y1: y, y2: y, stroke: cor, strokeWidth: 2, strokeLinecap: 'round' }));
+        conteudo.push(h(Texto, { key: 'lgt' + k, x: x + 22, y, tam: 12, classe: 'gf-t2' }, texto));
+        x += w + 20;
+      });
+      fim = y + 8;
+    }
     // na ordem das linhas (do maior para o menor depois), que é a ordem das setas do teclado
     const ordem = el => Number(el.props.dados['data-dica-grupo'].slice(1));
     conteudo.push(...acertos.sort((a, b) => ordem(a) - ordem(b)));
-    return { altura: topo + alturaPlot + (compacto ? 26 : 12), conteudo };
+    return { altura: Math.max(fim + (compacto ? 4 : 0), topo + alturaPlot + (compacto ? 26 : 12)), conteudo };
   };
 
   const tabela = h(Tabela, { legenda: `${titulo} (% do PL)`,
@@ -142,6 +160,6 @@ export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mos
       l.depois === null ? 'não consta' : pct(l.depois, 1), l.delta === null ? '–' : pp(l.delta), PALAVRA[l.classe]]) });
   return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, fonte, tabela,
     cabecalho: `${ca} → ${cd} · % do PL como impresso no Relatório Gerencial · os ${limite} maiores de cada trimestre · eixo de ${pct(dominioDoSlope(linhas).lo, 1)} a ${pct(dominioDoSlope(linhas).hi, 1)}, não começa no zero`,
-    nota: [nota, 'Traço curto e ponto claro: o devedor está só num dos trimestres (entrou ou saiu); ausência não é desenhada como zero.']
+    nota: [nota, 'Traço curto, sem linha até o outro lado: o devedor está só num dos trimestres (entrou ou saiu); ausência não é desenhada como zero.']
       .filter(Boolean).join(' ') });
 }
