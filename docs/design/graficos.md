@@ -151,6 +151,45 @@ Também confere as funções puras da camada: a leitura das linhas (JSON ruim ou
 ordem do teclado e a posição da caixa. O comportamento no navegador (eventos, foco, posição real) não tem teste
 automático. Ele foi conferido nas capturas (seção [Capturas](#capturas)).
 
+## Revisão contra os anti-padrões (06/12/2026)
+
+Cada gráfico foi conferido contra `anti-patterns.md` e `marks-and-anatomy.md` da skill de visualização:
+- barra de até 24 px;
+- rótulo seletivo e um número só na ponta da barra;
+- grade sólida e recessiva, sem tracejado;
+- texto nunca na cor da série;
+- legenda a partir de duas séries;
+- vão de 2 px entre marcas que se tocam e anel de 2 px nos pontos;
+- sem eixo duplo;
+- dica que não é o único caminho até o número.
+
+| Gráfico | Achado | O que mudou |
+|---|---|---|
+| todos | grafite e cinza usados como série (validador reprovava) | paleta nova (seção [Paleta](#paleta)) |
+| todos | sem hover; `<title>` nativo só no mouse | dica no hover e no foco (seção [Dica](#dica-valor-no-hover-e-no-foco)) |
+| `DecomposicaoPl` (home) | dois números na ponta da barra ("R$ 888,00 mi · 53,98%") | um número: o painel A da home mede em % do PL; o R$ fica na dica e na tabela |
+| `OQueMudou` | duas séries (com par e sem par) sem legenda; a nota falava em "ponto claro" | legenda com chave em traço; nota corrigida |
+| `Divergencias` | anel de 1,5 px no círculo do relatório | anel de 2 px |
+
+**Passaram sem mudança.**
+- Barras de 16 e 12 px (devedores) e de 18 px (painel A); colunas de até 24 px (comparador).
+- Linhas de 2 px; grade em `--cor-filete`, 1 px e sólida. A linha de base do zero vai em `--cor-texto-2`, por ser
+  eixo, não grade.
+- Texto dentro de segmento usa a tinta da paleta, e nenhum outro texto usa a cor de série.
+- O comparador tem legenda e a mesma escala nos três painéis; a série longa usa dois painéis, sem eixo duplo.
+
+**Exceções mantidas de propósito.**
+- A barra 100% do painel B tem 28 px, com o número dentro de cada segmento que comporta o rótulo. É a "barra
+  segmentada alta" de `marks-and-anatomy.md`, isenta do teto de 24 px e da regra do número em todo ponto. A legenda
+  dela é o painel A, com o nome de cada parte ao lado da barra na mesma cor.
+- O slope (`OQueMudou`) escreve o valor de todos os pontos. O gráfico existe para ler cada devedor nos dois
+  trimestres, e são no máximo 20 rótulos de cada lado, afastados com fio de chamada.
+- O dumbbell (`Divergencias`) escreve os dois valores, a diferença e a fonte de cada lado. É a regra 6 do produto:
+  divergência é dado, e os dois lados aparecem com a fonte.
+- O comparador escreve o total no topo de cada coluna: "colunas, valor no topo", e a tabela traz as duas casas.
+- A sparkline tem traço de 1,5 px e ponto final de raio 2,5. Ela tem o tamanho de uma palavra, dentro da célula da
+  tabela.
+
 ## Arquivos
 
 | Arquivo | O que tem |
