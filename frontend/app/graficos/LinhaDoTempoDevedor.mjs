@@ -31,6 +31,23 @@ export function mesesContinuos(pontos) {
 }
 
 /**
+ * Onde escrever a palavra vertical de uma lacuna sem cobrir o rótulo do último valor. A palavra ocupa uma coluna de
+ * `altura` px centrada em `xc`; tenta de baixo para cima (o lugar de sempre) e depois de cima para baixo, que dentro da
+ * lacuna está livre porque a linha não passa ali. Se as duas posições colidem, devolve null: a hachura, o `title` e a
+ * nota do gráfico continuam dizendo o que é a faixa.
+ * @param {{xc: number, altura: number, topo: number, base: number}} coluna `base` é o y onde a palavra começa embaixo
+ * @param {{x0: number, x1: number, y0: number, y1: number} | null} caixa rótulo do último valor
+ * @returns {'base' | 'topo' | null}
+ */
+export function lugarDoRotuloDaLacuna({ xc, altura, topo, base }, caixa) {
+  const meia = 8;
+  const colide = (y0, y1) => caixa !== null && xc + meia > caixa.x0 && xc - meia < caixa.x1 && y1 > caixa.y0 && y0 < caixa.y1;
+  if (!colide(base - altura, base)) return 'base';
+  if (!colide(topo, topo + altura)) return 'topo';
+  return null;
+}
+
+/**
  * @param {object} props
  * @param {string} props.nome devedor
  * @param {Array<{competencia: string, situacao: 'PRESENTE'|'AUSENTE'|'SEM_RELATORIO', percentualPl?: number,
@@ -64,6 +81,22 @@ export function LinhaDoTempoDevedor({ nome, pontos, titulo, fonte, nota, mostrar
       conteudo.push(h(Texto, { key: 'gt' + k, x: esquerda - 6, y: sy(v), tam: 12, ancora: 'end', classe: 'gf-t2' },
         numero(v, casasDoPasso(t[1] - t[0])) + '%'));
     });
+    // rótulo do último valor: medido antes das lacunas, para a palavra vertical delas desviar dele. Se o rótulo
+    // completo atravessa a coluna da palavra de alguma lacuna, fica só o percentual: o mês está no eixo logo abaixo
+    // e na descrição do gráfico. No celular a palavra ocupa quase a altura toda, e mudar a palavra de lugar não basta.
+    let rotuloUltimo = null;
+    if (ultimo) {
+      const i = meses.indexOf(ultimo);
+      const x = sx(i + 1), y = sy(ultimo.valor);
+      const xTexto = Math.min(x, largura - direita), yTexto = y + 18;
+      // peso 600 em 13 px: a medida de larguraTexto é do peso normal, com folga de 10%
+      const caixaDe = texto => ({ x0: xTexto - larguraTexto(texto, 13) * 1.1, x1: xTexto, y0: yTexto - 13, y1: yTexto + 4 });
+      const colunas = buracos.filter(b => sx(b.ate + 1) - sx(b.de) >= 14).map(b => (sx(b.de) + sx(b.ate + 1)) / 2);
+      const atravessa = c => colunas.some(xc => xc + 8 > c.x0 && xc - 8 < c.x1);
+      const completo = `${pct(ultimo.valor, 1)} em ${competenciaCurta(ultimo.competencia)}`;
+      const texto = atravessa(caixaDe(completo)) ? pct(ultimo.valor, 1) : completo;
+      rotuloUltimo = { x, y, texto, xTexto, yTexto, caixa: caixaDe(texto) };
+    }
     // lacunas: faixa com hachura e a palavra, do tamanho dos meses que faltam
     buracos.forEach((b, k) => {
       const x0 = sx(b.de), x1 = sx(b.ate + 1);
@@ -72,20 +105,24 @@ export function LinhaDoTempoDevedor({ nome, pontos, titulo, fonte, nota, mostrar
       conteudo.push(h('rect', { key: 'l' + k, x: x0 + 1, y: topo, width: Math.max(1, x1 - x0 - 2), height: alturaPlot,
         fill: `url(#${ids.padrao}-h)`, fillOpacity: 0.55, 'data-marca': 'lacuna' },
       h('title', null, `${competencia(meses[b.de].competencia)}${b.ate > b.de ? ' a ' + competencia(meses[b.ate].competencia) : ''}: ${rotulo}`)));
-      const cabe = x1 - x0 >= 14;
-      if (cabe) conteudo.push(h(Texto, { key: 'lt' + k, x: (x0 + x1) / 2, y: topo + alturaPlot - 6, tam: 12, ancora: 'start',
-        halo: 'var(--cor-superficie)', transform: `rotate(-90 ${(x0 + x1) / 2} ${topo + alturaPlot - 6})`, base: 'central' },
+      const xc = (x0 + x1) / 2;
+      const lugar = x1 - x0 >= 14 ? lugarDoRotuloDaLacuna({ xc, altura: larguraTexto(rotulo, 12), topo: topo + 6,
+        base: topo + alturaPlot - 6 }, rotuloUltimo?.caixa ?? null) : null;
+      // rotate(-90): âncora "start" sobe a partir da base; "end" desce a partir do topo
+      const y = lugar === 'topo' ? topo + 6 : topo + alturaPlot - 6;
+      if (lugar) conteudo.push(h(Texto, { key: 'lt' + k, x: xc, y, tam: 12, ancora: lugar === 'topo' ? 'end' : 'start',
+        halo: 'var(--cor-superficie)', transform: `rotate(-90 ${xc} ${y})`, base: 'central', 'data-lugar': lugar },
       rotulo));
     });
     partes.forEach((p, k) => conteudo.push(h('path', { key: 'p' + k,
       d: caminhoDegraus(p.map(m => [sx(m.indice), sy(m.valor)]), passoMes), fill: 'none', stroke: 'var(--cor-dado-1)',
       strokeWidth: 2, strokeLinejoin: 'round', strokeLinecap: 'butt', 'data-marca': 'serie' })));
-    if (ultimo) {
-      const i = meses.indexOf(ultimo);
-      const x = sx(i + 1), y = sy(ultimo.valor);
+    if (rotuloUltimo) {
+      const { x, y, texto, xTexto, yTexto } = rotuloUltimo;
       conteudo.push(h('circle', { key: 'u', cx: x, cy: y, r: 4, fill: 'var(--cor-dado-1)', stroke: 'var(--cor-superficie)', strokeWidth: 2 }));
-      conteudo.push(h(Texto, { key: 'ut', x: Math.min(x, largura - direita), y: y + 18, tam: 13, peso: 600, ancora: 'end' },
-        `${pct(ultimo.valor, 1)} em ${competenciaCurta(ultimo.competencia)}`));
+      // halo: o rótulo pode cair sobre a hachura de uma lacuna
+      conteudo.push(h(Texto, { key: 'ut', x: xTexto, y: yTexto, tam: 13, peso: 600, ancora: 'end',
+        halo: 'var(--cor-superficie)' }, texto));
     }
     // eixo de tempo: janeiros (ou a cada 3 meses se a série é curta), sem amontoar
     // o menor intervalo (1, 3, 6 ou 12 meses) em que os rótulos "mmm/aaaa" não se encostam
