@@ -31,3 +31,12 @@ Antes de juntar ao `main`, os números e fatos transcritos foram conferidos cont
 2. **Ampliar a cobertura dos cenários sem inventar vínculo.** Instrumento e série por fonte explícita, região como reportada (não sede nem município inferido), diretas separadas das indiretas, e a parte da carteira que ficou sem classificação visível, com competência.
 3. **Agenda de 90 dias** só com amortizações e vencimentos documentados por título e série (ver "Próxima etapa" acima), com os eventos versionados.
 4. **Painel de companhia** (Fase 9 do roteiro): dívida que vence em 12 e 24 meses ao lado do caixa, dívida em moeda estrangeira quando declarada e fatos relevantes recentes.
+
+## Piloto da agenda de 90 dias
+
+Em `/risco#agenda-credito`, a janela usa a data de Brasília. A primeira
+operação é a Nativa Agrícola (GO), CRA022008C4; a associação da linha
+da carta de outubro com o título é corroborada, não trazida por chave
+naquela carta. O vencimento reportado e a renegociação com nova data não
+confirmada aparecem separados. Não ligar o evento a Nativa MT. Não mudar
+para inadimplência só porque uma data passou; exigir documento específico.
