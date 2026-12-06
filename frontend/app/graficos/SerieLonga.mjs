@@ -1,7 +1,7 @@
 // 7. PL e cota patrimonial mês a mês, de fev/2022 em diante, em dois painéis com o mesmo eixo de tempo (nunca eixo
 // duplo). A troca do informe FII para o informe Fiagro é anotada; cada regime é um traço próprio, mês sem informe é
 // lacuna e cota declarada incoerente fica fora do desenho (está na tabela, como veio).
-import { h, Figura, Tabela, Hachura, Texto, useIdGrafico } from './figura.mjs';
+import { h, Acerto, Figura, Tabela, Hachura, Texto, dica, mira, useIdGrafico } from './figura.mjs';
 import { caminhoLinha, casasDoPasso, competencia, competenciaCurta, linear, milhoes, numero, passoRedondo, reais,
   ticks, trechos, lacunas, proximoMes, larguraTexto } from './base.mjs';
 
@@ -70,6 +70,7 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
     const sx = linear([0, n - 1], [esquerda, largura - direita]);
     const conteudo = [h('defs', { key: 'd' }, h(Hachura, { id: ids.padrao + '-h', angulo: 45 }))];
     let y = 0;
+    const plots = []; // { topo, base, sy, valorDe } de cada painel, para a mira cruzar os dois
     const xTroca = troca ? (sx(meses.findIndex(m => m.competencia === troca)) + sx(meses.findIndex(m => m.competencia === troca) - 1)) / 2 : null;
 
     const painel = ({ chave, rotulo, valorDe, dominio, formatoTick, altura, unidade }) => {
@@ -93,8 +94,7 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
         const incoer = meses.slice(b.de, b.ate + 1).every(m => Object.values(m.regimes).some(r => r?.cotaIncoerente));
         const texto = incoer ? 'cota declarada = PL' : 'sem informe';
         conteudo.push(h('rect', { key: `f${chave}${k}`, x: x0, y: topo, width: Math.max(2, x1 - x0), height: altura,
-          fill: `url(#${ids.padrao}-h)`, fillOpacity: 0.6, 'data-marca': 'lacuna' },
-        h('title', null, `${competencia(meses[b.de].competencia)}${b.ate > b.de ? ' a ' + competencia(meses[b.ate].competencia) : ''}: ${incoer ? 'cota declarada igual ao PL (incoerente), fora do desenho; valor na tabela' : 'sem informe em nenhuma fonte'}`)));
+          fill: `url(#${ids.padrao}-h)`, fillOpacity: 0.6, 'data-marca': 'lacuna' }));
         const cabeDepois = x1 + 4 + larguraTexto(texto, 12) <= largura - direita;
         conteudo.push(h(Texto, { key: `ft${chave}${k}`, x: cabeDepois ? x1 + 4 : x0 - 4, y: topo + 10, tam: 12, classe: 'gf-t2',
           ancora: cabeDepois ? 'start' : 'end', halo: 'var(--cor-superficie)' }, texto));
@@ -116,6 +116,7 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
         const v = valorDe(meses[iFim]);
         conteudo.push(h('circle', { key: 'pf' + chave, cx: sx(iFim), cy: sy(v), r: 4, fill: 'var(--cor-dado-1)', stroke: 'var(--cor-superficie)', strokeWidth: 2 }));
       }
+      plots.push({ topo, base, sy, valorDe });
       y = base;
       return sy;
     };
@@ -175,6 +176,27 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
         compacto ? 'mesma classe, outro formulário da CVM' : 'mesma classe (CNPJ), outro formulário da CVM; o traço recomeça'));
       y += 30;
     }
+    // dica: uma faixa por mês do topo do PL ao fim da cota, ladrilhando o eixo de tempo; a mira é um fio em cada painel e
+    // o ponto do valor desenhado. A caixa traz PL e cota do mês, com o informe de onde vêm.
+    const passo = n > 1 ? sx(1) - sx(0) : largura - esquerda - direita;
+    meses.forEach((m, i) => {
+      const grupo = 's' + i;
+      for (const [k, pl] of plots.entries()) {
+        conteudo.push(h('line', { key: `mf${k}-${i}`, x1: sx(i), x2: sx(i), y1: pl.topo, y2: pl.base, stroke: 'var(--cor-texto-2)',
+          strokeWidth: 1, ...mira(grupo) }));
+        const v = pl.valorDe(m);
+        if (v !== null) conteudo.push(h('circle', { key: `mp${k}-${i}`, cx: sx(i), cy: pl.sy(v), r: 4, fill: 'var(--cor-dado-1)',
+          stroke: 'var(--cor-superficie)', strokeWidth: 2, ...mira(grupo) }));
+      }
+      const linhas = Object.entries(m.regimes).filter(([, r]) => r).flatMap(([reg, r]) => [
+        [r.pl !== null ? milhoes(r.pl / 1e6) : 'sem PL', `PL, ${REGIMES[reg]}`],
+        r.cotaIncoerente ? ['cota declarada = PL', 'fora do desenho; o valor está na tabela']
+          : [r.cota !== null ? reais(r.cota) : 'sem cota', 'cota patrimonial'],
+      ]);
+      conteudo.push(h(Acerto, { key: 'a' + i, x: sx(i) - passo / 2, y: plots[0].topo, largura: passo,
+        altura: plots.at(-1).base - plots[0].topo, minLargura: 0,
+        dados: dica(grupo, competencia(m.competencia), linhas.length ? linhas : [['sem informe', 'em nenhuma fonte']]) }));
+    });
     return { altura: Math.ceil(y), conteudo };
   };
 

@@ -62,8 +62,10 @@ retirado: com ele, o React manda a página inteira escondida e depende de JavaSc
 
 Os 136,7 KB são o piso do Next 16 com App Router (React DOM, roteador e runtime), iguais em toda rota. O código
 próprio no cliente é `posicao.jsx` (a quantidade de cotas fica no navegador), na home, `componentes/BotaoLista.jsx` (o
-botão de marcar na Minha lista, na home e no comparador), `minha-lista/lista.jsx` e `error.jsx`; carteira e
-consulta de CRA são formulários GET renderizados no servidor. Os gráficos não mandam JS. A meta do briefing (JS da home
+botão de marcar na Minha lista, na home e no comparador), `minha-lista/lista.jsx`, `error.jsx` e
+`componentes/DicasDosGraficos.jsx` (a caixa com o valor no hover e no foco dos gráficos, `graficos/dicas.mjs`);
+carteira e consulta de CRA são formulários GET renderizados no servidor. Os gráficos em si continuam sendo SVG do
+servidor: a dica só lê os data-atributos deles. As medidas da tabela acima são de antes da dica e da Minha lista. A meta do briefing (JS da home
 ≤ 70 KB gzip) não é alcançável com o Next 16: o piso do framework já passa dela. O CSS vai embutido no HTML
 (`next.config.mjs`, `experimental.inlineCss`), cerca de 6 KB gzip por página, para a primeira pintura no celular não
 esperar outro arquivo. O payload do React Server Components na home é de 26 KB gzip (era 41,8 KB, quando a carteira

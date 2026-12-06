@@ -1,6 +1,6 @@
 // 5. Onde as fontes divergem: dumbbell relatório × CDA por devedor, os dois valores com a fonte de cada um e a
 // diferença escrita sem sinal de "certo/errado". Formas diferentes (círculo e quadrado) para não depender de cor.
-import { h, Figura, Tabela, Texto, useIdGrafico } from './figura.mjs';
+import { h, Acerto, Figura, Tabela, Texto, dica, useIdGrafico } from './figura.mjs';
 import { casasDoPasso, competencia, encurtar, linear, milhoes, numero, ticks } from './base.mjs';
 
 /** Diferença absoluta em R$ mi e em pontos do PL (quando o PL é dado); nenhuma das fontes é a referência. */
@@ -43,7 +43,7 @@ export function Divergencias({ itens, competencia: comp, plMilhoes, limite = 5, 
     const s = linear([0, t.at(-1)], [colNome + 4, largura - (compacto ? 64 : 80)]);
     const conteudo = [];
     // legenda das formas, no topo
-    conteudo.push(h('circle', { key: 'lc', cx: 6, cy: 10, r: 5, fill: 'var(--cor-dado-3)' }));
+    conteudo.push(h('circle', { key: 'lc', cx: 6, cy: 10, r: 5, fill: 'var(--cor-dado-2)' }));
     conteudo.push(h(Texto, { key: 'lct', x: 16, y: 10, tam: 12 }, 'Relatório Gerencial (gestora)'));
     const xq = compacto ? 186 : 210;
     conteudo.push(h('rect', { key: 'lq', x: xq, y: 5, width: 10, height: 10, fill: 'var(--cor-superficie)', stroke: 'var(--cor-dado-1)', strokeWidth: 2 }));
@@ -55,21 +55,22 @@ export function Divergencias({ itens, competencia: comp, plMilhoes, limite = 5, 
         numero(v, casasDoPasso(t[1] - t[0]))));
     });
     conteudo.push(h(Texto, { key: 'un', x: largura, y: base + 28, tam: 12, classe: 'gf-t2', ancora: 'end' }, 'eixo em R$ milhões, a partir de zero'));
+    const acertos = [];
     lista.forEach((d, i) => {
       const yl = topo + i * linha;
+      const grupo = 'v' + i;
       const y = compacto ? yl + 30 : yl + 18;
       const xr = s(d.relatorio.valorMilhoes), xc = s(d.cda.valorMilhoes);
       const esquerda = Math.min(xr, xc), direita = Math.max(xr, xc);
       if (compacto) conteudo.push(h(Texto, { key: 'n' + i, x: 0, y: yl + 10, tam: 13 }, encurtar(d.nome, largura, 13)));
       else conteudo.push(h(Texto, { key: 'n' + i, x: colNome - 12, y, tam: 13, ancora: 'end' }, encurtar(d.nome, colNome - 16, 13)));
-      conteudo.push(h('line', { key: 'h' + i, x1: esquerda, x2: direita, y1: y, y2: y, stroke: 'var(--cor-texto-2)', strokeWidth: 2 }));
+      conteudo.push(h('line', { key: 'h' + i, x1: esquerda, x2: direita, y1: y, y2: y, stroke: 'var(--cor-texto-2)', strokeWidth: 2,
+        'data-marca': 'ligacao', 'data-dica-grupo': grupo }));
       // quadrado antes, círculo por cima: quando os valores quase coincidem, os dois continuam visíveis
       conteudo.push(h('rect', { key: 'c' + i, x: xc - 5, y: y - 5, width: 10, height: 10, fill: 'var(--cor-superficie)',
-        stroke: 'var(--cor-dado-1)', strokeWidth: 2, 'data-marca': 'cda' },
-      h('title', null, `${d.nome}, CDA: ${milhoes(d.cda.valorMilhoes)} (${d.cda.fonte})`)));
-      conteudo.push(h('circle', { key: 'r' + i, cx: xr, cy: y, r: 4, fill: 'var(--cor-dado-3)', stroke: 'var(--cor-superficie)',
-        strokeWidth: 1.5, 'data-marca': 'relatorio' },
-      h('title', null, `${d.nome}, Relatório Gerencial: ${milhoes(d.relatorio.valorMilhoes)} (${d.relatorio.fonte})`)));
+        stroke: 'var(--cor-dado-1)', strokeWidth: 2, 'data-marca': 'cda', 'data-dica-grupo': grupo }));
+      conteudo.push(h('circle', { key: 'r' + i, cx: xr, cy: y, r: 4, fill: 'var(--cor-dado-2)', stroke: 'var(--cor-superficie)',
+        strokeWidth: 2, 'data-marca': 'relatorio', 'data-dica-grupo': grupo }));
       // valores fora do intervalo, cada um do seu lado; diferença escrita embaixo
       const [vEsq, vDir] = xr <= xc ? [d.relatorio.valorMilhoes, d.cda.valorMilhoes] : [d.cda.valorMilhoes, d.relatorio.valorMilhoes];
       conteudo.push(h(Texto, { key: 've' + i, x: esquerda - 10, y, tam: 12, ancora: 'end', classe: 'gf-t2' }, numero(vEsq, 2)));
@@ -77,7 +78,14 @@ export function Divergencias({ itens, competencia: comp, plMilhoes, limite = 5, 
       conteudo.push(h(Texto, { key: 'df' + i, x: compacto ? 0 : colNome + 4, y: y + 17, tam: 12, classe: 'gf-t2' }, textoDif(d)));
       conteudo.push(h(Texto, { key: 'fo' + i, x: compacto ? 0 : colNome + 4, y: y + 33, tam: 12, classe: 'gf-t2' },
         encurtar(`relatório ${d.relatorio.onde ?? d.relatorio.fonte} · CDA ${d.cda.onde ?? d.cda.fonte}`, largura - (compacto ? 0 : colNome + 4), 12)));
+      // a linha inteira do devedor é o alvo; a caixa traz os dois lados com a fonte de cada um, sem dizer qual vale
+      acertos.push(h(Acerto, { key: 'a' + i, x: 0, y: yl, largura, altura: linha, dados: dica(grupo, d.nome, [
+        [milhoes(d.relatorio.valorMilhoes), `Relatório Gerencial, ${d.relatorio.onde ?? d.relatorio.fonte}`, 'var(--cor-dado-2)'],
+        [milhoes(d.cda.valorMilhoes), `CDA, ${d.cda.onde ?? d.cda.fonte}`, 'var(--cor-dado-1)'],
+        [milhoes(d.dif.milhoes), 'de diferença' + (d.dif.pontosDoPl !== null ? ` (${numero(d.dif.pontosDoPl, 2)} p.p. do PL)` : '')],
+      ]) }));
     });
+    conteudo.push(...acertos);
     return { altura: base + 38, conteudo };
   };
 

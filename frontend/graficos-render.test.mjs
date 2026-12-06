@@ -53,7 +53,7 @@ for (const [nome, el] of Object.entries(graficos)) {
     assert.doesNotMatch(html, /animation|transition|@keyframes|<animate/i);
     assert.doesNotMatch(html, /gradient|filter=|drop-shadow|box-shadow/i);
     const variaveis = new Set(html.match(/var\(--[a-z0-9-]+\)/g));
-    const permitidas = ['--cor-superficie', '--cor-texto', '--cor-texto-2', '--cor-filete', '--cor-dado-1', '--cor-dado-2', '--cor-dado-3',
+    const permitidas = ['--cor-superficie', '--cor-texto', '--cor-texto-2', '--cor-filete', '--cor-dado-1', '--cor-dado-2', '--cor-neutro',
       '--cor-dado-fundo', '--cor-marca', '--fonte-sans', '--fonte-mono', '--tam-12', '--tam-13', '--tam-15'];
     for (const v of variaveis) assert.ok(permitidas.includes(v.slice(4, -1)), `variável fora da lista: ${v}`);
   });
@@ -67,6 +67,16 @@ test('decomposição: a tabela fecha cada competência em 100,00% com o PL, e a 
   assert.match(html, /<desc[^>]*>[^<]*As partes somam exatamente o PL\./);
   assert.match(html, /versão 1 do cálculo/);
   assert.doesNotMatch(html, /não somam o PL/);
+});
+
+test('decomposição na home (só o painel A): mede em % do PL e a ponta da barra leva um número só', () => {
+  const html = renderToStaticMarkup(h(DecomposicaoPl, { titulo: 'X', painelB: false,
+    competencias: [decomposicaoDoLookThrough(amostra('lookthrough-devedores-2026-09'))] }));
+  assert.match(html, />Em % do PL · 09\/2026</);
+  assert.match(html, />53,98%</);
+  assert.doesNotMatch(html, /mi · /, 'sem "R$ … mi · …%" na ponta');
+  assert.match(html, /<td class="numero">888,0[0-9]<\/td>/, 'o R$ continua na tabela');
+  assert.match(html, /R\$ 888,0[0-9] mi/, 'e na dica');
 });
 
 test('decomposição: partes que não fecham com o PL viram aviso, não uma barra 100% silenciosa', () => {
@@ -101,6 +111,9 @@ test('o que mudou: entradas e saídas escritas, sem ponto no lado que falta', ()
   assert.match(html, /· entrou/);
   assert.match(html, /saiu/);
   assert.match(html, /<td class="numero">não consta<\/td>/);
+  // duas séries (azul com par, laranja sem par): legenda com chave em traço nas duas versões
+  assert.equal((html.match(/>nos dois trimestres</g) ?? []).length, 2);
+  assert.equal((html.match(/>só num deles \(entrou ou saiu\)</g) ?? []).length, 2);
 });
 
 test('divergências: os dois lados com formas diferentes e a fonte de cada um', () => {

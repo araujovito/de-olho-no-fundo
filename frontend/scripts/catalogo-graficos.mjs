@@ -102,9 +102,13 @@ const graficos = {
 const CSS = readFileSync(join(aqui, '../app/site.css'), 'utf8').replaceAll("url('/fonts/", "url('")
   + 'body{padding:24px 16px}main{max-width:760px;margin:0 auto;background:var(--cor-superficie);padding:16px}';
 
+// A camada de dica do site (app/graficos/dicas.mjs), embutida como módulo: o file:// não deixa importar o arquivo.
+const DICAS = readFileSync(join(aqui, '../app/graficos/dicas.mjs'), 'utf8') + '\nligarDicas(document);\n';
+
 for (const [nome, el] of Object.entries(graficos)) {
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
-    + `<title>viz-${nome}</title><style>${CSS}</style></head><body><main>${renderToStaticMarkup(el)}</main></body></html>`;
+    + `<title>viz-${nome}</title><style>${CSS}</style></head><body><main>${renderToStaticMarkup(el)}</main>`
+    + `<script type="module">${DICAS}</script></body></html>`;
   writeFileSync(join(saida, `viz-${nome}.html`), html);
   console.log(`viz-${nome}.html`);
 }

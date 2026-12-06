@@ -15,3 +15,7 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/app -v "$html":/html -w /a
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp --entrypoint node -e NODE_PATH=/usr/src/app/node_modules \
   -v "$html":/html:ro -v "$PWD/scripts":/scripts:ro -v "$destino":/out \
   zenika/alpine-chrome:with-puppeteer /scripts/capturar-graficos.cjs /html /out
+# A dica (hover e teclado) de cada gráfico, em PNG recortado: viz-*-hover.png e viz-*-teclado.png.
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp --entrypoint node -e NODE_PATH=/usr/src/app/node_modules \
+  -v "$html":/html:ro -v "$PWD/scripts":/scripts:ro -v "$destino":/out \
+  zenika/alpine-chrome:with-puppeteer /scripts/capturar-dicas.cjs /html /out

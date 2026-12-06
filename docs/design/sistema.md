@@ -36,15 +36,18 @@ de controle e marca de gráfico pedem 3:1 (1.4.11).
 | `--cor-filete-leve` | `#e7eaee` | divisória entre linhas de tabela | decorativa |
 | `--cor-borda-controle` | `#767f8c` | campo, seletor, selo | 4,05:1 na superfície; 3,71:1 no fundo; 3,84:1 na zebra; 3,44:1 no hover |
 | `--cor-foco` | `#0a2d5c` | contorno de foco (2 px, afastado 2 px) | 13,61:1 na superfície; na faixa da marca o foco é branco |
-| `--cor-dado-1` | `#3d6ea8` | série principal | 5,26:1 na superfície; 4,82:1 no fundo; 4,23:1 no trilho |
-| `--cor-dado-2` | `#7a8594` | segunda série, "outros" | 3,74:1 na superfície; 3,43:1 no fundo; 3,01:1 no trilho |
-| `--cor-dado-3` | `#2b3440` | terceira série | 12,59:1 na superfície; 11,54:1 no fundo; 2,39:1 contra dado-1; 3,36:1 contra dado-2 |
+| `--cor-dado-1` | `#3d6ea8` | série 1 | 5,26:1 na superfície; 4,82:1 no fundo; 4,23:1 no trilho; texto dentro: `--cor-superficie` (5,26:1) |
+| `--cor-dado-2` | `#e76624` | série 2 | 3,32:1 na superfície; 3,04:1 no fundo; texto dentro: `--cor-texto` (5,31:1; a superfície daria 3,32:1) |
+| `--cor-neutro` | `#7a8594` | fora de foco ("sem devedor", "outros"); nunca série | 3,74:1 na superfície; 3,43:1 no fundo; texto dentro: `--cor-texto` (4,71:1) |
 | `--cor-dado-fundo` | `#e3e7ec` | trilho, base de barra | decorativo (1,24:1) |
 | `--hachura` | listras de 135°, texto a 28% | textura de "não detalhado" e de divergência | — |
 
-As três cores de dado formam uma escada de luminosidade (escura, média, clara), legível em tons de cinza e para
-daltonismo. Dado-1 e dado-2 ficam só 1,40:1 entre si: segmentos vizinhos numa barra empilhada levam um filete branco
-de 1 px entre eles e rótulo direto. Divergência e parcela não detalhada se distinguem por **textura** (`--hachura`)
+As cores de dado são duas séries e um neutro, validados em 06/12/2026 pelo `validate_palette.js` da skill de
+visualização (detalhes em [graficos.md](graficos.md#paleta)). A paleta anterior (azul, cinza e grafite como três
+séries) reprovava em três checagens: o grafite fora da faixa de luminosidade, cinza e grafite sem croma (leem como
+cinza, não como identidade) e azul × cinza a ΔE 11,4 em visão normal, abaixo do piso de 15. O cinza ficou como
+neutro, para o que está fora do foco da pergunta, e a série 2 virou laranja. Laranja aqui é identidade de série, não
+alerta: nada no site usa cor para dizer bom ou ruim. Divergência e parcela não detalhada se distinguem por **textura** (`--hachura`)
 e **palavra**, nunca por cor de alerta. Sem verde/vermelho para bom/ruim. O filete `#d5d9df` usado antes como
 borda de controle (1,4:1) foi trocado por `--cor-borda-controle` em campos, seletores e selos; os campos antes
 usavam `#8a94a3` (3,07:1, no limite).

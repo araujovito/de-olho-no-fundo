@@ -1,6 +1,6 @@
 // 4a. Sparkline de %PL por devedor, do tamanho de uma palavra, para a célula da tabela. A escala é comum à coluna
 // inteira (declarada uma vez com <EscalaDaSparkline/>) e o trimestre sem número quebra a linha.
-import { h } from './figura.mjs';
+import { h, ATRIBUTOS_COM_DICA, Acerto, dica, mira } from './figura.mjs';
 import { competencia, linear, pct, trechos, caminhoLinha } from './base.mjs';
 
 /**
@@ -21,9 +21,22 @@ export function Sparkline({ pontos, escala, rotulo, largura = 96, altura = 24 })
     .join('; ');
   const ultimo = [...lista].reverse().find(p => Number.isFinite(p.valor));
   const iUltimo = ultimo ? lista.lastIndexOf(ultimo) : -1;
+  // dica: uma faixa por trimestre, ladrilhando a sparkline (com 4 trimestres em 96 px, 24 px cada), e o ponto do valor
+  const limite = i => (i <= 0 ? 0 : i >= n ? largura : (sx(i - 1) + sx(i)) / 2);
+  const alvos = lista.map((p, i) => {
+    const grupo = 's' + i;
+    const valor = Number.isFinite(p.valor);
+    return [
+      valor ? h('circle', { key: 'm' + i, cx: sx(i), cy: sy(p.valor), r: 3, fill: 'var(--cor-dado-1)',
+        stroke: 'var(--cor-superficie)', strokeWidth: 1.5, ...mira(grupo) }) : null,
+      h(Acerto, { key: 'a' + i, x: limite(i), y: 0, largura: limite(i + 1) - limite(i), altura, minLargura: 0,
+        dados: dica(grupo, `${rotulo ?? '% do PL'} · ${competencia(p.competencia)}`,
+          [[valor ? pct(p.valor, 1) : 'sem número', valor ? 'do PL' : 'neste trimestre']]) }),
+    ];
+  });
   return h('svg', { className: 'gf-spark', viewBox: `0 0 ${largura} ${altura}`, width: largura, height: altura,
     role: 'img', 'aria-label': `${rotulo ?? '% do PL'}: ${texto}. Escala de ${pct(escala.min, 0)} a ${pct(escala.max, 0)}.`,
-    style: { display: 'inline-block', verticalAlign: 'middle', overflow: 'visible' } },
+    style: { display: 'inline-block', verticalAlign: 'middle', overflow: 'visible' }, ...ATRIBUTOS_COM_DICA },
   h('line', { x1: 0, x2: largura, y1: sy(escala.min), y2: sy(escala.min), stroke: 'var(--cor-filete)', strokeWidth: 1 }),
   partes.map((t, k) => t.length > 1
     ? h('path', { key: 't' + k, d: caminhoLinha(t.map(p => [sx(p.indice), sy(p.valor)])), fill: 'none',
@@ -33,7 +46,8 @@ export function Sparkline({ pontos, escala, rotulo, largura = 96, altura = 24 })
   lista.map((p, i) => Number.isFinite(p.valor) ? null
     : h('line', { key: 'f' + i, x1: sx(i), x2: sx(i), y1: altura - 1, y2: altura - 5, stroke: 'var(--cor-texto-2)',
       strokeWidth: 1 })),
-  iUltimo >= 0 ? h('circle', { cx: sx(iUltimo), cy: sy(ultimo.valor), r: 2.5, fill: 'var(--cor-dado-1)' }) : null);
+  iUltimo >= 0 ? h('circle', { cx: sx(iUltimo), cy: sy(ultimo.valor), r: 2.5, fill: 'var(--cor-dado-1)' }) : null,
+  alvos);
 }
 
 /** A declaração da escala comum, para o cabeçalho da coluna ou a nota da tabela. */

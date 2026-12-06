@@ -4,8 +4,9 @@
 /**
  * Nomes curtos das cinco partes de /lookthrough/{AAAA-MM}/devedores, na ordem da barra: primeiro o que chega ao
  * devedor (direta e indireta), depois o que não chega, do que vai mais longe (até o emissor) ao que não foi aberto.
- * Com as cores do design system, essa ordem só põe lado a lado pares que o validador de paleta aprova (dado-1 e
- * dado-2 vizinhos ficariam abaixo do piso de distância em visão normal).
+ * Com as cores do design system, a série 1 (azul) e o neutro (cinza) só se encostam se a parte "até o emissor" (série
+ * 2, laranja) for zero: o par azul × cinza fica abaixo do piso de distância em visão normal do validador de paleta, e
+ * nesse caso o vão de 2 px e o nome no painel A são o que os separa.
  */
 export const PARTES_DO_PL = [
   ['diretaPorDevedor', 'Direta, com devedor'],

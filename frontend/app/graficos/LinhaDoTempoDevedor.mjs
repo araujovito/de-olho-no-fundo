@@ -1,7 +1,7 @@
 // 4b. Como um devedor evoluiu: %PL mês a mês em degraus. O mês sem relatório aceito (ou fora da série) quebra a
 // linha e leva rótulo; nunca é desenhado como zero.
-import { h, Figura, Tabela, Hachura, Texto, useIdGrafico } from './figura.mjs';
-import { caminhoDegraus, casasDoPasso, competencia, competenciaCurta, linear, numero, pct, proximoMes,
+import { h, Acerto, Figura, Tabela, Hachura, Texto, dica, mira, useIdGrafico } from './figura.mjs';
+import { caminhoDegraus, casasDoPasso, competencia, competenciaCurta, linear, milhoes, numero, pct, proximoMes,
   ticks, trechos, lacunas, mesesEntre, larguraTexto } from './base.mjs';
 
 const SITUACAO = {
@@ -103,8 +103,7 @@ export function LinhaDoTempoDevedor({ nome, pontos, titulo, fonte, nota, mostrar
       const situacoes = new Set(meses.slice(b.de, b.ate + 1).map(m => m.situacao));
       const rotulo = situacoes.size === 1 ? SITUACAO[[...situacoes][0]] : 'sem valor';
       conteudo.push(h('rect', { key: 'l' + k, x: x0 + 1, y: topo, width: Math.max(1, x1 - x0 - 2), height: alturaPlot,
-        fill: `url(#${ids.padrao}-h)`, fillOpacity: 0.55, 'data-marca': 'lacuna' },
-      h('title', null, `${competencia(meses[b.de].competencia)}${b.ate > b.de ? ' a ' + competencia(meses[b.ate].competencia) : ''}: ${rotulo}`)));
+        fill: `url(#${ids.padrao}-h)`, fillOpacity: 0.55, 'data-marca': 'lacuna' }));
       const xc = (x0 + x1) / 2;
       const lugar = x1 - x0 >= 14 ? lugarDoRotuloDaLacuna({ xc, altura: larguraTexto(rotulo, 12), topo: topo + 6,
         base: topo + alturaPlot - 6 }, rotuloUltimo?.caixa ?? null) : null;
@@ -140,6 +139,19 @@ export function LinhaDoTempoDevedor({ nome, pontos, titulo, fonte, nota, mostrar
     });
     conteudo.push(h('line', { key: 'base', x1: esquerda, x2: largura - direita, y1: topo + alturaPlot, y2: topo + alturaPlot,
       stroke: 'var(--cor-texto-2)', strokeWidth: 1 }));
+    // dica: uma coluna por mês, ladrilhando o gráfico, então o ponteiro sempre cai num mês e a mira encaixa nele.
+    // A mira é um fio no meio do mês e o ponto do valor; o mês sem valor diz a situação e o motivo da API.
+    meses.forEach((m, i) => {
+      const grupo = 't' + i, xm = sx(i) + passoMes / 2;
+      conteudo.push(h('line', { key: 'mf' + i, x1: xm, x2: xm, y1: topo, y2: topo + alturaPlot, stroke: 'var(--cor-texto-2)',
+        strokeWidth: 1, ...mira(grupo) }));
+      if (m.valor !== null) conteudo.push(h('circle', { key: 'mp' + i, cx: xm, cy: sy(m.valor), r: 4, fill: 'var(--cor-dado-1)',
+        stroke: 'var(--cor-superficie)', strokeWidth: 2, ...mira(grupo) }));
+      conteudo.push(h(Acerto, { key: 'a' + i, x: sx(i), y: topo, largura: passoMes, altura: alturaPlot, minLargura: 0,
+        dados: dica(grupo, competencia(m.competencia), m.valor !== null
+          ? [[pct(m.valor, 1), 'do PL'], Number.isFinite(m.valorMilhoes) ? [milhoes(m.valorMilhoes, 1), ''] : null]
+          : [[SITUACAO[m.situacao], m.motivo ?? '']]) }));
+    });
     return { altura: topo + alturaPlot + 26, conteudo };
   };
 

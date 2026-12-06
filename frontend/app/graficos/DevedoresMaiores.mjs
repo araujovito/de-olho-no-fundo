@@ -1,6 +1,6 @@
 // 2. Quem deve mais: barras horizontais ordenadas do zero, %PL na ponta e R$ ao lado. Divergência entre as fontes
 // aparece como palavra; confiança média ou baixa da ligação CDA × relatório, como textura (nunca como cor).
-import { h, Figura, Tabela, Hachura, Texto, caminhoBarra, useIdGrafico } from './figura.mjs';
+import { h, Acerto, Figura, Tabela, Hachura, Texto, caminhoBarra, dica, useIdGrafico } from './figura.mjs';
 import { casasDoPasso, competencia, encurtar, larguraTexto, linear, milhoes, numero, pct, ticks } from './base.mjs';
 
 const CONFIANCA = { ALTA: 'alta', MEDIA: 'média', BAIXA: 'baixa' };
@@ -47,6 +47,7 @@ export function DevedoresMaiores({ itens, competencia: comp, limite = 10, maximo
       h(Hachura, { id: ids.padrao + '-m', angulo: 45, fundo: 'var(--cor-dado-1)', traco: 'var(--cor-superficie)', passo: 5 }),
       h(Hachura, { id: ids.padrao + '-b', angulo: 135, fundo: 'var(--cor-dado-1)', traco: 'var(--cor-superficie)', passo: 4, espessura: 1.75 }))];
     const topo = 4, base = topo + lista.length * linha;
+    const acertos = []; // por cima de tudo, no fim: a linha inteira do devedor é o alvo
     t.forEach((v, k) => conteudo.push(h('line', { key: 'g' + k, x1: s(v), x2: s(v), y1: topo, y2: base,
       stroke: 'var(--cor-filete)', strokeWidth: 1 })));
     lista.forEach((d, i) => {
@@ -67,9 +68,14 @@ export function DevedoresMaiores({ itens, competencia: comp, limite = 10, maximo
       const fill = d.confianca === 'MEDIA' ? `url(#${ids.padrao}-m)` : d.confianca === 'BAIXA' ? `url(#${ids.padrao}-b)`
         : 'var(--cor-dado-1)';
       const caminho = caminhoBarra(s(0), yb, fim - s(0), altBarra);
-      if (caminho) conteudo.push(h('path', { key: 'b' + i, d: caminho, fill, 'data-marca': 'devedor' },
-        h('title', null, `${d.nome}: ${pct(d.percentualPl, 1)} do PL, ${milhoes(d.valorMilhoes, 1)}`
-          + (d.confianca && d.confianca !== 'ALTA' ? `; ligação de confiança ${CONFIANCA[d.confianca]}` : ''))));
+      const grupo = 'd' + i;
+      if (caminho) conteudo.push(h('path', { key: 'b' + i, d: caminho, fill, 'data-marca': 'devedor', 'data-dica-grupo': grupo }));
+      acertos.push(h(Acerto, { key: 'a' + i, x: 0, y: yl, largura, altura: linha, dados: dica(grupo, d.nome, [
+        [pct(d.percentualPl, 1), 'do PL'],
+        [milhoes(d.valorMilhoes, 1), 'no Relatório Gerencial'],
+        d.divergencia ? ['divergência', `entre relatório e CDA: ${d.divergencia}`] : null,
+        d.confianca && d.confianca !== 'ALTA' ? [`confiança ${CONFIANCA[d.confianca]}`, 'da ligação CDA × relatório'] : null,
+      ]) }));
       const rotulo = pct(d.percentualPl, 1);
       conteudo.push(h(Texto, { key: 'p' + i, x: fim + 6, y: meio + 1, tam: 13, peso: 600 }, rotulo));
       if (d.divergencia) {
@@ -81,6 +87,7 @@ export function DevedoresMaiores({ itens, competencia: comp, limite = 10, maximo
     });
     t.forEach((v, k) => conteudo.push(h(Texto, { key: 'x' + k, x: s(v), y: base + 12, tam: 12, classe: 'gf-t2',
       ancora: k === 0 ? 'start' : 'middle' }, numero(v, casasDoPasso(t[1] - t[0])) + '%')));
+    conteudo.push(...acertos);
     let y = base + 30;
     if (temTextura) {
       const amostra = (x, padrao, texto, k) => [
