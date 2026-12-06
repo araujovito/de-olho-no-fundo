@@ -3,7 +3,8 @@
 Atualizado em 06/12/2026. Primeira entrega da Fase 9 para companhias ([ROTEIRO.md](ROTEIRO.md), itens "Universo de
 companhias" e "Camada larga"): o universo por critério público e, para cada companhia, sete números anuais da DFP de
 2023 a 2025, cada um com arquivo, linha, versão, data de entrega, SHA-256 do arquivo e link do documento na CVM.
-ITR, fatos relevantes e telas ficam para depois (ver [Próximos passos](#próximos-passos)).
+As telas (lista do universo, página da companhia e painel na Minha lista) estão em [Telas](#telas); ITR e fatos
+relevantes ficam para depois (ver [Próximos passos](#próximos-passos)).
 
 - Código: `backend/src/main/java/br/dev/deolho/fundo/companhia/` (regras, sem Spring, banco nem HTTP; no PITest) e, na
   raiz, `CompanhiasCvm` (ZIP e decodificação), `Companhias` (gravação e consulta), `CompanhiasController` (API) e
@@ -268,8 +269,40 @@ protótipo ainda não tinha a regra da base.
   `calculos` (dívida bruta e líquida, rotuladas) e `versoesEntregues`. CNPJ inválido: 400; fora do universo importado:
   404.
 
+## Telas
+
+- **`/companhias`**: o critério do universo escrito na página (e a regra exata que a importação aplica, o campo
+  `criterio` da API), quantas companhias e quantas têm DFP, e uma linha por companhia com CNPJ, setor declarado,
+  exercício, versão e data de entrega da DFP mais recente (link para o documento na CVM) e os sete números, mais a
+  dívida líquida rotulada como cálculo. Busca por nome (sem diferença de acento) ou CNPJ e filtro por setor declarado,
+  num formulário GET renderizado no servidor. Os valores aparecem em R$ milhões com uma casa, só para leitura; o que
+  arredondaria para 0,0 sem ser zero aparece como "menos de 0,1". Sem valor, a palavra da situação ("não se aplica",
+  "não localizado"), nunca zero.
+- **`/companhias/{cnpj}`**: cadastro na CVM (com arquivo e linha do cadastro) e, por exercício, cada número com o valor
+  exato em reais e como veio (valor e escala), situação, arquivo, linha, versão, data de entrega e a conta usada; "não
+  se aplica" com o motivo; dívida bruta e líquida numa tabela à parte, como cálculo, com a fórmula; versões entregues,
+  SHA-256 do ZIP e coleta. CNPJ inválido ou fora do universo importado dá 404. Tem o botão "na minha lista"
+  (`aria-pressed`), o mesmo dos fundos, com a denominação social como rótulo.
+- **`/minha-lista`**: o servidor consulta a lista inteira das companhias e monta o painel de todas (ativo, caixa,
+  patrimônio líquido, receita, lucro e dívida líquida, em R$ milhões, com o exercício e a entrega citados uma vez); o
+  navegador mostra só os das marcadas. A consulta é a mesma para qualquer visitante: nada da lista vai em requisição,
+  URL, cookie ou log. Com as 307 companhias, o HTML de `/minha-lista` fica em cerca de 32 KB e o de `/companhias` em
+  cerca de 61 KB com gzip (medido com uma lista sintética de 307 linhas montada a partir das amostras; falta medir com
+  a base real).
+
+**Amostras do CI.** O job de acessibilidade não tem banco: `frontend/scripts/api-amostras.mjs` serve
+`frontend/scripts/amostras/companhias.json` e `companhia-<cnpj>.json`, que são as respostas da API sobre o recorte de
+teste (`backend/src/test/resources/cvm-cia/`, 7 companhias, 6 com DFP). `CompanhiasApiIT` compara as amostras com a
+resposta da API e falha se o contrato mudar; `-Damostras.atualizar=true` regera os arquivos. O SHA-256 citado nelas é o
+do ZIP montado com o recorte (entradas com data fixa, para sair igual em qualquer máquina), não o do arquivo da CVM. O
+axe passa em `/companhias` e, do recorte, na companhia de maior ativo total do plano de empresas e do plano de
+instituição financeira; `frontend/scripts/privacidade-lista.mjs` marca a primeira companhia com DFP na ordem da página.
+
 ## Testes
 
+- Frontend: `frontend/companhias.test.mjs` (CNPJ do endereço, busca e filtro, valores, "não se aplica" em bancos e
+  seguradoras, proveniência de cada número nas amostras, links só da CVM, painéis da Minha lista) e
+  `frontend/minha-lista.test.mjs` (item de companhia na lista e privacidade).
 - Domínio (`companhia`, no PITest): leitura do cadastro e do critério, leitor de CSV sem aspas, leitor da DFP (filtros,
   recusas), identificação do plano, base, contas, repetição e conflito, cálculos, e propriedades com jqwik (ordem e
   repetição de linhas não mudam os números; MIL = 1000 × UNIDADE; dívida líquida + caixa = dívida bruta; CNPJ válido
@@ -283,7 +316,13 @@ protótipo ainda não tinha a regra da base.
 
 - **ITR** (`CIA_ABERTA/DOC/ITR`): a mesma camada nos trimestres, com a mesma regra de versão.
 - **Fatos relevantes e comunicados** (`CIA_ABERTA/DOC/IPE`): data, assunto e link, sem resumo automático.
-- **Telas:** lista do universo e página da companhia, com fonte, linha e versão ao lado de cada número.
+- **Painel de risco da companhia** (Fase 9): dívida que vence em 12 e 24 meses ao lado do caixa e fatos relevantes;
+  depende do ITR e do cronograma de dívida.
+- **Axe em `/minha-lista` com uma companhia real guardada:** a lista fictícia de `frontend/scripts/axe.mjs` ainda tem
+  só uma companhia inventada (que mostra o aviso de fora do universo). O painel real foi conferido com o axe à mão e
+  pelo `privacidade-lista.mjs`; trocar a companhia fictícia por uma do recorte depois do merge do outro trabalho no
+  axe.
+- **Navegação no celular:** com "Companhias", a faixa do topo passa a ocupar três linhas em 390 px.
 - `dfp_cia_aberta_2026.zip`, para as companhias com exercício encerrado antes de dezembro.
 - Subcontas de empréstimos (.01, .02 e .03) na API, para separar o arrendamento da dívida bruta.
 - Coluna `PENÚLTIMO` (comparativa reapresentada) ao lado do número original, como divergência entre versões.
