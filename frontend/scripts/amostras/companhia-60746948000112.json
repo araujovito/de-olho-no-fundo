@@ -1,0 +1,158 @@
+{
+  "companhia" : {
+    "cnpj" : "60746948000112",
+    "codigoCvm" : "906",
+    "denominacaoSocial" : "BANCO BRADESCO S.A.",
+    "setorAtividade" : "Bancos",
+    "situacao" : "ATIVO",
+    "categoriaRegistro" : "Categoria A",
+    "tipoMercado" : "BOLSA",
+    "cadastro" : {
+      "fonteUrl" : "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv",
+      "arquivo" : "cad_cia_aberta.csv",
+      "linha" : 5,
+      "arquivoSha256" : "f65b9f3e2cdb05710555e2495ea1289208629dc4d26b1dd5cbd79aa746accce5",
+      "coletadoEm" : "2026-12-06T13:00:00Z"
+    }
+  },
+  "exercicios" : [ {
+    "dataReferencia" : "2025-12-31",
+    "versao" : 2,
+    "dataEntrega" : "2026-03-25",
+    "idDocumento" : 155703,
+    "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=155703",
+    "base" : "CONSOLIDADO",
+    "motivoBase" : null,
+    "plano" : "INSTITUICAO_FINANCEIRA",
+    "fonteUrl" : "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2025.zip",
+    "arquivoSha256" : "68c660dfd3eea47437b327ee523e1debcaf6d3793c941313176f9f7a614da26a",
+    "coletadoEm" : "2026-12-06T13:00:00Z",
+    "numeros" : [ {
+      "indicador" : "ATIVO_TOTAL",
+      "rotulo" : "Ativo total",
+      "situacao" : "INFORMADO",
+      "valorReais" : 2330327216000,
+      "valorInformado" : 2330327216,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Ativo",
+      "codigoConta" : "1",
+      "descricaoConta" : "Ativo Total",
+      "arquivo" : "dfp_cia_aberta_BPA_con_2025.csv",
+      "linha" : 51,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "CAIXA_E_EQUIVALENTES",
+      "rotulo" : "Caixa e equivalentes de caixa",
+      "situacao" : "INFORMADO",
+      "valorReais" : 193516834000,
+      "valorInformado" : 193516834,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Ativo",
+      "codigoConta" : "1.01",
+      "descricaoConta" : "Caixa e Equivalentes de Caixa",
+      "arquivo" : "dfp_cia_aberta_BPA_con_2025.csv",
+      "linha" : 52,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "EMPRESTIMOS_CIRCULANTE",
+      "rotulo" : "Empréstimos e financiamentos, circulante",
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "valorInformado" : null,
+      "escala" : null,
+      "demonstracao" : "Balanço Patrimonial Passivo",
+      "codigoConta" : null,
+      "descricaoConta" : null,
+      "arquivo" : null,
+      "linha" : null,
+      "linhasRepetidas" : [ ],
+      "motivo" : "O plano de contas de instituição financeira não tem a conta 2.01.04 Empréstimos e Financiamentos."
+    }, {
+      "indicador" : "EMPRESTIMOS_NAO_CIRCULANTE",
+      "rotulo" : "Empréstimos e financiamentos, não circulante",
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "valorInformado" : null,
+      "escala" : null,
+      "demonstracao" : "Balanço Patrimonial Passivo",
+      "codigoConta" : null,
+      "descricaoConta" : null,
+      "arquivo" : null,
+      "linha" : null,
+      "linhasRepetidas" : [ ],
+      "motivo" : "O plano de contas de instituição financeira não tem a conta 2.02.01 Empréstimos e Financiamentos."
+    }, {
+      "indicador" : "PATRIMONIO_LIQUIDO",
+      "rotulo" : "Patrimônio líquido",
+      "situacao" : "INFORMADO",
+      "valorReais" : 178948630000,
+      "valorInformado" : 178948630,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Passivo",
+      "codigoConta" : "2.07",
+      "descricaoConta" : "Patrimônio Líquido Consolidado",
+      "arquivo" : "dfp_cia_aberta_BPP_con_2025.csv",
+      "linha" : 92,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "RECEITA",
+      "rotulo" : "Receita de venda de bens e/ou serviços",
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "valorInformado" : null,
+      "escala" : null,
+      "demonstracao" : "Demonstração do Resultado",
+      "codigoConta" : null,
+      "descricaoConta" : null,
+      "arquivo" : null,
+      "linha" : null,
+      "linhasRepetidas" : [ ],
+      "motivo" : "O plano de contas de instituição financeira não tem a conta 3.01 Receita de Venda de Bens e/ou Serviços."
+    }, {
+      "indicador" : "LUCRO_LIQUIDO",
+      "rotulo" : "Lucro ou prejuízo do período",
+      "situacao" : "INFORMADO",
+      "valorReais" : 23924636000,
+      "valorInformado" : 23924636,
+      "escala" : "MIL",
+      "demonstracao" : "Demonstração do Resultado",
+      "codigoConta" : "3.11",
+      "descricaoConta" : "Lucro ou Prejuízo Líquido Consolidado do Período",
+      "arquivo" : "dfp_cia_aberta_DRE_con_2025.csv",
+      "linha" : 126,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    } ],
+    "calculos" : [ {
+      "indicador" : "DIVIDA_BRUTA",
+      "rotulo" : "Dívida bruta (cálculo)",
+      "calculo" : true,
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "formula" : "Empréstimos e financiamentos circulante (2.01.04) + não circulante (2.02.01)",
+      "motivo" : "O plano de contas de instituição financeira não tem empréstimos e financiamentos."
+    }, {
+      "indicador" : "DIVIDA_LIQUIDA",
+      "rotulo" : "Dívida líquida (cálculo)",
+      "calculo" : true,
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "formula" : "Dívida bruta − caixa e equivalentes de caixa",
+      "motivo" : "O plano de contas de instituição financeira não tem empréstimos e financiamentos."
+    } ],
+    "versoesEntregues" : [ {
+      "versao" : 1,
+      "dataEntrega" : "2026-02-05",
+      "idDocumento" : 154611,
+      "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=154611"
+    }, {
+      "versao" : 2,
+      "dataEntrega" : "2026-03-25",
+      "idDocumento" : 155703,
+      "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=155703"
+    } ]
+  } ]
+}

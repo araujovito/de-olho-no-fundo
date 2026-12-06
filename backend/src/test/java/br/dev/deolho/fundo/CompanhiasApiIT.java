@@ -12,8 +12,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import br.dev.deolho.fundo.companhia.CamadaLarga;
 import br.dev.deolho.fundo.companhia.Indicador;
 import br.dev.deolho.fundo.companhia.Numero;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -290,5 +295,38 @@ class CompanhiasApiIT {
         mvc.perform(get("/api/companhias/" + CompanhiasAmostra.TIM))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.exercicios", hasSize(1)));
+    }
+
+    /**
+     * As amostras de companhias do frontend ({@code frontend/scripts/amostras/companhias.json} e
+     * {@code companhia-<cnpj>.json}, servidas pelo {@code scripts/api-amostras.mjs} no job de acessibilidade) são as
+     * respostas desta API sobre o recorte de teste: se o contrato mudar, este teste falha. Para regerar:
+     * {@code ./ferramentas/testar.sh verify -Dit.test=CompanhiasApiIT -Damostras.atualizar=true}. O SHA-256 que elas
+     * citam é o do ZIP montado com o recorte, não o do arquivo completo da CVM.
+     */
+    @Test
+    void amostrasDoFrontendSaoARespostaDaApi() throws Exception {
+        var json = new ObjectMapper();
+        var pasta = Path.of("../frontend/scripts/amostras");
+        var atualizar = Boolean.getBoolean("amostras.atualizar");
+        var rotas = new LinkedHashMap<String, String>();
+        rotas.put("companhias", "/api/companhias");
+        for (var cnpj : companhias.universo().stream().sorted().toList())
+            rotas.put("companhia-" + cnpj, "/api/companhias/" + cnpj);
+        for (var rota : rotas.entrySet()) {
+            var corpo = mvc.perform(get(rota.getValue()))
+                    .andExpect(status().isOk())
+                    .andReturn()
+                    .getResponse()
+                    .getContentAsString(StandardCharsets.UTF_8);
+            var resposta = json.readTree(corpo);
+            var arquivo = pasta.resolve(rota.getKey() + ".json");
+            if (atualizar)
+                Files.writeString(arquivo, json.writerWithDefaultPrettyPrinter().writeValueAsString(resposta) + "\n");
+            else
+                assertThat(json.readTree(Files.readString(arquivo)))
+                        .as(arquivo.toString())
+                        .isEqualTo(resposta);
+        }
     }
 }

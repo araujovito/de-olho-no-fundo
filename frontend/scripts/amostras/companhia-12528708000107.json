@@ -1,0 +1,19 @@
+{
+  "companhia" : {
+    "cnpj" : "12528708000107",
+    "codigoCvm" : "25283",
+    "denominacaoSocial" : "AERIS IND. E COM. DE EQUIP. PARA GER. DE ENG. S.A.",
+    "setorAtividade" : "Máquinas, Equipamentos, Veículos e Peças",
+    "situacao" : "ATIVO",
+    "categoriaRegistro" : "Categoria A",
+    "tipoMercado" : "BOLSA",
+    "cadastro" : {
+      "fonteUrl" : "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv",
+      "arquivo" : "cad_cia_aberta.csv",
+      "linha" : 3,
+      "arquivoSha256" : "f65b9f3e2cdb05710555e2495ea1289208629dc4d26b1dd5cbd79aa746accce5",
+      "coletadoEm" : "2026-12-06T13:00:00Z"
+    }
+  },
+  "exercicios" : [ ]
+}

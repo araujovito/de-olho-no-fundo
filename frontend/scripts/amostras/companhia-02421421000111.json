@@ -1,0 +1,153 @@
+{
+  "companhia" : {
+    "cnpj" : "02421421000111",
+    "codigoCvm" : "24929",
+    "denominacaoSocial" : "TIM S.A.",
+    "setorAtividade" : "Telecomunicações",
+    "situacao" : "ATIVO",
+    "categoriaRegistro" : "Categoria A",
+    "tipoMercado" : "BOLSA",
+    "cadastro" : {
+      "fonteUrl" : "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv",
+      "arquivo" : "cad_cia_aberta.csv",
+      "linha" : 14,
+      "arquivoSha256" : "f65b9f3e2cdb05710555e2495ea1289208629dc4d26b1dd5cbd79aa746accce5",
+      "coletadoEm" : "2026-12-06T13:00:00Z"
+    }
+  },
+  "exercicios" : [ {
+    "dataReferencia" : "2025-12-31",
+    "versao" : 1,
+    "dataEntrega" : "2026-02-10",
+    "idDocumento" : 154688,
+    "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=154688",
+    "base" : "INDIVIDUAL",
+    "motivoBase" : "A demonstração consolidada foi entregue com ativo total zero.",
+    "plano" : "EMPRESAS",
+    "fonteUrl" : "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2025.zip",
+    "arquivoSha256" : "68c660dfd3eea47437b327ee523e1debcaf6d3793c941313176f9f7a614da26a",
+    "coletadoEm" : "2026-12-06T13:00:00Z",
+    "numeros" : [ {
+      "indicador" : "ATIVO_TOTAL",
+      "rotulo" : "Ativo total",
+      "situacao" : "INFORMADO",
+      "valorReais" : 56939179000,
+      "valorInformado" : 56939179,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Ativo",
+      "codigoConta" : "1",
+      "descricaoConta" : "Ativo Total",
+      "arquivo" : "dfp_cia_aberta_BPA_ind_2025.csv",
+      "linha" : 2,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "CAIXA_E_EQUIVALENTES",
+      "rotulo" : "Caixa e equivalentes de caixa",
+      "situacao" : "INFORMADO",
+      "valorReais" : 3610324000,
+      "valorInformado" : 3610324,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Ativo",
+      "codigoConta" : "1.01.01",
+      "descricaoConta" : "Caixa e Equivalentes de Caixa",
+      "arquivo" : "dfp_cia_aberta_BPA_ind_2025.csv",
+      "linha" : 4,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "EMPRESTIMOS_CIRCULANTE",
+      "rotulo" : "Empréstimos e financiamentos, circulante",
+      "situacao" : "INFORMADO",
+      "valorReais" : 925626000,
+      "valorInformado" : 925626,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Passivo",
+      "codigoConta" : "2.01.04",
+      "descricaoConta" : "Empréstimos e Financiamentos",
+      "arquivo" : "dfp_cia_aberta_BPP_ind_2025.csv",
+      "linha" : 7,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "EMPRESTIMOS_NAO_CIRCULANTE",
+      "rotulo" : "Empréstimos e financiamentos, não circulante",
+      "situacao" : "INFORMADO",
+      "valorReais" : 1853097000,
+      "valorInformado" : 1853097,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Passivo",
+      "codigoConta" : "2.02.01",
+      "descricaoConta" : "Empréstimos e Financiamentos",
+      "arquivo" : "dfp_cia_aberta_BPP_ind_2025.csv",
+      "linha" : 12,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "PATRIMONIO_LIQUIDO",
+      "rotulo" : "Patrimônio líquido",
+      "situacao" : "INFORMADO",
+      "valorReais" : 23977391000,
+      "valorInformado" : 23977391,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Passivo",
+      "codigoConta" : "2.03",
+      "descricaoConta" : "Patrimônio Líquido",
+      "arquivo" : "dfp_cia_aberta_BPP_ind_2025.csv",
+      "linha" : 18,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "RECEITA",
+      "rotulo" : "Receita de venda de bens e/ou serviços",
+      "situacao" : "INFORMADO",
+      "valorReais" : 26624721000,
+      "valorInformado" : 26624721,
+      "escala" : "MIL",
+      "demonstracao" : "Demonstração do Resultado",
+      "codigoConta" : "3.01",
+      "descricaoConta" : "Receita de Venda de Bens e/ou Serviços",
+      "arquivo" : "dfp_cia_aberta_DRE_ind_2025.csv",
+      "linha" : 2,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "LUCRO_LIQUIDO",
+      "rotulo" : "Lucro ou prejuízo do período",
+      "situacao" : "INFORMADO",
+      "valorReais" : 4311984000,
+      "valorInformado" : 4311984,
+      "escala" : "MIL",
+      "demonstracao" : "Demonstração do Resultado",
+      "codigoConta" : "3.11",
+      "descricaoConta" : "Lucro/Prejuízo do Período",
+      "arquivo" : "dfp_cia_aberta_DRE_ind_2025.csv",
+      "linha" : 24,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    } ],
+    "calculos" : [ {
+      "indicador" : "DIVIDA_BRUTA",
+      "rotulo" : "Dívida bruta (cálculo)",
+      "calculo" : true,
+      "situacao" : "CALCULADO",
+      "valorReais" : 2778723000,
+      "formula" : "Empréstimos e financiamentos circulante (2.01.04) + não circulante (2.02.01)",
+      "motivo" : null
+    }, {
+      "indicador" : "DIVIDA_LIQUIDA",
+      "rotulo" : "Dívida líquida (cálculo)",
+      "calculo" : true,
+      "situacao" : "CALCULADO",
+      "valorReais" : -831601000,
+      "formula" : "Dívida bruta − caixa e equivalentes de caixa",
+      "motivo" : null
+    } ],
+    "versoesEntregues" : [ {
+      "versao" : 1,
+      "dataEntrega" : "2026-02-10",
+      "idDocumento" : 154688,
+      "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=154688"
+    } ]
+  } ]
+}

@@ -1,0 +1,158 @@
+{
+  "companhia" : {
+    "cnpj" : "13009717000146",
+    "codigoCvm" : "1120",
+    "denominacaoSocial" : "BANCO DO ESTADO DE SERGIPE SA",
+    "setorAtividade" : "Bancos",
+    "situacao" : "ATIVO",
+    "categoriaRegistro" : "Categoria A",
+    "tipoMercado" : "BOLSA",
+    "cadastro" : {
+      "fonteUrl" : "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv",
+      "arquivo" : "cad_cia_aberta.csv",
+      "linha" : 6,
+      "arquivoSha256" : "f65b9f3e2cdb05710555e2495ea1289208629dc4d26b1dd5cbd79aa746accce5",
+      "coletadoEm" : "2026-12-06T13:00:00Z"
+    }
+  },
+  "exercicios" : [ {
+    "dataReferencia" : "2024-12-31",
+    "versao" : 2,
+    "dataEntrega" : "2025-02-21",
+    "idDocumento" : 144937,
+    "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=144937",
+    "base" : "INDIVIDUAL",
+    "motivoBase" : "A DFP não tem demonstração consolidada.",
+    "plano" : "INSTITUICAO_FINANCEIRA",
+    "fonteUrl" : "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2024.zip",
+    "arquivoSha256" : "0b90e4bb9c5ca2833f6aa00961eecd8dbdd5ccb1344da061f85d944b019e6a92",
+    "coletadoEm" : "2026-12-06T13:00:00Z",
+    "numeros" : [ {
+      "indicador" : "ATIVO_TOTAL",
+      "rotulo" : "Ativo total",
+      "situacao" : "INFORMADO",
+      "valorReais" : 11725046000,
+      "valorInformado" : 11725046,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Ativo",
+      "codigoConta" : "1",
+      "descricaoConta" : "Ativo Total",
+      "arquivo" : "dfp_cia_aberta_BPA_ind_2024.csv",
+      "linha" : 2,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "CAIXA_E_EQUIVALENTES",
+      "rotulo" : "Caixa e equivalentes de caixa",
+      "situacao" : "NAO_LOCALIZADO",
+      "valorReais" : null,
+      "valorInformado" : null,
+      "escala" : null,
+      "demonstracao" : "Balanço Patrimonial Ativo",
+      "codigoConta" : null,
+      "descricaoConta" : null,
+      "arquivo" : null,
+      "linha" : null,
+      "linhasRepetidas" : [ ],
+      "motivo" : "Nenhuma conta fixa 1.01 ou 1.01.01 Caixa e Equivalentes de Caixa no Balanço Patrimonial Ativo."
+    }, {
+      "indicador" : "EMPRESTIMOS_CIRCULANTE",
+      "rotulo" : "Empréstimos e financiamentos, circulante",
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "valorInformado" : null,
+      "escala" : null,
+      "demonstracao" : "Balanço Patrimonial Passivo",
+      "codigoConta" : null,
+      "descricaoConta" : null,
+      "arquivo" : null,
+      "linha" : null,
+      "linhasRepetidas" : [ ],
+      "motivo" : "O plano de contas de instituição financeira não tem a conta 2.01.04 Empréstimos e Financiamentos."
+    }, {
+      "indicador" : "EMPRESTIMOS_NAO_CIRCULANTE",
+      "rotulo" : "Empréstimos e financiamentos, não circulante",
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "valorInformado" : null,
+      "escala" : null,
+      "demonstracao" : "Balanço Patrimonial Passivo",
+      "codigoConta" : null,
+      "descricaoConta" : null,
+      "arquivo" : null,
+      "linha" : null,
+      "linhasRepetidas" : [ ],
+      "motivo" : "O plano de contas de instituição financeira não tem a conta 2.02.01 Empréstimos e Financiamentos."
+    }, {
+      "indicador" : "PATRIMONIO_LIQUIDO",
+      "rotulo" : "Patrimônio líquido",
+      "situacao" : "INFORMADO",
+      "valorReais" : 810042000,
+      "valorInformado" : 810042,
+      "escala" : "MIL",
+      "demonstracao" : "Balanço Patrimonial Passivo",
+      "codigoConta" : "2.05",
+      "descricaoConta" : "Patrimônio Líquido",
+      "arquivo" : "dfp_cia_aberta_BPP_ind_2024.csv",
+      "linha" : 24,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    }, {
+      "indicador" : "RECEITA",
+      "rotulo" : "Receita de venda de bens e/ou serviços",
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "valorInformado" : null,
+      "escala" : null,
+      "demonstracao" : "Demonstração do Resultado",
+      "codigoConta" : null,
+      "descricaoConta" : null,
+      "arquivo" : null,
+      "linha" : null,
+      "linhasRepetidas" : [ ],
+      "motivo" : "O plano de contas de instituição financeira não tem a conta 3.01 Receita de Venda de Bens e/ou Serviços."
+    }, {
+      "indicador" : "LUCRO_LIQUIDO",
+      "rotulo" : "Lucro ou prejuízo do período",
+      "situacao" : "INFORMADO",
+      "valorReais" : 146703000,
+      "valorInformado" : 146703,
+      "escala" : "MIL",
+      "demonstracao" : "Demonstração do Resultado",
+      "codigoConta" : "3.13",
+      "descricaoConta" : "Lucro/Prejuízo do Período",
+      "arquivo" : "dfp_cia_aberta_DRE_ind_2024.csv",
+      "linha" : 33,
+      "linhasRepetidas" : [ ],
+      "motivo" : null
+    } ],
+    "calculos" : [ {
+      "indicador" : "DIVIDA_BRUTA",
+      "rotulo" : "Dívida bruta (cálculo)",
+      "calculo" : true,
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "formula" : "Empréstimos e financiamentos circulante (2.01.04) + não circulante (2.02.01)",
+      "motivo" : "O plano de contas de instituição financeira não tem empréstimos e financiamentos."
+    }, {
+      "indicador" : "DIVIDA_LIQUIDA",
+      "rotulo" : "Dívida líquida (cálculo)",
+      "calculo" : true,
+      "situacao" : "NAO_SE_APLICA",
+      "valorReais" : null,
+      "formula" : "Dívida bruta − caixa e equivalentes de caixa",
+      "motivo" : "O plano de contas de instituição financeira não tem empréstimos e financiamentos."
+    } ],
+    "versoesEntregues" : [ {
+      "versao" : 1,
+      "dataEntrega" : "2025-02-21",
+      "idDocumento" : 144934,
+      "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=144934"
+    }, {
+      "versao" : 2,
+      "dataEntrega" : "2025-02-21",
+      "idDocumento" : 144937,
+      "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=144937"
+    } ]
+  } ]
+}
