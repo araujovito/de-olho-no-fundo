@@ -1,0 +1,25 @@
+# Sigilo na conciliação
+
+A conciliação usa valores, taxas e combinações de posições da CDA. Suprimir a descrição de
+um título só na resposta não evita inferências pela sobra, pelo histórico ou pelo pareamento.
+Por isso a conciliação pública não usa uma CDA que marque qualquer posição como confidencial,
+mesmo que o prazo indicado já tenha passado. O relatório gerencial, quando aceito e público,
+continua disponível sem vínculo com os ativos daquela CDA.
+
+A migração V11 preserva, mas deixa fora das rotas públicas, versões anteriores de conciliação,
+exposição consolidada por devedor e rastreabilidade do comparador. Mesmo pedir explicitamente
+o número da versão não as libera. Reexecutar a conciliação gera novas versões a partir dos
+documentos elegíveis; a exposição consolidada exige tanto conciliação quanto look-through aptos.
+A conciliação de fundos investidos e o comparador também ignoram CDAs restritas.
+
+## Validação antes de publicar
+
+1. Fazer backup e testar a restauração em banco isolado. Aplicar V11 fora de produção.
+2. Rodar `scripts/importar-conciliacao.sh`, depois `scripts/importar-lookthrough.sh` com
+   a coleta existente, e recalcular o comparador conforme o guia de deploy.
+3. Verificar conciliação, divergências, comparador e exposição por devedor com CDAs conhecidas;
+   verificar que uma versão antiga sem validação retorna 404 e que não há fallback de versão
+   do trimestre protegido. A carteira pública e os relatórios não dependem da migração para ler
+   os documentos originais já aprovados; páginas derivadas podem ficar vazias até a reimportação.
+4. Se a versão anterior do aplicativo voltar a rodar, suas rotas não respeitam a nova coluna.
+   Não reabrir as rotas derivadas com a versão anterior só porque a coluna já existe.

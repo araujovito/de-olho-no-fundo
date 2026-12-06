@@ -86,6 +86,12 @@ class RastreabilidadeTrimestral {
                             mes, Optional.empty(), "CDA reprovada na verificação: " + String.join("; ", falhas)),
                     Optional.of(idCda),
                     idRelatorio);
+        if (!cda.permiteConciliacaoPublica())
+            return new Registro(
+                    fundo,
+                    Rastreabilidade.ausente(mes, Optional.empty(), "CDA com posição sob confidencialidade"),
+                    Optional.of(idCda),
+                    idRelatorio);
         if (idRelatorio.isEmpty())
             return new Registro(
                     fundo,
@@ -134,14 +140,15 @@ class RastreabilidadeTrimestral {
                 """
                 insert into rastreabilidade_trimestral(cnpj_fundo,competencia,situacao,pl_cda,valor_conciliado,
                     valor_credito,valor_cotas,pares,linhas_relatorio,motivo,perfil,documento_cda_id,
-                    documento_relatorio_id,calculado_em)
-                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    documento_relatorio_id,calculado_em,apto_publicacao)
+                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,true)
                 on conflict (cnpj_fundo, competencia) do update set situacao=excluded.situacao,
                     pl_cda=excluded.pl_cda, valor_conciliado=excluded.valor_conciliado,
                     valor_credito=excluded.valor_credito, valor_cotas=excluded.valor_cotas, pares=excluded.pares,
                     linhas_relatorio=excluded.linhas_relatorio, motivo=excluded.motivo, perfil=excluded.perfil,
                     documento_cda_id=excluded.documento_cda_id,
-                    documento_relatorio_id=excluded.documento_relatorio_id, calculado_em=excluded.calculado_em
+                    documento_relatorio_id=excluded.documento_relatorio_id, calculado_em=excluded.calculado_em,
+                    apto_publicacao=excluded.apto_publicacao
                 """,
                 r.fundo().cnpj(),
                 m.competencia().atDay(1),
@@ -166,30 +173,33 @@ class RastreabilidadeTrimestral {
         FundoComparado.TODOS.forEach(f -> porCnpj.put(f.cnpj(), f));
         var medidas = new HashMap<String, List<Rastreabilidade>>();
         var registros = new HashMap<String, Map<YearMonth, Registro>>();
-        banco.query("select * from rastreabilidade_trimestral order by cnpj_fundo, competencia", rs -> {
-            var fundo = porCnpj.get(rs.getString("cnpj_fundo"));
-            if (fundo == null) return; // fundo que saiu do comparador: o registro fica, mas não é mostrado
-            var medida = new Rastreabilidade(
-                    YearMonth.from(rs.getObject("competencia", LocalDate.class)),
-                    Rastreabilidade.Situacao.valueOf(rs.getString("situacao")),
-                    Optional.ofNullable(rs.getBigDecimal("pl_cda")),
-                    rs.getBigDecimal("valor_conciliado"),
-                    rs.getBigDecimal("valor_credito"),
-                    rs.getBigDecimal("valor_cotas"),
-                    rs.getInt("pares"),
-                    rs.getInt("linhas_relatorio"),
-                    Objects.requireNonNullElse(rs.getString("motivo"), ""));
-            medidas.computeIfAbsent(fundo.ticker(), k -> new ArrayList<>()).add(medida);
-            registros
-                    .computeIfAbsent(fundo.ticker(), k -> new HashMap<>())
-                    .put(
-                            medida.competencia(),
-                            new Registro(
-                                    fundo,
-                                    medida,
-                                    id(rs.getObject("documento_cda_id")),
-                                    id(rs.getObject("documento_relatorio_id"))));
-        });
+        banco.query(
+                "select * from rastreabilidade_trimestral where apto_publicacao order by cnpj_fundo, competencia",
+                rs -> {
+                    var fundo = porCnpj.get(rs.getString("cnpj_fundo"));
+                    if (fundo == null) return; // fundo que saiu do comparador: o registro fica, mas não é mostrado
+                    var medida = new Rastreabilidade(
+                            YearMonth.from(rs.getObject("competencia", LocalDate.class)),
+                            Rastreabilidade.Situacao.valueOf(rs.getString("situacao")),
+                            Optional.ofNullable(rs.getBigDecimal("pl_cda")),
+                            rs.getBigDecimal("valor_conciliado"),
+                            rs.getBigDecimal("valor_credito"),
+                            rs.getBigDecimal("valor_cotas"),
+                            rs.getInt("pares"),
+                            rs.getInt("linhas_relatorio"),
+                            Objects.requireNonNullElse(rs.getString("motivo"), ""));
+                    medidas.computeIfAbsent(fundo.ticker(), k -> new ArrayList<>())
+                            .add(medida);
+                    registros
+                            .computeIfAbsent(fundo.ticker(), k -> new HashMap<>())
+                            .put(
+                                    medida.competencia(),
+                                    new Registro(
+                                            fundo,
+                                            medida,
+                                            id(rs.getObject("documento_cda_id")),
+                                            id(rs.getObject("documento_relatorio_id"))));
+                });
         return new Resultado(Comparacao.de(FundoComparado.TODOS, medidas), registros);
     }
 
