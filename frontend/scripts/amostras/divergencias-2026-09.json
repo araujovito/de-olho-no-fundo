@@ -1,813 +1,1996 @@
 {
-  "competencia": "2026-09",
-  "divergencias": [
-    {
-      "ordem": 1,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
+  "cnpjFundo" : "42479593000160",
+  "competencia" : "2026-09",
+  "versao" : {
+    "versao" : 1,
+    "regra" : "conciliação em cinco etapas (docs/conciliacao.md); tolerâncias: etapa 2 R$ 0,14 mi, cotas 6,5%; histórico: 2025-12, 2026-03, 2026-06",
+    "historico" : [ "2025-12", "2026-03", "2026-06" ],
+    "conteudoSha256" : "303d38f445fba9a0f7badfedc7928c6b9fe620d8a9bdbe82b0271797f6158edf",
+    "importadoEm" : "2026-12-05T15:00:00Z"
+  },
+  "aviso" : "Cada entrada diz o que o Relatório Gerencial informa e o que a CDA informa, sem escolher um lado. Divergência entre as fontes não é erro de nenhuma delas nem indício de inadimplência.",
+  "porTipo" : {
+    "LINHAS_SOMADAS" : 3,
+    "PAR_MUDOU_POR_DESEMPATE_HISTORICO" : 2,
+    "PERCENTUAL_INCOERENTE" : 1,
+    "TAXA_DIVERGE" : 6,
+    "VALOR_DIVERGE" : 12
+  },
+  "divergencias" : [ {
+    "ordem" : 1,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 82,6 mi para Fiagro Quatro Gerações (linha 1); a CDA informa R$ 79,21 mi em LISTA_ATIV/COTAS[9] (cotas do fundo CNPJ 59521704000152) (diferença de R$ -3,39 mi)",
+    "relatorio" : {
+      "informa" : "R$ 82,6 mi para Fiagro Quatro Gerações (linha 1)",
+      "linhas" : [ {
+        "ordem" : 1,
+        "devedor" : "Fiagro Quatro Gerações",
+        "setor" : "Fiagro Terras",
+        "regiao" : "MG",
+        "garantia" : "Terras",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 5.2,
+        "valorMilhoes" : 82.6,
+        "percentualPl" : 5.0,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 167.33,
+          "x1" : 523.9238,
+          "y1" : 170.81
         },
-        "linhas": [
-          {
-            "ordem": 1,
-            "devedor": "Fiagro Quatro Gerações",
-            "valorMilhoes": 82.6,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[9]",
-          "valor": 79210541.32
-        }
+        "situacao" : "PAR",
+        "par" : 1,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
       }
     },
-    {
-      "ordem": 2,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 2,
-            "devedor": "Fiagro FII Capsicum",
-            "valorMilhoes": 62.4,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
+    "cda" : {
+      "informa" : "R$ 79,21 mi em LISTA_ATIV/COTAS[9] (cotas do fundo CNPJ 59521704000152) (diferença de R$ -3,39 mi)",
+      "posicao" : {
+        "ordem" : 13,
+        "caminhoXml" : "LISTA_ATIV/COTAS[9]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "59521704000152",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 7.921054132E7,
+        "percentualPl" : 4.8149,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 1,
+        "motivoSobra" : null,
+        "detalheSobra" : null
       },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[8]",
-          "valor": 59768733.20
-        }
-      }
-    },
-    {
-      "ordem": 3,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 7,
-            "devedor": "Fiagro Sete Aguas - NH Agro",
-            "valorMilhoes": 41.4,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[14]",
-          "valor": 40593216.10
-        }
-      }
-    },
-    {
-      "ordem": 4,
-      "tipo": "TAXA_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 8,
-            "devedor": "José Domingos Lot",
-            "valorMilhoes": 41.0,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[13]",
-          "valor": 41039961.32
-        }
-      }
-    },
-    {
-      "ordem": 5,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 9,
-            "devedor": "Fiagro Agrosepac",
-            "valorMilhoes": 39.1,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[16]",
-          "valor": 38899066.51
-        }
-      }
-    },
-    {
-      "ordem": 6,
-      "tipo": "TAXA_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 14,
-            "devedor": "Frialto",
-            "valorMilhoes": 35.0,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[4]",
-          "valor": 35023988.4
-        }
-      }
-    },
-    {
-      "ordem": 7,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 21,
-            "devedor": "Fiagro Maqcampo",
-            "valorMilhoes": 26.9,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[12]",
-          "valor": 26676740.66
-        }
-      }
-    },
-    {
-      "ordem": 8,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 24,
-            "devedor": "Leal",
-            "valorMilhoes": 19.4,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
-          "valor": 27770152.77
-        }
-      }
-    },
-    {
-      "ordem": 9,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 26,
-            "devedor": "Fiagro Sete Aguas - NH Agro",
-            "valorMilhoes": 18.0,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[13]",
-          "valor": 17630827.01
-        }
-      }
-    },
-    {
-      "ordem": 10,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 28,
-            "devedor": "FIAGRO Ponto Rural",
-            "valorMilhoes": 15.8,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[7]",
-          "valor": 15699115.27
-        }
-      }
-    },
-    {
-      "ordem": 11,
-      "tipo": "LINHAS_SOMADAS",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 30,
-            "devedor": "Portal Agro",
-            "valorMilhoes": 15.2,
-            "origem": {
-              "pagina": 11
-            }
-          },
-          {
-            "ordem": 52,
-            "devedor": "Portal Agro",
-            "valorMilhoes": 5.8,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[15]",
-          "valor": 20892934.20
-        }
-      }
-    },
-    {
-      "ordem": 12,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 30,
-            "devedor": "Portal Agro",
-            "valorMilhoes": 15.2,
-            "origem": {
-              "pagina": 11
-            }
-          },
-          {
-            "ordem": 52,
-            "devedor": "Portal Agro",
-            "valorMilhoes": 5.8,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[15]",
-          "valor": 20892934.20
-        }
-      }
-    },
-    {
-      "ordem": 13,
-      "tipo": "LINHAS_SOMADAS",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 33,
-            "devedor": "Fiagro Goplan",
-            "valorMilhoes": 14.6,
-            "origem": {
-              "pagina": 11
-            }
-          },
-          {
-            "ordem": 40,
-            "devedor": "Fiagro Goplan",
-            "valorMilhoes": 11.3,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[4]",
-          "valor": 25755510.18
-        }
-      }
-    },
-    {
-      "ordem": 14,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 33,
-            "devedor": "Fiagro Goplan",
-            "valorMilhoes": 14.6,
-            "origem": {
-              "pagina": 11
-            }
-          },
-          {
-            "ordem": 40,
-            "devedor": "Fiagro Goplan",
-            "valorMilhoes": 11.3,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[4]",
-          "valor": 25755510.18
-        }
-      }
-    },
-    {
-      "ordem": 15,
-      "tipo": "TAXA_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 35,
-            "devedor": "UISA",
-            "valorMilhoes": 13.2,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[42]",
-          "valor": 13192515.88
-        }
-      }
-    },
-    {
-      "ordem": 16,
-      "tipo": "TAXA_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 38,
-            "devedor": "Copagri",
-            "valorMilhoes": 12.3,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
-          "valor": 12386836.85
-        }
-      }
-    },
-    {
-      "ordem": 17,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 38,
-            "devedor": "Copagri",
-            "valorMilhoes": 12.3,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
-          "valor": 12386836.85
-        }
-      }
-    },
-    {
-      "ordem": 18,
-      "tipo": "LINHAS_SOMADAS",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 47,
-            "devedor": "FIAGRO DC Mav",
-            "valorMilhoes": 8.9,
-            "origem": {
-              "pagina": 11
-            }
-          },
-          {
-            "ordem": 65,
-            "devedor": "FIAGRO DC Mav",
-            "valorMilhoes": 1.1,
-            "origem": {
-              "pagina": 12
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[3]",
-          "valor": 10000000.30
-        }
-      }
-    },
-    {
-      "ordem": 19,
-      "tipo": "TAXA_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 51,
-            "devedor": "Minerva",
-            "valorMilhoes": 6.4,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[21]",
-          "valor": 6353296.46
-        }
-      }
-    },
-    {
-      "ordem": 20,
-      "tipo": "VALOR_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 53,
-            "devedor": "Fiagro BBM",
-            "valorMilhoes": 5.4,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[17]",
-          "valor": 5323537.36
-        }
-      }
-    },
-    {
-      "ordem": 21,
-      "tipo": "TAXA_DIVERGE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 62,
-            "devedor": "UISA",
-            "valorMilhoes": 2.0,
-            "origem": {
-              "pagina": 12
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[44]",
-          "valor": 2040039.69
-        }
-      }
-    },
-    {
-      "ordem": 22,
-      "tipo": "PERCENTUAL_INCOERENTE",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 24,
-            "devedor": "Leal",
-            "valorMilhoes": 19.4,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
-          "valor": 27770152.77
-        }
-      }
-    },
-    {
-      "ordem": 23,
-      "tipo": "PAR_MUDOU_POR_DESEMPATE_HISTORICO",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 28,
-            "devedor": "FIAGRO Ponto Rural",
-            "valorMilhoes": 15.8,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[7]",
-          "valor": 15699115.27
-        }
-      }
-    },
-    {
-      "ordem": 24,
-      "tipo": "PAR_MUDOU_POR_DESEMPATE_HISTORICO",
-      "relatorio": {
-        "fonte": {
-          "documentoId": 1350030,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
-          "coletadoEm": "2026-12-05T17:31:25.522725Z"
-        },
-        "linhas": [
-          {
-            "ordem": 29,
-            "devedor": "Fiagro Biotrop",
-            "valorMilhoes": 15.7,
-            "origem": {
-              "pagina": 11
-            }
-          }
-        ]
-      },
-      "cda": {
-        "fonte": {
-          "documentoId": 1348746,
-          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
-          "coletadoEm": "2026-12-05T17:31:23.835387Z"
-        },
-        "posicao": {
-          "caminhoXml": "LISTA_ATIV/COTAS[5]",
-          "valor": 15673761.38
-        }
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
       }
     }
-  ]
+  }, {
+    "ordem" : 2,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 62,4 mi para Fiagro FII Capsicum (linha 2); a CDA informa R$ 59,77 mi em LISTA_ATIV/COTAS[8] (cotas do fundo CNPJ 58823628000177) (diferença de R$ -2,63 mi)",
+    "relatorio" : {
+      "informa" : "R$ 62,4 mi para Fiagro FII Capsicum (linha 2)",
+      "linhas" : [ {
+        "ordem" : 2,
+        "devedor" : "Fiagro FII Capsicum",
+        "setor" : "Fiagro Terras",
+        "regiao" : "MT",
+        "garantia" : "Terras",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 3.0,
+        "valorMilhoes" : 62.4,
+        "percentualPl" : 3.8,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 177.79002,
+          "x1" : 523.9238,
+          "y1" : 181.27002
+        },
+        "situacao" : "PAR",
+        "par" : 2,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 59,77 mi em LISTA_ATIV/COTAS[8] (cotas do fundo CNPJ 58823628000177) (diferença de R$ -2,63 mi)",
+      "posicao" : {
+        "ordem" : 12,
+        "caminhoXml" : "LISTA_ATIV/COTAS[8]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "58823628000177",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 5.97687332E7,
+        "percentualPl" : 3.6331,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 2,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 3,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 41,4 mi para Fiagro Sete Aguas - NH Agro (linha 7); a CDA informa R$ 40,59 mi em LISTA_ATIV/COTAS[14] (cotas do fundo CNPJ 62871390000122) (diferença de R$ -0,81 mi)",
+    "relatorio" : {
+      "informa" : "R$ 41,4 mi para Fiagro Sete Aguas - NH Agro (linha 7)",
+      "linhas" : [ {
+        "ordem" : 7,
+        "devedor" : "Fiagro Sete Aguas - NH Agro",
+        "setor" : "Açúcar e Etanol",
+        "regiao" : "MA",
+        "garantia" : "Terras",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 6.0,
+        "valorMilhoes" : 41.4,
+        "percentualPl" : 2.5,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 230.09802,
+          "x1" : 523.9486,
+          "y1" : 233.59003
+        },
+        "situacao" : "PAR",
+        "par" : 7,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 40,59 mi em LISTA_ATIV/COTAS[14] (cotas do fundo CNPJ 62871390000122) (diferença de R$ -0,81 mi)",
+      "posicao" : {
+        "ordem" : 18,
+        "caminhoXml" : "LISTA_ATIV/COTAS[14]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "62871390000122",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 4.05932161E7,
+        "percentualPl" : 2.4675,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 7,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 4,
+    "tipo" : "TAXA_DIVERGE",
+    "redacao" : "o relatório informa taxa CDI+ 5,00% para José Domingos Lot (linha 8); a CDA informa taxa OUT 100% + 2% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[13] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2035-11-28)",
+    "relatorio" : {
+      "informa" : "taxa CDI+ 5,00% para José Domingos Lot (linha 8)",
+      "linhas" : [ {
+        "ordem" : 8,
+        "devedor" : "José Domingos Lot",
+        "setor" : "Produtor Rural - Grãos e Pecuária",
+        "regiao" : "SP - MS",
+        "garantia" : "AF Terras",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.0,
+        "valorMilhoes" : 41.0,
+        "percentualPl" : 2.5,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 240.60002,
+          "x1" : 523.9238,
+          "y1" : 244.08002
+        },
+        "situacao" : "PAR",
+        "par" : 8,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "taxa OUT 100% + 2% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[13] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2035-11-28)",
+      "posicao" : {
+        "ordem" : 35,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[13]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2035-11-28",
+        "remuneracao" : "OUT 100% + 2%",
+        "valor" : 4.103996132E7,
+        "percentualPl" : 2.4946,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 8,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 5,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 39,1 mi para Fiagro Agrosepac (linha 9); a CDA informa R$ 38,90 mi em LISTA_ATIV/COTAS[16] (cotas do fundo CNPJ 64289974000110) (diferença de R$ -0,20 mi)",
+    "relatorio" : {
+      "informa" : "R$ 39,1 mi para Fiagro Agrosepac (linha 9)",
+      "linhas" : [ {
+        "ordem" : 9,
+        "devedor" : "Fiagro Agrosepac",
+        "setor" : "Fiagro Terras",
+        "regiao" : "PR",
+        "garantia" : "Terras",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 6.0,
+        "valorMilhoes" : 39.1,
+        "percentualPl" : 2.4,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 251.05998,
+          "x1" : 523.9238,
+          "y1" : 254.53998
+        },
+        "situacao" : "PAR",
+        "par" : 9,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 38,90 mi em LISTA_ATIV/COTAS[16] (cotas do fundo CNPJ 64289974000110) (diferença de R$ -0,20 mi)",
+      "posicao" : {
+        "ordem" : 20,
+        "caminhoXml" : "LISTA_ATIV/COTAS[16]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "64289974000110",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 3.889906651E7,
+        "percentualPl" : 2.3645,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 9,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 6,
+    "tipo" : "TAXA_DIVERGE",
+    "redacao" : "o relatório informa taxa CDI+ 6,50% para Frialto (linha 14); a CDA informa taxa OUT 100% + 5% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[4] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2029-12-10)",
+    "relatorio" : {
+      "informa" : "taxa CDI+ 6,50% para Frialto (linha 14)",
+      "linhas" : [ {
+        "ordem" : 14,
+        "devedor" : "Frialto",
+        "setor" : "Frigorífico - Bovinos",
+        "regiao" : "MT",
+        "garantia" : "AF Terras",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 6.5,
+        "valorMilhoes" : 35.0,
+        "percentualPl" : 2.1,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 303.41,
+          "x1" : 523.9238,
+          "y1" : 306.89
+        },
+        "situacao" : "PAR",
+        "par" : 14,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "taxa OUT 100% + 5% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[4] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2029-12-10)",
+      "posicao" : {
+        "ordem" : 26,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[4]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-12-10",
+        "remuneracao" : "OUT 100% + 5%",
+        "valor" : 3.50239884E7,
+        "percentualPl" : 2.129,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 14,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 7,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 26,9 mi para Fiagro Maqcampo (linha 21); a CDA informa R$ 26,68 mi em LISTA_ATIV/COTAS[12] (cotas do fundo CNPJ 62728923000111) (diferença de R$ -0,22 mi)",
+    "relatorio" : {
+      "informa" : "R$ 26,9 mi para Fiagro Maqcampo (linha 21)",
+      "linhas" : [ {
+        "ordem" : 21,
+        "devedor" : "Fiagro Maqcampo",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "DF - GO - TO",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 3.25,
+        "valorMilhoes" : 26.9,
+        "percentualPl" : 1.6,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 376.68,
+          "x1" : 523.9238,
+          "y1" : 380.16
+        },
+        "situacao" : "PAR",
+        "par" : 21,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 26,68 mi em LISTA_ATIV/COTAS[12] (cotas do fundo CNPJ 62728923000111) (diferença de R$ -0,22 mi)",
+      "posicao" : {
+        "ordem" : 16,
+        "caminhoXml" : "LISTA_ATIV/COTAS[12]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "62728923000111",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 2.667674066E7,
+        "percentualPl" : 1.6216,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 21,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 8,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 19,4 mi para Leal (linha 24); a CDA informa R$ 27,77 mi em LISTA_ATIV/TIT_AGRO_CRED_PRIV[14] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2031-09-29) (diferença de R$ 8,37 mi)",
+    "relatorio" : {
+      "informa" : "R$ 19,4 mi para Leal (linha 24)",
+      "linhas" : [ {
+        "ordem" : 24,
+        "devedor" : "Leal",
+        "setor" : "Produtor Rural - Algodão e Grãos",
+        "regiao" : "BA",
+        "garantia" : "AF Terras",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 4.75,
+        "valorMilhoes" : 19.4,
+        "percentualPl" : 1.7,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 408.06998,
+          "x1" : 523.9238,
+          "y1" : 411.55
+        },
+        "situacao" : "PAR",
+        "par" : 24,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 27,77 mi em LISTA_ATIV/TIT_AGRO_CRED_PRIV[14] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2031-09-29) (diferença de R$ 8,37 mi)",
+      "posicao" : {
+        "ordem" : 36,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2031-09-29",
+        "remuneracao" : "OUT 100% + 4,75%",
+        "valor" : 2.777015277E7,
+        "percentualPl" : 1.688,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 24,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 9,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 18,0 mi para Fiagro Sete Aguas - NH Agro (linha 26); a CDA informa R$ 17,63 mi em LISTA_ATIV/COTAS[13] (cotas do fundo CNPJ 62871390000122) (diferença de R$ -0,37 mi)",
+    "relatorio" : {
+      "informa" : "R$ 18,0 mi para Fiagro Sete Aguas - NH Agro (linha 26)",
+      "linhas" : [ {
+        "ordem" : 26,
+        "devedor" : "Fiagro Sete Aguas - NH Agro",
+        "setor" : "Açúcar e Etanol",
+        "regiao" : "MA",
+        "garantia" : "Terras",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 6.0,
+        "valorMilhoes" : 18.0,
+        "percentualPl" : 1.1,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 429.0,
+          "x1" : 523.9238,
+          "y1" : 432.48
+        },
+        "situacao" : "PAR",
+        "par" : 26,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 17,63 mi em LISTA_ATIV/COTAS[13] (cotas do fundo CNPJ 62871390000122) (diferença de R$ -0,37 mi)",
+      "posicao" : {
+        "ordem" : 17,
+        "caminhoXml" : "LISTA_ATIV/COTAS[13]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "62871390000122",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.763082701E7,
+        "percentualPl" : 1.0717,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 26,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 10,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 15,8 mi para FIAGRO Ponto Rural (linha 28); a CDA informa R$ 15,70 mi em LISTA_ATIV/COTAS[7] (cotas do fundo CNPJ 57131490000182) (diferença de R$ -0,10 mi)",
+    "relatorio" : {
+      "informa" : "R$ 15,8 mi para FIAGRO Ponto Rural (linha 28)",
+      "linhas" : [ {
+        "ordem" : 28,
+        "devedor" : "FIAGRO Ponto Rural",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "PR - SP",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 3.0,
+        "valorMilhoes" : 15.8,
+        "percentualPl" : 1.0,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 449.94998,
+          "x1" : 523.9238,
+          "y1" : 453.43
+        },
+        "situacao" : "PAR",
+        "par" : 28,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 15,70 mi em LISTA_ATIV/COTAS[7] (cotas do fundo CNPJ 57131490000182) (diferença de R$ -0,10 mi)",
+      "posicao" : {
+        "ordem" : 11,
+        "caminhoXml" : "LISTA_ATIV/COTAS[7]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "57131490000182",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.569911527E7,
+        "percentualPl" : 0.9543,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 28,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 11,
+    "tipo" : "LINHAS_SOMADAS",
+    "redacao" : "o relatório informa Portal Agro (linha 30, 52) em 2 linhas (R$ 15,2 mi + R$ 5,8 mi = R$ 21,0 mi); a CDA informa uma posição, LISTA_ATIV/COTAS[15] (cotas do fundo CNPJ 63884798000100), de R$ 20,89 mi",
+    "relatorio" : {
+      "informa" : "Portal Agro (linha 30, 52) em 2 linhas (R$ 15,2 mi + R$ 5,8 mi = R$ 21,0 mi)",
+      "linhas" : [ {
+        "ordem" : 30,
+        "devedor" : "Portal Agro",
+        "setor" : "Revenda Agrícola",
+        "regiao" : "PA - MA",
+        "garantia" : "Terras",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "%CDI",
+        "taxa" : 100.0,
+        "valorMilhoes" : 15.2,
+        "percentualPl" : 0.9,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 470.87997,
+          "x1" : 523.9238,
+          "y1" : 474.36
+        },
+        "situacao" : "PAR",
+        "par" : 30,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }, {
+        "ordem" : 52,
+        "devedor" : "Portal Agro",
+        "setor" : "Revenda Agrícola",
+        "regiao" : "PA - MA",
+        "garantia" : "Terras",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 5.0,
+        "valorMilhoes" : 5.8,
+        "percentualPl" : 0.4,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 702.864,
+          "x1" : 523.9238,
+          "y1" : 706.344
+        },
+        "situacao" : "PAR",
+        "par" : 30,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "uma posição, LISTA_ATIV/COTAS[15] (cotas do fundo CNPJ 63884798000100), de R$ 20,89 mi",
+      "posicao" : {
+        "ordem" : 19,
+        "caminhoXml" : "LISTA_ATIV/COTAS[15]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "63884798000100",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 2.08929342E7,
+        "percentualPl" : 1.27,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 30,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 12,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 21,0 mi para Portal Agro (linha 30, 52); a CDA informa R$ 20,89 mi em LISTA_ATIV/COTAS[15] (cotas do fundo CNPJ 63884798000100) (diferença de R$ -0,11 mi)",
+    "relatorio" : {
+      "informa" : "R$ 21,0 mi para Portal Agro (linha 30, 52)",
+      "linhas" : [ {
+        "ordem" : 30,
+        "devedor" : "Portal Agro",
+        "setor" : "Revenda Agrícola",
+        "regiao" : "PA - MA",
+        "garantia" : "Terras",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "%CDI",
+        "taxa" : 100.0,
+        "valorMilhoes" : 15.2,
+        "percentualPl" : 0.9,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 470.87997,
+          "x1" : 523.9238,
+          "y1" : 474.36
+        },
+        "situacao" : "PAR",
+        "par" : 30,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }, {
+        "ordem" : 52,
+        "devedor" : "Portal Agro",
+        "setor" : "Revenda Agrícola",
+        "regiao" : "PA - MA",
+        "garantia" : "Terras",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 5.0,
+        "valorMilhoes" : 5.8,
+        "percentualPl" : 0.4,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 702.864,
+          "x1" : 523.9238,
+          "y1" : 706.344
+        },
+        "situacao" : "PAR",
+        "par" : 30,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 20,89 mi em LISTA_ATIV/COTAS[15] (cotas do fundo CNPJ 63884798000100) (diferença de R$ -0,11 mi)",
+      "posicao" : {
+        "ordem" : 19,
+        "caminhoXml" : "LISTA_ATIV/COTAS[15]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "63884798000100",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 2.08929342E7,
+        "percentualPl" : 1.27,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 30,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 13,
+    "tipo" : "LINHAS_SOMADAS",
+    "redacao" : "o relatório informa Fiagro Goplan (linha 33, 40) em 2 linhas (R$ 14,6 mi + R$ 11,3 mi = R$ 25,9 mi); a CDA informa uma posição, LISTA_ATIV/COTAS[4] (cotas do fundo CNPJ 51550112000157), de R$ 25,76 mi",
+    "relatorio" : {
+      "informa" : "Fiagro Goplan (linha 33, 40) em 2 linhas (R$ 14,6 mi + R$ 11,3 mi = R$ 25,9 mi)",
+      "linhas" : [ {
+        "ordem" : 33,
+        "devedor" : "Fiagro Goplan",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "Diversas",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 4.5,
+        "valorMilhoes" : 14.6,
+        "percentualPl" : 0.9,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 502.27,
+          "x1" : 523.9238,
+          "y1" : 505.75
+        },
+        "situacao" : "PAR",
+        "par" : 33,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }, {
+        "ordem" : 40,
+        "devedor" : "Fiagro Goplan",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "Diversas",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 4.5,
+        "valorMilhoes" : 11.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 577.25,
+          "x1" : 523.9238,
+          "y1" : 580.73
+        },
+        "situacao" : "PAR",
+        "par" : 33,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "uma posição, LISTA_ATIV/COTAS[4] (cotas do fundo CNPJ 51550112000157), de R$ 25,76 mi",
+      "posicao" : {
+        "ordem" : 8,
+        "caminhoXml" : "LISTA_ATIV/COTAS[4]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "51550112000157",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 2.575551018E7,
+        "percentualPl" : 1.5656,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 33,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 14,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 25,9 mi para Fiagro Goplan (linha 33, 40); a CDA informa R$ 25,76 mi em LISTA_ATIV/COTAS[4] (cotas do fundo CNPJ 51550112000157) (diferença de R$ -0,14 mi)",
+    "relatorio" : {
+      "informa" : "R$ 25,9 mi para Fiagro Goplan (linha 33, 40)",
+      "linhas" : [ {
+        "ordem" : 33,
+        "devedor" : "Fiagro Goplan",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "Diversas",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 4.5,
+        "valorMilhoes" : 14.6,
+        "percentualPl" : 0.9,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 502.27,
+          "x1" : 523.9238,
+          "y1" : 505.75
+        },
+        "situacao" : "PAR",
+        "par" : 33,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }, {
+        "ordem" : 40,
+        "devedor" : "Fiagro Goplan",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "Diversas",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 4.5,
+        "valorMilhoes" : 11.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 577.25,
+          "x1" : 523.9238,
+          "y1" : 580.73
+        },
+        "situacao" : "PAR",
+        "par" : 33,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 25,76 mi em LISTA_ATIV/COTAS[4] (cotas do fundo CNPJ 51550112000157) (diferença de R$ -0,14 mi)",
+      "posicao" : {
+        "ordem" : 8,
+        "caminhoXml" : "LISTA_ATIV/COTAS[4]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "51550112000157",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 2.575551018E7,
+        "percentualPl" : 1.5656,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 33,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 15,
+    "tipo" : "TAXA_DIVERGE",
+    "redacao" : "o relatório informa taxa CDI+ 5,25% para UISA (linha 35); a CDA informa taxa OUT 100% + 4,5% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[42] (emissor CNPJ 25005683000109, VERT COMPANHIA SECURITIZADORA, vencimento 2028-03-15)",
+    "relatorio" : {
+      "informa" : "taxa CDI+ 5,25% para UISA (linha 35)",
+      "linhas" : [ {
+        "ordem" : 35,
+        "devedor" : "UISA",
+        "setor" : "Açúcar e Etanol",
+        "regiao" : "MT",
+        "garantia" : "AF Terras e Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.25,
+        "valorMilhoes" : 13.2,
+        "percentualPl" : 0.8,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 523.22003,
+          "x1" : 523.9238,
+          "y1" : 526.7
+        },
+        "situacao" : "PAR",
+        "par" : 35,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "taxa OUT 100% + 4,5% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[42] (emissor CNPJ 25005683000109, VERT COMPANHIA SECURITIZADORA, vencimento 2028-03-15)",
+      "posicao" : {
+        "ordem" : 64,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[42]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "25005683000109",
+          "nome" : "VERT COMPANHIA SECURITIZADORA"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2028-03-15",
+        "remuneracao" : "OUT 100% + 4,5%",
+        "valor" : 1.319251588E7,
+        "percentualPl" : 0.8019,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 35,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 16,
+    "tipo" : "TAXA_DIVERGE",
+    "redacao" : "o relatório informa taxa CDI+ 5,50% para Copagri (linha 38); a CDA informa taxa OUT 100% + 13% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[8] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2026-11-18)",
+    "relatorio" : {
+      "informa" : "taxa CDI+ 5,50% para Copagri (linha 38)",
+      "linhas" : [ {
+        "ordem" : 38,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 556.32,
+          "x1" : 523.9238,
+          "y1" : 559.8
+        },
+        "situacao" : "PAR",
+        "par" : 38,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "taxa OUT 100% + 13% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[8] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2026-11-18)",
+      "posicao" : {
+        "ordem" : 30,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-11-18",
+        "remuneracao" : "OUT 100% + 13%",
+        "valor" : 1.238683685E7,
+        "percentualPl" : 0.7529,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 38,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 17,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 12,3 mi para Copagri (linha 38); a CDA informa R$ 12,39 mi em LISTA_ATIV/TIT_AGRO_CRED_PRIV[8] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2026-11-18) (diferença de R$ 0,09 mi)",
+    "relatorio" : {
+      "informa" : "R$ 12,3 mi para Copagri (linha 38)",
+      "linhas" : [ {
+        "ordem" : 38,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 556.32,
+          "x1" : 523.9238,
+          "y1" : 559.8
+        },
+        "situacao" : "PAR",
+        "par" : 38,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 12,39 mi em LISTA_ATIV/TIT_AGRO_CRED_PRIV[8] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2026-11-18) (diferença de R$ 0,09 mi)",
+      "posicao" : {
+        "ordem" : 30,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-11-18",
+        "remuneracao" : "OUT 100% + 13%",
+        "valor" : 1.238683685E7,
+        "percentualPl" : 0.7529,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 38,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 18,
+    "tipo" : "LINHAS_SOMADAS",
+    "redacao" : "o relatório informa FIAGRO DC Mav (linha 47, 65) em 2 linhas (R$ 8,9 mi + R$ 1,1 mi = R$ 10,0 mi); a CDA informa uma posição, LISTA_ATIV/COTAS[3] (cotas do fundo CNPJ 51170105000120), de R$ 10,00 mi",
+    "relatorio" : {
+      "informa" : "FIAGRO DC Mav (linha 47, 65) em 2 linhas (R$ 8,9 mi + R$ 1,1 mi = R$ 10,0 mi)",
+      "linhas" : [ {
+        "ordem" : 47,
+        "devedor" : "FIAGRO DC Mav",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "Diversas",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 3.0,
+        "valorMilhoes" : 8.9,
+        "percentualPl" : 0.5,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 650.52,
+          "x1" : 523.9238,
+          "y1" : 654.0
+        },
+        "situacao" : "PAR",
+        "par" : 46,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }, {
+        "ordem" : 65,
+        "devedor" : "FIAGRO DC Mav",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "Diversas",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 3.0,
+        "valorMilhoes" : 1.1,
+        "percentualPl" : 0.1,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 12,
+          "x0" : 16.08,
+          "y0" : 241.90001,
+          "x1" : 521.9138,
+          "y1" : 245.38
+        },
+        "situacao" : "PAR",
+        "par" : 46,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "uma posição, LISTA_ATIV/COTAS[3] (cotas do fundo CNPJ 51170105000120), de R$ 10,00 mi",
+      "posicao" : {
+        "ordem" : 7,
+        "caminhoXml" : "LISTA_ATIV/COTAS[3]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "51170105000120",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.00000003E7,
+        "percentualPl" : 0.6079,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 46,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 19,
+    "tipo" : "TAXA_DIVERGE",
+    "redacao" : "o relatório informa taxa CDI+ 4,20% para Minerva (linha 51); a CDA informa taxa OUT 104,5% + 0% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[21] (emissor CNPJ 08769451000108, RIZA SECURITIZADORA, vencimento 2030-04-15)",
+    "relatorio" : {
+      "informa" : "taxa CDI+ 4,20% para Minerva (linha 51)",
+      "linhas" : [ {
+        "ordem" : 51,
+        "devedor" : "Minerva",
+        "setor" : "Frigorífico - Bovinos",
+        "regiao" : "Diversas",
+        "garantia" : "Clean",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 4.2,
+        "valorMilhoes" : 6.4,
+        "percentualPl" : 0.4,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 692.4,
+          "x1" : 523.9238,
+          "y1" : 695.88
+        },
+        "situacao" : "PAR",
+        "par" : 50,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "taxa OUT 104,5% + 0% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[21] (emissor CNPJ 08769451000108, RIZA SECURITIZADORA, vencimento 2030-04-15)",
+      "posicao" : {
+        "ordem" : 43,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[21]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "RIZA SECURITIZADORA"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2030-04-15",
+        "remuneracao" : "OUT 104,5% + 0%",
+        "valor" : 6353296.46,
+        "percentualPl" : 0.3862,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 50,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 20,
+    "tipo" : "VALOR_DIVERGE",
+    "redacao" : "o relatório informa R$ 5,4 mi para Fiagro BBM (linha 53); a CDA informa R$ 5,32 mi em LISTA_ATIV/COTAS[17] (cotas do fundo CNPJ 66331205000168) (diferença de R$ -0,08 mi)",
+    "relatorio" : {
+      "informa" : "R$ 5,4 mi para Fiagro BBM (linha 53)",
+      "linhas" : [ {
+        "ordem" : 53,
+        "devedor" : "Fiagro BBM",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "Diversas",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 2.2,
+        "valorMilhoes" : 5.4,
+        "percentualPl" : 0.3,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 713.328,
+          "x1" : 523.9238,
+          "y1" : 716.808
+        },
+        "situacao" : "PAR",
+        "par" : 51,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 5,32 mi em LISTA_ATIV/COTAS[17] (cotas do fundo CNPJ 66331205000168) (diferença de R$ -0,08 mi)",
+      "posicao" : {
+        "ordem" : 21,
+        "caminhoXml" : "LISTA_ATIV/COTAS[17]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "66331205000168",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 5323537.36,
+        "percentualPl" : 0.3236,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 51,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 21,
+    "tipo" : "TAXA_DIVERGE",
+    "redacao" : "o relatório informa taxa CDI+ 7,00% para UISA (linha 62); a CDA informa taxa OUT 100% + 6% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[44] (emissor CNPJ 25005683000109, VERT COMPANHIA SECURITIZADORA, vencimento 2027-12-28)",
+    "relatorio" : {
+      "informa" : "taxa CDI+ 7,00% para UISA (linha 62)",
+      "linhas" : [ {
+        "ordem" : 62,
+        "devedor" : "UISA",
+        "setor" : "Açúcar e Etanol",
+        "regiao" : "MT",
+        "garantia" : "AF Terras e Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 7.0,
+        "valorMilhoes" : 2.0,
+        "percentualPl" : 0.1,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 12,
+          "x0" : 16.08,
+          "y0" : 211.86998,
+          "x1" : 521.9138,
+          "y1" : 215.34998
+        },
+        "situacao" : "PAR",
+        "par" : 60,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "taxa OUT 100% + 6% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[44] (emissor CNPJ 25005683000109, VERT COMPANHIA SECURITIZADORA, vencimento 2027-12-28)",
+      "posicao" : {
+        "ordem" : 66,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[44]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "25005683000109",
+          "nome" : "VERT COMPANHIA SECURITIZADORA"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-12-28",
+        "remuneracao" : "OUT 100% + 6%",
+        "valor" : 2040039.69,
+        "percentualPl" : 0.124,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 60,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 22,
+    "tipo" : "PERCENTUAL_INCOERENTE",
+    "redacao" : "o relatório informa R$ 19,4 mi e 1,7% do PL para Leal (R$ 19,4 mi são 1,18% do total de R$ 1.645,1 mi); a CDA informa R$ 27,77 mi, 1,69% do PL, em LISTA_ATIV/TIT_AGRO_CRED_PRIV[14] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2031-09-29)",
+    "relatorio" : {
+      "informa" : "R$ 19,4 mi e 1,7% do PL para Leal (R$ 19,4 mi são 1,18% do total de R$ 1.645,1 mi)",
+      "linhas" : [ {
+        "ordem" : 24,
+        "devedor" : "Leal",
+        "setor" : "Produtor Rural - Algodão e Grãos",
+        "regiao" : "BA",
+        "garantia" : "AF Terras",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 4.75,
+        "valorMilhoes" : 19.4,
+        "percentualPl" : 1.7,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 408.06998,
+          "x1" : 523.9238,
+          "y1" : 411.55
+        },
+        "situacao" : "PAR",
+        "par" : 24,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "R$ 27,77 mi, 1,69% do PL, em LISTA_ATIV/TIT_AGRO_CRED_PRIV[14] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2031-09-29)",
+      "posicao" : {
+        "ordem" : 36,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2031-09-29",
+        "remuneracao" : "OUT 100% + 4,75%",
+        "valor" : 2.777015277E7,
+        "percentualPl" : 1.688,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 24,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 23,
+    "tipo" : "PAR_MUDOU_POR_DESEMPATE_HISTORICO",
+    "redacao" : "o relatório informa FIAGRO Ponto Rural (linha 28), R$ 15,8 mi; pelo menor erro ficaria com LISTA_ATIV/COTAS[5] (R$ 15,67 mi) e Fiagro Biotrop (linha 29) com LISTA_ATIV/COTAS[7]; a CDA informa LISTA_ATIV/COTAS[7] (cotas do fundo CNPJ 57131490000182), R$ 15,70 mi; no histórico, LISTA_ATIV/COTAS[7] (cotas do fundo CNPJ 57131490000182) estava ligada a FIAGRO Ponto Rural em 2026-06 (LISTA_ATIV/COTAS[11]). Trocar os dois pares muda o erro normalizado total de 0.1238 para 0.1239, dentro do arredondamento do relatório (0.0487)",
+    "relatorio" : {
+      "informa" : "FIAGRO Ponto Rural (linha 28), R$ 15,8 mi; pelo menor erro ficaria com LISTA_ATIV/COTAS[5] (R$ 15,67 mi) e Fiagro Biotrop (linha 29) com LISTA_ATIV/COTAS[7]",
+      "linhas" : [ {
+        "ordem" : 28,
+        "devedor" : "FIAGRO Ponto Rural",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "PR - SP",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 3.0,
+        "valorMilhoes" : 15.8,
+        "percentualPl" : 1.0,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 449.94998,
+          "x1" : 523.9238,
+          "y1" : 453.43
+        },
+        "situacao" : "PAR",
+        "par" : 28,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "LISTA_ATIV/COTAS[7] (cotas do fundo CNPJ 57131490000182), R$ 15,70 mi; no histórico, LISTA_ATIV/COTAS[7] (cotas do fundo CNPJ 57131490000182) estava ligada a FIAGRO Ponto Rural em 2026-06 (LISTA_ATIV/COTAS[11]). Trocar os dois pares muda o erro normalizado total de 0.1238 para 0.1239, dentro do arredondamento do relatório (0.0487)",
+      "posicao" : {
+        "ordem" : 11,
+        "caminhoXml" : "LISTA_ATIV/COTAS[7]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "57131490000182",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.569911527E7,
+        "percentualPl" : 0.9543,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 28,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  }, {
+    "ordem" : 24,
+    "tipo" : "PAR_MUDOU_POR_DESEMPATE_HISTORICO",
+    "redacao" : "o relatório informa Fiagro Biotrop (linha 29), R$ 15,7 mi; pelo menor erro ficaria com LISTA_ATIV/COTAS[7] (R$ 15,70 mi) e FIAGRO Ponto Rural (linha 28) com LISTA_ATIV/COTAS[5]; a CDA informa LISTA_ATIV/COTAS[5] (cotas do fundo CNPJ 52908543000105), R$ 15,67 mi; no histórico, LISTA_ATIV/COTAS[5] (cotas do fundo CNPJ 52908543000105) estava ligada a Fiagro Biotrop em 2026-06 (LISTA_ATIV/COTAS[7]). Trocar os dois pares muda o erro normalizado total de 0.1238 para 0.1239, dentro do arredondamento do relatório (0.0487)",
+    "relatorio" : {
+      "informa" : "Fiagro Biotrop (linha 29), R$ 15,7 mi; pelo menor erro ficaria com LISTA_ATIV/COTAS[7] (R$ 15,70 mi) e FIAGRO Ponto Rural (linha 28) com LISTA_ATIV/COTAS[5]",
+      "linhas" : [ {
+        "ordem" : 29,
+        "devedor" : "Fiagro Biotrop",
+        "setor" : "Pulverizado Agro",
+        "regiao" : "Diversas",
+        "garantia" : "Subordinação",
+        "instrumento" : "FIAGRO",
+        "tipoInformado" : "FIAGRO",
+        "indexador" : "CDI+",
+        "taxa" : 3.0,
+        "valorMilhoes" : 15.7,
+        "percentualPl" : 1.0,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 460.41998,
+          "x1" : 523.9238,
+          "y1" : 463.9
+        },
+        "situacao" : "PAR",
+        "par" : 29,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "fonte" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      }
+    },
+    "cda" : {
+      "informa" : "LISTA_ATIV/COTAS[5] (cotas do fundo CNPJ 52908543000105), R$ 15,67 mi; no histórico, LISTA_ATIV/COTAS[5] (cotas do fundo CNPJ 52908543000105) estava ligada a Fiagro Biotrop em 2026-06 (LISTA_ATIV/COTAS[7]). Trocar os dois pares muda o erro normalizado total de 0.1238 para 0.1239, dentro do arredondamento do relatório (0.0487)",
+      "posicao" : {
+        "ordem" : 9,
+        "caminhoXml" : "LISTA_ATIV/COTAS[5]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "52908543000105",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.567376138E7,
+        "percentualPl" : 0.9527,
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "situacao" : "PAR",
+        "par" : 29,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      },
+      "fonte" : {
+        "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+        "documentoId" : 1348746,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T15:37:00Z",
+        "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+        "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+      }
+    }
+  } ]
 }

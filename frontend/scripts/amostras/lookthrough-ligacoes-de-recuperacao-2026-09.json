@@ -1,0 +1,115 @@
+{
+  "cnpjRaiz": "42479593000160",
+  "competencia": "2026-09",
+  "versao": {
+    "versao": 1,
+    "regra": "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL",
+    "conteudoSha256": "4ee35fd7cfc014c277d0d574f90dbf3c9618ab5700aa7a1e2bfc4a796e2c0fa5",
+    "importadoEm": "2026-12-05T15:00:00Z"
+  },
+  "ligacoes": [
+    {
+      "devedorNoRelatorio": "Consentini",
+      "veiculoCnpj": "61080311000100",
+      "veiculoNome": "TPUO FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO FIAGRO - RESPONSABILIDADE LIMITADA",
+      "craEmissorDeclaradoCnpj": "41811375000119",
+      "craVencimento": "2030-05-06",
+      "craSpread": 4.8,
+      "craUltimaCompetencia": "2026-06",
+      "craLigacaoAoDevedor": "conciliação de dez/2025 e mar/2026, etapa 1, confiança alta (R$ 66,1 e 69,1 mi no relatório; R$ 66,07 e 69,11 mi na CDA); a DF de jun/2026 traz o CRA CRA024002S4 com devedor \"Pessoa Física\" e taxa CDI + 4,80%, coerente com a Consentini",
+      "primeiraCompetenciaVeiculo": "2026-09",
+      "valorVeiculoNaCompetencia": 66044652.99,
+      "situacaoVeiculo": "ABERTO",
+      "fonteValorVeiculo": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET pelo próprio fundo",
+        "documentos": [
+          1348746
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:54:38.366925Z"
+      },
+      "lacunas": [
+        "nenhum documento traz o nome Consentini ao lado do código ou do emissor do CRA: a DF dá o devedor como \"Pessoa Física\"; a ligação CRA → Consentini é a da conciliação",
+        "o relatório chama a cota de \"Fiagro Consentini\"; o texto chama o veículo de \"Fiagro TPUO\"; as duas linhas de cota (R$ 54,5 e 11,6 mi) batem com as duas posições do fundo 61080311000100 na CDA (R$ 54,49 e 11,55 mi) pela conciliação, não por um documento"
+      ],
+      "evidencias": [
+        {
+          "fonte": "Relatório Gerencial out/2026",
+          "documentoId": 1385016,
+          "pagina": 4,
+          "trecho": "atualizando sobre a resolução do caso de Consentini, neste mês de outubro concluímos o rito dos leilões e, conforme o esperado, não tivemos compradores e seguimos com a adjudicação dessa metade da fazenda em nome do Fiagro TPUO",
+          "documental": true
+        },
+        {
+          "fonte": "Relatório Gerencial set/2026",
+          "documentoId": 1350030,
+          "pagina": 4,
+          "trecho": "recebendo via dação em pagamento a metade da fazenda que era de titularidade do avalista e sócio do devedor, bem como a posse do imóvel todo",
+          "documental": false
+        },
+        {
+          "fonte": "Relatório Gerencial set/2026",
+          "documentoId": 1350030,
+          "pagina": 11,
+          "trecho": "Fiagro Consentini | Fiagro Terras | GO - TO | Terras | FIAGRO | CDI+ 0,00% 54,5 e CDI+ 4,80% 11,6",
+          "documental": false
+        },
+        {
+          "fonte": "cadastro do Fundos.NET (listagem por CNPJ)",
+          "documentoId": null,
+          "pagina": null,
+          "trecho": "61080311000100: TPUO FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO FIAGRO",
+          "documental": true
+        }
+      ]
+    },
+    {
+      "devedorNoRelatorio": "Portal Agro",
+      "veiculoCnpj": "63884798000100",
+      "veiculoNome": "JATOBÁ FIAGRO DIREITOS CREDITÓRIOS NÃO PADRONIZADO",
+      "craEmissorDeclaradoCnpj": "41534746000162",
+      "craVencimento": "2050-12-30",
+      "craSpread": 6,
+      "craUltimaCompetencia": "2025-12",
+      "craLigacaoAoDevedor": "conciliação de dez/2025: linha \"Portal Agro, CRA, CDI+ 6,00%, R$ 16,2 mi\" (relatório id 1082759, p. 11) ↔ TIT_AGRO_CRED_PRIV[30], R$ 16,22 mi, CDI + 6",
+      "primeiraCompetenciaVeiculo": "2025-12",
+      "valorVeiculoNaCompetencia": 20892934.20,
+      "situacaoVeiculo": "PL_INCOERENTE",
+      "fonteValorVeiculo": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET pelo próprio fundo",
+        "documentos": [
+          1348746
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:54:38.366925Z"
+      },
+      "lacunas": [
+        "a página da nota 21 da DF não está registrada na auditoria; o arquivo da DF não foi baixado de novo",
+        "o relatório chama a cota de \"Portal Agro\" (tipo FIAGRO) e não de Jatobá: o nome Jatobá vem do texto do relatório de out/2026 e do cadastro; a cota é ligada à linha pela conciliação"
+      ],
+      "evidencias": [
+        {
+          "fonte": "Relatório Gerencial out/2026",
+          "documentoId": 1385016,
+          "pagina": 4,
+          "trecho": "Em Portal Agro, tivemos a conclusão do leilão das UPIs, e a estratégia da reestruturação do caso teve êxito, com o Fiagro Jatobá - veículo que consolidou os CRAs - sendo o ganhador do leilão",
+          "documental": true
+        },
+        {
+          "fonte": "Demonstrações Financeiras jun/2026, nota 21 (via docs/auditoria-df-2026-06.md)",
+          "documentoId": 1329258,
+          "pagina": null,
+          "trecho": "provisão da cota Jatobá, que substituiu o CRA Portal Agro",
+          "documental": true
+        },
+        {
+          "fonte": "cadastro do Fundos.NET (listagem por CNPJ)",
+          "documentoId": null,
+          "pagina": null,
+          "trecho": "63884798000100: JATOBÁ FIAGRO DIREITOS CREDITÓRIOS NÃO PADRONIZADO",
+          "documental": true
+        }
+      ]
+    }
+  ]
+}

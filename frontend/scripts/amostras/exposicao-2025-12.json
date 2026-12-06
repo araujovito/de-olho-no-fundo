@@ -1,998 +1,4517 @@
 {
-  "competencia": "2025-12",
-  "relatorio": {
-    "documentoId": 1082759,
-    "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
-    "competencia": "2025-12",
-    "entregueEm": "2026-01-14T22:15:00Z",
-    "coletadoEm": "2026-12-05T17:31:05.528768Z"
+  "cnpjFundo" : "42479593000160",
+  "competencia" : "2025-12",
+  "relatorio" : {
+    "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+    "documentoId" : 1082759,
+    "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+    "competencia" : "2025-12",
+    "versao" : 2,
+    "status" : "AC",
+    "entregueEm" : "2026-01-14T22:15:00Z",
+    "coletadoEm" : "2026-12-05T12:11:54.917779Z",
+    "arquivoSha256" : "a76a7e704fdfed01306df9917e0a4bf8a9f00292a5da524427aa554e4fd67b68"
   },
-  "devedores": [
-    {
-      "chave": "hohl",
-      "nome": "Hohl",
-      "valorMilhoes": 74.2,
-      "percentualPl": 4.5,
-      "linhas": [
-        {
-          "ordem": 1
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
+  "totalRelatorioMilhoes" : 1649.3,
+  "aviso" : "R$ e %PL como impressos no Relatório Gerencial (R$ milhões, uma casa). percentualDoTotal é a conta R$ ÷ TOTAL da tabela, para conferência. Emissor declarado é quem a CDA põe como emissor do ativo. Num CRA ou CRI é a securitizadora, não o devedor; o devedor é o nome que o Relatório Gerencial dá à linha.",
+  "ligacao" : {
+    "competenciaCda" : "2025-12",
+    "mesmoMes" : true,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1078776,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+      "competencia" : "2025-12",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-01-12T12:19:00Z",
+      "coletadoEm" : "2026-12-05T12:11:52.185502Z",
+      "arquivoSha256" : "2cdd4c7c5671e5991bad390aa4dcc9d854dd2550381b33620d401e87a6b8bb14"
     },
-    {
-      "chave": "fiagroquatrogeracoes",
-      "nome": "Fiagro Quatro Gerações",
-      "valorMilhoes": 71.9,
-      "percentualPl": 4.4,
-      "linhas": [
-        {
-          "ordem": 2
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "consentini",
-      "nome": "Consentini",
-      "valorMilhoes": 66.1,
-      "percentualPl": 4.0,
-      "linhas": [
-        {
-          "ordem": 3
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "fiagrofiicapsicum",
-      "nome": "Fiagro FII Capsicum",
-      "valorMilhoes": 61.6,
-      "percentualPl": 3.7,
-      "linhas": [
-        {
-          "ordem": 4
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "morroverde",
-      "nome": "Morro Verde",
-      "valorMilhoes": 52.2,
-      "percentualPl": 3.2,
-      "linhas": [
-        {
-          "ordem": 5
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "frialto",
-      "nome": "Frialto",
-      "valorMilhoes": 50.7,
-      "percentualPl": 3.1,
-      "linhas": [
-        {
-          "ordem": 7
+    "aviso" : "Mês com CDA: cada linha do relatório traz o par da conciliação do mesmo mês (etapa e confiança); a ligação é pela combinação de taxa, valor e %PL, não por um identificador comum."
+  },
+  "top5" : {
+    "maiores" : 5,
+    "devedores" : 5,
+    "valorMilhoes" : 326.0,
+    "percentualPl" : 19.8,
+    "percentualDoTotal" : 19.77
+  },
+  "top10" : {
+    "maiores" : 10,
+    "devedores" : 10,
+    "valorMilhoes" : 544.3,
+    "percentualPl" : 33.1,
+    "percentualDoTotal" : 33.0
+  },
+  "devedores" : [ {
+    "chave" : "hohl",
+    "nome" : "Hohl",
+    "valorMilhoes" : 74.2,
+    "percentualPl" : 4.5,
+    "percentualDoTotal" : 4.5,
+    "setores" : [ "Máquinas Agrícolas" ],
+    "regioes" : [ "GO" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 1,
+      "devedor" : "Hohl",
+      "setor" : "Máquinas Agrícolas",
+      "regiao" : "GO",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 2.5,
+      "valorMilhoes" : 74.2,
+      "percentualPl" : 4.5,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 179.75002,
+        "x1" : 527.79565,
+        "y1" : 183.77002
+      },
+      "situacao" : "PAR",
+      "par" : 1,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 1,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "12130744000100",
+        "nome" : "TRUE SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 49,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[32]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "12130744000100",
+          "nome" : "TRUE SECURITIZADORA S.A."
         },
-        {
-          "ordem": 56
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-10-18",
+        "remuneracao" : "OUT 100% + 2,5%",
+        "valor" : 7.422526414E7,
+        "percentualPl" : 4.5003,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 1,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fiagroquatrogeracoes",
+    "nome" : "Fiagro Quatro Gerações",
+    "valorMilhoes" : 71.9,
+    "percentualPl" : 4.4,
+    "percentualDoTotal" : 4.36,
+    "setores" : [ "Fiagro Terras" ],
+    "regioes" : [ "MG" ],
+    "garantias" : [ "Terras" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 2,
+      "devedor" : "Fiagro Quatro Gerações",
+      "setor" : "Fiagro Terras",
+      "regiao" : "MG",
+      "garantia" : "Terras",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 5.2,
+      "valorMilhoes" : 71.9,
+      "percentualPl" : 4.4,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 190.20998,
+        "x1" : 528.07025,
+        "y1" : 194.22998
+      },
+      "situacao" : "PAR",
+      "par" : 2,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 2,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 17,
+        "caminhoXml" : "LISTA_ATIV/COTAS[13]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "59521704000152",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 7.023011969E7,
+        "percentualPl" : 4.2581,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 2,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "consentini",
+    "nome" : "Consentini",
+    "valorMilhoes" : 66.1,
+    "percentualPl" : 4.0,
+    "percentualDoTotal" : 4.01,
+    "setores" : [ "Produtor Rural - Grãos e Pecuária" ],
+    "regioes" : [ "GO - TO" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 3,
+      "devedor" : "Consentini",
+      "setor" : "Produtor Rural - Grãos e Pecuária",
+      "regiao" : "GO - TO",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.8,
+      "valorMilhoes" : 66.1,
+      "percentualPl" : 4.0,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 200.68001,
+        "x1" : 528.0301,
+        "y1" : 204.70001
+      },
+      "situacao" : "PAR",
+      "par" : 3,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 3,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "41811375000119",
+        "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+      },
+      "posicao" : {
+        "ordem" : 32,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[15]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "41811375000119",
+          "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
         },
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "jumasa",
-      "nome": "Jumasa",
-      "valorMilhoes": 47.8,
-      "percentualPl": 2.9,
-      "linhas": [
-        {
-          "ordem": 6
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "lermen",
-      "nome": "Lermen",
-      "valorMilhoes": 42.3,
-      "percentualPl": 2.6,
-      "linhas": [
-        {
-          "ordem": 8
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "avivaralimentos",
-      "nome": "Avivar Alimentos",
-      "valorMilhoes": 40.2,
-      "percentualPl": 2.4,
-      "linhas": [
-        {
-          "ordem": 9
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "tecohamelcher",
-      "nome": "Tecoha - Melcher",
-      "valorMilhoes": 37.3,
-      "percentualPl": 2.3,
-      "linhas": [
-        {
-          "ordem": 10
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "josedomingoslot",
-      "nome": "José Domingos Lot",
-      "valorMilhoes": 36.9,
-      "percentualPl": 2.2,
-      "linhas": [
-        {
-          "ordem": 11
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "jb",
-      "nome": "JB",
-      "valorMilhoes": 35.9,
-      "percentualPl": 2.2,
-      "linhas": [
-        {
-          "ordem": 12
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "itapecurubioenergia",
-      "nome": "Itapecuru Bioenergia",
-      "valorMilhoes": 35.8,
-      "percentualPl": 2.2,
-      "linhas": [
-        {
-          "ordem": 13
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "agronorte",
-      "nome": "Agronorte",
-      "valorMilhoes": 35.1,
-      "percentualPl": 2.1,
-      "linhas": [
-        {
-          "ordem": 14
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "impactobioenergia",
-      "nome": "Impacto Bioenergia",
-      "valorMilhoes": 35.0,
-      "percentualPl": 2.1,
-      "linhas": [
-        {
-          "ordem": 15
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "schmidt",
-      "nome": "Schmidt",
-      "valorMilhoes": 33.4,
-      "percentualPl": 2.0,
-      "linhas": [
-        {
-          "ordem": 16
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "comber",
-      "nome": "Comber",
-      "valorMilhoes": 33.1,
-      "percentualPl": 2.0,
-      "linhas": [
-        {
-          "ordem": 17
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "horita",
-      "nome": "Horita",
-      "valorMilhoes": 33.0,
-      "percentualPl": 2.0,
-      "linhas": [
-        {
-          "ordem": 18
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "coplana",
-      "nome": "Coplana",
-      "valorMilhoes": 31.8,
-      "percentualPl": 1.9,
-      "linhas": [
-        {
-          "ordem": 19
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "coopintegrada",
-      "nome": "Coop. Integrada",
-      "valorMilhoes": 31.7,
-      "percentualPl": 1.9,
-      "linhas": [
-        {
-          "ordem": 20
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "agrosepac",
-      "nome": "Agrosepac",
-      "valorMilhoes": 31.5,
-      "percentualPl": 1.9,
-      "linhas": [
-        {
-          "ordem": 21
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "uisa",
-      "nome": "UISA",
-      "valorMilhoes": 28.4,
-      "percentualPl": 1.7,
-      "linhas": [
-        {
-          "ordem": 25
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2030-05-06",
+        "remuneracao" : "OUT 100% + 4,8%",
+        "valor" : 6.607067137E7,
+        "percentualPl" : 4.0059,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 3,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fiagrofiicapsicum",
+    "nome" : "Fiagro FII Capsicum",
+    "valorMilhoes" : 61.6,
+    "percentualPl" : 3.7,
+    "percentualDoTotal" : 3.73,
+    "setores" : [ "Fiagro Terras" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "Terras" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 4,
+      "devedor" : "Fiagro FII Capsicum",
+      "setor" : "Fiagro Terras",
+      "regiao" : "MT",
+      "garantia" : "Terras",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 3.0,
+      "valorMilhoes" : 61.6,
+      "percentualPl" : 3.7,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 211.13997,
+        "x1" : 527.4402,
+        "y1" : 215.15997
+      },
+      "situacao" : "PAR",
+      "par" : 4,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 4,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 5,
+        "caminhoXml" : "LISTA_ATIV/COTAS[1]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "58823628000177",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 5.994103824E7,
+        "percentualPl" : 3.6343,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 4,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "morroverde",
+    "nome" : "Morro Verde",
+    "valorMilhoes" : 52.2,
+    "percentualPl" : 3.2,
+    "percentualDoTotal" : 3.16,
+    "setores" : [ "Insumos Agrícolas" ],
+    "regioes" : [ "MG" ],
+    "garantias" : [ "AF Direitos Minerários" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 5,
+      "devedor" : "Morro Verde",
+      "setor" : "Insumos Agrícolas",
+      "regiao" : "MG",
+      "garantia" : "AF Direitos Minerários",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 52.2,
+      "percentualPl" : 3.2,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 221.588,
+        "x1" : 527.60895,
+        "y1" : 225.62
+      },
+      "situacao" : "PAR",
+      "par" : 5,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 5,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 29,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[12]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
         },
-        {
-          "ordem": 62
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2030-12-18",
+        "remuneracao" : "OUT 100% + 4,5%",
+        "valor" : 5.220907977E7,
+        "percentualPl" : 3.1655,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 5,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "frialto",
+    "nome" : "Frialto",
+    "valorMilhoes" : 50.7,
+    "percentualPl" : 3.1,
+    "percentualDoTotal" : 3.07,
+    "setores" : [ "Frigorífico - Bovinos" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 7,
+      "devedor" : "Frialto",
+      "setor" : "Frigorífico - Bovinos",
+      "regiao" : "MT",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 6.5,
+      "valorMilhoes" : 44.7,
+      "percentualPl" : 2.7,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 242.56001,
+        "x1" : 527.4402,
+        "y1" : 246.58002
+      },
+      "situacao" : "PAR",
+      "par" : 7,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    }, {
+      "ordem" : 56,
+      "devedor" : "Frialto",
+      "setor" : "Frigorífico - Bovinos",
+      "regiao" : "MT",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 5.01,
+      "valorMilhoes" : 6.0,
+      "percentualPl" : 0.4,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 172.51997,
+        "x1" : 524.7901,
+        "y1" : 176.53998
+      },
+      "situacao" : "PAR",
+      "par" : 54,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 7,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 26,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
         },
-        {
-          "ordem": 63
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-12-10",
+        "remuneracao" : "OUT 100% + 5%",
+        "valor" : 4.470040596E7,
+        "percentualPl" : 2.7102,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 7,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    }, {
+      "competenciaCda" : "2025-12",
+      "par" : 54,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 28,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
         },
-        {
-          "confianca": "ALTA"
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-12-10",
+        "remuneracao" : "OUT 100% + 5,01%",
+        "valor" : 6034521.11,
+        "percentualPl" : 0.3659,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 54,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "jumasa",
+    "nome" : "Jumasa",
+    "valorMilhoes" : 47.8,
+    "percentualPl" : 2.9,
+    "percentualDoTotal" : 2.9,
+    "setores" : [ "Máquinas Agrícolas" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "AF Imóveis e Recebíveis" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 6,
+      "devedor" : "Jumasa",
+      "setor" : "Máquinas Agrícolas",
+      "regiao" : "MT",
+      "garantia" : "AF Imóveis e Recebíveis",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 4.8,
+      "valorMilhoes" : 47.8,
+      "percentualPl" : 2.9,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 232.08998,
+        "x1" : 527.6986,
+        "y1" : 236.10999
+      },
+      "situacao" : "PAR",
+      "par" : 6,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 6,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 7,
+        "caminhoXml" : "LISTA_ATIV/COTAS[3]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "54326875000107",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 4.781980797E7,
+        "percentualPl" : 2.8993,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 6,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "lermen",
+    "nome" : "Lermen",
+    "valorMilhoes" : 42.3,
+    "percentualPl" : 2.6,
+    "percentualDoTotal" : 2.56,
+    "setores" : [ "Produtor Rural - Algodão e Grãos" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 8,
+      "devedor" : "Lermen",
+      "setor" : "Produtor Rural - Algodão e Grãos",
+      "regiao" : "MT",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.85,
+      "valorMilhoes" : 42.3,
+      "percentualPl" : 2.6,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 253.01997,
+        "x1" : 527.6986,
+        "y1" : 257.03998
+      },
+      "situacao" : "PAR",
+      "par" : 8,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 8,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 33,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[16]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
         },
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "fiagrogoplan",
-      "nome": "Fiagro Goplan",
-      "valorMilhoes": 25.2,
-      "percentualPl": 1.6,
-      "linhas": [
-        {
-          "ordem": 36
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2030-05-14",
+        "remuneracao" : "OUT 100% + 4,85%",
+        "valor" : 4.225512443E7,
+        "percentualPl" : 2.562,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 8,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "avivaralimentos",
+    "nome" : "Avivar Alimentos",
+    "valorMilhoes" : 40.2,
+    "percentualPl" : 2.4,
+    "percentualDoTotal" : 2.44,
+    "setores" : [ "Frigorífico - Aves" ],
+    "regioes" : [ "MG" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 9,
+      "devedor" : "Avivar Alimentos",
+      "setor" : "Frigorífico - Aves",
+      "regiao" : "MG",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 2.5,
+      "valorMilhoes" : 40.2,
+      "percentualPl" : 2.4,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 263.48,
+        "x1" : 527.8359,
+        "y1" : 267.5
+      },
+      "situacao" : "PAR",
+      "par" : 9,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 9,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 57,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[40]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
         },
-        {
-          "ordem": 44
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "MEDIA"
-        }
-      ]
-    },
-    {
-      "chave": "terramagna",
-      "nome": "TerraMagna",
-      "valorMilhoes": 25.1,
-      "percentualPl": 1.5,
-      "linhas": [
-        {
-          "ordem": 22
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "MEDIA"
-        }
-      ]
-    },
-    {
-      "chave": "leal",
-      "nome": "Leal",
-      "valorMilhoes": 23.3,
-      "percentualPl": 1.4,
-      "linhas": [
-        {
-          "ordem": 23
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "packem",
-      "nome": "Packem",
-      "valorMilhoes": 23.3,
-      "percentualPl": 1.4,
-      "linhas": [
-        {
-          "ordem": 24
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "aliancaagricola",
-      "nome": "Aliança Agrícola",
-      "valorMilhoes": 21.8,
-      "percentualPl": 1.3,
-      "linhas": [
-        {
-          "ordem": 26
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "portalagro",
-      "nome": "Portal Agro",
-      "valorMilhoes": 21.3,
-      "percentualPl": 1.3,
-      "linhas": [
-        {
-          "ordem": 32
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2030-06-19",
+        "remuneracao" : "OUT 100% + 2,5%",
+        "valor" : 4.019104994E7,
+        "percentualPl" : 2.4368,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 9,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "tecohamelcher",
+    "nome" : "Tecoha - Melcher",
+    "valorMilhoes" : 37.3,
+    "percentualPl" : 2.3,
+    "percentualDoTotal" : 2.26,
+    "setores" : [ "Produtor Rural - Grãos e Pecuária" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 10,
+      "devedor" : "Tecoha - Melcher",
+      "setor" : "Produtor Rural - Grãos e Pecuária",
+      "regiao" : "MT",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 37.3,
+      "percentualPl" : 2.3,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 273.95,
+        "x1" : 527.6015,
+        "y1" : 277.97
+      },
+      "situacao" : "PAR",
+      "par" : 10,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 10,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "12130744000100",
+        "nome" : "TRUE SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 41,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[24]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "12130744000100",
+          "nome" : "TRUE SECURITIZADORA S.A."
         },
-        {
-          "ordem": 57
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-08-15",
+        "remuneracao" : "OUT 100% + 4,5%",
+        "valor" : 3.728207742E7,
+        "percentualPl" : 2.2604,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 10,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "josedomingoslot",
+    "nome" : "José Domingos Lot",
+    "valorMilhoes" : 36.9,
+    "percentualPl" : 2.2,
+    "percentualDoTotal" : 2.24,
+    "setores" : [ "Produtor Rural - Grãos e Pecuária" ],
+    "regioes" : [ "SP - MS" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 11,
+      "devedor" : "José Domingos Lot",
+      "setor" : "Produtor Rural - Grãos e Pecuária",
+      "regiao" : "SP - MS",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 5.0,
+      "valorMilhoes" : 36.9,
+      "percentualPl" : 2.2,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 284.41,
+        "x1" : 527.624,
+        "y1" : 288.43
+      },
+      "situacao" : "PAR",
+      "par" : 11,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 11,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 36,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[19]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
         },
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "solinftec",
-      "nome": "Solinftec",
-      "valorMilhoes": 19.3,
-      "percentualPl": 1.2,
-      "linhas": [
-        {
-          "ordem": 27
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "terrafortecmaa",
-      "nome": "Terra Forte (CMAA)",
-      "valorMilhoes": 18.2,
-      "percentualPl": 1.1,
-      "linhas": [
-        {
-          "ordem": 28
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "capal",
-      "nome": "Capal",
-      "valorMilhoes": 17.2,
-      "percentualPl": 1.0,
-      "linhas": [
-        {
-          "ordem": 30
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "fertz",
-      "nome": "Fertz",
-      "valorMilhoes": 17.2,
-      "percentualPl": 1.0,
-      "linhas": [
-        {
-          "ordem": 29
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "nativamt",
-      "nome": "Nativa MT",
-      "valorMilhoes": 17.1,
-      "percentualPl": 1.0,
-      "linhas": [
-        {
-          "ordem": 31
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "fiagrodcmav",
-      "nome": "FIAGRO DC Mav",
-      "valorMilhoes": 16.6,
-      "percentualPl": 1.0,
-      "linhas": [
-        {
-          "ordem": 50
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-11-16",
+        "remuneracao" : "OUT 100% + 5%",
+        "valor" : 3.690407196E7,
+        "percentualPl" : 2.2375,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 11,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "jb",
+    "nome" : "JB",
+    "valorMilhoes" : 35.9,
+    "percentualPl" : 2.2,
+    "percentualDoTotal" : 2.18,
+    "setores" : [ "Açúcar e Etanol" ],
+    "regioes" : [ "PE - ES" ],
+    "garantias" : [ "AF Terras e Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 12,
+      "devedor" : "JB",
+      "setor" : "Açúcar e Etanol",
+      "regiao" : "PE - ES",
+      "garantia" : "AF Terras e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 3.5,
+      "valorMilhoes" : 35.9,
+      "percentualPl" : 2.2,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 294.90002,
+        "x1" : 527.624,
+        "y1" : 298.92
+      },
+      "situacao" : "PAR",
+      "par" : 12,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 12,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "12130744000100",
+        "nome" : "TRUE SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 59,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[42]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "12130744000100",
+          "nome" : "TRUE SECURITIZADORA S.A."
         },
-        {
-          "ordem": 54
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-10-31",
+        "remuneracao" : "OUT 100% + 3,5%",
+        "valor" : 3.592300163E7,
+        "percentualPl" : 2.178,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 12,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "itapecurubioenergia",
+    "nome" : "Itapecuru Bioenergia",
+    "valorMilhoes" : 35.8,
+    "percentualPl" : 2.2,
+    "percentualDoTotal" : 2.17,
+    "setores" : [ "Açúcar e Etanol" ],
+    "regioes" : [ "MA" ],
+    "garantias" : [ "AF Terras e Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 13,
+      "devedor" : "Itapecuru Bioenergia",
+      "setor" : "Açúcar e Etanol",
+      "regiao" : "MA",
+      "garantia" : "AF Terras e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 6.0,
+      "valorMilhoes" : 35.8,
+      "percentualPl" : 2.2,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 305.36002,
+        "x1" : 527.624,
+        "y1" : 309.38
+      },
+      "situacao" : "PAR",
+      "par" : 13,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 13,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 34,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[17]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
         },
-        {
-          "ordem": 67
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2030-12-27",
+        "remuneracao" : "OUT 100% + 6%",
+        "valor" : 3.576712563E7,
+        "percentualPl" : 2.1686,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 13,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "agronorte",
+    "nome" : "Agronorte",
+    "valorMilhoes" : 35.1,
+    "percentualPl" : 2.1,
+    "percentualDoTotal" : 2.13,
+    "setores" : [ "Produtor Rural - Grãos" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "AF Terras e Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 14,
+      "devedor" : "Agronorte",
+      "setor" : "Produtor Rural - Grãos",
+      "regiao" : "MT",
+      "garantia" : "AF Terras e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.7,
+      "valorMilhoes" : 35.1,
+      "percentualPl" : 2.1,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 315.83002,
+        "x1" : 527.1897,
+        "y1" : 319.85
+      },
+      "situacao" : "PAR",
+      "par" : 14,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 14,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "41811375000119",
+        "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+      },
+      "posicao" : {
+        "ordem" : 37,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[20]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "41811375000119",
+          "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
         },
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "fiagroubyfol",
-      "nome": "Fiagro Ubyfol",
-      "valorMilhoes": 16.6,
-      "percentualPl": 1.0,
-      "linhas": [
-        {
-          "ordem": 49
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-01-24",
+        "remuneracao" : "OUT 100% + 4,7%",
+        "valor" : 3.512499691E7,
+        "percentualPl" : 2.1296,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 14,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "impactobioenergia",
+    "nome" : "Impacto Bioenergia",
+    "valorMilhoes" : 35.0,
+    "percentualPl" : 2.1,
+    "percentualDoTotal" : 2.12,
+    "setores" : [ "Açúcar e Etanol" ],
+    "regioes" : [ "AL" ],
+    "garantias" : [ "AF Cana, CDA/WA e Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 15,
+      "devedor" : "Impacto Bioenergia",
+      "setor" : "Açúcar e Etanol",
+      "regiao" : "AL",
+      "garantia" : "AF Cana, CDA/WA e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 5.0,
+      "valorMilhoes" : 35.0,
+      "percentualPl" : 2.1,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 326.29,
+        "x1" : 527.1897,
+        "y1" : 330.31
+      },
+      "situacao" : "PAR",
+      "par" : 15,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 15,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 30,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[13]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
         },
-        {
-          "ordem": 52
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "MEDIA"
-        }
-      ]
-    },
-    {
-      "chave": "santacolomba",
-      "nome": "Santa Colomba",
-      "valorMilhoes": 15.7,
-      "percentualPl": 0.9,
-      "linhas": [
-        {
-          "ordem": 33
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "fiagrobiotrop",
-      "nome": "Fiagro Biotrop",
-      "valorMilhoes": 15.2,
-      "percentualPl": 0.9,
-      "linhas": [
-        {
-          "ordem": 34
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "BAIXA"
-        }
-      ]
-    },
-    {
-      "chave": "fiagropontorural",
-      "nome": "FIAGRO Ponto Rural",
-      "valorMilhoes": 15.2,
-      "percentualPl": 0.9,
-      "linhas": [
-        {
-          "ordem": 35
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "BAIXA"
-        }
-      ]
-    },
-    {
-      "chave": "agrivale",
-      "nome": "Agrivale",
-      "valorMilhoes": 13.8,
-      "percentualPl": 0.8,
-      "linhas": [
-        {
-          "ordem": 37
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "cibra",
-      "nome": "Cibra",
-      "valorMilhoes": 13.1,
-      "percentualPl": 0.8,
-      "linhas": [
-        {
-          "ordem": 38
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "dacalda",
-      "nome": "Dacalda",
-      "valorMilhoes": 13.0,
-      "percentualPl": 0.8,
-      "linhas": [
-        {
-          "ordem": 39
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "copagri",
-      "nome": "Copagri",
-      "valorMilhoes": 12.3,
-      "percentualPl": 0.7,
-      "linhas": [
-        {
-          "ordem": 40
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "agrologica",
-      "nome": "Agrológica",
-      "valorMilhoes": 11.9,
-      "percentualPl": 0.7,
-      "linhas": [
-        {
-          "ordem": 41
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "itaueira",
-      "nome": "Itaueira",
-      "valorMilhoes": 11.3,
-      "percentualPl": 0.7,
-      "linhas": [
-        {
-          "ordem": 42
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "pedromerola",
-      "nome": "Pedro Merola",
-      "valorMilhoes": 11.3,
-      "percentualPl": 0.7,
-      "linhas": [
-        {
-          "ordem": 43
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "fiagronagro",
-      "nome": "FIAGRO Nagro",
-      "valorMilhoes": 11.0,
-      "percentualPl": 0.7,
-      "linhas": [
-        {
-          "ordem": 45
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "MEDIA"
-        }
-      ]
-    },
-    {
-      "chave": "tecnomyl",
-      "nome": "Tecnomyl",
-      "valorMilhoes": 10.2,
-      "percentualPl": 0.6,
-      "linhas": [
-        {
-          "ordem": 46
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "vilasboas",
-      "nome": "Vilas Boas",
-      "valorMilhoes": 10.2,
-      "percentualPl": 0.6,
-      "linhas": [
-        {
-          "ordem": 55
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-12-07",
+        "remuneracao" : "OUT 100% + 5%",
+        "valor" : 3.502014206E7,
+        "percentualPl" : 2.1233,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 15,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "schmidt",
+    "nome" : "Schmidt",
+    "valorMilhoes" : 33.4,
+    "percentualPl" : 2.0,
+    "percentualDoTotal" : 2.03,
+    "setores" : [ "Produtor Rural - Algodão e Grãos" ],
+    "regioes" : [ "BA" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 16,
+      "devedor" : "Schmidt",
+      "setor" : "Produtor Rural - Algodão e Grãos",
+      "regiao" : "BA",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "USD+",
+      "taxa" : 6.5,
+      "valorMilhoes" : 33.4,
+      "percentualPl" : 2.0,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 336.76,
+        "x1" : 527.7957,
+        "y1" : 340.78
+      },
+      "situacao" : "PAR",
+      "par" : 16,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 16,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 44,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[27]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
         },
-        {
-          "ordem": 60
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-06-02",
+        "remuneracao" : "OUT 100% + 6,5%",
+        "valor" : 3.338598432E7,
+        "percentualPl" : 2.0242,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 16,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "comber",
+    "nome" : "Comber",
+    "valorMilhoes" : 33.1,
+    "percentualPl" : 2.0,
+    "percentualDoTotal" : 2.01,
+    "setores" : [ "Florestal" ],
+    "regioes" : [ "GO - MT - TO" ],
+    "garantias" : [ "AF Terras e Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 17,
+      "devedor" : "Comber",
+      "setor" : "Florestal",
+      "regiao" : "GO - MT - TO",
+      "garantia" : "AF Terras e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 3.0,
+      "valorMilhoes" : 33.1,
+      "percentualPl" : 2.0,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 347.22,
+        "x1" : 527.7957,
+        "y1" : 351.24
+      },
+      "situacao" : "PAR",
+      "par" : 17,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 17,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 51,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[34]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2030-12-18",
+        "remuneracao" : "OUT 100% + 3%",
+        "valor" : 3.311047969E7,
+        "percentualPl" : 2.0075,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 17,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "horita",
+    "nome" : "Horita",
+    "valorMilhoes" : 33.0,
+    "percentualPl" : 2.0,
+    "percentualDoTotal" : 2.0,
+    "setores" : [ "Produtor Rural - Algodão e Grãos" ],
+    "regioes" : [ "BA" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 18,
+      "devedor" : "Horita",
+      "setor" : "Produtor Rural - Algodão e Grãos",
+      "regiao" : "BA",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "USD+",
+      "taxa" : 7.4,
+      "valorMilhoes" : 33.0,
+      "percentualPl" : 2.0,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 357.68002,
+        "x1" : 527.7957,
+        "y1" : 361.7
+      },
+      "situacao" : "PAR",
+      "par" : 18,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 18,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 46,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[29]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-12-04",
+        "remuneracao" : "OUT 100% + 7,4%",
+        "valor" : 3.29568919E7,
+        "percentualPl" : 1.9982,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 18,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "coplana",
+    "nome" : "Coplana",
+    "valorMilhoes" : 31.8,
+    "percentualPl" : 1.9,
+    "percentualDoTotal" : 1.93,
+    "setores" : [ "Cooperativa" ],
+    "regioes" : [ "SP" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 19,
+      "devedor" : "Coplana",
+      "setor" : "Cooperativa",
+      "regiao" : "SP",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 3.5,
+      "valorMilhoes" : 31.8,
+      "percentualPl" : 1.9,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 368.17,
+        "x1" : 527.3592,
+        "y1" : 372.19
+      },
+      "situacao" : "PAR",
+      "par" : 19,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 19,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "10753164000143",
+        "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+      },
+      "posicao" : {
+        "ordem" : 38,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[21]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "10753164000143",
+          "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2028-04-28",
+        "remuneracao" : "OUT 100% + 3,5%",
+        "valor" : 3.180054627E7,
+        "percentualPl" : 1.9281,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 19,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "coopintegrada",
+    "nome" : "Coop. Integrada",
+    "valorMilhoes" : 31.7,
+    "percentualPl" : 1.9,
+    "percentualDoTotal" : 1.92,
+    "setores" : [ "Cooperativa" ],
+    "regioes" : [ "PR - SP" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 20,
+      "devedor" : "Coop. Integrada",
+      "setor" : "Cooperativa",
+      "regiao" : "PR - SP",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 2.35,
+      "valorMilhoes" : 31.7,
+      "percentualPl" : 1.9,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 378.64,
+        "x1" : 527.3592,
+        "y1" : 382.66
+      },
+      "situacao" : "PAR",
+      "par" : 20,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 20,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "10753164000143",
+        "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+      },
+      "posicao" : {
+        "ordem" : 45,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[28]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "10753164000143",
+          "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-05-15",
+        "remuneracao" : "OUT 100% + 2,35%",
+        "valor" : 3.16667554E7,
+        "percentualPl" : 1.92,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 20,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "agrosepac",
+    "nome" : "Agrosepac",
+    "valorMilhoes" : 31.5,
+    "percentualPl" : 1.9,
+    "percentualDoTotal" : 1.91,
+    "setores" : [ "Florestal" ],
+    "regioes" : [ "PR" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 21,
+      "devedor" : "Agrosepac",
+      "setor" : "Florestal",
+      "regiao" : "PR",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 6.5,
+      "valorMilhoes" : 31.5,
+      "percentualPl" : 1.9,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 389.1,
+        "x1" : 527.3592,
+        "y1" : 393.12
+      },
+      "situacao" : "PAR",
+      "par" : 21,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 21,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "41811375000119",
+        "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+      },
+      "posicao" : {
+        "ordem" : 23,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[6]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "41811375000119",
+          "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-06-20",
+        "remuneracao" : "OUT 100% + 6,5%",
+        "valor" : 3.152638344E7,
+        "percentualPl" : 1.9115,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 21,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "uisa",
+    "nome" : "UISA",
+    "valorMilhoes" : 28.4,
+    "percentualPl" : 1.7,
+    "percentualDoTotal" : 1.72,
+    "setores" : [ "Açúcar e Etanol" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "AF Terras e Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 25,
+      "devedor" : "UISA",
+      "setor" : "Açúcar e Etanol",
+      "regiao" : "MT",
+      "garantia" : "AF Terras e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 5.25,
+      "valorMilhoes" : 22.2,
+      "percentualPl" : 1.3,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 430.96002,
+        "x1" : 527.1897,
+        "y1" : 434.98
+      },
+      "situacao" : "PAR",
+      "par" : 25,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    }, {
+      "ordem" : 62,
+      "devedor" : "UISA",
+      "setor" : "Açúcar e Etanol",
+      "regiao" : "MT",
+      "garantia" : "AF Terras e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 7.0,
+      "valorMilhoes" : 3.2,
+      "percentualPl" : 0.2,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 234.63997,
+        "x1" : 524.54767,
+        "y1" : 238.65997
+      },
+      "situacao" : "PAR",
+      "par" : 59,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    }, {
+      "ordem" : 63,
+      "devedor" : "UISA",
+      "setor" : "Açúcar e Etanol",
+      "regiao" : "MT",
+      "garantia" : "AF Terras e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 7.0,
+      "valorMilhoes" : 3.0,
+      "percentualPl" : 0.2,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 244.98,
+        "x1" : 524.54767,
+        "y1" : 249.0
+      },
+      "situacao" : "PAR",
+      "par" : 60,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 25,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "25005683000109",
+        "nome" : "VERT COMPANHIA SECURITIZADORA"
+      },
+      "posicao" : {
+        "ordem" : 62,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[45]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "25005683000109",
+          "nome" : "VERT COMPANHIA SECURITIZADORA"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2028-03-15",
+        "remuneracao" : "OUT 100% + 4,5%",
+        "valor" : 2.223414568E7,
+        "percentualPl" : 1.3481,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 25,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    }, {
+      "competenciaCda" : "2025-12",
+      "par" : 59,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "25005683000109",
+        "nome" : "VERT COMPANHIA SECURITIZADORA"
+      },
+      "posicao" : {
+        "ordem" : 60,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[43]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "25005683000109",
+          "nome" : "VERT COMPANHIA SECURITIZADORA"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-12-28",
+        "remuneracao" : "OUT 100% + 6%",
+        "valor" : 3188220.91,
+        "percentualPl" : 0.1933,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 59,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    }, {
+      "competenciaCda" : "2025-12",
+      "par" : 60,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "25005683000109",
+        "nome" : "VERT COMPANHIA SECURITIZADORA"
+      },
+      "posicao" : {
+        "ordem" : 53,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "25005683000109",
+          "nome" : "VERT COMPANHIA SECURITIZADORA"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-12-28",
+        "remuneracao" : "OUT 100% + 7%",
+        "valor" : 2963283.98,
+        "percentualPl" : 0.1797,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 60,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fiagrogoplan",
+    "nome" : "Fiagro Goplan",
+    "valorMilhoes" : 25.2,
+    "percentualPl" : 1.6,
+    "percentualDoTotal" : 1.53,
+    "setores" : [ "Pulverizado Agro" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 36,
+      "devedor" : "Fiagro Goplan",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 14.1,
+      "percentualPl" : 0.9,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 547.81,
+        "x1" : 527.96515,
+        "y1" : 551.83
+      },
+      "situacao" : "PAR",
+      "par" : 36,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    }, {
+      "ordem" : 44,
+      "devedor" : "Fiagro Goplan",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 11.1,
+      "percentualPl" : 0.7,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 631.55,
+        "x1" : 527.73883,
+        "y1" : 635.57
+      },
+      "situacao" : "PAR",
+      "par" : 36,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 36,
+      "etapa" : 4,
+      "etapaDescricao" : "várias linhas do relatório somando uma posição da CDA",
+      "confianca" : "MEDIA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 8,
+        "caminhoXml" : "LISTA_ATIV/COTAS[4]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "51550112000157",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 2.519735979E7,
+        "percentualPl" : 1.5277,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 36,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "terramagna",
+    "nome" : "TerraMagna",
+    "valorMilhoes" : 25.1,
+    "percentualPl" : 1.5,
+    "percentualDoTotal" : 1.52,
+    "setores" : [ "Pulverizado Agro" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 22,
+      "devedor" : "TerraMagna",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 4.0,
+      "valorMilhoes" : 25.1,
+      "percentualPl" : 1.5,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 399.56,
+        "x1" : 527.2621,
+        "y1" : 403.58
+      },
+      "situacao" : "PAR",
+      "par" : 22,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 22,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "MEDIA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 6,
+        "caminhoXml" : "LISTA_ATIV/COTAS[2]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "43616501000100",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 2.506606248E7,
+        "percentualPl" : 1.5198,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 22,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "leal",
+    "nome" : "Leal",
+    "valorMilhoes" : 23.3,
+    "percentualPl" : 1.4,
+    "percentualDoTotal" : 1.41,
+    "setores" : [ "Produtor Rural - Algodão e Grãos" ],
+    "regioes" : [ "BA" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 23,
+      "devedor" : "Leal",
+      "setor" : "Produtor Rural - Algodão e Grãos",
+      "regiao" : "BA",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.75,
+      "valorMilhoes" : 23.3,
+      "percentualPl" : 1.4,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 410.03,
+        "x1" : 527.4241,
+        "y1" : 414.05
+      },
+      "situacao" : "PAR",
+      "par" : 23,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 23,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 19,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[2]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2031-09-29",
+        "remuneracao" : "OUT 100% + 4,75%",
+        "valor" : 2.33429706E7,
+        "percentualPl" : 1.4153,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 23,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "packem",
+    "nome" : "Packem",
+    "valorMilhoes" : 23.3,
+    "percentualPl" : 1.4,
+    "percentualDoTotal" : 1.41,
+    "setores" : [ "Insumos Agrícolas" ],
+    "regioes" : [ "SC" ],
+    "garantias" : [ "CF Contrato ToP + AF Máquinas + AF Ações" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 24,
+      "devedor" : "Packem",
+      "setor" : "Insumos Agrícolas",
+      "regiao" : "SC",
+      "garantia" : "CF Contrato ToP + AF Máquinas + AF Ações",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.9,
+      "valorMilhoes" : 23.3,
+      "percentualPl" : 1.4,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 420.49002,
+        "x1" : 527.4241,
+        "y1" : 424.51
+      },
+      "situacao" : "PAR",
+      "par" : 24,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 24,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 35,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[18]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-12-24",
+        "remuneracao" : "OUT 100% + 4,9%",
+        "valor" : 2.326242435E7,
+        "percentualPl" : 1.4104,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 24,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "aliancaagricola",
+    "nome" : "Aliança Agrícola",
+    "valorMilhoes" : 21.8,
+    "percentualPl" : 1.3,
+    "percentualDoTotal" : 1.32,
+    "setores" : [ "Trading e Beneficiamento" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "CDA/WA Estoques" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 26,
+      "devedor" : "Aliança Agrícola",
+      "setor" : "Trading e Beneficiamento",
+      "regiao" : "Diversas",
+      "garantia" : "CDA/WA Estoques",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 5.0,
+      "valorMilhoes" : 21.8,
+      "percentualPl" : 1.3,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 441.44,
+        "x1" : 527.1897,
+        "y1" : 445.46
+      },
+      "situacao" : "PAR",
+      "par" : 26,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 26,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "10753164000143",
+        "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+      },
+      "posicao" : {
+        "ordem" : 64,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[47]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "10753164000143",
+          "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2028-05-15",
+        "remuneracao" : "OUT 100% + 5%",
+        "valor" : 2.183187971E7,
+        "percentualPl" : 1.3237,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 26,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "portalagro",
+    "nome" : "Portal Agro",
+    "valorMilhoes" : 21.3,
+    "percentualPl" : 1.3,
+    "percentualDoTotal" : 1.29,
+    "setores" : [ "Revenda Agrícola" ],
+    "regioes" : [ "PA - MA" ],
+    "garantias" : [ "Subordinação", "Terras" ],
+    "instrumentos" : [ "CRA", "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 32,
+      "devedor" : "Portal Agro",
+      "setor" : "Revenda Agrícola",
+      "regiao" : "PA - MA",
+      "garantia" : "Subordinação",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 6.0,
+      "valorMilhoes" : 16.2,
+      "percentualPl" : 1.0,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 504.218,
+        "x1" : 527.5032,
+        "y1" : 508.25
+      },
+      "situacao" : "PAR",
+      "par" : 32,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    }, {
+      "ordem" : 57,
+      "devedor" : "Portal Agro",
+      "setor" : "Revenda Agrícola",
+      "regiao" : "PA - MA",
+      "garantia" : "Terras",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 5.0,
+      "valorMilhoes" : 5.1,
+      "percentualPl" : 0.3,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 182.87001,
+        "x1" : 524.5557,
+        "y1" : 186.89001
+      },
+      "situacao" : "PAR",
+      "par" : 55,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 32,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "41534746000162",
+        "nome" : null
+      },
+      "posicao" : {
+        "ordem" : 47,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[30]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "41534746000162",
+          "nome" : null
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2050-12-30",
+        "remuneracao" : "DI1 100% + 6%",
+        "valor" : 1.621673263E7,
+        "percentualPl" : 0.9832,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 32,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    }, {
+      "competenciaCda" : "2025-12",
+      "par" : 55,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 11,
+        "caminhoXml" : "LISTA_ATIV/COTAS[7]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "63884798000100",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 5088144.49,
+        "percentualPl" : 0.3085,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 55,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "solinftec",
+    "nome" : "Solinftec",
+    "valorMilhoes" : 19.3,
+    "percentualPl" : 1.2,
+    "percentualDoTotal" : 1.17,
+    "setores" : [ "Agtech" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 27,
+      "devedor" : "Solinftec",
+      "setor" : "Agtech",
+      "regiao" : "Diversas",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 2.65,
+      "valorMilhoes" : 19.3,
+      "percentualPl" : 1.2,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 451.91,
+        "x1" : 527.18164,
+        "y1" : 455.93
+      },
+      "situacao" : "PAR",
+      "par" : 27,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 27,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 43,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[26]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2030-11-18",
+        "remuneracao" : "DI1 100% + 2,65%",
+        "valor" : 1.934735721E7,
+        "percentualPl" : 1.173,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 27,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "terrafortecmaa",
+    "nome" : "Terra Forte (CMAA)",
+    "valorMilhoes" : 18.2,
+    "percentualPl" : 1.1,
+    "percentualDoTotal" : 1.1,
+    "setores" : [ "Produtor Rural - Cana" ],
+    "regioes" : [ "MG" ],
+    "garantias" : [ "AF Terras e Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 28,
+      "devedor" : "Terra Forte (CMAA)",
+      "setor" : "Produtor Rural - Cana",
+      "regiao" : "MG",
+      "garantia" : "AF Terras e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 3.0,
+      "valorMilhoes" : 18.2,
+      "percentualPl" : 1.1,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 462.37003,
+        "x1" : 526.8744,
+        "y1" : 466.39
+      },
+      "situacao" : "PAR",
+      "par" : 28,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 28,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "10753164000143",
+        "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+      },
+      "posicao" : {
+        "ordem" : 55,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[38]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "10753164000143",
+          "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2034-03-21",
+        "remuneracao" : "OUT 100% + 3%",
+        "valor" : 1.822243914E7,
+        "percentualPl" : 1.1048,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 28,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "capal",
+    "nome" : "Capal",
+    "valorMilhoes" : 17.2,
+    "percentualPl" : 1.0,
+    "percentualDoTotal" : 1.04,
+    "setores" : [ "Cooperativa" ],
+    "regioes" : [ "PR" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 30,
+      "devedor" : "Capal",
+      "setor" : "Cooperativa",
+      "regiao" : "PR",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 1.95,
+      "valorMilhoes" : 17.2,
+      "percentualPl" : 1.0,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 483.30002,
+        "x1" : 527.5045,
+        "y1" : 487.32
+      },
+      "situacao" : "PAR",
+      "par" : 30,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 30,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 67,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[50]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-05-17",
+        "remuneracao" : "OUT 100% + 1,95%",
+        "valor" : 1.720463245E7,
+        "percentualPl" : 1.0431,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 30,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fertz",
+    "nome" : "Fertz",
+    "valorMilhoes" : 17.2,
+    "percentualPl" : 1.0,
+    "percentualDoTotal" : 1.04,
+    "setores" : [ "Insumos Agrícolas" ],
+    "regioes" : [ "PA" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 29,
+      "devedor" : "Fertz",
+      "setor" : "Insumos Agrícolas",
+      "regiao" : "PA",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 17.2,
+      "percentualPl" : 1.0,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 472.84,
+        "x1" : 527.5045,
+        "y1" : 476.86
+      },
+      "situacao" : "PAR",
+      "par" : 29,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 29,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 58,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[41]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-11-05",
+        "remuneracao" : "OUT 100% + 4,5%",
+        "valor" : 1.721114871E7,
+        "percentualPl" : 1.0435,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 29,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "nativamt",
+    "nome" : "Nativa MT",
+    "valorMilhoes" : 17.1,
+    "percentualPl" : 1.0,
+    "percentualDoTotal" : 1.04,
+    "setores" : [ "Revenda Agrícola" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 31,
+      "devedor" : "Nativa MT",
+      "setor" : "Revenda Agrícola",
+      "regiao" : "MT",
+      "garantia" : "Subordinação",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 6.0,
+      "valorMilhoes" : 17.1,
+      "percentualPl" : 1.0,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 493.76,
+        "x1" : 527.5045,
+        "y1" : 497.78
+      },
+      "situacao" : "PAR",
+      "par" : 31,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 31,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "41534746000162",
+        "nome" : null
+      },
+      "posicao" : {
+        "ordem" : 54,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[37]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "41534746000162",
+          "nome" : null
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-12-29",
+        "remuneracao" : "DI1 100% + 6%",
+        "valor" : 1.709167233E7,
+        "percentualPl" : 1.0363,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 31,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fiagrodcmav",
+    "nome" : "FIAGRO DC Mav",
+    "valorMilhoes" : 16.6,
+    "percentualPl" : 1.0,
+    "percentualDoTotal" : 1.01,
+    "setores" : [ "Pulverizado Agro" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 50,
+      "devedor" : "FIAGRO DC Mav",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 3.0,
+      "valorMilhoes" : 8.9,
+      "percentualPl" : 0.5,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 694.35596,
+        "x1" : 527.86804,
+        "y1" : 698.376
+      },
+      "situacao" : "PAR",
+      "par" : 49,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    }, {
+      "ordem" : 54,
+      "devedor" : "FIAGRO DC Mav",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 3.0,
+      "valorMilhoes" : 6.6,
+      "percentualPl" : 0.4,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 736.2,
+        "x1" : 528.0563,
+        "y1" : 740.232
+      },
+      "situacao" : "PAR",
+      "par" : 52,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    }, {
+      "ordem" : 67,
+      "devedor" : "FIAGRO DC Mav",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 3.0,
+      "valorMilhoes" : 1.1,
+      "percentualPl" : 0.1,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 286.36798,
+        "x1" : 524.20667,
+        "y1" : 290.4
+      },
+      "situacao" : "PAR",
+      "par" : 49,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 49,
+      "etapa" : 4,
+      "etapaDescricao" : "várias linhas do relatório somando uma posição da CDA",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 12,
+        "caminhoXml" : "LISTA_ATIV/COTAS[8]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "51170105000120",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.000668708E7,
+        "percentualPl" : 0.6067,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 49,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    }, {
+      "competenciaCda" : "2025-12",
+      "par" : 52,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 15,
+        "caminhoXml" : "LISTA_ATIV/COTAS[11]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "41197105000160",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 6586707.95,
+        "percentualPl" : 0.3994,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 52,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fiagroubyfol",
+    "nome" : "Fiagro Ubyfol",
+    "valorMilhoes" : 16.6,
+    "percentualPl" : 1.0,
+    "percentualDoTotal" : 1.01,
+    "setores" : [ "Pulverizado Agro" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 49,
+      "devedor" : "Fiagro Ubyfol",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 3.1,
+      "valorMilhoes" : 9.2,
+      "percentualPl" : 0.6,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 683.89197,
+        "x1" : 527.96515,
+        "y1" : 687.912
+      },
+      "situacao" : "PAR",
+      "par" : 48,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    }, {
+      "ordem" : 52,
+      "devedor" : "Fiagro Ubyfol",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 3.1,
+      "valorMilhoes" : 7.4,
+      "percentualPl" : 0.4,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 715.284,
+        "x1" : 528.0301,
+        "y1" : 719.304
+      },
+      "situacao" : "PAR",
+      "par" : 48,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 48,
+      "etapa" : 4,
+      "etapaDescricao" : "várias linhas do relatório somando uma posição da CDA",
+      "confianca" : "MEDIA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 14,
+        "caminhoXml" : "LISTA_ATIV/COTAS[10]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "37645417000111",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.659491884E7,
+        "percentualPl" : 1.0062,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 48,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "santacolomba",
+    "nome" : "Santa Colomba",
+    "valorMilhoes" : 15.7,
+    "percentualPl" : 0.9,
+    "percentualDoTotal" : 0.95,
+    "setores" : [ "Produtor Rural - Algodão, Grãos, Cacau" ],
+    "regioes" : [ "BA" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 33,
+      "devedor" : "Santa Colomba",
+      "setor" : "Produtor Rural - Algodão, Grãos, Cacau",
+      "regiao" : "BA",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 3.25,
+      "valorMilhoes" : 15.7,
+      "percentualPl" : 0.9,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 514.72,
+        "x1" : 527.96515,
+        "y1" : 518.74
+      },
+      "situacao" : "PAR",
+      "par" : 33,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 33,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 21,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[4]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2032-03-31",
+        "remuneracao" : "OUT 100% + 3,25%",
+        "valor" : 1.56546651E7,
+        "percentualPl" : 0.9492,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 33,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fiagrobiotrop",
+    "nome" : "Fiagro Biotrop",
+    "valorMilhoes" : 15.2,
+    "percentualPl" : 0.9,
+    "percentualDoTotal" : 0.92,
+    "setores" : [ "Pulverizado Agro" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 34,
+      "devedor" : "Fiagro Biotrop",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 3.0,
+      "valorMilhoes" : 15.2,
+      "percentualPl" : 0.9,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 525.18,
+        "x1" : 527.96515,
+        "y1" : 529.2
+      },
+      "situacao" : "PAR",
+      "par" : 34,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 34,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "BAIXA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 13,
+        "caminhoXml" : "LISTA_ATIV/COTAS[9]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "52908543000105",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.519187893E7,
+        "percentualPl" : 0.9211,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 34,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fiagropontorural",
+    "nome" : "FIAGRO Ponto Rural",
+    "valorMilhoes" : 15.2,
+    "percentualPl" : 0.9,
+    "percentualDoTotal" : 0.92,
+    "setores" : [ "Pulverizado Agro" ],
+    "regioes" : [ "PR - SP" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 35,
+      "devedor" : "FIAGRO Ponto Rural",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "PR - SP",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 3.0,
+      "valorMilhoes" : 15.2,
+      "percentualPl" : 0.9,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 536.48,
+        "x1" : 527.96515,
+        "y1" : 540.5
+      },
+      "situacao" : "PAR",
+      "par" : 35,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 35,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "BAIXA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 10,
+        "caminhoXml" : "LISTA_ATIV/COTAS[6]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "57131490000182",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.518333177E7,
+        "percentualPl" : 0.9206,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 35,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "agrivale",
+    "nome" : "Agrivale",
+    "valorMilhoes" : 13.8,
+    "percentualPl" : 0.8,
+    "percentualDoTotal" : 0.84,
+    "setores" : [ "Produtor Rural - Uva" ],
+    "regioes" : [ "PE" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 37,
+      "devedor" : "Agrivale",
+      "setor" : "Produtor Rural - Uva",
+      "regiao" : "PE",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.93,
+      "valorMilhoes" : 13.8,
+      "percentualPl" : 0.8,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 558.27997,
+        "x1" : 527.98926,
+        "y1" : 562.3
+      },
+      "situacao" : "PAR",
+      "par" : 37,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 37,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "10753164000143",
+        "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+      },
+      "posicao" : {
+        "ordem" : 24,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[7]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "10753164000143",
+          "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-06-29",
+        "remuneracao" : "OUT 100% + 4,93%",
+        "valor" : 1.375845892E7,
+        "percentualPl" : 0.8342,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 37,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "cibra",
+    "nome" : "Cibra",
+    "valorMilhoes" : 13.1,
+    "percentualPl" : 0.8,
+    "percentualDoTotal" : 0.79,
+    "setores" : [ "Insumos Agrícolas" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRI" ],
+    "linhas" : [ {
+      "ordem" : 38,
+      "devedor" : "Cibra",
+      "setor" : "Insumos Agrícolas",
+      "regiao" : "Diversas",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRI",
+      "tipoInformado" : "CRI",
+      "indexador" : "CDI+",
+      "taxa" : 4.9,
+      "valorMilhoes" : 13.1,
+      "percentualPl" : 0.8,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 568.74,
+        "x1" : 527.98926,
+        "y1" : 572.76
+      },
+      "situacao" : "PAR",
+      "par" : 38,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 38,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRI" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 71,
+        "caminhoXml" : "LISTA_ATIV/DEMAIS_N_CODIF[4]",
+        "bloco" : "DEMAIS_N_CODIF",
+        "descricao" : "CERT RECEB IMOB ISEN - OPEA SECURITIZADORA S.A. - CRI:RBRA:010928",
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.305930755E7,
+        "percentualPl" : 0.7918,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 38,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "dacalda",
+    "nome" : "Dacalda",
+    "valorMilhoes" : 13.0,
+    "percentualPl" : 0.8,
+    "percentualDoTotal" : 0.79,
+    "setores" : [ "Açúcar e Etanol" ],
+    "regioes" : [ "PR" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 39,
+      "devedor" : "Dacalda",
+      "setor" : "Açúcar e Etanol",
+      "regiao" : "PR",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.25,
+      "valorMilhoes" : 13.0,
+      "percentualPl" : 0.8,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 579.19995,
+        "x1" : 527.98926,
+        "y1" : 583.22
+      },
+      "situacao" : "PAR",
+      "par" : 39,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 39,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 25,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2028-10-19",
+        "remuneracao" : "OUT 100% + 4,25%",
+        "valor" : 1.298799249E7,
+        "percentualPl" : 0.7875,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 39,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "copagri",
+    "nome" : "Copagri",
+    "valorMilhoes" : 12.3,
+    "percentualPl" : 0.7,
+    "percentualDoTotal" : 0.75,
+    "setores" : [ "Trading e Beneficiamento" ],
+    "regioes" : [ "MT - SP" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 40,
+      "devedor" : "Copagri",
+      "setor" : "Trading e Beneficiamento",
+      "regiao" : "MT - SP",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 5.5,
+      "valorMilhoes" : 12.3,
+      "percentualPl" : 0.7,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 589.67,
+        "x1" : 527.73883,
+        "y1" : 593.69
+      },
+      "situacao" : "PAR",
+      "par" : 40,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 40,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 42,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[25]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-11-18",
+        "remuneracao" : "OUT 100% + 6,5%",
+        "valor" : 1.230527601E7,
+        "percentualPl" : 0.7461,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 40,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "agrologica",
+    "nome" : "Agrológica",
+    "valorMilhoes" : 11.9,
+    "percentualPl" : 0.7,
+    "percentualDoTotal" : 0.72,
+    "setores" : [ "Revenda Agrícola" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 41,
+      "devedor" : "Agrológica",
+      "setor" : "Revenda Agrícola",
+      "regiao" : "MT",
+      "garantia" : "Subordinação",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 6.5,
+      "valorMilhoes" : 11.9,
+      "percentualPl" : 0.7,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 600.16,
+        "x1" : 527.73883,
+        "y1" : 604.18
+      },
+      "situacao" : "PAR",
+      "par" : 41,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 41,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 40,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[23]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-06-17",
+        "remuneracao" : "OUT 100% + 8%",
+        "valor" : 1.190105668E7,
+        "percentualPl" : 0.7216,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 41,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "itaueira",
+    "nome" : "Itaueira",
+    "valorMilhoes" : 11.3,
+    "percentualPl" : 0.7,
+    "percentualDoTotal" : 0.69,
+    "setores" : [ "Produtor Rural - Melão" ],
+    "regioes" : [ "BA - PI - CE" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 42,
+      "devedor" : "Itaueira",
+      "setor" : "Produtor Rural - Melão",
+      "regiao" : "BA - PI - CE",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.75,
+      "valorMilhoes" : 11.3,
+      "percentualPl" : 0.7,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 610.62,
+        "x1" : 527.73883,
+        "y1" : 614.64
+      },
+      "situacao" : "PAR",
+      "par" : 42,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 42,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "12130744000100",
+        "nome" : "TRUE SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 27,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[10]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "12130744000100",
+          "nome" : "TRUE SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-11-10",
+        "remuneracao" : "OUT 100% + 4,75%",
+        "valor" : 1.130610259E7,
+        "percentualPl" : 0.6855,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 42,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "pedromerola",
+    "nome" : "Pedro Merola",
+    "valorMilhoes" : 11.3,
+    "percentualPl" : 0.7,
+    "percentualDoTotal" : 0.69,
+    "setores" : [ "Produtor Rural - Grãos e Pecuária" ],
+    "regioes" : [ "GO" ],
+    "garantias" : [ "AF Terras e Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 43,
+      "devedor" : "Pedro Merola",
+      "setor" : "Produtor Rural - Grãos e Pecuária",
+      "regiao" : "GO",
+      "garantia" : "AF Terras e Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.0,
+      "valorMilhoes" : 11.3,
+      "percentualPl" : 0.7,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 621.07996,
+        "x1" : 527.73883,
+        "y1" : 625.1
+      },
+      "situacao" : "PAR",
+      "par" : 43,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 43,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 61,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[44]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2028-10-25",
+        "remuneracao" : "OUT 100% + 4%",
+        "valor" : 1.130060132E7,
+        "percentualPl" : 0.6852,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 43,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fiagronagro",
+    "nome" : "FIAGRO Nagro",
+    "valorMilhoes" : 11.0,
+    "percentualPl" : 0.7,
+    "percentualDoTotal" : 0.67,
+    "setores" : [ "Pulverizado Agro" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 45,
+      "devedor" : "FIAGRO Nagro",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 11.0,
+      "percentualPl" : 0.7,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 642.01,
+        "x1" : 527.73883,
+        "y1" : 646.03
+      },
+      "situacao" : "PAR",
+      "par" : 44,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 44,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "MEDIA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 9,
+        "caminhoXml" : "LISTA_ATIV/COTAS[5]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "48946335000123",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 1.09587483E7,
+        "percentualPl" : 0.6644,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 44,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "tecnomyl",
+    "nome" : "Tecnomyl",
+    "valorMilhoes" : 10.2,
+    "percentualPl" : 0.6,
+    "percentualDoTotal" : 0.62,
+    "setores" : [ "Insumos Agrícolas" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "Guarantee Letter Matriz" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 46,
+      "devedor" : "Tecnomyl",
+      "setor" : "Insumos Agrícolas",
+      "regiao" : "Diversas",
+      "garantia" : "Guarantee Letter Matriz",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 10.2,
+      "percentualPl" : 0.6,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 652.48,
+        "x1" : 527.96515,
+        "y1" : 656.5
+      },
+      "situacao" : "PAR",
+      "par" : 45,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 45,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 31,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-08-24",
+        "remuneracao" : "OUT 100% + 4,5%",
+        "valor" : 1.016186354E7,
+        "percentualPl" : 0.6161,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 45,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "vilasboas",
+    "nome" : "Vilas Boas",
+    "valorMilhoes" : 10.2,
+    "percentualPl" : 0.6,
+    "percentualDoTotal" : 0.62,
+    "setores" : [ "Produtor Rural - Grãos" ],
+    "regioes" : [ "MG" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 55,
+      "devedor" : "Vilas Boas",
+      "setor" : "Produtor Rural - Grãos",
+      "regiao" : "MG",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 6.0,
+      "valorMilhoes" : 6.1,
+      "percentualPl" : 0.4,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 746.69995,
+        "x1" : 528.0301,
+        "y1" : 750.72
+      },
+      "situacao" : "PAR",
+      "par" : 53,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    }, {
+      "ordem" : 60,
+      "devedor" : "Vilas Boas",
+      "setor" : "Produtor Rural - Grãos",
+      "regiao" : "MG",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 6.0,
+      "valorMilhoes" : 4.1,
+      "percentualPl" : 0.2,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 213.92,
+        "x1" : 524.54767,
+        "y1" : 217.94
+      },
+      "situacao" : "PAR",
+      "par" : 53,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 53,
+      "etapa" : 4,
+      "etapaDescricao" : "várias linhas do relatório somando uma posição da CDA",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 63,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[46]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-12-23",
+        "remuneracao" : "OUT 100% + 6%",
+        "valor" : 1.013268476E7,
+        "percentualPl" : 0.6144,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 53,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "nativa",
+    "nome" : "Nativa",
+    "valorMilhoes" : 9.9,
+    "percentualPl" : 0.6,
+    "percentualDoTotal" : 0.6,
+    "setores" : [ "Revenda Agrícola" ],
+    "regioes" : [ "GO" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 47,
+      "devedor" : "Nativa",
+      "setor" : "Revenda Agrícola",
+      "regiao" : "GO",
+      "garantia" : "Subordinação",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 5.0,
+      "valorMilhoes" : 9.9,
+      "percentualPl" : 0.6,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 662.92804,
+        "x1" : 527.9989,
+        "y1" : 666.96
+      },
+      "situacao" : "PAR",
+      "par" : 46,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 46,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "10753164000143",
+        "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+      },
+      "posicao" : {
+        "ordem" : 18,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[1]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "10753164000143",
+          "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-12-30",
+        "remuneracao" : "DI1 100% + 5%",
+        "valor" : 9873958.89,
+        "percentualPl" : 0.5987,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 46,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "agromave",
+    "nome" : "Agromave",
+    "valorMilhoes" : 9.3,
+    "percentualPl" : 0.6,
+    "percentualDoTotal" : 0.56,
+    "setores" : [ "Revenda Agrícola" ],
+    "regioes" : [ "MT" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 48,
+      "devedor" : "Agromave",
+      "setor" : "Revenda Agrícola",
+      "regiao" : "MT",
+      "garantia" : "Subordinação",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 6.3,
+      "valorMilhoes" : 9.3,
+      "percentualPl" : 0.6,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 673.43,
+        "x1" : 527.96515,
+        "y1" : 677.45
+      },
+      "situacao" : "PAR",
+      "par" : 47,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 47,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 56,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-04-30",
+        "remuneracao" : "OUT 100% + 4,5%",
+        "valor" : 9327657.75,
+        "percentualPl" : 0.5655,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 47,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "solubio",
+    "nome" : "Solubio",
+    "valorMilhoes" : 8.5,
+    "percentualPl" : 0.5,
+    "percentualDoTotal" : 0.52,
+    "setores" : [ "Insumos Agrícolas" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 51,
+      "devedor" : "Solubio",
+      "setor" : "Insumos Agrícolas",
+      "regiao" : "Diversas",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 5.25,
+      "valorMilhoes" : 8.5,
+      "percentualPl" : 0.5,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 704.81995,
+        "x1" : 527.86804,
+        "y1" : 708.83997
+      },
+      "situacao" : "PAR",
+      "par" : 50,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 50,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "10753164000143",
+        "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+      },
+      "posicao" : {
+        "ordem" : 39,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[22]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "10753164000143",
+          "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-08-20",
+        "remuneracao" : "OUT 100% + 5,25%",
+        "valor" : 8514496.88,
+        "percentualPl" : 0.5162,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 50,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "usinasaojose",
+    "nome" : "Usina São José",
+    "valorMilhoes" : 7.1,
+    "percentualPl" : 0.4,
+    "percentualDoTotal" : 0.43,
+    "setores" : [ "Açúcar e Etanol" ],
+    "regioes" : [ "PE" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 53,
+      "devedor" : "Usina São José",
+      "setor" : "Açúcar e Etanol",
+      "regiao" : "PE",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 3.1,
+      "valorMilhoes" : 7.1,
+      "percentualPl" : 0.4,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 11,
+        "x0" : 16.08,
+        "y0" : 725.748,
+        "x1" : 528.0301,
+        "y1" : 729.768
+      },
+      "situacao" : "PAR",
+      "par" : 51,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 51,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "08769451000108",
+        "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+      },
+      "posicao" : {
+        "ordem" : 22,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[5]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "08769451000108",
+          "nome" : "VIRGO COMPANHIA DE SECURITIZAÇÃO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2028-09-19",
+        "remuneracao" : "OUT 100% + 3,1%",
+        "valor" : 7079913.03,
+        "percentualPl" : 0.4293,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 51,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "edsonignacio",
+    "nome" : "Edson Ignácio",
+    "valorMilhoes" : 5.1,
+    "percentualPl" : 0.3,
+    "percentualDoTotal" : 0.31,
+    "setores" : [ "Produtor Rural - Citrus" ],
+    "regioes" : [ "SP" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 58,
+      "devedor" : "Edson Ignácio",
+      "setor" : "Produtor Rural - Citrus",
+      "regiao" : "SP",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 3.5,
+      "valorMilhoes" : 5.1,
+      "percentualPl" : 0.3,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 193.24,
+        "x1" : 524.5557,
+        "y1" : 197.26001
+      },
+      "situacao" : "PAR",
+      "par" : 56,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 56,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 50,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[33]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2029-12-18",
+        "remuneracao" : "OUT 100% + 3,5%",
+        "valor" : 5062911.52,
+        "percentualPl" : 0.307,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 56,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "paranatex",
+    "nome" : "Paranatex",
+    "valorMilhoes" : 4.2,
+    "percentualPl" : 0.3,
+    "percentualDoTotal" : 0.25,
+    "setores" : [ "Indústria Têxtil" ],
+    "regioes" : [ "PR" ],
+    "garantias" : [ "AF Terras" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 59,
+      "devedor" : "Paranatex",
+      "setor" : "Indústria Têxtil",
+      "regiao" : "PR",
+      "garantia" : "AF Terras",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 4.2,
+      "percentualPl" : 0.3,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 203.57997,
+        "x1" : 524.5557,
+        "y1" : 207.59998
+      },
+      "situacao" : "PAR",
+      "par" : 57,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 57,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "10753164000143",
+        "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+      },
+      "posicao" : {
+        "ordem" : 65,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[48]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "10753164000143",
+          "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-08-26",
+        "remuneracao" : "OUT 100% + 4,5%",
+        "valor" : 4160327.49,
+        "percentualPl" : 0.2522,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 57,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "santahelena",
+    "nome" : "Santa Helena",
+    "valorMilhoes" : 3.3,
+    "percentualPl" : 0.2,
+    "percentualDoTotal" : 0.2,
+    "setores" : [ "Açúcar e Etanol" ],
+    "regioes" : [ "MS" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 61,
+      "devedor" : "Santa Helena",
+      "setor" : "Açúcar e Etanol",
+      "regiao" : "MS",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.0,
+      "valorMilhoes" : 3.3,
+      "percentualPl" : 0.2,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 224.29,
+        "x1" : 524.54767,
+        "y1" : 228.31
+      },
+      "situacao" : "PAR",
+      "par" : 58,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 58,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "25005683000109",
+        "nome" : "VERT COMPANHIA SECURITIZADORA"
+      },
+      "posicao" : {
+        "ordem" : 48,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "25005683000109",
+          "nome" : "VERT COMPANHIA SECURITIZADORA"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2027-12-15",
+        "remuneracao" : "OUT 100% + 4%",
+        "valor" : 3268016.75,
+        "percentualPl" : 0.1981,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 58,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "fiagrolavoro",
+    "nome" : "FIAGRO Lavoro",
+    "valorMilhoes" : 2.3,
+    "percentualPl" : 0.1,
+    "percentualDoTotal" : 0.14,
+    "setores" : [ "Pulverizado Agro" ],
+    "regioes" : [ "Diversas" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "FIAGRO" ],
+    "linhas" : [ {
+      "ordem" : 64,
+      "devedor" : "FIAGRO Lavoro",
+      "setor" : "Pulverizado Agro",
+      "regiao" : "Diversas",
+      "garantia" : "Subordinação",
+      "instrumento" : "FIAGRO",
+      "tipoInformado" : "FIAGRO",
+      "indexador" : "CDI+",
+      "taxa" : 3.5,
+      "valorMilhoes" : 2.3,
+      "percentualPl" : 0.1,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 255.34999,
+        "x1" : 524.1921,
+        "y1" : 259.37
+      },
+      "situacao" : "PAR",
+      "par" : 61,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 61,
+      "etapa" : 3,
+      "etapaDescricao" : "cota de Fiagro por valor relativo",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "FIAGRO" ],
+      "securitizadora" : null,
+      "posicao" : {
+        "ordem" : 16,
+        "caminhoXml" : "LISTA_ATIV/COTAS[12]",
+        "bloco" : "COTAS",
+        "descricao" : null,
+        "emissorDeclarado" : null,
+        "cnpjFundoInvestido" : "55476342000174",
+        "vencimento" : null,
+        "remuneracao" : null,
+        "valor" : 2264325.6,
+        "percentualPl" : 0.1373,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 61,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "hortsoy",
+    "nome" : "Hortsoy",
+    "valorMilhoes" : 2.2,
+    "percentualPl" : 0.1,
+    "percentualDoTotal" : 0.13,
+    "setores" : [ "Revenda Agrícola" ],
+    "regioes" : [ "MG" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 65,
+      "devedor" : "Hortsoy",
+      "setor" : "Revenda Agrícola",
+      "regiao" : "MG",
+      "garantia" : "Subordinação",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 2.2,
+      "percentualPl" : 0.1,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 265.69,
+        "x1" : 524.1921,
+        "y1" : 269.71
+      },
+      "situacao" : "PAR",
+      "par" : 62,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 62,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "41534746000162",
+        "nome" : null
+      },
+      "posicao" : {
+        "ordem" : 20,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[3]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "41534746000162",
+          "nome" : null
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-01-07",
+        "remuneracao" : "DI1 100% + 4,5%",
+        "valor" : 2184349.06,
+        "percentualPl" : 0.1324,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 62,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "cocari",
+    "nome" : "Cocari",
+    "valorMilhoes" : 1.8,
+    "percentualPl" : 0.1,
+    "percentualDoTotal" : 0.11,
+    "setores" : [ "Cooperativa" ],
+    "regioes" : [ "PR" ],
+    "garantias" : [ "Subordinação" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 66,
+      "devedor" : "Cocari",
+      "setor" : "Cooperativa",
+      "regiao" : "PR",
+      "garantia" : "Subordinação",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "IPCA+",
+      "taxa" : 9.95,
+      "valorMilhoes" : 1.8,
+      "percentualPl" : 0.1,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 276.04,
+        "x1" : 524.1921,
+        "y1" : 280.06
+      },
+      "situacao" : "PAR",
+      "par" : 63,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 63,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "posicao" : {
+        "ordem" : 52,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[35]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "02773542000122",
+          "nome" : "OPEA SECURITIZADORA S.A."
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-12-17",
+        "remuneracao" : "IAP 100% + 9,95%",
+        "valor" : 1838505.61,
+        "percentualPl" : 0.1115,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 63,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  }, {
+    "chave" : "primato",
+    "nome" : "Primato",
+    "valorMilhoes" : 0.9,
+    "percentualPl" : 0.1,
+    "percentualDoTotal" : 0.05,
+    "setores" : [ "Cooperativa" ],
+    "regioes" : [ "PR" ],
+    "garantias" : [ "CF Recebíveis" ],
+    "instrumentos" : [ "CRA" ],
+    "linhas" : [ {
+      "ordem" : 68,
+      "devedor" : "Primato",
+      "setor" : "Cooperativa",
+      "regiao" : "PR",
+      "garantia" : "CF Recebíveis",
+      "instrumento" : "CRA",
+      "tipoInformado" : "CRA",
+      "indexador" : "CDI+",
+      "taxa" : 4.5,
+      "valorMilhoes" : 0.9,
+      "percentualPl" : 0.1,
+      "origem" : {
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "pagina" : 12,
+        "x0" : 16.416,
+        "y0" : 296.75,
+        "x1" : 524.1921,
+        "y1" : 300.77
+      },
+      "situacao" : "PAR",
+      "par" : 64,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    } ],
+    "ativosNaCda" : [ {
+      "competenciaCda" : "2025-12",
+      "par" : 64,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "instrumentos" : [ "CRA" ],
+      "securitizadora" : {
+        "cnpj" : "10753164000143",
+        "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+      },
+      "posicao" : {
+        "ordem" : 66,
+        "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[49]",
+        "bloco" : "TIT_AGRO_CRED_PRIV",
+        "descricao" : null,
+        "emissorDeclarado" : {
+          "cnpj" : "10753164000143",
+          "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+        },
+        "cnpjFundoInvestido" : null,
+        "vencimento" : "2026-02-23",
+        "remuneracao" : "OUT 100% + 4,5%",
+        "valor" : 944066.59,
+        "percentualPl" : 0.0572,
+        "documentoId" : 1078776,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+        "situacao" : "PAR",
+        "par" : 64,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }
+    } ]
+  } ],
+  "linhasSemDevedor" : [ {
+    "ordem" : 69,
+    "devedor" : null,
+    "setor" : "Caixa, contas a pagar, e outros",
+    "regiao" : "-",
+    "garantia" : "-",
+    "instrumento" : null,
+    "tipoInformado" : "",
+    "indexador" : "%CDI",
+    "taxa" : 100.0,
+    "valorMilhoes" : 222.5,
+    "percentualPl" : 13.5,
+    "origem" : {
+      "documentoId" : 1082759,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+      "pagina" : 12,
+      "x0" : 88.704,
+      "y0" : 311.89,
+      "x1" : 525.8728,
+      "y1" : 315.91
     },
-    {
-      "chave": "nativa",
-      "nome": "Nativa",
-      "valorMilhoes": 9.9,
-      "percentualPl": 0.6,
-      "linhas": [
-        {
-          "ordem": 47
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "agromave",
-      "nome": "Agromave",
-      "valorMilhoes": 9.3,
-      "percentualPl": 0.6,
-      "linhas": [
-        {
-          "ordem": 48
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "solubio",
-      "nome": "Solubio",
-      "valorMilhoes": 8.5,
-      "percentualPl": 0.5,
-      "linhas": [
-        {
-          "ordem": 51
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "usinasaojose",
-      "nome": "Usina São José",
-      "valorMilhoes": 7.1,
-      "percentualPl": 0.4,
-      "linhas": [
-        {
-          "ordem": 53
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "edsonignacio",
-      "nome": "Edson Ignácio",
-      "valorMilhoes": 5.1,
-      "percentualPl": 0.3,
-      "linhas": [
-        {
-          "ordem": 58
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "paranatex",
-      "nome": "Paranatex",
-      "valorMilhoes": 4.2,
-      "percentualPl": 0.3,
-      "linhas": [
-        {
-          "ordem": 59
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "santahelena",
-      "nome": "Santa Helena",
-      "valorMilhoes": 3.3,
-      "percentualPl": 0.2,
-      "linhas": [
-        {
-          "ordem": 61
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "fiagrolavoro",
-      "nome": "FIAGRO Lavoro",
-      "valorMilhoes": 2.3,
-      "percentualPl": 0.1,
-      "linhas": [
-        {
-          "ordem": 64
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "hortsoy",
-      "nome": "Hortsoy",
-      "valorMilhoes": 2.2,
-      "percentualPl": 0.1,
-      "linhas": [
-        {
-          "ordem": 65
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "cocari",
-      "nome": "Cocari",
-      "valorMilhoes": 1.8,
-      "percentualPl": 0.1,
-      "linhas": [
-        {
-          "ordem": 66
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    },
-    {
-      "chave": "primato",
-      "nome": "Primato",
-      "valorMilhoes": 0.9,
-      "percentualPl": 0.1,
-      "linhas": [
-        {
-          "ordem": 68
-        }
-      ],
-      "ativosNaCda": [
-        {
-          "confianca": "ALTA"
-        }
-      ]
-    }
-  ]
+    "situacao" : "CAIXA",
+    "par" : null,
+    "motivoSobra" : null,
+    "detalheSobra" : null
+  } ]
 }

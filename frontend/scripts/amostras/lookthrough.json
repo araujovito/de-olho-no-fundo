@@ -1,0 +1,62 @@
+[
+  {
+    "competencia": "2025-12",
+    "versaoVigente": 1,
+    "documentoRaiz": 1078776,
+    "geradoEm": "2026-01-12",
+    "coletadoEm": "2026-12-05T11:54:33.452729Z",
+    "versoes": [
+      {
+        "versao": 1,
+        "regra": "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL",
+        "conteudoSha256": "420abe81731285357c48f32120b1c508cfd8c84ebc7f1620ad70e5422c5d62b4",
+        "importadoEm": "2026-12-05T15:00:00Z"
+      }
+    ]
+  },
+  {
+    "competencia": "2026-03",
+    "versaoVigente": 1,
+    "documentoRaiz": 1157777,
+    "geradoEm": "2026-04-09",
+    "coletadoEm": "2026-12-05T11:54:35.096508Z",
+    "versoes": [
+      {
+        "versao": 1,
+        "regra": "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL",
+        "conteudoSha256": "403dedf0691552697f9906c3738c758a3933bd8a74ad2dd8dc1116b2b3f3621d",
+        "importadoEm": "2026-12-05T15:00:00Z"
+      }
+    ]
+  },
+  {
+    "competencia": "2026-06",
+    "versaoVigente": 1,
+    "documentoRaiz": 1243612,
+    "geradoEm": "2026-07-10",
+    "coletadoEm": "2026-12-05T11:54:36.735184Z",
+    "versoes": [
+      {
+        "versao": 1,
+        "regra": "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL",
+        "conteudoSha256": "9e9ef8d8b9eb8c101c43a86e8fe684513195ef3acf53104f19a5cb77b9a7b15e",
+        "importadoEm": "2026-12-05T15:00:00Z"
+      }
+    ]
+  },
+  {
+    "competencia": "2026-09",
+    "versaoVigente": 1,
+    "documentoRaiz": 1348746,
+    "geradoEm": "2026-10-09",
+    "coletadoEm": "2026-12-05T11:54:38.366925Z",
+    "versoes": [
+      {
+        "versao": 1,
+        "regra": "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL",
+        "conteudoSha256": "4ee35fd7cfc014c277d0d574f90dbf3c9618ab5700aa7a1e2bfc4a796e2c0fa5",
+        "importadoEm": "2026-12-05T15:00:00Z"
+      }
+    ]
+  }
+]

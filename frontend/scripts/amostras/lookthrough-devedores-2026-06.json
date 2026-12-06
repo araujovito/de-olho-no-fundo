@@ -1,33 +1,1147 @@
 {
-  "cnpjRaiz": "42479593000160",
-  "competencia": "2026-06",
-  "versao": {
-    "versao": 1
+  "cnpjRaiz" : "42479593000160",
+  "competencia" : "2026-06",
+  "versao" : {
+    "versao" : 1,
+    "regra" : "direta: posição da CDA do RURA11 ligada pela conciliação dele a uma linha do Relatório Gerencial; indireta: participação × posição do investido ligada pela conciliação do próprio investido (CDA × relatório dele, mesmo motor e tolerâncias); posição ligada a várias linhas repartida pelo valor impresso; devedor de gestoras diferentes somado só com nome normalizado igual",
+    "conteudoSha256" : "2f963c750fa16a9c9c733ec69689ee1df7c1e5423587422c6103d2847a5aaf00",
+    "importadoEm" : "2026-12-05T15:00:00Z",
+    "versaoLookThrough" : 1,
+    "versaoConciliacao" : 1
   },
-  "patrimonioLiquido": 1650484962.11,
-  "documentoCdaRaiz": 1243612,
-  "documentoRelatorioRaiz": 1244447,
-  "coletadoEmCdaRaiz": "2026-12-05T11:54:36.735184Z",
-  "diretaPorDevedor": {
-    "valor": 947502979.27,
-    "percentualDoPl": 57.41
+  "aviso" : "Devedor é o que o Relatório Gerencial da gestora informa, ligado à posição da CDA pela conciliação. O que não chega a um devedor aparece separado, com o motivo: nada é atribuído a devedor sem linha de relatório conciliada.",
+  "patrimonioLiquido" : 1.65048496211E9,
+  "documentoCdaRaiz" : 1243612,
+  "documentoRelatorioRaiz" : 1244447,
+  "coletadoEmCdaRaiz" : "2026-12-05T11:54:36.735184Z",
+  "diretaPorDevedor" : {
+    "valor" : 9.4750297927E8,
+    "percentualDoPl" : 57.41
   },
-  "indiretaPorDevedor": {
-    "valor": 0,
-    "percentualDoPl": 0.00
+  "indiretaPorDevedor" : {
+    "valor" : 0,
+    "percentualDoPl" : 0.0
   },
-  "diretaSemDevedor": {
-    "valor": 345014314.00,
-    "percentualDoPl": 20.90
+  "diretaSemDevedor" : {
+    "valor" : 3.45014314E8,
+    "percentualDoPl" : 20.9
   },
-  "indiretaAteEmissor": {
-    "valor": 77908679.77841035,
-    "percentualDoPl": 4.72
+  "indiretaAteEmissor" : {
+    "valor" : 7.790867977841035E7,
+    "percentualDoPl" : 4.72
   },
-  "naoDetalhada": {
-    "valor": 280058989.06158965,
-    "percentualDoPl": 16.97
+  "naoDetalhada" : {
+    "valor" : 2.8005898906158966E8,
+    "percentualDoPl" : 16.97
   },
-  "soma": 1650484962.11000000,
-  "somaIgualAoPl": true
+  "soma" : 1.65048496211E9,
+  "somaIgualAoPl" : true,
+  "numeroDeDevedores" : 44,
+  "devedores" : [ {
+    "posicao" : 1,
+    "chave" : "hohl",
+    "nome" : "Hohl",
+    "grafias" : [ "Hohl" ],
+    "direta" : 6.611692936E7,
+    "indireta" : 0,
+    "total" : 6.611692936E7,
+    "percentualDoPl" : 4.01,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Hohl",
+      "valor" : 6.611692936E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[5]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 3,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 2,
+    "chave" : "morroverde",
+    "nome" : "Morro Verde",
+    "grafias" : [ "Morro Verde" ],
+    "direta" : 5.281140199E7,
+    "indireta" : 0,
+    "total" : 5.281140199E7,
+    "percentualDoPl" : 3.2,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Morro Verde",
+      "valor" : 5.281140199E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[26]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 5,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 3,
+    "chave" : "lermen",
+    "nome" : "Lermen",
+    "grafias" : [ "Lermen" ],
+    "direta" : 4.429172794E7,
+    "indireta" : 0,
+    "total" : 4.429172794E7,
+    "percentualDoPl" : 2.68,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Lermen",
+      "valor" : 4.429172794E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[35]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 6,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 4,
+    "chave" : "frialto",
+    "nome" : "Frialto",
+    "grafias" : [ "Frialto" ],
+    "direta" : 4.276158844E7,
+    "indireta" : 0,
+    "total" : 4.276158844E7,
+    "percentualDoPl" : 2.59,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Frialto",
+      "valor" : 3.766905116E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 10,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    }, {
+      "devedorImpresso" : "Frialto",
+      "valor" : 5092537.28,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[10]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 56,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 5,
+    "chave" : "josedomingoslot",
+    "nome" : "José Domingos Lot",
+    "grafias" : [ "José Domingos Lot" ],
+    "direta" : 4.037516445E7,
+    "indireta" : 0,
+    "total" : 4.037516445E7,
+    "percentualDoPl" : 2.45,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "José Domingos Lot",
+      "valor" : 4.037516445E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[12]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 7,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 6,
+    "chave" : "avivaralimentos",
+    "nome" : "Avivar Alimentos",
+    "grafias" : [ "Avivar Alimentos" ],
+    "direta" : 3.785551471E7,
+    "indireta" : 0,
+    "total" : 3.785551471E7,
+    "percentualDoPl" : 2.29,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Avivar Alimentos",
+      "valor" : 3.785551471E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[47]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 9,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 7,
+    "chave" : "agronorte",
+    "nome" : "Agronorte",
+    "grafias" : [ "Agronorte" ],
+    "direta" : 3.685389463E7,
+    "indireta" : 0,
+    "total" : 3.685389463E7,
+    "percentualDoPl" : 2.23,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Agronorte",
+      "valor" : 3.685389463E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 11,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 8,
+    "chave" : "larcooperativa",
+    "nome" : "LAR Cooperativa",
+    "grafias" : [ "LAR Cooperativa" ],
+    "direta" : 3.564032283E7,
+    "indireta" : 0,
+    "total" : 3.564032283E7,
+    "percentualDoPl" : 2.16,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "LAR Cooperativa",
+      "valor" : 3.564032283E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[24]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 12,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 9,
+    "chave" : "agroavila",
+    "nome" : "Agro Ávila",
+    "grafias" : [ "Agro Ávila" ],
+    "direta" : 3.543416603E7,
+    "indireta" : 0,
+    "total" : 3.543416603E7,
+    "percentualDoPl" : 2.15,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Agro Ávila",
+      "valor" : 3.543416603E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[46]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 13,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 10,
+    "chave" : "agrosepac",
+    "nome" : "Agrosepac",
+    "grafias" : [ "Agrosepac" ],
+    "direta" : 3.424098631E7,
+    "indireta" : 0,
+    "total" : 3.424098631E7,
+    "percentualDoPl" : 2.07,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Agrosepac",
+      "valor" : 3.424098631E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[45]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 14,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 11,
+    "chave" : "tecohamelcher",
+    "nome" : "Tecoha - Melcher",
+    "grafias" : [ "Tecoha - Melcher" ],
+    "direta" : 3.357831329E7,
+    "indireta" : 0,
+    "total" : 3.357831329E7,
+    "percentualDoPl" : 2.03,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Tecoha - Melcher",
+      "valor" : 3.357831329E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[40]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 15,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 12,
+    "chave" : "comber",
+    "nome" : "Comber",
+    "grafias" : [ "Comber" ],
+    "direta" : 3.319251839E7,
+    "indireta" : 0,
+    "total" : 3.319251839E7,
+    "percentualDoPl" : 2.01,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Comber",
+      "valor" : 3.319251839E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[1]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 16,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 13,
+    "chave" : "impactobioenergia",
+    "nome" : "Impacto Bioenergia",
+    "grafias" : [ "Impacto Bioenergia" ],
+    "direta" : 3.206387936E7,
+    "indireta" : 0,
+    "total" : 3.206387936E7,
+    "percentualDoPl" : 1.94,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Impacto Bioenergia",
+      "valor" : 3.206387936E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[32]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 17,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 14,
+    "chave" : "jb",
+    "nome" : "JB",
+    "grafias" : [ "JB" ],
+    "direta" : 3.189384623E7,
+    "indireta" : 0,
+    "total" : 3.189384623E7,
+    "percentualDoPl" : 1.93,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "JB",
+      "valor" : 3.189384623E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 19,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 15,
+    "chave" : "coplana",
+    "nome" : "Coplana",
+    "grafias" : [ "Coplana" ],
+    "direta" : 2.976643208E7,
+    "indireta" : 0,
+    "total" : 2.976643208E7,
+    "percentualDoPl" : 1.8,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Coplana",
+      "valor" : 2.976643208E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[13]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 20,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 16,
+    "chave" : "horita",
+    "nome" : "Horita",
+    "grafias" : [ "Horita" ],
+    "direta" : 2.783805301E7,
+    "indireta" : 0,
+    "total" : 2.783805301E7,
+    "percentualDoPl" : 1.69,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Horita",
+      "valor" : 2.783805301E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[42]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 21,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 17,
+    "chave" : "coopintegrada",
+    "nome" : "Coop. Integrada",
+    "grafias" : [ "Coop. Integrada" ],
+    "direta" : 2.362759247E7,
+    "indireta" : 0,
+    "total" : 2.362759247E7,
+    "percentualDoPl" : 1.43,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Coop. Integrada",
+      "valor" : 2.362759247E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[41]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 23,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 18,
+    "chave" : "leal",
+    "nome" : "Leal",
+    "grafias" : [ "Leal" ],
+    "direta" : 2.302312039E7,
+    "indireta" : 0,
+    "total" : 2.302312039E7,
+    "percentualDoPl" : 1.39,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Leal",
+      "valor" : 2.302312039E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[29]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 24,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 19,
+    "chave" : "uisa",
+    "nome" : "UISA",
+    "grafias" : [ "UISA" ],
+    "direta" : 2.225594354E7,
+    "indireta" : 0,
+    "total" : 2.225594354E7,
+    "percentualDoPl" : 1.35,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "UISA",
+      "valor" : 2423512.81,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[17]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 12,
+      "linhaRelatorio" : 61,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    }, {
+      "devedorImpresso" : "UISA",
+      "valor" : 1.75934911E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[18]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 27,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    }, {
+      "devedorImpresso" : "UISA",
+      "valor" : 2238939.63,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[23]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 12,
+      "linhaRelatorio" : 64,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 20,
+    "chave" : "vilasboas",
+    "nome" : "Vilas Boas",
+    "grafias" : [ "Vilas Boas" ],
+    "direta" : 2.04365159E7,
+    "indireta" : 0,
+    "total" : 2.04365159E7,
+    "percentualDoPl" : 1.24,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Vilas Boas",
+      "valor" : 2.04365159E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[25]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 25,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 21,
+    "chave" : "solinftec",
+    "nome" : "Solinftec",
+    "grafias" : [ "Solinftec" ],
+    "direta" : 1.928074223E7,
+    "indireta" : 0,
+    "total" : 1.928074223E7,
+    "percentualDoPl" : 1.17,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Solinftec",
+      "valor" : 1.928074223E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[38]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 26,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 22,
+    "chave" : "nativamt",
+    "nome" : "Nativa MT",
+    "grafias" : [ "Nativa MT" ],
+    "direta" : 1.70709141E7,
+    "indireta" : 0,
+    "total" : 1.70709141E7,
+    "percentualDoPl" : 1.03,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Nativa MT",
+      "valor" : 1.70709141E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[27]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 29,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 23,
+    "chave" : "santacolomba",
+    "nome" : "Santa Colomba",
+    "grafias" : [ "Santa Colomba" ],
+    "direta" : 1.547396141E7,
+    "indireta" : 0,
+    "total" : 1.547396141E7,
+    "percentualDoPl" : 0.94,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Santa Colomba",
+      "valor" : 1.547396141E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[37]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 31,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 24,
+    "chave" : "terrafortecmaa",
+    "nome" : "Terra Forte (CMAA)",
+    "grafias" : [ "Terra Forte (CMAA)" ],
+    "direta" : 1.469146477E7,
+    "indireta" : 0,
+    "total" : 1.469146477E7,
+    "percentualDoPl" : 0.89,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Terra Forte (CMAA)",
+      "valor" : 1.469146477E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 34,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 25,
+    "chave" : "agrivale",
+    "nome" : "Agrivale",
+    "grafias" : [ "Agrivale" ],
+    "direta" : 1.372049433E7,
+    "indireta" : 0,
+    "total" : 1.372049433E7,
+    "percentualDoPl" : 0.83,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Agrivale",
+      "valor" : 1.372049433E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[6]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 36,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 26,
+    "chave" : "fertz",
+    "nome" : "Fertz",
+    "grafias" : [ "Fertz" ],
+    "direta" : 1.32428456E7,
+    "indireta" : 0,
+    "total" : 1.32428456E7,
+    "percentualDoPl" : 0.8,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Fertz",
+      "valor" : 1.32428456E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[15]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 37,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 27,
+    "chave" : "agrologica",
+    "nome" : "Agrológica",
+    "grafias" : [ "Agrológica" ],
+    "direta" : 1.311632299E7,
+    "indireta" : 0,
+    "total" : 1.311632299E7,
+    "percentualDoPl" : 0.79,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Agrológica",
+      "valor" : 1.311632299E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[28]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 38,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 28,
+    "chave" : "capal",
+    "nome" : "Capal",
+    "grafias" : [ "Capal" ],
+    "direta" : 1.290132217E7,
+    "indireta" : 0,
+    "total" : 1.290132217E7,
+    "percentualDoPl" : 0.78,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Capal",
+      "valor" : 1.290132217E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[20]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 39,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 29,
+    "chave" : "copagri",
+    "nome" : "Copagri",
+    "grafias" : [ "Copagri" ],
+    "direta" : 1.230527601E7,
+    "indireta" : 0,
+    "total" : 1.230527601E7,
+    "percentualDoPl" : 0.75,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Copagri",
+      "valor" : 1.230527601E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 40,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 30,
+    "chave" : "pedromerola",
+    "nome" : "Pedro Merola",
+    "grafias" : [ "Pedro Merola" ],
+    "direta" : 1.215974944E7,
+    "indireta" : 0,
+    "total" : 1.215974944E7,
+    "percentualDoPl" : 0.74,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Pedro Merola",
+      "valor" : 1.215974944E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[16]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 41,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 31,
+    "chave" : "cibra",
+    "nome" : "Cibra",
+    "grafias" : [ "Cibra" ],
+    "direta" : 1.069156226E7,
+    "indireta" : 0,
+    "total" : 1.069156226E7,
+    "percentualDoPl" : 0.65,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Cibra",
+      "valor" : 1.069156226E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/DEMAIS_N_CODIF[2]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 43,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 32,
+    "chave" : "dacalda",
+    "nome" : "Dacalda",
+    "grafias" : [ "Dacalda" ],
+    "direta" : 1.065941696E7,
+    "indireta" : 0,
+    "total" : 1.065941696E7,
+    "percentualDoPl" : 0.65,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Dacalda",
+      "valor" : 1.065941696E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[7]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 44,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 33,
+    "chave" : "tecnomyl",
+    "nome" : "Tecnomyl",
+    "grafias" : [ "Tecnomyl" ],
+    "direta" : 1.007197729E7,
+    "indireta" : 0,
+    "total" : 1.007197729E7,
+    "percentualDoPl" : 0.61,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Tecnomyl",
+      "valor" : 1.007197729E7,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 46,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 34,
+    "chave" : "fsbio",
+    "nome" : "FS Bio",
+    "grafias" : [ "FS Bio" ],
+    "direta" : 1.006387254E7,
+    "indireta" : 0,
+    "total" : 1.006387254E7,
+    "percentualDoPl" : 0.61,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "FS Bio",
+      "valor" : 8952747.15,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[33]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 50,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    }, {
+      "devedorImpresso" : "FS Bio",
+      "valor" : 1111125.39,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[43]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 12,
+      "linhaRelatorio" : 67,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 35,
+    "chave" : "nativa",
+    "nome" : "Nativa",
+    "grafias" : [ "Nativa" ],
+    "direta" : 9825733.77,
+    "indireta" : 0,
+    "total" : 9825733.77,
+    "percentualDoPl" : 0.6,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Nativa",
+      "valor" : 9825733.77,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[30]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 47,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 36,
+    "chave" : "alibem",
+    "nome" : "Alibem",
+    "grafias" : [ "Alibem" ],
+    "direta" : 9807576.1,
+    "indireta" : 0,
+    "total" : 9807576.1,
+    "percentualDoPl" : 0.59,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Alibem",
+      "valor" : 9807576.1,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/DEMAIS_N_CODIF[3]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 48,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 37,
+    "chave" : "solubio",
+    "nome" : "Solubio",
+    "grafias" : [ "Solubio" ],
+    "direta" : 9249416.47,
+    "indireta" : 0,
+    "total" : 9249416.47,
+    "percentualDoPl" : 0.56,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Solubio",
+      "valor" : 9249416.47,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[2]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 49,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 38,
+    "chave" : "itaueira",
+    "nome" : "Itaueira",
+    "grafias" : [ "Itaueira" ],
+    "direta" : 8465562.54,
+    "indireta" : 0,
+    "total" : 8465562.54,
+    "percentualDoPl" : 0.51,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Itaueira",
+      "valor" : 8465562.54,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 52,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 39,
+    "chave" : "usinasaojose",
+    "nome" : "Usina São José",
+    "grafias" : [ "Usina São José" ],
+    "direta" : 5899219.08,
+    "indireta" : 0,
+    "total" : 5899219.08,
+    "percentualDoPl" : 0.36,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Usina São José",
+      "valor" : 5899219.08,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[44]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 53,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 40,
+    "chave" : "edsonignacio",
+    "nome" : "Edson Ignácio",
+    "grafias" : [ "Edson Ignácio" ],
+    "direta" : 5056051.73,
+    "indireta" : 0,
+    "total" : 5056051.73,
+    "percentualDoPl" : 0.31,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Edson Ignácio",
+      "valor" : 5056051.73,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[4]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 11,
+      "linhaRelatorio" : 57,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 41,
+    "chave" : "paranatex",
+    "nome" : "Paranatex",
+    "grafias" : [ "Paranatex" ],
+    "direta" : 2920745.28,
+    "indireta" : 0,
+    "total" : 2920745.28,
+    "percentualDoPl" : 0.18,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Paranatex",
+      "valor" : 2920745.28,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[21]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 12,
+      "linhaRelatorio" : 59,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 42,
+    "chave" : "santahelena",
+    "nome" : "Santa Helena",
+    "grafias" : [ "Santa Helena" ],
+    "direta" : 2451719.36,
+    "indireta" : 0,
+    "total" : 2451719.36,
+    "percentualDoPl" : 0.15,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Santa Helena",
+      "valor" : 2451719.36,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[3]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 12,
+      "linhaRelatorio" : 60,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 43,
+    "chave" : "minerva",
+    "nome" : "Minerva",
+    "grafias" : [ "Minerva" ],
+    "direta" : 2372260.38,
+    "indireta" : 0,
+    "total" : 2372260.38,
+    "percentualDoPl" : 0.14,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Minerva",
+      "valor" : 2372260.38,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[19]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 12,
+      "linhaRelatorio" : 62,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  }, {
+    "posicao" : 44,
+    "chave" : "cocari",
+    "nome" : "Cocari",
+    "grafias" : [ "Cocari" ],
+    "direta" : 1946861.11,
+    "indireta" : 0,
+    "total" : 1946861.11,
+    "percentualDoPl" : 0.12,
+    "diretaDetalhe" : [ {
+      "devedorImpresso" : "Cocari",
+      "valor" : 1946861.11,
+      "documentoCda" : 1243612,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[22]",
+      "documentoRelatorio" : 1244447,
+      "pagina" : 12,
+      "linhaRelatorio" : 65,
+      "coletadoEm" : "2026-12-05T11:54:36.735184Z"
+    } ],
+    "indiretaPorFundo" : [ ]
+  } ],
+  "semDevedor" : [ {
+    "categoria" : "DIRETA_SEM_DEVEDOR",
+    "motivo" : "SEM_PAR_NO_RELATORIO",
+    "motivoDescricao" : "a conciliação não ligou a posição da CDA a uma linha do Relatório Gerencial",
+    "cnpjFundo" : "42479593000160",
+    "nomeFundo" : null,
+    "valor" : 3.6233940829E8,
+    "percentualDoPl" : 21.95,
+    "posicoes" : 8,
+    "documentosCda" : [ 1243612 ],
+    "documentoRelatorio" : 1244447,
+    "detalhes" : [ "CAIXA_E_EQUIVALENTES: título público, saldo ou derivativo: o relatório agrega esses itens nas linhas de caixa", "SEM_LINHA_NAS_TOLERANCIAS: nenhuma linha do relatório coube nas regras das cinco etapas" ]
+  }, {
+    "categoria" : "DIRETA_SEM_DEVEDOR",
+    "motivo" : "DIFERENCA_SALDO_PL",
+    "motivoDescricao" : "PL declarado menos a soma das posições da CDA do próprio fundo",
+    "cnpjFundo" : "42479593000160",
+    "nomeFundo" : null,
+    "valor" : -1.732509429E7,
+    "percentualDoPl" : -1.05,
+    "posicoes" : 1,
+    "documentosCda" : [ 1243612 ],
+    "documentoRelatorio" : null,
+    "detalhes" : [ "PL 1650484962.11 menos as posições da CDA" ]
+  }, {
+    "categoria" : "INDIRETA_ATE_EMISSOR",
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "cnpjFundo" : "58823628000177",
+    "nomeFundo" : "CAPSICUM FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO  AGRONEGOCIO I - FIAGRO-FII - RESP. LTDA",
+    "valor" : 5.655350110541003E7,
+    "percentualDoPl" : 3.43,
+    "posicoes" : 5,
+    "documentosCda" : [ 1290120 ],
+    "documentoRelatorio" : null,
+    "detalhes" : [ "a listagem guardada (43 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência" ]
+  }, {
+    "categoria" : "INDIRETA_ATE_EMISSOR",
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "cnpjFundo" : "51170105000120",
+    "nomeFundo" : "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+    "valor" : 8905789.54998307,
+    "percentualDoPl" : 0.54,
+    "posicoes" : 33,
+    "documentosCda" : [ 1281668 ],
+    "documentoRelatorio" : null,
+    "detalhes" : [ "a listagem guardada (84 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência" ]
+  }, {
+    "categoria" : "INDIRETA_ATE_EMISSOR",
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "cnpjFundo" : "51550112000157",
+    "nomeFundo" : "GOPLAN FIAGRO",
+    "valor" : 7278269.40993415,
+    "percentualDoPl" : 0.44,
+    "posicoes" : 35,
+    "documentosCda" : [ 1281374 ],
+    "documentoRelatorio" : null,
+    "detalhes" : [ "a listagem guardada (91 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência" ]
+  }, {
+    "categoria" : "INDIRETA_ATE_EMISSOR",
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "cnpjFundo" : "41197105000160",
+    "nomeFundo" : "MAV FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+    "valor" : 4078158.84407337,
+    "percentualDoPl" : 0.25,
+    "posicoes" : 16,
+    "documentosCda" : [ 1281667 ],
+    "documentoRelatorio" : null,
+    "detalhes" : [ "a listagem guardada (139 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência" ]
+  }, {
+    "categoria" : "INDIRETA_ATE_EMISSOR",
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "cnpjFundo" : "62161600000199",
+    "nomeFundo" : "VINCI CRÉDITO TERRAS AGRO FI NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO DE RESP LIMITADA",
+    "valor" : 1167027.29758116,
+    "percentualDoPl" : 0.07,
+    "posicoes" : 9,
+    "documentosCda" : [ 1281266 ],
+    "documentoRelatorio" : null,
+    "detalhes" : [ "a listagem guardada (21 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência" ]
+  }, {
+    "categoria" : "INDIRETA_ATE_EMISSOR",
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "cnpjFundo" : "54326875000107",
+    "nomeFundo" : "MÖBIUS JMS FIAGRO - DIREITOS CREDITÓRIOS DE RESPONSABILIDADE  LIMITADA",
+    "valor" : -74066.42857143,
+    "percentualDoPl" : 0.0,
+    "posicoes" : 9,
+    "documentosCda" : [ 1281263 ],
+    "documentoRelatorio" : null,
+    "detalhes" : [ "a listagem guardada (61 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência" ]
+  } ],
+  "naoDetalhadoPorMotivo" : [ {
+    "motivo" : "PL_INCOERENTE",
+    "descricao" : "o PL declarado pelo investido não sustenta a divisão proporcional",
+    "valor" : 2.3961322139E8,
+    "percentualDoPl" : 14.52
+  }, {
+    "motivo" : "POSICOES_RESTRITAS",
+    "descricao" : "posições com restrição na CDA, agregadas sem identificação",
+    "valor" : 1.898790664869735E7,
+    "percentualDoPl" : 1.15
+  }, {
+    "motivo" : "ITEM_NAO_CLASSIFICADO",
+    "descricao" : "posição de bloco ou código de aplicação que o leitor não classifica",
+    "valor" : 1.277349736661685E7,
+    "percentualDoPl" : 0.77
+  }, {
+    "motivo" : "CARTEIRA_NAO_DIVULGADA",
+    "descricao" : "o fundo investido não tem CDA ativa na competência",
+    "valor" : 6937435.3831561,
+    "percentualDoPl" : 0.42
+  }, {
+    "motivo" : "NAO_COLETADO",
+    "descricao" : "a CDA do fundo investido não foi coletada",
+    "valor" : 1758411.85103301,
+    "percentualDoPl" : 0.11
+  }, {
+    "motivo" : "DIFERENCA_SALDO_PL",
+    "descricao" : "parte do PL do investido que as posições declaradas não explicam",
+    "valor" : -11483.57791366,
+    "percentualDoPl" : 0.0
+  } ],
+  "investidos" : [ {
+    "cnpjFundo" : "41197105000160",
+    "nomeFundo" : "MAV FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+    "documentoCda" : 1281667,
+    "conciliado" : false,
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "detalhe" : "a listagem guardada (139 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência",
+    "documentoRelatorio" : null,
+    "perfil" : null
+  }, {
+    "cnpjFundo" : "51170105000120",
+    "nomeFundo" : "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+    "documentoCda" : 1281668,
+    "conciliado" : false,
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "detalhe" : "a listagem guardada (84 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência",
+    "documentoRelatorio" : null,
+    "perfil" : null
+  }, {
+    "cnpjFundo" : "51550112000157",
+    "nomeFundo" : "GOPLAN FIAGRO",
+    "documentoCda" : 1281374,
+    "conciliado" : false,
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "detalhe" : "a listagem guardada (91 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência",
+    "documentoRelatorio" : null,
+    "perfil" : null
+  }, {
+    "cnpjFundo" : "54326875000107",
+    "nomeFundo" : "MÖBIUS JMS FIAGRO - DIREITOS CREDITÓRIOS DE RESPONSABILIDADE  LIMITADA",
+    "documentoCda" : 1281263,
+    "conciliado" : false,
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "detalhe" : "a listagem guardada (61 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência",
+    "documentoRelatorio" : null,
+    "perfil" : null
+  }, {
+    "cnpjFundo" : "58823628000177",
+    "nomeFundo" : "CAPSICUM FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO  AGRONEGOCIO I - FIAGRO-FII - RESP. LTDA",
+    "documentoCda" : 1290120,
+    "conciliado" : false,
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "detalhe" : "a listagem guardada (43 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência",
+    "documentoRelatorio" : null,
+    "perfil" : null
+  }, {
+    "cnpjFundo" : "62161600000199",
+    "nomeFundo" : "VINCI CRÉDITO TERRAS AGRO FI NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO DE RESP LIMITADA",
+    "documentoCda" : 1281266,
+    "conciliado" : false,
+    "motivo" : "SEM_RELATORIO_GERENCIAL",
+    "motivoDescricao" : "o fundo investido não tem Relatório Gerencial ativo da competência no Fundos.NET",
+    "detalhe" : "a listagem guardada (21 documentos) não tem Relatório Gerencial ativo de 2026-06; nem de outra competência",
+    "documentoRelatorio" : null,
+    "perfil" : null
+  } ],
+  "ambiguos" : [ ]
 }

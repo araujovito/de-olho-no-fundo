@@ -1,0 +1,251 @@
+[ {
+  "competencia" : "2026-10",
+  "documento" : {
+    "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+    "documentoId" : 1385016,
+    "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1385016",
+    "competencia" : "2026-10",
+    "versao" : 1,
+    "status" : "AC",
+    "entregueEm" : "2026-11-13T22:14:00Z",
+    "coletadoEm" : "2026-12-05T12:05:40.02285Z",
+    "arquivoSha256" : "00e7d35cca28fa8bb1b5bb33953351c02040be588083abf7ba2d10370c4711a4"
+  },
+  "situacao" : "ACEITO",
+  "linhas" : 73,
+  "totalMilhoes" : 1637.5,
+  "temCda" : false,
+  "verificacoes" : [ {
+    "regra" : "escala-em-milhoes",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "total 1637.5 em R$ milhões"
+  }, {
+    "regra" : "leitura-relatorio",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "perfil itau-asset-rural: 73 linhas"
+  }, {
+    "regra" : "linhas-completas",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "todas com R$ e %PL"
+  }, {
+    "regra" : "soma-contra-total",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "soma 1637.73 − total 1637.5 = 0.23 (limite ±3.70)"
+  }, {
+    "regra" : "tabela-encontrada",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "73 linhas"
+  }, {
+    "regra" : "percentual-coerente",
+    "gravidade" : "INFORMATIVA",
+    "aprovada" : false,
+    "detalhe" : "Caixa, contas a pagar, e outros (linha 73): R$ 29.57 mi é 1.81% do total, impresso 4.01%"
+  } ],
+  "outrasVersoes" : [ ]
+}, {
+  "competencia" : "2026-09",
+  "documento" : {
+    "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+    "documentoId" : 1350030,
+    "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+    "competencia" : "2026-09",
+    "versao" : 1,
+    "status" : "AC",
+    "entregueEm" : "2026-10-14T22:14:00Z",
+    "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+    "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+  },
+  "situacao" : "ACEITO",
+  "linhas" : 71,
+  "totalMilhoes" : 1645.1,
+  "temCda" : true,
+  "verificacoes" : [ {
+    "regra" : "escala-em-milhoes",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "total 1645.1 em R$ milhões"
+  }, {
+    "regra" : "leitura-relatorio",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "perfil itau-asset-rural: 71 linhas"
+  }, {
+    "regra" : "linhas-completas",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "todas com R$ e %PL"
+  }, {
+    "regra" : "soma-contra-total",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "soma 1644.80 − total 1645.1 = -0.30 (limite ±3.60)"
+  }, {
+    "regra" : "tabela-encontrada",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "71 linhas"
+  }, {
+    "regra" : "percentual-coerente",
+    "gravidade" : "INFORMATIVA",
+    "aprovada" : false,
+    "detalhe" : "Leal (linha 24): R$ 19.4 mi é 1.18% do total, impresso 1.7%"
+  }, {
+    "regra" : "total-contra-pl-da-cda",
+    "gravidade" : "INFORMATIVA",
+    "aprovada" : true,
+    "detalhe" : "total 1645.1 − PL da CDA 1645.13 = -0.03"
+  } ],
+  "outrasVersoes" : [ ]
+}, {
+  "competencia" : "2026-06",
+  "documento" : {
+    "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+    "documentoId" : 1244447,
+    "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1244447",
+    "competencia" : "2026-06",
+    "versao" : 1,
+    "status" : "AC",
+    "entregueEm" : "2026-07-10T22:24:00Z",
+    "coletadoEm" : "2026-12-05T12:12:05.73172Z",
+    "arquivoSha256" : "c2f8c5c0caee77bbb18d75fafdba68e383383c79238cf54c7e88b2700b5a2d1e"
+  },
+  "situacao" : "ACEITO",
+  "linhas" : 69,
+  "totalMilhoes" : 1650.5,
+  "temCda" : true,
+  "verificacoes" : [ {
+    "regra" : "escala-em-milhoes",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "total 1650.5 em R$ milhões"
+  }, {
+    "regra" : "leitura-relatorio",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "perfil itau-asset-rural: 69 linhas"
+  }, {
+    "regra" : "linhas-completas",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "todas com R$ e %PL"
+  }, {
+    "regra" : "soma-contra-total",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "soma 1650.5 − total 1650.5 = 0.0 (limite ±3.50)"
+  }, {
+    "regra" : "tabela-encontrada",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "69 linhas"
+  }, {
+    "regra" : "total-contra-pl-da-cda",
+    "gravidade" : "INFORMATIVA",
+    "aprovada" : true,
+    "detalhe" : "total 1650.5 − PL da CDA 1650.48 = 0.02"
+  } ],
+  "outrasVersoes" : [ ]
+}, {
+  "competencia" : "2026-03",
+  "documento" : {
+    "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+    "documentoId" : 1164713,
+    "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1164713",
+    "competencia" : "2026-03",
+    "versao" : 1,
+    "status" : "AC",
+    "entregueEm" : "2026-04-15T22:34:00Z",
+    "coletadoEm" : "2026-12-05T12:12:00.259533Z",
+    "arquivoSha256" : "86db4ef9ada28a441ab42dba8e7a0c38f5ca6a86b111d9417c38dd1fafde671a"
+  },
+  "situacao" : "ACEITO",
+  "linhas" : 68,
+  "totalMilhoes" : 1651.4,
+  "temCda" : true,
+  "verificacoes" : [ {
+    "regra" : "escala-em-milhoes",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "total 1651.4 em R$ milhões"
+  }, {
+    "regra" : "leitura-relatorio",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "perfil itau-asset-rural: 68 linhas"
+  }, {
+    "regra" : "linhas-completas",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "todas com R$ e %PL"
+  }, {
+    "regra" : "soma-contra-total",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "soma 1651.2 − total 1651.4 = -0.2 (limite ±3.45)"
+  }, {
+    "regra" : "tabela-encontrada",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "68 linhas"
+  }, {
+    "regra" : "total-contra-pl-da-cda",
+    "gravidade" : "INFORMATIVA",
+    "aprovada" : true,
+    "detalhe" : "total 1651.4 − PL da CDA 1651.45 = -0.05"
+  } ],
+  "outrasVersoes" : [ ]
+}, {
+  "competencia" : "2025-12",
+  "documento" : {
+    "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+    "documentoId" : 1082759,
+    "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+    "competencia" : "2025-12",
+    "versao" : 2,
+    "status" : "AC",
+    "entregueEm" : "2026-01-14T22:15:00Z",
+    "coletadoEm" : "2026-12-05T12:11:54.917779Z",
+    "arquivoSha256" : "a76a7e704fdfed01306df9917e0a4bf8a9f00292a5da524427aa554e4fd67b68"
+  },
+  "situacao" : "ACEITO",
+  "linhas" : 69,
+  "totalMilhoes" : 1649.3,
+  "temCda" : true,
+  "verificacoes" : [ {
+    "regra" : "escala-em-milhoes",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "total 1649.3 em R$ milhões"
+  }, {
+    "regra" : "leitura-relatorio",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "perfil itau-asset-rural: 69 linhas"
+  }, {
+    "regra" : "linhas-completas",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "todas com R$ e %PL"
+  }, {
+    "regra" : "soma-contra-total",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "soma 1649.4 − total 1649.3 = 0.1 (limite ±3.50)"
+  }, {
+    "regra" : "tabela-encontrada",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "69 linhas"
+  }, {
+    "regra" : "total-contra-pl-da-cda",
+    "gravidade" : "INFORMATIVA",
+    "aprovada" : true,
+    "detalhe" : "total 1649.3 − PL da CDA 1649.33 = -0.03"
+  } ],
+  "outrasVersoes" : [ ]
+} ]
