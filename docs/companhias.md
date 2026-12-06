@@ -74,7 +74,7 @@ Uma 3.01 com outra descrição, ou com duas descrições, deixa o plano "não id
 localizado". Não aconteceu nas 307.
 
 Algumas companhias do setor financeiro do cadastro entregam no plano de empresas (Porto Seguro, Caixa Seguridade,
-Qualicorp, Wiz, Itaúsa, B3, entre outras). Nelas os números aparecem como declarados, porque as contas existem.
+Qualicorp, Wiz, B3, entre outras). Nelas os números aparecem como declarados, porque as contas existem.
 
 ### Contas
 
