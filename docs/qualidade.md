@@ -198,3 +198,17 @@ docker run --rm -v "$PWD/backend":/app -w /app -v deolho-fundo-m2:/root/.m2 \
 
 Para comparar com `STRONGER` sem mexer no limite, troque o mutador no `pom.xml` só na cópia local e passe
 `-DreportsDirectory=target/pit-stronger` para não sobrescrever o relatório.
+
+### Terceira rodada: companhias abertas (06/12/2026)
+
+O pacote `companhia` (critério do universo, leitura do cadastro e da DFP, camada larga e cálculos; ver
+[companhias.md](companhias.md)) entrou nas classes e nos testes mutados. Ele não depende de Spring, banco nem HTTP
+(regra `companhiaSoJavaPuro` do `ArquiteturaTest`), então roda inteiro no PITest; quem grava e serve (`Companhias`,
+`CompanhiasCvm`) fica na raiz e é coberto pelo `CompanhiasApiIT`.
+
+Na primeira medição completa o pacote teve 175 de 181 mutantes mortos (96,7%): sobreviviam as regras de código de
+conta (uma conta com a descrição certa e o código errado) e a situação de dois tipos de número. Com os testes
+`codigoErradoComDescricaoCertaNaoEReconhecido` e `situacaoDeCadaTipoDeNumero`, ficou em **181 de 181 (100%)**. O total
+do projeto, medido com o pacote novo antes desses dois testes, foi de 1.664 de 1.767 (94,2%); a rodada com os dois
+testes foi feita só no pacote, então o total esperado, 1.670 de 1.767 (94,5%), é uma conta, não uma medição. O limite
+de 92% não mudou.
