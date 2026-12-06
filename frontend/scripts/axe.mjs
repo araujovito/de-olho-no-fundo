@@ -9,7 +9,7 @@
 //
 // Uso (da pasta frontend/): CHROME_PATH=/usr/bin/google-chrome node scripts/axe.mjs http://127.0.0.1:3000 [rotas]
 //   rotas: separadas por vírgula; padrão, todas as do site. "/minha-lista+itens" é /minha-lista com uma lista fictícia
-//   já guardada no localStorage (os três fundos cobertos e uma companhia inventada), para o axe ver os painéis e não só
+//   já guardada no localStorage (os três fundos cobertos e uma companhia do recorte de teste), para o axe ver os painéis e não só
 //   o estado vazio. Sem Chromium, NAVEGADOR=firefox CHROME_PATH=/usr/bin/firefox usa o Firefox (WebDriver BiDi).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -25,7 +25,8 @@ if (!lista) ROTAS.push('/companhias', '/companhias/33000167000101', '/companhias
 const LISTA_FICTICIA = JSON.stringify({ versao: 1, itens: [
   { tipo: 'fundo', cnpj: '42479593000160', rotulo: 'RURA11' }, { tipo: 'fundo', cnpj: '41745701000137', rotulo: 'KNCA11' },
   { tipo: 'fundo', cnpj: '43741189000186', rotulo: 'XPAG11' },
-  { tipo: 'companhia', cnpj: 'FICT1C1A000155', rotulo: 'Companhia Fictícia S.A.' }] });
+  // companhia: a de maior ativo total do plano de empresas no recorte de teste da CVM (critério de docs/companhias.md)
+  { tipo: 'companhia', cnpj: '33000167000101', rotulo: 'PETRÓLEO BRASILEIRO S.A. - PETROBRAS' }] });
 // Figuras (svg role="img") que cada rota precisa ter com a API de amostras, em cada tela. Rota fora da lista: só o
 // teste de aviso de erro.
 const FIGURAS = { '/': 5, '/devedores': 10, '/devedor/hohl': 1, '/divergencias': 1, '/historico': 1, '/lookthrough': 1,
