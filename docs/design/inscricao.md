@@ -119,8 +119,10 @@ Geradas da URL pública em 06/12/2026, em `~/Documents/de-olho-no-fundo-capturas
 | `awwwards-4-divergencias.png` | Livro de divergências |
 | `awwwards-5-comparador.png` | Comparador dos três Fiagros |
 | `awwwards-6-celular.png` | Três telas de celular: home, devedor, carteira |
+| `awwwards-video.mp4` | 33 s, 1600 × 1200, 30 fps, H.264: home e três perguntas, "ver origem" abrindo em `/devedores`, look-through, comparador. Gerado quadro a quadro (Chromium headless + ffmpeg); roteiro em `roteiro-do-video.mjs`, na mesma pasta |
 
-Pendências antes de enviar: vídeo (recomendado pela Awwwards) e teste com leitor de tela (passo 5 abaixo).
+Pendência antes de enviar: teste com leitor de tela (passo 5 abaixo). A montagem do celular foi refeita depois da correção
+da linha do tempo do devedor (`ce80330`), que sobrepunha o rótulo final à palavra da lacuna.
 
 ## Categorias sugeridas
 
