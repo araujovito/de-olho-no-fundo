@@ -1,8 +1,14 @@
 # Publicação na AWS
 
-**Situação (05/12/2026): preparada, não publicada.** O Terraform (`infra/`) passa em `terraform fmt -check` e
-`terraform validate`, e o `compose.aws.yaml` foi subido e usado para importar dados nesta máquina. Nada foi criado na
-AWS. A medição de memória na instância do De Olho no Deputado está **pendente** (seção 1.4).
+**Situação (06/12/2026): publicada** em <https://dtzljvdhpfcyx.cloudfront.net>, na opção B (t3.small própria,
+`i-06c3cc8afa2b40ebe`). O `apply` criou os 12 recursos previstos; depois entrou o alerta de orçamento (13º). A instância
+do De Olho no Deputado foi **desligada** (`stop-instances`), não apagada: disco e IPv4 dela seguem cobrados (~US$ 5,25
+por mês) e ela volta com `aws ec2 start-instances`. A medição de memória da seção 1.4 não foi feita; com o Deputado
+desligado, ela só importa se os dois voltarem a dividir uma máquina.
+
+Conferido após a publicação: `canonical` com o endereço do CloudFront; o IP da instância não responde de fora (grupo de
+segurança); carga inicial pelo Run Command do SSM com o mesmo resultado do uso local (série FII de 02/2022 a 10/2026,
+60 documentos do Fundos.NET baixados, 6 CDAs importadas, nenhuma recusa ou falha).
 
 Conta: projeto AWS do plano gratuito, região única `us-east-2` para tudo o que é regional. CloudFront é global e pode
 ser usado. Nada de Lambda@Edge, StackSets nem replicação entre regiões.
