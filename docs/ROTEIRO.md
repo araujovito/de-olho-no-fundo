@@ -155,6 +155,41 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 - [ ] Post no LinkedIn só após aprovação do rascunho pelo Vitor.
 - **Pronto quando:** o site está no ar, o Vitor compartilha o link e o post sai.
 
+### Fase 8: FIIs de papel, outros fundos (nova, 06/12/2026)
+**Responsáveis:** Eng. de Dados + Eng. de Documentos + Backend + Frontend + QA
+
+O projeto passa do RURA11 para os maiores FIIs de papel. A diferença de fundo: esses fundos não entregam CDA, mas o **informe trimestral de FII da CVM** traz cada CRI com o **código**, e o relatório gerencial da Kinea também traz. Com a chave comum, a ligação é pelo código, e as etapas por taxa e valor do RURA11 deixam de ser o caminho principal. Investigação e motor: [fiis-de-papel.md](fiis-de-papel.md). Extração: [metodologia-extracao.md](metodologia-extracao.md).
+
+- [x] **Investigação no KNCR11** (mar, jun e set/2026; 06/12/2026). Pelo código, liga 94,8%, 94,6% e 96,6% do valor CRI/CRA do informe; o que não liga é sobretudo compromissada lastreada em CRI. Em mar e jun, todo código ligado fica dentro do arredondamento do relatório, exceto quatro divergências persistentes (HSLG, Autonomy, Concórdia e RBR Log, com o relatório entre 1,3× e 2× o informe) e um par repartido de outro jeito entre dois códigos (EZ Tower, mar). Em set, 60 posições têm a mesma razão relatório ÷ informe (mediana 1,00178): uma diferença de data de cálculo, não de posição. Também em set, a família JFL e o HGBS Araraquara (R$ 483,6 mi) estão no relatório e não no informe.
+- [x] **Motor de conciliação por código, com tranches** (`carteira.fii`, 06/12/2026). Um código com várias linhas no relatório (CashMe 180: sênior CDI e outra tranche em IPCA) tem os lotes do informe repartidos entre as linhas. Cada lote vai para uma linha só, e fica a repartição que fecha mais linhas e, empatando, a de menor diferença. Acima de 4.096 combinações, o grupo é comparado pela soma, com motivo, sem exceção. Classes:
+  - igual (arredondamento do relatório, sem parâmetro);
+  - deslocamento comum, medido no próprio documento;
+  - repartição entre códigos do mesmo devedor;
+  - diverge;
+  - sem lote no informe;
+  - para os lotes sem linha: compromissada ou código fora do relatório.
+
+  Testes: 27 exemplos com os números reais, 3 propriedades (jqwik) e o pacote no PITest do CI.
+- [x] **Metodologia de extração** (06/12/2026): leitura do informe (código pelo emissor, lotes sem somar, compromissada, versões) e do relatório (perfil `PorColunas` da Kinea para CRI, conferido em set/2026 e aplicado a mar e jun sem ajuste: as três passam na soma contra o Total), verificações bloqueantes e informativas, e as mudanças que o extrator precisa.
+- [ ] **Extrator:** `Linha` com código; coluna de ordem sem título; verificações `ordem-continua` e `codigo-nas-linhas-de-titulo`; perfil `kinea-cri` em `PerfilTabela`; arquivos de referência dos três trimestres do KNCR11 (um teste falha se uma linha sumir).
+- [ ] **Informe trimestral com código:** estender a leitura de `InformeFiiCvm` aos fundos da Fase 8, com o código e a origem de cada lote; verificações `codigos-lidos` e `cri-contra-informe-mensal` (no KNCR11 a diferença é estável, −100 R$ mi, e fica registrada como informativa).
+- [ ] **Persistência e API por fundo:** hoje as rotas são `/api/fundos/rura11/...`. Migração com o fundo como chave nas tabelas novas; `GET /api/fundos/{ticker}/conciliacao-por-codigo[/{AAAA-MM}]` com grupos, tranches, classes, lotes sem linha e o deslocamento medido, cada número com a origem. Versões como na Fase 4: o mesmo conteúdo não grava; regra ou documento novo vira versão nova.
+- [ ] **Site com vários fundos:** página de entrada com a lista; rotas `/fundos/{ticker}/...`, com o RURA11 como um fundo entre outros (as rotas atuais redirecionam); por fundo, a carteira com devedor, a classe de cada diferença em redação neutra ("o relatório informa X; o informe da CVM informa Y") e a explicação do deslocamento quando houver.
+- [ ] **Ordem dos fundos.** 1ª leva, Kinea: KNCR11, KNIP11, KNHY11, KNUQ11 e KNSC11. O layout é conferido fundo a fundo, não presumido. 2ª, MXRF11 (1,6 milhão de cotistas; outra gestora, perfil novo). Depois, uma gestora por vez, pelo ranking de [fiis-de-papel.md](fiis-de-papel.md).
+- [ ] **Divergências persistentes:** procurar uma terceira fonte para as quatro do KNCR11 (a DF anual do fundo lista os CRIs, como a do RURA11 serviu de gabarito); registrar o que ela disser, inclusive se não decidir.
+- [ ] **Parâmetros do deslocamento fora da amostra:** faixa de 0,15%, limite de 1%, mínimo de 10 posições e fração mínima de 25%, calibrados só em set/2026 do KNCR11. Aplicar sem reajuste a outro fundo da Kinea e aos outros trimestres, e registrar o resultado em [fiis-de-papel.md](fiis-de-papel.md).
+- **Pronto quando:**
+  - os cinco fundos da Kinea passam na autoverificação em todos os trimestres de 2026 com informe;
+  - em cada trimestre, ≥ 94% do valor CRI/CRA do informe está ligado pelo código (patamar do KNCR11: 94,6 a 96,6%);
+  - toda tranche fora de "igual" aparece com a classe e os dois valores;
+  - os parâmetros do deslocamento foram avaliados fora da amostra;
+  - o site mostra os cinco fundos e o RURA11 com a mesma proveniência (documento, página e linha; arquivo e linha do CSV).
+- **Riscos próprios:**
+  - fundos da mesma gestora com layouts diferentes;
+  - o arquivo anual da CVM só guarda a última versão do informe;
+  - o Fundos.NET pode mudar sem aviso;
+  - mais fundos na mesma t3.small (hoje ~640 MB usados de 1,9 GB). Medir a memória depois da 1ª leva antes de pensar em outra instância.
+
 ---
 
 ## 5. Fontes de dados
@@ -204,17 +239,20 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 
 - **Detector "relatório × CDA" para os 37 Fiagros abertos:** quanto de cada carteira é rastreável e onde as fontes divergem. É o achado com mais potencial de virar texto público.
 - Alerta quando um devedor, uma securitizadora ou um fundo investido publica fato relevante (ligação com o `radar-cvm`).
-- Perfis de layout para outras gestoras.
+- Perfis de layout para outras gestoras (para os FIIs de papel, entrou na Fase 8).
 - Fundos de crédito comuns (Informe Diário + CDA da CVM), com a mesma página.
 - Indicador de concentração e de provisão ao longo do tempo, sem nota própria.
 - [x] **Tipo de título na carteira (CRA, CPR e outros), visível e buscável.** Feito em 06/12/2026: a Tabela C do padrão XML da CDA 3.0 da CVM ([fontes.md](fontes.md)) traduz `COD_TP_ATIV` em `carteira.cda.TipoDeAtivo`; a API da carteira devolve `tipoAtivo: {codigo, nome}` em cada posição (nulo sem código; nome nulo fora da tabela); a página mostra o tipo e a busca por "CRA" encontra os CRAs. Sobrou: conferir os códigos de aplicação (`COD_TP_APLIC`) observados contra o mesmo padrão.
 
 ## 10. Próxima ação
 
-Atualizado em 06/12/2026. As Fases 0 a 6 estão entregues e o site está no ar; o que falta é da Fase 7 e decisões do Vitor.
+Atualizado em 06/12/2026. As Fases 0 a 6 estão entregues e o site está no ar. A Fase 7 depende do Vitor. A Fase 8 (FIIs de papel) tem a investigação, o motor e a metodologia prontos.
 
-1. **Vitor:** aprovar (ou ajustar) o rascunho do post no LinkedIn; só depois ele sai.
-2. **Vitor:** ensaiar a demo de 5 minutos do `README.md` contra o site publicado.
-3. **Vitor:** teste com leitor de tela (NVDA ou Orca) e, depois, a inscrição na Awwwards (US$ 65, alvo Honorable Mention), com o kit de [design/inscricao.md](design/inscricao.md).
-4. **Vitor (P.O.):** escolher a fonte para os devedores dentro dos Fiagros investidos, ou deixar a indireta parada no emissor ([lookthrough.md](lookthrough.md#pendências)).
-5. **Depois:** o detector "relatório × CDA" para os Fiagros abertos (seção 9), o item com mais potencial de virar texto público.
+1. **Fase 8, extrator:** código na `Linha`, coluna de ordem, `ordem-continua` e perfil `kinea-cri`, com os arquivos de referência do KNCR11.
+2. **Fase 8, informe trimestral com código** e verificações; depois, persistência e API por fundo.
+3. **Fase 8, site com vários fundos**, começando pelo KNCR11 ao lado do RURA11.
+4. **Vitor:** aprovar (ou ajustar) o rascunho do post no LinkedIn; só depois ele sai.
+5. **Vitor:** ensaiar a demo de 5 minutos do `README.md` contra o site publicado.
+6. **Vitor:** teste com leitor de tela (NVDA ou Orca) e, depois, a inscrição na Awwwards (US$ 65, alvo Honorable Mention), com o kit de [design/inscricao.md](design/inscricao.md).
+7. **Vitor (P.O.):** escolher a fonte para os devedores dentro dos Fiagros investidos, ou deixar a indireta parada no emissor ([lookthrough.md](lookthrough.md#pendências)).
+8. **Pendência técnica:** a propriedade `historicoSemRelacaoComACarteiraNaoMudaNada` (conciliação do RURA11) às vezes sorteia um caso acima do teto de 65.536 combinações de cotas, e o motor lança exceção. O CI pode falhar de vez em quando sem mudança de código. O caso que falhou foi guardado fora do repositório, numa pasta temporária. Decidir se o teste limita o sorteio ou se o motor passa a comparar pela soma acima do teto, como faz o motor da Fase 8.
