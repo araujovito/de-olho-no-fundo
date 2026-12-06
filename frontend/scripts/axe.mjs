@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const [base = 'http://127.0.0.1:3000', lista] = process.argv.slice(2);
 const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/divergencias', '/carteira', '/historico',
-  '/lookthrough', '/comparador', '/sobre', '/en/about', '/pagina-que-nao-existe'];
+  '/lookthrough', '/comparador', '/risco', '/sobre', '/en/about', '/pagina-que-nao-existe'];
 const TELAS = [['computador', 1366, 900, false], ['celular', 390, 844, true]];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
