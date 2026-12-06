@@ -6,6 +6,7 @@ import { competencia, emissores, linkPagina, milhoes, pontos } from '../devedore
 import { metadados } from '../metadados.mjs';
 import { baseDosCasos, casos, fonteDaPosicao, linhasDoPainel, relatorios, situacoes } from '../risco.mjs';
 import estilos from './painel.module.css';
+import Cenarios from './Cenarios';
 
 export const dynamic = 'force-dynamic';
 export const metadata = metadados({
@@ -18,7 +19,7 @@ export default async function PainelDeCredito() {
   const { exposicao } = await carregarExposicao();
   const linhas = linhasDoPainel(exposicao);
   const fonteOutubro = linkPagina({ documentoId: relatorios[baseDosCasos], pagina: 4 });
-  return <Moldura secoes={[['#casos-credito', 'Casos em acompanhamento'], ['#carteira-credito', 'Exposição'], ['#proximos-sinais', 'Próximos sinais']]}>
+  return <Moldura secoes={[['#casos-credito', 'Casos em acompanhamento'], ['#carteira-credito', 'Exposição'], ['#cenarios', 'Choques externos'], ['#proximos-sinais', 'Próximos sinais']]}>
     <div className="produto">
       <p className="tipo">RURA11 · monitoramento de crédito</p>
       <h1>Painel de crédito</h1>
@@ -68,6 +69,7 @@ export default async function PainelDeCredito() {
         </TabelaDados>
       </> : <Aviso>O relatório da carteira não está disponível nesta conexão. Os cartões acima continuam com a data e a fonte próprias; eles não substituem a carteira.</Aviso>}
     </section>
+    <Cenarios />
     <section className="secao" id="proximos-sinais" aria-labelledby="titulo-sinais">
       <h2 id="titulo-sinais">O que observar nos próximos meses</h2>
       <ul>
