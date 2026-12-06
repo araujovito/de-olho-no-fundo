@@ -286,7 +286,7 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 Atualizado em 06/12/2026 (v4). As Fases 0 a 6 estão entregues e o site está no ar. A Fase 7 depende do Vitor. A Fase 9 é a prioridade; a Fase 8 tem investigação, motor e metodologia prontos e espera.
 
 1. **Fase 9, gráficos:** paleta validada e hover/foco em todos os gráficos.
-2. **Fase 9, painel de risco:** o painel do fundo está no main (`/risco`, revisado contra as cartas de set e out/2026); falta validar com a API real e fazer o painel de companhia.
+2. **Fase 9, painel de risco:** o painel do fundo está no main (`/risco`, revisado contra as cartas de set e out/2026); falta validar com a API real e fazer o painel de companhia. Para a agenda de 90 dias, usar o [caso Nativa](painel-credito.md#caso-de-aceite-da-agenda-nativa-cra022008c4) como teste: renegociação condicional não confirma data de pagamento.
 3. **Fase 9, Minha lista:** feita para fundos (`/minha-lista`); o botão de companhia entra com a API das companhias.
 4. **Fase 9, universo e camada larga** das 307 companhias, conferida numa amostra.
 5. **Vitor:** aprovar (ou ajustar) o rascunho do post no LinkedIn; só depois ele sai.
