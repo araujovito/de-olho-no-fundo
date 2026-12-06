@@ -6,7 +6,7 @@ Por isso a conciliação pública não usa uma CDA que marque qualquer posição
 mesmo que o prazo indicado já tenha passado. O relatório gerencial, quando aceito e público,
 continua disponível sem vínculo com os ativos daquela CDA.
 
-A migração V11 preserva, mas deixa fora das rotas públicas, versões anteriores de conciliação,
+A migração V12 preserva, mas deixa fora das rotas públicas, versões anteriores de conciliação,
 exposição consolidada por devedor e rastreabilidade do comparador. Mesmo pedir explicitamente
 o número da versão não as libera. Reexecutar a conciliação gera novas versões a partir dos
 documentos elegíveis; a exposição consolidada exige tanto conciliação quanto look-through aptos.
@@ -14,7 +14,7 @@ A conciliação de fundos investidos e o comparador também ignoram CDAs restrit
 
 ## Validação antes de publicar
 
-1. Fazer backup e testar a restauração em banco isolado. Aplicar V11 fora de produção.
+1. Fazer backup e testar a restauração em banco isolado. Aplicar V12 fora de produção.
 2. Rodar `scripts/importar-conciliacao.sh`, depois `scripts/importar-lookthrough.sh` com
    a coleta existente, e recalcular o comparador conforme o guia de deploy.
 3. Verificar conciliação, divergências, comparador e exposição por devedor com CDAs conhecidas;
