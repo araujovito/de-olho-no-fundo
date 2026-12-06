@@ -212,3 +212,11 @@ conta (uma conta com a descrição certa e o código errado) e a situação de d
 do projeto, medido com o pacote novo antes desses dois testes, foi de 1.664 de 1.767 (94,2%); a rodada com os dois
 testes foi feita só no pacote, então o total esperado, 1.670 de 1.767 (94,5%), é uma conta, não uma medição. O limite
 de 92% não mudou.
+
+### Quarta rodada: ITR e IPE (06/12/2026)
+
+Com as regras do ITR (`Formulario`, `PeriodosItr`, `CamadaTrimestral`, `ExtratorTrimestre`) e a leitura do IPE
+(`LeitorIpe`, `DocumentoIpe`) no pacote `companhia`, a medição completa deu **240 de 241 (99,6%)** no pacote e
+**1.733 de 1.827 (94,9%)** no projeto. O sobrevivente era a escolha das colunas exigidas pela DFP no `LeitorDfp` (sem
+teste que lesse uma DFP sem as colunas de período do ITR); o caso entrou no `LeitorItrTest`, e a rodada depois dele
+não foi repetida, então os 241 de 241 esperados são uma conta, não uma medição. O limite de 92% não mudou.
