@@ -149,7 +149,7 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 ### Fase 7: Publicação e portfólio (v2, Fase 5)
 **Responsáveis:** DevOps + P.O. + QA
 - [x] Condições de reutilização e atribuição de cada fonte registradas antes de publicar. **Feito:** `docs/fontes.md`, "Condições de reutilização e atribuição" (consultadas em 05/12/2026: ODbL da CVM com o texto de atribuição, que está no rodapé e na seção de fontes da página; Fundos.NET sem licença declarada, tratado pela leitura mais restrita) e "Preço de bolsa" (B3 não permite publicar).
-- [ ] Publicação na AWS reaproveitando o desenho do De Olho no Deputado (Terraform, EC2 pequena com Compose, CloudFront). Avaliar se os dois projetos cabem na mesma instância. Plano gratuito e alerta de orçamento não travam a cobrança.
+- [x] Publicação na AWS reaproveitando o desenho do De Olho no Deputado (Terraform, EC2 pequena com Compose, CloudFront). Avaliar se os dois projetos cabem na mesma instância. Plano gratuito e alerta de orçamento não travam a cobrança. **Feito em 06/12/2026:** <https://dtzljvdhpfcyx.cloudfront.net>, t3.small própria (a medição para dividir com o Deputado não foi feita; o Vitor preferiu desligar o Deputado, que segue com disco e IP cobrados), carga completa conferida contra o uso local, alerta de orçamento de US$ 35 contando o gasto antes do crédito. Lighthouse e axe medidos na URL pública ([design/inscricao.md](design/inscricao.md#medido-na-url-pública-06122026)). Detalhes em [deploy-aws.md](deploy-aws.md).
 - [x] README com diagrama, a tabela de conciliação por trimestre, o livro de divergências como exemplo e evidência do CI. **Feito:** `README.md`, seção "Arquitetura" (selo do workflow `ci.yml` e diagrama em Mermaid), "Conciliação por trimestre: Relatório Gerencial × CDA" e "Exemplo do livro de divergências".
 - [ ] Demo de entrevista em 5 minutos: (1) reimportar sem duplicar; (2) extrair o PDF e mostrar a autoverificação barrando um layout quebrado; (3) a conciliação ligando "Hohl" a um CRA da True Securitizadora; (4) uma divergência com os dois documentos lado a lado. **Roteiro escrito** no `README.md` ("Demo de entrevista (5 minutos)"); falta o Vitor ensaiar e apresentar.
 - [ ] Post no LinkedIn só após aprovação do rascunho pelo Vitor.
@@ -210,6 +210,10 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 
 ## 10. Próxima ação
 
-1. **Vitor:** entregar este roteiro ao Thoth e aprovar (ou ajustar) a nova ordem das fases.
-2. **Thoth:** ~~fechar a Fase 0 (Compose, publicação, CI verde) e a homologação da Fase 1~~ feito em 05/12/2026 (ver Fases 0 e 1).
-3. **Eng. de Dados:** primeira tarefa da Fase 2, registrar as condições de uso do Fundos.NET e coletar os quatro trimestres de CDA e os relatórios correspondentes.
+Atualizado em 06/12/2026. As Fases 0 a 6 estão entregues e o site está no ar; o que falta é da Fase 7 e decisões do Vitor.
+
+1. **Vitor:** aprovar (ou ajustar) o rascunho do post no LinkedIn; só depois ele sai.
+2. **Vitor:** ensaiar a demo de 5 minutos do `README.md` contra o site publicado.
+3. **Vitor:** teste com leitor de tela (NVDA ou Orca) e, depois, a inscrição na Awwwards (US$ 65, alvo Honorable Mention), com o kit de [design/inscricao.md](design/inscricao.md).
+4. **Vitor (P.O.):** escolher a fonte para os devedores dentro dos Fiagros investidos, ou deixar a indireta parada no emissor ([lookthrough.md](lookthrough.md#pendências)).
+5. **Depois:** o detector "relatório × CDA" para os Fiagros abertos (seção 9), o item com mais potencial de virar texto público.
