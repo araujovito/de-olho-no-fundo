@@ -24,6 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li><b>Leitura</b> ({@code carteira.cda}, {@code carteira.relatorio}): transforma XML e PDF em tipos Java.</li>
  *   <li><b>Domínio</b> (todo pacote em {@code carteira} que não é leitura: hoje {@code carteira.conciliacao} e os
  *       tipos comuns de {@code carteira}). Um pacote novo, como {@code carteira.lookthrough}, entra aqui sem ajuste.</li>
+ *   <li><b>Companhias</b> ({@code companhia}): critério do universo, leitura dos CSVs da CVM já decodificados e regras
+ *       da camada larga; como o domínio, roda sem Spring, banco nem HTTP.</li>
  *   <li><b>Raiz</b> ({@code br.dev.deolho.fundo}): aplicação, importadores e controllers (API).</li>
  * </ul>
  *
@@ -37,6 +39,7 @@ class ArquiteturaTest {
     private static final String RAIZ = "br.dev.deolho.fundo";
     private static final String COLETA = "br.dev.deolho.fundo.fundosnet..";
     private static final String CARTEIRA = "br.dev.deolho.fundo.carteira..";
+    private static final String COMPANHIA = "br.dev.deolho.fundo.companhia..";
     private static final String[] LEITURA = {
         "br.dev.deolho.fundo.carteira.cda..", "br.dev.deolho.fundo.carteira.relatorio.."
     };
@@ -135,6 +138,19 @@ class ArquiteturaTest {
             .dependOnClassesThat()
             .resideInAPackage(COLETA)
             .because("a API serve o que já foi coletado e importado; não dispara coleta no Fundos.NET");
+
+    @ArchTest
+    static final ArchRule companhiaSoJavaPuro = noClasses()
+            .that()
+            .resideInAPackage(COMPANHIA)
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(concat(SPRING, JDBC, HTTP, new String[] {COLETA, CARTEIRA}))
+            .orShould()
+            .dependOnClassesThat()
+            .resideInAPackage(RAIZ)
+            .because("as regras da camada larga rodam sem contexto nos testes de propriedade e de mutação; quem baixa,"
+                    + " grava e serve fica na raiz");
 
     @ArchTest
     static final ArchRule pacotesSemCiclos =
