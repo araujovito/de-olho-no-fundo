@@ -422,6 +422,34 @@ class DevedoresApiIT {
     }
 
     @Test
+    void sigiloBloqueiaVersoesAntigasERelatorioPermaneceSemVinculo() throws Exception {
+        importar();
+        banco.update("update conciliacao_versao set apto_publicacao=false");
+        http.perform(get("/api/fundos/rura11/conciliacoes/2026-09").param("versao", "1"))
+                .andExpect(status().isNotFound());
+        var recalculo = processarRelatorios();
+        assertThat(recalculo.gravadas().getFirst().versao()).isEqualTo(2);
+        http.perform(get("/api/fundos/rura11/conciliacoes/2026-09"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resumo.versoes", hasSize(1)));
+
+        byte[] restrita = new String(cda(), WINDOWS_1252)
+                .replaceFirst("<QTDE_DIAS_CONFID>0</QTDE_DIAS_CONFID>", "<QTDE_DIAS_CONFID>90</QTDE_DIAS_CONFID>")
+                .getBytes(WINDOWS_1252);
+        guardar(509, CDA, "XML", "2026-09", 2, "AC", restrita);
+        assertThat(processadorCda.processar(arquivos.carregar(509)).aceito()).isTrue();
+        var bloqueada = processarRelatorios();
+        assertThat(bloqueada.gravadas()).isEmpty();
+        assertThat(bloqueada.puladas()).anyMatch(p -> p.motivo().contains("confidencialidade"));
+        http.perform(get("/api/fundos/rura11/conciliacoes/2026-09").param("versao", "2"))
+                .andExpect(status().isNotFound());
+        http.perform(get("/api/fundos/rura11/divergencias/2026-09")).andExpect(status().isNotFound());
+        http.perform(get("/api/fundos/rura11/exposicao/2026-09"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.devedores[*].ativosNaCda[*]", hasSize(0)));
+    }
+
+    @Test
     void divergenciasComOsDoisLadosEOLinkParaODocumentoEAPagina() throws Exception {
         importar();
         http.perform(get("/api/fundos/rura11/divergencias/2026-09"))

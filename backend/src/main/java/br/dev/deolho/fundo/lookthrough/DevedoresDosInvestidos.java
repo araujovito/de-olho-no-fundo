@@ -122,6 +122,9 @@ public final class DevedoresDosInvestidos {
         if (!falhasCda.isEmpty())
             return new Fonte.SemDevedor(
                     Motivo.CDA_RECUSADA_NA_CONCILIACAO, String.join("; ", falhasCda), id, perfil.nome());
+        if (!cda.permiteConciliacaoPublica())
+            return new Fonte.SemDevedor(
+                    Motivo.CDA_RECUSADA_NA_CONCILIACAO, "CDA com posição sob confidencialidade", id, perfil.nome());
         if (lido.linhas().stream().noneMatch(l -> l.devedor().isPresent()))
             return new Fonte.SemDevedor(
                     Motivo.SEM_TABELA_POR_DEVEDOR,

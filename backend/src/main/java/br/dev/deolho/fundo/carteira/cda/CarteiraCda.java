@@ -1,7 +1,6 @@
 package br.dev.deolho.fundo.carteira.cda;
 
 import br.dev.deolho.fundo.carteira.Verificacao;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -10,11 +9,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Uma CDA lida: o patrimônio declarado e as posições, na ordem do documento. */
-public record CarteiraCda(String cnpjFundo, YearMonth competencia, LocalDate geradoEm, BigDecimal patrimonioLiquido,
-                          List<PosicaoCda> posicoes) {
+public record CarteiraCda(
+        String cnpjFundo,
+        YearMonth competencia,
+        LocalDate geradoEm,
+        BigDecimal patrimonioLiquido,
+        List<PosicaoCda> posicoes) {
 
     public CarteiraCda {
         posicoes = List.copyOf(posicoes);
+    }
+
+    /** A conciliação não pode inferir vínculos em um documento com detalhe protegido. */
+    public boolean permiteConciliacaoPublica() {
+        return posicoes.stream().noneMatch(p -> p.aplicacao().diasConfidencialidade() != 0);
     }
 
     /** Ativos menos valores a pagar, sem derivativos (o valor declarado de um futuro não é patrimônio). */
@@ -40,20 +48,28 @@ public record CarteiraCda(String cnpjFundo, YearMonth competencia, LocalDate ger
      */
     public List<Verificacao> verificar(String cnpjEsperado) {
         var v = new ArrayList<Verificacao>();
-        v.add(Verificacao.bloqueante("cnpj-do-fundo", cnpjFundo.equals(cnpjEsperado),
+        v.add(Verificacao.bloqueante(
+                "cnpj-do-fundo",
+                cnpjFundo.equals(cnpjEsperado),
                 "documento de " + cnpjFundo + ", esperado " + cnpjEsperado));
-        v.add(Verificacao.bloqueante("patrimonio-positivo", patrimonioLiquido.signum() > 0,
-                "PL declarado " + patrimonioLiquido));
+        v.add(Verificacao.bloqueante(
+                "patrimonio-positivo", patrimonioLiquido.signum() > 0, "PL declarado " + patrimonioLiquido));
         v.add(Verificacao.bloqueante("ha-posicoes", !posicoes.isEmpty(), posicoes.size() + " posições"));
-        var confidenciais = posicoes.stream().filter(p -> p.aplicacao().diasConfidencialidade() > 0).count();
-        v.add(Verificacao.informativa("sem-posicao-confidencial", confidenciais == 0,
+        var confidenciais = posicoes.stream()
+                .filter(p -> p.aplicacao().diasConfidencialidade() > 0)
+                .count();
+        v.add(Verificacao.informativa(
+                "sem-posicao-confidencial",
+                confidenciais == 0,
                 confidenciais + " posição(ões) com prazo de confidencialidade declarado"));
         if (patrimonioLiquido.signum() > 0) {
             var diferenca = saldoSemDerivativos().subtract(patrimonioLiquido);
             var relativa = diferenca.abs().divide(patrimonioLiquido, 6, RoundingMode.HALF_UP);
-            v.add(Verificacao.informativa("saldo-contra-pl", relativa.compareTo(new BigDecimal("0.001")) <= 0,
-                    "ativos − a pagar − PL = R$ " + diferenca.setScale(2, RoundingMode.HALF_UP)
-                            + " (" + relativa.movePointRight(2).setScale(3, RoundingMode.HALF_UP) + "% do PL)"));
+            v.add(Verificacao.informativa(
+                    "saldo-contra-pl",
+                    relativa.compareTo(new BigDecimal("0.001")) <= 0,
+                    "ativos − a pagar − PL = R$ " + diferenca.setScale(2, RoundingMode.HALF_UP) + " ("
+                            + relativa.movePointRight(2).setScale(3, RoundingMode.HALF_UP) + "% do PL)"));
         }
         return v;
     }
