@@ -1,14 +1,23 @@
-# Companhias abertas: universo e camada larga (Fase 9)
+# Companhias abertas: universo, camada larga e fatos relevantes (Fase 9)
 
-Atualizado em 06/12/2026. Primeira entrega da Fase 9 para companhias ([ROTEIRO.md](ROTEIRO.md), itens "Universo de
-companhias" e "Camada larga"): o universo por critério público e, para cada companhia, sete números anuais da DFP de
-2023 a 2025, cada um com arquivo, linha, versão, data de entrega, SHA-256 do arquivo e link do documento na CVM.
-ITR, fatos relevantes e telas ficam para depois (ver [Próximos passos](#próximos-passos)).
+Atualizado em 06/12/2026. Entregas da Fase 9 para companhias ([ROTEIRO.md](ROTEIRO.md), itens "Universo de companhias"
+e "Camada larga"):
+
+1. o universo por critério público e, para cada companhia, sete números anuais da DFP de 2023 a 2025;
+2. os mesmos números nos trimestres, pelo ITR de 2023 a 2026 ([Camada larga trimestral](#camada-larga-trimestral-itr));
+3. os fatos relevantes e comunicados ao mercado do IPE de 2024 a 2026, sem resumo
+   ([Fatos relevantes e comunicados](#fatos-relevantes-e-comunicados-ipe)).
+
+Cada número e cada documento vêm com arquivo, linha, versão, data de entrega, SHA-256 do arquivo e link do documento na
+CVM. As telas ficam para depois (ver [Próximos passos](#próximos-passos)).
 
 - Código: `backend/src/main/java/br/dev/deolho/fundo/companhia/` (regras, sem Spring, banco nem HTTP; no PITest) e, na
-  raiz, `CompanhiasCvm` (ZIP e decodificação), `Companhias` (gravação e consulta), `CompanhiasController` (API) e
-  `ImportarCompanhias` (importador). Tabelas: `V11__companhias_camada_larga.sql`.
-- Importação: `./scripts/importar-companhias.sh` (DFP de 2023 a 2025) ou `./scripts/importar-companhias.sh 2025`.
+  raiz, `CompanhiasCvm` (ZIP e decodificação), `Companhias` (DFP: gravação e consulta), `CompanhiasTrimestrais` (ITR),
+  `FatosRelevantes` (IPE), `CompanhiasController` (API) e `ImportarCompanhias` (importador). Tabelas:
+  `V11__companhias_camada_larga.sql`, `V13__companhias_itr.sql` e `V14__companhias_ipe.sql`.
+- Importação: `./scripts/importar-companhias.sh` (DFP de 2023 a 2025, ITR de 2023 a 2026 e IPE de 2024 a 2026). Para
+  escolher, conjuntos e anos: `./scripts/importar-companhias.sh itr 2026`, `./scripts/importar-companhias.sh ipe`,
+  `./scripts/importar-companhias.sh 2025` (os três conjuntos, só 2025). Rodar de novo não grava nada em dobro.
 - Arquivos completos ficam fora do repositório (aqui, em `~/Documents/de-olho-no-fundo-dados/cvm-cia/`); o recorte usado
   nos testes está em `backend/src/test/resources/cvm-cia/`, com a atribuição da ODbL no README de lá.
 
@@ -20,8 +29,15 @@ ITR, fatos relevantes e telas ficam para depois (ver [Próximos passos](#próxim
 | [`CIA_ABERTA/DOC/DFP`](https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp) | `dfp_cia_aberta_2023.zip` | `8a1d3fcbe713bb6ea7dbb028605f9a83ee2a94e4157d3b198e04732ad22705ec` |
 | | `dfp_cia_aberta_2024.zip` | `ddf81280f2d6e9b1090121ba41b695cd2dd1f87ce5d1a28d58969fd36d2e8c76` |
 | | `dfp_cia_aberta_2025.zip` | `d8624b54b2ab2f4963b3b3f3ddc8b159b4e5c9216d9788f711148c8570da31f8` |
+| [`CIA_ABERTA/DOC/ITR`](https://dados.cvm.gov.br/dataset/cia_aberta-doc-itr) | `itr_cia_aberta_2023.zip` | `796960808c11cee1741a2a881a139777f13ce53f71710706cf6c31f8cd4b6b8a` |
+| | `itr_cia_aberta_2024.zip` | `49830b15019274f9b279a2e7b42c3e0e513df768f5766d2d15fcb908da811fd6` |
+| | `itr_cia_aberta_2025.zip` | `6df2922b90783a5e65314c3e48f3acde34564854f050ea7dd0433bffb0a99f1b` |
+| | `itr_cia_aberta_2026.zip` | `0722205f10db5bb9017ac844dcfb09ab1a3811f957ed62d678750f00807bd500` |
+| [`CIA_ABERTA/DOC/IPE`](https://dados.cvm.gov.br/dataset/cia_aberta-doc-ipe) | `ipe_cia_aberta_2024.zip` | `65878657e487ba86b717e93f112a11cf08faf0356ae245ef6e0e72b0fbac80e2` |
+| | `ipe_cia_aberta_2025.zip` | `6a52c8b107a54ee6f96b58656667f659158d37461bdea392167b3ccc82975cf7` |
+| | `ipe_cia_aberta_2026.zip` | `049877a08e9e536f74925016a8b6198f83950d5fffd60da176bc19e95a5bc2f6` |
 
-Os dois conjuntos declaram a licença "Licença Aberta para Bases de Dados (ODbL) do Open Data Commons" (consulta à API
+Os quatro conjuntos declaram a licença "Licença Aberta para Bases de Dados (ODbL) do Open Data Commons" (consulta à API
 do portal em 06/12/2026; autor: SEP, Superintendência de Relações com Empresas). Vale a mesma atribuição de
 [fontes.md](fontes.md): "Contém dados do Portal de Dados Abertos da CVM, disponibilizados sob a Open Database License
 (ODbL) 1.0". Os dicionários de dados do portal (`META`) descrevem as colunas, mas não listam os valores possíveis
@@ -129,6 +145,80 @@ A API devolve à parte, com `calculo: true`, a fórmula e a situação:
 
 Um número ausente nunca vira zero: o cálculo fica `INCOMPLETO`. Em bancos e seguradoras, os dois ficam
 `NAO_SE_APLICA`.
+
+## Camada larga trimestral (ITR)
+
+O ITR (Informações Trimestrais) cobre o 1º, o 2º e o 3º trimestres do exercício; o 4º não tem ITR, está na DFP. O ZIP
+anual tem a mesma estrutura da DFP, e as regras são as mesmas, no mesmo código (`LeitorDfp`, `ExtratorCamadaLarga`,
+`Indicador`, `Plano`): índice com todas as versões e demonstrações só com a última; só o exercício `ÚLTIMO`; base
+consolidada quando tem ativo total diferente de zero, senão a individual com o motivo; plano pela conta 3.01; contas
+pelo código e pela descrição exata de conta fixa; conta repetida com o mesmo valor vale uma vez, com valores diferentes
+fica "não localizado"; documento sem linha no índice, ou com duas linhas para a mesma versão, é recusado.
+
+### Os dois períodos da DRE
+
+A diferença está na DRE. No `ÚLTIMO` de um ITR, cada conta aparece duas vezes: os **três meses** do trimestre e o
+**acumulado** do início do exercício até a data de referência (`DT_INI_EXERC` diferente, `DT_FIM_EXERC` igual). No 1º
+trimestre os dois são o mesmo período e há uma linha só. Sem separar os períodos, as duas linhas da mesma conta, com
+valores diferentes, ficariam "não localizado" por conflito.
+
+A regra (`companhia.PeriodosItr`):
+
+- **Trimestre:** o período que começa três meses antes do dia seguinte à data de referência (01/07 a 30/09 no ITR de
+  30/09). Sem esse período no documento, receita e lucro do trimestre ficam "não localizado", com o motivo.
+- **Acumulado:** o período que começa mais cedo. Fica ao lado, só para receita e lucro.
+- Balanço (ativo, caixa, empréstimos, patrimônio) é saldo na data de referência, sem período.
+- No ITR, toda linha do `ÚLTIMO` tem de terminar na data de referência e o início da DRE tem de ser anterior a ela;
+  outra coisa recusa o arquivo.
+
+O que os arquivos de 2023 a 2026 mostram, nas companhias do universo: todo documento tem o período de três meses; no 2º
+e no 3º trimestre, também o de seis ou nove meses; nenhuma linha termina fora da data de referência. Cinco companhias
+têm exercício que não termina em dezembro (Jalles Machado, CTC, BrasilAgro, São Martinho e Camil): nelas o acumulado
+começa no início do exercício delas, e o "3º trimestre" é o terceiro do exercício, não o de julho a setembro. A data de
+referência e os dois períodos vão na API.
+
+### Números
+
+Importação completa (`CompanhiasTrimestresDocumentosOficiaisIT`, 06/12/2026), nenhum documento recusado:
+
+| ITR | Entregas no índice (universo) | Trimestres gravados | Companhias | Consolidado / individual | Informado | Não localizado | Não se aplica |
+|---|---:|---:|---:|---|---:|---:|---:|
+| 2023 | 1.041 | 903 | 301 | 778 / 125 | 7.881 | 30 | 216 |
+| 2024 | 1.054 | 918 | 306 | 785 / 133 | 8.031 | 3 | 228 |
+| 2025 | 1.012 | 918 | 306 | 788 / 130 | 8.034 | 0 | 228 |
+| 2026 | 946 | 889 | 302 | 765 / 124 | 7.773 | 0 | 228 |
+
+Contados os nove números de cada trimestre (sete da camada mais receita e lucro acumulados). Entregas a mais que
+trimestres são as versões anteriores, guardadas em `itr_entrega`. Em nenhum documento faltou o período de três meses.
+O ITR de 2026 vai até 30/09/2026.
+
+## Fatos relevantes e comunicados (IPE)
+
+**Critério:** no IPE da CVM (`CIA_ABERTA/DOC/IPE`), as categorias "Fato Relevante" e "Comunicado ao Mercado"
+(`companhia.LeitorIpe.CATEGORIAS`), das companhias do universo. O critério é devolvido pela API (campo `criterio`).
+Assembleias, atas, avisos aos acionistas, calendários e as outras categorias ficam de fora.
+
+De cada documento entram, como a CVM publica: data de entrega, data de referência, categoria, tipo, espécie, assunto,
+tipo de apresentação, protocolo, versão e o link do documento. Não há resumo, classificação nem leitura do conteúdo.
+Campos vazios na CVM ficam nulos (o tipo do fato relevante vem sempre vazio; o assunto vem vazio em cerca de 10% dos
+documentos, sobretudo nas declarações de participação acionária, que têm a espécie).
+
+O que os arquivos de 2024 a 2026 mostram, e o que a importação faz com isso:
+
+| O quê | Tratamento |
+|---|---|
+| O protocolo de entrega reúne mais de um documento (fato relevante e comunicado na mesma entrega, com links diferentes; 5 casos no universo) | A chave é o link do documento, único em cada arquivo. Link repetido recusa o arquivo. |
+| O arquivo traz só a versão mais recente de cada documento; a reapresentação vem com outro protocolo e outro link | Cada versão importada fica gravada, com a versão e o tipo de apresentação. Se a reapresentação chegar depois da original já importada, as duas aparecem. |
+| Data de referência informada pela companhia fora do lugar (anos como 2924, 3024 e 3036; cerca de 150 documentos por ano com entrega antes da referência) | Guardada como veio. A ordem é pela data de entrega, que é a da CVM. |
+| Aspas soltas no assunto (cerca de 110 documentos) | Mesmo leitor de CSV da DFP: separador `;`, uma linha física por registro. |
+
+Importação completa (06/12/2026), nenhum arquivo recusado:
+
+| IPE | Documentos gravados | Companhias | Fatos relevantes | Comunicados ao mercado |
+|---|---:|---:|---:|---:|
+| 2024 | 6.662 | 294 | 1.696 | 4.966 |
+| 2025 | 6.398 | 294 | 1.713 | 4.685 |
+| 2026 (até 06/12) | 5.843 | 284 | 1.579 | 4.264 |
 
 ## Proveniência e reimportação
 
@@ -258,6 +348,68 @@ Além da amostra, a importação completa foi comparada com um protótipo indepe
 outro jeito) nas 306 companhias: os números coincidem, fora os das companhias com consolidado zerado, em que o
 protótipo ainda não tinha a regra da base.
 
+## Conferência do ITR numa amostra
+
+**Critério da amostra:** as mesmas cinco da DFP, pelo critério escrito acima (maiores pelo ativo total da DFP mais
+recente, fora bancos e seguradoras): Petrobras, Vale, Axia Energia, JBS e Suzano Holding. Para cada uma, o ITR mais
+recente: 30/09/2026, base consolidada. São nove números por companhia (os sete da camada, com receita e lucro dos três
+meses, mais receita e lucro acumulados), 45 no total.
+
+**Como foi conferido** (script fora do repositório, sobre os mesmos CSVs e os PDFs do documento):
+
+1. **Contra o ITR publicado:** o documento de cada companhia foi baixado pelo `LINK_DOC` do índice (ZIP com o XML do
+   formulário e o PDF) e o texto do PDF extraído com `pdftotext -layout`. Na linha da conta, o primeiro número tem de
+   ser o valor do trimestre (ou o saldo) e o segundo, o acumulado; o cabeçalho da DRE confirma a ordem ("Trimestre
+   Atual 01/07/2026 à 30/09/2026", "Acumulado do Atual Exercício 01/01/2026 à 30/09/2026").
+2. **Contra a DFP:** o saldo de 31/12/2025 que o ITR de 31/03/2026 traz na coluna comparativa (`PENÚLTIMO`) é comparado
+   com o número da DFP de 2025 importada (cinco números do balanço por companhia, 25 no total).
+3. **Contra o ITR do ano anterior:** a coluna comparativa da DRE do ITR de 30/09/2026 (três meses e acumulado de 2025) é
+   comparada com o ITR de 30/09/2025 importado (20 números).
+
+Resultado: **45 de 45 iguais na conferência 1, 24 de 25 na 2 e 20 de 20 na 3.**
+
+| Companhia | Documento (versão, entrega) | Ativo total | Receita 3 meses | Receita acumulada | Lucro 3 meses | Lucro acumulado | Páginas do PDF |
+|---|---|---:|---:|---:|---:|---:|---|
+| Petrobras | [162255](http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162255) (v1, 10/11/2026) | 1.326.467.000 | 169.353.000 | 462.569.000 | 39.783.000 | 125.039.000 | 13 a 15 |
+| Vale | [161911](http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=161911) (v2, 29/10/2026) | 458.197.000 | 54.462.000 | 156.154.000 | 6.536.000 | 23.776.000 | 12 a 15 |
+| Axia Energia | [161996](http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=161996) (v1, 04/11/2026) | 281.914.635 | 10.036.821 | 33.936.708 | 1.112.819 | 4.934.255 | 14 a 18 |
+| JBS | [162166](http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162166) (v1, 09/11/2026) | 242.793.410 | 116.810.537 | 351.049.380 | 702.041 | 1.168.098 | 12 a 16 |
+| Suzano Holding | [162425](http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162425) (v1, 12/11/2026) | 190.626.929 | 16.515.544 | 39.074.093 | 2.085.026 | 8.207.358 | 11 a 15 |
+
+Valores em R$ mil, como no documento (a API devolve em reais). Os outros quatro números de cada companhia (caixa,
+empréstimos circulante e não circulante, patrimônio líquido) também conferem com o PDF, nas mesmas páginas do balanço.
+
+**Divergência registrada (Axia, conferência 2):** o patrimônio líquido de 31/12/2025 aparece como 118.501.656 mil na
+coluna comparativa do ITR de 31/03/2026 e como 118.501.657 mil na DFP de 2025. É R$ 1 mil de diferença entre dois
+documentos da mesma companhia, como as de R$ 1 mil a R$ 2 mil já registradas na DFP dela. A camada larga mostra cada
+documento como veio e não usa a coluna comparativa.
+
+**Conferência automática em todas as companhias:** para cada companhia e ano com os três ITR na mesma base e exercício
+começando em 1º de janeiro, a soma dos três meses do 1º, 2º e 3º trimestres foi comparada com o acumulado do 3º, em
+receita e lucro (`CompanhiasTrimestresDocumentosOficiaisIT`). Foram 2.287 comparações: 1.907 iguais e 380 diferentes.
+
+| Diferença | Receita | Lucro | Total |
+|---|---:|---:|---:|
+| Até R$ 2 mil (arredondamento dos documentos em R$ mil) | 61 | 160 | 221 |
+| Acima de R$ 2 mil e abaixo de 1% do acumulado | 30 | 52 | 82 |
+| 1% ou mais (48 companhias) | 35 | 42 | 77 |
+
+As diferenças de 1% ou mais vêm dos documentos como foram entregues. Exemplos: na CEG (Cia. Distrib. de Gás do Rio de
+Janeiro), o ITR de 30/09/2024 traz no acumulado do ano o mesmo valor dos três meses (R$ 1.349.106 mil); na Hapvida, os
+ITR de 2023 têm receita de três meses do 2º trimestre (R$ 6,8 bilhões) maior que o acumulado do 3º (R$ 3,4 bilhões); na
+Fica Empreendimentos, o acumulado de 30/09/2026 é zero. Também entram aqui reapresentações de um trimestre sem a dos
+outros. A camada mostra cada ITR como a companhia entregou e não corrige nem escolhe entre o trimestre e o acumulado;
+a soma é um relatório do teste, não uma regra de importação. A lista completa sai em
+`target/companhias-oficial/trimestres-amostra.txt`.
+
+**O que não deu para conferir:**
+
+- A conferência 1 usa a DF que a CVM renderiza da mesma entrega que gerou o CSV; não é uma fonte independente do número,
+  confirma a conta, a linha e a coluna lidas. O ITR em PDF publicado pela própria companhia não foi baixado.
+- Três dos cinco PDFs baixados têm exatamente 8 MiB, como na DFP, o que sugere arquivo cortado na geração; as páginas
+  usadas (11 a 18) estão no começo do arquivo.
+- Os ITR de 2023 e 2024 e os outros trimestres valem pela mesma regra, sem conferência própria além da soma automática.
+
 ## API
 
 - `GET /api/companhias`: `criterio`, `total`, `comDfp` e, por companhia (em ordem de denominação), os dados do cadastro
@@ -267,6 +419,15 @@ protótipo ainda não tinha a regra da base.
   valor em reais, valor e escala como vieram, conta, demonstração, arquivo, linha, linhas repetidas e motivo),
   `calculos` (dívida bruta e líquida, rotuladas) e `versoesEntregues`. CNPJ inválido: 400; fora do universo importado:
   404.
+- `GET /api/companhias/{cnpj}/trimestres`: a companhia e `trimestres`, por data de referência, na versão vigente, com
+  os mesmos campos dos exercícios da DFP e mais `periodoTrimestre` e `periodoAcumulado` (`inicio` e `fim`). `numeros`
+  tem os sete números (balanço na data e receita e lucro dos três meses); `acumulado`, receita e lucro do início do
+  exercício até a data. `calculos` usa o balanço da data. Companhia sem ITR: lista vazia. CNPJ inválido: 400; fora do
+  universo importado: 404.
+- `GET /api/companhias/{cnpj}/fatos-relevantes?limite=20`: a companhia, o `criterio`, o `total` de documentos
+  importados e os `limite` mais recentes pela data de entrega (padrão 20, de 1 a 100; fora disso, 400). Cada documento
+  com datas, categoria, tipo, espécie, assunto, tipo de apresentação, versão, protocolo, link e `origem` (URL do ZIP,
+  arquivo, linha, SHA-256 e data da coleta).
 
 ## Testes
 
@@ -278,13 +439,24 @@ protótipo ainda não tinha a regra da base.
   reimportação sem duplicar, conflito sem sobrescrever, versão nova vigente, saída do critério.
 - `CompanhiasDocumentosOficiaisIT`: só com `CVM_CIA_DADOS` apontando para os arquivos completos; importa tudo, confere
   307, 305 e 306 e a amostra, e grava `target/companhias-oficial/` (camada larga de todas e a amostra).
+- ITR e IPE no domínio: `LeitorItrTest` (índice e demonstrações do recorte, período de cada linha, recusas),
+  `ExtratorTrimestreTest` (Petrobras nos três trimestres, versão 2 do 2º, banco, base individual sem consolidado, DRE
+  sem os três meses, três períodos, conteúdo para a reimportação), `LeitorIpeTest` (categorias, universo, campos como
+  vieram, aspas, link repetido, recusas) e a propriedade de que a ordem das linhas não troca os períodos.
+- `CompanhiasTrimestraisApiIT` e `FatosRelevantesApiIT` (Testcontainers, recortes reais): API, proveniência, versão
+  vigente, reimportação sem duplicar, conflito sem sobrescrever, limite e ordem.
+- `CompanhiasTrimestresDocumentosOficiaisIT`: com `CVM_CIA_DADOS`, importa cadastro, DFP 2025, ITR de 2023 a 2026 e IPE
+  de 2024 a 2026, confere que nenhum documento foi recusado e a soma dos trimestres, e grava em
+  `target/companhias-oficial/` os trimestres de todas (`trimestres.tsv`) e a amostra (`trimestres-amostra.txt`).
 
 ## Próximos passos
 
-- **ITR** (`CIA_ABERTA/DOC/ITR`): a mesma camada nos trimestres, com a mesma regra de versão.
-- **Fatos relevantes e comunicados** (`CIA_ABERTA/DOC/IPE`): data, assunto e link, sem resumo automático.
 - **Telas:** lista do universo e página da companhia, com fonte, linha e versão ao lado de cada número.
 - `dfp_cia_aberta_2026.zip`, para as companhias com exercício encerrado antes de dezembro.
 - Subcontas de empréstimos (.01, .02 e .03) na API, para separar o arrendamento da dívida bruta.
 - Coluna `PENÚLTIMO` (comparativa reapresentada) ao lado do número original, como divergência entre versões.
 - Conferir a amostra contra a DF em PDF publicada pela própria companhia, para os 10 números sem visão independente.
+- 4º trimestre isolado (DFP anual menos o acumulado do 3º trimestre): não é calculado; seria um cálculo rotulado, com a
+  ressalva de que a DFP e o ITR podem ter versões e reapresentações diferentes.
+- Fatos relevantes: marcar a versão anterior quando chega a reapresentação (o arquivo do IPE não liga as duas); o
+  painel de risco da companhia usa a lista como está.
