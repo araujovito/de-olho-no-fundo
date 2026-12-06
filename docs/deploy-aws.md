@@ -8,7 +8,8 @@ desligado, ela só importa se os dois voltarem a dividir uma máquina.
 
 Conferido após a publicação: `canonical` com o endereço do CloudFront; o IP da instância não responde de fora (grupo de
 segurança); carga inicial pelo Run Command do SSM com o mesmo resultado do uso local (série FII de 02/2022 a 10/2026,
-60 documentos do Fundos.NET baixados, 6 CDAs importadas, nenhuma recusa ou falha).
+60 documentos do Fundos.NET baixados, 6 CDAs importadas, nenhuma recusa ou falha). A primeira versão do passo 5 parava
+na carteira e deixava quatro páginas vazias; o passo completo está na seção 3.
 
 Conta: projeto AWS do plano gratuito, região única `us-east-2` para tudo o que é regional. CloudFront é global e pode
 ser usado. Nada de Lambda@Edge, StackSets nem replicação entre regiões.
@@ -162,7 +163,26 @@ Os passos marcados com **(aprovação)** criam recurso cobrado ou chamam fonte e
    for m in 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2026-01 2026-02 2026-03 \
             2026-04 2026-05 2026-06 2026-07 2026-08 2026-09 2026-10; do ./scripts/importar-informe.sh "$m"; done
    ./scripts/importar-carteira.sh
+   # sem os passos abaixo, devedores, divergências, look-through e comparador ficam vazios
+   ./scripts/importar-conciliacao.sh          # não vai à rede: extrai os relatórios guardados e concilia
+   mkdir -p /opt/deolhofundo-dados/fundosnet && chmod 777 /opt/deolhofundo-dados/fundosnet
+   cli() { docker compose run --rm --no-deps -v /opt/deolhofundo-dados/fundosnet:/dados --entrypoint java backend \
+     -Dloader.main=br.dev.deolho.fundo.lookthrough.ColetaLookThroughCli -cp /app/app.jar \
+     org.springframework.boot.loader.launch.PropertiesLauncher "$@"; }
+   cli cdas /dados 42479593000160 2025-12,2026-03,2026-06,2026-09 3 1000000   # CDAs dos investidos (Fundos.NET)
+   cli baixar /dados 42479593000160 1082759 1350030 1385016                     # relatórios dos casos de recuperação
+   FUNDO_LOOKTHROUGH_DADOS=/opt/deolhofundo-dados/fundosnet ./scripts/importar-lookthrough.sh
+   docker compose run --rm --no-deps backend --spring.main.web-application-type=none --fundo.importar-comparador=true
    ```
+
+   A coleta do look-through usa a própria imagem do backend (a classe está no JAR; o `PropertiesLauncher` do Spring Boot
+   troca a classe principal), sem Maven na instância. O diretório fica fora do repositório e do banco, no disco da
+   instância: o backup do banco não o cobre, mas a coleta pode ser refeita.
+
+   Resultado em 06/12/2026, igual ao uso local: conciliação de 100% (dez/25 e mar/26), 94,54% (jun/26) e 99,99%
+   (set/26); coleta com 63 downloads e 24 listagens; look-through gravado nos quatro trimestres; comparador com os
+   três Fiagros. Tudo levou cerca de 13 min. Durante a coleta, o container aparece como `unhealthy`: o teste de saúde
+   chama a API web, que fica desligada no modo de importação.
 
    Os scripts usam o `compose.aws.yaml` porque o `.env` da instância define `COMPOSE_FILE`. No teste local de
    05/12/2026 com este arquivo, a carteira trouxe 60 documentos e 6 CDAs aceitas, como no uso local de sempre.
