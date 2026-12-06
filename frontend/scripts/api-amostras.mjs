@@ -20,7 +20,10 @@ function responder(caminho) {
   if (p === 'informes-mensais') return informes.map(i => ({ ...i, coletadoEm: '2026-12-05T12:00:00Z' }));
   if (p === 'relatorios-gerenciais') return TRIMESTRES.map(c => ({ competencia: c, situacao: 'ACEITO', temCda: true }));
   if (caminho === '/api/comparador/rastreabilidade') return 'comparador';
+  // companhias: respostas da API sobre o recorte de teste da CVM (CompanhiasApiIT confere que são iguais)
+  if (caminho === '/api/companhias') return 'companhias';
   let m;
+  if ((m = /^\/api\/companhias\/([0-9A-Z]{14})$/.exec(caminho))) return 'companhia-' + m[1];
   if ((m = /^exposicao\/(\d{4}-\d{2})$/.exec(p))) return 'exposicao-' + m[1];
   if ((m = /^divergencias\/(\d{4}-\d{2})$/.exec(p))) return 'divergencias-' + m[1];
   if ((m = /^lookthrough\/(\d{4}-\d{2})\/devedores$/.exec(p))) return 'lookthrough-devedores-' + m[1];
