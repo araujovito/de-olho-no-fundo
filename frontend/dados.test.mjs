@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { amostra, posicoes, selecionar, validos, carteiraValida, adaptarCarteira } from './app/dados.mjs';
+import { amostra, posicoes, selecionar, validos, carteiraValida, adaptarCarteira, tipoDoAtivo } from './app/dados.mjs';
 test('as duas posições VERT continuam distintas e ordenáveis', () => {
   const rows = selecionar(posicoes, '  vert ', 'menor');
   assert.deepEqual(rows.map(x => x.id), ['vert-2','vert-1']);
@@ -52,4 +52,29 @@ test('adapta API plural sem confundir CDA, cotas, emissores e posições restrit
   assert.equal(adaptarCarteira(resposta).temRestricoes, true);
   assert.equal(adaptarCarteira({...resposta, posicoes: [{...p, diasConfidencialidade: 12}]}), null);
   assert.equal(adaptarCarteira({...resposta, resumo: {...resposta.resumo, documento: {...doc, status: 'IC'}}}), null);
+});
+
+test('tipo do título vem da Tabela C pela API: nome, ou o código, ou nada; nunca deduzido', () => {
+  assert.equal(tipoDoAtivo({ codigo: 36, nome: 'CRA' }), 'CRA');
+  assert.equal(tipoDoAtivo({ codigo: 31, nome: 'CPR' }), 'CPR');
+  assert.equal(tipoDoAtivo({ codigo: 5, nome: null }), 'código 5');
+  assert.equal(tipoDoAtivo({ codigo: 5, nome: '' }), 'código 5');
+  assert.equal(tipoDoAtivo(null), null);
+  assert.equal(tipoDoAtivo(undefined), null);
+  assert.equal(tipoDoAtivo({ codigo: '36', nome: 'CRA' }), null);
+});
+
+test('a carteira adaptada leva o tipo e a busca por "CRA" encontra os CRAs', () => {
+  const doc = { id: 123, versao: 1, status: 'AC', competencia: '2026-09',
+    fonteUrl: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=123', arquivoSha256: 'a'.repeat(64) };
+  const p = { ordem: 1, bloco: 'TIT_AGRO_CRED_PRIV', natureza: 'ATIVO', diasConfidencialidade: 0,
+    caminhoXml: 'LISTA_ATIV/TIT_AGRO_CRED_PRIV[1]', valor: 50, vencimento: null, emissor: { nome: 'VERT' },
+    tipoAtivo: { codigo: 36, nome: 'CRA' } };
+  const resposta = { resumo: { documento: doc, patrimonioLiquido: 1000, temRestricoes: false },
+    posicoes: [p, { ...p, ordem: 2, tipoAtivo: { codigo: 31, nome: 'CPR' } }, { ...p, ordem: 3, tipoAtivo: null }] };
+  const dados = adaptarCarteira(resposta);
+  assert.deepEqual(dados.posicoes.map(x => x.tipo), ['CRA', 'CPR', null]);
+  const itens = dados.posicoes.map(x => ({ id: x.ordem, nome: x.emissorNome, tipo: x.tipo ?? 'Tipo não informado', valor: x.valor }));
+  assert.deepEqual(selecionar(itens, 'CRA', 'maior').map(x => x.id), [1]);
+  assert.deepEqual(selecionar(itens, 'cpr', 'maior').map(x => x.id), [2]);
 });

@@ -74,10 +74,10 @@ class CarteiraApiIT {
                     id == 90 ? 1600 : 1645);
             banco.update(
                     """
-                    insert into posicao_cda(documento_id,ordem,bloco,caminho_xml,emissor_cnpj,emissor_nome,vencimento,
-                      remuneracao,indexador,percentual_indexador,spread,dias_confidencialidade,quantidade,valor,natureza)
-                    values (?,1,'TIT_AGRO_CRED_PRIV','LISTA_ATIV/TIT_AGRO_CRED_PRIV[1]','33333333000191',null,date '2027-12-29',
-                      'POS_FIXADA','DI1',100,null,0,16800,450.00,'ATIVO')""",
+                    insert into posicao_cda(documento_id,ordem,bloco,caminho_xml,codigo_tipo_ativo,emissor_cnpj,emissor_nome,
+                      vencimento,remuneracao,indexador,percentual_indexador,spread,dias_confidencialidade,quantidade,valor,natureza)
+                    values (?,1,'TIT_AGRO_CRED_PRIV','LISTA_ATIV/TIT_AGRO_CRED_PRIV[1]',36,'33333333000191',null,
+                      date '2027-12-29','POS_FIXADA','DI1',100,null,0,16800,450.00,'ATIVO')""",
                     id);
             banco.update(
                     """
@@ -147,7 +147,15 @@ class CarteiraApiIT {
                 .andExpect(jsonPath("$.posicoes[1].emissor").value(nullValue()))
                 .andExpect(jsonPath("$.posicoes[1].remuneracao").value(nullValue()))
                 .andExpect(jsonPath("$.posicoes[1].quantidade").value(nullValue()))
-                .andExpect(jsonPath("$.posicoes[1].cnpjFundoInvestido").value("22222222000191"));
+                .andExpect(jsonPath("$.posicoes[1].cnpjFundoInvestido").value("22222222000191"))
+                .andExpect(jsonPath("$.posicoes[1].tipoAtivo").value(nullValue())); // cotas: o XML não traz COD_TP_ATIV
+    }
+
+    @Test
+    void tipoDoTituloSaiComOCodigoEONomeDaTabelaDaCvm() throws Exception {
+        http.perform(get("/api/fundos/rura11/carteiras/2026-09"))
+                .andExpect(jsonPath("$.posicoes[0].tipoAtivo.codigo").value(36))
+                .andExpect(jsonPath("$.posicoes[0].tipoAtivo.nome").value("CRA"));
     }
 
     @Test

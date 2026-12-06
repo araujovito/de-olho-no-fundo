@@ -97,7 +97,16 @@ Achados que mudam a Fase 3 (conciliação):
 - **"OUT" é ambíguo.** O indexador OUT aparece tanto em "100% + spread" quanto em "104,5% / 106,5% + 0". O leitor guarda o código bruto; o significado é trabalho da conciliação.
 - **Emissor nem sempre é securitizadora.** Um título de crédito tem uma DTVM como emissor.
 - **A diferença de R$ 17,3 mi entre saldo e PL em jun/2026 está no documento**, não na leitura: duas leituras independentes (Java e Python) chegam ao mesmo número.
-- **O XSD oficial da CDA não foi localizado.** Os códigos de aplicação (`COD_TP_APLIC`) valem pelo que foi observado; em `TIT_PUB` os códigos 75 e 147 não são interpretados. Se 147 fosse operação compromissada, o vencimento gravado seria o do lastro (R$ 354,7 mi em jun/2026). Fica como pendência antes de qualquer cálculo por prazo.
+- **Tipo de título (`COD_TP_ATIV`): Tabela C do padrão XML da CDA 3.0 da CVM.** O padrão foi localizado em 06/12/2026
+  em [PadraoXMLCDANetV3](https://cvmweb.cvm.gov.br/SWB/Sistemas/SCW/PadroesXML/PadraoXMLCDANetV3.aspx) (sem data de
+  atualização; as CDAs do RURA11 declaram `VERSAO` 3.0). A Tabela C está em `carteira.cda.TipoDeAtivo`, com as 88 linhas
+  da página; a página chega com os acentos corrompidos, e os nomes têm a grafia restaurada. Conferência com os dados:
+  em set/2026 o bloco `TIT_AGRO_CRED_PRIV` do RURA11 tem 45 posições com código 36 (CRA) e uma com 31 (CPR), como o
+  CSV aberto da CVM. Código fora da tabela aparece como "código N", sem palpite. A Tabela B do mesmo padrão diz quais
+  tipos de ativo cada tipo de aplicação admite (195, títulos do agronegócio: 31 a 37; 196, crédito privado: 15, 38,
+  39 e 75; 193, debêntures: 6, 7, 79 e 80).
+- **O XSD oficial da CDA não foi localizado.** (O padrão 3.0 acima foi achado depois; conferir os códigos de aplicação
+  observados contra ele é pendência própria.) Os códigos de aplicação (`COD_TP_APLIC`) valem pelo que foi observado; em `TIT_PUB` os códigos 75 e 147 não são interpretados. Se 147 fosse operação compromissada, o vencimento gravado seria o do lastro (R$ 354,7 mi em jun/2026). Fica como pendência antes de qualquer cálculo por prazo.
 
 ### Relatório Gerencial: o que o layout ensinou
 

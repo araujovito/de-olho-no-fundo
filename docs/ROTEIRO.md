@@ -207,7 +207,7 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 - Perfis de layout para outras gestoras.
 - Fundos de crédito comuns (Informe Diário + CDA da CVM), com a mesma página.
 - Indicador de concentração e de provisão ao longo do tempo, sem nota própria.
-- **Tipo de título na carteira (CRA, CPR e outros), visível e buscável.** Situação em 06/12/2026: o `LeitorCda` já lê `COD_TP_ATIV` do XML e o `ProcessadorCda` grava em `posicao_cda.codigo_tipo_ativo`, mas a API (`CarteirasImportadas`) não devolve o campo e a página mostra "Crédito privado" para todas as posições. O CSV aberto da CVM de set/2026 classifica as 46 posições de agronegócio do RURA11 como 45 CRAs e uma CPR (seção 2). Falta: (1) a tabela oficial que traduz o código em nome, com a fonte registrada em `docs/fontes.md`, e o código sem tradução aparecendo como código, não como palpite; (2) o campo na API e uma coluna na página; (3) a busca por tipo, que faz o exemplo antigo do campo ("CRA") voltar a funcionar. Surgiu da busca da carteira (commit `0ee7594`).
+- [x] **Tipo de título na carteira (CRA, CPR e outros), visível e buscável.** Feito em 06/12/2026: a Tabela C do padrão XML da CDA 3.0 da CVM ([fontes.md](fontes.md)) traduz `COD_TP_ATIV` em `carteira.cda.TipoDeAtivo`; a API da carteira devolve `tipoAtivo: {codigo, nome}` em cada posição (nulo sem código; nome nulo fora da tabela); a página mostra o tipo e a busca por "CRA" encontra os CRAs. Sobrou: conferir os códigos de aplicação (`COD_TP_APLIC`) observados contra o mesmo padrão.
 
 ## 10. Próxima ação
 

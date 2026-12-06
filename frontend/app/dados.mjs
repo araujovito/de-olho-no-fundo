@@ -49,8 +49,18 @@ export function carteiraValida(dados) {
       && (p.emissorNome === null || typeof p.emissorNome === 'string')
       && (p.emissorCnpj === null || (typeof p.emissorCnpj === 'string' && /^[0-9]{14}$/.test(p.emissorCnpj)))
       && (p.vencimento === null || (typeof p.vencimento === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.vencimento)))
+      && (p.tipo == null || (typeof p.tipo === 'string' && p.tipo.length > 0))
       && Number.isFinite(p.valor) && p.estadoDevedor === 'NAO_CONFIRMADO')
     && new Set(dados.posicoes.map(p => p.ordem)).size === dados.posicoes.length;
+}
+
+/**
+ * Tipo do título como a API devolve ({codigo, nome} pela Tabela C da CVM): o nome; sem nome, o próprio código; sem
+ * código no documento, null. Nunca um tipo deduzido.
+ */
+export function tipoDoAtivo(tipoAtivo) {
+  if (!tipoAtivo || !Number.isSafeInteger(tipoAtivo.codigo)) return null;
+  return typeof tipoAtivo.nome === 'string' && tipoAtivo.nome ? tipoAtivo.nome : `código ${tipoAtivo.codigo}`;
 }
 
 export function adaptarCarteira(resposta) {
@@ -67,6 +77,7 @@ export function adaptarCarteira(resposta) {
     posicoes: resposta.posicoes.filter(p => p.bloco === 'TIT_AGRO_CRED_PRIV' && p.natureza === 'ATIVO').map(p => ({
       ordem: p.ordem, caminhoXml: p.caminhoXml, vencimento: p.vencimento, valor: p.valor,
       emissorNome: p.emissor?.nome ?? null, emissorCnpj: p.emissor?.cnpj ?? null,
+      tipo: tipoDoAtivo(p.tipoAtivo),
       estadoDevedor: 'NAO_CONFIRMADO',
     })),
   };

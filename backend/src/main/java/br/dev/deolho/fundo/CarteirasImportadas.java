@@ -1,5 +1,6 @@
 package br.dev.deolho.fundo;
 
+import br.dev.deolho.fundo.carteira.cda.TipoDeAtivo;
 import br.dev.deolho.fundo.fundosnet.TipoColetado;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -83,9 +84,16 @@ class CarteirasImportadas {
     public record Remuneracao(
             String tipo, String indexador, BigDecimal percentualIndexador, BigDecimal spread, BigDecimal taxa) {}
 
+    /**
+     * {@code COD_TP_ATIV} da CDA e o nome pela Tabela C da CVM ({@link TipoDeAtivo}); {@code nome} nulo quando o código
+     * não está na tabela (quem mostra escreve o código, sem palpite).
+     */
+    public record TipoAtivo(int codigo, String nome) {}
+
     public record Posicao(
             int ordem,
             String bloco,
+            TipoAtivo tipoAtivo,
             String caminhoXml,
             String descricao,
             Parte emissor,
@@ -176,9 +184,15 @@ class CarteirasImportadas {
     private static Posicao posicao(ResultSet rs) throws SQLException {
         var emissorCnpj = rs.getString("emissor_cnpj");
         var tipo = rs.getString("remuneracao");
+        var codigoTipoAtivo = rs.getObject("codigo_tipo_ativo", Integer.class);
         return new Posicao(
                 rs.getInt("ordem"),
                 rs.getString("bloco"),
+                codigoTipoAtivo == null
+                        ? null
+                        : new TipoAtivo(
+                                codigoTipoAtivo,
+                                TipoDeAtivo.nome(codigoTipoAtivo).orElse(null)),
                 rs.getString("caminho_xml"),
                 rs.getString("descricao"),
                 emissorCnpj == null && rs.getString("emissor_nome") == null
