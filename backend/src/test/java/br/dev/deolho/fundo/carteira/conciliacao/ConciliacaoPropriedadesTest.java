@@ -65,7 +65,27 @@ class ConciliacaoPropriedadesTest {
                 .as(Ativo::new)
                 .list()
                 .ofMinSize(1)
-                .ofMaxSize(30);
+                .ofMaxSize(30)
+                .filter(ConciliacaoPropriedadesTest::dentroDoTetoDeCombinacoes);
+    }
+
+    /**
+     * O motor recusa, de propósito, carteiras com mais de {@link MotorConciliacao#MAX_COMBINACOES} formas de somar as
+     * linhas de cota (docs/conciliacao.md): é a pré-condição dele, não um defeito. Nos relatórios reais são algumas
+     * dezenas; sem este filtro, o gerador sorteava de vez em quando sete ou mais devedores de cota com três tranches
+     * e o teste falhava sem mudança de código. O limite usado aqui é o pior caso (todo subconjunto de duas linhas ou
+     * mais conta, mesmo os que o motor descarta por não caberem em cota nenhuma), então nenhuma carteira aceita
+     * chega ao teto.
+     */
+    static boolean dentroDoTetoDeCombinacoes(List<Ativo> ativos) {
+        long combinacoes = 1;
+        for (var a : ativos) {
+            if (!a.cota() || a.presenca() == Presenca.SO_CDA || a.tranches() < 2) continue;
+            int n = a.tranches();
+            combinacoes *= (1L << n) - n; // nenhuma soma, ou um subconjunto de 2+ linhas
+            if (combinacoes > MotorConciliacao.MAX_COMBINACOES) return false;
+        }
+        return true;
     }
 
     static Documentos montar(List<Ativo> ativos) {
