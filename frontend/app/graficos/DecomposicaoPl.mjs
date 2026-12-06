@@ -5,19 +5,20 @@ import { barra100, competencia, linear, milhoes, numero, pct, ticks, casasDoPass
 
 /** Aparência de cada parte: preenchimento, textura e tinta do rótulo dentro da barra. */
 export const ESTILO_DAS_PARTES = {
-  // tinta: texto dentro do segmento com contraste ≥ 4,5:1 (superfície sobre dado-1 5,26:1 e sobre dado-3 12,59:1;
-  // texto sobre dado-2 4,7:1), pelos valores de docs/design/sistema.md
-  diretaSemDevedor: { cor: 'var(--cor-dado-2)', tinta: 'var(--cor-texto)' },
+  // tinta: texto dentro do segmento com contraste ≥ 4,5:1 pela WCAG (superfície sobre dado-1 5,26:1; texto sobre
+  // dado-2 5,31:1 e sobre o neutro 4,71:1), pelos valores de docs/design/sistema.md. A série 2 (laranja) é a parte
+  // indireta que para no emissor; o neutro é o que fica fora do foco da pergunta (direta, sem devedor).
+  diretaSemDevedor: { cor: 'var(--cor-neutro)', tinta: 'var(--cor-texto)' },
   diretaPorDevedor: { cor: 'var(--cor-dado-1)', tinta: 'var(--cor-superficie)' },
   indiretaPorDevedor: { cor: 'var(--cor-dado-1)', textura: 'listra', tinta: 'var(--cor-superficie)' },
-  indiretaAteEmissor: { cor: 'var(--cor-dado-3)', tinta: 'var(--cor-superficie)' },
+  indiretaAteEmissor: { cor: 'var(--cor-dado-2)', tinta: 'var(--cor-texto)' },
   naoDetalhada: { cor: 'var(--cor-dado-fundo)', textura: 'hachura', tinta: 'var(--cor-texto)', rotulo: 'não detalhado' },
 };
 
 const VAO = 2; // espaço da cor do fundo entre segmentos vizinhos
 
 function preenchimento(chave, ids) {
-  const e = ESTILO_DAS_PARTES[chave] ?? { cor: 'var(--cor-dado-2)' };
+  const e = ESTILO_DAS_PARTES[chave] ?? { cor: 'var(--cor-neutro)' };
   if (e.textura === 'hachura') return `url(#${ids.padrao}-h)`;
   if (e.textura === 'listra') return `url(#${ids.padrao}-l)`;
   return e.cor;

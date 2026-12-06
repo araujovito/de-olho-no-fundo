@@ -15,7 +15,7 @@ props e um exemplo de uso.
   coluna estreita do desktop também usa a versão compacta. A versão escondida fica com `display: none` e sai da árvore
   de acessibilidade. O `<svg>` leva `width` e `height`, então a página não salta (CLS) quando ele carrega.
 - **Cor, fonte e tamanho só por variável CSS do [design system](sistema.md).** As variáveis são `--cor-superficie`,
-  `--cor-texto`, `--cor-texto-2`, `--cor-filete`, `--cor-dado-1`, `--cor-dado-2`, `--cor-dado-3`, `--cor-dado-fundo`,
+  `--cor-texto`, `--cor-texto-2`, `--cor-filete`, `--cor-dado-1`, `--cor-dado-2`, `--cor-neutro`, `--cor-dado-fundo`,
   `--cor-marca`, `--fonte-sans`, `--fonte-mono`, `--tam-12`, `--tam-13` e `--tam-15`. Nenhum valor de cor fica no componente. Um
   teste falha se aparecer hex, `rgb()`, `hsl()`, vermelho/verde ou uma variável fora dessa lista. Cada figura traz o seu
   `<style>` curto, com seletores de prefixo `gf-`, para a troca de versão e o texto do SVG. A hachura é um `<pattern>`
@@ -43,21 +43,53 @@ props e um exemplo de uso.
   a unidade da figura dizem isso.
 - **A linha de fonte é uma prop.** `fonte` recebe um nó React, que entra no fim da `<figure>`. A página passa o
   `LinhaDeFonte` de `componentes/LinhaDeFonte.jsx`. Os gráficos não montam a linha de fonte.
-- **Paleta (valores de `site.css`).** `--cor-dado-1` é o azul médio da série principal, `--cor-dado-2` o cinza de
-  "outros" e `--cor-dado-3` a ardósia escura. O validador de paleta da skill de visualização reprova dado-1 ao lado de
-  dado-2: a distância em visão normal é 11,4 (ΔE OKLab × 100), abaixo do piso de 15, e o contraste entre os dois é
-  1,40:1. Por isso esses dois nunca ficam lado a lado sem vão e rótulo, e a barra do PL ordena as partes para não
-  encostá-los. Os pares vizinhos usados passam:
-  - dado-1 com dado-3: 22,5 em visão normal, 21,7 em deuteranopia;
-  - dado-3 com dado-2.
+- **Paleta:** ver a seção [Paleta](#paleta), logo abaixo.
 
-  Vão entre segmentos, anel de pontos e halo de texto usam `--cor-superficie`. O texto dentro de um segmento usa a
-  tinta com contraste de 4,5:1:
-  - `--cor-superficie` sobre dado-1 (5,26:1) e sobre dado-3 (12,59:1);
-  - `--cor-texto` sobre dado-2.
+## Paleta
 
-  O fundo do não detalhado (`--cor-dado-fundo`) tem 1,24:1. Quem o identifica é a hachura em `--cor-texto-2` e o
+Valores em `site.css`, conferidos em `frontend/paleta.test.mjs`:
+
+| Token | Valor | Papel | Onde |
+|---|---|---|---|
+| `--cor-dado-1` | `#3d6ea8` (azul) | série 1 | devedor com nome, crédito, CDA, linhas do tempo |
+| `--cor-dado-2` | `#e76624` (laranja) | série 2 | parte indireta só até o emissor, cotas de FIDC/Fiagro, relatório no dumbbell, devedor que entrou ou saiu |
+| `--cor-neutro` | `#7a8594` (cinza) | fora de foco, nunca série | direta, sem devedor |
+| `--cor-dado-fundo` | `#e3e7ec` | fundo da hachura | não detalhado |
+
+**Validação.** `validate_palette.js` da skill de visualização, rodado em 06/12/2026 no modo claro:
+
+| Paleta | Superfície | Pares | Resultado |
+|---|---|---|---|
+| anterior: `#3d6ea8,#7a8594,#2b3440` | `#ffffff` | vizinhos | **reprovada**: grafite fora da faixa de luminosidade (L 0,322; a faixa é 0,43–0,78), cinza e grafite abaixo do piso de croma (0,026 e 0,025; o piso é 0,10), azul × cinza a ΔE 11,4 em visão normal (piso 15). Daltonismo (9,7 em protanopia) e contraste passavam |
+| nova: `#3d6ea8,#e76624` | `#ffffff` | vizinhos e todos | aprovada: luminosidade, croma, ΔE 30,3 em visão normal, 20,8 em protanopia (pior caso) e 33,7 em tritanopia, contraste ≥ 3:1 |
+| nova: `#3d6ea8,#e76624` | `#f4f5f7` (fundo da página) | todos | aprovada, os mesmos números |
+| série 2 e neutro: `#3d6ea8,#e76624,#7a8594` | `#ffffff` | vizinhos | o neutro reprova o croma, como esperado de um cinza; laranja × cinza, vizinhos na barra do PL, ficam a ΔE 20,5 em visão normal e 14,2 em protanopia |
+
+ΔE é a distância euclidiana em OKLab × 100. Todos os pares importam no comparador (small multiples), por isso a
+rodada com `--pairs all`. Com duas séries os dois modos dão o mesmo resultado.
+
+Para refazer (a pasta da skill muda com a versão do Claude Code):
+
+```sh
+node <skill dataviz>/scripts/validate_palette.js "#3d6ea8,#e76624" --mode light --surface "#ffffff" --pairs all
+node <skill dataviz>/scripts/validate_palette.js "#3d6ea8,#e76624" --mode light --surface "#f4f5f7" --pairs all
+```
+
+**Contraste (WCAG 2.2).** Marca de gráfico pede 3:1 contra o fundo; texto, 4,5:1.
+- Azul: 5,26:1 na superfície e 4,82:1 no fundo. Laranja: 3,32:1 e 3,04:1. Cinza: 3,74:1 e 3,43:1.
+- Texto dentro de segmento: `--cor-superficie` sobre o azul (5,26:1); `--cor-texto` sobre o laranja (5,31:1) e sobre o
+  cinza (4,71:1). Branco sobre o laranja daria 3,32:1 e não passa. O APCA preferiria o branco (Lc −65 contra 43), mas o
+  site segue a WCAG 2 AA, como o resto do design system.
+- O fundo do não detalhado (`--cor-dado-fundo`) tem 1,24:1. Quem o identifica é a hachura em `--cor-texto-2` e o
   rótulo.
+
+**Regras de uso.**
+- O cinza não é série: azul × cinza fica a ΔE 11,4, perto demais para identidade. Ele marca o que está fora do foco da
+  pergunta. Na barra do PL, ele só encosta no azul quando a parte "até o emissor" vale zero; aí o vão de 2 px e o nome
+  no painel A os separam.
+- O laranja é identidade de série, não alerta. Divergência e não detalhado continuam sendo textura (hachura) e palavra.
+- Vão entre segmentos, anel de pontos e halo de texto usam `--cor-superficie`.
+- Texto nunca usa a cor da série; a exceção é o texto dentro de um segmento, na tinta da tabela acima.
 
 ## Arquivos
 
@@ -94,8 +126,8 @@ chega, do que vai mais longe ao que não foi aberto:
 |---|---|
 | Direta, com devedor | dado-1 |
 | Indireta, com devedor | dado-1 com listras (hoje vale zero) |
-| Indireta, só até o emissor | dado-3 |
-| Direta, sem devedor | dado-2 |
+| Indireta, só até o emissor | dado-2 |
+| Direta, sem devedor | neutro |
 | Não detalhada | hachura |
 
 **Regras:**
@@ -163,7 +195,7 @@ A lista inteira de cada lado é necessária: só assim "entrou/saiu" quer dizer 
 **Regras:**
 - Entram os `limite` maiores de cada lado (`compararTrimestres`). A classe vem escrita: entrou, saiu, subiu, caiu ou
   igual. Igual é uma diferença menor que 0,05 p.p., o arredondamento do relatório.
-- Quem entrou ou saiu tem só o ponto do lado em que existe, com um traço curto e cor `--cor-dado-3`. Não há linha até
+- Quem entrou ou saiu tem só o ponto do lado em que existe, com um traço curto e cor `--cor-dado-2`. Não há linha até
   zero.
 - Rótulos diretos dos dois lados (à esquerda só o %, ou nome e % para quem saiu; à direita % e nome). Rótulos que se
   tocariam são afastados por `afastarRotulos`, com fio de chamada até o ponto.
@@ -239,7 +271,7 @@ tem dois números:
 Os outros tipos (taxa, linhas somadas, nome trocado) ficam no livro de divergências, em texto.
 
 **Regras:**
-- Dumbbell: relatório em círculo (`--cor-dado-3`), CDA em quadrado vazado (`--cor-dado-1`), ligados por um traço. O
+- Dumbbell: relatório em círculo (`--cor-dado-2`), CDA em quadrado vazado (`--cor-dado-1`), ligados por um traço. O
   quadrado é desenhado primeiro e o círculo por cima, para os dois continuarem visíveis quando os valores quase
   coincidem.
 - Cada valor fica escrito do seu lado. Embaixo vêm a diferença em R$ e em pontos do PL (`plMilhoes`), sem sinal, e a
@@ -262,7 +294,7 @@ Os outros tipos (taxa, linhas somadas, nome trocado) ficam no livro de divergên
 
 **Regras:**
 - Um painel por fundo (small multiples), todos com a mesma escala de 0% a 100% e as mesmas competências, em ordem.
-- A coluna é o % do PL rastreável: crédito (`--cor-dado-3`) embaixo e cotas (`--cor-dado-1`) em cima, com vão. As cotas são a
+- A coluna é o % do PL rastreável: crédito (`--cor-dado-1`) embaixo e cotas (`--cor-dado-2`) em cima, com vão. As cotas são a
   diferença entre o total e o crédito, e a tabela mostra os dois números da API.
 - Uma competência sem número fica sem coluna, com a falta escrita em pé ("leitura recusada", "sem documento"). O motivo
   inteiro está na tabela e no campo `faltas` da API.

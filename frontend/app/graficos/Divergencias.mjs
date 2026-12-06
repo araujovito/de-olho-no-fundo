@@ -43,7 +43,7 @@ export function Divergencias({ itens, competencia: comp, plMilhoes, limite = 5, 
     const s = linear([0, t.at(-1)], [colNome + 4, largura - (compacto ? 64 : 80)]);
     const conteudo = [];
     // legenda das formas, no topo
-    conteudo.push(h('circle', { key: 'lc', cx: 6, cy: 10, r: 5, fill: 'var(--cor-dado-3)' }));
+    conteudo.push(h('circle', { key: 'lc', cx: 6, cy: 10, r: 5, fill: 'var(--cor-dado-2)' }));
     conteudo.push(h(Texto, { key: 'lct', x: 16, y: 10, tam: 12 }, 'Relatório Gerencial (gestora)'));
     const xq = compacto ? 186 : 210;
     conteudo.push(h('rect', { key: 'lq', x: xq, y: 5, width: 10, height: 10, fill: 'var(--cor-superficie)', stroke: 'var(--cor-dado-1)', strokeWidth: 2 }));
@@ -67,7 +67,7 @@ export function Divergencias({ itens, competencia: comp, plMilhoes, limite = 5, 
       conteudo.push(h('rect', { key: 'c' + i, x: xc - 5, y: y - 5, width: 10, height: 10, fill: 'var(--cor-superficie)',
         stroke: 'var(--cor-dado-1)', strokeWidth: 2, 'data-marca': 'cda' },
       h('title', null, `${d.nome}, CDA: ${milhoes(d.cda.valorMilhoes)} (${d.cda.fonte})`)));
-      conteudo.push(h('circle', { key: 'r' + i, cx: xr, cy: y, r: 4, fill: 'var(--cor-dado-3)', stroke: 'var(--cor-superficie)',
+      conteudo.push(h('circle', { key: 'r' + i, cx: xr, cy: y, r: 4, fill: 'var(--cor-dado-2)', stroke: 'var(--cor-superficie)',
         strokeWidth: 1.5, 'data-marca': 'relatorio' },
       h('title', null, `${d.nome}, Relatório Gerencial: ${milhoes(d.relatorio.valorMilhoes)} (${d.relatorio.fonte})`)));
       // valores fora do intervalo, cada um do seu lado; diferença escrita embaixo

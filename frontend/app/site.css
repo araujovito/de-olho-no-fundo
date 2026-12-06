@@ -26,10 +26,13 @@
   --cor-filete-leve:#e7eaee;      /* divisória entre linhas de tabela */
   --cor-borda-controle:#767f8c;   /* campo, seletor, selo: 4,05:1 na superfície; 3,71:1 no fundo */
   --cor-foco:#0a2d5c;             /* contorno de foco; sobre a faixa da marca usa --cor-marca-texto */
-  /* Dados (gráficos). Divergência e "não detalhado" se distinguem por textura e palavra, nunca por cor de alerta. */
-  --cor-dado-1:#3d6ea8;           /* série principal: 5,26:1 na superfície; 4,82:1 no fundo */
-  --cor-dado-2:#7a8594;           /* segunda série, "outros": 3,74:1; 3,43:1 */
-  --cor-dado-3:#2b3440;           /* terceira série: 12,59:1; 11,54:1; 2,39:1 contra dado-1 e 3,36:1 contra dado-2 */
+  /* Dados (gráficos). Duas séries categóricas e um neutro, validados com o validate_palette.js da skill de
+     visualização em 06/12/2026 (modo claro, superfície #fff e #f4f5f7, pares vizinhos e todos os pares): faixa de
+     luminosidade, piso de croma, ΔE 30,3 entre as séries em visão normal e 20,8 na pior simulação de daltonismo.
+     Divergência e "não detalhado" se distinguem por textura e palavra, nunca por cor de alerta. */
+  --cor-dado-1:#3d6ea8;           /* série 1: 5,26:1 na superfície; 4,82:1 no fundo; texto dentro: superfície (5,26:1) */
+  --cor-dado-2:#e76624;           /* série 2: 3,32:1 na superfície; 3,04:1 no fundo; texto dentro: --cor-texto (5,31:1) */
+  --cor-neutro:#7a8594;           /* fora de foco ("sem devedor", "outros"), nunca série: 3,74:1; 3,43:1; texto dentro: --cor-texto (4,71:1) */
   --cor-dado-fundo:#e3e7ec;       /* trilho/base de barra (decorativo) */
   --hachura:repeating-linear-gradient(135deg,transparent 0 3px,rgb(22 25 29 / .28) 3px 4px);
   /* Tipografia */

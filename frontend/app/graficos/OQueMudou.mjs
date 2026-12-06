@@ -82,15 +82,15 @@ export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mos
       h('title', null, `${l.nome}: ${pct(l.antes, 1)} em ${ca}, ${pct(l.depois, 1)} em ${cd} (${PALAVRA[l.classe]})`)));
       // quem entrou ou saiu: um traço curto do lado que existe, sem ligar a zero
       if (l.antes === null) conteudo.push(h('line', { key: 'se' + l.chave, x1: x2 - 22, x2, y1: sy(l.depois), y2: sy(l.depois),
-        stroke: 'var(--cor-dado-3)', strokeWidth: 2, strokeLinecap: 'round' }));
+        stroke: 'var(--cor-dado-2)', strokeWidth: 2, strokeLinecap: 'round' }));
       if (l.depois === null) conteudo.push(h('line', { key: 'ss' + l.chave, x1, x2: x1 + 22, y1: sy(l.antes), y2: sy(l.antes),
-        stroke: 'var(--cor-dado-3)', strokeWidth: 2, strokeLinecap: 'round' }));
+        stroke: 'var(--cor-dado-2)', strokeWidth: 2, strokeLinecap: 'round' }));
     }
     const ponto = (x, y, k, cor) => h('circle', { key: k, cx: x, cy: y, r: 4, fill: cor, stroke: 'var(--cor-superficie)',
       strokeWidth: 2, 'data-marca': 'ponto' });
     esq.forEach((l, i) => {
       const y = sy(l.antes), yr = yEsq[i];
-      conteudo.push(ponto(x1, y, 'pe' + l.chave, l.depois === null ? 'var(--cor-dado-3)' : 'var(--cor-dado-1)'));
+      conteudo.push(ponto(x1, y, 'pe' + l.chave, l.depois === null ? 'var(--cor-dado-2)' : 'var(--cor-dado-1)'));
       if (Math.abs(yr - y) > 2) conteudo.push(h('line', { key: 'le' + l.chave, x1: x1 - 6, x2: x1 - 12, y1: y, y2: yr,
         stroke: 'var(--cor-texto-2)', strokeWidth: 1 }));
       const texto = l.classe === 'saiu'
@@ -101,7 +101,7 @@ export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mos
     });
     dir.forEach((l, i) => {
       const y = sy(l.depois), yr = yDir[i];
-      conteudo.push(ponto(x2, y, 'pd' + l.chave, l.antes === null ? 'var(--cor-dado-3)' : 'var(--cor-dado-1)'));
+      conteudo.push(ponto(x2, y, 'pd' + l.chave, l.antes === null ? 'var(--cor-dado-2)' : 'var(--cor-dado-1)'));
       if (Math.abs(yr - y) > 2) conteudo.push(h('line', { key: 'ld' + l.chave, x1: x2 + 6, x2: x2 + 12, y1: y, y2: yr,
         stroke: 'var(--cor-texto-2)', strokeWidth: 1 }));
       const sufixo = l.classe === 'entrou' ? ' · entrou' : '';

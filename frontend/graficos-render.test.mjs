@@ -53,7 +53,7 @@ for (const [nome, el] of Object.entries(graficos)) {
     assert.doesNotMatch(html, /animation|transition|@keyframes|<animate/i);
     assert.doesNotMatch(html, /gradient|filter=|drop-shadow|box-shadow/i);
     const variaveis = new Set(html.match(/var\(--[a-z0-9-]+\)/g));
-    const permitidas = ['--cor-superficie', '--cor-texto', '--cor-texto-2', '--cor-filete', '--cor-dado-1', '--cor-dado-2', '--cor-dado-3',
+    const permitidas = ['--cor-superficie', '--cor-texto', '--cor-texto-2', '--cor-filete', '--cor-dado-1', '--cor-dado-2', '--cor-neutro',
       '--cor-dado-fundo', '--cor-marca', '--fonte-sans', '--fonte-mono', '--tam-12', '--tam-13', '--tam-15'];
     for (const v of variaveis) assert.ok(permitidas.includes(v.slice(4, -1)), `variável fora da lista: ${v}`);
   });
