@@ -209,6 +209,7 @@ O site cobre fundos e ações. Quem usa marca os seus itens, e a página "Minha 
   - *Companhia:* dívida que vence em 12 e 24 meses ao lado do caixa, dívida em moeda estrangeira quando declarada, e os fatos relevantes recentes.
 
   Ponto de partida: o branch `feat/painel-risco-rura11` (rota `/risco`), revisado e juntado ao main.
+  Revisão de 06/12/2026 (branch `feat/painel-risco`): transcrições conferidas contra as cartas e a Pink Sheet, figura de concentração por cenário e `/risco` no axe. O que foi conferido e a ordem da próxima entrega estão em [painel-credito.md](painel-credito.md).
 - [ ] **Gráficos revisados** pelo método do design system ([design/graficos.md](design/graficos.md)):
   - paleta validada por script (série 2 de verdade no lugar do grafite, cinza só como neutro);
   - valor no hover e no foco de teclado em todos os gráficos, sem tirar a tabela equivalente.
@@ -285,7 +286,7 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 Atualizado em 06/12/2026 (v4). As Fases 0 a 6 estão entregues e o site está no ar. A Fase 7 depende do Vitor. A Fase 9 é a prioridade; a Fase 8 tem investigação, motor e metodologia prontos e espera.
 
 1. **Fase 9, gráficos:** paleta validada e hover/foco em todos os gráficos.
-2. **Fase 9, painel de risco:** revisar o branch `feat/painel-risco-rura11` e juntar ao main; depois, o painel de companhia.
+2. **Fase 9, painel de risco:** o painel do fundo foi revisado em `feat/painel-risco` e espera o merge; depois, validar com a API real e fazer o painel de companhia ([painel-credito.md](painel-credito.md#ordem-da-próxima-entrega)).
 3. **Fase 9, Minha lista** no navegador, com o teste de que nada sai dele.
 4. **Fase 9, universo e camada larga** das 307 companhias, conferida numa amostra.
 5. **Vitor:** aprovar (ou ajustar) o rascunho do post no LinkedIn; só depois ele sai.
