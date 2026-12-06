@@ -234,31 +234,38 @@ export function arred(v) {
 
 // ------------------------------------------------------------------ barra 100%
 
-/**
- * Reparte uma barra entre partes que somam o total. Devolve, para cada parte, x e largura na faixa [0, largura]
- * acumulando antes de arredondar (a última termina exatamente no fim), e o percentual com `n` casas pelo método do
- * maior resto, para os rótulos somarem exatamente 100. `somaConfere` diz se as partes somam o total ao centavo.
- */
+/** Partes e larguras sempre referidas ao PL, nunca renormalizadas pela soma observada. */
 export function barra100(partes, total, largura = 100, n = 2) {
-  const valores = partes.map(p => (Number.isFinite(p.valor) ? p.valor : 0));
-  const soma = valores.reduce((s, v) => s + v, 0);
-  const somaConfere = Number.isFinite(total) && total > 0 && Math.abs(soma - total) < 0.01;
-  const base = somaConfere ? total : soma;
+  const valores = partes.map(p => p.valor);
+  const completo = valores.length > 0 && valores.every(Number.isFinite);
+  const soma = completo ? valores.reduce((s, v) => s + v, 0) : null;
+  const baseValida = Number.isFinite(total) && total > 0;
+  const somaConfere = completo && baseValida && Math.abs(soma - total) < 0.01;
+  const percentual = valor => baseValida && Number.isFinite(valor) ? 100 * (valor / total) : null;
+  const exibivel = completo && baseValida && valores.every(v => v >= 0) && (soma <= total || somaConfere);
+  const diferenca = completo && baseValida && !somaConfere && soma < total ? total - soma : null;
+  // Os centavos de ponto percentual que sobram vêm do arredondamento, não de um ajuste dos valores de origem.
   const escala = 10 ** n;
-  const brutos = valores.map(v => (base > 0 ? (v / base) * 100 * escala : 0));
+  const meta = somaConfere ? 100 * escala : Math.round(percentual(soma) * escala);
+  const brutos = valores.map(v => (percentual(v) ?? 0) * escala);
   const pisos = brutos.map(Math.floor);
-  let falta = Math.round(100 * escala) - pisos.reduce((s, v) => s + v, 0);
-  const ordem = brutos.map((b, i) => ({ i, resto: b - pisos[i] })).sort((a, b) => b.resto - a.resto || a.i - b.i);
-  for (let k = 0; falta > 0 && k < ordem.length; k++, falta--) pisos[ordem[k].i]++;
+  let falta = meta - pisos.reduce((s, v) => s + v, 0);
+  const ordem = brutos.map((b, i) => ({ i, resto: b - pisos[i] }))
+    .filter(({ i }) => valores[i] > 0).sort((a, b) => b.resto - a.resto || a.i - b.i);
+  if (exibivel) for (const { i } of ordem) {
+    if (falta <= 0) break;
+    pisos[i]++;
+    falta--;
+  }
   let acumulado = 0;
   return {
-    somaConfere,
-    soma,
+    somaConfere, soma, exibivel, diferenca,
+    percentualSomado: percentual(soma),
     partes: partes.map((p, i) => {
-      const x0 = base > 0 ? (acumulado / base) * largura : 0;
-      acumulado += valores[i];
-      const x1 = base > 0 ? (acumulado / base) * largura : 0;
-      return { ...p, x: x0, largura: x1 - x0, percentual: pisos[i] / escala };
+      const x0 = exibivel ? Math.min(largura, (acumulado / total) * largura) : 0;
+      if (exibivel) acumulado += valores[i];
+      const x1 = exibivel ? Math.min(largura, (acumulado / total) * largura) : 0;
+      return { ...p, x: x0, largura: x1 - x0, percentual: exibivel ? pisos[i] / escala : percentual(p.valor) };
     }),
   };
 }

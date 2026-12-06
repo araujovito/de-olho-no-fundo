@@ -49,12 +49,14 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
   const a = lista.find(c => c.competencia === destaque) ?? lista.at(-1);
   const linhasB = lista.map(c => ({ ...c, barra: barra100(c.partes, c.patrimonioLiquido, 1) }));
   const barraA = linhasB.find(c => c.competencia === a.competencia).barra;
-  const naoFecha = linhasB.filter(c => !c.barra.somaConfere);
+  const naoFecha = linhasB.filter(c => !c.barra.somaConfere || !c.barra.exibivel);
+  const nomeDiferenca = 'Diferença não conciliada';
+  const pctDiferenca = c => 100 * (c.barra.diferenca / c.patrimonioLiquido);
 
   const cabecalho = `Competência ${competencia(a.competencia)}` + (a.versao ? ` · versão ${a.versao} do cálculo` : '')
     + ` · PL ${milhoes(a.patrimonioLiquido / 1e6)}`;
   const descricao = `Patrimônio líquido de ${milhoes(a.patrimonioLiquido / 1e6)} em ${competencia(a.competencia)}, dividido em `
-    + barraA.partes.map(p => `${p.nome}: ${milhoes(p.valor / 1e6)} (${pct(p.percentual)})`).join('; ')
+    + barraA.partes.map(p => `${p.nome}: ${milhoes(Number.isFinite(p.valor) ? p.valor / 1e6 : null)} (${pct(p.percentual)})`).join('; ')
     + (barraA.somaConfere ? '. As partes somam exatamente o PL.' : '. As partes não somam o PL.')
     + (painelB && lista.length > 1 ? ` O painel B repete a divisão em % do PL para ${lista.map(c => competencia(c.competencia)).join(', ')}.` : '');
 
@@ -69,16 +71,19 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
     // ---------------- painel A: R$ por parte, do zero
     conteudo.push(h(Texto, { key: 'ta', x: 0, y: y + 8, tam: 13, peso: 600 }, `${painelB ? 'A. Em R$ milhões' : 'Em % do PL'} · ${competencia(a.competencia)}`));
     y += 26;
+    if (!barraA.exibivel) conteudo.push(h(Texto, { key: 'sem-a', x: 0, y: y + 8, tam: 13 },
+      'Composição não desenhada: confira os valores na tabela.'));
+    const partesA = barraA.exibivel ? barraA.partes : [];
     const medida = p => (painelB ? p.valor / 1e6 : p.percentual);
-    const maxA = Math.max(...barraA.partes.map(medida), 0);
+    const maxA = Math.max(...partesA.map(medida), 0);
     const tA = ticks(0, maxA, compacto ? 3 : 4);
     const sA = linear([0, tA.at(-1)], [colNome, compacto ? fimBarra - 92 : fimBarra]);
     const passoA = tA[1] - tA[0];
     const linhaA = compacto ? 40 : 28;
     const topoA = y;
-    tA.forEach((t, k) => conteudo.push(h('line', { key: 'ga' + k, x1: sA(t), x2: sA(t), y1: topoA - 4,
-      y2: topoA + barraA.partes.length * linhaA, stroke: 'var(--cor-filete)', strokeWidth: 1 })));
-    barraA.partes.forEach((p, i) => {
+    if (barraA.exibivel) tA.forEach((t, k) => conteudo.push(h('line', { key: 'ga' + k, x1: sA(t), x2: sA(t), y1: topoA - 4,
+      y2: topoA + (partesA.length || 1) * linhaA, stroke: 'var(--cor-filete)', strokeWidth: 1 })));
+    partesA.forEach((p, i) => {
       const yl = topoA + i * linhaA;
       const yb = compacto ? yl + 18 : yl + 5;
       const fim = sA(Math.max(0, medida(p)));
@@ -92,14 +97,14 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
         `${p.nome} · ${competencia(a.competencia)}`, [[milhoes(p.valor / 1e6), ''], [pct(p.percentual), 'do PL']]) }));
       conteudo.push(h(Texto, { key: 'va' + i, x: Math.max(fim, sA(0)) + 6, y: yb + 9, tam: 13 }, valor));
     });
-    y = topoA + barraA.partes.length * linhaA + 4;
-    tA.forEach((t, k) => conteudo.push(h(Texto, { key: 'xa' + k, x: sA(t), y: y + 8, tam: 12, classe: 'gf-t2',
+    y = topoA + (partesA.length || 1) * linhaA + 4;
+    if (barraA.exibivel) tA.forEach((t, k) => conteudo.push(h(Texto, { key: 'xa' + k, x: sA(t), y: y + 8, tam: 12, classe: 'gf-t2',
       ancora: k === 0 ? 'start' : 'middle' }, numero(t, casasDoPasso(passoA)) + (painelB ? '' : '%'))));
     y += 34;
     if (!painelB) return { altura: Math.ceil(y - 12), conteudo: [...conteudo, ...acertos] };
 
     // ---------------- painel B: % do PL, barra 100% por competência
-    conteudo.push(h(Texto, { key: 'tb', x: 0, y: y + 8, tam: 13, peso: 600 }, 'B. Em % do PL (cada barra soma 100%)'));
+    conteudo.push(h(Texto, { key: 'tb', x: 0, y: y + 8, tam: 13, peso: 600 }, 'B. Em % do PL por competência'));
     y += 26;
     const colComp = compacto ? 0 : colNome;
     const sB = linear([0, 1], [colComp, largura - (compacto ? 0 : 16)]);
@@ -110,6 +115,16 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
       const rotulo = competencia(c.competencia) + (c.versao ? ` · v${c.versao}` : '');
       if (compacto) conteudo.push(h(Texto, { key: 'cb' + r, x: 0, y: yl + 8, tam: 13 }, rotulo));
       else conteudo.push(h(Texto, { key: 'cb' + r, x: colComp - 12, y: yb + altB / 2, tam: 13, ancora: 'end' }, rotulo));
+      if (!c.barra.exibivel) {
+        conteudo.push(h(Texto, { key: 'sem-b' + r, x: colComp, y: yb + altB / 2, tam: 12 },
+          'Composição não desenhada; veja a tabela.'));
+        return;
+      }
+      if (c.barra.diferenca !== null) {
+        const x = sB(Math.min(1, c.barra.soma / c.patrimonioLiquido));
+        conteudo.push(h('rect', { key: 'dif-b' + r, x, y: yb, width: sB(1) - x, height: altB, rx: 2,
+          fill: 'none', stroke: 'var(--cor-texto-2)', strokeDasharray: '3 2', 'data-marca': 'diferencaNaoConciliada' }));
+      }
       const visiveis = c.barra.partes.filter(p => p.largura > 0);
       visiveis.forEach((p, k) => {
         const x0 = sB(p.x) + (k > 0 ? VAO / 2 : 0);
@@ -145,6 +160,12 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
         compacto ? 'hachura: não detalhado (motivo na tabela)' : 'hachura: não detalhado, cota que não pôde ser aberta (o motivo está na tabela da página)'));
       y += 12;
     }
+    if (linhasB.some(c => c.barra.exibivel && c.barra.diferenca !== null)) {
+      y += 14;
+      conteudo.push(h(Texto, { key: 'legenda-diferenca', x: colComp, y, tam: 12, classe: 'gf-t2' },
+        'Contorno pontilhado: diferença não conciliada'));
+      y += 12;
+    }
     return { altura: Math.ceil(y), conteudo: [...conteudo, ...acertos] };
   };
 
@@ -153,12 +174,21 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
   const chaves = lista[0].partes.map(p => p.chave);
   const linhas = chaves.map(chave => [lista[0].partes.find(p => p.chave === chave).nome,
     ...linhasB.flatMap(c => { const p = c.barra.partes.find(q => q.chave === chave);
-      return p ? [numero(p.valor / 1e6, 2), pct(p.percentual)] : ['–', '–']; })]);
-  linhas.push(['Soma (PL)', ...linhasB.flatMap(c => [numero(c.barra.soma / 1e6, 2), pct(100)])]);
+      return Number.isFinite(p?.valor) ? [numero(p.valor / 1e6, 2), pct(p.percentual)] : ['–', '–']; })]);
+  if (linhasB.some(c => c.barra.diferenca !== null)) {
+    linhas.push([nomeDiferenca, ...linhasB.flatMap(c => c.barra.diferenca !== null
+      ? [numero(c.barra.diferenca / 1e6, 2), pct(pctDiferenca(c))] : ['–', '–'])]);
+  }
+  linhas.push([naoFecha.length ? 'Soma das partes informadas' : 'Soma (PL)', ...linhasB.flatMap(c =>
+    c.barra.soma === null ? ['–', '–'] : [numero(c.barra.soma / 1e6, 2), pct(c.barra.percentualSomado)])]);
 
-  const avisos = naoFecha.map(c => `Em ${competencia(c.competencia)} as partes somam ${milhoes(c.barra.soma / 1e6)} e o PL é `
-    + `${milhoes(c.patrimonioLiquido / 1e6)}: a barra mostra a soma das partes.`).join(' ');
-  const notaFinal = [nota, avisos, 'Percentuais arredondados pelo maior resto para cada barra somar 100,00%.']
+  const avisos = naoFecha.map(c => {
+    const quando = `Em ${competencia(c.competencia)}`;
+    if (!c.barra.exibivel) return `${quando}, os dados não permitem desenhar a composição sem distorção. Veja a tabela.`;
+    return `${quando} as partes somam ${milhoes(c.barra.soma / 1e6)} e o PL é `
+      + `${milhoes(c.patrimonioLiquido / 1e6)}. A diferença não foi atribuída a nenhuma categoria.`;
+  }).join(' ');
+  const notaFinal = [nota, avisos, 'O denominador dos percentuais é sempre o PL declarado.']
     .filter(Boolean).join(' ');
 
   return h(Figura, { id, titulo, mostrarTitulo, cabecalho, descricao, desenho, fonte, nota: notaFinal,
