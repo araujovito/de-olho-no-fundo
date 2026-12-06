@@ -81,7 +81,8 @@ jobs:
 
   # axe-core em todas as rotas, no computador e no celular, contra o build de produção. Sem banco: a página consulta
   # uma API de mentira que serve as respostas reais guardadas em frontend/scripts/amostras/ (gráficos, tabelas e os
-  # avisos de dado ausente). Falha em violação séria ou crítica. Leva cerca de dois minutos.
+  # avisos de dado ausente). Falha em violação séria ou crítica. Leva cerca de dois minutos. No mesmo servidor, o teste de
+  # privacidade da Minha lista no navegador (scripts/privacidade-lista.mjs).
   acessibilidade:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -106,3 +107,5 @@ jobs:
           npx next start --hostname 127.0.0.1 --port 3000 &
           for i in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:3000/sobre && break; sleep 1; done
           node scripts/axe.mjs http://127.0.0.1:3000
+          # Regra 9: marcar, listar e apagar a "Minha lista" sem a lista aparecer em requisição, URL ou cookie
+          node scripts/privacidade-lista.mjs http://127.0.0.1:3000
