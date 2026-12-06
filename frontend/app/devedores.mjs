@@ -166,6 +166,17 @@ export function exposicaoValida(r) {
     && new Set(r.devedores.map(d => d.chave)).size === r.devedores.length;
 }
 
+/**
+ * Sem conciliação liberada (por exemplo, logo depois da migração V12 e antes da reimportação), a API manda uma ligação
+ * com competência, versão e CDA nulas e só o aviso. As páginas tratam "sem ligação" como ligacao === null; uma ligação
+ * sem CDA e sem competência válidas vira null aqui, em vez de quebrar a página ao ler a CDA.
+ */
+export function normalizarExposicao(r) {
+  const l = r?.ligacao;
+  const completa = !!l && competenciaApi.test(l.competenciaCda ?? '') && typeof l.cda?.url === 'string';
+  return !r || !l || completa ? r : { ...r, ligacao: null };
+}
+
 export function chaveValida(chave) {
   return typeof chave === 'string' && /^[a-z0-9]{1,200}$/.test(chave);
 }

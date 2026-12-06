@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { milhoes, pontos, competencia, linkPagina, linkDocumento, trecho, ordenar, maiores, concentracaoConfere,
-  emissores, divergenciasDoDevedor, montarLinhaDoTempo, exposicaoValida, chaveValida, posicaoNoPdf,
+  emissores, divergenciasDoDevedor, montarLinhaDoTempo, exposicaoValida, normalizarExposicao, chaveValida, posicaoNoPdf,
   situacaoNoMes } from './app/devedores.mjs';
 
 const origem = (pagina, documentoId = 1350030) => ({ documentoId, pagina, x0: 16.392, y0: 408.07, x1: 523.92, y1: 411.55,
@@ -112,4 +112,17 @@ test('exposição sem documento, com chave repetida ou valor nulo não vai para 
   assert.equal(exposicaoValida({ ...r, devedores: [{ ...devedor('a', 1, 0.1, 1), linhas: [] }] }), false);
   assert.ok(chaveValida('leal'));
   assert.equal(chaveValida('../x'), false);
+});
+
+test('ligação sem conciliação liberada (só o aviso, campos nulos) vira ligacao null; a completa fica', () => {
+  const vazia = { competenciaCda: null, mesmoMes: false, versaoConciliacao: 0, cda: null, aviso: 'sem conciliação' };
+  const completa = { competenciaCda: '2026-09', mesmoMes: false, versaoConciliacao: 2,
+    cda: { documentoId: 1348746, url: 'https://fnet.bmfbovespa.com.br/x' }, aviso: 'sem CDA' };
+  const r = { competencia: '2026-10', ligacao: vazia, devedores: [] };
+  assert.equal(normalizarExposicao(r).ligacao, null);
+  assert.equal(normalizarExposicao(r).competencia, '2026-10');
+  assert.equal(normalizarExposicao({ ...r, ligacao: completa }).ligacao, completa);
+  assert.equal(normalizarExposicao({ ...r, ligacao: { ...completa, cda: null } }).ligacao, null);
+  assert.equal(normalizarExposicao({ ...r, ligacao: null }).ligacao, null);
+  assert.equal(normalizarExposicao(null), null);
 });

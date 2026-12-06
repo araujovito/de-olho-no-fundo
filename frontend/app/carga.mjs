@@ -4,12 +4,12 @@
 import { consultar } from './api.mjs';
 import { adaptarCarteira, amostra, validos } from './dados.mjs';
 import { escalaComum, sparklinesPorDevedor } from './graficos/index.mjs';
-import { competenciaValida, exposicaoValida, ordenar } from './devedores.mjs';
+import { competenciaValida, exposicaoValida, normalizarExposicao, ordenar } from './devedores.mjs';
 import { trimestresDaSparkline, trimestresParaComparar } from './narrativa.mjs';
 
 const exposicaoDe = async c => {
   const r = await consultar('/api/fundos/rura11/exposicao/' + c);
-  return r.modo === 'api' && exposicaoValida(r.dados) ? r.dados : null;
+  return r.modo === 'api' && exposicaoValida(r.dados) ? normalizarExposicao(r.dados) : null;
 };
 
 /** Relatório aceito mais recente (ou o escolhido), sem carregar séries, divergências ou look-through. */
@@ -24,7 +24,7 @@ export async function carregarExposicao(pedida) {
   const exposicao = await consultar('/api/fundos/rura11/exposicao/' + selecionada);
   if (exposicao.modo !== 'api') return { estado: exposicao.modo, meses, selecionada };
   if (!exposicaoValida(exposicao.dados)) return { estado: 'erro', meses, selecionada };
-  return { estado: 'api', meses, selecionada, exposicao: exposicao.dados };
+  return { estado: 'api', meses, selecionada, exposicao: normalizarExposicao(exposicao.dados) };
 }
 
 /**
