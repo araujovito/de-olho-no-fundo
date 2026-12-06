@@ -3,6 +3,12 @@
 // O que não tem amostra responde 404, e a página mostra o aviso neutro de cada bloco: os dois estados entram no teste.
 // Só desenvolvimento e CI; não entra no build.
 //
+// De onde vêm as amostras: as respostas completas que os testes de integração com os documentos oficiais gravam em
+// backend/target/ (DevedoresDocumentosOficiaisIT, LookThroughIT e LookThroughPorDevedorIT, com COMPARADOR_FIXTURES e
+// FUNDOSNET_LOOKTHROUGH), sem recorte: o validador de cada página recebe o formato que a API serve de verdade
+// (amostras.test.mjs confere). Rotas que só existem para uma competência (o look-through detalhado, set/2026) dão
+// 404 nas outras, como a API daria se não houvesse cálculo gravado.
+//
 // Uso (da pasta frontend/): node scripts/api-amostras.mjs [porta=8797]
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
@@ -11,28 +17,40 @@ import { fileURLToPath } from 'node:url';
 import { amostra as informes } from '../app/dados.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
-const porta = Number(process.argv[2] ?? 8797);
 const arquivo = nome => join(aqui, 'amostras', nome + '.json');
-const TRIMESTRES = ['2025-12', '2026-03', '2026-06', '2026-09'];
 
-function responder(caminho) {
+/** Nome da amostra (ou o objeto pronto) que responde a cada caminho da API; null é 404. Exportada para o teste. */
+export function responder(caminho) {
   const p = caminho.replace(/^\/api\/fundos\/rura11\//, '');
   if (p === 'informes-mensais') return informes.map(i => ({ ...i, coletadoEm: '2026-12-05T12:00:00Z' }));
-  if (p === 'relatorios-gerenciais') return TRIMESTRES.map(c => ({ competencia: c, situacao: 'ACEITO', temCda: true }));
+  if (p === 'relatorios-gerenciais') return 'relatorios-gerenciais';
+  if (p === 'carteiras/atual') return 'carteira-atual';
   if (caminho === '/api/comparador/rastreabilidade') return 'comparador';
+  if (p === 'lookthrough') return 'lookthrough';
   let m;
   if ((m = /^exposicao\/(\d{4}-\d{2})$/.exec(p))) return 'exposicao-' + m[1];
   if ((m = /^divergencias\/(\d{4}-\d{2})$/.exec(p))) return 'divergencias-' + m[1];
-  if ((m = /^lookthrough\/(\d{4}-\d{2})\/devedores$/.exec(p))) return 'lookthrough-devedores-' + m[1];
+  if ((m = /^lookthrough\/(\d{4}-\d{2})$/.exec(p))) return 'lookthrough-' + m[1];
+  if ((m = /^lookthrough\/(\d{4}-\d{2})\/(devedores|emissores|nao-detalhado|ligacoes-de-recuperacao)$/.exec(p)))
+    return 'lookthrough-' + m[2] + '-' + m[1];
   if ((m = /^devedores\/([a-z0-9-]+)\/linha-do-tempo$/.exec(p))) return 'linha-do-tempo-' + m[1];
   if (p === 'serie-longa') return 'serie-longa';
   return null;
 }
 
-createServer((req, res) => {
-  const r = responder(new URL(req.url, 'http://x').pathname);
-  const corpo = typeof r === 'string' ? (existsSync(arquivo(r)) ? readFileSync(arquivo(r), 'utf8') : null)
-    : r ? JSON.stringify(r) : null;
-  res.writeHead(corpo ? 200 : 404, { 'content-type': 'application/json' });
-  res.end(corpo ?? '{}');
-}).listen(porta, '127.0.0.1', () => console.log('API de amostras em http://127.0.0.1:' + porta));
+/** Corpo da resposta (texto JSON) ou null para 404. */
+export function corpo(caminho) {
+  const r = responder(caminho);
+  if (typeof r !== 'string') return r ? JSON.stringify(r) : null;
+  return existsSync(arquivo(r)) ? readFileSync(arquivo(r), 'utf8') : null;
+}
+
+// Só sobe o servidor quando rodado como script; o teste importa as funções acima.
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const porta = Number(process.argv[2] ?? 8797);
+  createServer((req, res) => {
+    const texto = corpo(new URL(req.url, 'http://x').pathname);
+    res.writeHead(texto ? 200 : 404, { 'content-type': 'application/json' });
+    res.end(texto ?? '{}');
+  }).listen(porta, '127.0.0.1', () => console.log('API de amostras em http://127.0.0.1:' + porta));
+}

@@ -73,7 +73,9 @@ atravessava para o navegador como propriedade de componente de cliente).
 
 **Acessibilidade no CI.** O job `acessibilidade` (`.github/workflows/ci.yml`) roda `scripts/axe.mjs` em todas as rotas,
 em 1366 e 390 px, contra o build de produção e `scripts/api-amostras.mjs` (as respostas reais de `scripts/amostras/`),
-e falha em violação séria ou crítica. `/minha-lista` entra duas vezes: vazia e com uma lista fictícia gravada no
+e falha em violação séria ou crítica. Também falha se uma rota mostrar aviso de erro de consulta ou tiver menos
+figuras do que o esperado com a API de amostras: é o sinal de que uma amostra saiu do formato que a página valida.
+`amostras.test.mjs` (`npm test`) confere o mesmo sem navegador. `/minha-lista` entra duas vezes: vazia e com uma lista fictícia gravada no
 `localStorage` antes de a página abrir (`/minha-lista+itens`: os três fundos cobertos e uma companhia inventada). No
 mesmo servidor, `scripts/privacidade-lista.mjs` marca itens na ficha (mouse) e no comparador (teclado), abre a lista,
 tira um item e apaga tudo, e falha se a lista aparecer em URL, corpo ou cabeçalho de requisição, em chamada de `fetch`

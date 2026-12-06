@@ -1,0 +1,504 @@
+{
+  "cnpjRaiz": "42479593000160",
+  "competencia": "2026-09",
+  "versao": {
+    "versao": 1,
+    "regra": "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL",
+    "conteudoSha256": "4ee35fd7cfc014c277d0d574f90dbf3c9618ab5700aa7a1e2bfc4a796e2c0fa5",
+    "importadoEm": "2026-12-05T15:00:00Z"
+  },
+  "aviso": "Emissor declarado é quem a CDA põe como emissor do ativo. Num CRA é a securitizadora, não o devedor; esta lista não é exposição por devedor.",
+  "ordenadoPor": "direta + indireta",
+  "emissores": [
+    {
+      "emissorDeclaradoCnpj": "02773542000122",
+      "emissorDeclaradoNome": "OPEA SECURITIZADORA S.A.",
+      "direta": 265059292.34,
+      "indireta": 57575233.26228075,
+      "total": 322634525.60228075,
+      "percentualDoPl": 19.61,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "68164780000149",
+          "nomeFundo": "ITAÚBA FIAGRO RESPONSABILIDADE LIMITADA",
+          "valor": 56529508.77552801
+        },
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 988717.24853539
+        },
+        {
+          "cnpjFundo": "41197105000160",
+          "nomeFundo": "MAV FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 57007.23821735
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746,
+          1348748,
+          1375824,
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:56:58.131631Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "08769451000108",
+      "emissorDeclaradoNome": "RIZA SECURITIZADORA",
+      "direta": 236503670.42,
+      "indireta": 10690474.96159935,
+      "total": 247194145.38159935,
+      "percentualDoPl": 15.03,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "68164780000149",
+          "nomeFundo": "ITAÚBA FIAGRO RESPONSABILIDADE LIMITADA",
+          "valor": 10690474.96159935
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746,
+          1348748
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:55:03.16489Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "10753164000143",
+      "emissorDeclaradoNome": "ECO SECURITIZADORA D C AGRONEGOCIO",
+      "direta": 155899686.64,
+      "indireta": 53506357.81412516,
+      "total": 209406044.45412516,
+      "percentualDoPl": 12.73,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "68164780000149",
+          "nomeFundo": "ITAÚBA FIAGRO RESPONSABILIDADE LIMITADA",
+          "valor": 53362211.69925895
+        },
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 144146.11486621
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746,
+          1348748,
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:56:48.302285Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "12130744000100",
+      "emissorDeclaradoNome": "TRUE SECURITIZADORA S.A.",
+      "direta": 130633786.45,
+      "indireta": 0,
+      "total": 130633786.45,
+      "percentualDoPl": 7.94,
+      "indiretaPorFundo": [],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:54:38.366925Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "29116865000108",
+      "emissorDeclaradoNome": "AGROSEPAC SERRADOS LTDA",
+      "direta": 0,
+      "indireta": 57526919.01109303,
+      "total": 57526919.01109303,
+      "percentualDoPl": 3.50,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "64289974000110",
+          "nomeFundo": "AGROSEPAC FIAGRO RESPONSABILIDADE LIMITADA",
+          "valor": 57526919.01109303
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1371584
+        ],
+        "coletadoEmDe": "2026-12-05T11:55:39.192843Z",
+        "coletadoEmAte": "2026-12-05T11:55:39.192843Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "62232889000190",
+      "emissorDeclaradoNome": "BANCO DAYCOVAL S.A.",
+      "direta": 0,
+      "indireta": 55666901.63887118,
+      "total": 55666901.63887118,
+      "percentualDoPl": 3.38,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "64289974000110",
+          "nomeFundo": "AGROSEPAC FIAGRO RESPONSABILIDADE LIMITADA",
+          "valor": 40922909.64998765
+        },
+        {
+          "cnpjFundo": "51550112000157",
+          "nomeFundo": "GOPLAN FIAGRO",
+          "valor": 14743991.98888353
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1370324,
+          1371584
+        ],
+        "coletadoEmDe": "2026-12-05T11:55:39.192843Z",
+        "coletadoEmAte": "2026-12-05T11:56:00.587933Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "41811375000119",
+      "emissorDeclaradoNome": "CANAL COMPANHIA DE SECURITIZACAO",
+      "direta": 38880773.98,
+      "indireta": 2212207.23967203,
+      "total": 41092981.21967203,
+      "percentualDoPl": 2.50,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "64289974000110",
+          "nomeFundo": "AGROSEPAC FIAGRO RESPONSABILIDADE LIMITADA",
+          "valor": 2212207.23967203
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746,
+          1371584
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:55:39.192843Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "25005683000109",
+      "emissorDeclaradoNome": "VERT COMPANHIA SECURITIZADORA",
+      "direta": 19160021.83,
+      "indireta": 17357016.27770769,
+      "total": 36517038.10770769,
+      "percentualDoPl": 2.22,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "68164780000149",
+          "nomeFundo": "ITAÚBA FIAGRO RESPONSABILIDADE LIMITADA",
+          "valor": 17193856.93994255
+        },
+        {
+          "cnpjFundo": "41197105000160",
+          "nomeFundo": "MAV FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 133524.19962427
+        },
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 29635.13814087
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746,
+          1348748,
+          1375824,
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:56:58.131631Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "22610500000188",
+      "emissorDeclaradoNome": "VORTX DTVM LTDA",
+      "direta": 21507859.79,
+      "indireta": 0,
+      "total": 21507859.79,
+      "percentualDoPl": 1.31,
+      "indiretaPorFundo": [],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:54:38.366925Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "41534746000162",
+      "emissorDeclaradoNome": "CERES SECURITIZADORA S.A.",
+      "direta": 17923860.47,
+      "indireta": 3078689.97490038,
+      "total": 21002550.44490038,
+      "percentualDoPl": 1.28,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "68164780000149",
+          "nomeFundo": "ITAÚBA FIAGRO RESPONSABILIDADE LIMITADA",
+          "valor": 3078689.97490038
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746,
+          1348748
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:55:03.16489Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "51550112000157",
+      "emissorDeclaradoNome": "GOPLAN FIAGRO - DIREITOS CREDITÓRIOS RESPONSABILIDADE LIMITADA",
+      "direta": 0,
+      "indireta": 7220292.10204028,
+      "total": 7220292.10204028,
+      "percentualDoPl": 0.44,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "51550112000157",
+          "nomeFundo": "GOPLAN FIAGRO",
+          "valor": 7220292.10204028
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1370324
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:00.587933Z",
+        "coletadoEmAte": "2026-12-05T11:56:00.587933Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "09304427000158",
+      "emissorDeclaradoNome": "HABITASEC SECURITIZADORA S.A.",
+      "direta": 2427163.75,
+      "indireta": 0,
+      "total": 2427163.75,
+      "percentualDoPl": 0.15,
+      "indiretaPorFundo": [],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:54:38.366925Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "11839969000177",
+      "emissorDeclaradoNome": "VITALE",
+      "direta": 0,
+      "indireta": 637425.82567337,
+      "total": 637425.82567337,
+      "percentualDoPl": 0.04,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 637425.82567337
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:48.302285Z",
+        "coletadoEmAte": "2026-12-05T11:56:48.302285Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "12282034000103",
+      "emissorDeclaradoNome": "USINA CAETE S.A",
+      "direta": 0,
+      "indireta": 497891.80710593,
+      "total": 497891.80710593,
+      "percentualDoPl": 0.03,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 408504.87020222
+        },
+        {
+          "cnpjFundo": "41197105000160",
+          "nomeFundo": "MAV FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 89386.93690371
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1375824,
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:48.302285Z",
+        "coletadoEmAte": "2026-12-05T11:56:58.131631Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "59539324000145",
+      "emissorDeclaradoNome": "DIOGO DIAS GRECA",
+      "direta": 0,
+      "indireta": 432070.09786536,
+      "total": 432070.09786536,
+      "percentualDoPl": 0.03,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "41197105000160",
+          "nomeFundo": "MAV FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 432070.09786536
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1375824
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:58.131631Z",
+        "coletadoEmAte": "2026-12-05T11:56:58.131631Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "75444430000100",
+      "emissorDeclaradoNome": "DACALDA ACUCAR E ALCOOL LTDA",
+      "direta": 0,
+      "indireta": 383557.48865287,
+      "total": 383557.48865287,
+      "percentualDoPl": 0.02,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 383557.48865287
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:48.302285Z",
+        "coletadoEmAte": "2026-12-05T11:56:48.302285Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "23858708000183",
+      "emissorDeclaradoNome": "RIO AMAMBAI AGROENERGIA S.A",
+      "direta": 0,
+      "indireta": 372192.00576810,
+      "total": 372192.00576810,
+      "percentualDoPl": 0.02,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 372192.00576810
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:48.302285Z",
+        "coletadoEmAte": "2026-12-05T11:56:48.302285Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "10921675000127",
+      "emissorDeclaradoNome": "Usina Aysú LTDA",
+      "direta": 0,
+      "indireta": 322062.35740704,
+      "total": 322062.35740704,
+      "percentualDoPl": 0.02,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 322062.35740704
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:48.302285Z",
+        "coletadoEmAte": "2026-12-05T11:56:48.302285Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "19818301000155",
+      "emissorDeclaradoNome": "ARAPORÃ BIOENERGIA S.A. – EM RECUPERAÇÃO JUDICIAL",
+      "direta": 0,
+      "indireta": 245257.96044516,
+      "total": 245257.96044516,
+      "percentualDoPl": 0.01,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 245257.96044516
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:48.302285Z",
+        "coletadoEmAte": "2026-12-05T11:56:48.302285Z"
+      }
+    },
+    {
+      "emissorDeclaradoCnpj": "05928246000141",
+      "emissorDeclaradoNome": "COPLASA AÇÚCAR E ÁLCOOL LTDA",
+      "direta": 0,
+      "indireta": 245100.05627232,
+      "total": 245100.05627232,
+      "percentualDoPl": 0.01,
+      "indiretaPorFundo": [
+        {
+          "cnpjFundo": "51170105000120",
+          "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+          "valor": 245100.05627232
+        }
+      ],
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:48.302285Z",
+        "coletadoEmAte": "2026-12-05T11:56:48.302285Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1650 @@
+{
+  "resumo" : {
+    "documento" : {
+      "id" : 1348746,
+      "competencia" : "2026-09",
+      "geradoEm" : "2026-10-09",
+      "entregueEm" : "2026-10-14T15:37:00Z",
+      "versao" : 1,
+      "status" : "AC",
+      "fonteUrl" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+      "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+    },
+    "patrimonioLiquido" : 1.64512602113E9,
+    "posicoes" : 73,
+    "outrasVersoes" : [ ],
+    "temRestricoes" : false
+  },
+  "verificacoes" : [ {
+    "regra" : "cnpj-do-fundo",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "documento de 42479593000160, esperado 42479593000160"
+  }, {
+    "regra" : "competencia-da-listagem",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "XML de 2026-09, listagem do Fundos.NET de 2026-09"
+  }, {
+    "regra" : "ha-posicoes",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "73 posições"
+  }, {
+    "regra" : "leitura-cda",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "XML urn:cda lido: 73 posições"
+  }, {
+    "regra" : "patrimonio-positivo",
+    "gravidade" : "BLOQUEANTE",
+    "aprovada" : true,
+    "detalhe" : "PL declarado 1645126021.13"
+  }, {
+    "regra" : "saldo-contra-pl",
+    "gravidade" : "INFORMATIVA",
+    "aprovada" : true,
+    "detalhe" : "ativos − a pagar − PL = R$ 195065.30 (0.012% do PL)"
+  }, {
+    "regra" : "sem-posicao-confidencial",
+    "gravidade" : "INFORMATIVA",
+    "aprovada" : true,
+    "detalhe" : "0 posição(ões) com prazo de confidencialidade declarado"
+  } ],
+  "posicoes" : [ {
+    "ordem" : 1,
+    "bloco" : "TIT_PUB",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/TIT_PUB[1]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2030-01-01",
+    "remuneracao" : null,
+    "quantidade" : 1,
+    "valor" : 655.12,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 2,
+    "bloco" : "TIT_PUB",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/TIT_PUB[2]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-07-01",
+    "remuneracao" : null,
+    "quantidade" : 196674,
+    "valor" : 1.3769432601E8,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 3,
+    "bloco" : "TIT_PUB",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/TIT_PUB[3]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-03-01",
+    "remuneracao" : null,
+    "quantidade" : 7,
+    "valor" : 139900.22,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 4,
+    "bloco" : "TIT_PUB",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/TIT_PUB[4]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-09-01",
+    "remuneracao" : null,
+    "quantidade" : 435,
+    "valor" : 8692402.98,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 5,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[1]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "41197105000160",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 149129.999941,
+    "valor" : 5133150.62,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 6,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[2]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "48946335000123",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 10438.146048,
+    "valor" : 7689571.69,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 7,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[3]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "51170105000120",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 100000.000086,
+    "valor" : 1.00000003E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 8,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[4]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "51550112000157",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 24792.136969,
+    "valor" : 2.575551018E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 9,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[5]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "52908543000105",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 15000,
+    "valor" : 1.567376138E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 10,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[6]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "55476342000174",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 15000,
+    "valor" : 2406698.72,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 11,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[7]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "57131490000182",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 15000,
+    "valor" : 1.569911527E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 12,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[8]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "58823628000177",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 47753.745613,
+    "valor" : 5.97687332E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 13,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[9]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "59521704000152",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 63114.234082,
+    "valor" : 7.921054132E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 14,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[10]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "61080311000100",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 11360,
+    "valor" : 1.155312969E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 15,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[11]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "61080311000100",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 66685.84453,
+    "valor" : 5.44915233E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 16,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[12]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "62728923000111",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 25487.115264,
+    "valor" : 2.667674066E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 17,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[13]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "62871390000122",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 16250,
+    "valor" : 1.763082701E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 18,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[14]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "62871390000122",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 37414,
+    "valor" : 4.05932161E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 19,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[15]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "63884798000100",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 25057.999997,
+    "valor" : 2.08929342E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 20,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[16]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "64289974000110",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 37922.48432,
+    "valor" : 3.889906651E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 21,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[17]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "66331205000168",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 51126.029312,
+    "valor" : 5323537.36,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 22,
+    "bloco" : "COTAS",
+    "tipoAtivo" : null,
+    "caminhoXml" : "LISTA_ATIV/COTAS[18]",
+    "descricao" : null,
+    "emissor" : null,
+    "cnpjFundoInvestido" : "68164780000149",
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 249999.999998,
+    "valor" : 2.5400891875E8,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 23,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[1]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "41534746000162",
+      "nome" : "CERES SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-12-29",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "DI1",
+      "percentualIndexador" : 100,
+      "spread" : 6,
+      "taxa" : null
+    },
+    "quantidade" : 16800,
+    "valor" : 1.792386047E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 24,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 31,
+      "nome" : "CPR"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[2]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "22610500000188",
+      "nome" : "VORTX DTVM LTDA"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2030-11-20",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "DI1",
+      "percentualIndexador" : 100,
+      "spread" : 5.5,
+      "taxa" : null
+    },
+    "quantidade" : 1,
+    "valor" : 2.042638773E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 25,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[3]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-12-10",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 5.01,
+      "taxa" : null
+    },
+    "quantidade" : 7112,
+    "valor" : 4735502.82,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 26,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[4]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-12-10",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 5,
+      "taxa" : null
+    },
+    "quantidade" : 60,
+    "valor" : 3.50239884E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 27,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[5]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2033-05-12",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 3,
+      "taxa" : null
+    },
+    "quantidade" : 35000,
+    "valor" : 3.693206334E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 28,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[6]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-05-17",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 1.95,
+      "taxa" : null
+    },
+    "quantidade" : 21277,
+    "valor" : 1.287733776E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 29,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[7]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2026-12-17",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "IAP",
+      "percentualIndexador" : 100,
+      "spread" : 9.95,
+      "taxa" : null
+    },
+    "quantidade" : 6185,
+    "valor" : 1963094.36,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 30,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2026-11-18",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 13,
+      "taxa" : null
+    },
+    "quantidade" : 102119,
+    "valor" : 1.238683685E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 31,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2030-11-18",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "DI1",
+      "percentualIndexador" : 100,
+      "spread" : 2.65,
+      "taxa" : null
+    },
+    "quantidade" : 19208,
+    "valor" : 1.92812588E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 32,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[10]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-12-18",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 3.5,
+      "taxa" : null
+    },
+    "quantidade" : 5000,
+    "valor" : 5009341.21,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 33,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2030-12-18",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 3,
+      "taxa" : null
+    },
+    "quantidade" : 33000,
+    "valor" : 3.318703058E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 34,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[12]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2028-10-19",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.25,
+      "taxa" : null
+    },
+    "quantidade" : 20750,
+    "valor" : 1.058149346E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 35,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[13]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2035-11-28",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 2,
+      "taxa" : null
+    },
+    "quantidade" : 30000,
+    "valor" : 4.103996132E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 36,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2031-09-29",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.75,
+      "taxa" : null
+    },
+    "quantidade" : 25000,
+    "valor" : 2.777015277E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 37,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[15]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2032-03-31",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 3.25,
+      "taxa" : null
+    },
+    "quantidade" : 15000,
+    "valor" : 1.476267117E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 38,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[16]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-12-04",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 7.4,
+      "taxa" : null
+    },
+    "quantidade" : 10050,
+    "valor" : 2.76014572E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 39,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[17]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-11-05",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.5,
+      "taxa" : null
+    },
+    "quantidade" : 34647,
+    "valor" : 1.320721086E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 40,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[18]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-12-07",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 5,
+      "taxa" : null
+    },
+    "quantidade" : 35000,
+    "valor" : 3.323911625E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 41,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[19]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2030-05-14",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.85,
+      "taxa" : null
+    },
+    "quantidade" : 40000,
+    "valor" : 4.637571043E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 42,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[20]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-03-15",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 1.1,
+      "taxa" : null
+    },
+    "quantidade" : 940,
+    "valor" : 905451.93,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 43,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[21]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "RIZA SECURITIZADORA"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2030-04-15",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 104.5,
+      "spread" : 0,
+      "taxa" : null
+    },
+    "quantidade" : 6521,
+    "valor" : 6353296.46,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 44,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[22]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2028-09-15",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 1.5,
+      "taxa" : null
+    },
+    "quantidade" : 601,
+    "valor" : 595952.57,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 45,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[23]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2030-06-19",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 2.5,
+      "taxa" : null
+    },
+    "quantidade" : 40000,
+    "valor" : 3.562064502E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 46,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[24]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2028-09-19",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 3.1,
+      "taxa" : null
+    },
+    "quantidade" : 10648,
+    "valor" : 4718319.73,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 47,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[25]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2030-11-19",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.5,
+      "taxa" : null
+    },
+    "quantidade" : 60000,
+    "valor" : 5.55398896E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 48,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[26]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "08769451000108",
+      "nome" : "VIRGO COMPANHIA DE SECURITIZA  O"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2028-10-25",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4,
+      "taxa" : null
+    },
+    "quantidade" : 19000,
+    "valor" : 1.234662037E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 49,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[27]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "09304427000158",
+      "nome" : "HABITASEC SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2032-12-23",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "DI1",
+      "percentualIndexador" : 100,
+      "spread" : 0.8,
+      "taxa" : null
+    },
+    "quantidade" : 2463,
+    "valor" : 2427163.75,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 50,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[28]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-05-15",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 2.35,
+      "taxa" : null
+    },
+    "quantidade" : 30851,
+    "valor" : 2.457699197E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 51,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[29]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2031-03-17",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 106.5,
+      "spread" : 0,
+      "taxa" : null
+    },
+    "quantidade" : 37000,
+    "valor" : 3.632055621E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 52,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[30]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-12-17",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 2.9,
+      "taxa" : null
+    },
+    "quantidade" : 8907,
+    "valor" : 8704414.5,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 53,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2034-03-21",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 3,
+      "taxa" : null
+    },
+    "quantidade" : 15400,
+    "valor" : 1.518732432E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 54,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[32]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2034-02-22",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 5.25,
+      "taxa" : null
+    },
+    "quantidade" : 8004476,
+    "valor" : 9708464.13,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 55,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[33]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-08-26",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.5,
+      "taxa" : null
+    },
+    "quantidade" : 10000,
+    "valor" : 2294791.3,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 56,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[34]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-06-29",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.93,
+      "taxa" : null
+    },
+    "quantidade" : 35000,
+    "valor" : 9127298.26,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 57,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[35]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2032-04-30",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 3.5,
+      "taxa" : null
+    },
+    "quantidade" : 30000,
+    "valor" : 2.952138254E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 58,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2026-12-30",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "DI1",
+      "percentualIndexador" : 100,
+      "spread" : 5,
+      "taxa" : null
+    },
+    "quantidade" : 10000,
+    "valor" : 1.026175726E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 59,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[37]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "12130744000100",
+      "nome" : "TRUE SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-11-10",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.75,
+      "taxa" : null
+    },
+    "quantidade" : 25000,
+    "valor" : 8449419.14,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 60,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[38]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "12130744000100",
+      "nome" : "TRUE SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-08-15",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.5,
+      "taxa" : null
+    },
+    "quantidade" : 37938,
+    "valor" : 2.847422149E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 61,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "12130744000100",
+      "nome" : "TRUE SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-10-18",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 2.5,
+      "taxa" : null
+    },
+    "quantidade" : 75000,
+    "valor" : 6.228113758E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 62,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[40]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "12130744000100",
+      "nome" : "TRUE SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-10-31",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 3.5,
+      "taxa" : null
+    },
+    "quantidade" : 40000,
+    "valor" : 3.142900824E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 63,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[41]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "22610500000188",
+      "nome" : "VORTX DTVM LTDA"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-10-15",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 2.9,
+      "taxa" : null
+    },
+    "quantidade" : 1105,
+    "valor" : 1081472.06,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 64,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[42]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "25005683000109",
+      "nome" : "VERT COMPANHIA SECURITIZADORA"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2028-03-15",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.5,
+      "taxa" : null
+    },
+    "quantidade" : 21804,
+    "valor" : 1.319251588E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 65,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[43]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "25005683000109",
+      "nome" : "VERT COMPANHIA SECURITIZADORA"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-12-15",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4,
+      "taxa" : null
+    },
+    "quantidade" : 5000,
+    "valor" : 2043565,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 66,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[44]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "25005683000109",
+      "nome" : "VERT COMPANHIA SECURITIZADORA"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-12-28",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 6,
+      "taxa" : null
+    },
+    "quantidade" : 6350,
+    "valor" : 2040039.69,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 67,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[45]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "25005683000109",
+      "nome" : "VERT COMPANHIA SECURITIZADORA"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2027-12-28",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 7,
+      "taxa" : null
+    },
+    "quantidade" : 5850,
+    "valor" : 1883901.26,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 68,
+    "bloco" : "TIT_AGRO_CRED_PRIV",
+    "tipoAtivo" : {
+      "codigo" : 36,
+      "nome" : "CRA"
+    },
+    "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[46]",
+    "descricao" : null,
+    "emissor" : {
+      "cnpj" : "41811375000119",
+      "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : "2029-01-24",
+    "remuneracao" : {
+      "tipo" : "POS_FIXADA",
+      "indexador" : "OUT",
+      "percentualIndexador" : 100,
+      "spread" : 4.7,
+      "taxa" : null
+    },
+    "quantidade" : 44500,
+    "valor" : 3.888077398E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 69,
+    "bloco" : "DEMAIS_N_CODIF",
+    "tipoAtivo" : {
+      "codigo" : 18,
+      "nome" : "CRI"
+    },
+    "caminhoXml" : "LISTA_ATIV/DEMAIS_N_CODIF[1]",
+    "descricao" : "CERT RECEB IMOB ISEN - OPEA SECURITIZADORA S.A. - CRI:RBCAPSEC:010928",
+    "emissor" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 20000,
+    "valor" : 9508559.5,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 70,
+    "bloco" : "DEMAIS_N_CODIF",
+    "tipoAtivo" : {
+      "codigo" : 999,
+      "nome" : "Outros"
+    },
+    "caminhoXml" : "LISTA_ATIV/DEMAIS_N_CODIF[2]",
+    "descricao" : "CRA PR  C/ FLUXO - ECO SECURITIZADORA D C AGRONEGOCIO - CRA:ECOA:181230",
+    "emissor" : {
+      "cnpj" : "10753164000143",
+      "nome" : "ECO SECURITIZADORA D C AGRONEGOCIO"
+    },
+    "cnpjFundoInvestido" : null,
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 10000,
+    "valor" : 1.019670615E7,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 71,
+    "bloco" : "DEMAIS_N_CODIF",
+    "tipoAtivo" : {
+      "codigo" : 9,
+      "nome" : "Contrato futuro"
+    },
+    "caminhoXml" : "LISTA_ATIV/DEMAIS_N_CODIF[3]",
+    "descricao" : "Futuro / DI1 X D lar - FUT DDI",
+    "emissor" : null,
+    "cnpjFundoInvestido" : null,
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : 110,
+    "valor" : 236449.2,
+    "natureza" : "DERIVATIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 72,
+    "bloco" : "DEMAIS_N_CODIF",
+    "tipoAtivo" : {
+      "codigo" : 999,
+      "nome" : "Outros"
+    },
+    "caminhoXml" : "LISTA_ATIV/DEMAIS_N_CODIF[4]",
+    "descricao" : "VALORES A PAGAR",
+    "emissor" : null,
+    "cnpjFundoInvestido" : null,
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : null,
+    "valor" : 8.968885957E7,
+    "natureza" : "PASSIVO",
+    "diasConfidencialidade" : 0
+  }, {
+    "ordem" : 73,
+    "bloco" : "DEMAIS_N_CODIF",
+    "tipoAtivo" : {
+      "codigo" : 999,
+      "nome" : "Outros"
+    },
+    "caminhoXml" : "LISTA_ATIV/DEMAIS_N_CODIF[5]",
+    "descricao" : "VALORES A RECEBER",
+    "emissor" : null,
+    "cnpjFundoInvestido" : null,
+    "vencimento" : null,
+    "remuneracao" : null,
+    "quantidade" : null,
+    "valor" : 9079569.74,
+    "natureza" : "ATIVO",
+    "diasConfidencialidade" : 0
+  } ]
+}

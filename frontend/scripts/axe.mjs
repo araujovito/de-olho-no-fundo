@@ -2,6 +2,11 @@
 // (código 1) se houver violação séria ou crítica; as moderadas e menores são listadas sem falhar. Regras: WCAG 2.0,
 // 2.1 e 2.2 níveis A e AA, mais as boas práticas do axe.
 //
+// Também falha se uma rota com dado mostrar aviso de erro de consulta ("Não foi possível consultar…", API não
+// configurada, carteira indisponível) ou não tiver as figuras esperadas: com a API de amostras, todas as consultas
+// respondem, e um aviso desses quer dizer que a amostra saiu do formato que a página valida e o axe deixou de ver os
+// gráficos (foi o que aconteceu com /, /devedores, /divergencias e /lookthrough até dezembro de 2026).
+//
 // Uso (da pasta frontend/): CHROME_PATH=/usr/bin/google-chrome node scripts/axe.mjs http://127.0.0.1:3000 [rotas]
 //   rotas: separadas por vírgula; padrão, todas as do site. "/minha-lista+itens" é /minha-lista com uma lista fictícia
 //   já guardada no localStorage (os três fundos cobertos e uma companhia inventada), para o axe ver os painéis e não só
@@ -19,13 +24,18 @@ const LISTA_FICTICIA = JSON.stringify({ versao: 1, itens: [
   { tipo: 'fundo', cnpj: '42479593000160', rotulo: 'RURA11' }, { tipo: 'fundo', cnpj: '41745701000137', rotulo: 'KNCA11' },
   { tipo: 'fundo', cnpj: '43741189000186', rotulo: 'XPAG11' },
   { tipo: 'companhia', cnpj: 'FICT1C1A000155', rotulo: 'Companhia Fictícia S.A.' }] });
+// Figuras (svg role="img") que cada rota precisa ter com a API de amostras, em cada tela. Rota fora da lista: só o
+// teste de aviso de erro.
+const FIGURAS = { '/': 5, '/devedores': 10, '/devedor/hohl': 1, '/divergencias': 1, '/historico': 1, '/lookthrough': 1,
+  '/comparador': 1, '/risco': 1 };
+const ERRO_DE_CONSULTA = /Não foi possível consultar|não está configurada aqui|não está disponível nesta conexão|Nenhuma CDA vigente/;
 const TELAS = [['computador', 1366, 900, false], ['celular', 390, 844, true]];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 const firefox = process.env.NAVEGADOR === 'firefox';
 const navegador = await puppeteer.launch({ browser: firefox ? 'firefox' : 'chrome',
   executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium-browser', args: firefox ? [] : ['--no-sandbox', '--disable-gpu'] });
-let graves = 0;
+let graves = 0, semDado = 0;
 try {
   for (const rota of ROTAS) {
     for (const [tela, largura, altura, movel] of TELAS) {
@@ -35,6 +45,18 @@ try {
       await pagina.goto(base + rota.replace(/\+itens$/, ''), { waitUntil: 'networkidle0' });
       // a lista só existe no navegador: espera o componente ler o localStorage antes do axe
       if (rota.startsWith('/minha-lista')) await pagina.waitForSelector('[data-lista=pronta]');
+      if (rota !== '/pagina-que-nao-existe') {
+        const { avisos, figuras } = await pagina.evaluate(() => ({
+          avisos: [...document.querySelectorAll('.aviso')].map(a => a.textContent.trim()),
+          figuras: document.querySelectorAll('svg[role="img"]').length }));
+        const erros = avisos.filter(a => ERRO_DE_CONSULTA.test(a));
+        const minimo = FIGURAS[rota.replace(/\+itens$/, '')] ?? 0;
+        if (erros.length || figuras < minimo) {
+          semDado++;
+          console.log(`${rota} (${tela}): sem dado da API de amostras: ${figuras} figura(s), mínimo ${minimo}`
+            + (erros.length ? '; avisos: ' + erros.map(e => '"' + e.slice(0, 90) + '"').join('; ') : ''));
+        }
+      }
       await pagina.addScriptTag({ content: axe });
       const violacoes = await pagina.evaluate(async tags => (await window.axe.run(document,
         { runOnly: { type: 'tag', values: tags } })).violations
@@ -49,4 +71,6 @@ try {
 } finally {
   await navegador.close();
 }
-if (graves) { console.error(graves + ' violação(ões) séria(s) ou crítica(s).'); process.exit(1); }
+if (semDado) console.error(semDado + ' página(s) sem o dado da API de amostras (aviso de erro ou figura faltando).');
+if (graves) console.error(graves + ' violação(ões) séria(s) ou crítica(s).');
+if (graves || semDado) process.exit(1);

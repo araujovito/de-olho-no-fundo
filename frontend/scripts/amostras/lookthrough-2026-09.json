@@ -1,0 +1,191 @@
+{
+  "cnpjRaiz": "42479593000160",
+  "competencia": "2026-09",
+  "versao": {
+    "versao": 1,
+    "regra": "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL",
+    "conteudoSha256": "4ee35fd7cfc014c277d0d574f90dbf3c9618ab5700aa7a1e2bfc4a796e2c0fa5",
+    "importadoEm": "2026-12-05T15:00:00Z"
+  },
+  "patrimonioLiquido": 1645126021.13,
+  "fontePatrimonioLiquido": {
+    "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET pelo próprio fundo",
+    "documentos": [
+      1348746
+    ],
+    "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+    "coletadoEmAte": "2026-12-05T11:54:38.366925Z"
+  },
+  "direta": {
+    "valor": 953719044.87,
+    "percentualDoPl": 57.97,
+    "fonte": {
+      "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET pelo próprio fundo",
+      "documentos": [
+        1348746
+      ],
+      "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+      "coletadoEmAte": "2026-12-05T11:54:38.366925Z"
+    }
+  },
+  "diretaDiferencaSaldoPl": -195065.30,
+  "indiretaDetalhada": {
+    "valor": 427427054.20915436,
+    "percentualDoPl": 25.98,
+    "fonte": {
+      "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET pelos fundos investidos abertos",
+      "documentos": [
+        1348748,
+        1349497,
+        1360633,
+        1370324,
+        1371584,
+        1375824,
+        1375851
+      ],
+      "coletadoEmDe": "2026-12-05T11:55:03.16489Z",
+      "coletadoEmAte": "2026-12-05T11:56:58.131631Z"
+    }
+  },
+  "indiretaNaoDetalhada": {
+    "valor": 263979922.05084564,
+    "percentualDoPl": 16.05,
+    "fonte": {
+      "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET pelo fundo raiz (cotas) e pelos investidos cujo detalhe é citado",
+      "documentos": [
+        1348746,
+        1348748,
+        1349497,
+        1360633,
+        1368306,
+        1368315,
+        1368320,
+        1368321,
+        1368325,
+        1370319,
+        1370324,
+        1371584,
+        1375824,
+        1375851,
+        1377838,
+        1386424,
+        1386427
+      ],
+      "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+      "coletadoEmAte": "2026-12-05T12:04:11.994928Z"
+    }
+  },
+  "soma": 1645126021.13000000,
+  "somaIgualAoPl": true,
+  "naoDetalhadoPorMotivo": [
+    {
+      "motivo": "PL_INCOERENTE",
+      "descricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "valor": 212137454.19810186,
+      "percentualDoPl": 12.89,
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746,
+          1368306,
+          1368315,
+          1368320,
+          1368321,
+          1368325,
+          1370319,
+          1375824,
+          1386424,
+          1386427
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T12:04:11.994928Z"
+      }
+    },
+    {
+      "motivo": "CARTEIRA_NAO_DIVULGADA",
+      "descricao": "o fundo investido não tem CDA ativa na competência",
+      "valor": 31550569.35112015,
+      "percentualDoPl": 1.92,
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746,
+          1349497,
+          1370324,
+          1371584,
+          1375824,
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:56:58.131631Z"
+      }
+    },
+    {
+      "motivo": "ITEM_NAO_CLASSIFICADO",
+      "descricao": "posição de bloco ou código de aplicação que o leitor não classifica",
+      "valor": 13440845.90765232,
+      "percentualDoPl": 0.82,
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1370324
+        ],
+        "coletadoEmDe": "2026-12-05T11:56:00.587933Z",
+        "coletadoEmAte": "2026-12-05T11:56:00.587933Z"
+      }
+    },
+    {
+      "motivo": "POSICOES_RESTRITAS",
+      "descricao": "posições com restrição na CDA, agregadas sem identificação",
+      "valor": 5333363.50444847,
+      "percentualDoPl": 0.32,
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1377838
+        ],
+        "coletadoEmDe": "2026-12-05T11:57:03.044802Z",
+        "coletadoEmAte": "2026-12-05T11:57:03.044802Z"
+      }
+    },
+    {
+      "motivo": "NAO_COLETADO",
+      "descricao": "a CDA do fundo investido não foi coletada",
+      "valor": 1563070.11073828,
+      "percentualDoPl": 0.10,
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1360633,
+          1370324,
+          1375851
+        ],
+        "coletadoEmDe": "2026-12-05T11:55:22.794846Z",
+        "coletadoEmAte": "2026-12-05T11:56:48.302285Z"
+      }
+    },
+    {
+      "motivo": "DIFERENCA_SALDO_PL",
+      "descricao": "parte do PL do investido que as posições declaradas não explicam",
+      "valor": -45381.02121544,
+      "percentualDoPl": 0.00,
+      "fonte": {
+        "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+        "documentos": [
+          1348746,
+          1348748,
+          1349497,
+          1360633,
+          1370324,
+          1371584,
+          1375824,
+          1375851,
+          1377838
+        ],
+        "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+        "coletadoEmAte": "2026-12-05T11:57:03.044802Z"
+      }
+    }
+  ],
+  "foraDoPatrimonio": 236449.20
+}

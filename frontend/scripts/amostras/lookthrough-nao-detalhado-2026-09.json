@@ -1,0 +1,831 @@
+{
+  "cnpjRaiz": "42479593000160",
+  "competencia": "2026-09",
+  "versao": {
+    "versao": 1,
+    "regra": "validação pelo valor declarado; posições restritas agregadas; proporção = valor da cota ÷ PL do investido; até 3 nível(is); defasagem máxima de 0 mês(es); diferença máxima entre PL e posições do investido de 0.02 do PL",
+    "conteudoSha256": "4ee35fd7cfc014c277d0d574f90dbf3c9618ab5700aa7a1e2bfc4a796e2c0fa5",
+    "importadoEm": "2026-12-05T15:00:00Z"
+  },
+  "total": {
+    "valor": 263979922.05084564,
+    "percentualDoPl": 16.05,
+    "fonte": {
+      "descricao": "CDA (Composição da Carteira) entregue no Fundos.NET",
+      "documentos": [
+        1348746,
+        1348748,
+        1349497,
+        1360633,
+        1368306,
+        1368315,
+        1368320,
+        1368321,
+        1368325,
+        1370319,
+        1370324,
+        1371584,
+        1375824,
+        1375851,
+        1377838,
+        1386424,
+        1386427
+      ],
+      "coletadoEmDe": "2026-12-05T11:54:38.366925Z",
+      "coletadoEmAte": "2026-12-05T12:04:11.994928Z"
+    }
+  },
+  "parcelas": [
+    {
+      "ordem": 19,
+      "motivo": "PL_INCOERENTE",
+      "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "detalhe": "PL declarado 152333764.44; posições declaradas somam 197936907.79 (29.9% do PL)",
+      "valor": 79210541.32,
+      "percentualDoPl": 4.81,
+      "cnpjFundo": "59521704000152",
+      "nomeFundo": "QUATRO GERAÇÕES FI NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO - RESPONSABILIDADE LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[9]",
+          "investido": "59521704000152"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[9]",
+      "documentoInvestidoId": 1386424,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 26,
+      "motivo": "PL_INCOERENTE",
+      "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "detalhe": "PL declarado 214804419.84; posições declaradas somam 253948671.18 (18.2% do PL)",
+      "valor": 40593216.10,
+      "percentualDoPl": 2.47,
+      "cnpjFundo": "62871390000122",
+      "nomeFundo": "SETE ÁGUAS FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS AGROINDUSTRIAIS IMOBILIÁRIO RESP LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[14]",
+          "investido": "62871390000122"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[14]",
+      "documentoInvestidoId": 1386427,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 24,
+      "motivo": "PL_INCOERENTE",
+      "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "detalhe": "valor atribuído 26676740.66 maior que o PL declarado 2048165.53",
+      "valor": 26676740.66,
+      "percentualDoPl": 1.62,
+      "cnpjFundo": "62728923000111",
+      "nomeFundo": "FIAGRO FIELD MÁQUINAS I - DIREITOS CREDITÓRIOS RESPONSABILIDADE LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[12]",
+          "investido": "62728923000111"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[12]",
+      "documentoInvestidoId": 1368315,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 27,
+      "motivo": "PL_INCOERENTE",
+      "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "detalhe": "PL declarado 0.00",
+      "valor": 20892934.20,
+      "percentualDoPl": 1.27,
+      "cnpjFundo": "63884798000100",
+      "nomeFundo": "JATOBÁ FIAGRO DIREITOS CREDITÓRIOS NÃO PADRONIZADO",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[15]",
+          "investido": "63884798000100"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[15]",
+      "documentoInvestidoId": 1368320,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 25,
+      "motivo": "PL_INCOERENTE",
+      "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "detalhe": "PL declarado 214804419.84; posições declaradas somam 253948671.18 (18.2% do PL)",
+      "valor": 17630827.01,
+      "percentualDoPl": 1.07,
+      "cnpjFundo": "62871390000122",
+      "nomeFundo": "SETE ÁGUAS FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS AGROINDUSTRIAIS IMOBILIÁRIO RESP LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[13]",
+          "investido": "62871390000122"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[13]",
+      "documentoInvestidoId": 1386427,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 16,
+      "motivo": "CARTEIRA_NAO_DIVULGADA",
+      "motivoDescricao": "o fundo investido não tem CDA ativa na competência",
+      "detalhe": "a listagem guardada de 57131490000182 não tem CDA ativa de 2026-09",
+      "valor": 15699115.27,
+      "percentualDoPl": 0.95,
+      "cnpjFundo": "57131490000182",
+      "nomeFundo": "PONTO RURAL FIAGRO RESPONSABILIDADE LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[7]",
+          "investido": "57131490000182"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[7]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 14,
+      "motivo": "PL_INCOERENTE",
+      "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "detalhe": "valor atribuído 15673761.38 maior que o PL declarado 709324.33",
+      "valor": 15673761.38,
+      "percentualDoPl": 0.95,
+      "cnpjFundo": "52908543000105",
+      "nomeFundo": "FIAGRO OPEA BIOFINANCE - DIREITOS CREDITÓRIOS RESPONSABILIDADE LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[5]",
+          "investido": "52908543000105"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[5]",
+      "documentoInvestidoId": 1368306,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 11,
+      "motivo": "ITEM_NAO_CLASSIFICADO",
+      "motivoDescricao": "posição de bloco ou código de aplicação que o leitor não classifica",
+      "detalhe": "DEMAIS_N_CODIF/200; o emissor declarado é o próprio fundo",
+      "valor": 10686604.69136251,
+      "percentualDoPl": 0.65,
+      "cnpjFundo": "51550112000157",
+      "nomeFundo": "GOPLAN FIAGRO",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[4]",
+          "investido": "51550112000157"
+        }
+      ],
+      "documentoId": 1370324,
+      "caminhoXml": "LISTA_ATIV/DEMAIS_N_CODIF[29]",
+      "documentoInvestidoId": null,
+      "codigo": "DEMAIS_N_CODIF/200",
+      "coletadoEm": "2026-12-05T11:56:00.587933Z"
+    },
+    {
+      "ordem": 4,
+      "motivo": "PL_INCOERENTE",
+      "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "detalhe": "valor atribuído 7689571.69 maior que o PL declarado 0.01",
+      "valor": 7689571.69,
+      "percentualDoPl": 0.47,
+      "cnpjFundo": "48946335000123",
+      "nomeFundo": "NAGRO OIKOS FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[2]",
+          "investido": "48946335000123"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[2]",
+      "documentoInvestidoId": 1368325,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 10,
+      "motivo": "CARTEIRA_NAO_DIVULGADA",
+      "motivoDescricao": "o fundo investido não tem CDA ativa na competência",
+      "detalhe": "o Fundos.NET não lista nenhum documento de 34658789000194 (fundo fora do Fundos.NET; a carteira, se houver, não está nesta fonte)",
+      "valor": 6946376.49561890,
+      "percentualDoPl": 0.42,
+      "cnpjFundo": "34658789000194",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[4]",
+          "investido": "51550112000157"
+        },
+        {
+          "detentor": "51550112000157",
+          "caminhoXml": "LISTA_ATIV/COTAS[2]",
+          "investido": "34658789000194"
+        }
+      ],
+      "documentoId": 1370324,
+      "caminhoXml": "LISTA_ATIV/COTAS[2]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:56:00.587933Z"
+    },
+    {
+      "ordem": 30,
+      "motivo": "POSICOES_RESTRITAS",
+      "motivoDescricao": "posições com restrição na CDA, agregadas sem identificação",
+      "detalhe": "Total líquido sem identificar posições",
+      "valor": 5333363.50444847,
+      "percentualDoPl": 0.32,
+      "cnpjFundo": "66331205000168",
+      "nomeFundo": "BOCOM BBM FIAGRO III B - FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO RESP LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[17]",
+          "investido": "66331205000168"
+        }
+      ],
+      "documentoId": 1377838,
+      "caminhoXml": "LISTA_ATIV",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:57:03.044802Z"
+    },
+    {
+      "ordem": 22,
+      "motivo": "CARTEIRA_NAO_DIVULGADA",
+      "motivoDescricao": "o fundo investido não tem CDA ativa na competência",
+      "detalhe": "o Fundos.NET não lista nenhum documento de 06175696000173 (fundo fora do Fundos.NET; a carteira, se houver, não está nesta fonte)",
+      "valor": 5325311.92596932,
+      "percentualDoPl": 0.32,
+      "cnpjFundo": "06175696000173",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[11]",
+          "investido": "61080311000100"
+        },
+        {
+          "detentor": "61080311000100",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "06175696000173"
+        }
+      ],
+      "documentoId": 1349497,
+      "caminhoXml": "LISTA_ATIV/COTAS[1]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:55:14.602577Z"
+    },
+    {
+      "ordem": 12,
+      "motivo": "ITEM_NAO_CLASSIFICADO",
+      "motivoDescricao": "posição de bloco ou código de aplicação que o leitor não classifica",
+      "detalhe": "DEMAIS_N_CODIF/200; o emissor declarado é o próprio fundo",
+      "valor": 2754241.21628981,
+      "percentualDoPl": 0.17,
+      "cnpjFundo": "51550112000157",
+      "nomeFundo": "GOPLAN FIAGRO",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[4]",
+          "investido": "51550112000157"
+        }
+      ],
+      "documentoId": 1370324,
+      "caminhoXml": "LISTA_ATIV/DEMAIS_N_CODIF[30]",
+      "documentoInvestidoId": null,
+      "codigo": "DEMAIS_N_CODIF/200",
+      "coletadoEm": "2026-12-05T11:56:00.587933Z"
+    },
+    {
+      "ordem": 15,
+      "motivo": "PL_INCOERENTE",
+      "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "detalhe": "PL declarado -44940769.68",
+      "valor": 2406698.72,
+      "percentualDoPl": 0.15,
+      "cnpjFundo": "55476342000174",
+      "nomeFundo": "LAVORO AGRO II FIAGRO - DIREITOS CREDITÓRIOS - RESPONSABILIDADE LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[6]",
+          "investido": "55476342000174"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[6]",
+      "documentoInvestidoId": 1368321,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 28,
+      "motivo": "CARTEIRA_NAO_DIVULGADA",
+      "motivoDescricao": "o fundo investido não tem CDA ativa na competência",
+      "detalhe": "o Fundos.NET não lista nenhum documento de 34658789000194 (fundo fora do Fundos.NET; a carteira, se houver, não está nesta fonte)",
+      "valor": 1983354.81330048,
+      "percentualDoPl": 0.12,
+      "cnpjFundo": "34658789000194",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[16]",
+          "investido": "64289974000110"
+        },
+        {
+          "detentor": "64289974000110",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "34658789000194"
+        }
+      ],
+      "documentoId": 1371584,
+      "caminhoXml": "LISTA_ATIV/COTAS[1]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:55:39.192843Z"
+    },
+    {
+      "ordem": 1,
+      "motivo": "PL_INCOERENTE",
+      "motivoDescricao": "o PL declarado pelo investido não sustenta a divisão proporcional",
+      "detalhe": "PL declarado 68344068.48; posições declaradas somam 53771045.87 (21.3% do PL)",
+      "valor": 1363163.11810186,
+      "percentualDoPl": 0.08,
+      "cnpjFundo": "62161600000199",
+      "nomeFundo": "VINCI CRÉDITO TERRAS AGRO FI NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO DE RESP LIMITADA",
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "41197105000160"
+        },
+        {
+          "detentor": "41197105000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "62161600000199"
+        }
+      ],
+      "documentoId": 1375824,
+      "caminhoXml": "LISTA_ATIV/COTAS[1]",
+      "documentoInvestidoId": 1370319,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:56:58.131631Z"
+    },
+    {
+      "ordem": 20,
+      "motivo": "CARTEIRA_NAO_DIVULGADA",
+      "motivoDescricao": "o fundo investido não tem CDA ativa na competência",
+      "detalhe": "o Fundos.NET não lista nenhum documento de 06175696000173 (fundo fora do Fundos.NET; a carteira, se houver, não está nesta fonte)",
+      "valor": 1129056.69716206,
+      "percentualDoPl": 0.07,
+      "cnpjFundo": "06175696000173",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[10]",
+          "investido": "61080311000100"
+        },
+        {
+          "detentor": "61080311000100",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "06175696000173"
+        }
+      ],
+      "documentoId": 1349497,
+      "caminhoXml": "LISTA_ATIV/COTAS[1]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:55:14.602577Z"
+    },
+    {
+      "ordem": 17,
+      "motivo": "NAO_COLETADO",
+      "motivoDescricao": "a CDA do fundo investido não foi coletada",
+      "detalhe": "17455369000191 fora da coleta (abaixo do valor mínimo ou do último nível coletado)",
+      "valor": 741065.87887895,
+      "percentualDoPl": 0.05,
+      "cnpjFundo": "17455369000191",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[8]",
+          "investido": "58823628000177"
+        },
+        {
+          "detentor": "58823628000177",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "17455369000191"
+        }
+      ],
+      "documentoId": 1360633,
+      "caminhoXml": "LISTA_ATIV/COTAS[1]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:55:22.794846Z"
+    },
+    {
+      "ordem": 6,
+      "motivo": "NAO_COLETADO",
+      "motivoDescricao": "a CDA do fundo investido não foi coletada",
+      "detalhe": "63415473000170 fora da coleta (abaixo do valor mínimo ou do último nível coletado)",
+      "valor": 597692.12828309,
+      "percentualDoPl": 0.04,
+      "cnpjFundo": "63415473000170",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[3]",
+          "investido": "51170105000120"
+        },
+        {
+          "detentor": "51170105000120",
+          "caminhoXml": "LISTA_ATIV/COTAS[2]",
+          "investido": "63415473000170"
+        }
+      ],
+      "documentoId": 1375851,
+      "caminhoXml": "LISTA_ATIV/COTAS[2]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:56:48.302285Z"
+    },
+    {
+      "ordem": 7,
+      "motivo": "CARTEIRA_NAO_DIVULGADA",
+      "motivoDescricao": "o fundo investido não tem CDA ativa na competência",
+      "detalhe": "o Fundos.NET não lista nenhum documento de 06175696000173 (fundo fora do Fundos.NET; a carteira, se houver, não está nesta fonte)",
+      "valor": 259973.14671560,
+      "percentualDoPl": 0.02,
+      "cnpjFundo": "06175696000173",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[3]",
+          "investido": "51170105000120"
+        },
+        {
+          "detentor": "51170105000120",
+          "caminhoXml": "LISTA_ATIV/COTAS[3]",
+          "investido": "06175696000173"
+        }
+      ],
+      "documentoId": 1375851,
+      "caminhoXml": "LISTA_ATIV/COTAS[3]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:56:48.302285Z"
+    },
+    {
+      "ordem": 2,
+      "motivo": "CARTEIRA_NAO_DIVULGADA",
+      "motivoDescricao": "o fundo investido não tem CDA ativa na competência",
+      "detalhe": "o Fundos.NET não lista nenhum documento de 06175696000173 (fundo fora do Fundos.NET; a carteira, se houver, não está nesta fonte)",
+      "valor": 207381.00235379,
+      "percentualDoPl": 0.01,
+      "cnpjFundo": "06175696000173",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "41197105000160"
+        },
+        {
+          "detentor": "41197105000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[2]",
+          "investido": "06175696000173"
+        }
+      ],
+      "documentoId": 1375824,
+      "caminhoXml": "LISTA_ATIV/COTAS[2]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:56:58.131631Z"
+    },
+    {
+      "ordem": 5,
+      "motivo": "NAO_COLETADO",
+      "motivoDescricao": "a CDA do fundo investido não foi coletada",
+      "detalhe": "55657680000102 fora da coleta (abaixo do valor mínimo ou do último nível coletado)",
+      "valor": 152845.03164731,
+      "percentualDoPl": 0.01,
+      "cnpjFundo": "55657680000102",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[3]",
+          "investido": "51170105000120"
+        },
+        {
+          "detentor": "51170105000120",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "55657680000102"
+        }
+      ],
+      "documentoId": 1375851,
+      "caminhoXml": "LISTA_ATIV/COTAS[1]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:56:48.302285Z"
+    },
+    {
+      "ordem": 9,
+      "motivo": "NAO_COLETADO",
+      "motivoDescricao": "a CDA do fundo investido não foi coletada",
+      "detalhe": "03256793000100 fora da coleta (abaixo do valor mínimo ou do último nível coletado)",
+      "valor": 71467.07192893,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "03256793000100",
+      "nomeFundo": null,
+      "nivel": 2,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[4]",
+          "investido": "51550112000157"
+        },
+        {
+          "detentor": "51550112000157",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "03256793000100"
+        }
+      ],
+      "documentoId": 1370324,
+      "caminhoXml": "LISTA_ATIV/COTAS[1]",
+      "documentoInvestidoId": null,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:56:00.587933Z"
+    },
+    {
+      "ordem": 32,
+      "motivo": "DIFERENCA_SALDO_PL",
+      "motivoDescricao": "parte do PL do investido que as posições declaradas não explicam",
+      "detalhe": "PL 3456653226.21; posições 3456653226.20; inclui o arredondamento de cada parcela",
+      "valor": 0.00073484,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "68164780000149",
+      "nomeFundo": "ITAÚBA FIAGRO RESPONSABILIDADE LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[18]",
+          "investido": "68164780000149"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[18]",
+      "documentoInvestidoId": 1348748,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 29,
+      "motivo": "DIFERENCA_SALDO_PL",
+      "motivoDescricao": "parte do PL do investido que as posições declaradas não explicam",
+      "detalhe": "PL 42126365.31; posições 42126365.31; inclui o arredondamento de cada parcela",
+      "valor": 3E-8,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "64289974000110",
+      "nomeFundo": "AGROSEPAC FIAGRO RESPONSABILIDADE LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[16]",
+          "investido": "64289974000110"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[16]",
+      "documentoInvestidoId": 1371584,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 21,
+      "motivo": "DIFERENCA_SALDO_PL",
+      "motivoDescricao": "parte do PL do investido que as posições declaradas não explicam",
+      "detalhe": "PL 153773025.13; posições 153773025.13; inclui o arredondamento de cada parcela",
+      "valor": 1E-8,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "61080311000100",
+      "nomeFundo": "TPUO FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO FIAGRO - RESPONSABILIDADE LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[10]",
+          "investido": "61080311000100"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[10]",
+      "documentoInvestidoId": 1349497,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 23,
+      "motivo": "DIFERENCA_SALDO_PL",
+      "motivoDescricao": "parte do PL do investido que as posições declaradas não explicam",
+      "detalhe": "PL 153773025.13; posições 153773025.13; inclui o arredondamento de cada parcela",
+      "valor": 1E-8,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "61080311000100",
+      "nomeFundo": "TPUO FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO FIAGRO - RESPONSABILIDADE LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[11]",
+          "investido": "61080311000100"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[11]",
+      "documentoInvestidoId": 1349497,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 13,
+      "motivo": "DIFERENCA_SALDO_PL",
+      "motivoDescricao": "parte do PL do investido que as posições declaradas não explicam",
+      "detalhe": "PL 146917049.18; posições 146917049.18; inclui o arredondamento de cada parcela",
+      "valor": -1E-8,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "51550112000157",
+      "nomeFundo": "GOPLAN FIAGRO",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[4]",
+          "investido": "51550112000157"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[4]",
+      "documentoInvestidoId": 1370324,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 18,
+      "motivo": "DIFERENCA_SALDO_PL",
+      "motivoDescricao": "parte do PL do investido que as posições declaradas não explicam",
+      "detalhe": "PL 128447700.51; posições 128447700.51; inclui o arredondamento de cada parcela",
+      "valor": -1E-8,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "58823628000177",
+      "nomeFundo": "CAPSICUM FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO  AGRONEGOCIO I - FIAGRO-FII - RESP. LTDA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[8]",
+          "investido": "58823628000177"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[8]",
+      "documentoInvestidoId": 1360633,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 8,
+      "motivo": "DIFERENCA_SALDO_PL",
+      "motivoDescricao": "parte do PL do investido que as posições declaradas não explicam",
+      "detalhe": "PL 204972423.39; posições 204979007.69; inclui o arredondamento de cada parcela",
+      "valor": -321.22858716,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "51170105000120",
+      "nomeFundo": "MAV II FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[3]",
+          "investido": "51170105000120"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[3]",
+      "documentoInvestidoId": 1375851,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 31,
+      "motivo": "DIFERENCA_SALDO_PL",
+      "motivoDescricao": "parte do PL do investido que as posições declaradas não explicam",
+      "detalhe": "PL 63384259.35; posições 63501253.53; inclui o arredondamento de cada parcela",
+      "valor": -9826.14444847,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "66331205000168",
+      "nomeFundo": "BOCOM BBM FIAGRO III B - FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS DO AGRONEGÓCIO RESP LIMITADA",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[17]",
+          "investido": "66331205000168"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[17]",
+      "documentoInvestidoId": 1377838,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    },
+    {
+      "ordem": 3,
+      "motivo": "DIFERENCA_SALDO_PL",
+      "motivoDescricao": "parte do PL do investido que as posições declaradas não explicam",
+      "detalhe": "PL 59786329.91; posições 60196699.82; inclui o arredondamento de cada parcela",
+      "valor": -35233.64891468,
+      "percentualDoPl": 0.00,
+      "cnpjFundo": "41197105000160",
+      "nomeFundo": "MAV FI EM CADEIAS PRODUTIVAS DO AGRONEGÓCIO - DIREITOS CREDITÓRIOS - FIAGRO-DIREITOS CREDITÓRIOS",
+      "nivel": 1,
+      "caminho": [
+        {
+          "detentor": "42479593000160",
+          "caminhoXml": "LISTA_ATIV/COTAS[1]",
+          "investido": "41197105000160"
+        }
+      ],
+      "documentoId": 1348746,
+      "caminhoXml": "LISTA_ATIV/COTAS[1]",
+      "documentoInvestidoId": 1375824,
+      "codigo": null,
+      "coletadoEm": "2026-12-05T11:54:38.366925Z"
+    }
+  ]
+}

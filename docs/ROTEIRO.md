@@ -210,6 +210,7 @@ O site cobre fundos e ações. Quem usa marca os seus itens, e a página "Minha 
 
   Ponto de partida: o branch `feat/painel-risco-rura11` (rota `/risco`), revisado e juntado ao main.
   Revisão de 06/12/2026 (branch `feat/painel-risco`): transcrições conferidas contra as cartas e a Pink Sheet, figura de concentração por cenário e `/risco` no axe. O que foi conferido e a ordem da próxima entrega estão em [painel-credito.md](painel-credito.md).
+  Conferência de 06/12/2026 (branch `fix/amostras-ci`): as amostras do CI passaram a ser as respostas completas da API, gravadas pelos testes de integração com os documentos oficiais; `/risco`, `/lookthrough` e `/divergencias` renderizam com elas, e o axe falha se uma página cair no aviso de consulta indisponível. Falta abrir `/risco` contra a base restaurada com o bloqueio de sigilo ([painel-credito.md](painel-credito.md#conferência-com-o-formato-da-api-06122026)).
 - [ ] **Gráficos revisados** pelo método do design system ([design/graficos.md](design/graficos.md)):
   - paleta validada por script (série 2 de verdade no lugar do grafite, cinza só como neutro);
   - valor no hover e no foco de teclado em todos os gráficos, sem tirar a tabela equivalente.
@@ -286,7 +287,7 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 Atualizado em 06/12/2026 (v4). As Fases 0 a 6 estão entregues e o site está no ar. A Fase 7 depende do Vitor. A Fase 9 é a prioridade; a Fase 8 tem investigação, motor e metodologia prontos e espera.
 
 1. **Fase 9, gráficos:** paleta validada e hover/foco em todos os gráficos.
-2. **Fase 9, painel de risco:** o painel do fundo está no main (`/risco`, revisado contra as cartas de set e out/2026); falta validar com a API real e fazer o painel de companhia. Para a agenda de 90 dias, usar o [caso Nativa](painel-credito.md#caso-de-aceite-da-agenda-nativa-cra022008c4) como teste: renegociação condicional não confirma data de pagamento.
+2. **Fase 9, painel de risco:** o painel do fundo está no main (`/risco`, revisado contra as cartas de set e out/2026); formato da API conferido em 06/12/2026 (`fix/amostras-ci`); falta validar contra a base restaurada com o bloqueio de sigilo e fazer o painel de companhia. Para a agenda de 90 dias, usar o [caso Nativa](painel-credito.md#caso-de-aceite-da-agenda-nativa-cra022008c4) como teste: renegociação condicional não confirma data de pagamento.
 3. **Fase 9, Minha lista:** feita para fundos (`/minha-lista`); o botão de companhia entra com a API das companhias.
 4. **Fase 9, universo e camada larga** das 307 companhias, conferida numa amostra.
 5. **Vitor:** aprovar (ou ajustar) o rascunho do post no LinkedIn; só depois ele sai.
