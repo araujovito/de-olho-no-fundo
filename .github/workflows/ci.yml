@@ -109,3 +109,8 @@ jobs:
           node scripts/axe.mjs http://127.0.0.1:3000
           # Regra 9: marcar, listar e apagar a "Minha lista" sem a lista aparecer em requisição, URL ou cookie
           node scripts/privacidade-lista.mjs http://127.0.0.1:3000
+
+      - name: Regressões do PL, da ficha e da agenda no desktop e no celular
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node scripts/regressoes-site.mjs
