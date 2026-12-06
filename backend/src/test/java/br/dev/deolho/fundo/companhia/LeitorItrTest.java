@@ -189,5 +189,13 @@ class LeitorItrTest {
                 .hasMessage("Cabeçalho de d.csv sem a coluna DT_INI_EXERC");
         // o BPA não precisa de DT_INI_EXERC
         assertThat(LeitorDfp.COLUNAS_BALANCO_ITR).doesNotContain("DT_INI_EXERC");
+        // a DFP não exige as colunas do período
+        assertThat(LeitorDfp.lerDemonstracao(
+                        Formulario.DFP, "b.csv", semFim, Demonstracao.BPA, Base.CONSOLIDADO, PETROBRAS))
+                .hasSize(1);
+        assertThat(LeitorDfp.lerDemonstracao(
+                        Formulario.DFP, "d.csv", semInicio, Demonstracao.DRE, Base.CONSOLIDADO, PETROBRAS))
+                .singleElement()
+                .satisfies(l -> assertThat(l.inicioPeriodo()).isNull());
     }
 }
