@@ -157,7 +157,27 @@ export function Analise({ exposicao, informe }) {
       : 'Não há carteira declarada (CDA) ligada a este relatório.');
 }
 
-/** Linhas de fonte do parágrafo, no formato do LinhaDeFonte (mesma marcação e as mesmas partes). */
+/**
+ * Versão compacta das linhas de fonte (celular): um link por documento, com o nome e a competência à vista e, no nome
+ * acessível, a origem, o id no Fundos.NET e a data de coleta. A data de coleta comum aos documentos fica à vista no
+ * fim. Partes vindas de montarLinhaDeFonte; exportada para o teste.
+ */
+export function fontesCompactas(linhas) {
+  return linhas.map(partes => {
+    const fonte = partes.find(p => p.chave === 'fonte');
+    const coleta = partes.find(p => p.chave === 'coleta')?.texto ?? null;
+    const detalhe = [fonte.detalhe && (fonte.detalhe + (fonte.id ? ' ' + fonte.id : '')), coleta && 'coletado em ' + coleta]
+      .filter(Boolean).join('; ');
+    return { texto: fonte.texto, href: fonte.href, detalhe: detalhe ? ' (' + detalhe + ')' : '', coleta };
+  });
+}
+
+/**
+ * Linhas de fonte do parágrafo, no formato do LinhaDeFonte (mesma marcação e as mesmas partes). No celular, as linhas
+ * completas dão lugar a uma linha só (fontesCompactas): as duas completas somavam ~125 px e empurravam o gráfico
+ * principal para fora da primeira tela (docs/ROTEIRO-leitura.md, Etapa 1). A troca é só de CSS (site.css,
+ * .fontes-analise); a versão escondida sai também da árvore de acessibilidade (display: none).
+ */
 export function FontesDaAnalise({ exposicao, informe, modoInforme }) {
   const linhas = [
     exposicao && montarLinhaDeFonte({ documento: 'Relatório Gerencial', url: exposicao.relatorio?.url,
@@ -165,10 +185,21 @@ export function FontesDaAnalise({ exposicao, informe, modoInforme }) {
     informe && montarLinhaDeFonte({ documento: modoInforme === 'amostra' ? 'Informe Mensal FIAGRO (amostra)' : 'Informe Mensal FIAGRO',
       url: informe.fonteUrl, origem: 'CVM', competencia: informe.competencia, coletadoEm: informe.coletadoEm }),
   ].filter(p => p?.length);
-  return h(Fragment, null, linhas.map((partes, i) => h('p', { key: i, className: 'linha-fonte' }, partes.map(p =>
-    h('span', { key: p.chave }, p.rotulo + ': ',
-      p.href ? h('a', { href: p.href, target: '_blank', rel: 'noreferrer' }, p.texto) : h('strong', null, p.texto),
-      p.chave === 'fonte' && p.detalhe ? h(Fragment, null, ' (', p.detalhe, p.id ? h(Fragment, null, ' ', h('code', null, String(p.id))) : null, ')') : null)))));
+  if (!linhas.length) return null;
+  const compactas = fontesCompactas(linhas);
+  const coletas = [...new Set(compactas.map(c => c.coleta))];
+  const coletaComum = coletas.length === 1 && coletas[0] ? coletas[0] : null;
+  return h('div', { className: 'fontes-analise' },
+    linhas.map((partes, i) => h('p', { key: i, className: 'linha-fonte fonte-completa' }, partes.map(p =>
+      h('span', { key: p.chave }, p.rotulo + ': ',
+        p.href ? h('a', { href: p.href, target: '_blank', rel: 'noreferrer' }, p.texto) : h('strong', null, p.texto),
+        p.chave === 'fonte' && p.detalhe ? h(Fragment, null, ' (', p.detalhe, p.id ? h(Fragment, null, ' ', h('code', null, String(p.id))) : null, ')') : null)))),
+    h('p', { className: 'linha-fonte fonte-compacta' }, compactas.length > 1 ? 'Fontes: ' : 'Fonte: ',
+      compactas.map((c, i) => h(Fragment, { key: i }, i > 0 ? ' · ' : null,
+        c.href ? h('a', { href: c.href, target: '_blank', rel: 'noreferrer' }, c.texto,
+          h('span', { className: 'so-leitor' }, c.detalhe))
+          : h('strong', null, c.texto, h('span', { className: 'so-leitor' }, c.detalhe)))),
+      coletaComum ? h(Fragment, null, ' · coleta ', h('strong', null, coletaComum)) : null));
 }
 
 /** O nome do relatório que contém o da nota como palavra inteira ("Consentini" → "Fiagro Consentini"). */

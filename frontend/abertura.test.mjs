@@ -173,10 +173,25 @@ test('cada número do topo tem link para o documento, com id e data-base no nome
 
 test('linhas de fonte do parágrafo: relatório e informe, cada um com id e competência', () => {
   const html = renderToStaticMarkup(h(FontesDaAnalise, { exposicao: outubro, informe, modoInforme: 'amostra' }));
-  const linhas = html.match(/<p class="linha-fonte">.*?<\/p>/g);
+  const linhas = html.match(/<p class="linha-fonte fonte-completa">.*?<\/p>/g);
   assert.equal(linhas.length, 2);
   assert.match(linhas[0], /Relatório Gerencial 10\/2026.*<code>1385016<\/code>/);
   assert.match(linhas[1], /Informe Mensal FIAGRO \(amostra\) 10\/2026.*<code>1379676<\/code>/);
+});
+
+test('fonte compacta do celular: uma linha, um link por documento, id e data-base no nome acessível', () => {
+  const html = renderToStaticMarkup(h(FontesDaAnalise, { exposicao: outubro, informe, modoInforme: 'amostra' }));
+  const compactas = html.match(/<p class="linha-fonte fonte-compacta">.*?<\/p>/g);
+  assert.equal(compactas.length, 1, 'uma linha só');
+  const links = [...compactas[0].matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(m => ({ href: m[1], nome: texto(m[2]).trim() }));
+  assert.equal(links.length, 2);
+  // o nome acessível (texto do link, com a parte só para leitor de tela) traz documento, competência, id e coleta
+  assert.match(links[0].href, /exibirDocumento\?id=1385016/);
+  assert.match(links[0].nome, /^Relatório Gerencial 10\/2026 \(Fundos\.NET, documento 1385016; coletado em \d{2}\/\d{2}\/\d{4}\)$/);
+  assert.match(links[1].nome, /^Informe Mensal FIAGRO \(amostra\) 10\/2026 \(CVM, documento 1379676(; coletado em \d{2}\/\d{2}\/\d{4})?\)$/);
+  // à vista: os dois documentos com a competência de cada um
+  const visivel = texto(compactas[0].replace(/<span class="so-leitor">.*?<\/span>/g, ''));
+  assert.match(visivel, /Fontes: Relatório Gerencial 10\/2026 · Informe Mensal FIAGRO \(amostra\) 10\/2026/);
 });
 
 test('números da nota também levam à página do relatório', () => {

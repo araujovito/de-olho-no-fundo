@@ -207,6 +207,8 @@ td.spark{vertical-align:middle;padding-block:var(--esp-1)}
 .linha-fonte{font-size:var(--tam-12);color:var(--cor-texto-2);margin:var(--esp-2) 0 0;line-height:1.5}
 .linha-fonte>span+span::before{content:" · ";color:var(--cor-texto-2)}
 .linha-fonte strong{font-weight:var(--peso-forte);color:var(--cor-texto)}
+/* Fontes do parágrafo de análise da home: completas no computador, uma linha só no celular (abertura.mjs). */
+.fontes-analise .fonte-compacta{display:none}
 
 /* ---------- Tabelas densas -------------------------------------------------------------------------------------- */
 /* position:relative prende o texto só para leitor de tela (absoluto) dentro da região rolável: sem isso ele alarga a página. */
@@ -368,6 +370,12 @@ svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity
   thead th{padding-block:var(--esp-2)}
   .lados,.lado-a-lado,.abertura{grid-template-columns:minmax(0,1fr)}
   .abertura-grafico,.nota-auditoria{padding:var(--esp-3) var(--esp-4)}
+  .fontes-analise .fonte-completa{display:none}
+  .fontes-analise .fonte-compacta{display:block}
+  /* Com a análise na tela, a linha de datas repete o que a análise e a fonte compacta já dizem (as três competências);
+     no celular ela sai para o gráfico principal entrar na primeira tela. Sem análise (aviso), ela fica. */
+  .produto:has(.abertura) .datas-ficha{display:none}
+  .produto:has(.abertura){padding-top:var(--esp-4)}
   .sources{grid-template-columns:1fr;gap:0}
   .densa .nome-fundo{min-width:10em;max-width:12em}
   /* Documentos da home: a coluna "O que dá" não pode encolher a uma letra por linha; a tabela rola. */
