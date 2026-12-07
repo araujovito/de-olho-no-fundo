@@ -19,6 +19,7 @@ import { Analise, FontesDaAnalise, NotaAuditoria } from './abertura.mjs';
 import { ordenar } from './devedores.mjs';
 import { carregarCarteira, carregarDevedores, carregarInformes, parametro } from './carga.mjs';
 import { metadados } from './metadados.mjs';
+import { Sigla } from './glossario.mjs';
 import { FUNDOS_COBERTOS } from './minha-lista.mjs';
 
 const RURA11 = FUNDOS_COBERTOS.find(f => f.rotulo === 'RURA11');
@@ -52,13 +53,13 @@ export default async function Fundo({ searchParams }) {
   // maiores (chave, nome, %PL) e a parcela não detalhada, nunca a exposição inteira.
   return <Moldura atualizacao={atualizacao} pagina="ficha" secoes={secoes} asOf={asOf}>
     <section id="panorama" className="produto" aria-labelledby="titulo-panorama">
-      <p className="tipo">Fiagro · cotas negociadas em bolsa</p>
+      <p className="tipo"><Sigla s="Fiagro" />: fundo do agronegócio com cotas em bolsa</p>
       <h1 id="titulo-panorama">RURA11<small>Itaú Asset Rural Fiagro</small></h1>
       <BotaoLista item={{ tipo: RURA11.tipo, cnpj: RURA11.cnpj, rotulo: RURA11.rotulo }} />
       {atual && <p className="data-base datas-ficha">{modo === 'amostra' ? 'Amostra oficial' : 'Base importada'} · Informe
         Mensal <strong>{mes(atual.competencia)}</strong>
         {exposicao && <> · Relatório Gerencial <strong>{competencia(exposicao.competencia)}</strong></>}
-        {exposicao?.ligacao && <> · Carteira (CDA trimestral) <strong>{competencia(exposicao.ligacao.competenciaCda)}</strong></>}</p>}
+        {exposicao?.ligacao && <> · Carteira declarada (CDA, trimestral) <strong>{competencia(exposicao.ligacao.competenciaCda)}</strong></>}</p>}
       {exposicao ? <>
         <div className="abertura">
           <div className="abertura-texto">

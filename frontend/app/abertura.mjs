@@ -12,6 +12,7 @@
 import { createElement as h, Fragment } from 'react';
 import { competencia, dataCurta, montarLinhaDeFonte } from './componentes/formato.mjs';
 import { linkDocumento, linkPagina, ordenar } from './devedores.mjs';
+import { Sigla } from './glossario.mjs';
 
 const FNET = 'https://fnet.bmfbovespa.com.br/fnet/publico/';
 const umaCasa = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
@@ -144,12 +145,13 @@ export function Analise({ exposicao, informe }) {
   const comp = competencia(n.competencia);
   return h('p', { className: 'resposta abertura-analise' },
     `Em ${comp}, o Relatório Gerencial da gestora lista `, h(Numero, { n: n.devedores }), ' devedores. ',
-    'Os 10 maiores somam ', h(Numero, { n: n.top10 }), ' do PL',
+    'Os 10 maiores somam ', h(Numero, { n: n.top10 }), ' do patrimônio líquido (', h(Sigla, { s: 'PL' }), ')',
     n.maior ? h(Fragment, null, '; o maior, ', h('a', { href: '/devedor/' + n.maior.chave }, n.maior.nome), ', tem ',
       h(Numero, { n: n.maior.pl }), '. ') : '. ',
     n.caixa ? h(Fragment, null, 'A maior linha sem devedor é ', n.caixa.nome, ', com ', h(Numero, { n: n.caixa.pl }),
       ' do PL. ') : null,
-    `O patrimônio líquido informado à CVM em ${n.competenciaInforme ? competencia(n.competenciaInforme) : 'competência não informada'} é de `,
+    'O patrimônio líquido informado à Comissão de Valores Mobiliários (', h(Sigla, { s: 'CVM' }), ')',
+    ` em ${n.competenciaInforme ? competencia(n.competenciaInforme) : 'competência não informada'} é de `,
     h(Numero, { n: n.pl }), '. ',
     n.competenciaCda
       ? (n.mesmoMesCda ? `A carteira declarada (CDA) é do mesmo mês.`
@@ -279,7 +281,8 @@ export function textosDaNota(nota) {
       + ' de escopo: ele não obteve evidência de auditoria suficiente sobre a posição de dois grupos de fundos investidos'
       + ` naquela data (${grupo(g1)}; e ${grupo(g2)}, ${g2.motivo}). Por isso, escreve que "${RESSALVA.citacao}"`
       + ' nesses investimentos. O relatório do auditor não tem parágrafo de ênfase nem outro principal assunto de auditoria.'
-      + ' A ressalva trata do valor dessas cotas; não trata dos CRAs nem das provisões da nota 21.',
+      + ' A ressalva trata do valor dessas cotas; não trata dos CRAs (certificados de recebíveis do agronegócio) nem das'
+      + ' provisões da nota 21.',
     cotasRessalva: `Cotas desses fundos no relatório de ${comp}, pelo nome que a gestora usa:`,
     limiteRessalva: nota.mesmoMes
       ? 'A ressalva diz que faltou evidência para conferir o valor dessas cotas; não diz que o valor estava errado.'
@@ -287,6 +290,8 @@ export function textosDaNota(nota) {
     tituloNota21: 'Provisões da nota 21',
     nota21: `A nota 21 das demonstrações de ${df} registra provisões em cinco posições, identificadas pelo código do título.`
       + ` Como cada uma aparece no relatório de ${comp}, pelo nome que a gestora usa (o selo diz como a DF liga o código a esse nome):`,
+    // Primeira vez que o CDI aparece na home (nas taxas dos casos abaixo).
+    cdi: 'Nas taxas, CDI é a taxa de juros de referência entre bancos; "CDI + 5,00%" é essa taxa mais 5 pontos percentuais ao ano.',
     limites: [
       nota.mesmoMes
         ? `A provisão está nas demonstrações, não no relatório; o valor do relatório não a desconta.`
@@ -359,6 +364,7 @@ export function NotaAuditoria({ exposicao }) {
     h('div', { 'data-parte': 'nota21' },
       h('h3', null, t.tituloNota21),
       h('p', null, t.nota21, ' ', link(nota.linkNota21, `Nota 21, pp. 61–62 (documento ${DF_JUNHO.documentoId})`)),
+      h('p', { className: 'legenda' }, t.cdi),
       h('ul', { className: 'nota-casos' }, nota.casos.map(c => h(Caso, { key: c.chave, c, comp }))),
       h('p', { className: 'nota-limite' }, t.limites[0]))));
 }

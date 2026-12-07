@@ -86,7 +86,7 @@ test('ressalva não é ligada a CRA nem a provisão: ficam em partes separadas d
   const r = texto(parte(html, 'ressalva'));
   // a única menção a CRA e provisão na parte da ressalva é a frase que diz que ela não trata deles
   assert.equal((r.match(/CRA|provis/gi) ?? []).length, 2);
-  assert.match(r, /não trata dos CRAs nem das provisões da nota 21/);
+  assert.match(r, /não trata dos CRAs \(certificados de recebíveis do agronegócio\) nem das provisões da nota 21/);
   for (const c of NOTA_21.filter(c => c.chave !== 'portalagro')) assert.doesNotMatch(r, new RegExp(c.nome), c.chave);
   const n21 = texto(parte(html, 'nota21'));
   assert.doesNotMatch(n21, /ressalva/i);
@@ -141,7 +141,7 @@ test('ausente ≠ 0 no parágrafo de análise: sem top 10, sem informe e sem lin
   assert.equal(n.pl.texto, 'não informado');
   assert.equal(n.caixa, null);
   const t = texto(renderToStaticMarkup(h(Analise, { exposicao: sem, informe: null })));
-  assert.match(t, /somam não informado do PL/);
+  assert.match(t, /somam não informado do patrimônio líquido \( PL \)/);
   assert.match(t, /é de não informado/);
   assert.doesNotMatch(t, /\b0(,0)?%|R\$ 0/);
   // zero de verdade continua zero: só o que falta vira "não informado"
@@ -163,7 +163,7 @@ test('cada número do topo tem link para o documento, com id e data-base no nome
   }
   const t = texto(html);
   assert.match(t, /lista 57 devedores/);
-  assert.match(t, /somam 33,8% do PL/);
+  assert.match(t, /somam 33,8% do patrimônio líquido \( PL \)/);
   assert.match(t, /Fiagro Quatro Gerações , tem 5,1%/);
   assert.match(t, /Caixa Fiagro Itaúba, com 15,45% do PL/);
   assert.match(t, /R\$ 1\.637,5 mi/);

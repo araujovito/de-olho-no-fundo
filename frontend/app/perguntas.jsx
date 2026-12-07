@@ -87,8 +87,8 @@ export function ComoOPlSeDivide({ estado, lt }) {
           <LinhaDeFonte documento="Relatório Gerencial" url={linkDocumento(lt.documentoRelatorioRaiz)} id={lt.documentoRelatorioRaiz}
             competencia={lt.competencia} />
         </>} />
-      <p className="mais"><a href={'/lookthrough?competencia=' + item.competencia}>Look-through de {competencia(item.competencia)}</a>:
-        as competências anteriores, os maiores emissores declarados, cada parcela não detalhada com o nó do XML e os casos
+      <p className="mais"><a href={'/lookthrough?competencia=' + item.competencia}>Look-through de {competencia(item.competencia)}</a>,
+        que abre a carteira de cada fundo investido até o devedor: as competências anteriores, os maiores emissores declarados, cada parcela não detalhada com o nó do XML e os casos
         de recuperação.</p>
     </>}
   </section>;
@@ -157,7 +157,7 @@ export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
       números conferidos: <a href="/sobre#metodo">Sobre o projeto</a>, <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/conciliacao.md">conciliação</a>,{' '}
       <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/lookthrough.md">look-through</a>,{' '}
       <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/fontes.md">fontes e limites</a>. As posições
-      da CDA, com filtro, e a consulta de CRA por código estão em <a href="/carteira">Carteira</a>.</p>
+      da CDA, com filtro, e a consulta de CRA (certificado de recebíveis do agronegócio) por código estão em <a href="/carteira">Carteira</a>.</p>
     <details className="historico" id="ficha-tecnica">
       <summary>Ficha técnica do fundo</summary>
       <FichaChaveValor itens={[
