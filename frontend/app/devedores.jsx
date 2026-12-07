@@ -34,7 +34,9 @@ function ativosComoCampos(d) {
   return d.ativosNaCda.flatMap((a, i) => {
     const n = varios ? ' (' + (i + 1) + ')' : '';
     return [{ rotulo: 'Nó do XML na CDA' + n, valor: a.posicao?.caminhoXml, href: a.posicao?.url, mono: true },
-      { rotulo: 'Ligação' + n, valor: 'etapa ' + a.etapa + ', confiança ' + String(a.confianca).toLowerCase().replace('media', 'média') }];
+      { rotulo: 'Ligação' + n, valor: 'etapa ' + a.etapa + ', confiança ' + String(a.confianca).toLowerCase().replace('media', 'média') },
+      // ATRIBUTOS_MUDARAM: o histórico achou a mesma chave, mas o título mudou de quantidade ou taxa (docs/conciliacao.md)
+      ...(a.motivoHistorico ? [{ rotulo: 'Por que a confiança desceu' + n, valor: a.motivoHistorico }] : [])];
   });
 }
 
@@ -61,7 +63,8 @@ function Linha({ d, posicao, ligacao, livro, competenciaExposicao, relatorio, ca
     <td className="quebra-larga">{d.ativosNaCda.length === 0 ? <span className="muted">Sem ativo ligado</span>
       : d.ativosNaCda.map(a => <span key={a.par + a.posicao?.caminhoXml} className="bloco">{descreverAtivo(a)}
         <small><a href={a.posicao?.url} target="_blank" rel="noreferrer"><code>{a.posicao?.caminhoXml}</code></a>
-          {' · '}{reaisCda(a.posicao?.valor)} · etapa {a.etapa}, confiança {String(a.confianca).toLowerCase()}</small></span>)}</td>
+          {' · '}{reaisCda(a.posicao?.valor)} · etapa {a.etapa}, confiança {String(a.confianca).toLowerCase()}
+          {a.concordanciaHistorico === 'ATRIBUTOS_MUDARAM' && ' (o título mudou de quantidade ou taxa desde o trimestre anterior)'}</small></span>)}</td>
     <td>{d.setores.join(', ')}</td>
     <td>{d.regioes.join(', ')}</td>
     <td>{d.garantias.join(', ') || 'Não informada'}</td>
