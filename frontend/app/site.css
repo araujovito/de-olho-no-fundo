@@ -188,6 +188,8 @@ a.num-fonte{white-space:nowrap}
 .nota-auditoria ul{margin:var(--esp-2) 0 0;padding-left:20px;max-width:62em}
 .nota-auditoria li{margin-bottom:var(--esp-2)}
 .nota-fontes code,.nota-auditoria code{font-family:var(--fonte-mono);font-size:.92em}
+.nota-detalhe{margin-top:var(--esp-3)}
+.nota-detalhe>summary{max-width:100%}
 .nota-limite{font-weight:var(--peso-forte)}
 .faixa-informe{margin-top:var(--esp-4)}
 td.spark{vertical-align:middle;padding-block:var(--esp-1)}
@@ -207,6 +209,8 @@ td.spark{vertical-align:middle;padding-block:var(--esp-1)}
 .linha-fonte{font-size:var(--tam-12);color:var(--cor-texto-2);margin:var(--esp-2) 0 0;line-height:1.5}
 .linha-fonte>span+span::before{content:" · ";color:var(--cor-texto-2)}
 .linha-fonte strong{font-weight:var(--peso-forte);color:var(--cor-texto)}
+/* Fontes do parágrafo de análise da home: completas no computador, uma linha só no celular (abertura.mjs). */
+.fontes-analise .fonte-compacta{display:none}
 
 /* ---------- Tabelas densas -------------------------------------------------------------------------------------- */
 /* position:relative prende o texto só para leitor de tela (absoluto) dentro da região rolável: sem isso ele alarga a página. */
@@ -352,7 +356,15 @@ svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity
   .site-nav{gap:0 var(--esp-3)}
   .site-nav .longo{display:none}
   .ancoras .as-of{display:none}
-  .ancoras ul{gap:var(--esp-4)}
+  /* Barra de âncoras do celular: mais curta (texto de 13 px, como a navegação do topo, e espaço menor), com sombra nas
+     bordas enquanto houver item escondido daquele lado (a sombra é fundo, nunca cobre o texto) e folga lateral para o
+     link em foco não encostar na borda. O respiro vertical evita que a rolagem horizontal corte o contorno do foco. */
+  .ancoras ul{gap:var(--esp-3);padding:3px var(--esp-1);margin:0 calc(-1 * var(--esp-1));scroll-padding-inline:var(--esp-6);
+    background:linear-gradient(to right,var(--cor-superficie) 30%,transparent) left/40px 100% no-repeat local,
+      linear-gradient(to left,var(--cor-superficie) 30%,transparent) right/40px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%,rgba(10,45,92,.28),transparent) left/12px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%,rgba(10,45,92,.28),transparent) right/12px 100% no-repeat scroll}
+  .ancoras a{font-size:var(--tam-13);padding:7px 0 5px}
   h1{font-size:var(--tam-24)}
   .indicadores{grid-template-columns:1fr 1fr}
   .indicadores dd{font-size:var(--tam-17);overflow-wrap:normal}
@@ -368,6 +380,12 @@ svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity
   thead th{padding-block:var(--esp-2)}
   .lados,.lado-a-lado,.abertura{grid-template-columns:minmax(0,1fr)}
   .abertura-grafico,.nota-auditoria{padding:var(--esp-3) var(--esp-4)}
+  .fontes-analise .fonte-completa{display:none}
+  .fontes-analise .fonte-compacta{display:block}
+  /* Com a análise na tela, a linha de datas repete o que a análise e a fonte compacta já dizem (as três competências);
+     no celular ela sai para o gráfico principal entrar na primeira tela. Sem análise (aviso), ela fica. */
+  .produto:has(.abertura) .datas-ficha{display:none}
+  .produto:has(.abertura){padding-top:var(--esp-4)}
   .sources{grid-template-columns:1fr;gap:0}
   .densa .nome-fundo{min-width:10em;max-width:12em}
   /* Documentos da home: a coluna "O que dá" não pode encolher a uma letra por linha; a tabela rola. */

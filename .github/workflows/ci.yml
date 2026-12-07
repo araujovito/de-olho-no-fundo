@@ -109,6 +109,9 @@ jobs:
           node scripts/axe.mjs http://127.0.0.1:3000
           # Regra 9: marcar, listar e apagar a "Minha lista" sem a lista aparecer em requisição, URL ou cookie
           node scripts/privacidade-lista.mjs http://127.0.0.1:3000
+          # Leitura da home (docs/ROTEIRO-leitura.md, Etapa 1): siglas explicadas na primeira vez, nota da auditoria
+          # recolhida com o resumo à vista e, no celular, o gráfico principal na primeira tela
+          node scripts/leitura.mjs http://127.0.0.1:3000
 
   # Deploy automático (docs/deploy-aws.md, "Deploy automático"): lint dos scripts e do workflow de deploy, e os testes
   # da lógica de deploy sem AWS nem Docker de verdade. Roda em todo push: o deploy só sai se este job passar no main.

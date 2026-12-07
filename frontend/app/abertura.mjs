@@ -12,6 +12,7 @@
 import { createElement as h, Fragment } from 'react';
 import { competencia, dataCurta, montarLinhaDeFonte } from './componentes/formato.mjs';
 import { linkDocumento, linkPagina, ordenar } from './devedores.mjs';
+import { Sigla } from './glossario.mjs';
 
 const FNET = 'https://fnet.bmfbovespa.com.br/fnet/publico/';
 const umaCasa = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
@@ -144,12 +145,13 @@ export function Analise({ exposicao, informe }) {
   const comp = competencia(n.competencia);
   return h('p', { className: 'resposta abertura-analise' },
     `Em ${comp}, o Relatório Gerencial da gestora lista `, h(Numero, { n: n.devedores }), ' devedores. ',
-    'Os 10 maiores somam ', h(Numero, { n: n.top10 }), ' do PL',
+    'Os 10 maiores somam ', h(Numero, { n: n.top10 }), ' do patrimônio líquido (', h(Sigla, { s: 'PL' }), ')',
     n.maior ? h(Fragment, null, '; o maior, ', h('a', { href: '/devedor/' + n.maior.chave }, n.maior.nome), ', tem ',
       h(Numero, { n: n.maior.pl }), '. ') : '. ',
     n.caixa ? h(Fragment, null, 'A maior linha sem devedor é ', n.caixa.nome, ', com ', h(Numero, { n: n.caixa.pl }),
       ' do PL. ') : null,
-    `O patrimônio líquido informado à CVM em ${n.competenciaInforme ? competencia(n.competenciaInforme) : 'competência não informada'} é de `,
+    'O patrimônio líquido informado à Comissão de Valores Mobiliários (', h(Sigla, { s: 'CVM' }), ')',
+    ` em ${n.competenciaInforme ? competencia(n.competenciaInforme) : 'competência não informada'} é de `,
     h(Numero, { n: n.pl }), '. ',
     n.competenciaCda
       ? (n.mesmoMesCda ? `A carteira declarada (CDA) é do mesmo mês.`
@@ -157,7 +159,27 @@ export function Analise({ exposicao, informe }) {
       : 'Não há carteira declarada (CDA) ligada a este relatório.');
 }
 
-/** Linhas de fonte do parágrafo, no formato do LinhaDeFonte (mesma marcação e as mesmas partes). */
+/**
+ * Versão compacta das linhas de fonte (celular): um link por documento, com o nome e a competência à vista e, no nome
+ * acessível, a origem, o id no Fundos.NET e a data de coleta. A data de coleta comum aos documentos fica à vista no
+ * fim. Partes vindas de montarLinhaDeFonte; exportada para o teste.
+ */
+export function fontesCompactas(linhas) {
+  return linhas.map(partes => {
+    const fonte = partes.find(p => p.chave === 'fonte');
+    const coleta = partes.find(p => p.chave === 'coleta')?.texto ?? null;
+    const detalhe = [fonte.detalhe && (fonte.detalhe + (fonte.id ? ' ' + fonte.id : '')), coleta && 'coletado em ' + coleta]
+      .filter(Boolean).join('; ');
+    return { texto: fonte.texto, href: fonte.href, detalhe: detalhe ? ' (' + detalhe + ')' : '', coleta };
+  });
+}
+
+/**
+ * Linhas de fonte do parágrafo, no formato do LinhaDeFonte (mesma marcação e as mesmas partes). No celular, as linhas
+ * completas dão lugar a uma linha só (fontesCompactas): as duas completas somavam ~125 px e empurravam o gráfico
+ * principal para fora da primeira tela (docs/ROTEIRO-leitura.md, Etapa 1). A troca é só de CSS (site.css,
+ * .fontes-analise); a versão escondida sai também da árvore de acessibilidade (display: none).
+ */
 export function FontesDaAnalise({ exposicao, informe, modoInforme }) {
   const linhas = [
     exposicao && montarLinhaDeFonte({ documento: 'Relatório Gerencial', url: exposicao.relatorio?.url,
@@ -165,10 +187,21 @@ export function FontesDaAnalise({ exposicao, informe, modoInforme }) {
     informe && montarLinhaDeFonte({ documento: modoInforme === 'amostra' ? 'Informe Mensal FIAGRO (amostra)' : 'Informe Mensal FIAGRO',
       url: informe.fonteUrl, origem: 'CVM', competencia: informe.competencia, coletadoEm: informe.coletadoEm }),
   ].filter(p => p?.length);
-  return h(Fragment, null, linhas.map((partes, i) => h('p', { key: i, className: 'linha-fonte' }, partes.map(p =>
-    h('span', { key: p.chave }, p.rotulo + ': ',
-      p.href ? h('a', { href: p.href, target: '_blank', rel: 'noreferrer' }, p.texto) : h('strong', null, p.texto),
-      p.chave === 'fonte' && p.detalhe ? h(Fragment, null, ' (', p.detalhe, p.id ? h(Fragment, null, ' ', h('code', null, String(p.id))) : null, ')') : null)))));
+  if (!linhas.length) return null;
+  const compactas = fontesCompactas(linhas);
+  const coletas = [...new Set(compactas.map(c => c.coleta))];
+  const coletaComum = coletas.length === 1 && coletas[0] ? coletas[0] : null;
+  return h('div', { className: 'fontes-analise' },
+    linhas.map((partes, i) => h('p', { key: i, className: 'linha-fonte fonte-completa' }, partes.map(p =>
+      h('span', { key: p.chave }, p.rotulo + ': ',
+        p.href ? h('a', { href: p.href, target: '_blank', rel: 'noreferrer' }, p.texto) : h('strong', null, p.texto),
+        p.chave === 'fonte' && p.detalhe ? h(Fragment, null, ' (', p.detalhe, p.id ? h(Fragment, null, ' ', h('code', null, String(p.id))) : null, ')') : null)))),
+    h('p', { className: 'linha-fonte fonte-compacta' }, compactas.length > 1 ? 'Fontes: ' : 'Fonte: ',
+      compactas.map((c, i) => h(Fragment, { key: i }, i > 0 ? ' · ' : null,
+        c.href ? h('a', { href: c.href, target: '_blank', rel: 'noreferrer' }, c.texto,
+          h('span', { className: 'so-leitor' }, c.detalhe))
+          : h('strong', null, c.texto, h('span', { className: 'so-leitor' }, c.detalhe)))),
+      coletaComum ? h(Fragment, null, ' · coleta ', h('strong', null, coletaComum)) : null));
 }
 
 /** O nome do relatório que contém o da nota como palavra inteira ("Consentini" → "Fiagro Consentini"). */
@@ -235,12 +268,21 @@ export function textosDaNota(nota) {
     abertura: nota.mesmoMes
       ? `O gráfico e a auditoria têm a mesma data-base, mas são documentos diferentes, publicados separadamente.`
       : `O gráfico e a auditoria têm datas diferentes: as posições são de ${comp}; as demonstrações auditadas, de ${df}.`,
+    // Resumo sempre à vista (o resto da nota fica recolhido): as duas datas, a ressalva sobre cotas de fundos
+    // investidos, as provisões e o limite do que o site afirma, sem mudar o sentido do texto completo.
+    resumo: nota.mesmoMes
+      ? [`As posições do gráfico e as demonstrações financeiras (DF) auditadas têm a mesma data-base, ${comp}, mas são documentos diferentes.`,
+        'Nelas, o auditor ressalvou que faltou evidência para conferir o valor de cotas de fundos investidos, e a nota 21 registra provisões que o valor do relatório não desconta.']
+      : [`As posições do gráfico são de ${comp}; as demonstrações financeiras (DF) auditadas mais recentes são de ${df}: datas e documentos diferentes.`,
+        `Nelas, o auditor ressalvou que faltou evidência para conferir o valor de cotas de fundos investidos, e a nota 21 registra provisões; o site não presume que isso continuava valendo em ${comp}.`],
+    tituloDetalhe: 'Ler a nota completa: ressalva do auditor, provisões da nota 21 e as duas fontes',
     tituloRessalva: 'O relatório do auditor: opinião com ressalva',
     ressalva: `O auditor independente emitiu opinião com ressalva sobre as demonstrações de ${df}. A base é uma limitação`
       + ' de escopo: ele não obteve evidência de auditoria suficiente sobre a posição de dois grupos de fundos investidos'
       + ` naquela data (${grupo(g1)}; e ${grupo(g2)}, ${g2.motivo}). Por isso, escreve que "${RESSALVA.citacao}"`
       + ' nesses investimentos. O relatório do auditor não tem parágrafo de ênfase nem outro principal assunto de auditoria.'
-      + ' A ressalva trata do valor dessas cotas; não trata dos CRAs nem das provisões da nota 21.',
+      + ' A ressalva trata do valor dessas cotas; não trata dos CRAs (certificados de recebíveis do agronegócio) nem das'
+      + ' provisões da nota 21.',
     cotasRessalva: `Cotas desses fundos no relatório de ${comp}, pelo nome que a gestora usa:`,
     limiteRessalva: nota.mesmoMes
       ? 'A ressalva diz que faltou evidência para conferir o valor dessas cotas; não diz que o valor estava errado.'
@@ -248,6 +290,8 @@ export function textosDaNota(nota) {
     tituloNota21: 'Provisões da nota 21',
     nota21: `A nota 21 das demonstrações de ${df} registra provisões em cinco posições, identificadas pelo código do título.`
       + ` Como cada uma aparece no relatório de ${comp}, pelo nome que a gestora usa (o selo diz como a DF liga o código a esse nome):`,
+    // Primeira vez que o CDI aparece na home (nas taxas dos casos abaixo).
+    cdi: 'Nas taxas, CDI é a taxa de juros de referência entre bancos; "CDI + 5,00%" é essa taxa mais 5 pontos percentuais ao ano.',
     limites: [
       nota.mesmoMes
         ? `A provisão está nas demonstrações, não no relatório; o valor do relatório não a desconta.`
@@ -300,8 +344,15 @@ export function NotaAuditoria({ exposicao }) {
   const t = textosDaNota(nota);
   const comp = competencia(nota.competencia);
   const link = (href, texto) => h('a', { href, target: '_blank', rel: 'noreferrer' }, texto);
+  // Recolhível (docs/ROTEIRO-leitura.md, Etapa 1): no celular a nota aberta media 2.437 px, 22% da home, e empurrava as
+  // perguntas para baixo. À vista ficam o título, o resumo de duas frases e o limite da exposição; o texto completo,
+  // sem mudança, fica no <details>, que funciona sem JavaScript e é alcançável pelo teclado.
   return h('aside', { className: 'nota-auditoria', id: 'auditoria', 'aria-labelledby': 'titulo-auditoria' },
     h('h2', { id: 'titulo-auditoria' }, t.titulo),
+    h('p', { className: 'nota-resumo', 'data-parte': 'resumo' }, t.resumo.join(' ')),
+    h('p', { className: 'legenda', 'data-parte': 'exposicao' }, t.limites[1]),
+    h('details', { className: 'nota-detalhe' },
+    h('summary', null, t.tituloDetalhe),
     h('p', null, t.abertura),
     h('ul', { className: 'nota-fontes' }, nota.fontes.map(f => h(Fonte, { key: f.papel, f }))),
     h('div', { 'data-parte': 'ressalva' },
@@ -313,7 +364,7 @@ export function NotaAuditoria({ exposicao }) {
     h('div', { 'data-parte': 'nota21' },
       h('h3', null, t.tituloNota21),
       h('p', null, t.nota21, ' ', link(nota.linkNota21, `Nota 21, pp. 61–62 (documento ${DF_JUNHO.documentoId})`)),
+      h('p', { className: 'legenda' }, t.cdi),
       h('ul', { className: 'nota-casos' }, nota.casos.map(c => h(Caso, { key: c.chave, c, comp }))),
-      h('p', { className: 'nota-limite' }, t.limites[0])),
-    h('p', { className: 'legenda' }, t.limites[1]));
+      h('p', { className: 'nota-limite' }, t.limites[0]))));
 }

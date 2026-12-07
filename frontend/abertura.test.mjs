@@ -86,7 +86,7 @@ test('ressalva não é ligada a CRA nem a provisão: ficam em partes separadas d
   const r = texto(parte(html, 'ressalva'));
   // a única menção a CRA e provisão na parte da ressalva é a frase que diz que ela não trata deles
   assert.equal((r.match(/CRA|provis/gi) ?? []).length, 2);
-  assert.match(r, /não trata dos CRAs nem das provisões da nota 21/);
+  assert.match(r, /não trata dos CRAs \(certificados de recebíveis do agronegócio\) nem das provisões da nota 21/);
   for (const c of NOTA_21.filter(c => c.chave !== 'portalagro')) assert.doesNotMatch(r, new RegExp(c.nome), c.chave);
   const n21 = texto(parte(html, 'nota21'));
   assert.doesNotMatch(n21, /ressalva/i);
@@ -141,7 +141,7 @@ test('ausente ≠ 0 no parágrafo de análise: sem top 10, sem informe e sem lin
   assert.equal(n.pl.texto, 'não informado');
   assert.equal(n.caixa, null);
   const t = texto(renderToStaticMarkup(h(Analise, { exposicao: sem, informe: null })));
-  assert.match(t, /somam não informado do PL/);
+  assert.match(t, /somam não informado do patrimônio líquido \( PL \)/);
   assert.match(t, /é de não informado/);
   assert.doesNotMatch(t, /\b0(,0)?%|R\$ 0/);
   // zero de verdade continua zero: só o que falta vira "não informado"
@@ -163,7 +163,7 @@ test('cada número do topo tem link para o documento, com id e data-base no nome
   }
   const t = texto(html);
   assert.match(t, /lista 57 devedores/);
-  assert.match(t, /somam 33,8% do PL/);
+  assert.match(t, /somam 33,8% do patrimônio líquido \( PL \)/);
   assert.match(t, /Fiagro Quatro Gerações , tem 5,1%/);
   assert.match(t, /Caixa Fiagro Itaúba, com 15,45% do PL/);
   assert.match(t, /R\$ 1\.637,5 mi/);
@@ -173,10 +173,25 @@ test('cada número do topo tem link para o documento, com id e data-base no nome
 
 test('linhas de fonte do parágrafo: relatório e informe, cada um com id e competência', () => {
   const html = renderToStaticMarkup(h(FontesDaAnalise, { exposicao: outubro, informe, modoInforme: 'amostra' }));
-  const linhas = html.match(/<p class="linha-fonte">.*?<\/p>/g);
+  const linhas = html.match(/<p class="linha-fonte fonte-completa">.*?<\/p>/g);
   assert.equal(linhas.length, 2);
   assert.match(linhas[0], /Relatório Gerencial 10\/2026.*<code>1385016<\/code>/);
   assert.match(linhas[1], /Informe Mensal FIAGRO \(amostra\) 10\/2026.*<code>1379676<\/code>/);
+});
+
+test('fonte compacta do celular: uma linha, um link por documento, id e data-base no nome acessível', () => {
+  const html = renderToStaticMarkup(h(FontesDaAnalise, { exposicao: outubro, informe, modoInforme: 'amostra' }));
+  const compactas = html.match(/<p class="linha-fonte fonte-compacta">.*?<\/p>/g);
+  assert.equal(compactas.length, 1, 'uma linha só');
+  const links = [...compactas[0].matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(m => ({ href: m[1], nome: texto(m[2]).trim() }));
+  assert.equal(links.length, 2);
+  // o nome acessível (texto do link, com a parte só para leitor de tela) traz documento, competência, id e coleta
+  assert.match(links[0].href, /exibirDocumento\?id=1385016/);
+  assert.match(links[0].nome, /^Relatório Gerencial 10\/2026 \(Fundos\.NET, documento 1385016; coletado em \d{2}\/\d{2}\/\d{4}\)$/);
+  assert.match(links[1].nome, /^Informe Mensal FIAGRO \(amostra\) 10\/2026 \(CVM, documento 1379676(; coletado em \d{2}\/\d{2}\/\d{4})?\)$/);
+  // à vista: os dois documentos com a competência de cada um
+  const visivel = texto(compactas[0].replace(/<span class="so-leitor">.*?<\/span>/g, ''));
+  assert.match(visivel, /Fontes: Relatório Gerencial 10\/2026 · Informe Mensal FIAGRO \(amostra\) 10\/2026/);
 });
 
 test('números da nota também levam à página do relatório', () => {
@@ -203,4 +218,51 @@ test('sem exposição, nada é desenhado', () => {
   assert.equal(notaDaAuditoria(null), null);
   assert.equal(renderToStaticMarkup(h(NotaAuditoria, { exposicao: null })), '');
   assert.equal(renderToStaticMarkup(h(Analise, { exposicao: null, informe })), '');
+});
+
+// Nota recolhível (docs/ROTEIRO-leitura.md, Etapa 1): o que fica à vista com o <details> fechado.
+const foraDoDetalhe = html => html.replace(/<details[\s\S]*<\/details>/, '');
+const frases = t => t.trim().split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔ])/).filter(Boolean);
+
+test('nota recolhível: resumo de até duas frases sempre à vista, com as duas datas, sem termos de perda', () => {
+  for (const c of ['2026-10', '2026-09', '2026-06']) {
+    const html = renderToStaticMarkup(h(NotaAuditoria, { exposicao: exposicaoDe(c) }));
+    const visivel = foraDoDetalhe(html);
+    const resumo = visivel.match(/<p class="nota-resumo" data-parte="resumo">(.*?)<\/p>/);
+    assert.ok(resumo, c + ': resumo fora do <details>');
+    const t = texto(resumo[1]);
+    const n = frases(t).length;
+    assert.ok(n >= 1 && n <= 2, `${c}: ${n} frases`);
+    assert.doesNotMatch(texto(visivel), PERDA, c);
+    assert.match(t, /cotas de fundos investidos/, 'a ressalva é sobre cotas de fundos investidos');
+    assert.match(t, /faltou evidência para conferir o valor/, 'limitação de escopo, não valor errado');
+    assert.match(t, /nota 21 registra provisões/);
+    const comp = c.slice(5) + '\\/' + c.slice(0, 4);
+    assert.match(t, new RegExp(comp), 'data das posições');
+    if (c === '2026-06') {
+      assert.match(t, /mesma data-base/);
+      assert.match(t, /documentos diferentes/);
+      assert.doesNotMatch(t, /datas e documentos diferentes/);
+    } else {
+      assert.match(t, /30\/06\/2026/, 'data da auditoria');
+      assert.match(t, /datas e documentos diferentes/);
+      assert.match(t, new RegExp('não presume que isso continuava valendo em ' + comp));
+    }
+  }
+});
+
+test('nota recolhível: exposição à vista; texto completo, fontes e partes dentro do <details> fechado', () => {
+  const html = renderToStaticMarkup(h(NotaAuditoria, { exposicao: outubro }));
+  const visivel = foraDoDetalhe(html);
+  assert.match(texto(visivel), /exposição que a gestora informa, isto é, quanto o fundo tem aplicado; não é uma estimativa do que o fundo vai receber/);
+  const detalhe = html.match(/<details class="nota-detalhe">([\s\S]*)<\/details>/);
+  assert.ok(detalhe, 'há <details>');
+  assert.doesNotMatch(html, /<details[^>]* open/, 'começa fechado');
+  assert.match(detalhe[1], /^<summary>Ler a nota completa[^<]*<\/summary>/, 'o summary é o primeiro filho');
+  // o texto completo continua igual e inteiro dentro do detalhe
+  const t = textosDaNota(notaDaAuditoria(outubro));
+  const td = texto(detalhe[1]);
+  for (const trecho of [t.abertura, t.limiteRessalva, t.limites[0]]) assert.ok(td.includes(trecho), trecho.slice(0, 40));
+  for (const marca of ['data-fonte="posicoes"', 'data-fonte="auditoria"', 'data-parte="ressalva"', 'data-parte="nota21"'])
+    assert.ok(detalhe[1].includes(marca) && !visivel.includes(marca), marca);
 });
