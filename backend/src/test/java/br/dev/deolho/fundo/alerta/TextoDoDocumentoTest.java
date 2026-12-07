@@ -12,6 +12,10 @@ import org.junit.jupiter.api.Test;
 
 class TextoDoDocumentoTest {
     private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
+    /** Marca de ordem de bytes e espaço sem quebra, escritos pelo código para ficarem visíveis no fonte. */
+    private static final char BOM = (char) 0xFEFF;
+
+    private static final char NBSP = (char) 0x00A0;
 
     @Test
     void pdfViraTextoComEspacosNormalizados() throws Exception {
@@ -72,6 +76,7 @@ class TextoDoDocumentoTest {
 
     @Test
     void normalizarTiraControlesEEspacosDuros() {
-        assertThat(TextoDoDocumento.normalizar("﻿ a\u0000b  c\r\n\td  ")).isEqualTo("a b c d");
+        assertThat(TextoDoDocumento.normalizar(BOM + " a\u0000b" + NBSP + NBSP + "c\r\n\td  "))
+                .isEqualTo("a b c d");
     }
 }
