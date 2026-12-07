@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  INDICADORES, calculoDe, cnpjDaRota, cnpjFormatado, comoVeio, emMilhoes, entregaDoExercicio, filtrarUniverso, linkCvm,
+  INDICADORES, calculoDe, cnpjDaRota, cnpjFormatado, comoVeio, emMilhoes, entregaDoExercicio, entregaSemNumeros, filtrarUniverso, linkCvm,
   numeroDe, paineisDeCompanhias, reaisExatos, rotuloDaCompanhia, setoresDoUniverso,
 } from './app/companhias.mjs';
 
@@ -100,6 +100,23 @@ test('página da companhia: cada número informado tem arquivo, linha, conta, ve
       for (const c of e.calculos) assert.equal(c.calculo, true, 'cálculo rotulado');
     }
   }
+});
+
+test('entrega indexada mais nova que os números: a página avisa; a mesma entrega não gera aviso', () => {
+  for (const { companhia } of lista.companhias) {
+    const d = amostra('companhia-' + companhia.cnpj);
+    assert.ok('ultimaEntregaIndexada' in d, 'a amostra traz o campo da API: ' + companhia.cnpj);
+    if (d.exercicios.length > 0) assert.equal(entregaSemNumeros(d), null, 'no recorte, a última entrega é a dos números');
+  }
+  const exercicios = [{ dataReferencia: '2025-12-31', versao: 2 }];
+  const entrega = (dataReferencia, versao) => ({ dataReferencia, versao, dataEntrega: '2026-09-03', idDocumento: 1 });
+  assert.equal(entregaSemNumeros({ exercicios, ultimaEntregaIndexada: entrega('2025-12-31', 2) }), null);
+  assert.equal(entregaSemNumeros({ exercicios, ultimaEntregaIndexada: entrega('2025-12-31', 1) }), null);
+  assert.equal(entregaSemNumeros({ exercicios, ultimaEntregaIndexada: entrega('2025-12-31', 3) }).versao, 3);
+  assert.equal(entregaSemNumeros({ exercicios, ultimaEntregaIndexada: entrega('2026-06-30', 1) }).dataReferencia, '2026-06-30');
+  assert.equal(entregaSemNumeros({ exercicios: [], ultimaEntregaIndexada: entrega('2026-06-30', 1) }).versao, 1);
+  assert.equal(entregaSemNumeros({ exercicios, ultimaEntregaIndexada: null }), null, 'sem entrega indexada, sem aviso');
+  assert.equal(entregaSemNumeros(undefined), null);
 });
 
 test('links: só documentos da CVM viram href', () => {

@@ -14,7 +14,8 @@ import { dataCurta } from '../../componentes/formato.mjs';
 import { consultar } from '../../api.mjs';
 import { metadados } from '../../metadados.mjs';
 import {
-  BASE, PLANO, SITUACAO, cnpjDaRota, cnpjFormatado, comoVeio, entregaDoExercicio, linkCvm, reaisExatos, rotuloDaCompanhia,
+  BASE, PLANO, SITUACAO, cnpjDaRota, cnpjFormatado, comoVeio, entregaDoExercicio, entregaSemNumeros, linkCvm, reaisExatos,
+  rotuloDaCompanhia,
 } from '../../companhias.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -122,6 +123,7 @@ export default async function PaginaCompanhia({ params }) {
   const c = dados?.companhia;
   const exercicios = [...(dados?.exercicios ?? [])].sort((a, b) => b.dataReferencia.localeCompare(a.dataReferencia));
   const [recente] = exercicios;
+  const pendente = entregaSemNumeros(dados);
   const rotulo = c ? rotuloDaCompanhia(c) : null;
   return <Moldura atualizacao={ultimaColeta(c?.cadastro?.coletadoEm, exercicios.map(e => e.coletadoEm))} pagina="companhias"
     secoes={c ? [['#cadastro', 'Cadastro'], ...exercicios.map(e => ['#' + idExercicio(e), 'Exercício ' + dataCurta(e.dataReferencia)])] : undefined}
@@ -130,9 +132,16 @@ export default async function PaginaCompanhia({ params }) {
       <p className="tipo">Companhia aberta{c?.setorAtividade ? ' · ' + c.setorAtividade : ''}</p>
       <h1>{c?.denominacaoSocial ?? 'Companhia aberta'}{cnpj && <small>CNPJ {cnpjFormatado(cnpj)}</small>}</h1>
       {c && <BotaoLista item={{ tipo: 'companhia', cnpj: c.cnpj, rotulo }} />}
-      {recente && <p className="data-base">DFP mais recente: exercício encerrado em <strong>{dataCurta(recente.dataReferencia)}</strong>,
-        versão {recente.versao}, entregue em {dataCurta(recente.dataEntrega)}</p>}
+      {recente && <p className="data-base">{pendente ? 'DFP mais recente com números no site' : 'DFP mais recente'}: exercício
+        encerrado em <strong>{dataCurta(recente.dataReferencia)}</strong>, versão {recente.versao}, entregue
+        em {dataCurta(recente.dataEntrega)}</p>}
     </div>
+    {pendente && <Aviso>A CVM já indexa uma DFP mais nova desta companhia: exercício encerrado
+      em {dataCurta(pendente.dataReferencia)}, versão {pendente.versao}, entregue em {dataCurta(pendente.dataEntrega)}
+      ({linkCvm(pendente.linkDocumento) ? <a href={pendente.linkDocumento} target="_blank" rel="noreferrer">documento {pendente.idDocumento} na CVM</a>
+        : 'documento ' + pendente.idDocumento}). Os números dessa entrega ainda não foram importados.
+      {recente ? ' Os números desta página são da entrega indicada acima.' : ' Esta página ainda não tem números de DFP.'} Nenhum
+      valor foi estimado.</Aviso>}
     <p><a href="/companhias">Voltar à lista de companhias</a></p>
     {!dados ? <Aviso>{resposta.modo === 'sem-api' ? 'Os dados da companhia vêm da API do projeto, que não está configurada aqui.'
       : 'Não foi possível consultar a companhia agora. Nenhuma amostra foi usada no lugar.'}</Aviso> : <>
