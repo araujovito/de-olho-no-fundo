@@ -1,9 +1,10 @@
 // Consulta de CRA por código: formulário GET renderizado no servidor (?codigo=…), sem JavaScript no navegador. Os
-// oito títulos documentados (evidencia.mjs) ficam no servidor; o navegador recebe só a resposta.
+// títulos documentados (evidencia.mjs) ficam no servidor; o navegador recebe só a resposta.
 import Aviso from '../componentes/Aviso';
 import TabelaDados from '../componentes/TabelaDados';
 import { brl, dia } from '../dados.mjs';
 import { conciliarEvidencia, posicoesDocumentadas } from '../evidencia.mjs';
+import { fichaDoCodigo } from '../ficha-credito.mjs';
 
 const inicial = posicoesDocumentadas[0];
 const mensagens = {
@@ -75,6 +76,7 @@ export default function CreditoDocumentado({ codigo, busca, ordem }) {
       </ul>
       <p className="muted">As cartas citam a operação pelo nome. Este histórico não confirma posição atual, quitação ou recuperação integral.</p>
     </div>}
+    {fichaDoCodigo(linha.codigo) && <p className="legenda"><a href={'/credito/' + linha.codigo}>Ficha completa de {linha.codigo}</a>: situação de crédito e histórico por data-base, com a fonte de cada campo.</p>}
     {resultado.quadroAmbiguo && <Aviso>Emissão e série não confirmadas no quadro consultado.</Aviso>}
     <p className="muted legenda">O registro não confirma vigência, suficiência ou valor atual das garantias, nem é uma nota de crédito.</p>
     </>}

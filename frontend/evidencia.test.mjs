@@ -24,7 +24,7 @@ test('não atribui posições à série vizinha, a outro período ou a prefixo',
 });
 
 test('títulos do recorte são distintos e notas vagas não viram ausência de garantia', () => {
-  assert.equal(posicoesDocumentadas.length, 8);
+  assert.equal(posicoesDocumentadas.length, 9);
   for (const p of posicoesDocumentadas) assert.equal(conciliarEvidencia(p.codigo).linha, p);
   assert.equal(conciliarEvidencia('CRA026001JL').garantia.estado, 'SEM_GARANTIA_DECLARADA');
   assert.equal(conciliarEvidencia('CRA02300I7L').garantia.estado, 'SEM_DETALHE');
