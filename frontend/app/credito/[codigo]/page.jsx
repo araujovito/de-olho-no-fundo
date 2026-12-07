@@ -11,6 +11,7 @@ import { competenciaValida, exposicaoValida, milhoes, normalizarExposicao, ponto
 import { fichaDoCodigo, historico, hojeEmBrasilia, inadimplencia, instrumento, liquidacao, provisaoAtribuivel,
   vencimento } from '../../ficha-credito.mjs';
 import { metadados } from '../../metadados.mjs';
+import { alertasDoCodigo } from '../../alertas.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,6 +67,29 @@ function detalheDaLinha(l) {
   return l.detalhe;
 }
 
+/** Documentos novos do Fundos.NET que citam o código. Mostra o trecho e o link; não diz se o título foi pago. */
+function SecaoAlertas({ codigo, a }) {
+  return <section className="secao" id="alertas" aria-labelledby="titulo-alertas">
+    <h2 id="titulo-alertas">Documentos novos que citam o código</h2>
+    <p className="muted">Uma verificação periódica procura {codigo} nos documentos entregues ao Fundos.NET
+      {a.origens?.length ? ' (' + a.origens.join('; ') + ')' : ''}{a.desde ? ' a partir de ' + dia(a.desde) : ''}. Cada aviso
+      diz só que o documento cita o código, com o trecho literal: o que o documento afirma é leitura de quem abre o link.</p>
+    {a.estado === 'sem-api' && <Aviso>A API do projeto não está configurada aqui: os avisos de documentos novos não aparecem.</Aviso>}
+    {a.estado === 'erro' && <Aviso>Não foi possível consultar os avisos de documentos novos agora.</Aviso>}
+    {a.estado === 'fora-da-lista' && <Aviso>Este código não está na lista de acompanhamento.</Aviso>}
+    {a.estado === 'nada-verificado' && <Aviso>O código está na lista de acompanhamento, mas nenhum documento foi verificado ainda.</Aviso>}
+    {a.estado === 'sem-citacao' && <Aviso>Nenhum dos {a.documentosVerificados} documentos verificados até {a.ultimaVerificacao} cita o código.</Aviso>}
+    {a.estado === 'com-citacao' && <ul className="lista-alertas">{a.alertas.map(x => <li key={x.documentoId}>
+      <p><strong>Documento novo cita o código:</strong> <a href={x.fonte} target="_blank" rel="noreferrer">{x.documento} (Fundos.NET {x.documentoId})</a>,
+        entregue em {x.entrega}, versão {x.versao}{x.substituida ? ' ' : ''}{x.substituida && <Selo tipo="ausente">{x.status}</Selo>}.
+        {x.ocorrencias > 1 ? ' O código aparece ' + x.ocorrencias + ' vezes; o trecho é o da primeira.' : ''}</p>
+      <blockquote><p>{x.trecho}</p></blockquote>
+    </li>)}</ul>}
+    {a.criterios?.length > 0 && <p className="muted legenda">Na lista por: {a.criterios.join('; ')}. {a.criterio}
+      {a.ultimaVerificacao ? ' Última verificação em ' + a.ultimaVerificacao + '.' : ''}</p>}
+  </section>;
+}
+
 export default async function FichaDeCredito({ params }) {
   const { codigo } = await params;
   const ficha = fichaDoCodigo(codigo);
@@ -75,10 +99,12 @@ export default async function FichaDeCredito({ params }) {
   const inad = inadimplencia(ficha);
   const liq = liquidacao(ficha, hojeEmBrasilia(), venc);
   const prov = provisaoAtribuivel(ficha);
-  const { modo, exposicoes } = await carregarExposicoes();
+  const [{ modo, exposicoes }, consultaAlertas] = await Promise.all([carregarExposicoes(),
+    consultar('/api/alertas?codigo=' + encodeURIComponent(ficha.codigo))]);
+  const alertas = alertasDoCodigo(consultaAlertas, ficha.codigo);
   const linhas = historico(ficha, exposicoes, base);
   const { linha, garantia } = base;
-  return <Moldura secoes={[['#instrumento', 'Instrumento'], ['#situacao', 'Situação de crédito'], ['#historico', 'Histórico']]}>
+  return <Moldura secoes={[['#instrumento', 'Instrumento'], ['#situacao', 'Situação de crédito'], ['#alertas', 'Documentos novos'], ['#historico', 'Histórico']]}>
     <div className="produto">
       <p className="tipo">RURA11 · ficha de crédito por código</p>
       <h1>{ficha.codigo}</h1>
@@ -134,6 +160,8 @@ export default async function FichaDeCredito({ params }) {
       </li>)}</ul>
       <p className="muted legenda">O número do processo é o impresso pela emissora; não foi conferido no tribunal.</p>
     </section>
+
+    <SecaoAlertas codigo={ficha.codigo} a={alertas} />
 
     <section className="secao" id="historico" aria-labelledby="titulo-historico">
       <h2 id="titulo-historico">Histórico por data-base</h2>
