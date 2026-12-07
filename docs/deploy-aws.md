@@ -279,7 +279,8 @@ Passos, quando o domínio existir:
 
 ## 4. Atualizar
 
-Pelo Session Manager, na instância:
+Há um deploy automático pelo GitHub Actions, desligado até o dono ligar (seção "Deploy automático", abaixo). À mão,
+pelo Session Manager, na instância:
 
 ```sh
 sudo -i
@@ -321,6 +322,88 @@ sudo docker compose exec -T postgres pg_dump -U fundo -d fundos -Fc > /root/fund
 ```
 
 Para desfazer tudo: `terraform destroy` (apaga a instância e o banco junto).
+
+### Deploy automático (preparado, desligado)
+
+Com ele ligado, cada push no `main` que passa na CI ("Testes e build") é publicado sozinho pelo
+`.github/workflows/deploy.yml`, sem chave de acesso no GitHub e sem SSH. O passo a passo manual acima continua valendo.
+
+**Como funciona**
+
+1. A CI termina com sucesso num push ao `main`. O `workflow_run` dispara o deploy com o SHA exato que foi testado
+   (`head_sha`), não o `main` da hora. Um deploy por vez (`concurrency`), sem cancelar o que está rodando.
+2. O job assume o papel `deolhofundo-deploy-github` pelo OIDC do GitHub (token de uma hora, só para o ramo `main`).
+3. `scripts/deploy-ssm.sh` manda pelo Run Command do SSM o `scripts/deploy-na-instancia.sh` daquele commit. Na
+   instância, ele:
+   - faz `git fetch` e `git merge --ff-only <sha>`, em vez de `git pull`. Assim a instância fica no ramo `main`,
+     exatamente no commit testado, e recusa andar para trás (CI atrasada de um commit antigo vira "nada a fazer") ou
+     publicar commit fora do `main`. Na primeira vez, o clone raso da subida vira completo;
+   - decide pelo diff entre o commit no ar e o novo: `frontend/` ou `infra/frontend.Dockerfile` reconstroem a página;
+     `backend/` reconstrói a API; `compose.aws.yaml` reconstrói tudo; o resto (docs, scripts) só atualiza o código;
+   - com migração nova em `backend/src/main/resources/db/migration/`, tira antes um `pg_dump` em
+     `/root/fundos-<data>-antes-deploy-<sha>.dump` (guarda os três últimos desse tipo);
+   - roda `docker compose up -d --build --wait` só nos serviços afetados e `docker image prune -f`. O build vai para
+     `/var/log/deolhofundo-deploy/`, porque o log do Actions deste repositório é público.
+4. Com o comando em `Success`, invalida `/*` no CloudFront, espera a invalidação e testa HTTP 200 em `/`, `/sobre` e
+   `/credito/CRA022007KK`.
+
+Disparo manual: aba Actions, "Deploy na AWS", "Run workflow" no `main`, com um SHA opcional (exige CI verde nele). Da
+máquina do dono, o mesmo script: `scripts/deploy-ssm.sh --profile deolho deploy <sha de 40 caracteres>`.
+
+**O que o dono precisa fazer para ligar**
+
+```sh
+cd infra
+terraform plan -var deploy_github=true -var email_do_alerta=... -out plano.tfplan
+# conferido em 07/12/2026: 3 a criar (provedor OIDC, papel, política), 0 a alterar, 0 a remover
+terraform apply plano.tfplan
+gh variable set AWS_DEPLOY_ROLE_ARN --repo araujovito/de-olho-no-fundo --body "$(terraform output -raw papel_deploy_github)"
+```
+
+Sem a variável `AWS_DEPLOY_ROLE_ARN` o job é pulado (não falha). A conta não tinha provedor OIDC do GitHub em
+07/12/2026; se outro projeto criar um antes, passe `-var oidc_github_arn=<ARN>`, porque a AWS aceita um só por URL.
+Instância, distribuição e endereço têm padrão no script; as variáveis do repositório `DEPLOY_INSTANCIA`,
+`DEPLOY_DISTRIBUICAO` e `DEPLOY_SITE` os trocam, se a instância for recriada.
+
+**Como desligar**
+
+- Na hora: `gh variable delete AWS_DEPLOY_ROLE_ARN --repo araujovito/de-olho-no-fundo` (ou desativar o workflow na
+  aba Actions). O próximo push não publica nada.
+- De vez: `terraform apply -var deploy_github=false` remove papel, política e provedor OIDC. Nada mais muda.
+
+**Rollback**
+
+- Automático, sem migração: se o build ou a saúde dos containers falha, a instância volta sozinha ao commit anterior.
+  Se o teste de fumaça falha depois, o workflow manda `rollback` para o commit que estava no ar, invalida e testa de
+  novo. O resumo do job mostra o que aconteceu.
+- Com migração não há volta automática: o Flyway não desfaz migração, e o código antigo sobre o banco novo pode quebrar
+  de outro jeito. O site fica no commit novo. Pelo Session Manager: corrigir para a frente (um commit novo) ou voltar o
+  código e restaurar o backup:
+
+  ```sh
+  sudo -i
+  cd /opt/deolhofundo
+  git reset --hard <sha anterior>     # o DEPLOY_ANTERIOR do log do job
+  docker compose stop backend frontend
+  docker compose exec -T postgres pg_restore -U fundo -d fundos --clean --if-exists < /root/fundos-<...>-antes-deploy-<sha>.dump
+  docker compose up -d --build --wait
+  ```
+
+- À mão, sem migração no caminho: `scripts/deploy-ssm.sh --profile deolho rollback <sha anterior>`. Depois de um
+  rollback, o próximo push no `main` publica de novo (o `merge --ff-only` volta a andar para a frente).
+
+**Modelo de ameaça (o que um workflow comprometido faria com esse papel)**
+
+- Quem consegue rodar um job no `main` (push com permissão de escrita, ou uma action de terceiro adulterada) executa
+  qualquer comando como root **nesta instância**: lê a senha do banco, altera ou apaga dados e troca o site. Mitigações:
+  actions fixadas por SHA, só duas actions de terceiros, proteção do ramo `main` no GitHub.
+- Não alcança o resto da conta: o `SendCommand` só vale com o `AWS-RunShellScript` e só nesta instância (o Deputado
+  fica de fora); não cria nem apaga recurso, não mexe em IAM, S3 ou Parameter Store, e o papel da instância só lê os
+  dois parâmetros dela.
+- Pode ler a saída de qualquer comando do Run Command em `us-east-2` (`GetCommandInvocation` não aceita recurso
+  específico): não passar segredo em comando do SSM nesta conta.
+- Pode invalidar o cache desta distribuição à vontade (custo de invalidação acima da cota gratuita e mais carga na
+  instância). Outros ramos, pull requests e forks não assumem o papel: o `sub` do token precisa ser o do `main`.
 
 ## 5. Se a escolha for dividir a instância (A ou C)
 
