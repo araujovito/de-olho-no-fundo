@@ -137,7 +137,7 @@ conferidas na home pelo teste e pelo script do CI.
 
 | Termo | Explicação |
 |---|---|
-| Fiagro* | Fundo de investimento nas cadeias produtivas agroindustriais: um fundo com cotas negociadas em bolsa que empresta ao agronegócio ou compra títulos dele. |
+| Fiagro* | Fundo de investimento nas cadeias produtivas agroindustriais: aplica em ativos do agronegócio, como títulos de dívida (CRAs) e cotas de outros Fiagros; as cotas do RURA11 são negociadas em bolsa. |
 | PL* | Patrimônio líquido: o valor total do fundo, o que ele tem menos o que deve. |
 | CVM* | Comissão de Valores Mobiliários: o órgão que regula os fundos e recebe os documentos oficiais. |
 | CDA* | Composição e Diversificação das Aplicações: a carteira que o fundo declara à CVM, a cada três meses. |
@@ -206,7 +206,7 @@ Critérios de aceite:
 - Glossário da seção 4 em `/sobre#glossario`, com âncora por termo; a primeira ocorrência de cada sigla nas
   outras rotas pode ligar para lá, além do extenso.
 - Aceite: 0 siglas sem explicação na primeira ocorrência em todas as rotas, com `<details>` fechados e abertos.
-  Antes: 3 explicadas de 52 ocorrências-página (tabela 2.2).
+  Antes: 4 explicadas em 61 pares sigla-página (tabela 2.2); a lista por rota depois da Etapa 1 está em 6.3.
 
 ### Etapa 3: resposta primeiro em `/risco` e `/lookthrough`
 
@@ -252,6 +252,53 @@ Critérios de aceite:
   pelo mesmo mecanismo das siglas.
 - Aceite: os quatro termos entram no verificador; 0 sem explicação em todas as rotas.
 
-## 6. Etapa 1: resultado
+## 6. Etapa 1: resultado (07/12/2026)
 
-Preenchido depois da implementação; ver seção 6 no commit que fecha a etapa.
+Medido como na seção 1, com o build do branch `feat/leitura` e a API de amostras. Capturas antes e depois:
+`antes-home-celular-1tela.png`, `depois-home-celular-1tela.png` e a comparação lado a lado
+`comparacao-home-celular-1tela.png`, na pasta de capturas da seção 1.
+
+### 6.1 Critérios de aceite
+
+| Critério | Antes | Depois | Meta | Situação |
+|---|---:|---:|---:|---|
+| Topo do gráfico principal da home no celular (375 × 812) | 824 px | 706 px | ≤ 700 px, ≥ 3 barras inteiras | 3 barras inteiras na primeira tela (antes, nenhuma); o topo ficou 6 px acima da meta numérica |
+| Altura da home no celular (375) | 10.851 px | 8.748 px (−19,4%) | ≤ 8.700 px | 48 px acima da meta; os textos das siglas somaram ~80 px |
+| Altura da home no celular (390) | 10.638 px | 8.625 px (−18,9%) | | |
+| Altura da home no computador (1366) | 6.505 px | 5.693 px (−12,5%) | | |
+| Nota da auditoria no celular (fechada) | 2.437 px | 388 px | ≤ 400 px | atingida |
+| Barra de âncoras da home no celular | 703 px, 4 links inteiros | 602 px, 5 links inteiros, sombra de rolagem | ≤ 620 px, ≥ 5 | atingida |
+| Links da barra inteiros ao receber foco (Tab) | home 7 de 9 (no ar); `/lookthrough` 4 de 6 | home 9 de 9; `/lookthrough` 6 de 6; `/risco` 4 de 4; `/sobre` 6 de 6 | todos | atingida |
+| Siglas da home sem explicação na 1ª vez (fechado / aberto) | 7 de 9 | 0 / 0 (computador e celular; Chromium e Firefox) | 0 / 0 | atingida; no CI |
+| Resumo da nota: até duas frases, as duas datas, sem termos de perda | não havia | teste em 10, 09 e 06/2026 | teste | atingida |
+| axe, sérias e críticas, todas as rotas, duas telas | 0 | 0 | 0 | atingida |
+
+Duas metas numéricas ficaram perto e não foram forçadas: tirar mais 48 px da home ou 6 px do topo exigiria apertar
+margens só para bater o número, ou tirar da vista a linha de exposição da nota. A Etapa 6 (fontes compactas nos
+outros blocos da home) tira ~300 px no celular.
+
+### 6.2 O que mudou
+
+| Commit | Mudança |
+|---|---|
+| fonte compacta | No celular, as duas linhas de fonte do parágrafo de análise viram uma, com um link por documento; origem, id no Fundos.NET e coleta continuam no nome acessível. Com a análise na tela, a linha de datas sai no celular (as três competências já estão no parágrafo e na fonte) |
+| nota recolhível | Título, resumo de duas frases e a linha de exposição à vista; o texto completo, sem mudança, num `<details>` |
+| barra de âncoras | Texto de 13 px e espaço menor; sombra só do lado que tem item escondido; respiro para o contorno do foco; no foco, a lista rola o mínimo para mostrar o link inteiro |
+| siglas | `app/glossario.mjs` (dado e regra), textos da home com o extenso na primeira vez e `<abbr>` com o nome oficial, `glossario.test.mjs` e `scripts/leitura.mjs` no CI |
+
+### 6.3 Testes e verificações
+
+- `npm test`: 211 testes, 0 falhas (eram 203; 8 novos: fonte compacta, dois da nota recolhível, cinco do
+  glossário). Três expectativas antigas mudaram só pelo extenso acrescentado ("do patrimônio líquido (PL)", "CRAs
+  (certificados de recebíveis do agronegócio)").
+- axe (WCAG 2.0–2.2 A/AA e boas práticas) nas 18 rotas do script, computador e celular, Chromium: 0 violações de
+  qualquer nível, antes e depois. Firefox em `/`, `/lookthrough` e `/risco`: 0.
+- `scripts/leitura.mjs`: home ok em Chromium e Firefox. Relatório das outras rotas (base da Etapa 2), siglas sem
+  explicação na primeira vez: `/devedores` Fiagro, PL, CDA, DF, CRA; `/divergencias` Fiagro, PL, CVM, CDA, CDI;
+  `/carteira` PL, CVM, CDA, CRA; `/lookthrough` Fiagro, PL, CDA, DF, CRA, CDI, look-through; `/comparador` Fiagro,
+  PL, CDA; `/companhias` CVM; `/credito/CRA022007KK` CDA, DF, CRA, CDI; `/risco` Fiagro, PL, CDA, DF, CRA; `/sobre`
+  Fiagro, PL, CVM, CDA, look-through.
+- Teclado (Tab do início ao fim, Chromium): nenhum foco sem contorno e nenhum coberto pelo cabeçalho fixo em `/`
+  (375 e 1366), `/lookthrough`, `/risco` e `/sobre` (375). A home tem 78 paradas de Tab (102 no site no ar): os
+  links da nota ficam no `<details>` até ele ser aberto. A ordem segue a visual: pular para o conteúdo, marca,
+  navegação, âncoras, conteúdo.
