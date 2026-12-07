@@ -150,17 +150,23 @@
                         <param>br.dev.deolho.fundo.carteira.lookthrough.*</param>
                         <param>br.dev.deolho.fundo.lookthrough.*</param>
                         <param>br.dev.deolho.fundo.companhia.*</param>
+                        <param>br.dev.deolho.fundo.alerta.*</param>
                     </targetClasses>
                     <excludedClasses>
                         <!-- Só grava no banco; quem o exercita é o ImportacaoCarteiraIT, que precisa de Testcontainers. -->
                         <param>br.dev.deolho.fundo.carteira.cda.ProcessadorCda</param>
                         <!-- Só liga o ClienteFundosNet real ao disco e imprime; a lógica da coleta está em ColetorLookThrough. -->
                         <param>br.dev.deolho.fundo.lookthrough.ColetaLookThroughCli*</param>
+                        <!-- Gravação por JDBC, orquestração da coleta e leitura do arquivo na subida: cobertas pelo AlertasIT. -->
+                        <param>br.dev.deolho.fundo.alerta.AlertasGravados*</param>
+                        <param>br.dev.deolho.fundo.alerta.VerificadorDeAlertas*</param>
+                        <param>br.dev.deolho.fundo.alerta.ConfiguracaoAlertas*</param>
                     </excludedClasses>
                     <targetTests>
                         <param>br.dev.deolho.fundo.carteira.*</param>
                         <param>br.dev.deolho.fundo.lookthrough.*</param>
                         <param>br.dev.deolho.fundo.companhia.*</param>
+                        <param>br.dev.deolho.fundo.alerta.*</param>
                     </targetTests>
                     <!--
                         Testes que leem os documentos oficiais em FUNDO_FIXTURES: o CI não os tem, e numa máquina que

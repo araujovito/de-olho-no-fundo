@@ -1,0 +1,30 @@
+{
+  "criterio": "Entram na lista títulos da carteira declarada do RURA11 com inadimplência documentada em fonte pública revisada, ou com o vencimento informado já passado e nenhuma liquidação registrada em documento revisado. Sai da lista o título cuja liquidação ou renegociação for registrada em documento revisado. O critério é público e não depende de quem detém o título.",
+  "codigos": [
+    {
+      "codigo": "CRA022007KK",
+      "descricao": "CRA da Opea Securitizadora, série única da 55ª emissão (ISIN BRRBRACRA2J8), vencimento informado em 18/11/2026.",
+      "criterios": ["INADIMPLENCIA_DOCUMENTADA", "VENCIDO_SEM_LIQUIDACAO_CONFIRMADA"],
+      "evidencia": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=62",
+      "desde": "2026-11-18",
+      "origens": [
+        {
+          "tipo": "CERTIFICADO",
+          "idFundosNet": "9082",
+          "cnpj": "02773542000122",
+          "nome": "Opea, CRA da 55ª emissão (BRRBRACRA2J8)"
+        },
+        {
+          "tipo": "EMISSORA",
+          "cnpj": "02773542000122",
+          "nome": "Opea Securitizadora S.A."
+        },
+        {
+          "tipo": "FUNDO",
+          "cnpj": "42479593000160",
+          "nome": "RURA11"
+        }
+      ]
+    }
+  ]
+}

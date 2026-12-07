@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
  *       tipos comuns de {@code carteira}). Um pacote novo, como {@code carteira.lookthrough}, entra aqui sem ajuste.</li>
  *   <li><b>Companhias</b> ({@code companhia}): critério do universo, leitura dos CSVs da CVM já decodificados e regras
  *       da camada larga; como o domínio, roda sem Spring, banco nem HTTP.</li>
+ *   <li><b>Alertas</b> ({@code alerta}): lista de acompanhamento, seleção dos documentos, busca do código e a
+ *       gravação dos alertas; usa a coleta para listar e baixar, e nada da carteira nem da raiz.</li>
  *   <li><b>Raiz</b> ({@code br.dev.deolho.fundo}): aplicação, importadores e controllers (API).</li>
  * </ul>
  *
@@ -40,6 +42,7 @@ class ArquiteturaTest {
     private static final String COLETA = "br.dev.deolho.fundo.fundosnet..";
     private static final String CARTEIRA = "br.dev.deolho.fundo.carteira..";
     private static final String COMPANHIA = "br.dev.deolho.fundo.companhia..";
+    private static final String ALERTA = "br.dev.deolho.fundo.alerta..";
     private static final String[] LEITURA = {
         "br.dev.deolho.fundo.carteira.cda..", "br.dev.deolho.fundo.carteira.relatorio.."
     };
@@ -151,6 +154,18 @@ class ArquiteturaTest {
             .resideInAPackage(RAIZ)
             .because("as regras da camada larga rodam sem contexto nos testes de propriedade e de mutação; quem baixa,"
                     + " grava e serve fica na raiz");
+
+    @ArchTest
+    static final ArchRule alertaNaoDependeDaCarteiraNemDaRaiz = noClasses()
+            .that()
+            .resideInAPackage(ALERTA)
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage(CARTEIRA)
+            .orShould()
+            .dependOnClassesThat()
+            .resideInAPackage(RAIZ)
+            .because("o alerta só registra que um documento cita um código; não lê carteira nem chama a API");
 
     @ArchTest
     static final ArchRule pacotesSemCiclos =
