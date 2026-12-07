@@ -165,3 +165,14 @@ test('sem dado, nenhum gráfico desenha nada', () => {
   assert.equal(renderToStaticMarkup(h(OQueMudou, { titulo: 'X', antes: { itens: [] }, depois: { itens: [] } })), '');
   assert.equal(renderToStaticMarkup(h(ComparadorRastreabilidade, { titulo: 'X', fundos: [], competencias: [] })), '');
 });
+
+test('comparador: crédito ausente não vira coluna de crédito zero', () => {
+  const competencias = [{ competencia: '2026-09', comparavel: true,
+    fundos: [{ ticker: 'AAAA11', percentualDoPl: 70, percentualCreditoDoPl: null, situacao: 'INFORMADO' }] }];
+  const html = renderToStaticMarkup(h(ComparadorRastreabilidade, { titulo: 'X', fundos: [{ ticker: 'AAAA11' }], competencias }));
+  assert.match(html, /data-marca="sem-divisao"/);
+  assert.doesNotMatch(html, /data-marca="credito"/);
+  assert.doesNotMatch(html, /data-marca="cotas"/);
+  assert.match(html, /crédito não informado/);
+  assert.match(html, /divisão entre crédito e cotas/);
+});

@@ -33,7 +33,8 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
   if (paineis.length === 0 || comps.length === 0) return null;
   const descricao = `% do PL rastreável até o devedor, por fundo e competência, na mesma escala de 0% a 100%: `
     + paineis.map(p => `${p.ticker}: ` + p.celulas.map(c => `${competencia(c.competencia)} ${c.total === null ? 'sem número'
-      : `${pct(c.total)} (crédito ${pct(c.credito)})`}`).join(', ')).join('; ') + '.';
+      : `${pct(c.total)} (crédito ${c.credito === null ? 'não informado' : pct(c.credito)})`}`).join(', ')).join('; ') + '.';
+  const semDivisao = paineis.some(p => p.celulas.some(c => c.total !== null && c.credito === null));
 
   const desenho = (largura) => {
     const compacto = largura < 500;
@@ -76,8 +77,10 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
         acertos.push(h(Acerto, { key: `a${k}-${i}`, x: sx(i) - passo / 2, y: py + cab, largura: passo, altura: alturaPlot + 30,
           minLargura: 0, dados: dica(grupo, `${p.ticker} · ${competencia(c.competencia)}`, c.total === null
             ? [[SEM_NUMERO[c.situacao] ?? 'sem número', c.motivo ?? '']]
-            : [[pct(c.total), 'rastreável até o devedor'], [pct(c.credito), 'crédito com devedor', 'var(--cor-dado-1)'],
-              [pct(c.cotas), 'cotas de FIDC/Fiagro com nome', 'var(--cor-dado-2)']]) }));
+            : c.credito === null
+              ? [[pct(c.total), 'rastreável até o devedor'], ['não informado', 'divisão entre crédito e cotas']]
+              : [[pct(c.total), 'rastreável até o devedor'], [pct(c.credito), 'crédito com devedor', 'var(--cor-dado-1)'],
+                [pct(c.cotas), 'cotas de FIDC/Fiagro com nome', 'var(--cor-dado-2)']]) }));
         const [mes, ano] = competenciaCurta(c.competencia).split('/');
         conteudo.push(h(Texto, { key: `x${k}-${i}`, x: sx(i), y: base + 12, tam: 12, ancora: 'middle', classe: 'gf-t2' }, mes));
         if (i === 0 || p.celulas[i - 1].competencia.slice(0, 4) !== c.competencia.slice(0, 4))
@@ -89,8 +92,17 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
             transform: `rotate(-90 ${sx(i)} ${base - 6})` }, texto));
           return;
         }
-        const hCred = sy(0) - sy(c.credito ?? 0);
         const hTot = sy(0) - sy(c.total);
+        if (c.credito === null) {
+          // sem o número do crédito a divisão é desconhecida: só o contorno do total, sem pintar crédito como zero
+          const dTot = caminhoColuna(x, base, larguraColuna, hTot, 4);
+          if (dTot) conteudo.push(h('path', { key: `n${k}-${i}`, d: dTot, fill: 'none', stroke: 'var(--cor-texto-2)',
+            strokeWidth: 1.5, strokeDasharray: '4 3', 'data-marca': 'sem-divisao', 'data-dica-grupo': grupo }));
+          conteudo.push(h(Texto, { key: `v${k}-${i}`, x: sx(i), y: sy(c.total) - 9, tam: 12, peso: 600, ancora: 'middle' },
+            numero(c.total, apertado ? 0 : 1) + '%'));
+          return;
+        }
+        const hCred = sy(0) - sy(c.credito);
         const dCred = caminhoColuna(x, base, larguraColuna, hCred, c.cotas > 0 ? 0 : 4);
         if (dCred) conteudo.push(h('path', { key: `c${k}-${i}`, d: dCred, fill: 'var(--cor-dado-1)', 'data-marca': 'credito',
           'data-dica-grupo': grupo }));
@@ -114,7 +126,9 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
     c.total === null ? (c.motivo ?? c.situacao) : '–']));
   return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, fonte,
     cabecalho: `${comps.map(c => competenciaCurta(c.competencia)).join(', ')} · mesma escala nos ${paineis.length} painéis · CDA e Relatório Gerencial ativos de cada fundo`,
-    nota: [nota, 'Cotas = rastreável total menos crédito. Sem preço de bolsa, rentabilidade ou retorno.'].filter(Boolean).join(' '),
+    nota: [nota, 'Cotas = rastreável total menos crédito. Sem preço de bolsa, rentabilidade ou retorno.',
+      semDivisao ? 'Coluna só com contorno tracejado: total rastreável sem a divisão entre crédito e cotas (crédito não informado).' : null]
+      .filter(Boolean).join(' '),
     tabela: h(Tabela, { legenda: `${titulo} (% do PL)`, linhas,
       colunas: [{ titulo: 'Fundo e competência' }, { titulo: 'Rastreável', numero: true }, { titulo: 'Crédito', numero: true },
         { titulo: 'Cotas', numero: true }, { titulo: 'Comparável' }, { titulo: 'Motivo sem número' }] }) });
