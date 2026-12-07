@@ -154,5 +154,12 @@
       "idDocumento" : 144937,
       "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=144937"
     } ]
-  } ]
+  } ],
+  "ultimaEntregaIndexada" : {
+    "dataReferencia" : "2024-12-31",
+    "versao" : 2,
+    "dataEntrega" : "2025-02-21",
+    "idDocumento" : 144937,
+    "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=144937"
+  }
 }
