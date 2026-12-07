@@ -314,6 +314,35 @@ Feita pelo Run Command do SSM, nesta ordem, com o site no ar:
    Resultado igual ao uso local: 307 companhias, ITR 903/918/918/889 trimestres (2023 a 2026), IPE 6.662/6.398/5.843.
 5. Invalidação `/*` no CloudFront: a `/sobre` e as imagens de `/og/` estavam em cache com o nome antigo.
 
+### Próxima atualização: migração V15 (demonstração financeira, `/api/credito`)
+
+A DF de 30/06/2026 (Fundos.NET 1329258) **não está** no diretório da coleta da instância. Até aqui só foram baixados
+os relatórios 1082759, 1350030 e 1385016. Ela precisa ser copiada para `/opt/deolhofundo-dados/fundosnet` antes da
+importação, e o `cli baixar` faz isso com uma consulta ao Fundos.NET:
+
+```sh
+sudo -i
+cd /opt/deolhofundo
+# backup antes da migração (comando abaixo), depois:
+git pull --ff-only
+docker compose up -d --build --wait          # o Flyway aplica a V15 (tabelas df_*); nada muda nas outras
+cli() { docker compose run --rm --no-deps -v /opt/deolhofundo-dados/fundosnet:/dados --entrypoint java backend \
+  -Dloader.main=br.dev.deolho.fundo.lookthrough.ColetaLookThroughCli -cp /app/app.jar \
+  org.springframework.boot.loader.launch.PropertiesLauncher "$@"; }
+cli baixar /dados 42479593000160 1329258     # grava 42479593000160/1329258.pdf e a linha no manifesto.tsv
+FUNDO_DF_DADOS=/opt/deolhofundo-dados/fundosnet ./scripts/importar-demonstracao-financeira.sh
+```
+
+- **Saída esperada:** `DF 1329258 (2026-06-30): NOVO, 69 títulos, 2 itens de provisão; todas as verificações
+  aprovadas`.
+- **Se a DF for recusada,** o comando termina com erro e nada é gravado nas tabelas `df_*`. A verificação que falhou
+  fica em `verificacao_documento`.
+- **Rodar de novo** responde `IGUAL` e não duplica nada.
+- **Sem `FUNDO_DF_DADOS`,** o script relê só as DFs já guardadas no banco, sem montar o diretório.
+- **Ordem:** a ligação à CDA usa as conciliações liberadas. Se a conciliação for refeita depois, não há o que
+  reimportar, porque a ligação é calculada na consulta.
+- **Conferência:** `docker compose exec -T backend wget -qO- http://127.0.0.1:8080/api/credito/CRA022007KK` e a página `/credito` no site.
+
 Backup manual do banco, guardado fora da instância pelo dono:
 
 ```sh

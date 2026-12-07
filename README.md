@@ -136,6 +136,15 @@ quando não há identificação suficiente. Ver [Roteiro](docs/ROTEIRO.md).
 
 Veja a [consulta documental por código](docs/evidencias-credito.md), com oito CRAs, data-base e fontes próprias, separada da conciliação da carteira.
 
+A demonstração financeira é a terceira fonte importada. Os títulos de crédito (CRA, CRI, CPR), as notas e as provisões
+são lidos do PDF e conferidos contra os totais impressos. Para importar a DF que está no diretório da coleta:
+
+```sh
+FUNDO_DF_DADOS=/caminho/da/coleta ./scripts/importar-demonstracao-financeira.sh
+curl -fsS http://127.0.0.1:8797/api/credito                # todos os títulos da DF mais recente
+curl -fsS http://127.0.0.1:8797/api/credito/CRA022007KK    # DF por código, CDA e relatório como vínculo provável
+```
+
 ### Conferir o recorte da carteira no navegador
 
 Depois de importar os informes e a CDA conforme acima:
