@@ -19,23 +19,47 @@ import java.util.*;
  * <p>Como evidência, ela só desempata (ver {@link MotorConciliacao}); o valor continua decidindo tudo o que decide.
  */
 public final class HistoricoDePares {
-    private static final HistoricoDePares VAZIO = new HistoricoDePares(List.of());
+    private static final HistoricoDePares VAZIO =
+            new HistoricoDePares(List.of(), Map.of(), Tolerancias.Continuidade.CALIBRADA);
 
-    /** Um par de um trimestre anterior. */
-    public record Registro(YearMonth competencia, String devedor, IdentificadorEstavel identificador, String caminho) {
+    /**
+     * Um par de um trimestre anterior.
+     *
+     * @param atributos quantidade e taxa do título de crédito naquele trimestre; vazio em cota de fundo
+     */
+    public record Registro(
+            YearMonth competencia,
+            String devedor,
+            IdentificadorEstavel identificador,
+            String caminho,
+            Optional<IdentificadorEstavel.Atributos> atributos) {
+        /** Registro sem atributos (cota de fundo). */
+        public Registro(YearMonth competencia, String devedor, IdentificadorEstavel identificador, String caminho) {
+            this(competencia, devedor, identificador, caminho, Optional.empty());
+        }
+
         String chaveDevedor() {
             return normalizar(devedor);
         }
     }
 
-    /** O que o histórico diz de um par candidato, e qual registro diz. */
-    record Avaliacao(ConcordanciaHistorico concordancia, List<Registro> registros) {
+    /**
+     * O que o histórico diz de um par candidato, e qual registro diz.
+     *
+     * @param motivo em ATRIBUTOS_MUDARAM, o que mudou no título; vazio nos outros casos
+     */
+    record Avaliacao(ConcordanciaHistorico concordancia, List<Registro> registros, Optional<String> motivo) {
         static final Avaliacao SEM = new Avaliacao(ConcordanciaHistorico.SEM_HISTORICO, List.of());
 
+        Avaliacao(ConcordanciaHistorico concordancia, List<Registro> registros) {
+            this(concordancia, registros, Optional.empty());
+        }
+
+        /** No desempate: atributos mudados não somam nem tiram, como a falta de histórico. */
         int pontos() {
             return switch (concordancia) {
                 case CONFIRMA -> 1;
-                case SEM_HISTORICO -> 0;
+                case SEM_HISTORICO, ATRIBUTOS_MUDARAM -> 0;
                 case CONTRARIA -> -1;
             };
         }
@@ -45,17 +69,26 @@ public final class HistoricoDePares {
     /** As linhas do relatório de cada registro (página e retângulo em {@link Linha#origem()}): a proveniência. */
     private final Map<Registro, List<Linha>> linhas;
 
-    private HistoricoDePares(List<Registro> registros) {
-        this(registros, Map.of());
-    }
+    /** Até onde o título de crédito pode mudar e o histórico ainda confirmar a continuidade. */
+    private final Tolerancias.Continuidade continuidade;
 
-    private HistoricoDePares(List<Registro> registros, Map<Registro, List<Linha>> linhas) {
+    private HistoricoDePares(
+            List<Registro> registros, Map<Registro, List<Linha>> linhas, Tolerancias.Continuidade continuidade) {
         this.registros = List.copyOf(registros);
         this.linhas = Map.copyOf(linhas);
+        this.continuidade = continuidade;
     }
 
     public static HistoricoDePares vazio() {
         return VAZIO;
+    }
+
+    /**
+     * Histórico vazio com outra tolerância de continuidade do crédito. Para medir o efeito da regra (com limites
+     * infinitos, nenhum título "muda", como antes dela) e testar os limites.
+     */
+    public static HistoricoDePares vazio(Tolerancias.Continuidade continuidade) {
+        return new HistoricoDePares(List.of(), Map.of(), continuidade);
     }
 
     /** Este histórico mais os pares de {@code resultado}, que precisa ser de trimestre posterior a todos os daqui. */
@@ -76,7 +109,8 @@ public final class HistoricoDePares {
                         competencia,
                         linha.devedor().orElseThrow(),
                         id.get(),
-                        par.posicao().caminho());
+                        par.posicao().caminho(),
+                        IdentificadorEstavel.Atributos.de(par.posicao()));
                 if (!novasLinhas.containsKey(registro)) novos.add(registro);
                 novasLinhas.merge(registro, List.of(linha), (a, b) -> {
                     var juntas = new ArrayList<>(a);
@@ -85,7 +119,7 @@ public final class HistoricoDePares {
                 });
             }
         }
-        return new HistoricoDePares(novos, novasLinhas);
+        return new HistoricoDePares(novos, novasLinhas, continuidade);
     }
 
     /**
@@ -113,7 +147,10 @@ public final class HistoricoDePares {
      *
      * <ol>
      *   <li>CONFIRMA se, no trimestre mais recente em que o devedor aparece, ele estava ligado a este
-     *       identificador.</li>
+     *       identificador e o título não mudou além de {@link Tolerancias.Continuidade} (basta um dos registros,
+     *       quando o devedor estava em duas posições de mesmo identificador). Se todos mudaram, ATRIBUTOS_MUDARAM,
+     *       com o motivo: no crédito o identificador é inferido (emissor, vencimento e indexador), e quantidade ou
+     *       taxa diferentes indicam outro título com a mesma chave.</li>
      *   <li>CONTRARIA se, no trimestre mais recente em que o identificador aparece, ele estava ligado só a outros
      *       devedores: a mesma posição, outro nome.</li>
      *   <li>Senão, SEM_HISTORICO. Inclui o devedor que aparece ligado a uma posição nova: o mesmo devedor pode
@@ -123,6 +160,15 @@ public final class HistoricoDePares {
      * </ol>
      */
     Avaliacao avaliar(YearMonth atual, String devedor, Optional<IdentificadorEstavel> identificador) {
+        return avaliar(atual, devedor, identificador, Optional.empty());
+    }
+
+    /** Como {@link #avaliar(YearMonth, String, Optional)}, conferindo os atributos do título da posição atual. */
+    Avaliacao avaliar(
+            YearMonth atual,
+            String devedor,
+            Optional<IdentificadorEstavel> identificador,
+            Optional<IdentificadorEstavel.Atributos> atributos) {
         if (registros.isEmpty() || identificador.isEmpty()) return Avaliacao.SEM;
         var chave = normalizar(devedor);
         var id = identificador.get().chave();
@@ -130,12 +176,36 @@ public final class HistoricoDePares {
         var mesmos = doDevedor.stream()
                 .filter(r -> r.identificador().chave().equals(id))
                 .toList();
-        if (!mesmos.isEmpty()) return new Avaliacao(ConcordanciaHistorico.CONFIRMA, mesmos);
+        if (!mesmos.isEmpty()) return continuidade(mesmos, atributos);
         var doIdentificador = maisRecente(atual, r -> r.identificador().chave().equals(id));
         if (!doIdentificador.isEmpty()
                 && doIdentificador.stream().noneMatch(r -> r.chaveDevedor().equals(chave)))
             return new Avaliacao(ConcordanciaHistorico.CONTRARIA, doIdentificador);
         return Avaliacao.SEM;
+    }
+
+    /** CONFIRMA se algum registro tem o título dentro da tolerância; senão, ATRIBUTOS_MUDARAM com o motivo do primeiro. */
+    private Avaliacao continuidade(List<Registro> mesmos, Optional<IdentificadorEstavel.Atributos> atributos) {
+        if (atributos.isEmpty()) return new Avaliacao(ConcordanciaHistorico.CONFIRMA, mesmos);
+        var limite = continuidade;
+        var compativeis = mesmos.stream()
+                .filter(r -> r.atributos()
+                        .flatMap(antes -> atributos.get().mudancaDesde(antes, limite))
+                        .isEmpty())
+                .toList();
+        if (!compativeis.isEmpty()) return new Avaliacao(ConcordanciaHistorico.CONFIRMA, compativeis);
+        var r = mesmos.getFirst();
+        var mudanca = atributos
+                .get()
+                .mudancaDesde(r.atributos().orElseThrow(), limite)
+                .orElseThrow();
+        return new Avaliacao(
+                ConcordanciaHistorico.ATRIBUTOS_MUDARAM,
+                mesmos,
+                Optional.of("em " + Formato.competencia(r.competencia()) + " o histórico liga " + r.devedor()
+                        + " a " + r.identificador().descricao() + " (" + r.caminho() + "); nesta CDA o título mudou"
+                        + " além da tolerância: " + mudanca + ". O identificador é inferido (a CDA não traz o código"
+                        + " do ativo), e a continuidade não é confirmada"));
     }
 
     /**
