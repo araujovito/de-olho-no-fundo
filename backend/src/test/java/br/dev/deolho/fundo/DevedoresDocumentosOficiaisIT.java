@@ -174,6 +174,20 @@ class DevedoresDocumentosOficiaisIT {
         assertThat(jun.get("sobrasRelatorio").get(0).get("devedor").asText()).isEqualTo("Consentini");
         var set = pegar("/api/fundos/rura11/conciliacoes/2026-09", saida.resolve("conciliacao-2026-09.json"));
         assertThat(set.get("sobrasRelatorio").get(0).get("devedor").asText()).isEqualTo("Copagri");
+        // o único par cujo título de crédito mudou além da tolerância nos quatro trimestres (docs/conciliacao.md)
+        var mudaram = new java.util.ArrayList<String>();
+        for (var resumo : lista) {
+            var mes = resumo.get("competencia").asText();
+            var conciliacao = json.readTree(saida.resolve("conciliacao-" + mes + ".json").toFile());
+            for (var par : conciliacao.get("pares"))
+                if (par.get("concordanciaHistorico").asText().equals("ATRIBUTOS_MUDARAM"))
+                    mudaram.add(mes + " " + par.get("linhas").get(0).get("devedor").asText() + " "
+                            + par.get("confianca").asText() + ": " + par.get("motivoHistorico").asText());
+                else assertThat(par.get("motivoHistorico").isNull()).isTrue();
+        }
+        assertThat(mudaram).singleElement().satisfies(m -> assertThat(m)
+                .startsWith("2026-09 Copagri MEDIA: em jun/2026 o histórico liga Copagri")
+                .contains("quantidade 20.885 → 102.119 (+389,0%; limite 110%); spread 6,5 → 13"));
 
         pegar("/api/fundos/rura11/relatorios-gerenciais", saida.resolve("relatorios-gerenciais.json"));
         pegar("/api/fundos/rura11/devedores", saida.resolve("devedores.json"));

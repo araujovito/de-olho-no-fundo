@@ -92,9 +92,11 @@ test('histórico por data-base separa código, nome no relatório e vínculo pro
 
   const cda = h.filter(l => l.origem === 'CDA');
   assert.deepEqual(cda.map(l => l.dataBase), ['2025-12-31', '2026-03-31', '2026-06-30', '2026-09-30']);
+  // Em set/2026 a quantidade e o spread do título mudaram além da tolerância: o histórico não confirma a
+  // continuidade e a confiança desce para média (docs/conciliacao.md, "Atributos do título").
+  assert.deepEqual(cda.map(l => l.confianca), ['ALTA', 'ALTA', 'ALTA', 'MEDIA']);
   for (const l of cda) {
     assert.equal(l.vinculo, 'PROVAVEL');
-    assert.equal(l.confianca, 'ALTA');
     assert.equal(l.etapa, 2);
     assert.equal(l.vencimentoNaCda, '2026-11-18');
   }

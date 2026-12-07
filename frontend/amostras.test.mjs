@@ -130,3 +130,21 @@ test('/devedor/hohl e /comparador carregam da API de amostras', async () => {
   assert.equal((await consultar(RURA + 'devedores/hohl/linha-do-tempo')).modo, 'api');
   assert.equal((await consultar('/api/comparador/rastreabilidade')).modo, 'api');
 });
+
+test('exposição: o par cujo título mudou entre trimestres vem com o estado e o motivo que a tabela mostra', () => {
+  const mudaram = [];
+  for (const mes of ['2025-12', '2026-03', '2026-06', '2026-09']) {
+    const e = amostra('exposicao-' + mes);
+    assert.ok(exposicaoValida(e), mes);
+    for (const d of e.devedores) for (const a of d.ativosNaCda) {
+      if (a.concordanciaHistorico === 'ATRIBUTOS_MUDARAM') mudaram.push({ mes, nome: d.nome, a });
+      else assert.equal(a.motivoHistorico, null, mes + ' ' + d.nome);
+    }
+  }
+  assert.equal(mudaram.length, 1);
+  const [{ mes, nome, a }] = mudaram;
+  assert.equal(mes, '2026-09');
+  assert.equal(nome, 'Copagri');
+  assert.equal(a.confianca, 'MEDIA');
+  assert.match(a.motivoHistorico, /quantidade 20\.885 → 102\.119/);
+});

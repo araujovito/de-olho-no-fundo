@@ -3,9 +3,9 @@
   "competencia" : "2026-06",
   "versao" : {
     "versao" : 1,
-    "regra" : "conciliação em cinco etapas (docs/conciliacao.md); tolerâncias: etapa 2 R$ 0,14 mi, cotas 6,5%; histórico: 2025-12, 2026-03",
+    "regra" : "conciliação em cinco etapas (docs/conciliacao.md); tolerâncias: etapa 2 R$ 0,14 mi, cotas 6,5%; continuidade do crédito entre trimestres: quantidade até 110%, taxa até 0,005 p.p.; histórico: 2025-12, 2026-03",
     "historico" : [ "2025-12", "2026-03" ],
-    "conteudoSha256" : "73eeee879bbbdcaf1107602a03f7cf558f80ec0c40d98374e3f37d8cf0c7b992",
+    "conteudoSha256" : "29a3baa80f0060785af49cbf1b7b08e67a956de2fa3a860938ebd857b3556f7c",
     "importadoEm" : "2026-12-05T15:00:00Z"
   },
   "aviso" : "Cada entrada diz o que o Relatório Gerencial informa e o que a CDA informa, sem escolher um lado. Divergência entre as fontes não é erro de nenhuma delas nem indício de inadimplência.",
