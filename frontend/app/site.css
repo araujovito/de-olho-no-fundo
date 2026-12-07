@@ -174,6 +174,22 @@ h3,.sub{font-size:var(--tam-17);font-weight:var(--peso-forte);line-height:var(--
 .pergunta .aviso[role="note"]{max-width:60em}
 .datas-ficha{margin:var(--esp-2) 0 var(--esp-3)}
 .aviso-legal{margin:var(--esp-2) 0 0}
+/* Abertura da ficha (app/abertura.mjs): análise e gráfico protagonista lado a lado na tela larga, a nota da auditoria
+   embaixo, em largura total. No celular, a ordem do código: análise, gráfico, nota. */
+.abertura{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--calha);align-items:start;margin:var(--esp-4) 0 0}
+.abertura-analise{margin:0;max-width:none}
+a.num-fonte{white-space:nowrap}
+.num-ausente{color:var(--cor-texto-2);font-weight:var(--peso-forte)}
+.abertura-grafico{background:var(--cor-superficie);border:1px solid var(--cor-filete);border-top:3px solid var(--cor-marca);padding:var(--esp-4) var(--esp-5) var(--esp-5);min-width:0}
+.abertura-grafico .gf{max-width:760px}
+.nota-auditoria{background:var(--cor-superficie);border:1px solid var(--cor-filete);border-left:3px solid var(--cor-marca);padding:var(--esp-4) var(--esp-5);margin:var(--esp-4) 0 0;font-size:var(--tam-15)}
+.nota-auditoria h2{font-size:var(--tam-17);margin:0 0 var(--esp-2)}
+.nota-auditoria p{margin:var(--esp-2) 0 0;max-width:62em}
+.nota-auditoria ul{margin:var(--esp-2) 0 0;padding-left:20px;max-width:62em}
+.nota-auditoria li{margin-bottom:var(--esp-2)}
+.nota-fontes code,.nota-auditoria code{font-family:var(--fonte-mono);font-size:.92em}
+.nota-limite{font-weight:var(--peso-forte)}
+.faixa-informe{margin-top:var(--esp-4)}
 td.spark{vertical-align:middle;padding-block:var(--esp-1)}
 .lista-metodo,.lista-case{margin:0 0 var(--esp-3);padding-left:20px;max-width:60em}
 .lista-metodo li,.lista-case li{margin-bottom:var(--esp-2)}
@@ -350,7 +366,8 @@ svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity
   table{font-size:var(--tam-15)}
   th,td{padding:var(--esp-3) var(--esp-2)}
   thead th{padding-block:var(--esp-2)}
-  .lados,.lado-a-lado{grid-template-columns:minmax(0,1fr)}
+  .lados,.lado-a-lado,.abertura{grid-template-columns:minmax(0,1fr)}
+  .abertura-grafico,.nota-auditoria{padding:var(--esp-3) var(--esp-4)}
   .sources{grid-template-columns:1fr;gap:0}
   .densa .nome-fundo{min-width:10em;max-width:12em}
   /* Documentos da home: a coluna "O que dá" não pode encolher a uma letra por linha; a tabela rola. */

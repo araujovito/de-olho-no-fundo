@@ -3,6 +3,7 @@
 // o estado neutro do design system (Aviso), nunca um número vazio parecendo zero.
 import Aviso from './componentes/Aviso';
 import FichaChaveValor from './componentes/FichaChaveValor';
+import FaixaIndicadores from './componentes/Indicadores';
 import LinhaDeFonte from './componentes/LinhaDeFonte';
 import TabelaDados, { ColunaNumero } from './componentes/TabelaDados';
 import { casasDaColuna, numeroFixo } from './componentes/formato.mjs';
@@ -11,7 +12,7 @@ import { mesesDaSerie } from './graficos/SerieLonga.mjs';
 import { compararTrimestres } from './graficos/OQueMudou.mjs';
 import { competencia, linkDocumento, pontos } from './devedores.mjs';
 import { contarMudancas, frasesDoSlope, nomesQueMudaram, plural, respostaConcentracao, respostaDoPl } from './narrativa.mjs';
-import { dia, mes, ptInt } from './dados.mjs';
+import { brl, dia, mes, ptInt } from './dados.mjs';
 
 // Na frase-resposta, uma casa (como no look-through e na concentração); a tabela do gráfico guarda as duas casas.
 const pct1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -200,8 +201,30 @@ export function Historico({ estado, serie, series }) {
 
 const mi = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
+/**
+ * Faixa do Informe Mensal mais recente (PL, cota patrimonial, cotistas, competência). Na home, fica no bloco do
+ * patrimônio, depois da análise e do gráfico do topo; sem informe, o aviso neutro, nunca zeros.
+ */
+export function FaixaDoInforme({ informe, modo }) {
+  if (!informe) return <Aviso>{modo === 'erro' ? 'Não foi possível consultar a API patrimonial agora. Tente recarregar.'
+    : 'Ainda não há informes importados. Nenhum valor foi estimado.'}</Aviso>;
+  const em = 'em ' + mes(informe.competencia);
+  const doc = { href: informe.fonteUrl, hrefTexto: 'Informe oficial' };
+  return <>
+    <FaixaIndicadores itens={[
+      { rotulo: 'Patrimônio líquido', valor: brl.format(informe.patrimonioLiquido), asOf: em },
+      { rotulo: 'Cota patrimonial', valor: brl.format(informe.valorPatrimonialCota), nota: 'Não é preço de bolsa', asOf: em },
+      { rotulo: 'Cotistas', valor: ptInt.format(informe.numeroCotistas), asOf: em },
+      { rotulo: 'Competência', valor: mes(informe.competencia), ...doc,
+        asOf: informe.dataEntrega && 'entregue em ' + dia(informe.dataEntrega) },
+    ]} />
+    <LinhaDeFonte documento={modo === 'amostra' ? 'Informe Mensal FIAGRO (amostra)' : 'Informe Mensal FIAGRO'} url={informe.fonteUrl}
+      origem="CVM" competencia={informe.competencia} coletadoEm={informe.coletadoEm} />
+  </>;
+}
+
 /** Resumo da série longa na home: o primeiro e o último mês com PL, quantos meses e o link para /historico. */
-export function ResumoHistorico({ estado, serie }) {
+export function ResumoHistorico({ estado, serie, informe, modoInforme, faixa = false }) {
   const meses = serie ? mesesDaSerie(serie) : [];
   const comPl = meses.map(m => ({ competencia: m.competencia, pl: m.regimes.FIAGRO?.pl ?? m.regimes.FII?.pl ?? null }))
     .filter(m => m.pl !== null);
@@ -217,5 +240,6 @@ export function ResumoHistorico({ estado, serie }) {
         R$ {mi.format(ultimo.pl / 1e6)} mi em {competencia(ultimo.competencia.slice(0, 7))}, em {plural(meses.length, 'mês', 'meses')}
         {semInforme ? <>, {plural(semInforme, 'mês', 'meses')} sem informe</> : ' sem lacuna'}.{' '}
         <a href="/historico">PL e cota patrimonial mês a mês</a>, com a troca do informe FII para o Fiagro em 06/2025.</p>}
+    {faixa && <div className="faixa-informe"><FaixaDoInforme informe={informe} modo={modoInforme} /></div>}
   </section>;
 }
