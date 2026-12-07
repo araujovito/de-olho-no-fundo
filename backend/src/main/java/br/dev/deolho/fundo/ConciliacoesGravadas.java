@@ -183,9 +183,9 @@ class ConciliacoesGravadas {
         banco.batchUpdate(
                 """
                 insert into conciliacao_par(versao_id,ordem,etapa,etapa_descricao,confianca,candidatos,
-                    concordancia_historico,regra,erro_normalizado,valor_relatorio_milhoes,valor_cda_milhoes,
-                    percentual_pl_relatorio,percentual_pl_cda,taxa_relatorio,taxa_cda,posicao)
-                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    concordancia_historico,motivo_historico,regra,erro_normalizado,valor_relatorio_milhoes,
+                    valor_cda_milhoes,percentual_pl_relatorio,percentual_pl_cda,taxa_relatorio,taxa_cda,posicao)
+                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """,
                 c.pares().stream()
                         .map(p -> new Object[] {
@@ -196,6 +196,7 @@ class ConciliacoesGravadas {
                             p.confianca(),
                             p.candidatos(),
                             p.concordanciaHistorico(),
+                            p.motivoHistorico(),
                             p.regra(),
                             p.erroNormalizado(),
                             p.valorRelatorioMilhoes(),

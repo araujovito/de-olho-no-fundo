@@ -118,6 +118,7 @@ class ConciliacaoServida {
             String confianca,
             int candidatos,
             String concordanciaHistorico,
+            String motivoHistorico,
             Evidencia evidencia,
             EmissorNaCda securitizadora,
             List<LinhaServida> linhas,
@@ -330,6 +331,7 @@ class ConciliacaoServida {
                             rs.getString("confianca"),
                             rs.getInt("candidatos"),
                             rs.getString("concordancia_historico"),
+                            rs.getString("motivo_historico"),
                             rs.getString("regra"),
                             rs.getDouble("erro_normalizado"),
                             rs.getBigDecimal("valor_relatorio_milhoes"),
@@ -425,6 +427,7 @@ class ConciliacaoServida {
                 par.confianca(),
                 par.candidatos(),
                 par.concordanciaHistorico(),
+                par.motivoHistorico(),
                 new Evidencia(
                         par.regra(),
                         par.erroNormalizado(),

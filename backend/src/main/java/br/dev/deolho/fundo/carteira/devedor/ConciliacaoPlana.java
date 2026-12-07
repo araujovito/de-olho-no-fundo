@@ -117,6 +117,8 @@ public record ConciliacaoPlana(
     /**
      * Um par, com a etapa, a confiança e a evidência dos dois lados.
      *
+     * @param motivoHistorico por que o histórico não confirmou a continuidade (só em ATRIBUTOS_MUDARAM); nulo nos
+     *                        outros casos
      * @param linhas  ordens das linhas do relatório (mais de uma na soma de linhas)
      * @param posicao ordem da posição da CDA
      */
@@ -127,6 +129,7 @@ public record ConciliacaoPlana(
             String confianca,
             int candidatos,
             String concordanciaHistorico,
+            String motivoHistorico,
             String regra,
             double erroNormalizado,
             BigDecimal valorRelatorioMilhoes,
@@ -193,6 +196,7 @@ public record ConciliacaoPlana(
                     p.confianca().name(),
                     p.candidatos(),
                     p.historico().name(),
+                    p.motivoHistorico().orElse(null),
                     e.regra(),
                     e.erroNormalizado(),
                     e.valorRelatorioMilhoes(),
@@ -266,7 +270,11 @@ public record ConciliacaoPlana(
         var regra = "conciliação em cinco etapas (docs/conciliacao.md); tolerâncias: etapa 2 R$ "
                 + numero(t.soValorMilhoes()) + " mi, cotas "
                 + numero(t.cotaRelativa().multiply(CEM))
-                + "%; histórico: "
+                + "%; continuidade do crédito entre trimestres: quantidade até "
+                + numero(Tolerancias.Continuidade.CALIBRADA.quantidadeRelativa().multiply(CEM))
+                + "%, taxa até "
+                + numero(Tolerancias.Continuidade.CALIBRADA.taxaAbsoluta())
+                + " p.p.; histórico: "
                 + (historico.isEmpty()
                         ? "nenhum"
                         : String.join(

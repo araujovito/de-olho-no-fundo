@@ -405,6 +405,68 @@ class DevedoresApiIT {
         http.perform(get("/api/fundos/rura11/conciliacoes/2026-1")).andExpect(status().isBadRequest());
     }
 
+    @Test
+    void atributosMudaramComMotivoSaoGravadosEServidos() throws Exception {
+        var plana = importar0().gravadas().getFirst().plana();
+        http.perform(get("/api/fundos/rura11/conciliacoes/2026-09"))
+                .andExpect(jsonPath("$.pares[1].concordanciaHistorico").value("SEM_HISTORICO"))
+                .andExpect(jsonPath("$.pares[1].motivoHistorico").value(nullValue()));
+        var motivo = "em jun/2026 o histórico liga Beta Usina a título do emissor CNPJ 44444444000191; nesta CDA o"
+                + " título mudou além da tolerância: quantidade 10 → 49 (+390,0%; limite 110%)";
+        var pares = new java.util.ArrayList<>(plana.pares());
+        var beta = pares.get(1);
+        pares.set(
+                1,
+                new br.dev.deolho.fundo.carteira.devedor.ConciliacaoPlana.ParPlano(
+                        beta.ordem(),
+                        beta.etapa(),
+                        beta.etapaDescricao(),
+                        "MEDIA",
+                        beta.candidatos(),
+                        "ATRIBUTOS_MUDARAM",
+                        motivo,
+                        beta.regra(),
+                        beta.erroNormalizado(),
+                        beta.valorRelatorioMilhoes(),
+                        beta.valorCdaMilhoes(),
+                        beta.percentualPlRelatorio(),
+                        beta.percentualPlCda(),
+                        beta.taxaRelatorio(),
+                        beta.taxaCda(),
+                        beta.linhas(),
+                        beta.posicao()));
+        var comMotivo = new br.dev.deolho.fundo.carteira.devedor.ConciliacaoPlana(
+                plana.cnpjFundo(),
+                plana.competencia(),
+                plana.regra(),
+                plana.tolerancias(),
+                plana.historico(),
+                plana.documentoCda(),
+                plana.documentoRelatorio(),
+                plana.patrimonioLiquidoCda(),
+                plana.totalRelatorioMilhoes(),
+                plana.valorConciliavelMilhoes(),
+                plana.valorConciliadoMilhoes(),
+                plana.fracaoConciliada(),
+                plana.linhas(),
+                plana.posicoes(),
+                pares,
+                plana.divergencias());
+        assertThat(comMotivo.conteudoSha256()).isNotEqualTo(plana.conteudoSha256());
+        assertThat(conciliacoes.gravar(comMotivo, AGORA).versao()).isEqualTo(2);
+        http.perform(get("/api/fundos/rura11/conciliacoes/2026-09"))
+                .andExpect(jsonPath("$.pares[1].confianca").value("MEDIA"))
+                .andExpect(jsonPath("$.pares[1].concordanciaHistorico").value("ATRIBUTOS_MUDARAM"))
+                .andExpect(jsonPath("$.pares[1].motivoHistorico").value(motivo))
+                .andExpect(jsonPath("$.pares[0].motivoHistorico").value(nullValue()));
+        http.perform(get("/api/fundos/rura11/exposicao/2026-09"))
+                .andExpect(jsonPath("$.devedores[2].nome").value("Beta Usina"))
+                .andExpect(jsonPath("$.devedores[2].ativosNaCda[0].concordanciaHistorico")
+                        .value("ATRIBUTOS_MUDARAM"))
+                .andExpect(jsonPath("$.devedores[2].ativosNaCda[0].motivoHistorico")
+                        .value(motivo));
+    }
+
     private ConciliacoesGravadas.Execucao importar0() throws Exception {
         guardar(501, CDA, "XML", "2026-09", 1, "AC", cda());
         guardar(502, RG, "PDF", "2026-09", 1, "AC", relatorioSetembro());

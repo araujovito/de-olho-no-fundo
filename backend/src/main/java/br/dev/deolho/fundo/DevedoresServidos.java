@@ -75,6 +75,7 @@ class DevedoresServidos {
             String etapaDescricao,
             String confianca,
             String concordanciaHistorico,
+            String motivoHistorico,
             List<String> instrumentos,
             EmissorNaCda securitizadora,
             PosicaoServida posicao) {}
@@ -244,6 +245,7 @@ class DevedoresServidos {
                     par.etapaDescricao(),
                     par.confianca(),
                     par.concordanciaHistorico(),
+                    par.motivoHistorico(),
                     distintos(linhas, l -> l.tipo() == null ? l.tipoInformado() : l.tipo()),
                     ConciliacaoServida.securitizadora(linhas, posicao),
                     ConciliacaoServida.posicao(p.documentoCda(), posicao)));
