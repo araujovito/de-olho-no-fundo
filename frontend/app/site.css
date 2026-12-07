@@ -188,6 +188,8 @@ a.num-fonte{white-space:nowrap}
 .nota-auditoria ul{margin:var(--esp-2) 0 0;padding-left:20px;max-width:62em}
 .nota-auditoria li{margin-bottom:var(--esp-2)}
 .nota-fontes code,.nota-auditoria code{font-family:var(--fonte-mono);font-size:.92em}
+.nota-detalhe{margin-top:var(--esp-3)}
+.nota-detalhe>summary{max-width:100%}
 .nota-limite{font-weight:var(--peso-forte)}
 .faixa-informe{margin-top:var(--esp-4)}
 td.spark{vertical-align:middle;padding-block:var(--esp-1)}

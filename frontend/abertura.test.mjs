@@ -219,3 +219,50 @@ test('sem exposição, nada é desenhado', () => {
   assert.equal(renderToStaticMarkup(h(NotaAuditoria, { exposicao: null })), '');
   assert.equal(renderToStaticMarkup(h(Analise, { exposicao: null, informe })), '');
 });
+
+// Nota recolhível (docs/ROTEIRO-leitura.md, Etapa 1): o que fica à vista com o <details> fechado.
+const foraDoDetalhe = html => html.replace(/<details[\s\S]*<\/details>/, '');
+const frases = t => t.trim().split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔ])/).filter(Boolean);
+
+test('nota recolhível: resumo de até duas frases sempre à vista, com as duas datas, sem termos de perda', () => {
+  for (const c of ['2026-10', '2026-09', '2026-06']) {
+    const html = renderToStaticMarkup(h(NotaAuditoria, { exposicao: exposicaoDe(c) }));
+    const visivel = foraDoDetalhe(html);
+    const resumo = visivel.match(/<p class="nota-resumo" data-parte="resumo">(.*?)<\/p>/);
+    assert.ok(resumo, c + ': resumo fora do <details>');
+    const t = texto(resumo[1]);
+    const n = frases(t).length;
+    assert.ok(n >= 1 && n <= 2, `${c}: ${n} frases`);
+    assert.doesNotMatch(texto(visivel), PERDA, c);
+    assert.match(t, /cotas de fundos investidos/, 'a ressalva é sobre cotas de fundos investidos');
+    assert.match(t, /faltou evidência para conferir o valor/, 'limitação de escopo, não valor errado');
+    assert.match(t, /nota 21 registra provisões/);
+    const comp = c.slice(5) + '\\/' + c.slice(0, 4);
+    assert.match(t, new RegExp(comp), 'data das posições');
+    if (c === '2026-06') {
+      assert.match(t, /mesma data-base/);
+      assert.match(t, /documentos diferentes/);
+      assert.doesNotMatch(t, /datas e documentos diferentes/);
+    } else {
+      assert.match(t, /30\/06\/2026/, 'data da auditoria');
+      assert.match(t, /datas e documentos diferentes/);
+      assert.match(t, new RegExp('não presume que isso continuava valendo em ' + comp));
+    }
+  }
+});
+
+test('nota recolhível: exposição à vista; texto completo, fontes e partes dentro do <details> fechado', () => {
+  const html = renderToStaticMarkup(h(NotaAuditoria, { exposicao: outubro }));
+  const visivel = foraDoDetalhe(html);
+  assert.match(texto(visivel), /exposição que a gestora informa, isto é, quanto o fundo tem aplicado; não é uma estimativa do que o fundo vai receber/);
+  const detalhe = html.match(/<details class="nota-detalhe">([\s\S]*)<\/details>/);
+  assert.ok(detalhe, 'há <details>');
+  assert.doesNotMatch(html, /<details[^>]* open/, 'começa fechado');
+  assert.match(detalhe[1], /^<summary>Ler a nota completa[^<]*<\/summary>/, 'o summary é o primeiro filho');
+  // o texto completo continua igual e inteiro dentro do detalhe
+  const t = textosDaNota(notaDaAuditoria(outubro));
+  const td = texto(detalhe[1]);
+  for (const trecho of [t.abertura, t.limiteRessalva, t.limites[0]]) assert.ok(td.includes(trecho), trecho.slice(0, 40));
+  for (const marca of ['data-fonte="posicoes"', 'data-fonte="auditoria"', 'data-parte="ressalva"', 'data-parte="nota21"'])
+    assert.ok(detalhe[1].includes(marca) && !visivel.includes(marca), marca);
+});

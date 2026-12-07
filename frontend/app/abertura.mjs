@@ -266,6 +266,14 @@ export function textosDaNota(nota) {
     abertura: nota.mesmoMes
       ? `O gráfico e a auditoria têm a mesma data-base, mas são documentos diferentes, publicados separadamente.`
       : `O gráfico e a auditoria têm datas diferentes: as posições são de ${comp}; as demonstrações auditadas, de ${df}.`,
+    // Resumo sempre à vista (o resto da nota fica recolhido): as duas datas, a ressalva sobre cotas de fundos
+    // investidos, as provisões e o limite do que o site afirma, sem mudar o sentido do texto completo.
+    resumo: nota.mesmoMes
+      ? [`As posições do gráfico e as demonstrações financeiras (DF) auditadas têm a mesma data-base, ${comp}, mas são documentos diferentes.`,
+        'Nelas, o auditor ressalvou que faltou evidência para conferir o valor de cotas de fundos investidos, e a nota 21 registra provisões que o valor do relatório não desconta.']
+      : [`As posições do gráfico são de ${comp}; as demonstrações financeiras (DF) auditadas mais recentes são de ${df}: datas e documentos diferentes.`,
+        `Nelas, o auditor ressalvou que faltou evidência para conferir o valor de cotas de fundos investidos, e a nota 21 registra provisões; o site não presume que isso continuava valendo em ${comp}.`],
+    tituloDetalhe: 'Ler a nota completa: ressalva do auditor, provisões da nota 21 e as duas fontes',
     tituloRessalva: 'O relatório do auditor: opinião com ressalva',
     ressalva: `O auditor independente emitiu opinião com ressalva sobre as demonstrações de ${df}. A base é uma limitação`
       + ' de escopo: ele não obteve evidência de auditoria suficiente sobre a posição de dois grupos de fundos investidos'
@@ -331,8 +339,15 @@ export function NotaAuditoria({ exposicao }) {
   const t = textosDaNota(nota);
   const comp = competencia(nota.competencia);
   const link = (href, texto) => h('a', { href, target: '_blank', rel: 'noreferrer' }, texto);
+  // Recolhível (docs/ROTEIRO-leitura.md, Etapa 1): no celular a nota aberta media 2.437 px, 22% da home, e empurrava as
+  // perguntas para baixo. À vista ficam o título, o resumo de duas frases e o limite da exposição; o texto completo,
+  // sem mudança, fica no <details>, que funciona sem JavaScript e é alcançável pelo teclado.
   return h('aside', { className: 'nota-auditoria', id: 'auditoria', 'aria-labelledby': 'titulo-auditoria' },
     h('h2', { id: 'titulo-auditoria' }, t.titulo),
+    h('p', { className: 'nota-resumo', 'data-parte': 'resumo' }, t.resumo.join(' ')),
+    h('p', { className: 'legenda', 'data-parte': 'exposicao' }, t.limites[1]),
+    h('details', { className: 'nota-detalhe' },
+    h('summary', null, t.tituloDetalhe),
     h('p', null, t.abertura),
     h('ul', { className: 'nota-fontes' }, nota.fontes.map(f => h(Fonte, { key: f.papel, f }))),
     h('div', { 'data-parte': 'ressalva' },
@@ -345,6 +360,5 @@ export function NotaAuditoria({ exposicao }) {
       h('h3', null, t.tituloNota21),
       h('p', null, t.nota21, ' ', link(nota.linkNota21, `Nota 21, pp. 61–62 (documento ${DF_JUNHO.documentoId})`)),
       h('ul', { className: 'nota-casos' }, nota.casos.map(c => h(Caso, { key: c.chave, c, comp }))),
-      h('p', { className: 'nota-limite' }, t.limites[0])),
-    h('p', { className: 'legenda' }, t.limites[1]));
+      h('p', { className: 'nota-limite' }, t.limites[0]))));
 }
