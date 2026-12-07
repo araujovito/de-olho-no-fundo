@@ -195,6 +195,9 @@ a.num-fonte{white-space:nowrap}
 td.spark{vertical-align:middle;padding-block:var(--esp-1)}
 .lista-metodo,.lista-case{margin:0 0 var(--esp-3);padding-left:20px;max-width:60em}
 .lista-metodo li,.lista-case li{margin-bottom:var(--esp-2)}
+.lista-alertas{list-style:none;margin:0 0 var(--esp-3);padding:0;max-width:60em}
+.lista-alertas li{margin-bottom:var(--esp-3)}
+.lista-alertas blockquote{margin:var(--esp-1) 0 0;padding-left:var(--esp-3);border-left:3px solid var(--cor-filete-leve);overflow-wrap:anywhere}
 /* Página de case: medida de leitura de texto corrido. */
 .texto-case .secao>p,.texto-case h3{max-width:44em}
 

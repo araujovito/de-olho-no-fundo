@@ -3,9 +3,6 @@ package br.dev.deolho.fundo.fundosnet;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -26,6 +23,8 @@ import java.util.concurrent.Flow;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Cliente das duas rotas públicas do Fundos.NET usadas pelo projeto: a listagem de documentos de um fundo
@@ -44,6 +43,7 @@ import java.util.regex.Pattern;
 public class ClienteFundosNet {
     /** Identificação genérica: o nome do projeto, sem nome nem e-mail de pessoa ({@code docs/fontes.md}). */
     public static final String USER_AGENT = "DeOlhoNoFundo/0.1 (projeto de estudo; coleta espacada)";
+
     static final int LIMITE_PAGINAS = 50;
     private static final Logger log = LoggerFactory.getLogger(ClienteFundosNet.class);
     private static final ZoneId BRASILIA = ZoneId.of("America/Sao_Paulo");
@@ -79,8 +79,13 @@ public class ClienteFundosNet {
      * Duas proteções cobrem isso: o total precisa ser o mesmo em todas as páginas, e um id repetido interrompe
      * a listagem. Nos dois casos a resposta certa é repetir a coleta mais tarde, não remendar a lista.
      */
-    public synchronized List<DocumentoListado> listar(String cnpjFundo) throws IOException, InterruptedException {
+    public List<DocumentoListado> listar(String cnpjFundo) throws IOException, InterruptedException {
         if (!CNPJ.matcher(cnpjFundo).matches()) throw new IllegalArgumentException("CNPJ fora do padrão: " + cnpjFundo);
+        return listar(OrigemFundosNet.fundo(cnpjFundo));
+    }
+
+    /** Como {@link #listar(String)}, para qualquer origem: fundo, securitizadora ou um certificado (CRA). */
+    public synchronized List<DocumentoListado> listar(OrigemFundosNet origem) throws IOException, InterruptedException {
         var documentos = new ArrayList<DocumentoListado>();
         var ids = new HashSet<Long>();
         Integer total = null;
@@ -89,7 +94,7 @@ public class ClienteFundosNet {
                 throw new FormatoInesperado("a listagem não terminou em " + LIMITE_PAGINAS + " páginas");
             var uri = URI.create(config.base() + "/publico/pesquisarGerenciadorDocumentosDados?d=0&s="
                     + documentos.size() + "&l=" + config.tamanhoPagina()
-                    + "&o%5B0%5D%5BdataEntrega%5D=desc&cnpjFundo=" + cnpjFundo);
+                    + "&o%5B0%5D%5BdataEntrega%5D=desc&" + origem.parametros());
             var raiz = lerJson(obter(uri, true));
             int totalDaPagina = inteiro(raiz, "recordsTotal", "resposta da listagem");
             if (totalDaPagina < 0) throw new FormatoInesperado("recordsTotal negativo: " + totalDaPagina);
@@ -101,7 +106,8 @@ public class ClienteFundosNet {
             if (itens == null || !itens.isArray())
                 throw new FormatoInesperado("resposta da listagem sem a lista 'data'");
             if (itens.isEmpty() && documentos.size() < total)
-                throw new FormatoInesperado("página vazia com " + documentos.size() + " de " + total + " documentos lidos");
+                throw new FormatoInesperado(
+                        "página vazia com " + documentos.size() + " de " + total + " documentos lidos");
             for (var item : itens) {
                 var documento = documento(item, documentos.size() + 1);
                 if (!ids.add(documento.id()))
@@ -109,7 +115,8 @@ public class ClienteFundosNet {
                 documentos.add(documento);
             }
             if (documentos.size() > total)
-                throw new FormatoInesperado("a listagem trouxe " + documentos.size() + " itens para recordsTotal=" + total);
+                throw new FormatoInesperado(
+                        "a listagem trouxe " + documentos.size() + " itens para recordsTotal=" + total);
         }
         return documentos;
     }
@@ -151,7 +158,9 @@ public class ClienteFundosNet {
         var entregaTexto = texto(item, "dataEntrega", onde).strip();
         OffsetDateTime entrega;
         try {
-            entrega = LocalDateTime.parse(entregaTexto, FORMATO_ENTREGA).atZone(BRASILIA).toOffsetDateTime();
+            entrega = LocalDateTime.parse(entregaTexto, FORMATO_ENTREGA)
+                    .atZone(BRASILIA)
+                    .toOffsetDateTime();
         } catch (DateTimeParseException e) {
             throw new FormatoInesperado(onde + " com dataEntrega fora do formato dd/MM/aaaa HH:mm: " + entregaTexto, e);
         }
@@ -160,7 +169,15 @@ public class ClienteFundosNet {
         var status = texto(item, "status", onde).strip();
         if (status.isEmpty()) throw new FormatoInesperado(onde + " sem status");
         var referencia = textoOpcional(item, "dataReferencia");
-        return new DocumentoListado(id, categoria, tipo, referencia, competencia(referencia), entrega, versao, status,
+        return new DocumentoListado(
+                id,
+                categoria,
+                tipo,
+                referencia,
+                competencia(referencia),
+                entrega,
+                versao,
+                status,
                 textoOpcional(item, "descricaoFundo"));
     }
 
@@ -182,7 +199,8 @@ public class ClienteFundosNet {
 
     private static JsonNode campo(JsonNode no, String nome, String onde) throws FormatoInesperado {
         var valor = no.get(nome);
-        if (valor == null || valor.isNull()) throw new FormatoInesperado(onde + " sem o campo obrigatório '" + nome + "'");
+        if (valor == null || valor.isNull())
+            throw new FormatoInesperado(onde + " sem o campo obrigatório '" + nome + "'");
         return valor;
     }
 
@@ -221,8 +239,13 @@ public class ClienteFundosNet {
         for (int tentativa = 1; tentativa <= config.tentativas(); tentativa++) {
             if (tentativa > 1) {
                 var espera = config.esperaInicial().multipliedBy(1L << Math.min(tentativa - 2, 16));
-                log.warn("Fundos.NET: tentativa {} de {} em {} após {}: {}", tentativa, config.tentativas(), uri,
-                        espera, ultimaFalha.getMessage());
+                log.warn(
+                        "Fundos.NET: tentativa {} de {} em {} após {}: {}",
+                        tentativa,
+                        config.tentativas(),
+                        uri,
+                        espera,
+                        ultimaFalha.getMessage());
                 tempo.esperar(espera);
             }
             respeitarIntervalo();
@@ -243,8 +266,10 @@ public class ClienteFundosNet {
             if (status != 429 && status < 500) throw falha;
             ultimaFalha = falha;
         }
-        throw new IOException("Fundos.NET sem resposta válida após " + config.tentativas() + " tentativa(s) em "
-                + uri + ": " + ultimaFalha.getMessage(), ultimaFalha);
+        throw new IOException(
+                "Fundos.NET sem resposta válida após " + config.tentativas() + " tentativa(s) em " + uri + ": "
+                        + ultimaFalha.getMessage(),
+                ultimaFalha);
     }
 
     private void respeitarIntervalo() throws InterruptedException {
@@ -254,7 +279,10 @@ public class ClienteFundosNet {
     }
 
     private HttpResponse<byte[]> enviar(URI uri, boolean listagem) throws IOException, InterruptedException {
-        var pedido = HttpRequest.newBuilder(uri).timeout(config.timeout()).header("User-Agent", USER_AGENT).GET();
+        var pedido = HttpRequest.newBuilder(uri)
+                .timeout(config.timeout())
+                .header("User-Agent", USER_AGENT)
+                .GET();
         if (listagem) pedido.header("X-Requested-With", "XMLHttpRequest").header("Accept", "application/json");
         long limite = config.limiteResposta().toBytes();
         var futuro = http.sendAsync(pedido.build(), info -> new CorpoLimitado(limite));

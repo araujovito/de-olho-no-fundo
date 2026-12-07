@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<InformeMensalCRA xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<DadosGerais>
+		<Competencia>2026-10-01</Competencia>
+		<CompanhiaEmissora>Securitizadora Teste</CompanhiaEmissora>
+		<CNPJCompanhia>11111111000191</CNPJCompanhia>
+		<Emissao>
+			<NumeroEmissao>99</NumeroEmissao>
+			<NomeEmissao>Sênior | 1ª Série da 99ª Emissão</NomeEmissao>
+			<CodigoIdentificacao>BRTESTCRA000</CodigoIdentificacao>
+		</Emissao>
+		<Series>
+			<Serie>
+				<Classe>Sênior</Classe>
+				<NumeroSerie>1</NumeroSerie>
+				<CodigoNegociacaoMercadoSec>CRA099999ZZ</CodigoNegociacaoMercadoSec>
+				<CodigoISIN>BRTESTCRA000</CodigoISIN>
+				<DataVencimento>2026-11-18</DataVencimento>
+				<Situacao>Situação fictícia de teste</Situacao>
+			</Serie>
+		</Series>
+	</DadosGerais>
+</InformeMensalCRA>
