@@ -4,7 +4,7 @@
 // Só desenvolvimento e CI; não entra no build.
 //
 // De onde vêm as amostras: as respostas completas que os testes de integração com os documentos oficiais gravam em
-// backend/target/ (DevedoresDocumentosOficiaisIT, LookThroughIT e LookThroughPorDevedorIT, com COMPARADOR_FIXTURES e
+// backend/target/ (DevedoresDocumentosOficiaisIT, LookThroughIT, LookThroughPorDevedorIT e CreditoDocumentosOficiaisIT, com COMPARADOR_FIXTURES e
 // FUNDOSNET_LOOKTHROUGH), sem recorte: o validador de cada página recebe o formato que a API serve de verdade
 // (amostras.test.mjs confere). Rotas que só existem para uma competência (o look-through detalhado, set/2026) dão
 // 404 nas outras, como a API daria se não houvesse cálculo gravado.
@@ -31,6 +31,9 @@ export function responder(caminho) {
   if (caminho === '/api/companhias') return 'companhias';
   let m;
   if ((m = /^\/api\/companhias\/([0-9A-Z]{14})$/.exec(caminho))) return 'companhia-' + m[1];
+  // crédito por código: respostas da API sobre a DF de jun/2026 e as conciliações (CreditoDocumentosOficiaisIT)
+  if (caminho === '/api/credito') return 'credito';
+  if ((m = /^\/api\/credito\/([0-9A-Z]{8,14})$/.exec(caminho))) return 'credito-' + m[1];
   if ((m = /^exposicao\/(\d{4}-\d{2})$/.exec(p))) return 'exposicao-' + m[1];
   if ((m = /^divergencias\/(\d{4}-\d{2})$/.exec(p))) return 'divergencias-' + m[1];
   if ((m = /^lookthrough\/(\d{4}-\d{2})$/.exec(p))) return 'lookthrough-' + m[1];

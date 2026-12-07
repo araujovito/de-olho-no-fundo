@@ -4,7 +4,6 @@ import Aviso from '../componentes/Aviso';
 import TabelaDados from '../componentes/TabelaDados';
 import { brl, dia } from '../dados.mjs';
 import { conciliarEvidencia, posicoesDocumentadas } from '../evidencia.mjs';
-import { fichaDoCodigo } from '../ficha-credito.mjs';
 
 const inicial = posicoesDocumentadas[0];
 const mensagens = {
@@ -33,7 +32,8 @@ export default function CreditoDocumentado({ codigo, busca, ordem }) {
       <h2 id="titulo-credito">Consulta de CRA por código</h2>
       <span className="data-base">Demonstração financeira · data-base <strong>{dia(inicial.dataBase)}</strong></span>
     </div>
-    <p className="muted">Recorte de {posicoesDocumentadas.length} títulos da demonstração financeira. Não atribui devedores às posições da CDA.</p>
+    <p className="muted">Recorte de {posicoesDocumentadas.length} títulos da demonstração financeira. Não atribui devedores às posições da CDA.
+      {' '}<a href="/credito">Fichas de todos os CRAs, CRIs e CPRs das demonstrações financeiras</a>, servidas pela API.</p>
     <form className="tools" method="get" action="/carteira#credito" role="search" aria-label="Consultar CRA por código">
       <div><label htmlFor="codigo-cra">Código do título</label>
         <input id="codigo-cra" name="codigo" type="search" list="codigos-cra" maxLength={32}
@@ -76,7 +76,7 @@ export default function CreditoDocumentado({ codigo, busca, ordem }) {
       </ul>
       <p className="muted">As cartas citam a operação pelo nome. Este histórico não confirma posição atual, quitação ou recuperação integral.</p>
     </div>}
-    {fichaDoCodigo(linha.codigo) && <p className="legenda"><a href={'/credito/' + linha.codigo}>Ficha completa de {linha.codigo}</a>: situação de crédito e histórico por data-base, com a fonte de cada campo.</p>}
+    <p className="legenda"><a href={'/credito/' + linha.codigo}>Ficha completa de {linha.codigo}</a>: situação de crédito e histórico por data-base, com a fonte de cada campo.</p>
     {resultado.quadroAmbiguo && <Aviso>Emissão e série não confirmadas no quadro consultado.</Aviso>}
     <p className="muted legenda">O registro não confirma vigência, suficiência ou valor atual das garantias, nem é uma nota de crédito.</p>
     </>}
