@@ -77,3 +77,25 @@ variable "redirecionar_para_dominio" {
   type        = bool
   default     = false
 }
+
+variable "deploy_github" {
+  description = "Cria o provedor OIDC do GitHub, o papel e a política do deploy automático (infra/deploy-github.tf). false = nada é criado e o deploy segue manual (docs/deploy-aws.md, \"Atualizar\")."
+  type        = bool
+  default     = false
+}
+
+variable "oidc_github_arn" {
+  description = "ARN de um provedor OIDC do GitHub (token.actions.githubusercontent.com) que já exista na conta. Vazio = criar um. A conta aceita um só provedor por URL: se outro projeto já tiver criado, informe o ARN dele aqui."
+  type        = string
+  default     = ""
+}
+
+variable "repositorio_github" {
+  description = "dono/nome do repositório no GitHub cujo ramo main pode assumir o papel de deploy."
+  type        = string
+  default     = "araujovito/de-olho-no-fundo"
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.repositorio_github))
+    error_message = "Use dono/nome, sem https:// e sem curinga."
+  }
+}
