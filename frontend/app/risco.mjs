@@ -41,9 +41,9 @@ export const casos = [
   {
     id: 'portal-agro', nome: 'Portal Agro', situacao: 'reestruturacao', uf: 'PA e MA', instrumento: 'Cotas de Fiagro',
     garantia: 'Terras, como descrito no relatório',
-    posicoes: [{ valor: 5.9, pl: 0.4 }],
+    posicoes: [{ valor: 5.9, pl: 0.4 }, { valor: 0.8, pl: 0.0 }],
     notaPosicao: {
-      texto: 'A carta de 09/2026 imprimia duas linhas com esse nome (R$ 15,2 mi e R$ 5,8 mi); a de 10/2026, só uma. A carta não explica a mudança.',
+      texto: 'A carta de 10/2026 imprime duas linhas com esse nome: R$ 5,9 mi na p. 11 e R$ 0,8 mi na p. 12 (R$ 6,7 mi somadas). A de 09/2026 também imprimia duas (R$ 15,2 mi e R$ 5,8 mi). A carta não explica a mudança dos valores.',
       fonte: linkPagina({ documentoId: relatorios['2026-09'], pagina: 11 }),
     },
     fatos: [

@@ -3,7 +3,7 @@
 A rota `/risco`, acessível pela página de devedores, combina duas camadas que não são somadas:
 
 - **Exposição por devedor**: relatório aceito mais recente da API, ordenado pelo valor informado, com instrumento, setor, região, garantias e página da fonte. Emissor só quando a conciliação é da mesma competência; não equivale a devedor. A API indisponível não é substituída por valores de demonstração.
-- **Casos documentados**: leitura manual das cartas de setembro e outubro de 2026 (Fundos.NET 1350030 e 1385016, p. 4), com a exposição da p. 11 de outubro. As datas são independentes. Não é o rol completo de provisionados (a carta de setembro conta seis casos e nomeia quatro) nem monitoramento judicial. Processos exigem número e tribunal confirmados antes de inserir links. As duas linhas da operação Consentini continuam separadas. A Portal Agro mostra a única linha de outubro (R$ 5,9 mi) e avisa que setembro imprimia duas (R$ 15,2 mi e R$ 5,8 mi), sem explicação na carta.
+- **Casos documentados**: leitura manual das cartas de setembro e outubro de 2026 (Fundos.NET 1350030 e 1385016, p. 4), com a exposição das pp. 11 e 12 de outubro. As datas são independentes. Não é o rol completo de provisionados (a carta de setembro conta seis casos e nomeia quatro) nem monitoramento judicial. Processos exigem número e tribunal confirmados antes de inserir links. As duas linhas da operação Consentini continuam separadas. A Portal Agro mostra as duas linhas de outubro (R$ 5,9 mi na p. 11 e R$ 0,8 mi na p. 12; R$ 6,7 mi somadas, como na tabela da API) e avisa que setembro também imprimia duas (R$ 15,2 mi e R$ 5,8 mi), sem explicação na carta para a mudança dos valores.
 
 ## Próxima etapa: sinais verificáveis
 
