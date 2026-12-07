@@ -356,7 +356,15 @@ svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity
   .site-nav{gap:0 var(--esp-3)}
   .site-nav .longo{display:none}
   .ancoras .as-of{display:none}
-  .ancoras ul{gap:var(--esp-4)}
+  /* Barra de âncoras do celular: mais curta (texto de 13 px, como a navegação do topo, e espaço menor), com sombra nas
+     bordas enquanto houver item escondido daquele lado (a sombra é fundo, nunca cobre o texto) e folga lateral para o
+     link em foco não encostar na borda. O respiro vertical evita que a rolagem horizontal corte o contorno do foco. */
+  .ancoras ul{gap:var(--esp-3);padding:3px var(--esp-1);margin:0 calc(-1 * var(--esp-1));scroll-padding-inline:var(--esp-6);
+    background:linear-gradient(to right,var(--cor-superficie) 30%,transparent) left/40px 100% no-repeat local,
+      linear-gradient(to left,var(--cor-superficie) 30%,transparent) right/40px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%,rgba(10,45,92,.28),transparent) left/12px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%,rgba(10,45,92,.28),transparent) right/12px 100% no-repeat scroll}
+  .ancoras a{font-size:var(--tam-13);padding:7px 0 5px}
   h1{font-size:var(--tam-24)}
   .indicadores{grid-template-columns:1fr 1fr}
   .indicadores dd{font-size:var(--tam-17);overflow-wrap:normal}
