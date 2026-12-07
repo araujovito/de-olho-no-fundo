@@ -1,0 +1,16 @@
+{
+  "criterio": "Critério de teste: inadimplência documentada ou vencido sem liquidação confirmada.",
+  "codigos": [
+    {
+      "codigo": "CRA099999ZZ",
+      "descricao": "CRA fictício dos testes.",
+      "criterios": ["VENCIDO_SEM_LIQUIDACAO_CONFIRMADA"],
+      "evidencia": "https://exemplo.invalid/evidencia",
+      "desde": "2026-11-18",
+      "origens": [
+        { "tipo": "CERTIFICADO", "idFundosNet": "77", "cnpj": "11111111000191", "nome": "Certificado de teste" },
+        { "tipo": "FUNDO", "cnpj": "22222222000191", "nome": "Fundo de teste" }
+      ]
+    }
+  ]
+}

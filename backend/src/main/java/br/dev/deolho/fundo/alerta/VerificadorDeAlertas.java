@@ -1,0 +1,156 @@
+package br.dev.deolho.fundo.alerta;
+
+import br.dev.deolho.fundo.fundosnet.ClienteFundosNet;
+import br.dev.deolho.fundo.fundosnet.DocumentoListado;
+import java.io.IOException;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/**
+ * Lista os documentos de cada origem da lista de acompanhamento, baixa só os que ainda faltam verificar e grava, por
+ * documento e código, se o código aparece e onde.
+ *
+ * <p>O ritmo é o do {@link ClienteFundosNet} (uma chamada por vez, intervalo mínimo, espera crescente nas falhas),
+ * mais um teto de downloads por execução. Cada documento é gravado na sua própria transação: um download que falha
+ * não desfaz os anteriores e é tentado de novo na execução seguinte.
+ *
+ * <p>Não interpreta o documento: registra que o código foi citado, com o trecho literal. Se o trecho fala de
+ * pagamento, atraso ou liquidação é leitura de quem abre o documento.
+ */
+@Service
+public class VerificadorDeAlertas {
+    private static final Logger log = LoggerFactory.getLogger(VerificadorDeAlertas.class);
+    private final ClienteFundosNet cliente;
+    private final AlertasGravados gravados;
+    private final ListaDeAcompanhamento lista;
+    private final int limiteDownloads;
+
+    VerificadorDeAlertas(
+            ClienteFundosNet cliente,
+            AlertasGravados gravados,
+            ListaDeAcompanhamento lista,
+            ConfiguracaoAlertas.Propriedades propriedades) {
+        this.cliente = cliente;
+        this.gravados = gravados;
+        this.lista = lista;
+        this.limiteDownloads = propriedades.limiteDownloads();
+    }
+
+    /**
+     * @param listados          documentos devolvidos pelas listagens (somando as origens)
+     * @param pendentes         documentos com algum código ainda não verificado
+     * @param baixados          documentos baixados nesta execução
+     * @param doCache           documentos verificados a partir do texto já guardado, sem download
+     * @param adiados           pendentes deixados para a próxima execução por causa do limite de downloads
+     * @param falhas            listagens ou downloads que falharam (o motivo vai para o log)
+     * @param verificacoes      pares (documento, código) gravados nesta execução
+     * @param alertasNovos      desses pares, quantos têm o código citado
+     * @param statusAtualizados documentos já guardados cuja versão ou status mudou na listagem
+     */
+    public record Resumo(
+            int origens,
+            int listados,
+            int pendentes,
+            int baixados,
+            int doCache,
+            int adiados,
+            int falhas,
+            int verificacoes,
+            int alertasNovos,
+            int statusAtualizados) {
+        public boolean comFalhas() {
+            return falhas > 0;
+        }
+    }
+
+    public Resumo verificar() throws InterruptedException {
+        int origens = 0, listados = 0, pendentes = 0, baixados = 0, doCache = 0, adiados = 0, falhas = 0;
+        int verificacoes = 0, alertasNovos = 0, statusAtualizados = 0;
+        int downloads = 0;
+        for (var entrada : lista.porOrigem().entrySet()) {
+            var origem = entrada.getKey();
+            origens++;
+            List<DocumentoListado> documentos;
+            try {
+                documentos = cliente.listar(origem.fundosNet());
+            } catch (IOException e) {
+                // Sem a lista completa não se sabe o que é novo: a origem fica para a próxima execução
+                falhas++;
+                log.error(
+                        "Alertas: listagem de {} falhou: {}", origem.fundosNet().chave(), e.getMessage());
+                continue;
+            }
+            listados += documentos.size();
+            statusAtualizados += gravados.atualizarStatus(documentos, Instant.now());
+            var verificados = gravados.verificados(
+                    documentos.stream().map(DocumentoListado::id).toList());
+            var fila = SelecaoDeDocumentos.pendentes(documentos, entrada.getValue(), verificados);
+            pendentes += fila.size();
+            for (var p : fila) {
+                var id = p.documento().id();
+                var texto = gravados.texto(id);
+                if (texto.isPresent()) {
+                    doCache++;
+                } else if (downloads >= limiteDownloads) {
+                    adiados++;
+                    continue;
+                } else {
+                    downloads++;
+                    try {
+                        var arquivo = cliente.baixar(id);
+                        var extraido = TextoDoDocumento.extrair(arquivo.conteudo(), arquivo.formato());
+                        gravados.gravarDocumento(origem, p.documento(), arquivo, extraido);
+                        texto = Optional.of(extraido);
+                        baixados++;
+                    } catch (IOException e) {
+                        falhas++;
+                        log.error(
+                                "Alertas: documento {} ({}, {}) não verificado: {}",
+                                id,
+                                p.documento().categoria(),
+                                origem.fundosNet().chave(),
+                                e.getMessage());
+                        continue;
+                    }
+                }
+                for (var codigo : p.codigos()) {
+                    var ocorrencia = BuscaDeCodigo.procurar(texto.get(), codigo);
+                    if (!gravados.gravarVerificacao(id, codigo, ocorrencia, Instant.now())) continue;
+                    verificacoes++;
+                    if (ocorrencia.isPresent()) {
+                        alertasNovos++;
+                        log.info(
+                                "Alertas: documento {} ({} {}, entregue {}) cita {} {} vez(es): {}",
+                                id,
+                                p.documento().categoria(),
+                                p.documento().tipo(),
+                                p.documento().dataEntrega(),
+                                codigo,
+                                ocorrencia.get().ocorrencias(),
+                                ocorrencia.get().trecho());
+                    }
+                }
+            }
+        }
+        if (adiados > 0)
+            log.warn(
+                    "Alertas: {} documento(s) ficaram para a próxima execução (limite de {} downloads)",
+                    adiados,
+                    limiteDownloads);
+        return new Resumo(
+                origens,
+                listados,
+                pendentes,
+                baixados,
+                doCache,
+                adiados,
+                falhas,
+                verificacoes,
+                alertasNovos,
+                statusAtualizados);
+    }
+}

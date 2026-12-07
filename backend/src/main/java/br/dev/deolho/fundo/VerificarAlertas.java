@@ -1,0 +1,48 @@
+package br.dev.deolho.fundo;
+
+import br.dev.deolho.fundo.alerta.VerificadorDeAlertas;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+
+/**
+ * Comando manual ({@code --fundo.verificar-alertas=true}): procura os códigos da lista de acompanhamento nos
+ * documentos novos do Fundos.NET e grava um alerta para cada documento que cita um deles.
+ *
+ * <p>Rodar de novo é seguro: um documento já verificado não é baixado nem alertado outra vez. Termina com erro se
+ * alguma listagem ou download falhou, depois de verificar todo o resto.
+ */
+@Component
+@ConditionalOnProperty(name = "fundo.verificar-alertas", havingValue = "true")
+class VerificarAlertas implements ApplicationRunner {
+    private static final Logger log = LoggerFactory.getLogger(VerificarAlertas.class);
+    private final VerificadorDeAlertas verificador;
+
+    VerificarAlertas(VerificadorDeAlertas verificador) {
+        this.verificador = verificador;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) throws Exception {
+        var r = verificador.verificar();
+        log.info(
+                "Alertas: {} origem(ns), {} documentos listados, {} pendentes; baixados={}, do texto guardado={}, "
+                        + "adiados pelo limite={}, falhas={}; verificações gravadas={}, alertas novos={}, "
+                        + "status atualizados={}",
+                r.origens(),
+                r.listados(),
+                r.pendentes(),
+                r.baixados(),
+                r.doCache(),
+                r.adiados(),
+                r.falhas(),
+                r.verificacoes(),
+                r.alertasNovos(),
+                r.statusAtualizados());
+        if (r.comFalhas())
+            throw new IllegalStateException("verificação de alertas com " + r.falhas() + " falha(s); ver o log");
+    }
+}
