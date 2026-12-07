@@ -109,7 +109,7 @@ class ImportacaoCarteiraIT {
         banco.execute("truncate rastreabilidade_trimestral, linha_relatorio, relatorio_gerencial, documento_fundosnet, "
                 + "documento_fundosnet_divergente, "
                 + "verificacao_documento, "
-                + "carteira_cda, posicao_cda");
+                + "carteira_cda, posicao_cda, demonstracao_financeira cascade");
         FUNDOS_NET.pedidos.clear();
     }
 

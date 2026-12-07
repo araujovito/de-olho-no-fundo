@@ -13,8 +13,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
  * V17 numa base que já estava em V14 com conciliação gravada: o CHECK sem nome de V8 é achado no catálogo e trocado,
- * os pares existentes ficam com {@code motivo_historico} nulo e o novo estado só entra com motivo. Não depende de V15
- * nem V16 (que vêm de outros branches): a base vai de V14 direto para a última versão deste checkout.
+ * os pares existentes ficam com {@code motivo_historico} nulo e o novo estado só entra com motivo. A base vai de V14
+ * direto para a última versão: V15 (demonstração financeira), V16 (alertas) e V17, nesta ordem. Uma base vazia aplica
+ * todas na ordem.
  */
 @Testcontainers
 class MigracaoAtributosMudaramIT {
@@ -64,6 +65,11 @@ class MigracaoAtributosMudaramIT {
         assertThat(banco.queryForObject(
                         "select max(version::int) from flyway_schema_history where success", Integer.class))
                 .isGreaterThanOrEqualTo(17);
+        assertThat(banco.queryForList(
+                        "select version from flyway_schema_history where success and version::int > 14"
+                                + " order by installed_rank",
+                        String.class))
+                .startsWith("15", "16", "17");
 
         assertThat(banco.queryForList(
                         "select concordancia_historico from conciliacao_par order by ordem", String.class))
@@ -102,5 +108,32 @@ class MigracaoAtributosMudaramIT {
                 .hasMessageContaining("conciliacao_par_motivo_historico_so_com_atributos");
         assertThatThrownBy(() -> banco.update(PAR, versao, 6, "OUTRO", 6))
                 .hasMessageContaining("conciliacao_par_concordancia_historico_valida");
+    }
+
+    @Test
+    void baseVaziaAplicaTodasNaOrdem() {
+        // banco próprio: o outro teste deixa o primeiro em V17, e a V17 procura o CHECK pelo catálogo
+        try (var vazio = new PostgreSQLContainer<>("postgres:16-alpine")) {
+            vazio.start();
+            var resultado = Flyway.configure()
+                    .dataSource(vazio.getJdbcUrl(), vazio.getUsername(), vazio.getPassword())
+                    .locations("classpath:db/migration")
+                    .load()
+                    .migrate();
+            assertThat(resultado.success).isTrue();
+            var banco = new JdbcTemplate(
+                    new DriverManagerDataSource(vazio.getJdbcUrl(), vazio.getUsername(), vazio.getPassword()));
+            var versoes = banco.queryForList(
+                    "select version::int from flyway_schema_history where success and version is not null"
+                            + " order by installed_rank",
+                    Integer.class);
+            assertThat(versoes.subList(0, 16))
+                    .containsExactly(1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17); // não há V5
+            assertThat(banco.queryForObject(
+                            "select count(*) from information_schema.tables where table_name in"
+                                    + " ('demonstracao_financeira','alerta_documento','conciliacao_par')",
+                            Long.class))
+                    .isEqualTo(3);
+        }
     }
 }

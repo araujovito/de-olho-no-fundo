@@ -1,7 +1,8 @@
 # Consulta documental por código: RURA11
 
 A interface pesquisa **nove CRAs** da demonstração financeira do RURA11 de 30/06/2026.
-Os registros são transcrições revisadas, não extração automática de PDFs nem a carteira completa.
+Os registros são transcrições revisadas, não extração automática de PDFs nem a carteira completa. As fichas por
+código de todos os títulos da DF vêm da extração automática conferida (seção "A DF como terceira fonte de produção").
 
 | Código | Posição na DF | Nota de garantia | Devedor na DF |
 | --- | --- | --- | --- |
@@ -57,10 +58,11 @@ Os instrumentos não são tratados como o mesmo título nem somados como posiç�
 
 ## Ficha do CRA da Copagri (CRA022007KK)
 
-A rota `/credito/CRA022007KK` junta, por código, o que cada fonte diz do título e mostra a fonte de cada campo
-(`frontend/app/ficha-credito.mjs`). Não há migração nem rota nova na API. O que é documento público com o código
-fica transcrito no frontend. O que vem da CDA chega só pela API (`/exposicao/{competencia}`), que já aplica o sigilo
-da V12. Competência que a API não serve aparece como "não informado", sem valor.
+A rota `/credito/CRA022007KK` junta, por código, o que cada fonte diz do título e mostra a fonte de cada campo.
+Desde a importação da DF (seção seguinte), tudo o que vem da DF e da CDA chega por `/api/credito/CRA022007KK`. O
+`frontend/app/ficha-credito.mjs` guarda só o complemento curado de outros documentos: CNPJ da emissora, emissão e
+série, devedora atual e o fato relevante da Opea, além da lista de documentos revisados para a liquidação. Nenhum
+valor da DF ou da CDA fica no frontend, e um teste confere isso.
 
 - **Instrumento.** A [DF de 30/06/2026, posição 29][df23] registra Opea, a devedora "Copagri Comercial Paranaesnse Agrícola S.A."
   (grafia do documento), o vencimento em 18/11/2026 e R$ 12.305 mil, tanto em 2026 quanto em 2025. A [nota 29][df28]
@@ -81,10 +83,91 @@ da V12. Competência que a API não serve aparece como "não informado", sem val
   **vínculo provável**, com a confiança e a etapa da conciliação (alta, etapa 2), porque a CDA não traz código. Só
   entram as posições com o mesmo CNPJ de emissor e o mesmo vencimento da DF. A remuneração passa de 100% + 6,5 para
   100% + 13 em set/2026, e a quantidade também muda. A ficha não interpreta essa mudança. As linhas do relatório
-  gerencial se ligam pelo nome. Em set e out/2026 há uma segunda linha "Copagri" (R$ 0,1 mi, CDI + 0,00%, p. 12), que
+  gerencial são as do devedor que a conciliação ligou a essa posição (vínculo provável). Em set e out/2026 há uma segunda linha "Copagri" (R$ 0,1 mi, CDI + 0,00%, p. 12), que
   aparece separada e não é somada.
 - **Fora da ficha.** A ressalva do auditor na DF trata de fundos investidos, não deste CRA. O número do processo é o
   impresso pela emissora e não foi conferido no tribunal. Nenhum relatório gerencial cita a Copagri na p. 4.
+
+## A DF como terceira fonte de produção
+
+A demonstração financeira passou a ser lida pelo backend como a CDA e o relatório gerencial: guardada em
+`documento_fundosnet` com o hash, extraída por `carteira/demonstracao/ExtratorDemonstracaoFinanceira`, conferida e
+gravada nas tabelas da migração V15. Os nove títulos transcritos acima continuam na consulta de `/carteira`. As
+fichas de `/credito/{codigo}` cobrem todo CRA, CRI e CPR das tabelas da DF, e a lista fica em `/credito`.
+
+**O que é lido.** De cada linha das tabelas de composição da carteira (nota 5(d) CRA, 4(e) CRI, 5(c) CPR), o número na
+nota, o tipo, a securitizadora e o devedor como impressos, o código do ativo, o vencimento, o valor em R$ mil de cada
+exercício e o retângulo na página. Da nota com o mesmo número, o texto, as garantias listadas, a data de emissão e a
+taxa de aquisição. A garantia pode estar descrita, citada sem detalhe, declarada inexistente, em termos não reconhecidos
+ou sem nota localizada, e esses cinco estados ficam separados. Da nota de provisões (nota 21 na DF de jun/2026), cada
+item com "provisão para perdas" e montante: o total agregado como impresso, os códigos citados, o texto de cada
+subitem e o percentual **só quando a nota o imprime**. O agregado nunca é rateado.
+
+**DF de 30/06/2026 (Fundos.NET 1329258).** A leitura extrai 69 títulos (67 CRA, 1 CRI, 1 CPR), 69 notas localizadas e
+2 itens de provisão:
+
+- a) R$ 15.285 mil, citando 4JATOMZ4 e CRA02300GTM, com "provisão equivalente a aproximadamente 95,24%";
+- b) R$ 48.160 mil, com quatro subitens. Só o b.2 (CRA024002S4) imprime percentual, de 20%.
+
+As somas fecham exatamente com o total impresso: CRA 2026 é 988.593 − 48.160 = 940.433, CRA 2025 é 1.343.911 − 42.741 =
+1.301.170, e o CRI dá 10.691 e 15.422. A conferência por amostra contra o PDF (`DemonstracaoFinanceiraOficialTest`)
+cobre:
+
+- as linhas 1, 7, 29, 31, 32 e 67, o CRI e a CPR;
+- as notas 9, 29 e 34;
+- os dois itens de provisão.
+
+As linhas 31 e 32 contam porque a célula de quatro linhas da Tecnomyl não pode invadir a da Dacalda.
+
+**Quando a DF é recusada.** Ficam bloqueantes:
+
+- a data-base e o CNPJ impressos, conferidos com a listagem do Fundos.NET;
+- ao menos uma linha de título;
+- código legível e único por linha;
+- data em cada linha;
+- cada ano do cabeçalho igual à data-base ou ao comparativo;
+- soma das linhas mais a provisão igual ao total impresso, por tipo e exercício.
+
+Nota não localizada e provisão da tabela sem item de mesmo montante na nota ficam como informativas. A data-base vem
+do texto da DF ("Em 30 de junho de 2026 e 2025"), não de uma constante. Reimportar o mesmo arquivo com a mesma leitura
+não grava nada (`IGUAL`). Uma leitura diferente, por exemplo depois de corrigir o extrator, substitui a anterior
+(`ATUALIZADO`).
+
+**API.** `GET /api/credito` lista os títulos pela DF mais recente que traz cada código. `GET /api/credito/{codigo}`
+serve a ficha:
+
+- a linha de cada DF pelo código: vínculo `CONFIRMADO_POR_CODIGO`, com documento, página e retângulo;
+- a nota do título;
+- os itens de provisão que citam o código, com o subitem do código quando existe;
+- a posição da CDA, como **provável**;
+- a linha do relatório gerencial que a conciliação ligou a essa posição, também **provável**.
+
+Campo ausente é `null` e aparece como "não informado".
+
+**Ligação à CDA (`LigacaoDfCda`).** A CDA não imprime código, então a ligação é sempre provável e usa o motor de
+conciliação sem mudá-lo:
+
+- Na competência da data-base da DF, a âncora é a única posição de crédito (`TIT_AGRO_CRED_PRIV`, `DEMAIS_N_CODIF`)
+  com o mesmo vencimento e o mesmo valor ao R$ mil.
+- Nos outros trimestres vale a única posição com o mesmo vencimento e o mesmo CNPJ de emissor da âncora.
+- Duas candidatas dão `AMBIGUO`, sem escolha. Traço na DF dá `FORA_DA_CARTEIRA_NA_DF`. Sem âncora, dá `SEM_ANCORA`.
+
+Só entram competências com conciliação liberada para publicação ([sigilo-conciliacao.md](sigilo-conciliacao.md)).
+Em CRA022007KK, as quatro CDAs ligam (confiança alta, etapa 2). Em CRA021005QS, jun/2026 liga e os outros meses
+ficam ambíguos, porque há duas posições da VERT com o mesmo vencimento.
+
+**Frontend.** A ficha mantém os três estados com as mesmas regras de antes:
+
+- A inadimplência só aparece quando o texto da nota a afirma: "encontra-se inadimplente".
+- Recuperação judicial ou provisão não contam como inadimplência.
+- Vencimentos diferentes entre DFs não escolhem data.
+- A liquidação vencida sem fonte de pagamento fica "não confirmada".
+
+**Limites.**
+
+- A grafia é a do documento ("Paranaesnse", "Agronegocio S.A..").
+- A ficha mostra a garantia declarada, sem avaliá-la.
+- Um item de provisão com um único código citado é tratado como individualizado. Com vários, o valor do título fica nulo.
 
 [df22]: https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=22
 [df23]: https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=23

@@ -1,5 +1,7 @@
-// Ficha de um CRA por código: o que cada fonte diz do título, com rótulo e documento. Os três estados de crédito
-// (inadimplência, vencimento, liquidação) ficam em linhas próprias. Valores da CDA só chegam pela API.
+// Ficha de um título por código, para todo CRA, CRI e CPR das demonstrações financeiras importadas: o que cada fonte
+// diz do título, com rótulo e documento. Tudo da DF e da CDA vem de /api/credito/{codigo}; o complemento curado
+// (ficha-credito.mjs) só acrescenta o que outros documentos dizem. Os três estados de crédito (inadimplência,
+// vencimento, liquidação) ficam em linhas próprias.
 import { notFound } from 'next/navigation';
 import Aviso from '../../componentes/Aviso';
 import Selo from '../../componentes/Selo';
@@ -7,35 +9,19 @@ import TabelaDados from '../../componentes/TabelaDados';
 import Moldura from '../../moldura';
 import { consultar } from '../../api.mjs';
 import { brl, dia } from '../../dados.mjs';
-import { competenciaValida, exposicaoValida, milhoes, normalizarExposicao, pontos } from '../../devedores.mjs';
-import { fichaDoCodigo, historico, hojeEmBrasilia, inadimplencia, instrumento, liquidacao, provisaoAtribuivel,
-  vencimento } from '../../ficha-credito.mjs';
+import { milhoes, pontos } from '../../devedores.mjs';
+import { codigoValido, fatos, fichaValida, historico, hojeEmBrasilia, inadimplencia, instrumento, liquidacao,
+  montarFicha, normalizarCodigo, provisaoAtribuivel, vencimento } from '../../ficha-credito.mjs';
 import { metadados } from '../../metadados.mjs';
 import { alertasDoCodigo } from '../../alertas.mjs';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }) {
-  const { codigo } = await params;
-  const ficha = fichaDoCodigo(codigo);
-  return metadados({ titulo: (ficha?.codigo ?? 'CRA') + ': ficha do título na carteira do RURA11',
+  const codigo = normalizarCodigo((await params).codigo);
+  return metadados({ titulo: (codigoValido(codigo) ? codigo : 'Título') + ': ficha do título na carteira do RURA11',
     descricao: 'Instrumento, emissora, devedora, garantias, valor por data-base e situação de crédito, cada campo com a fonte.',
-    caminho: '/credito/' + (ficha?.codigo ?? codigo) });
-}
-
-/** Uma exposição por relatório aceito; o que a API não serve fica marcado, sem valor. */
-async function carregarExposicoes() {
-  const lista = await consultar('/api/fundos/rura11/relatorios-gerenciais');
-  if (lista.modo !== 'api') return { modo: lista.modo, exposicoes: [] };
-  const meses = (Array.isArray(lista.dados) ? lista.dados : [])
-    .filter(r => r?.situacao === 'ACEITO' && competenciaValida(r.competencia)).map(r => r.competencia);
-  const respostas = await Promise.all(meses.map(m => consultar('/api/fundos/rura11/exposicao/' + m)));
-  return { modo: 'api', exposicoes: meses.map((m, i) => {
-    const r = respostas[i];
-    const valida = r.modo === 'api' && exposicaoValida(r.dados);
-    return { competencia: m, modo: valida ? 'api' : (r.modo === 'api' ? 'erro' : r.modo),
-      exposicao: valida ? normalizarExposicao(r.dados) : null };
-  }) };
+    caminho: '/credito/' + encodeURIComponent(codigo) });
 }
 
 const Fonte = ({ f, children }) => f?.fonte
@@ -44,21 +30,27 @@ const Fonte = ({ f, children }) => f?.fonte
 
 const rotulosVinculo = {
   POR_CODIGO: 'Pelo código', NOME_NO_RELATORIO: 'Nome no relatório', PROVAVEL: 'Provável (conciliação)',
-  DEVEDOR_SEM_TITULO: 'Mesmo devedor, outro título', NAO_SERVIDO: 'Não informado',
+  NAO_SERVIDO: 'Não informado',
 };
-const rotulosOrigem = { DF: 'Demonstração financeira', CDA: 'CDA', RELATORIO: 'Relatório gerencial', API: 'API' };
+const rotulosOrigem = { DF: 'Demonstração financeira', CDA: 'CDA', RELATORIO: 'Relatório gerencial' };
 const confiancas = { ALTA: 'alta', MEDIA: 'média', BAIXA: 'baixa' };
+const garantias = {
+  SEM_DETALHE: 'A nota informa que há garantias, sem descrever quais',
+  SEM_GARANTIA_DECLARADA: 'A nota declara que a operação não conta com garantias',
+  NAO_RECONHECIDA: 'A nota fala de garantia em termos que a leitura não reconhece: ver o texto',
+};
 
 function valorDaLinha(l) {
   if (Number.isFinite(l.valor)) return brl.format(l.valor);
   if (Number.isFinite(l.valorMilhoes)) return milhoes(l.valorMilhoes);
+  if (l.impresso === '-') return '-';
   return 'Não informado';
 }
 
 function detalheDaLinha(l) {
-  if (l.origem === 'CDA') {
-    return [l.vinculo === 'PROVAVEL' ? 'Confiança ' + (confiancas[l.confianca] ?? 'não informada') + ' do motor, etapa '
-      + (l.etapa ?? '?') : 'Ligada ao devedor, mas com emissor ou vencimento diferente deste título',
+  if (l.origem === 'CDA' && l.vinculo === 'PROVAVEL') {
+    return ['Confiança ' + (confiancas[l.confianca] ?? 'não informada') + ' do par na conciliação, etapa ' + (l.etapa ?? '?')
+      + (l.motivoHistorico ? ' (histórico não confirma a continuidade: ' + l.motivoHistorico + ')' : ''),
       l.remuneracao && 'remuneração na CDA ' + l.remuneracao, l.detalhe].filter(Boolean).join(' · ');
   }
   if (l.origem === 'RELATORIO' && l.vinculo === 'NOME_NO_RELATORIO') {
@@ -66,6 +58,8 @@ function detalheDaLinha(l) {
   }
   return l.detalhe;
 }
+
+const porCento = n => n.toLocaleString('pt-BR') + '%';
 
 /** Documentos novos do Fundos.NET que citam o código. Mostra o trecho e o link; não diz se o título foi pago. */
 function SecaoAlertas({ codigo, a }) {
@@ -91,47 +85,64 @@ function SecaoAlertas({ codigo, a }) {
 }
 
 export default async function FichaDeCredito({ params }) {
-  const { codigo } = await params;
-  const ficha = fichaDoCodigo(codigo);
-  if (!ficha) notFound();
-  const base = instrumento(ficha);
-  const venc = vencimento(ficha, base);
+  const codigo = normalizarCodigo((await params).codigo);
+  if (!codigoValido(codigo)) notFound();
+  const resposta = await consultar('/api/credito/' + codigo);
+  if (resposta.modo === 'ausente') notFound();
+  const valida = resposta.modo === 'api' && fichaValida(resposta.dados);
+  if (!valida) {
+    return <Moldura>
+      <div className="produto"><p className="tipo">RURA11 · ficha de crédito por código</p><h1>{codigo}</h1></div>
+      <Aviso>{resposta.modo === 'sem-api' ? 'A API do projeto não está configurada aqui: a ficha vem da API.'
+        : 'Não foi possível consultar a API agora. Nada é mostrado no lugar.'}</Aviso>
+      <p><a href="/credito">Lista dos títulos das demonstrações financeiras</a></p>
+    </Moldura>;
+  }
+  const ficha = montarFicha(resposta.dados);
+  const { linha, nota } = instrumento(ficha);
+  const comp = ficha.complemento;
+  const venc = vencimento(ficha);
   const inad = inadimplencia(ficha);
   const liq = liquidacao(ficha, hojeEmBrasilia(), venc);
   const prov = provisaoAtribuivel(ficha);
-  const [{ modo, exposicoes }, consultaAlertas] = await Promise.all([carregarExposicoes(),
-    consultar('/api/alertas?codigo=' + encodeURIComponent(ficha.codigo))]);
-  const alertas = alertasDoCodigo(consultaAlertas, ficha.codigo);
-  const linhas = historico(ficha, exposicoes, base);
-  const { linha, garantia } = base;
+  const linhas = historico(ficha);
+  const registrados = fatos(ficha);
+  const daDf = { fonte: linha.fonte };
+  const chave = ficha.relatorio[0]?.chave;
+  const alertas = alertasDoCodigo(await consultar('/api/alertas?codigo=' + encodeURIComponent(ficha.codigo)), ficha.codigo);
   return <Moldura secoes={[['#instrumento', 'Instrumento'], ['#situacao', 'Situação de crédito'], ['#alertas', 'Documentos novos'], ['#historico', 'Histórico']]}>
     <div className="produto">
       <p className="tipo">RURA11 · ficha de crédito por código</p>
       <h1>{ficha.codigo}</h1>
-      <p>CRA da carteira do RURA11 cuja devedora a demonstração financeira identifica como {linha?.devedor ?? 'não informado'}.</p>
+      <p>{ficha.tipo} da carteira do RURA11 cuja devedora a demonstração financeira identifica como {linha.devedor ?? 'não informado'}.</p>
     </div>
-    <p><a href={'/carteira?codigo=' + ficha.codigo + '#credito'}>Consulta de CRA por código</a> · <a href={'/devedor/' + ficha.chaveDevedor}>Linha do tempo no relatório gerencial</a></p>
+    <p><a href="/credito">Todos os títulos das demonstrações financeiras</a> · <a href={'/carteira?codigo=' + ficha.codigo + '#credito'}>Consulta por código na carteira</a>
+      {chave && <> · <a href={'/devedor/' + chave}>Linha do tempo no relatório gerencial</a></>}</p>
 
     <section className="secao" id="instrumento" aria-labelledby="titulo-instrumento">
       <h2 id="titulo-instrumento">Instrumento</h2>
       <TabelaDados rotulo={'Instrumento ' + ficha.codigo}><tbody>
-        <tr><th scope="row">Código do ativo</th><td>{ficha.codigo}</td><td><Fonte f={linha && { fonte: linha.fonte }}>DF de {dia(linha?.dataBase)}, posição {linha?.nota}</Fonte></td></tr>
-        <tr><th scope="row">Emissão e série</th><td>{ficha.emissaoSerie.emissao}ª emissão, {ficha.emissaoSerie.serie.toLowerCase()}</td>
-          <td><Fonte f={ficha.emissaoSerie}>{ficha.emissaoSerie.documento}, {dia(ficha.emissaoSerie.data)}</Fonte></td></tr>
-        <tr><th scope="row">Emissora (securitizadora)</th><td>{linha?.emissor ?? 'Não informado'}</td>
-          <td><Fonte f={linha && { fonte: linha.fonte }}>DF de {dia(linha?.dataBase)}</Fonte>; CNPJ {ficha.emissora.cnpj} no <Fonte f={ficha.emissora}>fato relevante</Fonte></td></tr>
-        <tr><th scope="row">Devedora na DF</th><td>{linha?.devedor ?? 'Não informado'} <small>(grafia da fonte)</small></td>
-          <td><Fonte f={linha && { fonte: linha.fonte }}>DF de {dia(linha?.dataBase)}, posição {linha?.nota}</Fonte></td></tr>
-        <tr><th scope="row">Devedora na emissora</th><td>{ficha.devedoraAtual.texto}</td>
-          <td><Fonte f={ficha.devedoraAtual}>{ficha.devedoraAtual.documento}, {dia(ficha.devedoraAtual.data)}</Fonte></td></tr>
-        <tr><th scope="row">Garantias</th><td>{garantia?.tipos?.length ? garantia.tipos.join(' · ') : 'Não informado'}</td>
-          <td>{garantia ? <Fonte f={garantia}>DF, nota de garantias, item {garantia.nota}</Fonte> : 'Não informado'}</td></tr>
-        <tr><th scope="row">Emitido em · taxa de aquisição</th><td>{dia(ficha.aquisicao.emitidoEm)} · {ficha.aquisicao.taxa}</td>
-          <td><Fonte f={ficha.aquisicao}>DF, item {ficha.aquisicao.nota}</Fonte></td></tr>
-        <tr><th scope="row">Valor na data-base</th><td>{linha ? brl.format(linha.valor) : 'Não informado'} <small>(R$ mil na fonte, bruto: a provisão é linha separada)</small></td>
-          <td><Fonte f={linha && { fonte: linha.fonte }}>DF de {dia(linha?.dataBase)}</Fonte></td></tr>
+        <tr><th scope="row">Código do ativo</th><td>{ficha.codigo} <small>({ficha.tipo})</small></td>
+          <td><Fonte f={daDf}>DF de {dia(linha.dataBase)}, nota {linha.secao}, linha {linha.numero}, p. {linha.origem.pagina}</Fonte></td></tr>
+        {comp && <tr><th scope="row">Emissão e série</th><td>{comp.emissaoSerie.emissao}ª emissão, {comp.emissaoSerie.serie.toLowerCase()}</td>
+          <td><Fonte f={comp.emissaoSerie}>{comp.emissaoSerie.documento}, {dia(comp.emissaoSerie.data)}</Fonte></td></tr>}
+        <tr><th scope="row">Emissora</th><td>{linha.emissor ?? 'Não informado'} <small>(grafia da fonte)</small></td>
+          <td><Fonte f={daDf}>DF de {dia(linha.dataBase)}</Fonte>{comp && <>; CNPJ {comp.emissora.cnpj} no <Fonte f={comp.emissora}>fato relevante</Fonte></>}</td></tr>
+        <tr><th scope="row">Devedora na DF</th><td>{linha.devedor ?? 'Não informado'} <small>(grafia da fonte)</small></td>
+          <td><Fonte f={daDf}>DF de {dia(linha.dataBase)}, linha {linha.numero}</Fonte></td></tr>
+        {comp && <tr><th scope="row">Devedora na emissora</th><td>{comp.devedoraAtual.texto}</td>
+          <td><Fonte f={comp.devedoraAtual}>{comp.devedoraAtual.documento}, {dia(comp.devedoraAtual.data)}</Fonte></td></tr>}
+        <tr><th scope="row">Garantias</th><td>{!nota ? 'Não informado'
+          : nota.garantias.length ? nota.garantias.join(' · ') : garantias[nota.garantia] ?? 'Não informado'}</td>
+          <td>{nota ? <Fonte f={nota}>DF, nota {nota.numero}, p. {nota.origem.pagina}</Fonte> : 'Nota com o mesmo número não localizada'}</td></tr>
+        <tr><th scope="row">Emitido em · taxa de aquisição</th><td>{dia(nota?.emitidoEm)} · {nota?.taxaAquisicao ?? 'Não informado'}</td>
+          <td>{nota ? <Fonte f={nota}>DF, nota {nota.numero}</Fonte> : 'Não informado'}</td></tr>
+        <tr><th scope="row">Valor na data-base</th><td>{Number.isFinite(linha.valor) ? brl.format(linha.valor)
+          : linha.impresso === '-' ? '"-" na DF' : 'Não informado'} <small>(R$ mil na fonte: {linha.impresso ?? 'não informado'}; bruto, a provisão é linha separada)</small></td>
+          <td><Fonte f={daDf}>DF de {dia(linha.dataBase)}</Fonte></td></tr>
       </tbody></TabelaDados>
-      <p className="muted legenda">{ficha.emissaoSerie.ressalva} A garantia é a declarada na nota; vigência, suficiência e valor atual não são avaliados.</p>
+      <p className="muted legenda">{comp?.emissaoSerie.ressalva} A garantia é a declarada na nota; vigência, suficiência e valor atual não são avaliados.</p>
+      {nota && <details><summary>Texto da nota {nota.numero}, como impresso</summary><p className="legenda">{nota.texto}</p></details>}
     </section>
 
     <section className="secao" id="situacao" aria-labelledby="titulo-situacao">
@@ -140,36 +151,36 @@ export default async function FichaDeCredito({ params }) {
         e provisão não é inadimplência.</p>
       <TabelaDados rotulo="Situação de crédito por estado"><tbody>
         <tr><th scope="row">Inadimplência</th><td><Selo tipo={inad.estado === 'DOCUMENTADA' ? 'marca' : 'ausente'}>{inad.rotulo}</Selo>
-          {inad.fontes.map(f => <span key={f.fonte}> {f.texto}</span>)}</td>
-          <td>{inad.fontes.length ? inad.fontes.map(f => <Fonte key={f.fonte} f={f}>DF de {dia(f.dataBase)}, {f.item}</Fonte>) : 'Nenhuma fonte revisada afirma'}</td></tr>
-        <tr><th scope="row">Vencimento</th><td><Selo>{venc.rotulo}</Selo> {dia(venc.data)}</td>
-          <td>{venc.fontes.map(f => <Fonte key={f.fonte} f={f}>DF de {dia(f.dataBase)}, {f.item.toLowerCase()}</Fonte>)}</td></tr>
+          {inad.fontes.map(f => <span key={f.fonte + f.item}> {f.texto}</span>)}</td>
+          <td>{inad.fontes.length ? inad.fontes.map(f => <Fonte key={f.fonte + f.item} f={f}>DF de {dia(f.dataBase)}, {f.item}</Fonte>) : 'Nenhuma fonte lida afirma'}</td></tr>
+        <tr><th scope="row">Vencimento</th><td><Selo>{venc.rotulo}</Selo> {venc.data ? dia(venc.data) : venc.fontes.map(f => dia(f.data)).join(' · ')}</td>
+          <td>{venc.fontes.map(f => <Fonte key={f.fonte + f.dataBase} f={f}>{f.documento}, {f.item.toLowerCase()}</Fonte>)}</td></tr>
         <tr><th scope="row">Liquidação</th><td><Selo tipo={liq.estado === 'CONFIRMADA' ? 'marca' : 'ausente'}>{liq.rotulo}</Selo>
-          {liq.estado === 'NAO_CONFIRMADA' && <span> Venceu em {dia(liq.vencidoEm)} e nenhum documento revisado até {dia(liq.revisadoEm)} registra o pagamento.
+          {liq.estado === 'NAO_CONFIRMADA' && <span> Venceu em {dia(liq.vencidoEm)} e nenhum documento lido{liq.revisadoEm ? ' até ' + dia(liq.revisadoEm) : ''} registra o pagamento.
             Isso não afirma que o pagamento deixou de ocorrer.</span>}</td>
-          <td>{liq.estado === 'NAO_CONFIRMADA' ? 'Revisados: ' + liq.documentosRevisados.join('; ') : liq.fontes.map(f => <Fonte key={f.fonte} f={f} />)}</td></tr>
+          <td>{liq.estado === 'NAO_CONFIRMADA' ? 'Lidos: ' + liq.documentosRevisados.join('; ') : liq.fontes.map(f => <Fonte key={f.fonte} f={f} />)}</td></tr>
         <tr><th scope="row">Provisão atribuível</th><td><Selo tipo="ausente">{prov.rotulo}</Selo>
-          {prov.estado === 'NAO_INDIVIDUALIZADA' && <span> A nota cita o código entre {prov.quantidadeDeCodigos} CRAs ({prov.nota.codigos.join(', ')}) e informa só o
-            total agregado de {brl.format(prov.totalDaNota)} para os quatro. O valor deste título não é informado, e não é zero.</span>}
-          {prov.estado === 'INDIVIDUALIZADA' && <span> {brl.format(prov.valor)}</span>}</td>
-          <td>{prov.nota ? <Fonte f={prov.nota}>DF de {dia(prov.nota.dataBase)}, {prov.nota.item}</Fonte> : 'Não informado'}</td></tr>
+          {prov.estado === 'NAO_INDIVIDUALIZADA' && <span> A nota cita o código entre {prov.quantidadeDeCodigos} títulos ({prov.nota.codigosCitados.join(', ')}) e informa só o
+            total agregado de {Number.isFinite(prov.totalDaNota) ? brl.format(prov.totalDaNota) : 'valor não informado'}. O valor deste título não é informado, e não é zero.</span>}
+          {prov.estado === 'INDIVIDUALIZADA' && <span> {brl.format(prov.valor)}</span>}
+          {prov.percentual !== null && prov.percentual !== undefined && <span> Percentual impresso na nota: {porCento(prov.percentual)} («{prov.percentualImpresso}»), sem valor calculado aqui.</span>}</td>
+          <td>{prov.nota ? <Fonte f={prov.nota}>DF de {dia(prov.nota.dataBase)}, {prov.nota.item}</Fonte> : prov.dataBase ? 'DF de ' + dia(prov.dataBase) + ', nota de provisões' : 'Não informado'}</td></tr>
       </tbody></TabelaDados>
-      <h3>Fatos registrados</h3>
-      <ul>{ficha.eventos.map(e => <li key={e.fonte + e.tipo}>
+      {registrados.length > 0 && <><h3>Fatos registrados</h3>
+      <ul>{registrados.map(e => <li key={e.fonte + e.item}>
         <Fonte f={e}>{e.documento}, {dia(e.dataBase ?? e.data)}</Fonte>{' ('}{e.item}{'): '}{e.texto}
-      </li>)}</ul>
-      <p className="muted legenda">O número do processo é o impresso pela emissora; não foi conferido no tribunal.</p>
+      </li>)}</ul></>}
+      {comp && <p className="muted legenda">O número do processo é o impresso pela emissora; não foi conferido no tribunal.</p>}
     </section>
 
     <SecaoAlertas codigo={ficha.codigo} a={alertas} />
 
     <section className="secao" id="historico" aria-labelledby="titulo-historico">
       <h2 id="titulo-historico">Histórico por data-base</h2>
-      <p className="muted">Cada linha diz de onde vem e como se liga ao título. A CDA não traz o código: a posição aparece como
-        vínculo provável, com a confiança da conciliação. A linha do relatório gerencial é ligada pelo nome do devedor.
-        Valores de fontes diferentes não são somados nem substituídos.</p>
-      {modo !== 'api' && <Aviso>{modo === 'sem-api' ? 'A API do projeto não está configurada aqui: só as linhas da demonstração financeira aparecem.'
-        : 'Não foi possível consultar a API agora: só as linhas da demonstração financeira aparecem.'}</Aviso>}
+      <p className="muted">Cada linha diz de onde vem e como se liga ao título. A CDA e o relatório gerencial não trazem o código:
+        a posição da CDA aparece como vínculo provável (mesmo vencimento e valor da DF na data-base; nos outros trimestres,
+        mesmo vencimento e emissor) e a linha do relatório é a que a conciliação ligou a essa posição. Valores de fontes
+        diferentes não são somados nem substituídos.</p>
       <TabelaDados rotulo="Histórico do título por data-base" densa>
         <thead><tr><th scope="col" className="fixa">Data-base</th><th scope="col">Fonte</th><th scope="col">Vínculo com o código</th>
           <th scope="col" className="numero">Valor</th><th scope="col">Detalhe</th><th scope="col">Documento</th></tr></thead>
@@ -182,7 +193,8 @@ export default async function FichaDeCredito({ params }) {
           <td>{l.fonte ? <a href={l.fonte} target="_blank" rel="noreferrer">{l.documentoId ? 'Fundos.NET ' + l.documentoId : 'Abrir'}</a> : 'Não informado'}</td>
         </tr>)}</tbody>
       </TabelaDados>
-      <p className="muted legenda">Valor da posição do fundo, não saldo da emissão. O relatório gerencial imprime R$ milhões com uma casa; DF e CDA, em reais.</p>
+      <p className="muted legenda">Valor da posição do fundo, não saldo da emissão. O relatório gerencial imprime R$ milhões com uma casa; a DF, R$ mil; a CDA, reais.
+        CDA só das competências com conciliação liberada para publicação.</p>
     </section>
   </Moldura>;
 }

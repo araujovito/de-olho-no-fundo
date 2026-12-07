@@ -1,0 +1,527 @@
+{
+  "codigo" : "CRA024002S4",
+  "tipo" : "CRA",
+  "aviso" : "Demonstração Financeira (DF): confirmado pelo código impresso. CDA e Relatório Gerencial não imprimem o código: a posição da CDA é provável (mesmo vencimento e mesmo valor ao R$ mil da DF na data-base; nos outros meses, mesmo vencimento e mesmo emissor), e a linha do relatório é a que a conciliação ligou a essa posição. Valores da DF em R$ mil, como impressos; nulo é \"não informado\".",
+  "demonstracoes" : [ {
+    "dataBase" : "2026-06-30",
+    "documento" : {
+      "descricao" : "Demonstrações Financeiras auditadas (PDF) entregues no Fundos.NET",
+      "documentoId" : 1329258,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+      "competencia" : "2026-06",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-09-27T00:30:00Z",
+      "coletadoEm" : "2026-12-07T22:09:35Z",
+      "arquivoSha256" : "182c85467b69840336327692ab501c352967dbe6ce2dae956a82bc1969bfb464"
+    },
+    "vinculo" : "CONFIRMADO_POR_CODIGO",
+    "tipo" : "CRA",
+    "secao" : "5(d)",
+    "numero" : 1,
+    "emissor" : "Canal Companhia de",
+    "devedor" : "Pessoa Física",
+    "vencimento" : "2030-05-06",
+    "vencimentoImpresso" : "06/05/2030",
+    "valores" : [ {
+      "exercicio" : "2026-06-30",
+      "valorMil" : 72218,
+      "valor" : 72218000,
+      "impresso" : "72.218"
+    }, {
+      "exercicio" : "2025-06-30",
+      "valorMil" : 60033,
+      "valor" : 60033000,
+      "impresso" : "60.033"
+    } ],
+    "origem" : {
+      "documentoId" : 1329258,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+      "pagina" : 22,
+      "x0" : 48.181213,
+      "y0" : 337.45602,
+      "x1" : 541.8959,
+      "y1" : 342.90237
+    },
+    "nota" : {
+      "numero" : 1,
+      "origem" : {
+        "documentoId" : 1329258,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+        "pagina" : 25
+      },
+      "texto" : "1. O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Aval; e (ii) Alienação Fiduciária. O CRA foi emitido em 12/03/2024, sendo adquirido pelo Fundo com a taxa CDI + 4,80%.",
+      "garantia" : "DESCRITA",
+      "garantias" : [ "Aval", "Alienação Fiduciária" ],
+      "emitidoEm" : "2024-03-12",
+      "taxaAquisicao" : "CDI + 4,80%"
+    }
+  } ],
+  "provisoes" : [ {
+    "dataBase" : "2026-06-30",
+    "documentoId" : 1329258,
+    "nota" : 21,
+    "item" : "b",
+    "origem" : {
+      "documentoId" : 1329258,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+      "pagina" : 61
+    },
+    "totalMil" : 48160,
+    "texto" : "Em 30/06/2026 está registrado no Balanço Patrimonial provisão para perdas de Certificados de Recebíveis do Agronegócio - CRA no montante de R$ (48.160), decorrente dos CRAs:",
+    "codigosCitados" : [ "CRA023006BT", "CRA024002S4", "CRA0240058Y", "CRA022007KK" ],
+    "percentualDoItem" : null,
+    "percentualDoItemImpresso" : null,
+    "subitem" : {
+      "rotulo" : "b.2",
+      "texto" : "CRA024002S4 - O produtor rural solicitou recuperação judicial/proteção contra credores. A provisão foi definida considerando as garantias da operação, especialmente alienação fiduciária de imóveis rurais. O comitê de apreçamento adotou provisão de 20%, baseada na cobertura das garantias existentes.",
+      "percentual" : 20,
+      "percentualImpresso" : "provisão de 20%",
+      "origem" : {
+        "documentoId" : 1329258,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+        "pagina" : 62
+      }
+    },
+    "aviso" : "Montante agregado do item, como impresso. Quando a nota não individualiza, o valor deste título não é informado: não é zero e não é uma fração do total."
+  } ],
+  "cda" : [ {
+    "competencia" : "2025-12",
+    "vinculo" : "PROVAVEL",
+    "estado" : "PROVAVEL",
+    "regra" : "VENCIMENTO_E_EMISSOR_DA_ANCORA",
+    "candidatos" : 1,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1078776,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+      "competencia" : "2025-12",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-01-12T12:19:00Z",
+      "coletadoEm" : "2026-12-05T12:11:52.185502Z",
+      "arquivoSha256" : "2cdd4c7c5671e5991bad390aa4dcc9d854dd2550381b33620d401e87a6b8bb14"
+    },
+    "posicao" : {
+      "ordem" : 32,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[15]",
+      "bloco" : "TIT_AGRO_CRED_PRIV",
+      "descricao" : null,
+      "emissorDeclarado" : {
+        "cnpj" : "41811375000119",
+        "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+      },
+      "cnpjFundoInvestido" : null,
+      "vencimento" : "2030-05-06",
+      "remuneracao" : "OUT 100% + 4,8%",
+      "valor" : 6.607067137E7,
+      "percentualPl" : 4.0059,
+      "documentoId" : 1078776,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+      "situacao" : "PAR",
+      "par" : 3,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    },
+    "emissorDeclarado" : {
+      "cnpj" : "41811375000119",
+      "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+    },
+    "par" : {
+      "ordem" : 3,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
+      "linhas" : [ {
+        "ordem" : 3,
+        "devedor" : "Consentini",
+        "setor" : "Produtor Rural - Grãos e Pecuária",
+        "regiao" : "GO - TO",
+        "garantia" : "AF Terras",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 4.8,
+        "valorMilhoes" : 66.1,
+        "percentualPl" : 4.0,
+        "origem" : {
+          "documentoId" : 1082759,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+          "pagina" : 11,
+          "x0" : 16.08,
+          "y0" : 200.68001,
+          "x1" : 528.0301,
+          "y1" : 204.70001
+        },
+        "situacao" : "PAR",
+        "par" : 3,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ]
+    }
+  }, {
+    "competencia" : "2026-03",
+    "vinculo" : "PROVAVEL",
+    "estado" : "PROVAVEL",
+    "regra" : "VENCIMENTO_E_EMISSOR_DA_ANCORA",
+    "candidatos" : 1,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1157777,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157777",
+      "competencia" : "2026-03",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-04-09T17:23:00Z",
+      "coletadoEm" : "2026-12-05T12:11:57.509358Z",
+      "arquivoSha256" : "606a6f4a94ca9d6737a40eaf542dc77669e8e731a30a8e7bbf7b0bb0f8c830e0"
+    },
+    "posicao" : {
+      "ordem" : 50,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]",
+      "bloco" : "TIT_AGRO_CRED_PRIV",
+      "descricao" : null,
+      "emissorDeclarado" : {
+        "cnpj" : "41811375000119",
+        "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+      },
+      "cnpjFundoInvestido" : null,
+      "vencimento" : "2030-05-06",
+      "remuneracao" : "OUT 100% + 4,8%",
+      "valor" : 6.910607016E7,
+      "percentualPl" : 4.1846,
+      "documentoId" : 1157777,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157777",
+      "situacao" : "PAR",
+      "par" : 3,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    },
+    "emissorDeclarado" : {
+      "cnpj" : "41811375000119",
+      "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+    },
+    "par" : {
+      "ordem" : 3,
+      "etapa" : 1,
+      "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
+      "linhas" : [ {
+        "ordem" : 3,
+        "devedor" : "Consentini",
+        "setor" : "Produtor Rural - Grãos e Pecuária",
+        "regiao" : "GO - TO",
+        "garantia" : "AF Terras",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 4.8,
+        "valorMilhoes" : 69.1,
+        "percentualPl" : 4.2,
+        "origem" : {
+          "documentoId" : 1164713,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1164713",
+          "pagina" : 11,
+          "x0" : 16.656,
+          "y0" : 200.68001,
+          "x1" : 525.2796,
+          "y1" : 204.70001
+        },
+        "situacao" : "PAR",
+        "par" : 3,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ]
+    }
+  }, {
+    "competencia" : "2026-06",
+    "vinculo" : "PROVAVEL",
+    "estado" : "PROVAVEL",
+    "regra" : "VENCIMENTO_E_VALOR_NA_DATA_BASE_DA_DF",
+    "candidatos" : 1,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1243612,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1243612",
+      "competencia" : "2026-06",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-07-10T14:49:00Z",
+      "coletadoEm" : "2026-12-05T12:12:02.850109Z",
+      "arquivoSha256" : "22cf1616ea5a3104c73e9e03cbaaa46f78664471c6e97e6eafb4f6e912de42cb"
+    },
+    "posicao" : {
+      "ordem" : 54,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[34]",
+      "bloco" : "TIT_AGRO_CRED_PRIV",
+      "descricao" : null,
+      "emissorDeclarado" : {
+        "cnpj" : "41811375000119",
+        "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+      },
+      "cnpjFundoInvestido" : null,
+      "vencimento" : "2030-05-06",
+      "remuneracao" : "OUT 100% + 4,8%",
+      "valor" : 7.221840139E7,
+      "percentualPl" : 4.3756,
+      "documentoId" : 1243612,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1243612",
+      "situacao" : "SOBRA",
+      "par" : null,
+      "motivoSobra" : "SEM_LINHA_NAS_TOLERANCIAS",
+      "detalheSobra" : "nenhuma linha do relatório coube nas regras das cinco etapas"
+    },
+    "emissorDeclarado" : {
+      "cnpj" : "41811375000119",
+      "nome" : "CANAL COMPANHIA DE SECURITIZACAO"
+    },
+    "par" : null
+  }, {
+    "competencia" : "2026-09",
+    "vinculo" : "SEM_VINCULO",
+    "estado" : "SEM_POSICAO",
+    "regra" : "VENCIMENTO_E_EMISSOR_DA_ANCORA",
+    "candidatos" : 0,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1348746,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+      "competencia" : "2026-09",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-10-14T15:37:00Z",
+      "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+      "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+    },
+    "posicao" : null,
+    "emissorDeclarado" : null,
+    "par" : null
+  } ],
+  "relatorio" : [ {
+    "vinculo" : "PROVAVEL",
+    "chave" : "consentini",
+    "nome" : "Consentini",
+    "pontos" : [ {
+      "competencia" : "2025-12",
+      "situacao" : "PRESENTE",
+      "valorMilhoes" : 66.1,
+      "percentualPl" : 4.0,
+      "linhas" : [ {
+        "ordem" : 3,
+        "devedor" : "Consentini",
+        "setor" : "Produtor Rural - Grãos e Pecuária",
+        "regiao" : "GO - TO",
+        "garantia" : "AF Terras",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 4.8,
+        "valorMilhoes" : 66.1,
+        "percentualPl" : 4.0,
+        "origem" : {
+          "documentoId" : 1082759,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+          "pagina" : 11,
+          "x0" : 16.08,
+          "y0" : 200.68001,
+          "x1" : 528.0301,
+          "y1" : 204.70001
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "competencia" : "2025-12",
+        "versao" : 2,
+        "status" : "AC",
+        "entregueEm" : "2026-01-14T22:15:00Z",
+        "coletadoEm" : "2026-12-05T12:11:54.917779Z",
+        "arquivoSha256" : "a76a7e704fdfed01306df9917e0a4bf8a9f00292a5da524427aa554e4fd67b68"
+      },
+      "motivo" : null
+    }, {
+      "competencia" : "2026-01",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-02",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-03",
+      "situacao" : "PRESENTE",
+      "valorMilhoes" : 69.1,
+      "percentualPl" : 4.2,
+      "linhas" : [ {
+        "ordem" : 3,
+        "devedor" : "Consentini",
+        "setor" : "Produtor Rural - Grãos e Pecuária",
+        "regiao" : "GO - TO",
+        "garantia" : "AF Terras",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 4.8,
+        "valorMilhoes" : 69.1,
+        "percentualPl" : 4.2,
+        "origem" : {
+          "documentoId" : 1164713,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1164713",
+          "pagina" : 11,
+          "x0" : 16.656,
+          "y0" : 200.68001,
+          "x1" : 525.2796,
+          "y1" : 204.70001
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1164713,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1164713",
+        "competencia" : "2026-03",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-04-15T22:34:00Z",
+        "coletadoEm" : "2026-12-05T12:12:00.259533Z",
+        "arquivoSha256" : "86db4ef9ada28a441ab42dba8e7a0c38f5ca6a86b111d9417c38dd1fafde671a"
+      },
+      "motivo" : null
+    }, {
+      "competencia" : "2026-04",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-05",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-06",
+      "situacao" : "PRESENTE",
+      "valorMilhoes" : 75.8,
+      "percentualPl" : 4.6,
+      "linhas" : [ {
+        "ordem" : 2,
+        "devedor" : "Consentini",
+        "setor" : "Produtor Rural - Grãos e Pecuária",
+        "regiao" : "GO - TO",
+        "garantia" : "AF Terras",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 4.8,
+        "valorMilhoes" : 75.8,
+        "percentualPl" : 4.6,
+        "origem" : {
+          "documentoId" : 1244447,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1244447",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 178.08998,
+          "x1" : 525.433,
+          "y1" : 182.10999
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1244447,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1244447",
+        "competencia" : "2026-06",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-07-10T22:24:00Z",
+        "coletadoEm" : "2026-12-05T12:12:05.73172Z",
+        "arquivoSha256" : "c2f8c5c0caee77bbb18d75fafdba68e383383c79238cf54c7e88b2700b5a2d1e"
+      },
+      "motivo" : null
+    }, {
+      "competencia" : "2026-07",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-08",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-09",
+      "situacao" : "AUSENTE",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      },
+      "motivo" : "o devedor não está na tabela de devedores do relatório deste mês"
+    }, {
+      "competencia" : "2026-10",
+      "situacao" : "AUSENTE",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1385016,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1385016",
+        "competencia" : "2026-10",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-11-13T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:05:40.02285Z",
+        "arquivoSha256" : "00e7d35cca28fa8bb1b5bb33953351c02040be588083abf7ba2d10370c4711a4"
+      },
+      "motivo" : "o devedor não está na tabela de devedores do relatório deste mês"
+    } ]
+  } ]
+}

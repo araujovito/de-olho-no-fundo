@@ -46,6 +46,7 @@ class CarteiraApiIT {
 
     @BeforeEach
     void gravarCarteiras() {
+        banco.execute("truncate demonstracao_financeira cascade");
         banco.update("delete from posicao_cda");
         banco.update("delete from carteira_cda");
         banco.update("delete from verificacao_documento");

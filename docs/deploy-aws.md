@@ -315,23 +315,73 @@ Feita pelo Run Command do SSM, nesta ordem, com o site no ar:
    Resultado igual ao uso local: 307 companhias, ITR 903/918/918/889 trimestres (2023 a 2026), IPE 6.662/6.398/5.843.
 5. Invalidação `/*` no CloudFront: a `/sobre` e as imagens de `/og/` estavam em cache com o nome antigo.
 
-### Pendente: continuidade do crédito na conciliação (migração V17)
+### Próxima atualização: V15, V16 e V17 numa sequência só
 
-Branch `feat/confianca-conciliacao` ([conciliacao.md](conciliacao.md#atributos-do-título-continuidade-do-crédito)).
-V17 só mexe em `conciliacao_par` e não depende de V15 nem de V16; com as três no mesmo merge, o Flyway aplica na
-ordem V15, V16, V17. Uma base local que já tenha V17 e ainda não tenha V15/V16 recusa as duas como fora de ordem:
-recriar essa base ou aplicar na ordem.
+Esta atualização traz três migrações independentes, que o Flyway aplica nesta ordem na mesma subida:
 
-1. Backup antes da migração (como acima).
-2. `git pull --ff-only` e `docker compose up -d --build --wait`: o Flyway aplica V17. Os pares já gravados ficam com
-   `motivo_historico` nulo e a concordância antiga; nada muda na API até o passo 3.
-3. Reconciliar, sem ir à rede: `./scripts/importar-conciliacao.sh`. A regra da versão cita as tolerâncias novas, então
-   os quatro trimestres ganham versão nova; só a Copagri de set/2026 muda (confirma/alta → atributos mudaram/média,
-   com o motivo).
-4. Refazer o look-through com `FUNDO_LOOKTHROUGH_DADOS=/opt/deolhofundo-dados/fundosnet` (a versão do look-through
-   por devedor aponta para a versão da conciliação; `lookthrough_devedor_versao.conciliacao_versao_id`) e o
-   comparador, como no passo 3 da atualização de 06/12/2026.
-5. Publicar o frontend (rótulo do estado novo na tabela de devedores) e invalidar `/*` no CloudFront.
+- **V15:** demonstração financeira e `/api/credito` ([evidencias-credito.md](evidencias-credito.md)).
+- **V16:** alertas por código ([alertas.md](alertas.md)).
+- **V17:** continuidade do crédito na conciliação, com o estado ATRIBUTOS_MUDARAM ([conciliacao.md](conciliacao.md#atributos-do-título-continuidade-do-crédito)).
+
+Uma base que já tenha V17 e ainda não tenha V15 ou V16 recusa essas duas como fora de ordem: recriar a base ou
+aplicar na ordem. O deploy automático (abaixo), quando ligado, faz o backup e os passos 1 e 2. Os passos 3 a 7 são
+cargas e continuam manuais.
+
+Pelo Session Manager, na instância, sempre nesta ordem:
+
+```sh
+sudo -i
+cd /opt/deolhofundo
+# 1. backup antes das migrações
+docker compose exec -T postgres pg_dump -U fundo -d fundos -Fc > /root/fundos-$(date +%F)-antes-v15-v17.dump
+# 2. código novo; o Flyway aplica V15, V16 e V17 na subida da API
+git pull --ff-only
+docker compose up -d --build --wait
+docker image prune -f
+# 3. baixar a DF de 30/06/2026 (consulta ao Fundos.NET; ela ainda não está no diretório da coleta)
+cli() { docker compose run --rm --no-deps -v /opt/deolhofundo-dados/fundosnet:/dados --entrypoint java backend \
+  -Dloader.main=br.dev.deolho.fundo.lookthrough.ColetaLookThroughCli -cp /app/app.jar \
+  org.springframework.boot.loader.launch.PropertiesLauncher "$@"; }
+cli baixar /dados 42479593000160 1329258     # grava 42479593000160/1329258.pdf e a linha no manifesto.tsv
+# 4. importar a DF (não vai à rede)
+FUNDO_DF_DADOS=/opt/deolhofundo-dados/fundosnet ./scripts/importar-demonstracao-financeira.sh
+# 5. reconciliar (regra da V17), depois o look-through, depois o comparador; nenhum vai à rede
+./scripts/importar-conciliacao.sh
+FUNDO_LOOKTHROUGH_DADOS=/opt/deolhofundo-dados/fundosnet ./scripts/importar-lookthrough.sh
+docker compose run --rm --no-deps backend --spring.main.web-application-type=none --fundo.importar-comparador=true
+# 6. alertas por código (consulta ao Fundos.NET)
+./scripts/verificar-alertas.sh
+```
+
+7. Invalidar `/*` no CloudFront.
+
+**Passo 4, a DF (V15)**
+
+- **Saída esperada:** `DF 1329258 (2026-06-30): NOVO, 69 títulos, 2 itens de provisão; todas as verificações
+  aprovadas`.
+- **Se a DF for recusada,** o comando termina com erro e nada é gravado nas tabelas `df_*`. A verificação que falhou
+  fica em `verificacao_documento`.
+- **Rodar de novo** responde `IGUAL` e não duplica nada. Sem `FUNDO_DF_DADOS`, o script relê só as DFs já guardadas
+  no banco.
+- **Conferência:** `docker compose exec -T backend wget -qO- http://127.0.0.1:8080/api/credito/CRA022007KK` e a
+  página `/credito` no site.
+
+**Passo 5, a conciliação (V17)**
+
+- V17 só mexe em `conciliacao_par`. Até a reconciliação, os pares já gravados ficam com `motivo_historico` nulo e a
+  concordância antiga.
+- A regra da versão cita as tolerâncias novas, então os quatro trimestres ganham versão nova. Só a Copagri de
+  set/2026 muda: de confirma/alta para atributos mudaram/média, com o motivo.
+- O look-through vem depois porque a versão do look-through por devedor aponta para a versão da conciliação
+  (`lookthrough_devedor_versao.conciliacao_versao_id`). O comparador vem por último.
+- A ligação da DF à CDA (`/api/credito`) é calculada na consulta, sobre as conciliações liberadas. Ela não precisa de
+  reimportação, e a ordem entre os passos 4 e 5 não altera o resultado. Depois do passo 5, a ficha da Copagri mostra
+  set/2026 com confiança média e o motivo.
+
+**Passo 6, os alertas (V16)**
+
+O resultado aparece em `/api/alertas` e na seção "Documentos novos" da ficha por código.
+
 
 Backup manual do banco, guardado fora da instância pelo dono:
 

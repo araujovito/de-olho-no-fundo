@@ -80,6 +80,7 @@ class DocumentosDeOrigem {
         return switch (tipo) {
             case "Relatório Gerencial" -> "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET";
             case "Composição da Carteira (CDA)" -> "CDA (Composição da Carteira, XML) entregue no Fundos.NET";
+            case "Demonstrações Financeiras" -> "Demonstrações Financeiras auditadas (PDF) entregues no Fundos.NET";
             default -> tipo + " entregue no Fundos.NET";
         };
     }

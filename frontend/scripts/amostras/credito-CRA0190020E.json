@@ -1,0 +1,147 @@
+{
+  "codigo" : "CRA0190020E",
+  "tipo" : "CRA",
+  "aviso" : "Demonstração Financeira (DF): confirmado pelo código impresso. CDA e Relatório Gerencial não imprimem o código: a posição da CDA é provável (mesmo vencimento e mesmo valor ao R$ mil da DF na data-base; nos outros meses, mesmo vencimento e mesmo emissor), e a linha do relatório é a que a conciliação ligou a essa posição. Valores da DF em R$ mil, como impressos; nulo é \"não informado\".",
+  "demonstracoes" : [ {
+    "dataBase" : "2026-06-30",
+    "documento" : {
+      "descricao" : "Demonstrações Financeiras auditadas (PDF) entregues no Fundos.NET",
+      "documentoId" : 1329258,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+      "competencia" : "2026-06",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-09-27T00:30:00Z",
+      "coletadoEm" : "2026-12-07T22:09:35Z",
+      "arquivoSha256" : "182c85467b69840336327692ab501c352967dbe6ce2dae956a82bc1969bfb464"
+    },
+    "vinculo" : "CONFIRMADO_POR_CODIGO",
+    "tipo" : "CRA",
+    "secao" : "5(d)",
+    "numero" : 67,
+    "emissor" : "Eco Securitizadora de Direitos Creditórios do Agronegocio S.A..",
+    "devedor" : "S.A. Usina Coruripe Açúcar e Álcool",
+    "vencimento" : "2025-12-15",
+    "vencimentoImpresso" : "15/12/2025",
+    "valores" : [ {
+      "exercicio" : "2026-06-30",
+      "valorMil" : null,
+      "valor" : null,
+      "impresso" : "-"
+    }, {
+      "exercicio" : "2025-06-30",
+      "valorMil" : 884,
+      "valor" : 884000,
+      "impresso" : "884"
+    } ],
+    "origem" : {
+      "documentoId" : 1329258,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+      "pagina" : 24,
+      "x0" : 45.95157,
+      "y0" : 637.0336,
+      "x1" : 536.3746,
+      "y1" : 660.89996
+    },
+    "nota" : {
+      "numero" : 67,
+      "origem" : {
+        "documentoId" : 1329258,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+        "pagina" : 32
+      },
+      "texto" : "67. O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com a seguinte garantia: Cessão Fiduciária. O CRA foi emitido em 08/04/2019, sendo adquirido pelo Fundo com a taxa CDI + 3%. A agência de classificação de riscos Moody´s Local classificou os CRA para BB.br em 17/02/2022.",
+      "garantia" : "DESCRITA",
+      "garantias" : [ "Cessão Fiduciária" ],
+      "emitidoEm" : "2019-04-08",
+      "taxaAquisicao" : "CDI + 3%"
+    }
+  } ],
+  "provisoes" : [ ],
+  "cda" : [ {
+    "competencia" : "2025-12",
+    "vinculo" : "SEM_VINCULO",
+    "estado" : "SEM_ANCORA",
+    "regra" : null,
+    "candidatos" : 0,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1078776,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+      "competencia" : "2025-12",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-01-12T12:19:00Z",
+      "coletadoEm" : "2026-12-05T12:11:52.185502Z",
+      "arquivoSha256" : "2cdd4c7c5671e5991bad390aa4dcc9d854dd2550381b33620d401e87a6b8bb14"
+    },
+    "posicao" : null,
+    "emissorDeclarado" : null,
+    "par" : null
+  }, {
+    "competencia" : "2026-03",
+    "vinculo" : "SEM_VINCULO",
+    "estado" : "SEM_ANCORA",
+    "regra" : null,
+    "candidatos" : 0,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1157777,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157777",
+      "competencia" : "2026-03",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-04-09T17:23:00Z",
+      "coletadoEm" : "2026-12-05T12:11:57.509358Z",
+      "arquivoSha256" : "606a6f4a94ca9d6737a40eaf542dc77669e8e731a30a8e7bbf7b0bb0f8c830e0"
+    },
+    "posicao" : null,
+    "emissorDeclarado" : null,
+    "par" : null
+  }, {
+    "competencia" : "2026-06",
+    "vinculo" : "SEM_VINCULO",
+    "estado" : "FORA_DA_CARTEIRA_NA_DF",
+    "regra" : null,
+    "candidatos" : 0,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1243612,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1243612",
+      "competencia" : "2026-06",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-07-10T14:49:00Z",
+      "coletadoEm" : "2026-12-05T12:12:02.850109Z",
+      "arquivoSha256" : "22cf1616ea5a3104c73e9e03cbaaa46f78664471c6e97e6eafb4f6e912de42cb"
+    },
+    "posicao" : null,
+    "emissorDeclarado" : null,
+    "par" : null
+  }, {
+    "competencia" : "2026-09",
+    "vinculo" : "SEM_VINCULO",
+    "estado" : "SEM_ANCORA",
+    "regra" : null,
+    "candidatos" : 0,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1348746,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+      "competencia" : "2026-09",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-10-14T15:37:00Z",
+      "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+      "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+    },
+    "posicao" : null,
+    "emissorDeclarado" : null,
+    "par" : null
+  } ],
+  "relatorio" : [ ]
+}

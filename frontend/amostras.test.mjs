@@ -13,6 +13,7 @@ import { competenciaValida, exposicaoValida, linkPagina } from './app/devedores.
 import { decomposicaoDoLookThrough, divergenciasDeValor } from './app/graficos/index.mjs';
 import { devedoresLookThroughValidos, escolherCompetencia, resumoValido, somaConfere } from './app/lookthrough.mjs';
 import { linhasDoPainel } from './app/risco.mjs';
+import { fichaValida, historico, listaValida, montarFicha } from './app/ficha-credito.mjs';
 
 const amostra = nome => JSON.parse(readFileSync(new URL('./scripts/amostras/' + nome + '.json', import.meta.url), 'utf8'));
 const nomes = readdirSync(new URL('./scripts/amostras/', import.meta.url)).filter(n => n.endsWith('.json'))
@@ -71,6 +72,8 @@ test('cada rota servida aponta para uma amostra que existe, e toda amostra é se
     const caminho = n === 'comparador' ? '/api/comparador/rastreabilidade'
       : n === 'companhias' ? '/api/companhias'
       : n.startsWith('companhia-') ? '/api/companhias/' + n.slice('companhia-'.length)
+      : n === 'credito' ? '/api/credito'
+      : n.startsWith('credito-') ? '/api/credito/' + n.slice('credito-'.length)
       : RURA + n
       .replace(/^carteira-atual$/, 'carteiras/atual')
       .replace(/^(exposicao|divergencias)-/, '$1/')
@@ -129,6 +132,25 @@ test('/risco monta a tabela de exposição com a fonte de cada linha', async () 
 test('/devedor/hohl e /comparador carregam da API de amostras', async () => {
   assert.equal((await consultar(RURA + 'devedores/hohl/linha-do-tempo')).modo, 'api');
   assert.equal((await consultar('/api/comparador/rastreabilidade')).modo, 'api');
+});
+
+// /credito e /credito/{codigo}: a lista traz todo título da DF, e cada ficha de amostra passa no validador da página,
+// com documento e página em cada linha do histórico que vem da DF.
+test('/credito e as fichas de amostra carregam da API de amostras', async () => {
+  const lista = await consultar('/api/credito');
+  assert.equal(lista.modo, 'api');
+  assert.ok(listaValida(lista.dados));
+  assert.equal(lista.dados.titulos.length, 69);
+  const fichas = nomes.filter(n => n.startsWith('credito-'));
+  assert.ok(fichas.length >= 4);
+  for (const n of fichas) {
+    const r = await consultar('/api/credito/' + n.slice('credito-'.length));
+    assert.equal(r.modo, 'api', n);
+    assert.ok(fichaValida(r.dados), n);
+    assert.ok(lista.dados.titulos.some(t => t.codigo === r.dados.codigo), n + ' está na lista');
+    for (const l of historico(montarFicha(r.dados)).filter(l => l.origem === 'DF')) assert.match(l.fonte, /#page=\d+$/, n);
+  }
+  assert.equal((await consultar('/api/credito/CRA0000000X')).modo, 'ausente');
 });
 
 test('exposição: o par cujo título mudou entre trimestres vem com o estado e o motivo que a tabela mostra', () => {

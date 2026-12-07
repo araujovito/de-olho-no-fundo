@@ -148,6 +148,7 @@
                         <param>br.dev.deolho.fundo.carteira.rastreabilidade.*</param>
                         <param>br.dev.deolho.fundo.carteira.Verificacao*</param>
                         <param>br.dev.deolho.fundo.carteira.lookthrough.*</param>
+                        <param>br.dev.deolho.fundo.carteira.demonstracao.*</param>
                         <param>br.dev.deolho.fundo.lookthrough.*</param>
                         <param>br.dev.deolho.fundo.companhia.*</param>
                         <param>br.dev.deolho.fundo.alerta.*</param>

@@ -1,0 +1,716 @@
+{
+  "codigo" : "CRA022007KK",
+  "tipo" : "CRA",
+  "aviso" : "Demonstração Financeira (DF): confirmado pelo código impresso. CDA e Relatório Gerencial não imprimem o código: a posição da CDA é provável (mesmo vencimento e mesmo valor ao R$ mil da DF na data-base; nos outros meses, mesmo vencimento e mesmo emissor), e a linha do relatório é a que a conciliação ligou a essa posição. Valores da DF em R$ mil, como impressos; nulo é \"não informado\".",
+  "demonstracoes" : [ {
+    "dataBase" : "2026-06-30",
+    "documento" : {
+      "descricao" : "Demonstrações Financeiras auditadas (PDF) entregues no Fundos.NET",
+      "documentoId" : 1329258,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+      "competencia" : "2026-06",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-09-27T00:30:00Z",
+      "coletadoEm" : "2026-12-07T22:09:35Z",
+      "arquivoSha256" : "182c85467b69840336327692ab501c352967dbe6ce2dae956a82bc1969bfb464"
+    },
+    "vinculo" : "CONFIRMADO_POR_CODIGO",
+    "tipo" : "CRA",
+    "secao" : "5(d)",
+    "numero" : 29,
+    "emissor" : "Opea Securitizadora S.A.",
+    "devedor" : "Copagri Comercial Paranaesnse Agrícola S.A.",
+    "vencimento" : "2026-11-18",
+    "vencimentoImpresso" : "18/11/2026",
+    "valores" : [ {
+      "exercicio" : "2026-06-30",
+      "valorMil" : 12305,
+      "valor" : 12305000,
+      "impresso" : "12.305"
+    }, {
+      "exercicio" : "2025-06-30",
+      "valorMil" : 12305,
+      "valor" : 12305000,
+      "impresso" : "12.305"
+    } ],
+    "origem" : {
+      "documentoId" : 1329258,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+      "pagina" : 23,
+      "x0" : 45.96579,
+      "y0" : 342.67365,
+      "x1" : 541.9042,
+      "y1" : 366.53998
+    },
+    "nota" : {
+      "numero" : 29,
+      "origem" : {
+        "documentoId" : 1329258,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+        "pagina" : 28
+      },
+      "texto" : "29. O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Aval; e (ii) Cessão Fiduciária. O CRA foi emitido em 07/11/2022, sendo adquirido pelo Fundo com a taxa CDI + 5,50%.",
+      "garantia" : "DESCRITA",
+      "garantias" : [ "Aval", "Cessão Fiduciária" ],
+      "emitidoEm" : "2022-11-07",
+      "taxaAquisicao" : "CDI + 5,50%"
+    }
+  } ],
+  "provisoes" : [ {
+    "dataBase" : "2026-06-30",
+    "documentoId" : 1329258,
+    "nota" : 21,
+    "item" : "b",
+    "origem" : {
+      "documentoId" : 1329258,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+      "pagina" : 61
+    },
+    "totalMil" : 48160,
+    "texto" : "Em 30/06/2026 está registrado no Balanço Patrimonial provisão para perdas de Certificados de Recebíveis do Agronegócio - CRA no montante de R$ (48.160), decorrente dos CRAs:",
+    "codigosCitados" : [ "CRA023006BT", "CRA024002S4", "CRA0240058Y", "CRA022007KK" ],
+    "percentualDoItem" : null,
+    "percentualDoItemImpresso" : null,
+    "subitem" : {
+      "rotulo" : "b.4",
+      "texto" : "CRA022007KK - O ativo encontra-se inadimplente e o devedor ingressou com pedido de recuperação judicial. A provisão reflete o haircut implícito observado na última negociação de mercado realizada entre partes independentes.",
+      "percentual" : null,
+      "percentualImpresso" : null,
+      "origem" : {
+        "documentoId" : 1329258,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329258",
+        "pagina" : 62
+      }
+    },
+    "aviso" : "Montante agregado do item, como impresso. Quando a nota não individualiza, o valor deste título não é informado: não é zero e não é uma fração do total."
+  } ],
+  "cda" : [ {
+    "competencia" : "2025-12",
+    "vinculo" : "PROVAVEL",
+    "estado" : "PROVAVEL",
+    "regra" : "VENCIMENTO_E_EMISSOR_DA_ANCORA",
+    "candidatos" : 1,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1078776,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+      "competencia" : "2025-12",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-01-12T12:19:00Z",
+      "coletadoEm" : "2026-12-05T12:11:52.185502Z",
+      "arquivoSha256" : "2cdd4c7c5671e5991bad390aa4dcc9d854dd2550381b33620d401e87a6b8bb14"
+    },
+    "posicao" : {
+      "ordem" : 42,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[25]",
+      "bloco" : "TIT_AGRO_CRED_PRIV",
+      "descricao" : null,
+      "emissorDeclarado" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "cnpjFundoInvestido" : null,
+      "vencimento" : "2026-11-18",
+      "remuneracao" : "OUT 100% + 6,5%",
+      "valor" : 1.230527601E7,
+      "percentualPl" : 0.7461,
+      "documentoId" : 1078776,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1078776",
+      "situacao" : "PAR",
+      "par" : 40,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    },
+    "emissorDeclarado" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "par" : {
+      "ordem" : 40,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
+      "linhas" : [ {
+        "ordem" : 40,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1082759,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+          "pagina" : 11,
+          "x0" : 16.08,
+          "y0" : 589.67,
+          "x1" : 527.73883,
+          "y1" : 593.69
+        },
+        "situacao" : "PAR",
+        "par" : 40,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ]
+    }
+  }, {
+    "competencia" : "2026-03",
+    "vinculo" : "PROVAVEL",
+    "estado" : "PROVAVEL",
+    "regra" : "VENCIMENTO_E_EMISSOR_DA_ANCORA",
+    "candidatos" : 1,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1157777,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157777",
+      "competencia" : "2026-03",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-04-09T17:23:00Z",
+      "coletadoEm" : "2026-12-05T12:11:57.509358Z",
+      "arquivoSha256" : "606a6f4a94ca9d6737a40eaf542dc77669e8e731a30a8e7bbf7b0bb0f8c830e0"
+    },
+    "posicao" : {
+      "ordem" : 41,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[22]",
+      "bloco" : "TIT_AGRO_CRED_PRIV",
+      "descricao" : null,
+      "emissorDeclarado" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "cnpjFundoInvestido" : null,
+      "vencimento" : "2026-11-18",
+      "remuneracao" : "OUT 100% + 6,5%",
+      "valor" : 1.230527601E7,
+      "percentualPl" : 0.7451,
+      "documentoId" : 1157777,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1157777",
+      "situacao" : "PAR",
+      "par" : 40,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    },
+    "emissorDeclarado" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "par" : {
+      "ordem" : 40,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
+      "linhas" : [ {
+        "ordem" : 41,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1164713,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1164713",
+          "pagina" : 11,
+          "x0" : 16.656,
+          "y0" : 600.16,
+          "x1" : 525.18256,
+          "y1" : 604.18
+        },
+        "situacao" : "PAR",
+        "par" : 40,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ]
+    }
+  }, {
+    "competencia" : "2026-06",
+    "vinculo" : "PROVAVEL",
+    "estado" : "PROVAVEL",
+    "regra" : "VENCIMENTO_E_VALOR_NA_DATA_BASE_DA_DF",
+    "candidatos" : 1,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1243612,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1243612",
+      "competencia" : "2026-06",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-07-10T14:49:00Z",
+      "coletadoEm" : "2026-12-05T12:12:02.850109Z",
+      "arquivoSha256" : "22cf1616ea5a3104c73e9e03cbaaa46f78664471c6e97e6eafb4f6e912de42cb"
+    },
+    "posicao" : {
+      "ordem" : 59,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]",
+      "bloco" : "TIT_AGRO_CRED_PRIV",
+      "descricao" : null,
+      "emissorDeclarado" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "cnpjFundoInvestido" : null,
+      "vencimento" : "2026-11-18",
+      "remuneracao" : "OUT 100% + 6,5%",
+      "valor" : 1.230527601E7,
+      "percentualPl" : 0.7456,
+      "documentoId" : 1243612,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1243612",
+      "situacao" : "PAR",
+      "par" : 38,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    },
+    "emissorDeclarado" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "par" : {
+      "ordem" : 38,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "ALTA",
+      "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
+      "linhas" : [ {
+        "ordem" : 40,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1244447,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1244447",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 577.55,
+          "x1" : 525.18256,
+          "y1" : 581.57
+        },
+        "situacao" : "PAR",
+        "par" : 38,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ]
+    }
+  }, {
+    "competencia" : "2026-09",
+    "vinculo" : "PROVAVEL",
+    "estado" : "PROVAVEL",
+    "regra" : "VENCIMENTO_E_EMISSOR_DA_ANCORA",
+    "candidatos" : 1,
+    "versaoConciliacao" : 1,
+    "cda" : {
+      "descricao" : "CDA (Composição da Carteira, XML) entregue no Fundos.NET",
+      "documentoId" : 1348746,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+      "competencia" : "2026-09",
+      "versao" : 1,
+      "status" : "AC",
+      "entregueEm" : "2026-10-14T15:37:00Z",
+      "coletadoEm" : "2026-12-05T12:12:08.359442Z",
+      "arquivoSha256" : "a6f02dd65e37df0e9cce8e3e83f67e20a97a6ed07c71cb307d82cf35abc7873e"
+    },
+    "posicao" : {
+      "ordem" : 30,
+      "caminhoXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+      "bloco" : "TIT_AGRO_CRED_PRIV",
+      "descricao" : null,
+      "emissorDeclarado" : {
+        "cnpj" : "02773542000122",
+        "nome" : "OPEA SECURITIZADORA S.A."
+      },
+      "cnpjFundoInvestido" : null,
+      "vencimento" : "2026-11-18",
+      "remuneracao" : "OUT 100% + 13%",
+      "valor" : 1.238683685E7,
+      "percentualPl" : 0.7529,
+      "documentoId" : 1348746,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746",
+      "situacao" : "PAR",
+      "par" : 38,
+      "motivoSobra" : null,
+      "detalheSobra" : null
+    },
+    "emissorDeclarado" : {
+      "cnpj" : "02773542000122",
+      "nome" : "OPEA SECURITIZADORA S.A."
+    },
+    "par" : {
+      "ordem" : 38,
+      "etapa" : 2,
+      "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
+      "confianca" : "MEDIA",
+      "concordanciaHistorico" : "ATRIBUTOS_MUDARAM",
+      "motivoHistorico" : "em jun/2026 o histórico liga Copagri a título do emissor CNPJ 02773542000122, vencimento 2026-11-18, OUT 100% (LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]); nesta CDA o título mudou além da tolerância: quantidade 20.885 → 102.119 (+389,0%; limite 110%); spread 6,5 → 13 (6,5 p.p.; limite 0,005 p.p.). O identificador é inferido (a CDA não traz o código do ativo), e a continuidade não é confirmada",
+      "linhas" : [ {
+        "ordem" : 38,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 556.32,
+          "x1" : 523.9238,
+          "y1" : 559.8
+        },
+        "situacao" : "PAR",
+        "par" : 38,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ]
+    }
+  } ],
+  "relatorio" : [ {
+    "vinculo" : "PROVAVEL",
+    "chave" : "copagri",
+    "nome" : "Copagri",
+    "pontos" : [ {
+      "competencia" : "2025-12",
+      "situacao" : "PRESENTE",
+      "valorMilhoes" : 12.3,
+      "percentualPl" : 0.7,
+      "linhas" : [ {
+        "ordem" : 40,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1082759,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+          "pagina" : 11,
+          "x0" : 16.08,
+          "y0" : 589.67,
+          "x1" : 527.73883,
+          "y1" : 593.69
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1082759,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1082759",
+        "competencia" : "2025-12",
+        "versao" : 2,
+        "status" : "AC",
+        "entregueEm" : "2026-01-14T22:15:00Z",
+        "coletadoEm" : "2026-12-05T12:11:54.917779Z",
+        "arquivoSha256" : "a76a7e704fdfed01306df9917e0a4bf8a9f00292a5da524427aa554e4fd67b68"
+      },
+      "motivo" : null
+    }, {
+      "competencia" : "2026-01",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-02",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-03",
+      "situacao" : "PRESENTE",
+      "valorMilhoes" : 12.3,
+      "percentualPl" : 0.7,
+      "linhas" : [ {
+        "ordem" : 41,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1164713,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1164713",
+          "pagina" : 11,
+          "x0" : 16.656,
+          "y0" : 600.16,
+          "x1" : 525.18256,
+          "y1" : 604.18
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1164713,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1164713",
+        "competencia" : "2026-03",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-04-15T22:34:00Z",
+        "coletadoEm" : "2026-12-05T12:12:00.259533Z",
+        "arquivoSha256" : "86db4ef9ada28a441ab42dba8e7a0c38f5ca6a86b111d9417c38dd1fafde671a"
+      },
+      "motivo" : null
+    }, {
+      "competencia" : "2026-04",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-05",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-06",
+      "situacao" : "PRESENTE",
+      "valorMilhoes" : 12.3,
+      "percentualPl" : 0.7,
+      "linhas" : [ {
+        "ordem" : 40,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1244447,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1244447",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 577.55,
+          "x1" : 525.18256,
+          "y1" : 581.57
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1244447,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1244447",
+        "competencia" : "2026-06",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-07-10T22:24:00Z",
+        "coletadoEm" : "2026-12-05T12:12:05.73172Z",
+        "arquivoSha256" : "c2f8c5c0caee77bbb18d75fafdba68e383383c79238cf54c7e88b2700b5a2d1e"
+      },
+      "motivo" : null
+    }, {
+      "competencia" : "2026-07",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-08",
+      "situacao" : "SEM_RELATORIO",
+      "valorMilhoes" : null,
+      "percentualPl" : null,
+      "linhas" : [ ],
+      "relatorio" : null,
+      "motivo" : "sem Relatório Gerencial vigente guardado deste mês"
+    }, {
+      "competencia" : "2026-09",
+      "situacao" : "PRESENTE",
+      "valorMilhoes" : 12.4,
+      "percentualPl" : 0.7,
+      "linhas" : [ {
+        "ordem" : 38,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.7,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 556.32,
+          "x1" : 523.9238,
+          "y1" : 559.8
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }, {
+        "ordem" : 69,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 0.0,
+        "valorMilhoes" : 0.1,
+        "percentualPl" : 0.0,
+        "origem" : {
+          "documentoId" : 1350030,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+          "pagina" : 12,
+          "x0" : 16.08,
+          "y0" : 281.93,
+          "x1" : 521.9138,
+          "y1" : 285.41
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1350030,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1350030",
+        "competencia" : "2026-09",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-10-14T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:12:11.084615Z",
+        "arquivoSha256" : "a8d804f6e939d7ccf52a32f520ea022a46f211553a8819ba7164979c6ae6d9f8"
+      },
+      "motivo" : null
+    }, {
+      "competencia" : "2026-10",
+      "situacao" : "PRESENTE",
+      "valorMilhoes" : 12.4,
+      "percentualPl" : 0.8,
+      "linhas" : [ {
+        "ordem" : 38,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 5.5,
+        "valorMilhoes" : 12.3,
+        "percentualPl" : 0.8,
+        "origem" : {
+          "documentoId" : 1385016,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1385016",
+          "pagina" : 11,
+          "x0" : 16.392,
+          "y0" : 556.32,
+          "x1" : 523.9238,
+          "y1" : 559.8
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      }, {
+        "ordem" : 70,
+        "devedor" : "Copagri",
+        "setor" : "Trading e Beneficiamento",
+        "regiao" : "MT - SP",
+        "garantia" : "CF Recebíveis",
+        "instrumento" : "CRA",
+        "tipoInformado" : "CRA",
+        "indexador" : "CDI+",
+        "taxa" : 0.0,
+        "valorMilhoes" : 0.1,
+        "percentualPl" : 0.0,
+        "origem" : {
+          "documentoId" : 1385016,
+          "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1385016",
+          "pagina" : 12,
+          "x0" : 16.08,
+          "y0" : 291.94,
+          "x1" : 521.9138,
+          "y1" : 295.42
+        },
+        "situacao" : null,
+        "par" : null,
+        "motivoSobra" : null,
+        "detalheSobra" : null
+      } ],
+      "relatorio" : {
+        "descricao" : "Relatório Gerencial (PDF da gestora) entregue no Fundos.NET",
+        "documentoId" : 1385016,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1385016",
+        "competencia" : "2026-10",
+        "versao" : 1,
+        "status" : "AC",
+        "entregueEm" : "2026-11-13T22:14:00Z",
+        "coletadoEm" : "2026-12-05T12:05:40.02285Z",
+        "arquivoSha256" : "00e7d35cca28fa8bb1b5bb33953351c02040be588083abf7ba2d10370c4711a4"
+      },
+      "motivo" : null
+    } ]
+  } ]
+}
