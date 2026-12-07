@@ -50,8 +50,9 @@ import java.util.*;
  *       o valor impresso não distingue. Cada linha troca no máximo uma vez, sempre a partir do par que o valor
  *       escolheu. Como a troca é entre pares que já existiam, as mesmas linhas e as mesmas posições continuam
  *       ligadas: o valor conciliado e a entrada das etapas seguintes não mudam.</li>
- *   <li><b>Confiança.</b> O par que o histórico confirma sobe um nível; o que ele contraria fica baixa
- *       ({@link ResultadoConciliacao.Confianca}).</li>
+ *   <li><b>Confiança.</b> O par que o histórico confirma sobe um nível; o que ele contraria fica baixa; o de
+ *       título de crédito que mudou de quantidade ou taxa além de {@link Tolerancias.Continuidade} desce um nível,
+ *       com o motivo no par ({@link ResultadoConciliacao.Confianca}).</li>
  * </ol>
  *
  * <p>Com histórico vazio, nada disso age e o resultado é o da conciliação de um trimestre só. O livro de
@@ -266,7 +267,8 @@ public class MotorConciliacao {
                         .filter(u -> !Double.isNaN(regra.erro(u.linhas(), posicao)))
                         .count();
                 int candidatos = (int) Math.max(porUnidade, porPosicao);
-                var concordancia = avaliar(unidade, posicao).concordancia();
+                var avaliacao = avaliar(unidade, posicao);
+                var concordancia = avaliacao.concordancia();
                 pares.add(new Par(
                         unidade.etapa(),
                         unidade.linhas(),
@@ -274,7 +276,8 @@ public class MotorConciliacao {
                         evidencia(unidade.linhas(), posicao, s.custo()[i][j], unidade.regra()),
                         candidatos,
                         concordancia,
-                        Confianca.de(candidatos, concordancia)));
+                        Confianca.de(candidatos, concordancia),
+                        avaliacao.motivo()));
                 livresRel.removeAll(unidade.linhas());
                 livresCda.remove(posicao);
             }
@@ -312,7 +315,8 @@ public class MotorConciliacao {
             return historico.avaliar(
                     cda.competencia(),
                     unidade.linhas().getFirst().devedor().orElseThrow(),
-                    IdentificadorEstavel.de(posicao));
+                    IdentificadorEstavel.de(posicao),
+                    IdentificadorEstavel.Atributos.de(posicao));
         }
 
         /**

@@ -315,6 +315,24 @@ Feita pelo Run Command do SSM, nesta ordem, com o site no ar:
    Resultado igual ao uso local: 307 companhias, ITR 903/918/918/889 trimestres (2023 a 2026), IPE 6.662/6.398/5.843.
 5. Invalidação `/*` no CloudFront: a `/sobre` e as imagens de `/og/` estavam em cache com o nome antigo.
 
+### Pendente: continuidade do crédito na conciliação (migração V17)
+
+Branch `feat/confianca-conciliacao` ([conciliacao.md](conciliacao.md#atributos-do-título-continuidade-do-crédito)).
+V17 só mexe em `conciliacao_par` e não depende de V15 nem de V16; com as três no mesmo merge, o Flyway aplica na
+ordem V15, V16, V17. Uma base local que já tenha V17 e ainda não tenha V15/V16 recusa as duas como fora de ordem:
+recriar essa base ou aplicar na ordem.
+
+1. Backup antes da migração (como acima).
+2. `git pull --ff-only` e `docker compose up -d --build --wait`: o Flyway aplica V17. Os pares já gravados ficam com
+   `motivo_historico` nulo e a concordância antiga; nada muda na API até o passo 3.
+3. Reconciliar, sem ir à rede: `./scripts/importar-conciliacao.sh`. A regra da versão cita as tolerâncias novas, então
+   os quatro trimestres ganham versão nova; só a Copagri de set/2026 muda (confirma/alta → atributos mudaram/média,
+   com o motivo).
+4. Refazer o look-through com `FUNDO_LOOKTHROUGH_DADOS=/opt/deolhofundo-dados/fundosnet` (a versão do look-through
+   por devedor aponta para a versão da conciliação; `lookthrough_devedor_versao.conciliacao_versao_id`) e o
+   comparador, como no passo 3 da atualização de 06/12/2026.
+5. Publicar o frontend (rótulo do estado novo na tabela de devedores) e invalidar `/*` no CloudFront.
+
 Backup manual do banco, guardado fora da instância pelo dono:
 
 ```sh

@@ -7,7 +7,7 @@ Código: `backend/src/main/java/br/dev/deolho/fundo/carteira/conciliacao/` (grav
 ## O que o resultado traz
 
 - **Pares**: uma linha do relatório (ou várias, somadas) ligada a uma posição da CDA, com a etapa que fez a ligação, a **evidência** (valor, %PL e taxa dos dois lados, diferença, erro normalizado e a regra com a tolerância usada) e a **confiança**.
-- **Confiança**: quantos candidatos cabiam na regra da etapa (o maior entre os da linha e os da posição). 1 = alta, 2 = média, 3 ou mais = baixa. Baixa não quer dizer par errado; quer dizer que outro par também cabia e a escolha foi pelo menor erro. É a lista para auditoria manual. Com histórico, o par traz também a **concordância com o histórico** (confirma, contraria, sem histórico); o que o histórico confirma sobe um nível de confiança e o que ele contraria fica baixa.
+- **Confiança**: quantos candidatos cabiam na regra da etapa (o maior entre os da linha e os da posição). 1 = alta, 2 = média, 3 ou mais = baixa. Baixa não quer dizer par errado; quer dizer que outro par também cabia e a escolha foi pelo menor erro. É a lista para auditoria manual. Com histórico, o par traz também a **concordância com o histórico** (confirma, contraria, atributos mudaram, sem histórico); o que o histórico confirma sobe um nível de confiança, o que ele contraria fica baixa, e o título de crédito cujos atributos mudaram desce um nível, com o motivo no par (ver [Atributos do título](#atributos-do-título-continuidade-do-crédito)).
 - **Sobras** dos dois lados, **cada uma com motivo**. Sobra do relatório leva a posição mais próxima (de mesma taxa, se houver) só como informação, nunca como par. Sobra da CDA diz se é caixa e equivalentes (título público, saldos, derivativos), se o valor bate com uma linha de caixa do relatório, ou se nenhuma linha coube.
 - **Livro de divergências**: taxa diverge, valor diverge, %PL incoerente com o R$, várias linhas somando uma posição e, com histórico, nome trocado entre trimestres e par mudado por desempate histórico. Redação neutra, no formato "o relatório informa X; a CDA informa Y", com o caminho do nó no XML (`LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]`). No nome trocado entre trimestres os dois lados do relatório são de trimestres diferentes, e a redação diz isso: "em mar/2026 o relatório chama de X (linha 3, p. 2); em set/2026, de Y (linha 5, p. 2); a CDA informa a mesma posição nos dois trimestres: ...".
 
@@ -33,11 +33,11 @@ Da regra mais estrita à mais frouxa. O que casa numa etapa sai das seguintes. D
 
 Um trimestre isolado não decide entre duas posições de valor quase igual. A ligação entre trimestres usa os pares já conciliados nos trimestres anteriores como **evidência**: desempata e mexe na confiança, mas nunca troca um par que o valor decide.
 
-**Identificador estável da posição** (`IdentificadorEstavel`). A ordem no XML muda a cada documento e o nome do emissor não é chave (ver `docs/fontes.md`). Cota de fundo: CNPJ do fundo investido. Título de crédito: CNPJ do emissor + vencimento + indexador e percentual do indexador. **O spread fica fora de propósito**: a mesma posição da Copagri (OPEA, vencimento 2026-11-18) aparece com 100% + 6,5 de dez a jun e 100% + 13 em set/2026; com o spread na chave, o histórico perderia a posição justamente quando a taxa já diverge. O identificador não é único dentro de um trimestre (o mesmo fundo aparece em duas linhas de COTAS em set/2026); isso só deixa a evidência menos específica. Do lado do relatório, o devedor é comparado pelo nome normalizado (sem acento, sem caixa, só letras e dígitos): é o único nome disponível, escrito pela mesma gestora a cada trimestre.
+**Identificador estável da posição** (`IdentificadorEstavel`). A ordem no XML muda a cada documento e o nome do emissor não é chave (ver `docs/fontes.md`). Cota de fundo: CNPJ do fundo investido. Título de crédito: CNPJ do emissor + vencimento + indexador e percentual do indexador. **O spread fica fora da chave de propósito**: a Copagri (OPEA, vencimento 2026-11-18) aparece com 100% + 6,5 de dez a jun e 100% + 13 em set/2026; com o spread na chave, o histórico nem acharia a posição quando a taxa muda. Mas no crédito a chave é **inferência, não identidade** (a CDA não traz o código do ativo): achar a mesma chave não basta para confirmar que é o mesmo título, e a quantidade e a taxa são conferidas à parte ([Atributos do título](#atributos-do-título-continuidade-do-crédito)). O identificador não é único dentro de um trimestre (o mesmo fundo aparece em duas linhas de COTAS em set/2026); isso só deixa a evidência menos específica. Do lado do relatório, o devedor é comparado pelo nome normalizado (sem acento, sem caixa, só letras e dígitos): é o único nome disponível, escrito pela mesma gestora a cada trimestre.
 
 **O que o histórico diz de um par** (devedor ↔ posição):
 
-1. **Confirma** se, no trimestre mais recente em que o devedor aparece, ele estava ligado a esse identificador.
+1. **Confirma** se, no trimestre mais recente em que o devedor aparece, ele estava ligado a esse identificador e, no crédito, a quantidade e a taxa do título não mudaram além da tolerância. Se mudaram, **atributos mudaram** (abaixo).
 2. **Contraria** se, no trimestre mais recente em que o identificador aparece, ele estava ligado só a outros devedores: a mesma posição, outro nome.
 3. **Sem histórico** nos outros casos, inclusive devedor que aparece com posição nova. O mesmo devedor pode ganhar outro título (Minerva em set/2026 tem três títulos novos e continua com o da Habitasec), e a posição antiga pode ter vencido. Isso é a carteira mudando, não indício de par errado; o par errado aparece pela regra 2, porque a posição dele fica com outro devedor. (Uma primeira versão também contrariava o devedor cuja posição antiga continuava na CDA; nos documentos oficiais, isso marcou como contrariados os títulos novos de FS Bio em jun/2026 (VORTX, além do da ECO, que continua com ela) e de Minerva em set/2026, sem par errado nenhum, e a regra saiu.)
 
@@ -61,6 +61,59 @@ Por que assim, e não um termo de histórico somado ao custo do húngaro: um pes
 
   O que é e o que não é troca: o nome é comparado normalizado ("Fiagro Ponto Rural" e "FIAGRO  PONTO-RURAL" são o mesmo); se a posição estava ligada a dois devedores no trimestre anterior (o mesmo fundo em duas linhas de COTAS), basta um deles continuar; e só conta o trimestre **imediatamente anterior** do histórico (uma posição que some num trimestre e volta com outro nome não entra). Na `Divergencia`, `linhas` são as do trimestre atual; as do anterior ficam no histórico (`HistoricoDePares.linhasDe(registro)`, com página e retângulo; o `Registro` continua só com competência, devedor, identificador e nó do XML). Testes: `NomeTrocadoEntreTrimestresTest` (exemplos) e duas propriedades em `ConciliacaoPropriedadesTest`: renomear devedores ao acaso gera exatamente uma divergência por posição cujo nome mudou (conferido contra um oráculo que não usa o histórico) e nenhuma mudança de par; outra grafia do mesmo nome não gera nenhuma.
 - *Par mudou por desempate histórico*: para auditoria, cada par que não é o de menor erro, com o par que o valor sozinho daria, o registro do histórico que decidiu e o erro antes e depois.
+
+### Atributos do título (continuidade do crédito)
+
+**O problema.** Achado do QA, conferido nos documentos: a Copagri (CRA022007KK, Opea, vencimento 18/11/2026) saía em set/2026 com etapa 2, confiança **alta** e o histórico **confirmando**. Na CDA, a posição tinha quantidade 20.885 e spread +6,5 em dez/2025, mar e jun/2026 (ids 1078776, 1157777 e 1243612, valor R$ 12.305.276,01 congelado nos três) e aparece em set/2026 (id 1348746) com **quantidade 102.119 e spread +13** (R$ 12.386.836,85). Mesmo emissor, vencimento e indexador: a chave é a mesma, e a confirmação vinha só dela. Com quantidade quase 5 vezes maior, preço unitário 79% menor e outro spread, a CDA está descrevendo outro título, ou o mesmo título muito alterado; a chave não distingue os dois casos, e o histórico não pode tratar isso como continuidade.
+
+**Medição** (as 4 CDAs do RURA11, trimestres consecutivos, mesma chave do `IdentificadorEstavel`; script de leitura direta do XML, fora do motor):
+
+| | dez→mar | mar→jun | jun→set | Total |
+|---|---|---|---|---|
+| Crédito, chave única nos dois trimestres | 39 | 36 | 38 | 113 |
+| ... quantidade mudou | 0 | 1 (ECO 2029-12-17, **+71,3%**, spread 2,9 nos dois, preço unitário +4,7%) | 1 (Copagri, **+389,0%**) | 2 |
+| ... spread mudou | 0 | 0 | 1 (Copagri, **6,5 → 13**) | 1 |
+| Crédito, chave repetida (OPEA 2029-12-10: 5,00 e 5,01; VERT 2027-12-28: 6 e 7) | 4 | 4 | 4 | 12 posições, todas com uma do trimestre anterior de mesma quantidade e mesmo spread |
+| Cotas, CNPJ do fundo | 13 (3 mudam) | 14 (3) | 12 (2) | 39 (8 mudam, de −55% a +395%) |
+
+**Amortização reduz a quantidade?** Não, nestas CDAs. Ela reduz o **preço unitário**: com a quantidade constante, o valor cai até 39% num trimestre (OPEA 2026-04-30, perto do vencimento), e a Frialto (60 unidades nos quatro trimestres) vai de R$ 44,70 para 41,79, 37,67 e 35,02 mi. Quantidade muda por compra ou venda; o que muda por amortização e juros é o preço.
+
+**Regra** (`HistoricoDePares.avaliar`, `IdentificadorEstavel.Atributos`, `Tolerancias.Continuidade`). Vale para crédito (`TIT_AGRO_CRED_PRIV` e título com descrição livre e emissor); cota fica fora. Quando o devedor estava ligado ao mesmo identificador no seu trimestre mais recente, o histórico só confirma se a posição atual e a do registro estão dentro de:
+
+| Atributo | Limite | De onde vem |
+|---|---|---|
+| Quantidade, \|atual − anterior\| ÷ anterior | **110%** | O maior caso legítimo medido (ECO, 71,3%) × 1,5, arredondado para cima em 10 pontos: o mesmo protocolo das tolerâncias da conciliação. A Copagri (389%) fica 3,5 vezes acima. |
+| Taxa: spread (pós) ou taxa (pré), diferença absoluta | **0,005 p.p.** | Meia unidade da última casa que a CDA imprime (0,01, em "100% + 5,01"). Não é parâmetro livre: sai do documento, como as tolerâncias das etapas 1 e 5. Nenhum par legítimo mudou de taxa. |
+
+Atributo que falta num dos lados (spread não informado, quantidade ausente ou zero) não é comparado. Queda de quantidade nunca passa de 100%, então **venda parcial não dispara a regra**: continua sendo a mesma série. Com duas séries de mesma chave ligadas ao devedor (Frialto na OPEA 2029-12-10), basta uma estar dentro da tolerância.
+
+Fora dela, a concordância é **`ATRIBUTOS_MUDARAM`** e o par leva o motivo (`motivoHistorico`), por exemplo, o da Copagri:
+
+> em jun/2026 o histórico liga Copagri a título do emissor CNPJ 02773542000122, vencimento 2026-11-18, OUT 100% (LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]); nesta CDA o título mudou além da tolerância: quantidade 20.885 → 102.119 (+389,0%; limite 110%); spread 6,5 → 13 (6,5 p.p.; limite 0,005 p.p.). O identificador é inferido (a CDA não traz o código do ativo), e a continuidade não é confirmada
+
+**Confiança:** `ATRIBUTOS_MUDARAM` desce **um nível** a partir da contagem de candidatos (alta → média, média → baixa, baixa fica baixa). Não é contrariar (que leva a baixa): nenhum outro devedor reivindica a posição e o valor continua decidindo o par; mas a ligação passada deixa de valer como evidência, e a própria chave fica suspeita de juntar dois títulos. No desempate, vale 0, como a falta de histórico.
+
+**Efeito nos quatro trimestres** (`ConciliacaoDocumentosOficiaisTest.continuidadeDoCreditoMudaSoACopagriEmSet2026`, a mesma cadeia com e sem a regra; grava `target/continuidade-credito.md`):
+
+| Trimestre | Pares | Confiança alta/média/baixa, sem a regra | Com a regra | Pares que mudaram |
+|---|---|---|---|---|
+| dez/2025 | 64 | 58/4/2 | 58/4/2 | nenhum |
+| mar/2026 | 63 | 61/2/0 | 61/2/0 | nenhum |
+| jun/2026 | 63 | 60/3/0 | 60/3/0 | nenhum |
+| set/2026 | 65 | 61/4/0 | **60/5/0** | Copagri (R$ 12,3 mi ↔ `TIT_AGRO_CRED_PRIV[8]`): confirma/alta → **atributos mudaram/média** |
+
+Os pares são os mesmos (nenhuma troca de desempate muda), o valor conciliado e o livro de divergências também.
+
+**Hipóteses descartadas:**
+
+- *Pôr quantidade ou spread na chave.* A chave serve para achar a posição de um trimestre para o outro; com o spread nela, a Copagri de set nem seria encontrada e o histórico diria "sem histórico", calando justamente o caso a explicar. Separar "achar" de "confirmar" deixa o motivo visível.
+- *Preço unitário (valor ÷ quantidade) como critério.* Separaria a Copagri (−79%) da ECO (+4,7%), mas a amortização derruba o preço unitário legitimamente (até −39% por trimestre nas CDAs medidas, e mais perto do vencimento ou numa amortização extraordinária). O limite teria de ficar entre os dois, sem margem honesta.
+- *Contrariar (confiança baixa).* Contrariar é a mesma posição com outro devedor; aqui o devedor é o mesmo e o valor ainda decide. Baixa poria a Copagri na lista de auditoria ao lado de pares com três candidatos, o que diz mais do que a evidência sustenta.
+- *Só deixar de confirmar (sem histórico), sem estado novo.* A confiança voltaria à contagem (alta, na Copagri) e o motivo se perderia; o problema do QA ficaria igual.
+- *Aplicar às cotas.* O CNPJ do fundo investido é identidade, e 8 de 39 pares de cota mudam de quantidade por subscrição e resgate (Portal Agro +395% de dez para mar, o mesmo devedor nos três trimestres seguintes).
+- *Limite de quantidade simétrico (razão maior/menor).* Faria uma venda de 55% contar como mudança; venda parcial preserva o título.
+
+**Limitações.** O limite de quantidade se apoia num único caso legítimo de compra (ECO); uma compra que mais que dobre a posição na mesma série vai aparecer como atributos mudados, com o motivo escrito. Esse é o erro que se aceita: o custo é a confiança descer um nível, não um par desfeito.
 
 ### Resultado nos quatro trimestres (dez → mar → jun → set)
 
@@ -86,7 +139,7 @@ Com o histórico, cada devedor de cota fica com o mesmo fundo em todos os trimes
 
 **Divergências novas no livro:** quatro "par mudou por desempate histórico" (os pares acima, dois em mar e dois em set). **Nenhum "nome trocado entre trimestres"** nos documentos oficiais: depois do desempate, nenhuma posição aparece com devedores diferentes em trimestres consecutivos. Sem o desempate, as duas trocas apareceriam como nomes trocados.
 
-**Confiança.** Concordância com o histórico: mar 56 pares confirmam e 7 sem histórico; jun 55 e 8; set 58 e 7; nenhum contraria. Pares de confiança baixa: dez 2 (sem histórico, Biotrop e Ponto Rural); mar, jun e set **0** (eram 2, 3 e 2): sobem para média com a confirmação do histórico. Um cuidado: a confirmação se apoia em parte em dez, em que o par Biotrop/Ponto Rural também é de confiança baixa; quem ancora a cadeia é jun/2026, em que os valores (R$ 16,52 e 15,17 mi para linhas de 16,8 e 15,2) separam as duas cotas sem ambiguidade.
+**Confiança.** Concordância com o histórico: mar 56 pares confirmam e 7 sem histórico; jun 55 e 8; set 57, 7 e 1 com atributos mudados (a Copagri, desde a [conferência de atributos](#atributos-do-título-continuidade-do-crédito); antes dela, 58 confirmavam); nenhum contraria. Pares de confiança baixa: dez 2 (sem histórico, Biotrop e Ponto Rural); mar, jun e set **0** (eram 2, 3 e 2): sobem para média com a confirmação do histórico. Um cuidado: a confirmação se apoia em parte em dez, em que o par Biotrop/Ponto Rural também é de confiança baixa; quem ancora a cadeia é jun/2026, em que os valores (R$ 16,52 e 15,17 mi para linhas de 16,8 e 15,2) separam as duas cotas sem ambiguidade.
 
 ## Tolerâncias: de onde vieram
 
@@ -165,7 +218,7 @@ Contagem no livro: dez 12, mar 19, jun 14, set 22 (taxa 23, valor 28, linhas som
 | Frialto | CDI + 6,50% | OUT 100% + 5% (`OPEA`, venc. 2029-12-10) | os quatro |
 | UISA | CDI + 5,25% | OUT 100% + 4,5% (`VERT`, venc. 2028-03-15) | os quatro |
 | UISA | CDI + 7,00% | OUT 100% + 6% (`VERT`, venc. 2027-12-28) | os quatro |
-| Copagri | CDI + 5,50% | OUT 100% + 6,5% (dez a jun) e 100% + **13%** (set), mesma posição (`OPEA`, venc. 2026-11-18) | os quatro |
+| Copagri | CDI + 5,50% | OUT 100% + 6,5% (dez a jun) e 100% + **13%** (set), mesma chave (`OPEA`, venc. 2026-11-18), com a quantidade de 20.885 para 102.119 em set: [atributos mudaram](#atributos-do-título-continuidade-do-crédito) | os quatro |
 | Agrológica | CDI + 6,50% | OUT 100% + 8% (`VIRGO`) | dez, mar, jun |
 | Agromave | CDI + 6,30% | OUT 100% + 4,5% (`OPEA`, venc. 2026-04-30) | dez, mar |
 | José Domingos Lot | CDI + 5,00% | OUT 100% + 2% (`OPEA`, venc. 2035-11-28) | set |
@@ -195,7 +248,7 @@ Não é um `ProcessadorDocumento` da coleta, de propósito: a coleta termina com
 | Tabela | O que guarda |
 |---|---|
 | `conciliacao_versao` | competência, versão, regra em texto (etapas, tolerâncias, competências do histórico), tolerâncias, ids dos dois documentos, PL da CDA, TOTAL do relatório, valor conciliável e conciliado, fração, `conteudo_sha256`, data da gravação |
-| `conciliacao_par` | etapa, confiança, candidatos, concordância com o histórico, regra, erro normalizado, os dois lados (R$, %PL, taxa) e a posição |
+| `conciliacao_par` | etapa, confiança, candidatos, concordância com o histórico e, em `ATRIBUTOS_MUDARAM`, o motivo (`motivo_historico`, V17), regra, erro normalizado, os dois lados (R$, %PL, taxa) e a posição |
 | `conciliacao_linha` | cópia de cada linha do relatório (página e retângulo) com a situação: no par, sobra (motivo e detalhe) ou caixa |
 | `conciliacao_posicao` | cópia de cada posição da CDA (nó do XML, emissor declarado, fundo investido, remuneração como declarada, valor, %PL) com a situação: no par ou sobra (motivo e detalhe) |
 | `conciliacao_divergencia` | tipo, o que o relatório informa, o que a CDA informa, a redação neutra, as linhas e a posição |
@@ -210,7 +263,7 @@ O SHA-256 cobre tudo, inclusive os ids dos documentos e o histórico. Conciliar 
 |---|---|
 | `GET /relatorios-gerenciais` | um relatório por mês (o vigente): aceito ou recusado, linhas, TOTAL, se o mês tem CDA, verificações e as outras versões |
 | `GET /conciliacoes` | competências conciliadas: % conciliado, pares por etapa e por confiança, divergências por tipo, documentos e versões |
-| `GET /conciliacoes/{AAAA-MM}[?versao=N]` | pares (etapa, confiança, evidência, linhas e posição), sobras dos dois lados com motivo, linhas de caixa |
+| `GET /conciliacoes/{AAAA-MM}[?versao=N]` | pares (etapa, confiança, concordância com o histórico e `motivoHistorico`, evidência, linhas e posição), sobras dos dois lados com motivo, linhas de caixa |
 | `GET /divergencias/{AAAA-MM}[?versao=N]` | o livro, cada entrada com a redação e os dois lados: linhas do relatório (página, retângulo, link) e posição da CDA (nó do XML, link), cada lado com a sua fonte |
 | `GET /exposicao/{AAAA-MM}` | exposição por devedor (R$, %PL, setor, região, garantia, instrumento, e os ativos ligados: etapa, confiança, posição, securitizadora) e concentração top 5 e top 10 |
 | `GET /devedores` | todo devedor de algum relatório aceito, com a chave, a primeira e a última aparição |

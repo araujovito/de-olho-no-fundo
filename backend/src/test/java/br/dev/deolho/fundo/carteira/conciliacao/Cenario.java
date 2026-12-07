@@ -38,6 +38,15 @@ final class Cenario {
 
     /** CRA com vencimento próprio: o vencimento entra no {@link IdentificadorEstavel}, e o padrão é o mesmo para todos. */
     Cenario cra(String spread, String valorReais, LocalDate vencimento) {
+        return cra(spread, valorReais, vencimento, APLICACAO);
+    }
+
+    /** CRA com a quantidade declarada ({@code QTDE_POS_FIM}): para conferir a continuidade do título entre trimestres. */
+    Cenario cra(String spread, String valorReais, LocalDate vencimento, String quantidade) {
+        return cra(spread, valorReais, vencimento, new Aplicacao(null, new BigDecimal(quantidade), 0, false));
+    }
+
+    private Cenario cra(String spread, String valorReais, LocalDate vencimento, Aplicacao aplicacao) {
         int n = posicoes.size() + 1;
         posicoes.add(new CreditoPrivado(
                 n,
@@ -48,7 +57,7 @@ final class Cenario {
                 new Remuneracao.PosFixada("OUT", new BigDecimal("100"), spread == null ? null : new BigDecimal(spread)),
                 true,
                 new BigDecimal(valorReais),
-                APLICACAO));
+                aplicacao));
         return this;
     }
 

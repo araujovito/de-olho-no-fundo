@@ -88,6 +88,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -189,6 +190,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "12130744000100",
@@ -259,6 +261,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -348,6 +351,7 @@
       "etapaDescricao" : "várias linhas do relatório somando uma posição da CDA",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -412,6 +416,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -482,6 +487,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -577,6 +583,7 @@
       "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -610,6 +617,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -680,6 +688,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -750,6 +759,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -820,6 +830,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "41811375000119",
@@ -890,6 +901,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -960,6 +972,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -1030,6 +1043,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "41811375000119",
@@ -1100,6 +1114,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "12130744000100",
@@ -1170,6 +1185,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -1240,6 +1256,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -1310,6 +1327,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -1374,6 +1392,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "12130744000100",
@@ -1444,6 +1463,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -1514,6 +1534,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -1584,6 +1605,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -1673,6 +1695,7 @@
       "etapaDescricao" : "várias linhas do relatório somando uma posição da CDA",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -1737,6 +1760,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -1807,6 +1831,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -1927,6 +1952,7 @@
       "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "25005683000109",
@@ -1960,6 +1986,7 @@
       "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "25005683000109",
@@ -1993,6 +2020,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "25005683000109",
@@ -2088,6 +2116,7 @@
       "etapaDescricao" : "várias linhas do relatório somando uma posição da CDA",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -2152,6 +2181,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CPR" ],
       "securitizadora" : null,
       "posicao" : {
@@ -2219,6 +2249,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -2289,6 +2320,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "41534746000162",
@@ -2359,6 +2391,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "MEDIA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -2473,6 +2506,7 @@
       "etapaDescricao" : "várias linhas do relatório somando uma posição da CDA",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -2500,6 +2534,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -2564,6 +2599,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -2634,6 +2670,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "MEDIA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -2698,6 +2735,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -2768,6 +2806,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -2838,6 +2877,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -2908,6 +2948,7 @@
       "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -2978,6 +3019,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -3048,6 +3090,7 @@
       "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -3118,6 +3161,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -3188,6 +3232,7 @@
       "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRI" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -3258,6 +3303,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -3328,6 +3374,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "MEDIA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -3417,6 +3464,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -3450,6 +3498,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "22610500000188",
@@ -3520,6 +3569,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -3590,6 +3640,7 @@
       "etapaDescricao" : "só valor (taxa ausente na CDA ou diferente entre as fontes)",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -3660,6 +3711,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -3730,6 +3782,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -3800,6 +3853,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "12130744000100",
@@ -3870,6 +3924,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "08769451000108",
@@ -3940,6 +3995,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -4010,6 +4066,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "SEM_HISTORICO",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -4074,6 +4131,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "10753164000143",
@@ -4144,6 +4202,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "25005683000109",
@@ -4214,6 +4273,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "09304427000158",
@@ -4284,6 +4344,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {
@@ -4348,6 +4409,7 @@
       "etapaDescricao" : "mesma taxa e valor dentro do arredondamento do relatório",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "CRA" ],
       "securitizadora" : {
         "cnpj" : "02773542000122",
@@ -4418,6 +4480,7 @@
       "etapaDescricao" : "cota de Fiagro por valor relativo",
       "confianca" : "ALTA",
       "concordanciaHistorico" : "CONFIRMA",
+      "motivoHistorico" : null,
       "instrumentos" : [ "FIAGRO" ],
       "securitizadora" : null,
       "posicao" : {

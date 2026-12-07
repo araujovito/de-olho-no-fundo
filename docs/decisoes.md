@@ -155,3 +155,25 @@ a detalha para inscrição em prêmios: tese, referências, critérios dos júri
 [Design System](design/sistema.md) (05/12/2026) põe essa direção em tokens (cores com contraste medido, escala
 tipográfica, espaço em múltiplos de 4, grade de 12/4 colunas) e em componentes compartilhados (linha de fonte,
 "ver origem", tabela de dados, faixa de indicadores, ficha chave-valor, selo e aviso).
+
+## 07/12/2026 | Conciliação: a mesma chave do crédito não basta para confirmar continuidade
+
+**Decisão.** O histórico entre trimestres só confirma que um título de crédito é o mesmo se, além do identificador
+(emissor + vencimento + indexador), a quantidade e a taxa declaradas na CDA ficaram dentro de
+`Tolerancias.Continuidade`: quantidade até **110%** de variação relativa, taxa até **0,005 p.p.** Fora disso, a
+concordância é `ATRIBUTOS_MUDARAM`, a confiança desce um nível e o par leva o motivo, gravado (V17,
+`conciliacao_par.motivo_historico`) e servido pela API. Cotas ficam fora.
+
+**Por quê.** A CDA não traz o código do ativo; a chave do crédito é inferência. A Copagri de set/2026 saía com
+confiança alta só porque a chave era a de jun, embora a quantidade tenha ido de 20.885 para 102.119 e o spread de 6,5
+para 13. Medido nas 4 CDAs do RURA11 (113 pares de crédito entre trimestres consecutivos): a quantidade mudou em 2
+(ECO +71,3% com a mesma taxa, compra da mesma série; Copagri +389%), a taxa só na Copagri; amortização reduz o preço
+unitário, não a quantidade. O limite de quantidade segue o protocolo das outras tolerâncias (maior caso legítimo
+× 1,5, arredondado em 10 pontos); o de taxa é meia unidade da casa que a CDA imprime. Efeito: só a Copagri de set/2026
+muda (alta → média); os pares não mudam.
+
+**Descartado.** Spread ou quantidade na chave (o histórico deixaria de achar a posição e calaria o motivo); preço
+unitário como critério (a amortização o derruba legitimamente); tratar como "contraria" (confiança baixa, sem outro
+devedor reivindicando a posição); só deixar de confirmar, sem estado próprio (a confiança voltaria a alta e o motivo
+se perderia); aplicar às cotas (CNPJ é identidade; a quantidade de cotas muda por subscrição e resgate). Detalhe e
+medição em [conciliacao.md](conciliacao.md#atributos-do-título-continuidade-do-crédito).

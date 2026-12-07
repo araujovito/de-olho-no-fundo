@@ -54,7 +54,11 @@ public record ResultadoConciliacao(
      * <p>Com histórico de trimestres anteriores: um par que o histórico {@linkplain ConcordanciaHistorico#CONFIRMA
      * confirma} sobe um nível (baixa → média, média → alta), porque a mesma ligação já tinha saído de outro par de
      * documentos; um par que o histórico {@linkplain ConcordanciaHistorico#CONTRARIA contraria} fica baixa, por
-     * mais que o valor seja único. Sem histórico, é só a contagem de candidatos.
+     * mais que o valor seja único; um par em que {@linkplain ConcordanciaHistorico#ATRIBUTOS_MUDARAM os atributos do
+     * título mudaram} desce um nível (alta → média, média → baixa): o histórico liga o devedor a uma chave que, nesta
+     * CDA, descreve outro título (quantidade ou taxa fora da tolerância), então a ligação passada deixa de valer como
+     * evidência e a própria chave fica suspeita, sem que outro devedor a reivindique. Sem histórico, é só a contagem
+     * de candidatos.
      */
     public enum Confianca {
         ALTA,
@@ -71,6 +75,7 @@ public record ResultadoConciliacao(
                 case SEM_HISTORICO -> pelaContagem;
                 case CONFIRMA -> pelaContagem == BAIXA ? MEDIA : ALTA;
                 case CONTRARIA -> BAIXA;
+                case ATRIBUTOS_MUDARAM -> pelaContagem == ALTA ? MEDIA : BAIXA;
             };
         }
     }
@@ -78,12 +83,16 @@ public record ResultadoConciliacao(
     /**
      * O que o histórico de trimestres anteriores ({@link HistoricoDePares}) diz do par: CONFIRMA se o devedor já
      * estava ligado a esta mesma posição (pelo {@link IdentificadorEstavel}); CONTRARIA se a posição estava ligada a
-     * outro devedor; SEM_HISTORICO nos outros casos, inclusive devedor que ganhou posição nova.
+     * outro devedor; SEM_HISTORICO nos outros casos, inclusive devedor que ganhou posição nova. ATRIBUTOS_MUDARAM
+     * quando o devedor estava ligado ao mesmo identificador, mas o título de crédito mudou de quantidade ou de taxa
+     * além de {@link Tolerancias.Continuidade}: o identificador é inferido, e a continuidade não fica confirmada. O
+     * motivo vai em {@link Par#motivoHistorico()}.
      */
     public enum ConcordanciaHistorico {
         CONFIRMA,
         SEM_HISTORICO,
-        CONTRARIA
+        CONTRARIA,
+        ATRIBUTOS_MUDARAM
     }
 
     /**
@@ -110,7 +119,12 @@ public record ResultadoConciliacao(
         }
     }
 
-    /** Uma ou mais linhas do relatório ligadas a uma posição da CDA. */
+    /**
+     * Uma ou mais linhas do relatório ligadas a uma posição da CDA.
+     *
+     * @param motivoHistorico por que o histórico não confirmou, quando {@code historico} é ATRIBUTOS_MUDARAM (o que
+     *                        mudou, de quanto para quanto, e o limite); vazio nos outros casos
+     */
     public record Par(
             Etapa etapa,
             List<Linha> linhas,
@@ -118,9 +132,24 @@ public record ResultadoConciliacao(
             Evidencia evidencia,
             int candidatos,
             ConcordanciaHistorico historico,
-            Confianca confianca) {
+            Confianca confianca,
+            Optional<String> motivoHistorico) {
         public Par {
             linhas = List.copyOf(linhas);
+            if (motivoHistorico.isPresent() != (historico == ConcordanciaHistorico.ATRIBUTOS_MUDARAM))
+                throw new IllegalArgumentException("motivo do histórico só em ATRIBUTOS_MUDARAM, e obrigatório nele");
+        }
+
+        /** Par sem motivo de histórico (toda concordância menos ATRIBUTOS_MUDARAM). */
+        public Par(
+                Etapa etapa,
+                List<Linha> linhas,
+                PosicaoCda posicao,
+                Evidencia evidencia,
+                int candidatos,
+                ConcordanciaHistorico historico,
+                Confianca confianca) {
+            this(etapa, linhas, posicao, evidencia, candidatos, historico, confianca, Optional.empty());
         }
 
         public BigDecimal valorRelatorioMilhoes() {

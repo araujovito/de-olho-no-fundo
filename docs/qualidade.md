@@ -221,3 +221,13 @@ Com as regras do ITR (`Formulario`, `PeriodosItr`, `CamadaTrimestral`, `Extrator
 teste que lesse uma DFP sem as colunas de período do ITR); o caso entrou no `LeitorItrTest`. Medido de novo no main
 depois do merge (`verify` com `mutationCoverage`, 06/12/2026): **241 de 241 (100%)** no pacote e **1.736 de 1.833
 (95%)** no projeto. O limite de 92% não mudou.
+
+### Quinta rodada: continuidade do crédito na conciliação (07/12/2026)
+
+Com `IdentificadorEstavel.Atributos`, `Tolerancias.Continuidade` e o estado `ATRIBUTOS_MUDARAM` no histórico
+([conciliacao.md](conciliacao.md#atributos-do-título-continuidade-do-crédito)), a medição completa (`verify` com
+`mutationCoverage`) deu **1.773 de 1.869 (94,9%)** no projeto, contra 1.736 de 1.833 (95%) antes: dos 36 mutantes
+novos, sobreviveram dois. Um é o construtor de `Continuidade` com tolerância zero, morto depois pelo caso de
+tolerância zero em `ContinuidadeDoCreditoTest` (o total esperado, 1.774 de 1.869, é uma conta, não uma medição). O
+outro é equivalente: em `Atributos.mudancaDesde`, o sinal "+" da variação (`signum() > 0` contra `>= 0`) só difere com
+variação zero, que nunca passa de um limite não negativo e por isso nunca é escrita. O limite de 92% não mudou.

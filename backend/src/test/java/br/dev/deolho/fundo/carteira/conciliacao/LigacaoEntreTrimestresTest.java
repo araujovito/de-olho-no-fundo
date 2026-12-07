@@ -144,7 +144,9 @@ class LigacaoEntreTrimestresTest {
 
     @Test
     void creditoTemIdentificadorEstavelSemOSpread() {
-        // Copagri: mesma posição (emissor, vencimento, 100% do indexador), spread 6,5 em jun e 13 em set
+        // Copagri: mesma chave (emissor, vencimento, 100% do indexador), spread 6,5 em jun e 13 em set. O histórico
+        // acha a posição (não é SEM_HISTORICO), mas a taxa mudou além da tolerância: não confirma a continuidade
+        // (ContinuidadeDoCreditoTest tem o caso com os números reais)
         var jun = new Cenario()
                 .em(JUN)
                 .cra("6.5", "10000000")
@@ -154,8 +156,13 @@ class LigacaoEntreTrimestresTest {
                 .cra("13", "10000000")
                 .linha("Copagri", "CRA", "5.50", "10.0")
                 .conciliar(HistoricoDePares.vazio().com(jun));
-        assertThat(set.pares()).singleElement().satisfies(p -> assertThat(p.historico())
-                .isEqualTo(ConcordanciaHistorico.CONFIRMA));
+        assertThat(set.pares()).singleElement().satisfies(p -> {
+            assertThat(p.historico()).isEqualTo(ConcordanciaHistorico.ATRIBUTOS_MUDARAM);
+            assertThat(p.motivoHistorico().orElseThrow()).contains("spread 6,5 → 13");
+        });
+        assertThat(set.divergencias())
+                .extracting(Divergencia::tipo)
+                .doesNotContain(TipoDivergencia.NOME_TROCADO_ENTRE_TRIMESTRES);
     }
 
     @Test
