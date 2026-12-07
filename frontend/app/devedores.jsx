@@ -87,11 +87,19 @@ function Tabela({ lista, inicio, rotulo, ligacao, sparklines, ...comum }) {
     </TabelaDados>;
 }
 
+/** Barras dos maiores devedores do relatório, com a fonte. Na home fica no topo da página (abertura). */
+export function GraficoDosMaiores({ exposicao, livro, fonte }) {
+  const total = exposicao.devedores.length;
+  return <DevedoresMaiores titulo={`${Math.min(VISIVEIS, total)} maiores devedores em ${competencia(exposicao.competencia)}, por % do PL`}
+    competencia={exposicao.competencia} itens={devedoresDaExposicao(exposicao, livro)} limite={VISIVEIS} fonte={fonte}
+    nota="% do PL e R$ como impressos no relatório: é a exposição informada pela gestora, não uma estimativa do que o fundo vai receber. Divergência é a palavra escrita ao lado da barra; textura marca ligação à CDA de confiança média ou baixa. Não é nota de risco." />;
+}
+
 /**
  * estado: modo da consulta ('api' | 'sem-api' | 'ausente' | 'erro'); exposicao: GET /exposicao/{AAAA-MM}; livro:
  * GET /divergencias da CDA ligada; meses: relatórios aceitos; sparklines: { meses, series, escala } ou null.
  */
-export default function Devedores({ estado, exposicao, livro, meses, selecionada, sparklines, todos = false }) {
+export default function Devedores({ estado, exposicao, livro, meses, selecionada, sparklines, todos = false, grafico = true }) {
   const cabecalho = <div className="secao-cab">
     <h2 id="titulo-devedores">Quem deve ao fundo?</h2>
     {exposicao && <span className="data-base">Relatório Gerencial <strong>{competencia(exposicao.competencia)}</strong>
@@ -122,7 +130,7 @@ export default function Devedores({ estado, exposicao, livro, meses, selecionada
     {resposta && !todos && lista[0].linhas[0] && <div className="origem-exemplo">
       <PainelOrigem rotulo="De onde vem este número" descricao={'endereço da linha de ' + lista[0].nome + ' no relatório'}
         origem={origemDaLinha(lista[0].linhas[0], relatorio, exposicao.competencia)} extras={ativosComoCampos(lista[0])} /></div>}
-    {meses.length > 1 && <form className="tools" method="get" action={todos ? '/devedores' : '/#devedores'}>
+    {meses.length > 1 && <form className="tools" method="get" action={todos ? '/devedores' : grafico ? '/#devedores' : '/#panorama'}>
       <div><label htmlFor="competencia">Competência do relatório</label>
         <select id="competencia" name="competencia" defaultValue={selecionada}>
           {meses.map(m => <option key={m.competencia} value={m.competencia}>
@@ -135,9 +143,8 @@ export default function Devedores({ estado, exposicao, livro, meses, selecionada
         {competencia(exposicao.competencia)}; a ligação ao ativo vem da{' '}
         <a href={ligacao.cda.url} target="_blank" rel="noreferrer">CDA de {competencia(ligacao.competenciaCda)}</a>, o último
         trimestre com CDA{todos ? ', e não acompanha o que mudou depois dele. Devedor que entrou depois fica sem ativo ligado' : ''}.</Aviso>}
-    <DevedoresMaiores titulo={`${Math.min(VISIVEIS, lista.length)} maiores devedores em ${competencia(exposicao.competencia)}, por % do PL`}
-      competencia={exposicao.competencia} itens={devedoresDaExposicao(exposicao, livro)} limite={VISIVEIS} fonte={fonte}
-      nota="% do PL e R$ como impressos no relatório. Divergência é a palavra escrita ao lado da barra; textura marca ligação à CDA de confiança média ou baixa. Não é nota de risco." />
+    {grafico ? <GraficoDosMaiores exposicao={exposicao} livro={livro} fonte={fonte} />
+      : <p className="legenda">O gráfico dos {Math.min(VISIVEIS, lista.length)} maiores está no <a href="#panorama">topo da página</a>.</p>}
     {todos && <>
     <h3>Os {lista.length} devedores, com a origem de cada linha</h3>
     <p className="legenda">Devedor é o nome que a gestora dá a cada linha do{' '}
