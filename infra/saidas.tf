@@ -17,6 +17,11 @@ output "registros_dns_a_criar" {
   ) : []
 }
 
+output "papel_deploy_github" {
+  description = "ARN do papel do deploy automático, para gh variable set AWS_DEPLOY_ROLE_ARN. Vazio com deploy_github = false."
+  value       = local.deploy_ligado ? aws_iam_role.deploy_github[0].arn : ""
+}
+
 output "instancia" {
   description = "Para entrar: aws ssm start-session --region us-east-2 --target <este id>"
   value       = aws_instance.site.id

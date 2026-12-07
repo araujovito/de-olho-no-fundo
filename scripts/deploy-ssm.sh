@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# Deploy na instância pelo Run Command do SSM, sem SSH. Usado pelo .github/workflows/deploy.yml e, com --profile, da
+# máquina do dono. A lógica que roda na instância está em scripts/deploy-na-instancia.sh (enviado inteiro no comando).
+#
+#   scripts/deploy-ssm.sh [opções] deploy <sha>     publica <sha> (40 caracteres, precisa estar no main)
+#   scripts/deploy-ssm.sh [opções] rollback <sha>   volta a instância para <sha>, anterior ao que está no ar
+#
+# Opções:
+#   --profile <nome>       perfil da AWS CLI (no GitHub Actions as credenciais vêm do OIDC, sem perfil)
+#   --regiao <região>      padrão us-east-2
+#   --instancia <id>       padrão $DEPLOY_INSTANCIA ou i-06c3cc8afa2b40ebe
+#   --distribuicao <id>    padrão $DEPLOY_DISTRIBUICAO ou E1BG1J8WVBPAPY
+#   --site <url>           padrão $DEPLOY_SITE ou https://dtzljvdhpfcyx.cloudfront.net
+#   --sem-rollback         se o teste de fumaça falhar, só avisa (não volta a versão anterior)
+#
+# Passos: comando na instância e espera o resultado; invalidação /* no CloudFront e espera; teste de fumaça (HTTP 200
+# em /, /sobre e numa ficha de crédito). Se o teste falhar e não houve migração, volta ao commit anterior pelo mesmo
+# caminho. Sai com 0 só se a versão pedida ficou no ar e respondeu.
+set -euo pipefail
+
+raiz="$(cd "$(dirname "$0")/.." && pwd)"
+regiao=us-east-2
+instancia="${DEPLOY_INSTANCIA:-i-06c3cc8afa2b40ebe}"
+distribuicao="${DEPLOY_DISTRIBUICAO:-E1BG1J8WVBPAPY}"
+site="${DEPLOY_SITE:-https://dtzljvdhpfcyx.cloudfront.net}"
+auto_rollback=true
+aws_opcoes=()
+caminhos_fumaca=(/ /sobre /credito/CRA022007KK)
+espera_maxima_s=2400 # build do Maven e do Next na t3.small leva alguns minutos; a pior subida vista foi ~10 min
+
+uso() {
+  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+}
+
+while (($#)); do
+  case "$1" in
+    --profile) aws_opcoes+=(--profile "${2:?}"); shift 2 ;;
+    --regiao) regiao="${2:?}"; shift 2 ;;
+    --instancia) instancia="${2:?}"; shift 2 ;;
+    --distribuicao) distribuicao="${2:?}"; shift 2 ;;
+    --site) site="${2:?}"; shift 2 ;;
+    --sem-rollback) auto_rollback=false; shift ;;
+    -h | --help) uso ;;
+    --*) echo "opção desconhecida: $1" >&2; uso ;;
+    *) break ;;
+  esac
+done
+(($# == 2)) || uso
+modo="$1"
+sha="$2"
+[[ "$modo" == deploy || "$modo" == rollback ]] || uso
+[[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "sha precisa ter 40 caracteres hexadecimais: $sha" >&2; exit 2; }
+[[ "$instancia" =~ ^i-[0-9a-f]{8,17}$ ]] || { echo "instância inválida: $instancia" >&2; exit 2; }
+site="${site%/}"
+
+aws_() { aws "${aws_opcoes[@]}" --region "$regiao" "$@"; }
+
+resumo() {
+  echo "$*"
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then echo "$*" >>"$GITHUB_STEP_SUMMARY"; fi
+}
+
+# Envia o script da instância com os argumentos na frente e devolve o id do comando.
+enviar() {
+  local modo_remoto="$1" sha_remoto="$2" parametros
+  parametros="$(mktemp)"
+  # O shebang vem antes do "set --": o Run Command grava os comandos num arquivo e o executa, e o script usa bash.
+  {
+    printf '#!/bin/bash\nset -- %q %q\n' "$modo_remoto" "$sha_remoto"
+    cat "$raiz/scripts/deploy-na-instancia.sh"
+  } | jq -Rs '{commands: [.], executionTimeout: ["3600"]}' >"$parametros"
+  aws_ ssm send-command \
+    --document-name AWS-RunShellScript \
+    --instance-ids "$instancia" \
+    --comment "$modo_remoto ${sha_remoto:0:12}" \
+    --timeout-seconds 600 \
+    --parameters "file://$parametros" \
+    --query Command.CommandId --output text
+  rm -f -- "$parametros"
+}
+
+# Espera o comando terminar, mostra a saída e devolve 0 só se o status final for Success. A saída fica em $saida.
+saida=""
+esperar() {
+  local id="$1" inicio status=""
+  inicio=$SECONDS
+  while ((SECONDS - inicio < espera_maxima_s)); do
+    sleep 10
+    # Logo depois do envio a invocação ainda não existe (InvocationDoesNotExist): segue tentando.
+    status="$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
+      --query Status --output text 2>/dev/null || echo Pending)"
+    case "$status" in
+      Pending | InProgress | Delayed) continue ;;
+      *) break ;;
+    esac
+  done
+  saida="$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
+    --query StandardOutputContent --output text 2>/dev/null || true)"
+  echo "----- saída do comando $id ($status) -----"
+  echo "$saida"
+  aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
+    --query StandardErrorContent --output text 2>/dev/null | sed 's/^/[stderr] /' || true
+  echo "-----"
+  [[ "$status" == Success ]]
+}
+
+valor() { sed -n "s/^DEPLOY_$1=//p" <<<"$saida" | tail -n 1; }
+
+invalidar() {
+  local id
+  id="$(aws "${aws_opcoes[@]}" cloudfront create-invalidation --distribution-id "$distribuicao" --paths '/*' \
+    --query Invalidation.Id --output text)"
+  echo "Invalidação $id criada; esperando concluir."
+  aws "${aws_opcoes[@]}" cloudfront wait invalidation-completed --distribution-id "$distribuicao" --id "$id"
+}
+
+# HTTP 200 em cada caminho, com algumas tentativas: logo depois do build a página ainda aquece.
+fumaca() {
+  local caminho codigo tentativa ok=true
+  for caminho in "${caminhos_fumaca[@]}"; do
+    codigo=000
+    for tentativa in 1 2 3 4 5; do
+      codigo="$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site$caminho" || true)"
+      [[ "$codigo" == 200 ]] && break
+      sleep $((tentativa * 5))
+    done
+    echo "  $codigo $site$caminho"
+    [[ "$codigo" == 200 ]] || ok=false
+  done
+  $ok
+}
+
+publicar() {
+  local modo_remoto="$1" sha_remoto="$2" id
+  id="$(enviar "$modo_remoto" "$sha_remoto")"
+  echo "Comando $id enviado para $instancia ($modo_remoto ${sha_remoto:0:12})."
+  esperar "$id"
+}
+
+# ---------- deploy ou rollback pedido ----------
+if publicar "$modo" "$sha"; then
+  comando_ok=true
+else
+  comando_ok=false
+fi
+anterior="$(valor ANTERIOR)"
+resultado="$(valor RESULTADO)"
+migracao="$(valor MIGRACAO)"
+resumo "### $modo ${sha:0:12}"
+resumo "- antes: \`${anterior:-?}\`; serviços: $(valor SERVICOS); migração: ${migracao:-?}; resultado: ${resultado:-?}"
+if [[ -n "$(valor BACKUP)" ]]; then resumo "- backup na instância: $(valor BACKUP)"; fi
+
+if ! $comando_ok; then
+  case "$resultado" in
+    revertido) resumo "- **falhou** no build ou na saúde; a instância voltou sozinha para \`$anterior\`." ;;
+    *) resumo "- **falhou** na instância ($resultado). Ver a saída acima e docs/deploy-aws.md, \"Deploy automático\"." ;;
+  esac
+  exit 1
+fi
+if [[ "$resultado" == nada ]]; then
+  resumo "- nada a fazer: a instância já tem esse commit."
+  exit 0
+fi
+
+invalidar
+echo "Teste de fumaça em $site:"
+if fumaca; then
+  resumo "- no ar e respondendo 200 em ${caminhos_fumaca[*]}."
+  exit 0
+fi
+
+resumo "- **teste de fumaça falhou** depois do $modo."
+if [[ "$modo" != deploy ]] || ! $auto_rollback; then
+  exit 1
+fi
+if [[ "$migracao" == sim ]]; then
+  resumo "- sem rollback automático: houve migração de banco. Ver docs/deploy-aws.md, \"Rollback\"."
+  exit 1
+fi
+
+resumo "- voltando para \`$anterior\`."
+if publicar rollback "$anterior"; then
+  invalidar
+  if fumaca; then
+    resumo "- rollback concluído: \`$anterior\` no ar e respondendo."
+  else
+    resumo "- **rollback feito, mas o site continua falhando**: o problema pode não ser do código."
+  fi
+else
+  resumo "- **rollback falhou** ($(valor RESULTADO)). Intervir pelo Session Manager."
+fi
+exit 1
