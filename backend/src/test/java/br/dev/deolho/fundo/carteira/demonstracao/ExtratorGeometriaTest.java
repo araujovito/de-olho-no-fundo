@@ -1,0 +1,285 @@
+package br.dev.deolho.fundo.carteira.demonstracao;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import br.dev.deolho.fundo.carteira.Verificacao;
+import br.dev.deolho.fundo.carteira.demonstracao.ExtratorDemonstracaoFinanceira.Linha;
+import br.dev.deolho.fundo.carteira.relatorio.PalavraPdf;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Regras de geometria do extrator com palavras posicionadas à mão (sem PDF): agrupamento em linhas, recorte do
+ * cabeçalho da página, distribuição das células de várias linhas e colunas de valor.
+ */
+class ExtratorGeometriaTest {
+    private static final float F = 8;
+
+    /** Palavras de uma linha, a partir de x, com 5 pontos por caractere e 4 de espaço. */
+    private static List<PalavraPdf> linha(int pagina, float base, float x, String texto) {
+        var lista = new ArrayList<PalavraPdf>();
+        for (var t : texto.split(" ")) {
+            float x1 = x + 5 * t.length();
+            lista.add(new PalavraPdf(t, pagina, 0, x, x1, base - F, base, F));
+            x = x1 + 4;
+        }
+        return lista;
+    }
+
+    private static PalavraPdf em(int pagina, float base, float centro, String texto) {
+        float meia = 2.5f * texto.length();
+        return new PalavraPdf(texto, pagina, 0, centro - meia, centro + meia, base - F, base, F);
+    }
+
+    private static Linha ancora(float base) {
+        return new Linha(1, base, List.of(em(1, base, 20, "1")));
+    }
+
+    private static List<String> textos(List<List<PalavraPdf>> celulas) {
+        return celulas.stream()
+                .map(c -> c.isEmpty() ? "" : ExtratorDemonstracaoFinanceira.Tabelas.celula(c))
+                .toList();
+    }
+
+    @Test
+    void agrupaPorLinhaDeBaseComToleranciaDaFonte() {
+        var palavras = new ArrayList<PalavraPdf>();
+        palavras.add(em(1, 102.3f, 60, "B"));
+        palavras.add(em(1, 100, 30, "A"));
+        palavras.add(em(1, 102.35f, 90, "C"));
+        palavras.add(em(1, 110, 30, "D"));
+        var linhas = ExtratorDemonstracaoFinanceira.linhas(palavras);
+        assertThat(linhas).extracting(Linha::texto).containsExactly("A B C", "D");
+        assertThat(linhas.getFirst().base()).isEqualTo(100f);
+        // tolerância de 0,3 × fonte 8 = 2,4 pontos, medida a partir da primeira palavra da linha
+        var limite = ExtratorDemonstracaoFinanceira.linhas(List.of(em(1, 100, 30, "A"), em(1, 102.39f, 60, "B")));
+        assertThat(limite).hasSize(1);
+        var fora = ExtratorDemonstracaoFinanceira.linhas(List.of(em(1, 100, 30, "A"), em(1, 102.6f, 60, "B")));
+        assertThat(fora).hasSize(2);
+    }
+
+    @Test
+    void corpoSemCabecalhoRepetidoNemEnvelope() {
+        var linhas = new ArrayList<Linha>();
+        for (int i = 0; i < 20; i++)
+            linhas.add(new Linha(1, 10 * i, linha(1, 10 * i, 10, i == 2 ? "(Em milhares de reais)" : "linha " + i)));
+        linhas.set(5, new Linha(1, 50, linha(1, 50, 10, "Docusign Envelope ID: X")));
+        var corpo = ExtratorDemonstracaoFinanceira.corpo(linhas);
+        assertThat(corpo.getFirst().texto()).isEqualTo("linha 3");
+        assertThat(corpo).hasSize(16).noneMatch(l -> l.texto().startsWith("Docusign"));
+        // depois da 15ª linha não é mais cabeçalho
+        linhas.set(15, new Linha(1, 150, linha(1, 150, 10, "(Em milhares de reais)")));
+        linhas.set(14, new Linha(1, 140, linha(1, 140, 10, "(Em milhares de reais)")));
+        assertThat(ExtratorDemonstracaoFinanceira.corpo(linhas).getFirst().texto())
+                .isEqualTo("(Em milhares de reais)");
+        var semCabecalho = List.of(new Linha(1, 10, linha(1, 10, 10, "texto")));
+        assertThat(ExtratorDemonstracaoFinanceira.corpo(semCabecalho)).hasSize(1);
+    }
+
+    @Test
+    void celulaCentradaNaPropriaAncora() {
+        var ancoras = List.of(ancora(100), ancora(130), ancora(160));
+        var coluna = new ArrayList<PalavraPdf>();
+        coluna.add(em(1, 90, 100, "acima"));
+        coluna.add(em(1, 100, 100, "um"));
+        coluna.add(em(1, 110, 100, "um-b"));
+        // quatro linhas centradas em 130: a primeira (115) está mais perto de 100 do que de 130
+        coluna.add(em(1, 115, 100, "dois-a"));
+        coluna.add(em(1, 125, 100, "dois-b"));
+        coluna.add(em(1, 135, 100, "dois-c"));
+        coluna.add(em(1, 145, 100, "dois-d"));
+        coluna.add(em(1, 170, 100, "abaixo"));
+        var celulas = ExtratorDemonstracaoFinanceira.Tabelas.distribuir(ancoras, coluna);
+        assertThat(textos(celulas)).containsExactly("acima um um-b", "dois-a dois-b dois-c dois-d", "abaixo");
+    }
+
+    @Test
+    void ancoraSemTextoNaColunaFicaVazia() {
+        var ancoras = List.of(ancora(100), ancora(120));
+        var celulas = ExtratorDemonstracaoFinanceira.Tabelas.distribuir(ancoras, List.of(em(1, 121, 100, "b")));
+        assertThat(textos(celulas)).containsExactly("", "b");
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.celula(List.of())).isNull();
+        // uma linha só, no meio do vão, fica com a de cima se a deixa menos descentrada
+        var meio = ExtratorDemonstracaoFinanceira.Tabelas.distribuir(
+                ancoras, List.of(em(1, 100, 100, "a"), em(1, 108, 100, "x"), em(1, 120, 100, "b")));
+        assertThat(textos(meio)).containsExactly("a", "x b");
+        var vazio = ExtratorDemonstracaoFinanceira.Tabelas.distribuir(
+                ancoras, List.of(em(1, 109, 100, "x"), em(1, 120, 100, "b")));
+        assertThat(textos(vazio)).containsExactly("", "x b");
+    }
+
+    /** Uma DF mínima montada palavra a palavra. */
+    private static List<List<PalavraPdf>> df(List<List<PalavraPdf>> extras) {
+        var p = new ArrayList<PalavraPdf>();
+        p.addAll(linha(1, 20, 10, "Em 30 de junho de 2026 e 2025"));
+        p.addAll(linha(1, 30, 10, "CNPJ: 42.479.593/0001-60"));
+        p.addAll(linha(1, 40, 10, "5. Composição"));
+        p.addAll(linha(1, 50, 10, "(d) CRA"));
+        // cabeçalho: Título 30-55, Emissor 100-135, Rating 170-200, Devedor 230-265, Código 300-330,
+        // Vencimento 360-410, anos 460-480 e 520-540
+        p.add(new PalavraPdf("Título", 1, 0, 30, 55, 52, 60, F));
+        p.add(new PalavraPdf("Emissor", 1, 0, 100, 135, 52, 60, F));
+        p.add(new PalavraPdf("Rating", 1, 0, 170, 200, 52, 60, F));
+        p.add(new PalavraPdf("Devedor", 1, 0, 230, 265, 52, 60, F));
+        p.add(new PalavraPdf("Código", 1, 0, 300, 330, 52, 60, F));
+        p.add(new PalavraPdf("Vencimento", 1, 0, 360, 410, 52, 60, F));
+        p.add(new PalavraPdf("2026", 1, 0, 460, 480, 52, 60, F));
+        p.add(new PalavraPdf("2025", 1, 0, 520, 540, 52, 60, F));
+        for (var e : extras) p.addAll(e);
+        return List.of(p);
+    }
+
+    private static List<PalavraPdf> titulo(float base, String n, String codigo, String venc, String... valores) {
+        var l = new ArrayList<PalavraPdf>();
+        l.add(em(1, base, 20, n));
+        l.add(em(1, base, 42, "CRA"));
+        l.add(em(1, base, 117, "Emissora"));
+        l.add(em(1, base, 247, "Devedora"));
+        l.add(em(1, base, 312, codigo));
+        l.add(em(1, base, 385, venc));
+        // valores alinhados à direita da coluna do ano
+        float[] direita = {480, 540};
+        for (int i = 0; i < valores.length; i++)
+            if (valores[i] != null) {
+                float largura = 5 * valores[i].length();
+                l.add(new PalavraPdf(valores[i], 1, 0, direita[i] - largura, direita[i], base - F, base, F));
+            }
+        return l;
+    }
+
+    private static Verificacao regra(DemonstracaoFinanceira df, String regra) {
+        return df.verificacoes().stream()
+                .filter(v -> v.regra().equals(regra))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    void valorVaiParaAColunaDoAnoMaisProxima() {
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"),
+                        titulo(80, "2", "CRA0000002A", "01/01/2031", null, "1.000"),
+                        titulo(90, "3", "CRA0000003A", "01/01/2032", "7", null),
+                        linha(1, 100, 30, "Total"),
+                        List.of(
+                                new PalavraPdf("17", 1, 0, 470, 480, 92, 100, F),
+                                new PalavraPdf("1.020", 1, 0, 515, 540, 92, 100, F)),
+                        linha(1, 110, 10, "(*) nota de rodapé"))));
+        assertThat(df.titulos()).hasSize(3);
+        assertThat(df.titulos().get(0).secao()).isEqualTo("5(d)");
+        assertThat(df.titulos().get(0).emissor()).isEqualTo("Emissora");
+        assertThat(df.titulos().get(0).devedor()).isEqualTo("Devedora");
+        assertThat(df.titulos().get(0).valores()).extracting(v -> v.impresso()).containsExactly("10", "20");
+        assertThat(df.titulos().get(1).valores()).extracting(v -> v.impresso()).containsExactly("1.000");
+        assertThat(df.titulos().get(2).valores()).extracting(v -> v.impresso()).containsExactly("7");
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 17 = 17; total impresso 17 (R$ mil)");
+        assertThat(regra(df, "provisao-da-tabela-na-nota").aprovada()).isTrue();
+    }
+
+    @Test
+    void linhaSemNumeroOuForaDaColunaNaoEhTitulo() {
+        var semNumero = new ArrayList<>(titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"));
+        semNumero.removeFirst();
+        var tipoForaDaColuna = new ArrayList<>(titulo(80, "2", "CRA0000002A", "01/01/2030", "10", "20"));
+        tipoForaDaColuna.set(1, em(1, 80, 90, "CRA"));
+        var numeroDepois = new ArrayList<>(titulo(90, "3", "CRA0000003A", "01/01/2030", "10", "20"));
+        numeroDepois.set(0, em(1, 90, 44, "3"));
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        semNumero,
+                        tipoForaDaColuna,
+                        numeroDepois,
+                        titulo(100, "4", "CRA0000004A", "01/01/2030", "10", "20"))));
+        assertThat(df.titulos()).extracting(t -> t.numero()).containsExactly(4);
+    }
+
+    @Test
+    void semCodigoNemVencimentoRecusa() {
+        var semCodigo = new ArrayList<>(titulo(70, "1", "CRA0000001A", "data", "10", "20"));
+        semCodigo.remove(4);
+        var df = new ExtratorDemonstracaoFinanceira().extrair(df(List.of(semCodigo)));
+        var t = df.titulos().getFirst();
+        assertThat(t.codigo()).isNull();
+        assertThat(t.vencimento()).isNull();
+        assertThat(t.vencimentoImpresso()).isNull();
+        assertThat(regra(df, "codigo-de-cada-titulo").detalhe()).isEqualTo("ilegíveis: [CRA 1 (null)]; repetidos: []");
+        assertThat(regra(df, "vencimento-de-cada-titulo").detalhe()).isEqualTo("sem data: [CRA 1]");
+        assertThat(regra(df, "vencimento-de-cada-titulo").bloqueia()).isTrue();
+    }
+
+    @Test
+    void provisaoDaTabelaSemItemNaNota() {
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"),
+                        linha(1, 80, 30, "Provisão para perdas"),
+                        List.of(
+                                new PalavraPdf("(3)", 1, 0, 465, 480, 72, 80, F),
+                                new PalavraPdf("-", 1, 0, 535, 540, 72, 80, F)),
+                        linha(1, 90, 30, "Total"),
+                        List.of(new PalavraPdf("7", 1, 0, 475, 480, 82, 90, F)))));
+        var v = regra(df, "provisao-da-tabela-na-nota");
+        assertThat(v.aprovada()).isFalse();
+        assertThat(v.bloqueia()).isFalse();
+        assertThat(v.detalhe()).isEqualTo("provisão da tabela sem item de mesmo montante na nota: [CRA -3]");
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 10 + provisão -3 = 7; total impresso 7 (R$ mil)");
+        assertThat(df.verificacoes())
+                .filteredOn(x -> x.regra().startsWith("total-"))
+                .hasSize(1);
+    }
+
+    @Test
+    void semCnpjRecusa() {
+        var p = linha(1, 20, 10, "Em 30 de junho de 2026 e 2025");
+        var df = new ExtratorDemonstracaoFinanceira().extrair(List.of(p));
+        assertThat(df.cnpjFundo()).isNull();
+        assertThat(regra(df, "cnpj-impresso").detalhe()).isEqualTo("nenhum CNPJ no documento");
+        assertThat(regra(df, "cnpj-impresso").bloqueia()).isTrue();
+    }
+
+    private static List<PalavraPdf> juntas() {
+        var p = new ArrayList<PalavraPdf>();
+        p.addAll(linha(1, 20, 10, "1. O CRA é lastreado e conta com garantias."));
+        p.addAll(linha(1, 30, 10, "Composição da carteira em 30/06/2026"));
+        p.addAll(linha(1, 40, 10, "2. O CRA tem a garantia de Aval."));
+        p.addAll(linha(1, 50, 10, "2. O CRA repetido."));
+        p.addAll(linha(1, 60, 10, "3. O CRA no fim do documento"));
+        p.addAll(linha(1, 70, 10, "segue"));
+        return p;
+    }
+
+    @Test
+    void notasPeloTexto() {
+        var linhas = ExtratorDemonstracaoFinanceira.linhas(juntas());
+        var notas = ExtratorDemonstracaoFinanceira.notasDosTitulos(linhas);
+        assertThat(notas.get("CRA#1").texto()).isEqualTo("1. O CRA é lastreado e conta com garantias.");
+        assertThat(notas.get("CRA#2").texto()).isEqualTo("2. O CRA tem a garantia de Aval.");
+        assertThat(notas.get("CRA#3").texto()).isEqualTo("3. O CRA no fim do documento segue");
+        // a tabela também fecha a nota
+        var comTabela = new ArrayList<PalavraPdf>(linha(1, 20, 10, "1. O CRA X."));
+        comTabela.addAll(linha(1, 30, 10, "Título Emissor Devedor Vencimento"));
+        assertThat(ExtratorDemonstracaoFinanceira.notasDosTitulos(ExtratorDemonstracaoFinanceira.linhas(comTabela))
+                        .get("CRA#1")
+                        .texto())
+                .isEqualTo("1. O CRA X.");
+    }
+
+    @Test
+    void notaDeTituloFechaItemDeProvisao() {
+        var p = new ArrayList<PalavraPdf>();
+        p.addAll(linha(1, 20, 10, "21. Informações adicionais"));
+        p.addAll(linha(1, 30, 10, "a) Provisão para perdas no montante de R$ (10)"));
+        p.addAll(linha(1, 40, 10, "1. O CRA citado CRA0000009Z depois"));
+        p.addAll(linha(1, 50, 10, "a.1) solto CRA0000008Z"));
+        var provisoes = ExtratorDemonstracaoFinanceira.provisoes(ExtratorDemonstracaoFinanceira.linhas(p));
+        assertThat(provisoes).hasSize(1);
+        assertThat(provisoes.getFirst().codigos()).isEmpty();
+        assertThat(provisoes.getFirst().subitens()).isEmpty();
+        assertThat(provisoes.getFirst().nota()).isEqualTo(21);
+    }
+}
