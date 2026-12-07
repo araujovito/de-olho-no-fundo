@@ -1,12 +1,11 @@
 package br.dev.deolho.fundo.carteira.relatorio;
 
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.text.PDFTextStripper;
-import org.apache.pdfbox.text.TextPosition;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.pdfbox.text.TextPosition;
 
 /**
  * Extrai as palavras de um PDF com a posição de cada uma.
@@ -18,11 +17,13 @@ import java.util.List;
  * textos se sobrepõem na mesma altura (a nota de rodapé do Relatório Gerencial é impressa por cima de uma
  * linha da tabela), ordenar por posição intercala as letras dos dois: "hedge" e "CDI+" viravam
  * "hedgCeDnI...". Na ordem do conteúdo, cada texto chega inteiro e a geometria é aplicada depois.
+ *
+ * <p>Público porque a Demonstração Financeira ({@code carteira.demonstracao}) usa a mesma leitura.
  */
-final class LeitorPalavrasPdf {
+public final class LeitorPalavrasPdf {
     private LeitorPalavrasPdf() {}
 
-    static List<List<PalavraPdf>> porPagina(byte[] pdf) throws IOException {
+    public static List<List<PalavraPdf>> porPagina(byte[] pdf) throws IOException {
         try (var documento = Loader.loadPDF(pdf)) {
             var paginas = new ArrayList<List<PalavraPdf>>();
             for (int p = 1; p <= documento.getNumberOfPages(); p++) {
@@ -41,6 +42,7 @@ final class LeitorPalavrasPdf {
         private final List<PalavraPdf> palavras = new ArrayList<>();
         /** Última letra lida (espaços incluídos), para saber se a seguinte continua o mesmo trecho. */
         private TextPosition ultima;
+
         private int trecho = 0;
 
         Coletor(int pagina) {
@@ -89,7 +91,11 @@ final class LeitorPalavrasPdf {
         private void fechar(List<TextPosition> letras) {
             if (letras.isEmpty()) return;
             var texto = new StringBuilder();
-            float x0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, topo = Float.MAX_VALUE, base = -Float.MAX_VALUE, fonte = 0;
+            float x0 = Float.MAX_VALUE,
+                    x1 = -Float.MAX_VALUE,
+                    topo = Float.MAX_VALUE,
+                    base = -Float.MAX_VALUE,
+                    fonte = 0;
             for (var l : letras) {
                 texto.append(l.getUnicode());
                 x0 = Math.min(x0, l.getXDirAdj());
