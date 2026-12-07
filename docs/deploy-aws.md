@@ -194,9 +194,8 @@ A página usa `FUNDO_SITE_URL` como base do `canonical` e das URLs do Open Graph
 `http://127.0.0.1:3000`, o que quebra a prévia de link e o `canonical` em produção.
 
 - O Terraform grava o endereço no parâmetro `/deolhofundo/endereco-do-site` (tipo `String`, não é segredo): o domínio
-  do CloudFront (`https://dxxxx.cloudfront.net`) ou, se definida, a variável `endereco_do_site`
-  (`-var endereco_do_site=https://fundo.exemplo.com.br`, para um domínio próprio). A saída `endereco_do_site` mostra o
-  valor.
+  do CloudFront (`https://dxxxx.cloudfront.net`), `https://<dominio>` com a variável `dominio` (seção "Domínio
+  próprio", abaixo) ou, se definida, a variável `endereco_do_site`. A saída `endereco_do_site` mostra o valor.
 - O parâmetro só existe depois que o CloudFront fica pronto, minutos depois da instância. Ele não vai no `user_data`
   porque a instância, o IP elástico e o CloudFront dependem uns dos outros nessa ordem (seria um ciclo): o script de
   subida espera o parâmetro por até 30 minutos e escreve `FUNDO_SITE_URL=...` no `.env`. O papel da instância lê esse
@@ -215,6 +214,59 @@ A página usa `FUNDO_SITE_URL` como base do `canonical` e das URLs do Open Graph
   ```
 
   Mudar `endereco_do_site` no Terraform atualiza só o parâmetro; a instância não é substituída.
+
+### Domínio próprio (preparado, ainda sem domínio)
+
+O Terraform já aceita `-var dominio=carteiraaberta.com.br` (nome sem `https://`). Com a variável vazia, o plano não
+muda nada: o CloudFront segue com o certificado `*.cloudfront.net`. Preenchida, ela cria o certificado no ACM em
+**us-east-1** (o CloudFront só aceita certificado dessa região; é a única exceção à região do projeto), põe o domínio
+como alias da distribuição (SNI, TLS 1.2 no mínimo) e troca o endereço canônico para `https://<dominio>`. A instância,
+o disco, o IP elástico, o grupo de segurança e a origem do CloudFront não mudam. Os testes sem AWS ficam em
+`infra/tests/` (`terraform test`, provedores simulados) e em `frontend/dominio.test.mjs`.
+
+Passos, quando o domínio existir:
+
+1. **(aprovação)** Registrar o domínio (Registro.br para `.com.br`). Duas formas de cuidar do DNS:
+   - **no registrador** (sem custo extra): seguir com `zona_route53_id` vazio e criar os registros à mão (passo 3);
+   - **no Route 53** (US$ 0,50/mês por zona): criar a zona, apontar os NS do registrador para ela e passar
+     `-var zona_route53_id=Z...`; o Terraform cria a validação e o apontamento, e os passos 3 e 4 se juntam num só.
+2. Emitir só o certificado e ver os registros pedidos:
+
+   ```sh
+   terraform plan -var dominio=carteiraaberta.com.br -target=aws_acm_certificate.site -out cert.tfplan
+   terraform apply cert.tfplan
+   terraform output registros_dns_a_criar
+   ```
+
+3. No registrador, criar o CNAME de validação (`_xxxx.carteiraaberta.com.br` → `_yyyy.acm-validations.aws.`). Conferir
+   com `dig +short CNAME _xxxx.carteiraaberta.com.br` antes de seguir.
+4. Plano completo e conferência: deve **criar** só a validação do certificado e **alterar no lugar** o CloudFront
+   (alias e certificado) e o parâmetro `/deolhofundo/endereco-do-site`. Qualquer substituição ou remoção de instância,
+   volume, EIP, grupo de segurança ou origem: parar.
+
+   ```sh
+   terraform plan -var dominio=carteiraaberta.com.br -out plano.tfplan
+   terraform apply plano.tfplan     # espera o ACM emitir; o CloudFront leva alguns minutos para propagar
+   ```
+
+5. No registrador, apontar o domínio para o CloudFront (registro `site` da saída: no domínio raiz, ALIAS/ANAME se o
+   registrador aceitar; senão usar `www.` e redirecionar a raiz no próprio registrador).
+6. Atualizar `FUNDO_SITE_URL` na instância (comando da seção anterior) e rebuildar a página: `/sobre` e `/en/about` são
+   estáticas e só pegam o endereço novo no build.
+7. Testar:
+
+   ```sh
+   curl -sI https://carteiraaberta.com.br/ | head -1                      # HTTP/2 200
+   curl -sI http://carteiraaberta.com.br/ | grep -i location               # https://carteiraaberta.com.br/
+   for p in / /sobre; do curl -s https://carteiraaberta.com.br$p \
+     | grep -oE '<link rel="canonical"[^>]*>|<meta property="og:(url|image)"[^>]*>'; done
+   ```
+
+   Todos devem começar por `https://carteiraaberta.com.br/`, sem `http://` nem `//` no caminho. A prévia de
+   compartilhamento pode ser conferida em <https://www.opengraph.xyz> ou no inspetor de cada rede.
+8. Opcional, depois do passo 7: `-var redirecionar_para_dominio=true` liga uma CloudFront Function (não Lambda@Edge,
+   proibido nesta conta) que responde 301 do `*.cloudfront.net` para o domínio, com caminho e query string. Ligada
+   antes de o domínio responder, ela tira o site do ar pelo endereço antigo.
 
 ### O que conferir depois do primeiro apply
 
