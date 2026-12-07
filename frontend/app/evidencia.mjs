@@ -14,6 +14,8 @@ export const posicoesDocumentadas = Object.freeze([
   posicao('CRA024002S4', 1, 22, 'Canal Companhia de Securitização', 'Pessoa física', '2030-05-06', 72218),
   posicao('CRA02200AYH', 31, 23, 'Opea Securitizadora S.A.', 'Dacalda Açúcar e Álcool Ltda.', '2028-10-19', 10659),
   posicao('CRA021005QS', 43, 23, 'Vert Companhia Securitizadora', 'Usinas Itamarati S.A.', '2027-12-28', 2424),
+  // Grafia da DF ("Paranaesnse"), não corrigida: é o que o documento imprime.
+  posicao('CRA022007KK', 29, 23, 'Opea Securitizadora S.A.', 'Copagri Comercial Paranaesnse Agrícola S.A.', '2026-11-18', 12305),
 ]);
 
 const notaDf = (nota, pagina, estado, tipos = []) => Object.freeze({
@@ -26,6 +28,7 @@ const notas = Object.freeze([
   notaDf(6, 25, 'DESCRITA', ['Aval', 'Cessão fiduciária']),
   notaDf(7, 25, 'SEM_DETALHE'),
   notaDf(9, 25, 'SEM_GARANTIA_DECLARADA'),
+  notaDf(29, 28, 'DESCRITA', ['Aval', 'Cessão fiduciária']),
   notaDf(31, 28, 'DESCRITA', ['Fiança', 'Cessão fiduciária', 'Alienação fiduciária']),
   notaDf(43, 29, 'DESCRITA', ['Aval', 'Penhor', 'Alienação fiduciária']),
 ]);
