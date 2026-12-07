@@ -148,6 +148,25 @@ class CompanhiasApiIT {
     }
 
     @Test
+    void entregaIndexadaMaisNovaNaoViraOrigemDosNumerosAntigos() throws Exception {
+        banco.update(
+                """
+            insert into dfp_entrega(cnpj, data_referencia, versao, denominacao_informada, id_documento,
+                data_entrega, link_documento, fonte_url, arquivo_csv, numero_linha, arquivo_sha256, coletado_em)
+            select cnpj, date '2026-06-30', 1, denominacao_informada, 999001, date '2026-09-03',
+                link_documento, fonte_url, arquivo_csv, numero_linha, arquivo_sha256, coletado_em
+            from dfp_entrega where cnpj=? and data_referencia='2025-12-31' and versao=1
+            """,
+                CompanhiasAmostra.PETROBRAS);
+        mvc.perform(get("/api/companhias/" + CompanhiasAmostra.PETROBRAS))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ultimaEntregaIndexada.idDocumento").value(999001))
+                .andExpect(jsonPath("$.ultimaEntregaIndexada.dataReferencia").value("2026-06-30"))
+                .andExpect(jsonPath("$.exercicios[1].idDocumento").value(155122))
+                .andExpect(jsonPath("$.exercicios[1].dataReferencia").value("2025-12-31"));
+    }
+
+    @Test
     void bancoComNaoSeAplicaEConsolidadoZeradoComMotivo() throws Exception {
         mvc.perform(get("/api/companhias/" + CompanhiasAmostra.BRADESCO))
                 .andExpect(status().isOk())

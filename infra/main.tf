@@ -1,7 +1,7 @@
 # Infraestrutura de produção do De Olho no Fundo na AWS.
 #
-# SITUAÇÃO: preparada, nunca aplicada. Antes do primeiro "apply", leia docs/deploy-aws.md
-# (estimativa de memória, custo e passos que dependem de aprovação do dono).
+# SITUAÇÃO: aplicada em 06/12/2026 (opção B, instância própria; site no CloudFront). O estado,
+# os recursos criados e o que conferir antes de um novo "apply" estão em docs/deploy-aws.md.
 #
 # Mesmo desenho do De Olho no Deputado, em instância própria: uma EC2 pequena rodando o
 # compose.aws.yaml (página, API e PostgreSQL), sem porta aberta à internet, acesso de

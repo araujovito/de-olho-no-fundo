@@ -23,3 +23,20 @@ A conciliação de fundos investidos e o comparador também ignoram CDAs restrit
    os documentos originais já aprovados; páginas derivadas podem ficar vazias até a reimportação.
 4. Se a versão anterior do aplicativo voltar a rodar, suas rotas não respeitam a nova coluna.
    Não reabrir as rotas derivadas com a versão anterior só porque a coluna já existe.
+
+## Ensaio repetível de restauração
+
+`mvn -f backend/pom.xml -Dit.test=RestauracaoSigiloIT verify` roda o
+ensaio em PostgreSQL 16 descartável, via Testcontainers. O teste monta a
+V11 com CDA e relatório sintéticos, faz `pg_dump`, restaura em outro
+banco, aplica a V12 (e as migrações seguintes) pelo Flyway e volta a
+conciliar os documentos guardados.
+A competência de teste mantém R$ 100 milhões de PL e R$ 90 milhões
+conciliados; a versão 1 fica indisponível antes e depois de publicar a
+versão 2. O banco de origem continua na V11.
+
+Não substitui o ensaio de uma cópia autorizada do banco real. Para esse
+ensaio, guardar a cópia fora da instância, sem expor o banco na internet;
+comparar PL, cobertura, contagem de posições e estado de publicação por
+competência. Diferenças esperadas por sigilo devem ser registradas como tal,
+sem registrar detalhes de uma posição restrita.

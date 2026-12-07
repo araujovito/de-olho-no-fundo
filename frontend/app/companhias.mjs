@@ -124,6 +124,19 @@ export function entregaDoExercicio(e) {
 }
 
 /**
+ * A entrega mais nova que o índice da CVM traz para a companhia, quando os números dela ainda não estão na página: de
+ * um exercício sem camada numérica importada, ou versão mais nova que a dos números mostrados. Se a última entrega
+ * indexada é a mesma (ou mais antiga) que a de algum exercício mostrado, devolve null. A página usa isso para não
+ * apresentar números antigos como se fossem da entrega mais recente.
+ */
+export function entregaSemNumeros(detalhe) {
+  const u = detalhe?.ultimaEntregaIndexada;
+  if (!u?.dataReferencia || !Number.isSafeInteger(u.versao)) return null;
+  const mostrado = (detalhe.exercicios ?? []).find(e => e.dataReferencia === u.dataReferencia);
+  return mostrado && mostrado.versao >= u.versao ? null : u;
+}
+
+/**
  * Painel resumido de cada companhia do universo para a Minha lista, montado no servidor com a lista inteira (sem
  * depender do que alguém marcou). Seis dados da DFP mais recente, todos da mesma entrega, que vai uma vez no painel.
  * Chave: 'companhia:' + CNPJ (a mesma de chaveDoItem).

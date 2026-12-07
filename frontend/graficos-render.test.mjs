@@ -84,6 +84,19 @@ test('decomposição: partes que não fecham com o PL viram aviso, não uma barr
     partes: [{ chave: 'diretaPorDevedor', nome: 'A', valor: 60e6 }, { chave: 'naoDetalhada', nome: 'B', valor: 30e6 }] }] }));
   assert.match(html, /as partes somam R\$ 90,00 mi e o PL é R\$ 100,00 mi/);
   assert.match(html, /As partes não somam o PL\./);
+  assert.match(html, /data-marca="diferencaNaoConciliada"/);
+  assert.match(html, /Diferença não conciliada<\/th><td class="numero">10,00<\/td><td class="numero">10,00%<\/td>/);
+  assert.match(html, /Soma das partes informadas<\/th><td class="numero">90,00<\/td><td class="numero">90,00%<\/td>/);
+  assert.match(html, /60,00%/);
+  assert.doesNotMatch(html, /66,67%/);
+});
+
+test('decomposição: acima do PL mantém os números e não desenha composição', () => {
+  const html = renderToStaticMarkup(h(DecomposicaoPl, { titulo: 'X', competencias: [{ competencia: '2026-09',
+    patrimonioLiquido: 100e6, partes: [{ chave: 'diretaPorDevedor', nome: 'A', valor: 110e6 }] }] }));
+  assert.match(html, /Composição não desenhada/);
+  assert.match(html, /110,00%/);
+  assert.doesNotMatch(html, /data-marca="diretaPorDevedor"/);
 });
 
 test('devedores: barras do zero, %PL na ponta, divergência em palavra e confiança média como textura', () => {
@@ -151,4 +164,15 @@ test('sem dado, nenhum gráfico desenha nada', () => {
     assert.equal(renderToStaticMarkup(h(C, { titulo: 'X' })), '');
   assert.equal(renderToStaticMarkup(h(OQueMudou, { titulo: 'X', antes: { itens: [] }, depois: { itens: [] } })), '');
   assert.equal(renderToStaticMarkup(h(ComparadorRastreabilidade, { titulo: 'X', fundos: [], competencias: [] })), '');
+});
+
+test('comparador: crédito ausente não vira coluna de crédito zero', () => {
+  const competencias = [{ competencia: '2026-09', comparavel: true,
+    fundos: [{ ticker: 'AAAA11', percentualDoPl: 70, percentualCreditoDoPl: null, situacao: 'INFORMADO' }] }];
+  const html = renderToStaticMarkup(h(ComparadorRastreabilidade, { titulo: 'X', fundos: [{ ticker: 'AAAA11' }], competencias }));
+  assert.match(html, /data-marca="sem-divisao"/);
+  assert.doesNotMatch(html, /data-marca="credito"/);
+  assert.doesNotMatch(html, /data-marca="cotas"/);
+  assert.match(html, /crédito não informado/);
+  assert.match(html, /divisão entre crédito e cotas/);
 });

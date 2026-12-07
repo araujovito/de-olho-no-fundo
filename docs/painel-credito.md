@@ -3,7 +3,7 @@
 A rota `/risco`, acessível pela página de devedores, combina duas camadas que não são somadas:
 
 - **Exposição por devedor**: relatório aceito mais recente da API, ordenado pelo valor informado, com instrumento, setor, região, garantias e página da fonte. Emissor só quando a conciliação é da mesma competência; não equivale a devedor. A API indisponível não é substituída por valores de demonstração.
-- **Casos documentados**: leitura manual das cartas de setembro e outubro de 2026 (Fundos.NET 1350030 e 1385016, p. 4), com a exposição da p. 11 de outubro. As datas são independentes. Não é o rol completo de provisionados (a carta de setembro conta seis casos e nomeia quatro) nem monitoramento judicial. Processos exigem número e tribunal confirmados antes de inserir links. As duas linhas da operação Consentini continuam separadas. A Portal Agro mostra a única linha de outubro (R$ 5,9 mi) e avisa que setembro imprimia duas (R$ 15,2 mi e R$ 5,8 mi), sem explicação na carta.
+- **Casos documentados**: leitura manual das cartas de setembro e outubro de 2026 (Fundos.NET 1350030 e 1385016, p. 4), com a exposição das pp. 11 e 12 de outubro. As datas são independentes. Não é o rol completo de provisionados (a carta de setembro conta seis casos e nomeia quatro) nem monitoramento judicial. Processos exigem número e tribunal confirmados antes de inserir links. As duas linhas da operação Consentini continuam separadas. A Portal Agro mostra as duas linhas de outubro (R$ 5,9 mi na p. 11 e R$ 0,8 mi na p. 12; R$ 6,7 mi somadas, como na tabela da API) e avisa que setembro também imprimia duas (R$ 15,2 mi e R$ 5,8 mi), sem explicação na carta para a mudança dos valores.
 
 ## Próxima etapa: sinais verificáveis
 
@@ -51,3 +51,12 @@ As amostras que o CI serve às páginas (`frontend/scripts/amostras/`) passaram 
 ### Recorte climático de dezembro: Mato Grosso
 
 A [previsão mensal do INMET](https://portal.inmet.gov.br/noticias/dezembro-como-ser%C3%A1-o-clima-no-brasil-5) indica chuva abaixo da média principalmente no norte de MT, acima da média em outras áreas e as maiores anomalias de calor no noroeste. Lermen (R$ 47,1 mi) e Agronorte (R$ 39,2 mi) somam R$ 86,3 mi em posições associadas ao estado na carta de outubro, não em posições demonstradamente expostas à seca. Sem município, área, cultura e fase de safra compatíveis, manter **parcela afetada desconhecida**. Não confundir previsão mensal com chuva observada ou projeção sazonal.
+
+## Piloto da agenda de 90 dias
+
+Em `/risco#agenda-credito`, a janela usa a data de Brasília. A primeira
+operação é a Nativa Agrícola (GO), CRA022008C4; a associação da linha
+da carta de outubro com o título é corroborada, não trazida por chave
+naquela carta. O vencimento reportado e a renegociação com nova data não
+confirmada aparecem separados. Não ligar o evento a Nativa MT. Não mudar
+para inadimplência só porque uma data passou; exigir documento específico.

@@ -149,5 +149,12 @@
       "idDocumento" : 157276,
       "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=157276"
     } ]
-  } ]
+  } ],
+  "ultimaEntregaIndexada" : {
+    "dataReferencia" : "2025-12-31",
+    "versao" : 1,
+    "dataEntrega" : "2026-05-13",
+    "idDocumento" : 157276,
+    "linkDocumento" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=157276"
+  }
 }
