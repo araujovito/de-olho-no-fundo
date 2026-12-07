@@ -17,6 +17,18 @@ O que a DF traz e as outras duas fontes não trazem juntas:
 
 O devedor de alguns CRAs aparece só como "Pessoa Física" (nove no total, seis com saldo em 2026, um deles sem par no motor). O CNPJ do fundo investido não aparece.
 
+## Relatório do auditor (pp. 2 a 6 do PDF)
+
+- **Opinião com ressalva**, da PricewaterhouseCoopers Auditores Independentes, assinada em São Paulo em 25/09/2026 (p. 6).
+- **Base da ressalva (pp. 2–3): limitação de escopo** sobre cotas de fundos investidos. O auditor não obteve evidência apropriada e suficiente da posição patrimonial desses fundos em 30/06/2026 nem concluiu sobre o valor justo por outros procedimentos:
+  - **Fundos Investidos I**: 10 fundos, R$ 230.797 mil, 13,98% do PL. Sem informações financeiras recentes auditadas.
+  - **Fundos Investidos II**: 3 fundos, R$ 85.484 mil, 5,18% do PL. Sem informações financeiras auditadas porque não completaram o primeiro exercício social.
+  - Consequência, nas palavras do relatório: "não foi praticável determinar a necessidade de eventuais ajustes" nesses investimentos, nos resultados do exercício e no valor da cota.
+- **Não há parágrafo de ênfase.** Na seção de Principais Assuntos de Auditoria (p. 3), o auditor declara que, além do assunto da base para a ressalva, não há outro PAA a comunicar.
+- **O que a ressalva não trata:** os CRAs e as provisões da nota 21. A nota 21 (pp. 61–62) registra provisão para perdas de CRA de R$ 48.160 mil, agregada para quatro códigos (CRA023006BT, CRA024002S4, CRA0240058Y e CRA022007KK), sem valor por ativo. É informação da administração nas notas, não achado do auditor.
+
+Ressalva não é afirmação de que os valores estão errados: é a declaração de que o auditor não conseguiu verificá-los. Para esta auditoria da conciliação, a DF serve como fonte de nomes, códigos e valores; a limitação de escopo atinge o valor justo das cotas, não a identidade dos fundos investidos que a nota 5 lista.
+
 ## Método
 
 **Ligação DF ↔ CDA, independente do motor.** Para crédito (CRA, CRI, CPR): mesmo vencimento e mesmo valor ao R$ mil. Para cotas: mesmo valor ao R$ mil (ou a soma de classes do mesmo fundo, quando a DF abre a posição em classes). Nas 63 posições pareadas pelo motor a ligação foi única: nenhuma posição da CDA coube em duas linhas da DF, nem o contrário. A securitizadora não entrou na chave, porque diverge entre CDA e DF em seis casos (ver achados).
