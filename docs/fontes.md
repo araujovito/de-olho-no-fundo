@@ -88,6 +88,15 @@ Decisões que decorrem disso:
 4. **Falha alta:** mudança no formato da lista ou do arquivo interrompe a importação daquele documento e registra o motivo; nunca vira carteira vazia.
 5. **Reavaliar antes de publicar** (Fase 7): se a B3 publicar condições específicas para o Fundos.NET, elas prevalecem sobre estas decisões.
 
+### Documentos de securitizadora e de CRA (conferido em 07/12/2026)
+
+A mesma listagem serve aos alertas por código ([alertas.md](alertas.md)), com outros parâmetros. O CNPJ de uma
+securitizadora só lista com `paginaCertificados=true`, e devolve os documentos da companhia (atas, demonstrações). Os
+documentos de cada CRA (informe mensal, fato relevante, assembleias) ficam sob o id interno da emissão:
+`idFundo=<id>&paginaCertificados=true`. O CRA022007KK é o id 9082 (ISIN BRRBRACRA2J8). O ritmo, a identificação e a
+regra de não redistribuir valem iguais; dos documentos verificados fica no banco só o texto extraído, e a página mostra
+um trecho curto com o link.
+
 ### O que cada documento traz (conferido em dez/2025, mar, jun e set/2026)
 
 | Documento | Formato | Traz | Não traz |

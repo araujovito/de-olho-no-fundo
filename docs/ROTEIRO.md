@@ -277,7 +277,7 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 ## 9. Backlog futuro
 
 - **Detector "relatório × CDA" para os 37 Fiagros abertos:** quanto de cada carteira é rastreável e onde as fontes divergem. É o achado com mais potencial de virar texto público.
-- Alerta quando um devedor, uma securitizadora ou um fundo investido publica fato relevante (ligação com o `radar-cvm`).
+- Alerta quando um devedor, uma securitizadora ou um fundo investido publica fato relevante (ligação com o `radar-cvm`). **Piloto por código em 07/12/2026** ([alertas.md](alertas.md)): lista versionada (CRA022007KK), verificação no Fundos.NET com deduplicação por documento + código, `GET /api/alertas` e seção na ficha `/credito/[codigo]`. Falta: agendar na instância, avisar alguém (e-mail/SNS) e vigiar pelo devedor, não só pelo código.
 - Perfis de layout para outras gestoras (para os FIIs de papel, entrou na Fase 8).
 - Fundos de crédito comuns (Informe Diário + CDA da CVM), com a mesma página.
 - Indicador de concentração e de provisão ao longo do tempo, sem nota própria.
