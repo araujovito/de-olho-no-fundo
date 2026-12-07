@@ -1,0 +1,86 @@
+name: Deploy na AWS
+
+# Publica na instância o commit do main que acabou de passar na CI (docs/deploy-aws.md, "Deploy automático").
+# Desligado enquanto a variável AWS_DEPLOY_ROLE_ARN não existir no repositório: o job é pulado, não falha.
+on:
+  workflow_run:
+    workflows: ["Testes e build"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit do main a publicar (40 caracteres). Vazio = o commit em que o workflow foi disparado."
+        required: false
+        default: ""
+
+# Nada por padrão; o job pede só o que usa.
+permissions: {}
+
+# Um deploy por vez. Não cancela o que está rodando (um build interrompido deixa a instância no meio do caminho); um
+# pedido novo espera, e o GitHub guarda só o mais recente na fila, que já contém os anteriores.
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # workflow_run: só CI com sucesso, de push (não de pull request, que pode vir de fork com um ramo chamado main),
+    # no main deste repositório. workflow_dispatch: só a partir do main (o papel da AWS também só aceita o main).
+    if: >-
+      vars.AWS_DEPLOY_ROLE_ARN != '' && (
+        (github.event_name == 'workflow_run' &&
+         github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_repository.full_name == github.repository) ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      id-token: write # token OIDC para assumir o papel da AWS, sem chave guardada
+      contents: read
+      actions: read # conferir, no disparo manual, que a CI passou no commit
+    env:
+      SHA_CI: ${{ github.event.workflow_run.head_sha }}
+      SHA_PEDIDO: ${{ inputs.sha }}
+    steps:
+      - name: Commit a publicar
+        id: alvo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            sha="$SHA_CI"
+          else
+            sha="${SHA_PEDIDO:-$GITHUB_SHA}"
+            # No disparo manual não há CI por trás: exige uma execução da CI com sucesso em push para este commit.
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha precisa ter 40 caracteres hexadecimais"; exit 1; }
+            ok="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&status=success" --jq .total_count)"
+            [[ "$ok" -gt 0 ]] || { echo "::error::a CI não passou (em push) no commit $sha"; exit 1; }
+          fi
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::sha inválido: $sha"; exit 1; }
+          echo "sha=$sha" >>"$GITHUB_OUTPUT"
+
+      # O script de deploy sai do próprio commit publicado, não do main da hora.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.alvo.outputs.sha }}
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: deploy-${{ github.run_id }}
+          role-duration-seconds: 3600
+          aws-region: us-east-2
+
+      - name: Deploy, invalidação e teste de fumaça
+        env:
+          SHA: ${{ steps.alvo.outputs.sha }}
+          # Opcionais; vazios, valem os padrões do script (a instância, a distribuição e o endereço de hoje).
+          DEPLOY_INSTANCIA: ${{ vars.DEPLOY_INSTANCIA }}
+          DEPLOY_DISTRIBUICAO: ${{ vars.DEPLOY_DISTRIBUICAO }}
+          DEPLOY_SITE: ${{ vars.DEPLOY_SITE }}
+        run: scripts/deploy-ssm.sh deploy "$SHA"
