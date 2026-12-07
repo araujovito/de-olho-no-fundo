@@ -372,6 +372,10 @@ class ContinuidadeDoCreditoTest {
 
     @Test
     void toleranciaNegativaEhRecusada() {
+        // zero é aceito: qualquer mudança conta
+        var zero = new Tolerancias.Continuidade(BigDecimal.ZERO, BigDecimal.ZERO);
+        assertThat(atributos("1001", "6.5").mudancaDesde(atributos("1000", "6.5"), zero))
+                .isPresent();
         assertThatThrownBy(() -> new Tolerancias.Continuidade(new BigDecimal("-0.1"), BigDecimal.ZERO))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new Tolerancias.Continuidade(BigDecimal.ZERO, new BigDecimal("-0.1")))
