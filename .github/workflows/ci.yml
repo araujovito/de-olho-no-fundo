@@ -109,3 +109,18 @@ jobs:
           node scripts/axe.mjs http://127.0.0.1:3000
           # Regra 9: marcar, listar e apagar a "Minha lista" sem a lista aparecer em requisição, URL ou cookie
           node scripts/privacidade-lista.mjs http://127.0.0.1:3000
+
+  # Deploy automático (docs/deploy-aws.md, "Deploy automático"): lint dos scripts e do workflow de deploy, e os testes
+  # da lógica de deploy sem AWS nem Docker de verdade. Roda em todo push: o deploy só sai se este job passar no main.
+  # Imagens com versão fixa, para um lint novo não quebrar a CI sem mudança no código.
+  deploy-scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: >-
+          docker run --rm -v "$PWD/scripts":/mnt:ro -w /mnt koalaman/shellcheck:v0.12.0 -x
+          deploy-ssm.sh deploy-na-instancia.sh testar-deploy-na-instancia.sh testar-deploy-ssm.sh
+      - run: docker run --rm -v "$PWD":/repo:ro -w /repo rhysd/actionlint:1.7.12 -no-color .github/workflows/deploy.yml
+      - run: scripts/testar-deploy-na-instancia.sh
+      - run: scripts/testar-deploy-ssm.sh
