@@ -51,3 +51,12 @@ As amostras que o CI serve às páginas (`frontend/scripts/amostras/`) passaram 
 ### Recorte climático de dezembro: Mato Grosso
 
 A [previsão mensal do INMET](https://portal.inmet.gov.br/noticias/dezembro-como-ser%C3%A1-o-clima-no-brasil-5) indica chuva abaixo da média principalmente no norte de MT, acima da média em outras áreas e as maiores anomalias de calor no noroeste. Lermen (R$ 47,1 mi) e Agronorte (R$ 39,2 mi) somam R$ 86,3 mi em posições associadas ao estado na carta de outubro, não em posições demonstradamente expostas à seca. Sem município, área, cultura e fase de safra compatíveis, manter **parcela afetada desconhecida**. Não confundir previsão mensal com chuva observada ou projeção sazonal.
+
+## Piloto da agenda de 90 dias
+
+Em `/risco#agenda-credito`, a janela usa a data de Brasília. A primeira
+operação é a Nativa Agrícola (GO), CRA022008C4; a associação da linha
+da carta de outubro com o título é corroborada, não trazida por chave
+naquela carta. O vencimento reportado e a renegociação com nova data não
+confirmada aparecem separados. Não ligar o evento a Nativa MT. Não mudar
+para inadimplência só porque uma data passou; exigir documento específico.
