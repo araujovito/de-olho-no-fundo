@@ -86,8 +86,10 @@ resource "aws_ssm_parameter" "senha_do_banco" {
 # Endereço público do site (canonical e Open Graph da página, FUNDO_SITE_URL). Depende do CloudFront, que depende
 # da instância: por isso vai por parâmetro, lido pelo script de subida quando aparece, e não pelo user_data (o que
 # criaria um ciclo). Não é segredo.
+# Ordem: domínio próprio (infra/dominio.tf), endereço informado à mão, domínio do CloudFront.
 locals {
-  endereco_do_site    = var.endereco_do_site != "" ? var.endereco_do_site : "https://${aws_cloudfront_distribution.site.domain_name}"
+  endereco_do_site = (var.dominio != "" ? "https://${var.dominio}" :
+  var.endereco_do_site != "" ? var.endereco_do_site : "https://${aws_cloudfront_distribution.site.domain_name}")
   nome_parametro_site = "/${var.prefixo}/endereco-do-site"
   arn_parametro_site  = "arn:aws:ssm:${var.regiao}:${data.aws_caller_identity.atual.account_id}:parameter${local.nome_parametro_site}"
 }
@@ -96,6 +98,13 @@ resource "aws_ssm_parameter" "endereco_do_site" {
   name  = local.nome_parametro_site
   type  = "String"
   value = local.endereco_do_site
+
+  lifecycle {
+    precondition {
+      condition     = var.dominio == "" || var.endereco_do_site == "" || var.endereco_do_site == "https://${var.dominio}"
+      error_message = "dominio e endereco_do_site apontam para lugares diferentes; com dominio, deixe endereco_do_site vazio."
+    }
+  }
 }
 
 # ---------- Permissões da instância: ler o próprio segredo e o endereço do site, e aceitar o Session Manager ----------
@@ -225,6 +234,8 @@ resource "aws_cloudfront_distribution" "site" {
   is_ipv6_enabled = true
   # O público é brasileiro; as classes 100 e 200 não incluem os pontos de presença da América do Sul.
   price_class = "PriceClass_All"
+  # Domínio próprio (infra/dominio.tf); vazio, a distribuição responde só pelo *.cloudfront.net.
+  aliases = local.com_dominio ? [var.dominio] : []
 
   origin {
     origin_id   = "instancia"
@@ -247,13 +258,27 @@ resource "aws_cloudfront_distribution" "site" {
     # marca como cacheável (os arquivos de /_next/static).
     cache_policy_id          = data.aws_cloudfront_cache_policy.respeita_a_origem.id
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.repassa_tudo.id
+
+    # 301 do *.cloudfront.net para o domínio próprio, quando ligado (var.redirecionar_para_dominio).
+    dynamic "function_association" {
+      for_each = aws_cloudfront_function.canonico
+      content {
+        event_type   = "viewer-request"
+        function_arn = function_association.value.arn
+      }
+    }
   }
 
   restrictions {
     geo_restriction { restriction_type = "none" }
   }
 
+  # Sem domínio: o certificado *.cloudfront.net, como sempre foi (o TLS mínimo dele é fixado pela AWS). Com domínio:
+  # o certificado do ACM, por SNI (o IP dedicado custa US$ 600/mês) e TLS 1.2 no mínimo.
   viewer_certificate {
-    cloudfront_default_certificate = true
+    cloudfront_default_certificate = !local.com_dominio
+    acm_certificate_arn            = local.com_dominio ? aws_acm_certificate_validation.site[0].certificate_arn : null
+    ssl_support_method             = local.com_dominio ? "sni-only" : null
+    minimum_protocol_version       = local.com_dominio ? "TLSv1.2_2021" : null
   }
 }

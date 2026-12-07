@@ -55,3 +55,25 @@ variable "endereco_do_site" {
     error_message = "Use https://domínio, sem caminho e sem barra no fim."
   }
 }
+
+variable "dominio" {
+  description = "Domínio próprio do site, só o nome (ex.: carteiraaberta.com.br), sem https e sem barra. Vazio = o site fica no domínio do CloudFront com o certificado padrão dele, como hoje. Preenchido: certificado do ACM em us-east-1, alias no CloudFront e endereço canônico https://<dominio> (docs/deploy-aws.md, \"Domínio próprio\")."
+  type        = string
+  default     = ""
+  validation {
+    condition     = var.dominio == "" || can(regex("^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$", var.dominio))
+    error_message = "Use só o nome do domínio, em minúsculas, sem https://, sem caminho e sem barra no fim."
+  }
+}
+
+variable "zona_route53_id" {
+  description = "ID de uma zona hospedada do Route 53 que responde pelo domínio. Preenchido, o Terraform cria o registro de validação do certificado e o apontamento do domínio para o CloudFront. Vazio = os dois registros são criados à mão no registrador (saída registros_dns_a_criar)."
+  type        = string
+  default     = ""
+}
+
+variable "redirecionar_para_dominio" {
+  description = "Com domínio próprio, responde 301 do endereço *.cloudfront.net para https://<dominio> por uma CloudFront Function (Lambda@Edge não é permitido nesta conta). Ligar só depois de conferir que o domínio já abre o site: antes disso, o redirecionamento leva a um endereço que não responde."
+  type        = bool
+  default     = false
+}
