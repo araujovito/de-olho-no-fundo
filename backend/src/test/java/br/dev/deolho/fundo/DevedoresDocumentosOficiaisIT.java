@@ -178,11 +178,14 @@ class DevedoresDocumentosOficiaisIT {
         var mudaram = new java.util.ArrayList<String>();
         for (var resumo : lista) {
             var mes = resumo.get("competencia").asText();
-            var conciliacao = json.readTree(saida.resolve("conciliacao-" + mes + ".json").toFile());
+            var conciliacao =
+                    json.readTree(saida.resolve("conciliacao-" + mes + ".json").toFile());
             for (var par : conciliacao.get("pares"))
                 if (par.get("concordanciaHistorico").asText().equals("ATRIBUTOS_MUDARAM"))
-                    mudaram.add(mes + " " + par.get("linhas").get(0).get("devedor").asText() + " "
-                            + par.get("confianca").asText() + ": " + par.get("motivoHistorico").asText());
+                    mudaram.add(
+                            mes + " " + par.get("linhas").get(0).get("devedor").asText() + " "
+                                    + par.get("confianca").asText() + ": "
+                                    + par.get("motivoHistorico").asText());
                 else assertThat(par.get("motivoHistorico").isNull()).isTrue();
         }
         assertThat(mudaram).singleElement().satisfies(m -> assertThat(m)
