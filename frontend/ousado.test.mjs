@@ -1,4 +1,4 @@
-// Direções da rodada 2 (app/ousado): escolha da direção e selos de situação por devedor.
+// Direções das rodadas 2 e 3 (app/ousado): escolha da direção e selos de situação por devedor.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,8 +12,10 @@ test('direção: URL vence cookie e ambiente; "atual" desliga; valor desconhecid
   assert.equal(escolherDirecao(null, 'y', 'x'), 'y');
   assert.equal(escolherDirecao(null, null, 'x'), 'x');
   assert.equal(escolherDirecao('atual', 'y', 'x'), null);
-  assert.equal(escolherDirecao('z', 'y', 'x'), null);
-  assert.equal(escolherDirecao(null, 'z', null), null);
+  assert.equal(escolherDirecao('z', 'y', 'x'), 'z');
+  assert.equal(escolherDirecao(null, 'z', null), 'z');
+  assert.equal(escolherDirecao('w', 'y', 'x'), null);
+  assert.equal(escolherDirecao(null, 'w', null), null);
   assert.equal(escolherDirecao(null, null, null), null);
 });
 
