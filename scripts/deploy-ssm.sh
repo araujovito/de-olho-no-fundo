@@ -14,8 +14,8 @@
 #   --sem-rollback         se o teste de fumaça falhar, só avisa (não volta a versão anterior)
 #
 # Passos: comando na instância e espera o resultado; invalidação /* no CloudFront e espera; teste de fumaça (HTTP 200
-# em /, /sobre e numa ficha de crédito). Se o teste falhar e não houve migração, volta ao commit anterior pelo mesmo
-# caminho. Sai com 0 só se a versão pedida ficou no ar e respondeu.
+# em /, /sobre e /credito, páginas que respondem 200 mesmo com o banco vazio). Se o teste falhar e não houve migração,
+# volta ao commit anterior pelo mesmo caminho. Sai com 0 só se a versão pedida ficou no ar e respondeu.
 set -euo pipefail
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
@@ -25,7 +25,10 @@ distribuicao="${DEPLOY_DISTRIBUICAO:-E1BG1J8WVBPAPY}"
 site="${DEPLOY_SITE:-https://dtzljvdhpfcyx.cloudfront.net}"
 auto_rollback=true
 aws_opcoes=()
-caminhos_fumaca=(/ /sobre /credito/CRA022007KK)
+# Só páginas que não dependem de dado carregado: a ficha /credito/<código> é 404 enquanto a DF não foi importada (passo
+# manual, docs/deploy-aws.md), e um deploy correto não pode ser revertido por isso. /credito responde 200 com a lista
+# vazia ou com a API fora (mostra o aviso): testa a rota e a renderização da página sem exigir a carga.
+caminhos_fumaca=(/ /sobre /credito)
 espera_maxima_s=2400 # build do Maven e do Next na t3.small leva alguns minutos; a pior subida vista foi ~10 min
 
 uso() {

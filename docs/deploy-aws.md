@@ -413,7 +413,9 @@ Com ele ligado, cada push no `main` que passa na CI ("Testes e build") é public
    - roda `docker compose up -d --build --wait` só nos serviços afetados e `docker image prune -f`. O build vai para
      `/var/log/deolhofundo-deploy/`, porque o log do Actions deste repositório é público.
 4. Com o comando em `Success`, invalida `/*` no CloudFront, espera a invalidação e testa HTTP 200 em `/`, `/sobre` e
-   `/credito/CRA022007KK`.
+   `/credito`. São páginas que respondem 200 com o banco vazio: a ficha `/credito/<código>` é 404 até a DF ser
+   importada (passo manual acima), e um deploy correto não pode ser revertido por falta de carga. A conferência da
+   ficha fica no passo da importação da DF.
 
 Disparo manual: aba Actions, "Deploy na AWS", "Run workflow" no `main`, com um SHA opcional (exige CI verde nele). Da
 máquina do dono, o mesmo script: `scripts/deploy-ssm.sh --profile deolho deploy <sha de 40 caracteres>`.
