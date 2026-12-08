@@ -200,7 +200,7 @@ Critérios de aceite:
 | Resumo da nota sem termos de perda e com as duas datas | não havia | teste |
 | axe, sérias e críticas, home nas duas telas | 0 | 0 |
 
-### Etapa 2: siglas em todas as rotas
+### Etapa 2: siglas em todas as rotas (implementada, resultado na seção 8)
 
 - O verificador da Etapa 1 (`siglasSemExplicacao`) roda em todas as rotas no script de leitura do CI.
 - Glossário da seção 4 em `/sobre#glossario`, com âncora por termo; a primeira ocorrência de cada sigla nas
@@ -217,7 +217,7 @@ Critérios de aceite:
   celular de 16.612 px para ≤ 10.000 px; nenhum texto factual muda de sentido (testes dos textos existentes passam
   sem edição de expectativa).
 
-### Etapa 4: frases longas
+### Etapa 4: frases longas (implementada, resultado na seção 8)
 
 - Dividir as frases acima de 30 palavras (home 6, `/sobre` 8, `/lookthrough` 5, `/companhias` 2, ficha de
   companhia 2, `/divergencias` 1, `/credito` 1).
@@ -246,7 +246,7 @@ Critérios de aceite:
 - Aceite: `/companhias` no ar ≤ 4.000 px no computador e ≤ 6.000 px no celular (hoje 25.823 e 29.171 px); o total
   de companhias e a data-base continuam no topo.
 
-### Etapa 8: termos de leigo com dica
+### Etapa 8: termos de leigo com dica (implementada, resultado na seção 8)
 
 - Competência, data-base, cota patrimonial e exposição com explicação curta na primeira ocorrência de cada página,
   pelo mesmo mecanismo das siglas.
@@ -363,3 +363,121 @@ toque. Na faixa de 1100 a 1366 px, o conteúdo das páginas com índice fica at�
 - Capturas antes e depois (1366 e 375, primeira tela de 7 rotas, home rolada, "Mais" aberto, menu do celular aberto,
   "Nesta página" aberto, índice lateral com a seção marcada, e o menu e o "Mais" abertos sem JavaScript) em
   `/tmp/claude-1000/s/366077685765/scratchpad/cabecalho/` (`antes-*`, `depois-*`), fora do repositório.
+
+## 8. Etapas 2, 4 e 8: resultado (07/12/2026)
+
+Medido como na seção 1: build do branch `leitura/texto`, API de amostras, Chromium, 1366 × 900 e 375 × 812.
+"Antes" é o build de partida (`850386d`) lido pelo verificador novo, com o glossário inteiro; "depois" é o
+`scripts/leitura.mjs` do CI, que falha em qualquer item abaixo.
+
+### 8.1 Por rota
+
+Frases: texto corrido (`p`, `li`, `dd`, `figcaption`, `summary`) com os `<details>` abertos. Siglas e termos: os 28
+itens de `app/glossario.mjs`, sem explicação na primeira vez, somados fechado e aberto, computador e celular.
+
+| Rota | Frases > 30 palavras | Maior frase | Siglas sem explicação | Termos sem explicação |
+|---|---:|---:|---|---|
+| `/` | 8 → 0 | 52 → 29 | 2 → 0 (FII, CNPJ) | 11 → 0 |
+| `/devedores` | 2 → 0 | 39 → 27 | 7 → 0 (Fiagro, PL, CDA, CRA, CRI, CPR, CNPJ) | 6 → 0 |
+| `/devedor/hohl` | 0 → 0 | 22 → 24 | 1 → 0 (PL) | 4 → 0 |
+| `/divergencias` | 1 → 0 | 42 → 26 | 6 → 0 (Fiagro, PL, CVM, CDA, CDI, CNPJ) | 2 → 0 |
+| `/carteira` | 0 → 0 | 17 → 21 | 6 → 0 (PL, CVM, CDA, CRA, CRI, CPR) | 3 → 0 |
+| `/historico` | 0 → 0 | 23 → 23 | 4 → 0 (Fiagro, CVM, FII, CNPJ) | 3 → 0 |
+| `/lookthrough` | 5 → 0 | 47 → 26 | 7 → 0 (Fiagro, PL, CDA, DF, CRA, CDI, CNPJ) | 9 → 0 |
+| `/comparador` | 0 → 0 | 26 → 26 | 5 → 0 (Fiagro, PL, CDA, FIDC, CNPJ) | 3 → 0 |
+| `/risco` | 0 → 0 | 27 → 27 | 7 → 0 (Fiagro, PL, CDA, CRA, CRI, CPR, CDCA) | 6 → 0 |
+| `/credito` | 1 → 0 | 48 → 20 | 4 → 0 (CDA, CRA, CRI, CPR) | 5 → 0 |
+| `/credito/CRA022007KK` | 2 → 0 | 56 → 27 | 4 → 0 (CDA, CRA, CDI, CNPJ) | 7 → 0 |
+| `/minha-lista` | 0 → 0 | 25 → 26 | 1 → 0 (CNPJ) | 0 → 0 |
+| `/sobre` | 8 → 0 | 53 → 25 | 6 → 0 (Fiagro, PL, CVM, CDA, FII, CNPJ) | 10 → 0 |
+| `/en/about` | 9 → 0 | 62 → 25 | não conferido (inglês) | não conferido |
+| `/companhias` | 2 → 0 | 39 → 26 | 3 → 0 (CVM, CNPJ, DFP) | 0 → 0 |
+| `/companhias/33000167000101` | 2 → 0 | 31 → 23 | 3 → 0 (CVM, CNPJ, DFP) | 0 → 0 |
+| `/companhias/60746948000112` | 1 → 0 | 31 → 23 | 3 → 0 (CVM, CNPJ, DFP) | 0 → 0 |
+
+Total de falhas do verificador nas 17 rotas (cada sigla ou termo conta por tela e estado dos `<details>`): 605 → 0.
+Frases entre 26 e 30 palavras que ficaram (meta de 25): 17, quase todas na home e em `/lookthrough`; nenhuma é
+lista de nomes. A média por rota ficou entre 8,8 e 16,1 palavras (meta ≤ 16; `/minha-lista` e `/companhias` com 16,1).
+
+### 8.2 Regras do verificador
+
+- Explicação: o extenso, a definição curta ou uma das formas de `explica` do glossário, antes do termo ou até 80
+  caracteres depois da primeira ocorrência; sem acento e sem caixa.
+- Metadado fora da regra das siglas e termos: `.linha-fonte`, `.data-base` e `.gf-cab` (linhas de fonte, de data e
+  cabeçalho dos gráficos). Repetem o mesmo formato em todo bloco ("Fonte: Relatório Gerencial 10/2026 (Fundos.NET,
+  documento N) · Competência: 10/2026"); pôr a explicação nelas a repetiria em cada bloco. O termo é conferido no
+  texto em volta, que vem antes ou logo depois. A linha "Dados: CDA 09/2026 · …" que o cabeçalho único (seção 7)
+  pôs no início do conteúdo (`.datas-pagina`) entra pela mesma razão: é a data das bases, no mesmo formato em várias
+  páginas, com a sigla em `<abbr>` que leva o nome oficial. Sem isso, CDA e DFP falhavam em `/devedores`,
+  `/divergencias`, `/lookthrough` e nas fichas de companhia (20 falhas), com a explicação de leigo logo abaixo, na
+  legenda do título.
+- Texto pronto da API (`data-origem="api"`): fora da regra das frases. São avisos, lacunas, trechos de evidência e
+  motivos gerados no backend; mudar a redação deles é mudança no backend (pendência abaixo).
+- Usos que não são o termo (`ignorar`): DF em lista de UFs ("DF - GO - TO"), FII dentro de nome de fundo.
+- `/en/about` entra só na regra das frases.
+
+### 8.3 O que mudou no texto
+
+- Cada rota ganhou, logo depois do título, uma legenda curta com as siglas e os termos que as tabelas usam, ou a
+  explicação entrou na própria frase do termo.
+- Glossário em `/sobre#glossario`, gerado de `app/glossario.mjs` (28 itens, âncora por termo:
+  `/sobre#glossario-cota-patrimonial`). O mesmo dado alimenta o verificador; o teste confere que a definição de cada
+  item satisfaz a regra.
+- Resumo da nota da auditoria: de duas para três frases curtas. O sentido ficou: as datas são diferentes, a ressalva
+  é sobre cotas de fundos investidos, o site não presume que ressalva e provisões continuavam valendo, e o valor não
+  é estimativa de perda. O teste cobra até três frases de no máximo 30 palavras.
+- Cotas da ressalva viraram `<ul>`.
+
+Cinco reescritas, antes e depois:
+
+1. Nota da auditoria (resumo, 32 palavras): "Nelas, o auditor ressalvou que faltou evidência para conferir o valor de
+   cotas de fundos investidos e a nota 21 registra provisões; o site não presume que isso continuava valendo em
+   10/2026." → "Nelas, o auditor ressalvou que faltou evidência para conferir o valor de cotas de fundos investidos." +
+   "A nota 21 registra provisões para o que o fundo pode não receber; o site não presume que a ressalva e as
+   provisões continuavam valendo em 10/2026." O "isso" virou o que ele designava; a provisão ganhou a explicação.
+2. Ressalva do auditor (52 palavras, os dois grupos de fundos numa frase): cada grupo virou frase própria ("O
+   primeiro grupo tem ...", "O segundo tem ...: motivo"), com os mesmos números e o mesmo motivo.
+3. Livro de divergências (42 palavras): a contagem por tipo saiu da frase da definição ("... casos em que o
+   relatório e a CDA não dizem a mesma coisa. Por tipo: ..."). Os números e a ausência de lado escolhido ficaram.
+4. `/sobre`, o problema (53 palavras): "três documentos que não conversam: o Informe Mensal (...), a CDA (...) e o
+   Relatório Gerencial (...)" virou uma frase por documento, com o que cada um traz e não traz e a explicação de
+   leigo de cada sigla. Nenhum documento ganhou ou perdeu atributo.
+5. `/companhias`, dívida líquida (39 palavras): "A dívida líquida é um cálculo (empréstimos e financiamentos
+   circulante e não circulante, menos caixa e equivalentes), não uma linha da DFP; empréstimos e financiamentos
+   incluem a subconta de arrendamento, ..." → "A dívida líquida é um cálculo, não uma linha da DFP: empréstimos e
+   financiamentos circulante e não circulante, menos caixa e equivalentes." + "Empréstimos e financiamentos incluem a
+   subconta de arrendamento, ...". A fórmula e a ressalva sobre a subconta ficaram iguais.
+
+### 8.4 Medidas da home e trocas
+
+| Medida | Depois da Etapa 1 | Etapas 2, 4 e 8, antes do cabeçalho único | Com o cabeçalho único (seção 7) | Meta da Etapa 1 |
+|---|---:|---:|---:|---:|
+| Altura no computador | 5.693 px | 5.818 px | 5.795 px | |
+| Altura no celular (375) | 8.730 px | 9.057 px | 8.977 px | ≤ 8.700 px |
+| Topo do gráfico no celular | 706 px | 726 px | 646 px | ≤ 812 px no CI (3 barras inteiras) |
+| Nota da auditoria fechada, celular | 388 px | 433 px | 433 px | ≤ 400 px |
+
+A explicação das siglas e termos custa altura: o resumo da nota tem uma frase a mais (provisão explicada) e o bloco
+de método ganhou a explicação de conciliação e Informe Mensal. As opções são aceitar os 33 px a mais na nota,
+recolher a terceira frase do resumo no `<details>`, ou levar a explicação da provisão só para o glossário com link.
+A Etapa 6 (fontes compactas) tira ~300 px da home no celular.
+
+### 8.5 Testes e verificações
+
+- `npm test`: 243 testes, 0 falhas, já com os testes da navegação (seção 7). Novos: `frases.test.mjs` (divisão de frases, abreviações) e casos do glossário
+  (plural, caixa, `ignorar`, render do glossário em ordem, âncoras únicas).
+- `scripts/leitura.mjs`, 17 rotas, Chromium: "Regras de leitura: ok", com as regras de navegação da seção 7 na home
+  (cabeçalho ≤ 64 px, "Menu", "Mais" e "Nesta página", índice lateral, paradas de Tab).
+- axe nas 19 rotas do script, computador e celular: 38 de 38 sem violações.
+- `npm run build`: ok.
+
+### 8.6 Pendências
+
+- Frases longas geradas no backend (aviso de `Sucessoes.java`, motivos de `HistoricoDePares`, lacunas e evidências
+  do look-through, aviso da lista de `/credito` sobre o vínculo provável, de 26 a 48 palavras). Estão marcadas com `data-origem="api"`.
+- Jargão fora do glossário: "extraconcursalidade" (fato relevante da Opea), "fundo veículo", "etapa"/"confiança"
+  da conciliação.
+- Link "Glossário": feito no índice "Nesta página" de `/sobre` (pela `secoes` da `Moldura`) e na linha de tipo. Fora
+  de `/sobre`, a navegação do site não liga para o glossário.
+- `/en/about` não tem regra de siglas (o glossário é em português).
+- Firefox não foi rodado nesta etapa.

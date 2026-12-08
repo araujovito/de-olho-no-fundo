@@ -24,8 +24,15 @@ export default async function TodosOsDevedores({ searchParams }) {
       { rotulo: 'CDA', valor: exposicao?.ligacao && competencia(exposicao.ligacao.competenciaCda) }]}>
     <div className="produto">
       <p className="tipo">RURA11 · exposição por devedor</p>
-      <h1>Todos os devedores<small>Como impressos no Relatório Gerencial, com a origem de cada linha</small></h1>
+      <h1>Todos os devedores<small>Quanto o fundo tem aplicado em cada um, como impresso no Relatório Gerencial, relatório
+        mensal da gestora, com a origem de cada linha</small></h1>
     </div>
+    {/* Siglas e termos da tabela explicados antes dela (docs/ROTEIRO-leitura.md, Etapas 2 e 8) */}
+    <p className="legenda">O RURA11 é um Fiagro (fundo do agronegócio). Cada devedor aparece com o valor e o % do PL
+      (patrimônio líquido) que a gestora imprime. O tipo de cada título vem da CDA, a carteira declarada a cada trimestre.
+      Os tipos são CRA (certificado de recebíveis do agronegócio), CRI (certificado de recebíveis imobiliários), CPR (cédula
+      de produto rural) e cotas de outros fundos. Cada fundo aparece pelo CNPJ, o número de registro na Receita Federal. A
+      securitizadora é a empresa que emite o título; não é a devedora.</p>
     <p><a href={'/' + (exposicao ? '?competencia=' + exposicao.competencia : '') + '#devedores'}>Voltar à ficha do RURA11</a></p>
     <p><a href="/risco">Painel de crédito: casos, garantias e próximos sinais</a></p>
     <Devedores todos estado={d.estado} exposicao={exposicao} livro={livro} meses={d.meses} selecionada={d.selecionada}

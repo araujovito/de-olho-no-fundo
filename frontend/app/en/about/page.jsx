@@ -24,34 +24,35 @@ export default function About() {
       <section id="problem" className="secao" aria-labelledby="t-problem">
         <div className="secao-cab"><h2 id="t-problem">The problem</h2></div>
         <p>RURA11 is a Fiagro (a listed Brazilian agribusiness credit fund) with over 110,000 unit holders and about
-          BRL 1.6 billion in net assets, invested in agribusiness receivables and in units of other Fiagros. Unit holders
+          BRL 1.6 billion in net assets. It invests in agribusiness receivables and in units of other Fiagros. Unit holders
           want to know who owes the fund, how much sits with the largest obligors and what changed from one quarter to
           the next.</p>
-        <p>The answer exists, but it is spread over three documents that do not talk to each other: the monthly report
-          filed with the CVM, Brazil&apos;s securities regulator (totals only); the quarterly portfolio filing (CDA) in XML
-          on Fundos.NET (each security and its issuer, but not the obligor); and the monthly manager&apos;s report in PDF
-          (the obligor by name, without the security code). None of them carries the final obligor&apos;s tax id, and they
-          do not always agree.</p>
+        <p>The answer exists, but it is spread over three documents that do not talk to each other. The monthly report
+          filed with the CVM, Brazil&apos;s securities regulator, has totals only. The quarterly portfolio filing (CDA), in
+          XML on Fundos.NET, has each security and its issuer, but not the obligor. The monthly manager&apos;s report, in
+          PDF, has the obligor by name, without the security code. None of them carries the final obligor&apos;s tax id,
+          and they do not always agree.</p>
       </section>
 
       <section id="thesis" className="secao" aria-labelledby="t-thesis">
         <div className="secao-cab"><h2 id="t-thesis">The design thesis</h2></div>
         <ol className="lista-case">
           <li><strong>Every number has an address.</strong> The site is a fund fact sheet in the format banks and asset
-            managers already use, with one difference: every value leads to the page, line and date of the official
-            document it came from.</li>
+            managers already use. The difference: every value leads to the page, line and date of the official document
+            it came from.</li>
           <li><strong>It is designed as a statement you can audit, not a showcase.</strong> Hierarchy comes from size,
             weight and alignment; colour is reserved for the brand and for data.</li>
-          <li><strong>Neutrality is a design decision.</strong> Concentration is a sum, not a score; a discrepancy between
+          <li><strong>Neutrality is a design decision.</strong> Concentration is a sum, not a score. A discrepancy between
             documents is shown as two values side by side, each with its source, with no red and no warning icon.</li>
-          <li><strong>Data lag is visible.</strong> The CDA is quarterly: the reference month travels with every block,
-            and what was not disclosed or could not be broken down takes up space in the chart, with a name and a reason.</li>
-          <li><strong>In 30 seconds, on a phone:</strong> who owes the fund, how much of the net assets sits with the
-            largest obligors, what changed since the previous quarter and where the manager and the CDA disagree.</li>
+          <li><strong>Data lag is visible.</strong> The CDA is quarterly: the reference month travels with every block.
+            What was not disclosed or could not be broken down takes up space in the chart, with a name and a reason.</li>
+          <li><strong>In 30 seconds, on a phone.</strong> The reader sees who owes the fund, how much of the net assets
+            sits with the largest obligors and what changed since the previous quarter. The reader also sees where the
+            manager and the CDA disagree.</li>
         </ol>
-        <p>The interaction that sums up the thesis is &quot;ver origem&quot; (see source): on any obligor row it opens the
-          document, its Fundos.NET id, page, line, position in the PDF, the CDA XML node, the matching step and confidence,
-          the collection date and the file hash. It works without JavaScript (a native <code>details</code> element), by
+        <p>The interaction that sums up the thesis is &quot;ver origem&quot; (see source), on any obligor row. It opens the
+          document, its Fundos.NET id, page, line and position in the PDF. It also shows the CDA XML node, the matching
+          step and confidence, the collection date and the file hash. It works without JavaScript (a native <code>details</code> element), by
           keyboard and with screen readers.</p>
       </section>
 
@@ -59,15 +60,15 @@ export default function About() {
         <div className="secao-cab"><h2 id="t-method">Method</h2></div>
         <h3>Sources</h3>
         <p>Monthly FII and Fiagro reports (CVM open data, ODbL), CDA and manager&apos;s report (Fundos.NET). Collection
-          makes one request at a time and stores each original file with its SHA-256 and collection date; re-importing
+          makes one request at a time and stores each original file with its SHA-256 and collection date. Re-importing
           never duplicates, and a restated document becomes a new version without deleting the previous one.</p>
         <h3>Reading with self-checks</h3>
         <p>The manager&apos;s report table is read from word coordinates in the PDF. Before a document is accepted, the sum
-          of its lines is checked against the printed total, and the total against the CDA net assets; if they do not
-          match, the document is rejected with the reason and the month shows as &quot;no accepted report&quot;, never as zero.</p>
+          of its lines is checked against the printed total, and the total against the CDA net assets. If they do not
+          match, the document is rejected with the reason, and the month shows as &quot;no accepted report&quot;, never as zero.</p>
         <h3>Reconciliation</h3>
-        <p>Each report line is matched to a CDA position in five steps (from rate and value down to % of net assets), with
-          optimal assignment within each step and previous quarters used to break ties. Each pair keeps its step,
+        <p>Each report line is matched to a CDA position in five steps, from rate and value down to % of net assets. Each
+          step uses optimal assignment, and previous quarters break ties. Each pair keeps its step,
           confidence and evidence. Whatever the two sources state differently goes into a discrepancy log, with both
           sides and without picking one.</p>
         <h3>Look-through</h3>
@@ -76,8 +77,8 @@ export default function About() {
           as &quot;not broken down&quot;, with its size and reason. Finding: no investee fund publishes a manager&apos;s report,
           so the indirect part reaches the declared issuer, not the obligor.</p>
         <h3>Tests</h3>
-        <p>Unit, property-based and PostgreSQL integration tests in the backend; mutation testing in CI; tests of the
-          chart arithmetic and rendering in the frontend, using real API responses. Official documents stay outside the
+        <p>In the backend, unit, property-based and PostgreSQL integration tests, plus mutation testing in CI. In the
+          frontend, tests of the chart arithmetic and rendering, using real API responses. Official documents stay outside the
           repository, and the tests that use them check the published figures.</p>
         <p className="legenda">Details (in Portuguese): <a href={REPO + '/blob/main/docs/conciliacao.md'}>reconciliation</a>,{' '}
           <a href={REPO + '/blob/main/docs/lookthrough.md'}>look-through</a>,{' '}

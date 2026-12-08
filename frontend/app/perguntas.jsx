@@ -76,7 +76,7 @@ export function ComoOPlSeDivide({ estado, lt }) {
       erro="Não foi possível consultar a divisão do PL agora." /> : <>
       <p className="resposta"><strong className="num-resposta">{pct1.format(r.percentual)}% do PL</strong>{' '}
         chega a um devedor com nome em {competencia(item.competencia)}
-        {r.indiretaParaNoEmissor ? ', tudo pela carteira direta' : ''}. O resto fica no emissor declarado, em caixa e títulos
+        {r.indiretaParaNoEmissor ? ', tudo pela carteira direta' : ''}. O resto fica no emissor declarado (quem a CDA aponta como emissor), em caixa e títulos
         sem devedor, ou não pôde ser aberto.{r.indiretaParaNoEmissor && <> A parte indireta
         {r.percentualAteEmissor !== null ? ' (' + pct1.format(r.percentualAteEmissor) + '% do PL)' : ''} para no emissor porque
         nenhum Fiagro investido publica Relatório Gerencial, o único documento que nomeia o devedor.</>}</p>
@@ -87,9 +87,9 @@ export function ComoOPlSeDivide({ estado, lt }) {
           <LinhaDeFonte documento="Relatório Gerencial" url={linkDocumento(lt.documentoRelatorioRaiz)} id={lt.documentoRelatorioRaiz}
             competencia={lt.competencia} />
         </>} />
-      <p className="mais"><a href={'/lookthrough?competencia=' + item.competencia}>Look-through de {competencia(item.competencia)}</a>,
-        que abre a carteira de cada fundo investido até o devedor: as competências anteriores, os maiores emissores declarados, cada parcela não detalhada com o nó do XML e os casos
-        de recuperação.</p>
+      <p className="mais"><a href={'/lookthrough?competencia=' + item.competencia}>Look-through de {competencia(item.competencia)}</a>:
+        abre a carteira de cada fundo investido até o devedor. Traz as competências anteriores, os maiores emissores
+        declarados, cada parcela não detalhada com o nó do XML e os casos de recuperação.</p>
     </>}
   </section>;
 }
@@ -134,7 +134,7 @@ export function OQueMudouSecao({ estado, antes, depois }) {
 export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
   const docs = [
     informe && { nome: 'Informe Mensal FIAGRO', href: informe.fonteUrl, quem: 'CVM, dados abertos',
-      comp: mes(informe.competencia), detalhe: 'patrimônio, cota patrimonial e cotistas' + (informe.dataEntrega ? '; entregue em ' + dia(informe.dataEntrega) : '') },
+      comp: mes(informe.competencia), detalhe: 'patrimônio, cota patrimonial (patrimônio dividido pelo número de cotas) e cotistas' + (informe.dataEntrega ? '; entregue em ' + dia(informe.dataEntrega) : '') },
     exposicao && { nome: 'Relatório Gerencial', href: exposicao.relatorio?.url, quem: 'Fundos.NET, documento ' + exposicao.relatorio?.documentoId,
       comp: competencia(exposicao.competencia), detalhe: 'devedores, valor e % do PL impressos, página e linha' },
     carteira?.dados && { nome: 'CDA (Composição e Diversificação das Aplicações)', href: carteira.dados.fonteUrl,
@@ -148,20 +148,23 @@ export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
       <span className="data-base">Documentos oficiais, com a competência de cada um</span></div>
     <p className="resposta">Todo número desta página sai de um documento público e leva o link, a competência e a data de
       coleta. A carteira (CDA) é trimestral e chega até 45 dias depois do fim do mês: ela nunca é a carteira de hoje.</p>
+    <p className="legenda">O Informe Mensal é o formulário que o fundo entrega todo mês à CVM. O Relatório Gerencial e as
+      CDAs ficam no Fundos.NET, sistema em que os fundos publicam os documentos.</p>
     {docs.length === 0 ? <Aviso>Nenhum documento importado nesta base.</Aviso> : <TabelaDados rotulo="Documentos usados nesta página">
       <thead><tr><th scope="col">Documento</th><th scope="col">Onde</th><th scope="col">Competência</th><th scope="col">O que dá</th></tr></thead>
       <tbody>{docs.map(d => <tr key={d.nome}><th scope="row">{d.href ? <a href={d.href} target={d.href.startsWith('/') ? undefined : '_blank'}
         rel="noreferrer">{d.nome}</a> : d.nome}</th><td>{d.quem}</td><td>{d.comp}</td><td>{d.detalhe}</td></tr>)}</tbody>
     </TabelaDados>}
-    <p className="legenda">Método (leitura com autoverificação, conciliação em cinco etapas, look-through, versões) e
-      números conferidos: <a href="/sobre#metodo">Sobre o projeto</a>, <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/conciliacao.md">conciliação</a>,{' '}
+    <p className="legenda">O método tem leitura com autoverificação, conciliação em cinco etapas, look-through e versões.
+      Conciliação é a ligação de cada linha do relatório a uma posição da CDA. Detalhes e números conferidos:{' '}
+      <a href="/sobre#metodo">Sobre o projeto</a>, <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/conciliacao.md">conciliação</a>,{' '}
       <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/lookthrough.md">look-through</a>,{' '}
       <a href="https://github.com/araujovito/de-olho-no-fundo/blob/main/docs/fontes.md">fontes e limites</a>. As posições
       da CDA, com filtro, e a consulta de CRA (certificado de recebíveis do agronegócio) por código estão em <a href="/carteira">Carteira</a>.</p>
     <details className="historico" id="ficha-tecnica">
       <summary>Ficha técnica do fundo</summary>
       <FichaChaveValor itens={[
-        ['Nome', 'Itaú Asset Rural Fiagro'], ['Código de negociação', 'RURA11'], ['CNPJ da classe', '42.479.593/0001-60'],
+        ['Nome', 'Itaú Asset Rural Fiagro'], ['Código de negociação', 'RURA11'], ['CNPJ da classe (número de registro na Receita Federal)', '42.479.593/0001-60'],
         ['ISIN informado', informe?.isinInformado ?? 'BRRURAR01M16'], ['Classe', 'Fiagro (Informe Mensal FIAGRO da CVM)'],
         ['Gestora', 'Itaú Asset'], ['Administrador', 'Não consta nos dados importados'],
         ['Data-base do informe', informe ? mes(informe.competencia) + (informe.dataEntrega ? ', entregue em ' + dia(informe.dataEntrega) : '') : 'Não informada'],
@@ -183,7 +186,7 @@ export function Historico({ estado, serie, series }) {
       ausente="A série longa ainda não foi importada. Nenhum valor foi estimado."
       erro="Não foi possível consultar a série longa agora." />
       : <SerieLonga serie={serie} titulo={`PL e cota patrimonial, ${competencia(serie.inicio)} a ${competencia(serie.fim)}`}
-        nota="Cota patrimonial é PL ÷ cotas, informada à CVM; não é o preço de bolsa. Até 05/2025 o RURA11 entregava o informe como FII; desde 06/2025, como Fiagro."
+        nota="Cota patrimonial é o patrimônio dividido pelo número de cotas, informada à CVM; não é o preço de bolsa. Até 05/2025 o RURA11 entregava o informe como FII (fundo de investimento imobiliário); desde 06/2025, como Fiagro."
         fonte={<LinhaDeFonte documento="Informe Mensal FII (até 05/2025) e FIAGRO (desde 06/2025)" url={ultimo?.fonteUrl}
           origem="CVM" competencia={serie.fim} coletadoEm={coletas.at(-1)} />} />}
     {series?.length > 0 && <details className="historico"><summary>Informe Mensal FIAGRO mês a mês ({plural(series.length, 'mês', 'meses')})</summary>
@@ -239,7 +242,8 @@ export function ResumoHistorico({ estado, serie, informe, modoInforme, faixa = f
       : <p className="resposta-curta">PL de R$ {mi.format(primeiro.pl / 1e6)} mi em {competencia(primeiro.competencia.slice(0, 7))} e
         R$ {mi.format(ultimo.pl / 1e6)} mi em {competencia(ultimo.competencia.slice(0, 7))}, em {plural(meses.length, 'mês', 'meses')}
         {semInforme ? <>, {plural(semInforme, 'mês', 'meses')} sem informe</> : ' sem lacuna'}.{' '}
-        <a href="/historico">PL e cota patrimonial mês a mês</a>, com a troca do informe FII para o Fiagro em 06/2025.</p>}
+        <a href="/historico">PL e cota patrimonial mês a mês</a>, com a troca do informe de FII (fundo de investimento
+        imobiliário) para o de Fiagro em 06/2025.</p>}
     {faixa && <div className="faixa-informe"><FaixaDoInforme informe={informe} modo={modoInforme} /></div>}
   </section>;
 }

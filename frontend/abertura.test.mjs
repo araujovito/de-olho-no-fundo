@@ -224,7 +224,7 @@ test('sem exposição, nada é desenhado', () => {
 const foraDoDetalhe = html => html.replace(/<details[\s\S]*<\/details>/, '');
 const frases = t => t.trim().split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔ])/).filter(Boolean);
 
-test('nota recolhível: resumo de até duas frases sempre à vista, com as duas datas, sem termos de perda', () => {
+test('nota recolhível: resumo de até três frases curtas sempre à vista, com as duas datas, sem termos de perda', () => {
   for (const c of ['2026-10', '2026-09', '2026-06']) {
     const html = renderToStaticMarkup(h(NotaAuditoria, { exposicao: exposicaoDe(c) }));
     const visivel = foraDoDetalhe(html);
@@ -232,7 +232,9 @@ test('nota recolhível: resumo de até duas frases sempre à vista, com as duas 
     assert.ok(resumo, c + ': resumo fora do <details>');
     const t = texto(resumo[1]);
     const n = frases(t).length;
-    assert.ok(n >= 1 && n <= 2, `${c}: ${n} frases`);
+    assert.ok(n >= 1 && n <= 3, `${c}: ${n} frases`);
+    for (const f of frases(t)) assert.ok(f.split(' ').length <= 30, `${c}: frase longa: ${f}`);
+    assert.match(t, /provisões para o que o fundo pode não receber/, 'provisão explicada para o leigo');
     assert.doesNotMatch(texto(visivel), PERDA, c);
     assert.match(t, /cotas de fundos investidos/, 'a ressalva é sobre cotas de fundos investidos');
     assert.match(t, /faltou evidência para conferir o valor/, 'limitação de escopo, não valor errado');
@@ -246,7 +248,7 @@ test('nota recolhível: resumo de até duas frases sempre à vista, com as duas 
     } else {
       assert.match(t, /30\/06\/2026/, 'data da auditoria');
       assert.match(t, /datas e documentos diferentes/);
-      assert.match(t, new RegExp('não presume que isso continuava valendo em ' + comp));
+      assert.match(t, new RegExp('não presume que a ressalva e as provisões continuavam valendo em ' + comp));
     }
   }
 });

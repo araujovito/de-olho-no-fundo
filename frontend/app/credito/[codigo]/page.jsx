@@ -14,6 +14,7 @@ import { codigoValido, fatos, fichaValida, historico, hojeEmBrasilia, inadimplen
   montarFicha, normalizarCodigo, NOTA_NAO_LOCALIZADA, provisaoAtribuivel, vencimento } from '../../ficha-credito.mjs';
 import { metadados } from '../../metadados.mjs';
 import { alertasDoCodigo } from '../../alertas.mjs';
+import { GLOSSARIO } from '../../glossario.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -114,7 +115,15 @@ export default async function FichaDeCredito({ params }) {
     <div className="produto">
       <p className="tipo">RURA11 · ficha de crédito por código</p>
       <h1>{ficha.codigo}</h1>
-      <p>{ficha.tipo} da carteira do RURA11 cuja devedora a demonstração financeira identifica como {linha.devedor ?? 'não informado'}.</p>
+      <p>{ficha.tipo}{GLOSSARIO[ficha.tipo] ? ' (' + GLOSSARIO[ficha.tipo].curta + ')' : ''} da carteira do RURA11 cuja
+        devedora a demonstração financeira identifica como {linha.devedor ?? 'não informado'}.</p>
+      {/* Siglas e termos da ficha explicados antes do primeiro bloco (docs/ROTEIRO-leitura.md, Etapas 2 e 8) */}
+      <p className="legenda">A ficha junta três fontes: a DF (demonstrações financeiras), a CDA (carteira declarada a cada
+        trimestre) e o Relatório Gerencial (relatório mensal da gestora). A conciliação é a ligação de cada linha do
+        relatório a uma posição da CDA. Data-base é o dia a que os números se referem; competência, o mês a que se referem.
+        A emissora é a securitizadora, empresa que emite o título; o CNPJ é o número de registro na Receita Federal.
+        Provisão é o valor que o fundo separa porque pode não receber tudo; o CDI é a taxa de juros de referência entre
+        bancos. Os documentos ficam no Fundos.NET, sistema em que os fundos publicam os documentos.</p>
     </div>
     <p><a href="/credito">Todos os títulos das demonstrações financeiras</a> · <a href={'/carteira?codigo=' + ficha.codigo + '#credito'}>Consulta por código na carteira</a>
       {chave && <> · <a href={'/devedor/' + chave}>Linha do tempo no relatório gerencial</a></>}</p>
@@ -170,7 +179,7 @@ export default async function FichaDeCredito({ params }) {
       </tbody></TabelaDados>
       {registrados.length > 0 && <><h3>Fatos registrados</h3>
       <ul>{registrados.map(e => <li key={e.fonte + e.item}>
-        <Fonte f={e}>{e.documento}, {dia(e.dataBase ?? e.data)}</Fonte>{' ('}{e.item}{'): '}{e.texto}
+        <Fonte f={e}>{e.documento}, {dia(e.dataBase ?? e.data)}</Fonte>{' ('}{e.item}{'). '}{e.texto}
       </li>)}</ul></>}
       {comp && <p className="muted legenda">O número do processo é o impresso pela emissora; não foi conferido no tribunal.</p>}
     </section>
@@ -179,10 +188,10 @@ export default async function FichaDeCredito({ params }) {
 
     <section className="secao" id="historico" aria-labelledby="titulo-historico">
       <h2 id="titulo-historico">Histórico por data-base</h2>
-      <p className="muted">Cada linha diz de onde vem e como se liga ao título. A CDA e o relatório gerencial não trazem o código:
-        a posição da CDA aparece como vínculo provável (mesmo vencimento e valor da DF na data-base; nos outros trimestres,
-        mesmo vencimento e emissor) e a linha do relatório é a que a conciliação ligou a essa posição. Valores de fontes
-        diferentes não são somados nem substituídos.</p>
+      <p className="muted">Cada linha diz de onde vem e como se liga ao título. A CDA e o relatório gerencial não trazem o
+        código. Por isso, a posição da CDA aparece como vínculo provável: mesmo vencimento e valor da DF na data-base; nos
+        outros trimestres, mesmo vencimento e emissor. A linha do relatório é a que a conciliação ligou a essa posição.
+        Valores de fontes diferentes não são somados nem substituídos.</p>
       <TabelaDados rotulo="Histórico do título por data-base" densa>
         <thead><tr><th scope="col" className="fixa">Data-base</th><th scope="col">Fonte</th><th scope="col">Vínculo com o código</th>
           <th scope="col" className="numero">Valor</th><th scope="col">Detalhe</th><th scope="col">Documento</th></tr></thead>
