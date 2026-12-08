@@ -73,9 +73,9 @@ test('o link da ficha só vai para /credito/{codigo} quando a lista da API traz 
   assert.deepEqual(linkDaFicha('CRA0000000X', api), { estado: 'SEM_FICHA', href: '/credito' });
   assert.deepEqual(linkDaFicha('CRA022007KK', { modo: 'api', dados: { ...lista, titulos: [] } }),
     { estado: 'SEM_FICHA', href: '/credito' });
-  assert.equal(linkDaFicha('CRA022007KK', { modo: 'ausente' }).estado, 'SEM_FICHA');
-  // sem como confirmar: leva à lista, não a uma ficha que pode não existir
-  for (const r of [{ modo: 'sem-api' }, { modo: 'erro' }, { modo: 'api', dados: { titulos: 'x' } }, undefined]) {
+  // sem como confirmar: leva à lista, não a uma ficha que pode não existir. O 404 da lista (rota ausente) não diz
+  // que o código está fora das DFs: a API responde 200 com a lista vazia quando não há DF
+  for (const r of [{ modo: 'ausente' }, { modo: 'sem-api' }, { modo: 'erro' }, { modo: 'api', dados: { titulos: 'x' } }, undefined]) {
     assert.deepEqual(linkDaFicha('CRA022007KK', r), { estado: 'NAO_CONFIRMADA', href: '/credito' });
   }
 });

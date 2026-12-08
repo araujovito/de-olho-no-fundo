@@ -88,11 +88,12 @@ export function listaValida(l) {
  * aparece só quando a lista confirma o código. Sem confirmação, o link vai para a lista, com o motivo:
  *   - FICHA: a lista traz o código;
  *   - SEM_FICHA: a lista respondeu e não traz o código (DF não importada ou código fora dela);
- *   - NAO_CONFIRMADA: a lista não pôde ser consultada (sem API, erro ou resposta fora do formato).
+ *   - NAO_CONFIRMADA: a lista não pôde ser consultada (sem API, erro, 404 ou resposta fora do formato).
+ * O 404 ('ausente') não é "lista vazia": GET /api/credito responde 200 com a lista vazia quando não há DF importada,
+ * então 404 nele quer dizer que a rota não existe (API antiga, roteamento), e nada foi confirmado sobre o código.
  */
 export function linkDaFicha(codigo, resposta) {
-  const lista = resposta?.modo === 'api' && listaValida(resposta.dados) ? resposta.dados
-    : resposta?.modo === 'ausente' ? { titulos: [] } : null;
+  const lista = resposta?.modo === 'api' && listaValida(resposta.dados) ? resposta.dados : null;
   if (!lista) return { estado: 'NAO_CONFIRMADA', href: '/credito' };
   return lista.titulos.some(t => t.codigo === codigo)
     ? { estado: 'FICHA', href: '/credito/' + codigo }
