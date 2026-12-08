@@ -384,3 +384,146 @@ cartões de situação e pares rótulo/valor) valem para qualquer uma.
 - A ligação "devedora do CRA" ↔ devedor do relatório na ficha de crédito ainda não tem selo; a ficha mostra os quatro
   registros do código.
 - Teste de teclado e leitor de tela só na direção escolhida.
+
+# Rodada 3 (08/12/2026): Z, Relatório
+
+O dono viu X e Y e achou as duas com "cara de IA". Escolheu como referência o Relatório Gerencial mensal da gestora do
+RURA11 (carta de 10/2026, Fundos.NET, documento 1385016), com uma condição: identidade própria, sem logo, sem o laranja
+e sem a fonte da gestora. Z imita a linguagem de relatório, não a marca. Aplicada à home, a `/devedores` e a
+`/credito/CRA022007KK`; o site padrão não muda.
+
+## 1. Como ver
+
+`?direcao=z` em qualquer página, ou `FUNDO_DIRECAO=z` no servidor (também sem JavaScript), como em X e Y. Código:
+`frontend/app/ousado/relatorio.css` (tokens e regras sob `[data-direcao="z"]`), `relatorio.jsx` (peças: seção
+numerada, ficha técnica, faixa de números, tabela de devedores, mapa por UF), `relatorio-home.jsx`,
+`relatorio-devedores.jsx` e `relatorio-credito.jsx`.
+
+## 2. O que a referência faz, e o que Z leva dela
+
+Lido nas 13 páginas do PDF (`pdftoppm`/`pdftotext`):
+
+| No relatório da gestora | Em Z |
+|---|---|
+| Sumário numerado (1. Características, 2. Comentários…) | Seções numeradas pelo CSS na ordem do índice "Nesta página"; o índice mostra o mesmo número |
+| Título de seção leve, com filete fino embaixo | Título em Public Sans 300, 22/28 px, número em petróleo, filete de 1 px na largura toda |
+| "Informações Gerais" com a data no canto ("30 de outubro") | Data-base ou competência no canto direito de cada título de seção; linha corrida no topo ("Carteira Aberta · RURA11 … dados de 10/2026") |
+| "Características Operacionais": rótulo e valor em linhas com filete | "Informações gerais" como ficha técnica: linhas rótulo \| valor, duas colunas no computador, valor em peso normal |
+| Tabela de carteira densa, cabeçalho em faixa clara, sem zebra | Tabela de devedores a 13 px (14 px nas outras), cabeçalho em faixa `#e6eef0`, corpo branco só com filete |
+| Faixa "Devedores 57 \| Valor médio \| Top 5" com filete vertical | Faixa de quatro números leves (28/36 px, peso 300) com filete vertical, sem caixa |
+| Notas de rodapé com * e ** | "Fonte:" pequena e cinza no pé de cada bloco, sempre aberta |
+
+O que Z não leva: a faixa escura com logo, o laranja, os ícones de cultura, a fonte da marca, os gráficos de pizza.
+
+## 3. O que muda no sistema
+
+| | Z |
+|---|---|
+| Família | Public Sans (já no repositório desde a rodada 1, 26,8 KB) só sob Z; nenhuma fonte nova |
+| Pesos | 300 (títulos, números), 400 (texto), 500 (rótulos, cabeçalho de tabela). Fica 600 só nos cabeçalhos de coluna dentro dos SVG das seções de sempre, que vêm com estilo inline de `graficos/figura.mjs` |
+| Escala | 12 (fonte, cabeçalho de tabela) · 13 (tabela de devedores, legendas) · 14 (outras tabelas no computador) · 16/17 (corpo) · 22/28 (h2) · 28/36 (faixa de números) · 32/44 (h1) |
+| Cor | Petróleo `#0d3b44` na faixa do topo e na estrutura; `#00788e` no número da seção e nas barras; ocre `#8a4b0c` só para situação de crédito (selos); o resto neutro |
+| Caixas | Nenhuma: sem cartão, sem sombra, sem fundo colorido em bloco. A nota da auditoria e os avisos viram texto com filete |
+| Situação de crédito | Texto com um quadradinho: cheio de ocre (alerta), vazado de ocre (acompanhar), vazado neutro (registro), tracejado e escrito (vínculo provável). Mesma tabela caso → devedor de X e Y (`ousado/situacao.mjs`) |
+| Tokens | `--z-faixa`, `--z-fonte`, `--z-numero-secao`, `--z-tam-tabela`, `--z-tam-h1`, `--z-tam-h2`, `--z-tam-numero`, mais os tokens de cor do site redefinidos sob Z |
+
+### Contrastes, medidos (fórmula de luminância relativa da WCAG)
+
+| Par | Contraste |
+|---|---|
+| Texto `#1d2a2c` no branco / na faixa `#e6eef0` | 14,79:1 / 12,57:1 |
+| Texto 2 `#566467` no branco / na faixa | 6,15:1 / 5,23:1 |
+| Linha "Fonte:" `#5f6d70` no branco | 5,37:1 |
+| Branco no petróleo `#0d3b44`; `#d3e2e4` no petróleo | 12,17:1; 9,14:1 |
+| Número de seção e barra `#00788e` no branco / no trilho `#e1e8e9` | 5,15:1 / 4,15:1 |
+| Ocre `#8a4b0c` no branco | 6,79:1 |
+| Série 2 `#a19326` no branco; texto `#1d2a2c` dentro | 3,13:1; 4,73:1 |
+| Borda de controle `#6f8184` | 4,08:1 |
+| Mapa: texto escuro em `#d9e7e8` / `#a9c9cd` / `#7fb0b7`; branco em `#2f6f7a` / `#0e4a55` | 11,65 / 8,40 / 6,20:1; 5,71 / 9,86:1 |
+
+O filete de tabela `#c9d5d7` tem 1,50:1 e é decorativo: nenhuma informação depende dele. Par de séries
+`#00788e` + `#a19326` no `validate_palette`: luminosidade, daltonismo (ΔE 20,3), visão normal (ΔE 23,6) e contraste
+aprovados; o croma de `#00788e` (0,094) fica abaixo do piso de 0,1 do validador, e a barra sempre vem com o número
+escrito ao lado.
+
+## 4. As três telas
+
+- **Home:** linha corrida; "RURA11 / Itaú Asset Rural Fiagro" em 44 px peso 300; uma frase que diz o mês a que os
+  números se referem. 1 Informações gerais (PL, cota, cotistas, devedores, CDA, DF, cada valor com link para o
+  documento). 2 Devedores: os 10 maiores em tabela (posição, nome, % do PL, barra na mesma escala a partir do zero,
+  R$, situação, setor, UF, garantia), legenda, link para os 57, "Fonte:", a faixa de números no pé e o seletor de mês.
+  Nota da auditoria. 3 Exposição por UF (grade de UFs com a tabela ao lado; devedores com mais de uma UF numa lista
+  à parte, porque o relatório não divide o valor). Aviso legal e "minha lista" fecham a parte do relatório; as
+  seções de sempre vêm depois, numeradas de 4 a 10.
+- **/devedores:** título, abertura, texto de siglas em corpo menor, seletor de mês, aviso da CDA. 1 Carteira por
+  devedor: faixa de números, legenda das siglas, a tabela dos 57 (ordenável por link, sem JavaScript), linhas sem
+  devedor, "Fonte:" e a tabela de conferência num `<details>`. 2 Exposição por UF.
+- **Ficha de crédito:** código em 44 px peso 300, abertura, texto de siglas em corpo menor. 1 Informações gerais
+  (valor na data-base, vencimento, emissora, devedora na DF e na emissora, emissão e série, emissão, taxa,
+  garantias), com a ressalva da série e o texto da nota recolhido. 2 Situação de crédito: os quatro registros em
+  tabela (registro, selo, o que o documento diz, documento) e a legenda dos selos. 3 Fatos registrados, 4 Documentos
+  novos, 5 Histórico.
+
+## 5. O que mudou em relação ao rascunho (47537cd)
+
+| Rascunho | Agora | Por quê |
+|---|---|---|
+| "Informações gerais" em bloco de fundo `#eef3f3`, grade de três colunas, valores em 19/22 px peso 300 | Ficha técnica em linhas rótulo \| valor com filete, sem fundo, valor no tamanho do corpo | Bloco colorido com números grandes em grade é o padrão de painel que o dono rejeitou; o relatório usa linhas |
+| Filete curto de 56 px em cor sob o título | Filete de 1 px na largura toda | O acento curto é ornamento de painel; o relatório sublinha a seção inteira |
+| Tabelas com zebra e cabeçalho sem fundo | Cabeçalho em faixa clara, corpo sem zebra | Como a tabela de carteira do relatório |
+| Faixa de números em 36/44 px na cor da marca | 28/36 px, cor do texto | Os números grandes competiam com o título da página |
+| Tabela de devedores rolava de lado a 1366 px (Tipo e Taxa escondidos) | Cabe: nenhuma tabela das três telas rola de lado a 1366 px | Setor, garantia e taxa quebram linha no computador; no celular nada quebra e a tabela rola |
+| Situação na ficha de crédito: texto da DF cortado na borda da coluna | Quebra linha; no celular, largura mínima e rolagem | A tabela era "densa" (sem quebra) |
+| Nota da auditoria e avisos em caixa com borda | Texto com filete em cima e embaixo, rótulo "Nota" | Sem caixa, como no resto |
+| 4 violações do axe e 56 falhas de leitura nas telas Z | 0 e 0 | Nome acessível dos links, alvo de toque dos selos, siglas explicadas antes do uso |
+| Legenda das siglas depois da tabela em /devedores | Antes | CRA, CRI, CPR e CDI apareciam na tabela sem explicação |
+| Legenda de cores do mapa partia ("10% ou mais" sem a amostra) | Cada par amostra + texto não quebra | |
+
+## 6. Medidas (Firefox, mesma sessão, API de amostras)
+
+| | Atual | X | Z rascunho | Z |
+|---|---|---|---|---|
+| Altura da home 1366 / 375 (px) | 5.790 / 9.131 | 7.628 / 10.442 | 7.743 / 10.991 | 7.423 / 10.086 |
+| Altura de /devedores 1366 / 375 | 7.502 / 8.929 | 9.101 / 10.321 | 4.873 / 6.549 | 5.139 / 5.632 |
+| Altura da ficha de crédito 1366 / 375 | 3.330 / 6.345 | 4.385 / 6.936 | 3.535 / 5.433 | 3.588 / 5.248 |
+| Tamanhos de fonte distintos, home / devedores / ficha a 1366 | 7 / 7 / 6 | 13 / 10 / 10 | 10 / 7 / 8 | 9 / 9 / 8 |
+| Pesos de fonte | 400, 600, 700 | 400, 600, 700 | 300–600 | 300, 400, 500 (600 inline nos SVG da home) |
+| Rolagem lateral da página, todas | 0 | 0 | 0 | 0 |
+
+Primeira tela (`scripts/leitura.mjs`, servidor com `FUNDO_DIRECAO=z`):
+
+| | Atual | Z |
+|---|---|---|
+| Topo do primeiro gráfico na home, 1366 / 375 | 321 / 646 px | 758 / 798 px (tela de 812 px) |
+| Paradas de Tab antes do conteúdo, home 1366 / 375 | 17 / 4 | 19 / 4 |
+| Topo da tabela de devedores, /devedores 1366 / 375 | — | 817 / 1.047 px |
+| Topo da tabela de situação, ficha 1366 / 375 | — | 1.282 / 1.689 px |
+
+Na home a 1366 px, a primeira tela tem a ficha técnica inteira e as quatro primeiras linhas da tabela de devedores;
+a 375 px, a ficha técnica e a primeira linha da tabela, com a barra.
+
+Critérios de aceite rodados: `node --test` (246 testes, 0 falhas); `npm run build`; `scripts/axe.mjs` e
+`scripts/leitura.mjs` sem falhas em todas as rotas padrão, nas três telas com `?direcao=z` (mais `/devedores` em
+ordem de nome) e nas três telas no servidor com `FUNDO_DIRECAO=z` (onde valem as regras próprias da home). Capturas
+1366 e 375 de Z, X e do site atual no scratchpad da sessão, fora do repositório.
+
+## 7. Trocas
+
+| | X, Manchete | Y, Dossiê | Z, Relatório |
+|---|---|---|---|
+| Primeira tela da home | Um número e uma frase | Três números na faixa marinho | Ficha técnica e o começo da tabela |
+| Densidade | Baixa | Alta no computador | Alta: /devedores é a mais curta das três (5.139 px a 1366, 31% menos que o atual) |
+| Leitura no celular | Lista de cartões | Lista de cartões | Tabela que rola de lado; nome, % do PL e barra ficam à vista, o resto exige rolar |
+| Fonte | +51 KB (Source Serif 4) | Nenhuma nova | Public Sans, 26,8 KB, já no repositório |
+| Gráfico na primeira tela do celular | Sim | Sim | Sim, com margem de 14 px: qualquer linha a mais acima da tabela tira a barra da primeira tela |
+| Casos de crédito | Selo na linha | Selo e cartões com a frase da carta | Texto com quadradinho na coluna Situação |
+| Parentesco com a referência | Jornal | Painel de análise | Relatório de gestora, com marca própria |
+
+## 8. Ainda não feito
+
+- As seções de sempre da home (4 a 10) só recebem tokens: pesos, tabela, nota. A estrutura delas não mudou, e os
+  gráficos SVG continuam com texto de 12–15 px e cabeçalhos de coluna em 600.
+- `/risco`, `/lookthrough` e as outras páginas não têm estrutura Z; recebem só os tokens quando o cookie está ativo.
+- Mapa por UF em grade de quadrados, não o mapa do Brasil do relatório; a grade é aproximada.
+- A 375 px, as colunas Situação, Setor, UF e Garantia da tabela de devedores só aparecem rolando de lado.
+- axe com todos os `<details>` abertos, teste de teclado e leitor de tela: não rodados em Z.
