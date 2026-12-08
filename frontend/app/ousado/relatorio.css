@@ -1,13 +1,19 @@
 /* Direção Z, "Relatório" (docs/design/direcoes-2026-12.md, "Rodada 3"). Vale sob [data-direcao="z"]; vem depois de
    ousado.css e desfaz o que X e Y põem em comum (título forte, fonte recolhida).
 
-   Contrastes medidos (scratchpad/design/contraste.mjs), em branco salvo indicação:
-     estrutura #0d3b44 12,17:1 (branco sobre ela, o mesmo); texto #1d2a2c 13,21:1 no painel #eef3f3; texto 2 #566467
-     6,15:1 (5,96:1 no painel); fonte cinza #667477 4,85:1; ocre de situação #8a4b0c 6,79:1 (6,06:1 no painel);
-     série 1 #00788e 5,15:1 (branco dentro, o mesmo); série 2 #a19326 3,13:1, texto dentro #1d2a2c 4,73:1;
-     borda de controle #6f8184 4,08:1. validate_palette (#00788e + #a19326): luminosidade, daltonismo (ΔE 20,3),
-     visão normal (ΔE 23,6) e contraste aprovados; croma de #00788e 0,094, abaixo do piso de 0,1 do validador: o
-     petróleo é pouco saturado por natureza, e a barra sempre vem com o número escrito ao lado. */
+   Linguagem de relatório mensal de gestora, com identidade própria: seções numeradas com título leve e filete fino
+   que corre a largura toda; ficha técnica em linhas rótulo | valor separadas por filete (não em cartões); tabelas
+   densas com cabeçalho em faixa clara, sem zebra; "Fonte:" pequena no pé de cada bloco; uma faixa de quatro números
+   com filete vertical entre eles. Uma família (Public Sans), três pesos (300 títulos e números, 400 texto, 500
+   rótulos). Petróleo para estrutura, ocre só para situação de crédito.
+
+   Contrastes medidos (WCAG 2.x, luminância relativa), em branco salvo indicação:
+     texto #1d2a2c 14,55:1 (13,09:1 na faixa #e6eef0); texto 2 #566467 6,20:1 (5,58:1 na faixa);
+     fonte #5f6d70 5,63:1; estrutura #0d3b44 12,13:1 (branco sobre ela, o mesmo); número de seção #00788e 5,12:1;
+     ocre de situação #8a4b0c 6,90:1; série 1 #00788e 5,12:1; série 2 #a19326 3,13:1, texto dentro #1d2a2c 4,65:1;
+     filete de controle #6f8184 4,08:1. validate_palette (#00788e + #a19326): luminosidade, daltonismo (ΔE 20,3),
+     visão normal (ΔE 23,6) e contraste aprovados; croma de #00788e 0,094, abaixo do piso de 0,1 do validador (o
+     petróleo é pouco saturado; a barra sempre vem com o número escrito ao lado). */
 
 @font-face{font-family:'Public Sans';src:url('/fonts/public-sans-latin.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
 
@@ -15,130 +21,154 @@
   --fonte-sans:'Public Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
   --fonte-titulo:var(--fonte-sans);
   --cor-fundo:#fff;
-  --cor-marca:#0d3b44;--cor-marca-forte:#082a31;--cor-marca-claro:#e6eff0;--cor-marca-texto:#fff;--cor-marca-texto-2:#d3e2e4;
+  --cor-marca:#0d3b44;--cor-marca-forte:#082a31;--cor-marca-claro:#e6eef0;--cor-marca-texto:#fff;--cor-marca-texto-2:#d3e2e4;
   --cor-foco:#0d3b44;
   --cor-texto:#1d2a2c;--cor-texto-2:#566467;
-  --cor-filete:#cfd9da;--cor-filete-leve:#e3eaea;
-  --cor-superficie-2:#f6f8f8;--cor-superficie-3:#eef3f3;
+  --cor-filete:#c9d5d7;--cor-filete-leve:#e1e8e9;
+  --cor-superficie-2:#f5f8f8;--cor-superficie-3:#e6eef0;
   --cor-borda-controle:#6f8184;
-  --cor-dado-1:#00788e;--cor-dado-2:#a19326;--cor-dado-fundo:#e3eaea;
+  --cor-dado-1:#00788e;--cor-dado-2:#a19326;--cor-dado-fundo:#e1e8e9;
   --cor-destaque:#8a4b0c;--cor-destaque-fundo:#f7efe4;
-  --z-painel:#eef3f3;--z-fonte:#667477;--z-regua:#00788e;
+  /* próprios do Z */
+  --z-faixa:#e6eef0;          /* cabeçalho de tabela e de quadro */
+  --z-fonte:#5f6d70;          /* linha "Fonte:" */
+  --z-numero-secao:#00788e;
+  --z-tam-tabela:.8125rem;    /* 13 px no celular, 14 no computador */
+  --z-tam-h1:2rem;            /* 32 / 44 */
+  --z-tam-h2:1.375rem;        /* 22 / 28 */
+  --z-tam-numero:1.75rem;     /* 28 / 36, faixa de números */
   --peso-forte:500;
   --tam-corpo:1rem;
+  --medida:72ch;
 }
-@media(min-width:760px){[data-direcao="z"]{--tam-corpo:1.0625rem}}
+@media(min-width:760px){[data-direcao="z"]{--tam-corpo:1.0625rem;--z-tam-tabela:.875rem;--z-tam-h1:2.75rem;--z-tam-h2:1.75rem;--z-tam-numero:2.25rem}}
 
-/* Fonte: no Z a linha aberta, pequena e cinza, no pé do bloco (como no relatório); sem o "ⓘ" recolhido. */
+/* Fonte: no Z a linha aberta, pequena e cinza, no pé do bloco (como as notas de rodapé do relatório). */
 [data-direcao="z"] .fonte-aberta{display:block}
 [data-direcao="z"] .fonte-recolhida{display:none}
-[data-direcao="z"] .linha-fonte{color:var(--z-fonte);font-size:var(--tam-12);margin-top:var(--esp-3)}
+[data-direcao="z"] .linha-fonte{color:var(--z-fonte);font-size:var(--tam-12);line-height:1.45;margin-top:var(--esp-3)}
 [data-direcao="z"] .linha-fonte a{color:var(--z-fonte)}
-[data-direcao="z"] .z-fonte>span+span::before{content:none}
 [data-direcao="z"] .linha-fonte strong{font-weight:400;color:var(--z-fonte)}
+[data-direcao="z"] .z-fonte>span+span::before{content:none}
 
-/* Pesos leves: títulos 300, nada em negrito de 700. */
+/* Pesos leves: títulos 300, rótulos 500, nada em 600/700. */
 [data-direcao="z"] main{font-size:var(--tam-corpo);font-weight:400}
-[data-direcao="z"] main strong,[data-direcao="z"] main b{font-weight:500}
-[data-direcao="z"] main h1{font-weight:300;font-size:2rem;line-height:1.1;letter-spacing:-.01em;margin:0}
-@media(min-width:760px){[data-direcao="z"] main h1{font-size:2.75rem}}
-[data-direcao="z"] main h1 span{display:block;font-size:var(--tam-corpo);font-weight:400;color:var(--cor-texto-2);letter-spacing:0;margin-top:var(--esp-1)}
-[data-direcao="z"] main h2,[data-direcao="z"] .secao h2,[data-direcao="z"] .z-secao h2{font-family:var(--fonte-sans);font-weight:300;font-size:1.625rem;line-height:1.2;letter-spacing:0;margin:0}
-@media(min-width:760px){[data-direcao="z"] main h2,[data-direcao="z"] .secao h2,[data-direcao="z"] .z-secao h2{font-size:1.875rem}}
-[data-direcao="z"] main h3{font-weight:500;font-size:var(--tam-corpo)}
+[data-direcao="z"] main :is(strong,b,th,dt,summary,h3,.botao,caption){font-weight:500}
+[data-direcao="z"] main h1{font-weight:300;font-size:var(--z-tam-h1);line-height:1.1;letter-spacing:-.01em;margin:0}
+[data-direcao="z"] main h1 span{display:block;font-size:var(--tam-corpo);font-weight:400;color:var(--cor-texto-2);letter-spacing:0;margin-top:var(--esp-2)}
+[data-direcao="z"] :is(main h2,.secao h2,.z-secao h2,.nota-auditoria h2){font-family:var(--fonte-sans);font-weight:300;font-size:var(--z-tam-h2);line-height:1.2;letter-spacing:0;margin:0}
+[data-direcao="z"] main h3{font-size:var(--tam-corpo);margin:var(--esp-5) 0 var(--esp-2)}
+[data-direcao="z"] main p,[data-direcao="z"] main .legenda{max-width:var(--medida)}
+[data-direcao="z"] .legenda{font-size:var(--tam-13);color:var(--cor-texto-2)}
 
-/* Seções numeradas, com filete curto de cor sob o título; o espaço entre seções varia com o peso do bloco. */
+/* Seções numeradas: número em petróleo, título leve e filete fino na largura toda, com a data-base no canto direito
+   (o "30 de outubro" do relatório). O número vem do CSS, na ordem do índice "Nesta página". */
 [data-direcao="z"] main{counter-reset:secz}
 [data-direcao="z"] :is(section.secao,section.z-secao){counter-increment:secz}
-[data-direcao="z"] :is(section.secao,section.z-secao)>:is(.secao-cab,.z-secao-cab)>h2::before,[data-direcao="z"] :is(section.secao,section.z-secao)>h2::before{content:counter(secz) "\2002";color:var(--z-regua);font-weight:400}
+[data-direcao="z"] :is(section.secao,section.z-secao)>:is(.secao-cab,.z-secao-cab)>h2::before,
+[data-direcao="z"] :is(section.secao,section.z-secao)>h2::before{content:counter(secz) "\2002";color:var(--z-numero-secao);font-weight:400}
 [data-direcao="z"] .secao{background:none;border:0;padding:0;margin:var(--esp-8) 0 0}
-[data-direcao="z"] .secao-cab,[data-direcao="z"] .z-secao-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--esp-2) var(--esp-4);
-  border:0;padding:0 0 var(--esp-3);margin:0 0 var(--esp-4);position:relative}
-[data-direcao="z"] .secao-cab::after,[data-direcao="z"] .z-secao-cab::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:2px;background:var(--z-regua)}
+[data-direcao="z"] :is(.secao-cab,.z-secao-cab){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--esp-1) var(--esp-4);
+  border:0;border-bottom:1px solid var(--cor-filete);padding:0 0 var(--esp-2);margin:0 0 var(--esp-4)}
+[data-direcao="z"] .secao>h2{border-bottom:1px solid var(--cor-filete);padding-bottom:var(--esp-2);margin-bottom:var(--esp-4)}
+[data-direcao="z"] :is(.secao-cab .data-base,.z-canto){margin:0;color:var(--cor-texto-2);font-size:var(--tam-13)}
 [data-direcao="z"] .z-secao{margin:var(--esp-7) 0 0}
-[data-direcao="z"] .z-canto{margin:0;color:var(--cor-texto-2);font-size:var(--tam-13)}
-[data-direcao="z"] main p,[data-direcao="z"] main .legenda{max-width:72ch}
 
 /* Cabeçalho corrido e título */
 .z-corrido{display:flex;justify-content:space-between;gap:var(--esp-4);font-size:var(--tam-12);color:var(--cor-texto-2);
   border-bottom:1px solid var(--cor-filete);padding:var(--esp-3) 0 var(--esp-2);margin:0 0 var(--esp-5);max-width:none!important;letter-spacing:.02em}
-.z-titulo{margin:0 0 var(--esp-5)}
+.z-titulo{margin:0 0 var(--esp-2)}
 .z-lede{margin:var(--esp-3) 0 0;color:var(--cor-texto);font-weight:300;font-size:1.0625rem;line-height:1.5}
-@media(min-width:760px){.z-lede{font-size:1.1875rem}}
-.z-lede .marcar-lista{display:inline-block;margin-left:var(--esp-2)}
-.z-lede .botao-lista{min-height:28px;font-weight:400;font-size:var(--tam-13)}
-.z-texto{color:var(--cor-texto);margin:0 0 var(--esp-4)}
-.z-legenda{font-size:var(--tam-13);color:var(--cor-texto-2);margin:var(--esp-3) 0 0}
+@media(min-width:760px){.z-lede{font-size:1.25rem}}
+.z-como-ler{margin:var(--esp-3) 0 0;font-size:var(--tam-13);line-height:1.55;color:var(--cor-texto-2)}
 .z-mais{font-size:var(--tam-15);margin:var(--esp-3) 0 0}
-.z-aviso{margin-top:var(--esp-7)!important;color:var(--cor-texto-2)}
-.z-h3{margin:var(--esp-6) 0 var(--esp-1)}
+.z-rodape{display:flex;flex-wrap:wrap;align-items:center;gap:var(--esp-2) var(--esp-4);margin-top:var(--esp-6);padding-top:var(--esp-3);border-top:1px solid var(--cor-filete)}
+.z-rodape p{margin:0}
+.z-rodape .z-legenda{flex:1 1 30rem}
+.z-rodape .botao-lista{font-weight:400;font-size:var(--tam-13);min-height:28px}
+.z-legenda{font-size:var(--tam-13);line-height:1.5;color:var(--cor-texto-2);margin:var(--esp-3) 0 0}
+.z-texto{margin:0 0 var(--esp-4)}
+.z-h3{margin:var(--esp-6) 0 var(--esp-1)!important}
 
-/* Link discreto para a fonte */
-.zq{color:inherit;text-decoration:underline;text-decoration-color:rgb(0 120 142 / .35);text-decoration-thickness:1px;text-underline-offset:3px}
+/* Link discreto para a fonte: sublinhado fino e claro, cheio no foco e no hover. */
+.zq{color:inherit;text-decoration:underline;text-decoration-color:rgb(0 120 142 / .45);text-decoration-thickness:1px;text-underline-offset:3px}
 .zq:hover,.zq:focus-visible{text-decoration-color:currentColor;text-decoration-thickness:2px}
-[data-direcao="z"] a:focus-visible{outline:2px solid var(--cor-foco);outline-offset:2px;border-radius:1px}
+[data-direcao="z"] :is(a,summary,select,button,[tabindex]):focus-visible{outline:2px solid var(--cor-foco);outline-offset:2px}
 
-/* Painel "Informações gerais": bloco claro, pares em duas colunas, data no canto. */
-.z-painel{background:var(--z-painel);padding:var(--esp-4) var(--esp-4) var(--esp-3);margin-top:var(--esp-5)!important}
-@media(min-width:760px){.z-painel{padding:var(--esp-5) var(--esp-6) var(--esp-4)}}
-.z-pares{display:grid;grid-template-columns:1fr 1fr;gap:var(--esp-3) var(--esp-4);margin:0}
-@media(min-width:900px){.z-pares{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--esp-4) var(--esp-6)}}
-.z-pares>div{min-width:0}
-.z-par-largo{grid-column:1 / -1}
-.z-pares dt{font-size:var(--tam-13);color:var(--cor-texto-2)}
-.z-pares dd{margin:2px 0 0;font-size:1.1875rem;font-weight:300;line-height:1.3;overflow-wrap:anywhere}
-@media(min-width:760px){.z-pares dd{font-size:1.375rem}}
-.z-pares dd small{display:block;font-size:var(--tam-12);font-weight:400;color:var(--cor-texto-2);line-height:1.35;margin-top:2px}
-.z-painel .z-legenda{max-width:none}
+/* Ficha técnica: linhas rótulo | valor com filete entre elas, em duas colunas no computador (como "Características
+   operacionais" e "Informações gerais" do relatório). Sem cartão, sem fundo, valor em peso normal. */
+.z-pares{display:grid;grid-template-columns:1fr;column-gap:var(--esp-7);margin:0}
+@media(min-width:900px){.z-pares{grid-template-columns:1fr 1fr}}
+.z-pares>div{display:grid;grid-template-columns:minmax(7.5rem,38%) minmax(0,1fr);gap:var(--esp-3);align-items:baseline;
+  padding:var(--esp-2) 0;border-bottom:1px solid var(--cor-filete-leve);min-width:0}
+.z-pares dt{font-size:var(--tam-13);font-weight:400;color:var(--cor-texto-2);line-height:1.4}
+.z-pares dd{margin:0;font-size:var(--tam-corpo);line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.z-pares dd small{display:block;font-size:var(--tam-12);color:var(--cor-texto-2);line-height:1.4;margin-top:2px}
+.z-pares .z-par-largo{grid-column:1 / -1}
+@media(min-width:900px){.z-pares .z-par-largo{grid-template-columns:calc((100% - var(--esp-7)) / 2 * .38) minmax(0,1fr)}}
 
-/* Números-chave no pé: leves, grandes, filete vertical entre eles, sem caixa. */
-.z-numeros{display:grid;grid-template-columns:1fr 1fr;margin:var(--esp-6) 0 0;border-top:1px solid var(--cor-filete);padding-top:var(--esp-4)}
+/* Faixa de números: quatro números leves com filete vertical entre eles, sem caixa (o pé da página de carteira do
+   relatório). Vem antes da tabela que resume. */
+.z-numeros{display:grid;grid-template-columns:1fr 1fr;margin:0 0 var(--esp-5);row-gap:var(--esp-3)}
 @media(min-width:760px){.z-numeros{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.z-numeros>div{padding:var(--esp-2) var(--esp-4);border-left:1px solid var(--cor-filete);margin:0 0 var(--esp-3)}
+.z-numeros>div{padding:0 var(--esp-4);border-left:1px solid var(--cor-filete)}
 .z-numeros>div:nth-child(2n+1){border-left:0;padding-left:0}
 @media(min-width:760px){.z-numeros>div:nth-child(2n+1){border-left:1px solid var(--cor-filete);padding-left:var(--esp-4)}.z-numeros>div:first-child{border-left:0;padding-left:0}}
-.z-numeros dt{font-size:var(--tam-13);color:var(--cor-texto-2)}
+.z-numeros dt{font-size:var(--tam-13);font-weight:400;color:var(--cor-texto-2)}
 .z-numeros dd{margin:var(--esp-1) 0 0}
-.z-numero{font-size:2.25rem;font-weight:300;line-height:1;color:var(--cor-marca);font-variant-numeric:tabular-nums}
-@media(min-width:760px){.z-numero{font-size:2.75rem}}
-.z-unidade{font-size:var(--tam-15);color:var(--cor-texto-2)}
+.z-numero{font-size:var(--z-tam-numero);font-weight:300;line-height:1.05;font-variant-numeric:tabular-nums}
+.z-unidade{font-size:var(--tam-13);color:var(--cor-texto-2)}
 
-/* Tabela densa */
-[data-direcao="z"] table.densa{font-size:var(--tam-13)}
-[data-direcao="z"] table th{font-weight:500}
-[data-direcao="z"] thead th{background:none;border-bottom:1px solid var(--cor-texto);color:var(--cor-texto-2);font-weight:500;font-size:var(--tam-12);vertical-align:bottom}
-[data-direcao="z"] tbody tr:nth-child(even) :is(td,th){background:var(--cor-superficie-2)}
-[data-direcao="z"] tbody :is(td,th){border-bottom:1px solid var(--cor-filete-leve)}
-[data-direcao="z"] tbody th[scope="row"]{font-weight:400}
-[data-direcao="z"] tbody th[scope="row"] a{color:var(--cor-texto);text-decoration-color:rgb(13 59 68 / .3)}
-[data-direcao="z"] thead th a{color:var(--cor-texto-2)}
-[data-direcao="z"] thead th[aria-sort]{color:var(--cor-texto)}
+/* Tabelas: cabeçalho em faixa clara, corpo branco só com filete, sem zebra, 13/14 px. */
 [data-direcao="z"] .table-wrap{border:0;background:none}
-.z-col-barra{width:9rem;min-width:6rem}
-.zb{display:block;width:100%;height:10px}
+[data-direcao="z"] table{font-size:var(--z-tam-tabela);line-height:1.4}
+[data-direcao="z"] :is(th,td){padding:6px var(--esp-2)}
+[data-direcao="z"] thead th{background:var(--z-faixa);border-bottom:0;color:var(--cor-texto);font-size:var(--tam-12);vertical-align:bottom;padding-block:var(--esp-2)}
+[data-direcao="z"] thead .fixa{background:var(--z-faixa)}
+[data-direcao="z"] tbody tr:nth-child(even),[data-direcao="z"] tbody tr:nth-child(even) .fixa{background:none}
+[data-direcao="z"] tbody .fixa{background:var(--cor-fundo)}
+[data-direcao="z"] tbody tr:hover,[data-direcao="z"] tbody tr:hover .fixa{background:var(--cor-superficie-2)}
+[data-direcao="z"] tbody :is(td,th){border-bottom:1px solid var(--cor-filete-leve)}
+[data-direcao="z"] tbody tr:last-child :is(td,th){border-bottom:1px solid var(--cor-filete)}
+[data-direcao="z"] tbody th[scope="row"]{font-weight:400}
+[data-direcao="z"] tbody th[scope="row"] a{color:var(--cor-texto);text-decoration-color:rgb(13 59 68 / .35);text-underline-offset:3px}
+[data-direcao="z"] thead th a{color:var(--cor-texto)}
+[data-direcao="z"] thead th[aria-sort]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+[data-direcao="z"] tfoot :is(td,th){background:none;border-top:1px solid var(--cor-texto)}
+.z-quebra :is(td,th){white-space:normal}
+/* Tabela de devedores: 13 px como a tabela de carteira do relatório; só situação, setor, garantia e taxa quebram linha, para a
+   tabela caber na coluna de texto a 1366 px sem esconder colunas. No celular a tabela rola de lado e nada quebra,
+   para as linhas terem a mesma altura. */
+.z-tabela-devedores table{font-size:var(--tam-13)}
+.z-tabela-devedores :is(td,th){white-space:nowrap}
+@media(min-width:760px){.z-tabela-devedores td.z-setor{white-space:normal;min-width:7rem}}
+.z-col-barra{width:5.5rem;min-width:4.5rem}
+.zb{display:block;width:100%;height:8px;margin-top:.45em}
 .zb-trilho{fill:var(--cor-dado-fundo)}
 .zb-barra{fill:var(--cor-dado-1)}
 .zb-fraca{fill:var(--cor-dado-1);fill-opacity:.45;stroke:var(--cor-dado-1);stroke-width:.8;stroke-dasharray:2 1.5;vector-effect:non-scaling-stroke}
-.z-sit{white-space:normal;min-width:11rem}
+.z-sit{white-space:normal!important;min-width:11rem}
 .z-sit .zs{display:block}
-.z-sit .zs+.zs{margin-top:2px}
+/* Alvo de toque de 24 px (WCAG 2.5.8) quando há dois selos na mesma célula. */
+.z-sit a.zs{min-height:24px}
+.z-sit .zs+.zs{margin-top:var(--esp-1)}
 .z-traco{color:var(--cor-texto-2)}
 .z-atencao .fixa-n{color:var(--cor-destaque);font-weight:500}
 
-/* Selo discreto: quadradinho + texto. alerta: cheio de ocre; acompanhar: vazado de ocre; registro: vazado neutro;
-   vínculo provável: tracejado e escrito. */
-.zs{font-size:var(--tam-13);color:var(--cor-texto);text-decoration:none;white-space:normal}
-.zs::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.45em;vertical-align:.05em;border:1.5px solid var(--cor-borda-controle)}
+/* Situação em texto com um quadradinho: alerta cheio de ocre; acompanhar vazado de ocre; registro vazado neutro;
+   vínculo provável tracejado e escrito. A cor nunca é o único sinal. */
+.zs{font-size:inherit;color:var(--cor-texto);text-decoration:none;white-space:normal}
+.zs::before{content:"";display:inline-block;width:.6em;height:.6em;margin-right:.45em;vertical-align:.02em;border:1.5px solid var(--cor-borda-controle)}
 a.zs:hover,a.zs:focus-visible{text-decoration:underline}
-.zs-alerta{color:var(--cor-destaque)}
+.zs-alerta,.zs-acompanhar{color:var(--cor-destaque)}
 .zs-alerta::before{background:var(--cor-destaque);border-color:var(--cor-destaque)}
-.zs-acompanhar{color:var(--cor-destaque)}
 .zs-acompanhar::before{border-color:var(--cor-destaque)}
 .zs-provavel::before{border-style:dashed}
 .zs-vazio{color:var(--cor-texto-2)}
 .zs-vazio::before{border-color:transparent;border-top-color:var(--cor-texto-2);height:0;vertical-align:.25em}
 .zs-quando{color:var(--cor-texto-2)}
-.z-chave-selos .zs{margin-right:2px}
+.z-chave-selos{display:flex;flex-wrap:wrap;gap:var(--esp-1) var(--esp-4)}
+.z-chave-selos>span{white-space:nowrap}
 
 /* Exposição por UF: grade de UFs + tabela ao lado. */
 .z-mapa-bloco{display:grid;gap:var(--esp-5)}
@@ -152,11 +182,12 @@ a.zs:hover,a.zs:focus-visible{text-decoration:underline}
 .z-d3{background:#7fb0b7;color:var(--cor-texto);outline:0}
 .z-d4{background:#2f6f7a;color:#fff;outline:0}
 .z-d5{background:#0e4a55;color:#fff;outline:0}
-.z-mapa-tabela{max-width:22rem}
-.z-escala{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
-.z-uf-amostra{display:inline-block;width:12px;height:12px;margin-right:-6px}
-.z-lista-uf{list-style:none;padding:0;margin:var(--esp-2) 0 0;font-size:var(--tam-13);max-width:30rem}
-.z-lista-uf li{display:grid;grid-template-columns:1fr 4rem 6rem;gap:var(--esp-3);padding:4px 0;border-bottom:1px solid var(--cor-filete-leve)}
+.z-mapa-tabela{max-width:24rem}
+.z-escala{display:flex;flex-wrap:wrap;gap:var(--esp-1) var(--esp-3);align-items:center}
+.z-escala>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.z-uf-amostra{display:inline-block;width:12px;height:12px}
+.z-lista-uf{list-style:none;padding:0;margin:var(--esp-2) 0 0;font-size:var(--z-tam-tabela);max-width:30rem;border-top:1px solid var(--cor-texto)}
+.z-lista-uf li{display:grid;grid-template-columns:1fr 4rem 6.5rem;gap:var(--esp-3);padding:5px 0;border-bottom:1px solid var(--cor-filete-leve)}
 .z-lista-uf .numero{text-align:right;font-variant-numeric:tabular-nums}
 .z-n{color:var(--cor-texto-2)}
 
@@ -167,29 +198,35 @@ a.zs:hover,a.zs:focus-visible{text-decoration:underline}
 .z-fatos{padding-left:1.1em;display:grid;gap:var(--esp-2);max-width:72ch}
 .z-nota-cda{font-size:var(--tam-15);color:var(--cor-texto-2);border-left:2px solid var(--cor-filete);padding-left:var(--esp-3)}
 
-/* As seções de sempre, sob Z: avisos e destaques sem caixa pesada. */
-[data-direcao="z"] .aviso{background:var(--cor-superficie-2);border:0;border-left:2px solid var(--z-regua)}
+/* As seções de sempre, sob Z: o número-resposta perde o tamanho de manchete (no relatório o número grande é só a
+   faixa de números), avisos e a nota da auditoria viram nota com filete, sem caixa. */
+[data-direcao="z"] .num-resposta{font-size:var(--z-tam-numero);font-weight:300;letter-spacing:0}
+[data-direcao="z"] .resposta{font-size:var(--tam-corpo);font-weight:400}
+[data-direcao="z"] .aviso{background:none;border:0;border-left:2px solid var(--cor-filete);padding:var(--esp-1) 0 var(--esp-1) var(--esp-3)}
+[data-direcao="z"] .nota-auditoria{background:none;border:0;border-top:1px solid var(--cor-texto);border-bottom:1px solid var(--cor-filete);
+  padding:var(--esp-4) 0;margin:var(--esp-7) 0 0;font-size:var(--tam-15)}
+[data-direcao="z"] .nota-auditoria h2{font-size:var(--tam-17);font-weight:500;margin:0 0 var(--esp-2)}
+[data-direcao="z"] .nota-auditoria h2::before{content:"Nota\2002";color:var(--z-numero-secao);font-weight:400}
+[data-direcao="z"] .nota-auditoria summary{color:var(--cor-marca)}
 [data-direcao="z"] .botao{font-weight:500}
 
 @media(forced-colors:active){.zb-barra,.zb-fraca{fill:CanvasText}.zs::before{border-color:CanvasText}.zs-alerta::before{background:CanvasText}.z-uf{outline:1px solid CanvasText}}
 
-/* Celular: o painel cabe na primeira tela com o começo da tabela de devedores. */
+/* Celular */
 @media(max-width:759px){
-  [data-direcao="z"] main h2,[data-direcao="z"] .secao h2,[data-direcao="z"] .z-secao h2{font-size:1.375rem}
-  .z-corrido{margin-bottom:var(--esp-3);padding-top:var(--esp-2)}
-  .z-titulo{margin-bottom:var(--esp-3)}
-  .z-lede{font-size:var(--tam-15);margin-top:var(--esp-2)}
-  .z-painel{margin-top:var(--esp-3)!important;padding:var(--esp-3)}
-  .z-painel .z-canto{display:none}
-  .z-painel .z-secao-cab{flex-wrap:nowrap;margin-bottom:var(--esp-3);padding-bottom:var(--esp-2)}
-  .z-pares{gap:var(--esp-2) var(--esp-3)}
-  .z-pares dd{font-size:1.0625rem}
-  .z-pares dd small{font-size:11px}
-  .z-painel .z-fonte{font-size:11px;margin-top:var(--esp-2)}
-  [data-direcao="z"] .z-secao{margin-top:var(--esp-6)}
-  [data-direcao="z"] .z-painel+.z-secao{margin-top:var(--esp-5)}
+  .z-corrido{margin-bottom:var(--esp-2);padding-top:var(--esp-2)}
+  .z-lede{margin-top:var(--esp-2);font-size:var(--tam-15)}
+  [data-direcao="z"] .z-secao{margin-top:var(--esp-5)}
   [data-direcao="z"] .z-secao-cab{margin-bottom:var(--esp-3)}
-  #devedores .z-texto{margin-bottom:var(--esp-2);font-size:var(--tam-15)}
+  [data-direcao="z"] .secao{margin-top:var(--esp-7)}
+  /* Ficha técnica em duas colunas de rótulo sobre valor: a tabela de devedores começa na primeira tela. */
+  .z-pares{grid-template-columns:1fr 1fr;column-gap:var(--esp-4)}
+  .z-pares>div{display:block;padding:var(--esp-1) 0 6px}
+  .z-pares dd small{font-size:11px}
+  #informacoes .z-canto{display:none}
+  .z-corrido span:first-child{white-space:nowrap}
+  /* Situação de crédito da ficha: no celular a tabela rola de lado em vez de espremer quatro colunas em 343 px. */
+  .z-quebra table{min-width:48rem}
+  .z-quebra td:last-child{min-width:15rem}
+  .z-numeros>div{padding:0 var(--esp-3)}
 }
-.z-lista{margin:var(--esp-3) 0 0}
-.z-lista .botao-lista{font-weight:400;font-size:var(--tam-13);min-height:28px}
