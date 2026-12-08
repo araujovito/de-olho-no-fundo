@@ -11,6 +11,9 @@ const fontes = {
   fertz: 'https://fertz.com.br/',
 };
 
+// TODO (docs/matriz-exposicao.md, Lacunas): os valores abaixo foram digitados da Pink Sheet em PDF. /api/fatores já
+// serve pink-ureia e pink-dap (e o Brent em pink-brent) com o documento e a licença; trocar pede uma amostra de
+// /api/fatores em scripts/amostras, carregar em /risco e refazer risco-cenarios.test.mjs, que hoje confere estes números.
 export const mercado = {
   publicacao: '02/12/2026',
   anterior: '10/2026',

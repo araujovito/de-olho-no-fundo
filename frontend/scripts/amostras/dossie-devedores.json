@@ -1,0 +1,2459 @@
+{
+  "aviso" : "Exposição não é impacto: a matriz diz só que um documento declara uma cultura, um setor ou uma UF que a regra liga ao fator; não mede efeito nem estima perda. Atributo ausente aparece como \"não dá para saber\", nunca como \"não exposto\". \"Em atraso\" e \"Adimplente\" são o campo Situacao do Informe Mensal na data-base, não perda nem quitação.",
+  "arquivos" : [ {
+    "arquivo" : "classificacao-trechos.csv",
+    "sha256" : "f8df0624c57b8e3ce57c8b270971400ddbfb648714eba84d8849e34dcd6eefa9",
+    "geradoEm" : null,
+    "importadoEm" : "2026-12-08T09:56:05.836602Z"
+  }, {
+    "arquivo" : "documentos.json",
+    "sha256" : "d6d3671807d07e95c8182db66748540fc876376e7599a7e261e3e86dc6cae529",
+    "geradoEm" : "07/12/2026",
+    "importadoEm" : "2026-12-08T09:56:05.836602Z"
+  }, {
+    "arquivo" : "inventario.json",
+    "sha256" : "582ad4af0ab93ff014bc9083ca1796180df0d64514cf61450df19ad8e2668ff4",
+    "geradoEm" : null,
+    "importadoEm" : "2026-12-08T09:56:05.836602Z"
+  } ],
+  "fatores" : [ {
+    "codigo" : "enso",
+    "nome" : "Fase do ENSO (El Niño / La Niña)",
+    "series" : [ "enso-roni", "enso-oni", "enso-prob-el-nino", "enso-prob-neutro", "enso-prob-la-nina" ]
+  }, {
+    "codigo" : "soja",
+    "nome" : "Soja (preço internacional)",
+    "series" : [ "pink-soja" ]
+  }, {
+    "codigo" : "milho",
+    "nome" : "Milho (preço internacional)",
+    "series" : [ "pink-milho" ]
+  }, {
+    "codigo" : "algodao",
+    "nome" : "Algodão (preço internacional)",
+    "series" : [ "pink-algodao" ]
+  }, {
+    "codigo" : "acucar",
+    "nome" : "Açúcar (preço internacional)",
+    "series" : [ "pink-acucar" ]
+  }, {
+    "codigo" : "fertilizantes",
+    "nome" : "Fertilizantes (ureia, DAP, cloreto de potássio)",
+    "series" : [ "pink-ureia", "pink-dap", "pink-cloreto-potassio" ]
+  }, {
+    "codigo" : "diesel",
+    "nome" : "Diesel S10 na UF",
+    "series" : [ "anp-diesel-s10" ]
+  }, {
+    "codigo" : "safra",
+    "nome" : "Safra da cultura na UF (Conab)",
+    "series" : [ "conab-producao" ]
+  } ],
+  "regras" : [ {
+    "codigo" : "V0",
+    "fator" : "todos",
+    "texto" : "Devedor do tipo fundo (cota de Fiagro): não dá para saber. Os devedores finais do veículo não estão nos documentos lidos, e a regra não estende o fator ao veículo.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "E1",
+    "fator" : "enso",
+    "texto" : "Setor de produtor rural ou cooperativa, com cultura declarada em documento e UF declarada no Sul, Norte, Nordeste ou Centro-Oeste → exposto à fase do ENSO. UF do Sudeste: não dá para saber (a fonte descreve o Sudeste como padrão variável e separa o norte da região). Nenhum documento diz se a lavoura é irrigada ou de sequeiro; a regra não distingue.",
+    "fonte" : "Mapa, El Niño Agro: \"Sul (RS, SC, PR) – excesso de chuvas\"; \"Norte e Nordeste – estiagem e risco de incêndios\"; \"Centro-Oeste – gestão de janela e estresse térmico\"; \"Sudeste – padrão variável\"",
+    "fonteUrl" : "https://www.gov.br/agricultura/pt-br/campanhas/el-nino-agro"
+  }, {
+    "codigo" : "G1",
+    "fator" : "soja, milho",
+    "texto" : "Cultura declarada em documento = soja (ou milho) → exposto à série da Pink Sheet. \"Grãos\" sem dizer quais: não dá para saber.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "A1",
+    "fator" : "algodao",
+    "texto" : "Cultura declarada em documento = algodão → exposto a pink-algodao.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "S1",
+    "fator" : "acucar",
+    "texto" : "Setor declarado com \"Açúcar\" (Açúcar e Etanol) → exposto a pink-acucar. Cultura cana sem setor de açúcar: não dá para saber (o documento não diz o destino da cana).",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "F1",
+    "fator" : "fertilizantes",
+    "texto" : "Setor declarado = Insumos Agrícolas → exposto a ureia, DAP e cloreto de potássio. A carta não separa fertilizantes de outros insumos.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "F2",
+    "fator" : "fertilizantes",
+    "texto" : "Setor de produtor rural com cultura agrícola declarada → exposto a ureia, DAP e cloreto de potássio, como custo de produção. Preço internacional não é custo contratado.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "D1",
+    "fator" : "diesel",
+    "texto" : "UF declarada em documento → exposto ao diesel S10 médio de cada UF declarada. Região \"Diversas\": não dá para saber.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "C1",
+    "fator" : "safra",
+    "texto" : "Cultura declarada coberta pelo levantamento de grãos da Conab (algodão, soja, milho, arroz, feijão, trigo, sorgo) e UF declarada → exposto à safra da cultura na UF, com os valores como a Conab imprime.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "X0",
+    "fator" : "todos",
+    "texto" : "Sem o atributo que a regra pede, em setor em que ele importaria (produtor rural, cooperativa, trading, revenda): não dá para saber. Em setor declarado que a regra não liga ao fator: não exposto pela regra.",
+    "fonte" : null,
+    "fonteUrl" : null
+  } ],
+  "contagens" : {
+    "devedores" : 57,
+    "comEventos" : 35,
+    "celulasExposto" : 81,
+    "celulasNaoExposto" : 165,
+    "celulasNaoDaParaSaber" : 210,
+    "buscaFundosNet" : {
+      "fora do escopo" : 19,
+      "localizado" : 34,
+      "não pesquisado" : 2,
+      "não localizado" : 2
+    }
+  },
+  "devedores" : [ {
+    "chave" : "fiagroquatrogeracoes",
+    "nome" : "Fiagro Quatro Gerações",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 83.8,
+      "percentualPlSoma" : 5.1,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "fiagrofiicapsicum",
+    "nome" : "Fiagro FII Capsicum",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 63.2,
+      "percentualPlSoma" : 3.9,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "fiagroconsentini",
+    "nome" : "Fiagro Consentini",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 2,
+      "valorMilhoesSoma" : 62.0,
+      "percentualPlSoma" : 3.8,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Soma das 2 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "hohl",
+    "nome" : "Hohl",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 61.0,
+      "percentualPlSoma" : 3.7,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02300LWZ",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395253,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395253"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "waiver",
+      "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+      "dataBase" : "2025-07-18",
+      "documento" : {
+        "documentoId" : 949884,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=949884"
+      }
+    },
+    "eventos" : 2,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "fiagroseteaguasnhagro",
+    "nome" : "Fiagro Sete Aguas - NH Agro",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 2,
+      "valorMilhoesSoma" : 60.3,
+      "percentualPlSoma" : 3.7,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Soma das 2 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "morroverde",
+    "nome" : "Morro Verde",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 56.2,
+      "percentualPlSoma" : 3.4,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02300A6P",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-30",
+      "documento" : {
+        "documentoId" : 1392260,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1392260"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "waiver",
+      "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+      "dataBase" : "2026-02-19",
+      "documento" : {
+        "documentoId" : 1118293,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1118293"
+      }
+    },
+    "eventos" : 3,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "lermen",
+    "nome" : "Lermen",
+    "tipo" : "pessoa física",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 47.1,
+      "percentualPlSoma" : 2.9,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "exposto",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "exposto"
+    }
+  }, {
+    "chave" : "josedomingoslot",
+    "nome" : "José Domingos Lot",
+    "tipo" : "pessoa física",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 40.4,
+      "percentualPlSoma" : 2.5,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "fiagroagrosepac",
+    "nome" : "Fiagro Agrosepac",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 39.7,
+      "percentualPlSoma" : 2.4,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "agronorte",
+    "nome" : "Agronorte",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 39.2,
+      "percentualPlSoma" : 2.4,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA0230060P",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1394582,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394582"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "waiver",
+      "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+      "dataBase" : "2026-09-11",
+      "documento" : {
+        "documentoId" : 1316237,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316237"
+      }
+    },
+    "eventos" : 7,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "frialto",
+    "nome" : "Frialto",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 2,
+      "valorMilhoesSoma" : 39.0,
+      "percentualPlSoma" : 2.4,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      }, {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Soma das 2 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02300I7L",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-01",
+      "documento" : {
+        "documentoId" : 1394662,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394662"
+      }
+    }, {
+      "codigo" : "CRA02400CYS",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-01",
+      "documento" : {
+        "documentoId" : 1394662,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394662"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 2,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "agroavila",
+    "nome" : "Agro Ávila",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 37.4,
+      "percentualPlSoma" : 2.3,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA026002MI",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-01",
+      "documento" : {
+        "documentoId" : 1396516,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1396516"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "larcooperativa",
+    "nome" : "LAR Cooperativa",
+    "tipo" : "cooperativa",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 36.3,
+      "percentualPlSoma" : 2.2,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA026001JL",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1397641,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1397641"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "avivaralimentos",
+    "nome" : "Avivar Alimentos",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 36.1,
+      "percentualPlSoma" : 2.2,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA024006HE",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-30",
+      "documento" : {
+        "documentoId" : 1392286,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1392286"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "impactobioenergia",
+    "nome" : "Impacto Bioenergia",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 33.7,
+      "percentualPlSoma" : 2.1,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA025000GQ",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-30",
+      "documento" : {
+        "documentoId" : 1392319,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1392319"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "nao_pagamento",
+      "rotulo" : "Não pagamento ou pagamento parcial",
+      "dataBase" : "2026-12-07",
+      "documento" : {
+        "documentoId" : 1403789,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1403789"
+      }
+    },
+    "eventos" : 4,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "exposto",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "comber",
+    "nome" : "Comber",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 33.2,
+      "percentualPlSoma" : 2.0,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02500BKP",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395280,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395280"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "coplana",
+    "nome" : "Coplana",
+    "tipo" : "cooperativa",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 29.8,
+      "percentualPlSoma" : 1.8,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA0240040H",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1396924,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1396924"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "renegociacao",
+      "rotulo" : "Renegociação (cronograma, carência ou incorporação ao saldo)",
+      "dataBase" : "2026-10-29",
+      "documento" : {
+        "documentoId" : 1362719,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1362719"
+      }
+    },
+    "eventos" : 3,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "tecohamelcher",
+    "nome" : "Tecoha - Melcher",
+    "tipo" : "indeterminado",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 28.9,
+      "percentualPlSoma" : 1.8,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA0240086N",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395263,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395263"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "usinabatatais",
+    "nome" : "Usina Batatais",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 28.9,
+      "percentualPlSoma" : 1.8,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "não pesquisado",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "exposto",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "leal",
+    "nome" : "Leal",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 28.2,
+      "percentualPlSoma" : 1.7,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "não localizado",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : {
+      "tipo" : "nao_pagamento",
+      "rotulo" : "Não pagamento ou pagamento parcial",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1385016,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016"
+      }
+    },
+    "eventos" : 2,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "exposto",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "exposto"
+    }
+  }, {
+    "chave" : "horita",
+    "nome" : "Horita",
+    "tipo" : "pessoa física",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 28.0,
+      "percentualPlSoma" : 1.7,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "exposto",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "exposto"
+    }
+  }, {
+    "chave" : "fiagromaqcampo",
+    "nome" : "Fiagro Maqcampo",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 27.3,
+      "percentualPlSoma" : 1.7,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "jb",
+    "nome" : "JB",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 27.0,
+      "percentualPlSoma" : 1.6,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02300O8I",
+      "situacao" : "Em atraso",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395254,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395254"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "exposto",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "coopintegrada",
+    "nome" : "Coop. Integrada",
+    "tipo" : "cooperativa",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 24.9,
+      "percentualPlSoma" : 1.5,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA025000MJ",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395168,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395168"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "waiver",
+      "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+      "dataBase" : "2025-12-18",
+      "documento" : {
+        "documentoId" : 1066145,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1066145"
+      }
+    },
+    "eventos" : 3,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "fiagrogoplan",
+    "nome" : "Fiagro Goplan",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 2,
+      "valorMilhoesSoma" : 24.8,
+      "percentualPlSoma" : 1.6,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Soma das 2 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "fiagropontorural",
+    "nome" : "FIAGRO Ponto Rural",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 22.6,
+      "percentualPlSoma" : 1.4,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "vilasboas",
+    "nome" : "Vilas Boas",
+    "tipo" : "indeterminado",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 20.7,
+      "percentualPlSoma" : 1.3,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "não pesquisado",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "solinftec",
+    "nome" : "Solinftec",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 19.4,
+      "percentualPlSoma" : 1.2,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "não localizado",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "não dá para saber",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "nativamt",
+    "nome" : "Nativa MT",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 18.2,
+      "percentualPlSoma" : 1.1,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02300VMY",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-09-01",
+      "documento" : {
+        "documentoId" : 1391244,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1391244"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "uisa",
+    "nome" : "UISA",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 3,
+      "valorMilhoesSoma" : 17.2,
+      "percentualPlSoma" : 1.0,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      }, {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Soma das 3 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA0230099D",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-30",
+      "documento" : {
+        "documentoId" : 1393749,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1393749"
+      }
+    }, {
+      "codigo" : "CRA021005QS",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-30",
+      "documento" : {
+        "documentoId" : 1393284,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1393284"
+      }
+    }, {
+      "codigo" : "CRA021005QP",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-30",
+      "documento" : {
+        "documentoId" : 1393283,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1393283"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 3,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "exposto",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "fiagrobiotrop",
+    "nome" : "Fiagro Biotrop",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 15.7,
+      "percentualPlSoma" : 1.0,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "terrafortecmaa",
+    "nome" : "Terra Forte (CMAA)",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 15.1,
+      "percentualPlSoma" : 0.9,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA024003EA",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395177,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395177"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "resgate_antecipado",
+      "rotulo" : "Resgate antecipado",
+      "dataBase" : "2026-11-30",
+      "documento" : {
+        "documentoId" : 1397376,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1397376"
+      }
+    },
+    "eventos" : 2,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "santacolomba",
+    "nome" : "Santa Colomba",
+    "tipo" : "indeterminado",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 15.0,
+      "percentualPlSoma" : 0.9,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA025001JM",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-01",
+      "documento" : {
+        "documentoId" : 1396728,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1396728"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "exposto",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "exposto"
+    }
+  }, {
+    "chave" : "fiagrodcmav",
+    "nome" : "FIAGRO DC Mav",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 3,
+      "valorMilhoesSoma" : 14.9,
+      "percentualPlSoma" : 0.9,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      }, {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Soma das 3 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "fertz",
+    "nome" : "Fertz",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 13.2,
+      "percentualPlSoma" : 0.8,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02300Q8H",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-30",
+      "documento" : {
+        "documentoId" : 1392264,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1392264"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "capal",
+    "nome" : "Capal",
+    "tipo" : "cooperativa",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 12.9,
+      "percentualPlSoma" : 0.8,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02300Q8I",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-01",
+      "documento" : {
+        "documentoId" : 1396723,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1396723"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "pedromerola",
+    "nome" : "Pedro Merola",
+    "tipo" : "pessoa física",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 12.5,
+      "percentualPlSoma" : 0.8,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "copagri",
+    "nome" : "Copagri",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 2,
+      "valorMilhoesSoma" : 12.4,
+      "percentualPlSoma" : 0.8,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      }, {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Soma das 2 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA022007KK",
+      "situacao" : "Em atraso",
+      "dataBase" : "2026-10-01",
+      "documento" : {
+        "documentoId" : 1396708,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1396708"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "recuperacao_judicial",
+      "rotulo" : "Recuperação judicial",
+      "dataBase" : "2026-10-16",
+      "documento" : {
+        "documentoId" : 1353804,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1353804"
+      }
+    },
+    "eventos" : 5,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "alibem",
+    "nome" : "Alibem",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 10.5,
+      "percentualPlSoma" : 0.6,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02500C1D",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1397632,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1397632"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "nativa",
+    "nome" : "Nativa",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 10.4,
+      "percentualPlSoma" : 0.6,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA022008C4",
+      "situacao" : "Em atraso",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1392762,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1392762"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "waiver",
+      "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+      "dataBase" : "2026-10-29",
+      "documento" : {
+        "documentoId" : 1362792,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1362792"
+      }
+    },
+    "eventos" : 3,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "minerva",
+    "nome" : "Minerva",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 4,
+      "valorMilhoesSoma" : 9.9,
+      "percentualPlSoma" : 0.7,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      }, {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Soma das 4 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02500B9L",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-01",
+      "documento" : {
+        "documentoId" : 1394622,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394622"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "não dá para saber",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "solubio",
+    "nome" : "Solubio",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 9.9,
+      "percentualPlSoma" : 0.6,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA024008C2",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395164,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395164"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "waiver",
+      "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+      "dataBase" : "2026-04-14",
+      "documento" : {
+        "documentoId" : 1161576,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1161576"
+      }
+    },
+    "eventos" : 3,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "não dá para saber",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "fsbio",
+    "nome" : "FS Bio",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 2,
+      "valorMilhoesSoma" : 9.8,
+      "percentualPlSoma" : 0.6,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      }, {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Soma das 2 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02300795",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395129,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395129"
+      }
+    }, {
+      "codigo" : "CRA02300CCH",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1393808,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1393808"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 2,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "exposto",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "cibra",
+    "nome" : "Cibra",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 9.5,
+      "percentualPlSoma" : 0.6,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "22K1802248",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395756,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395756"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "não dá para saber",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "agrivale",
+    "nome" : "Agrivale",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 9.1,
+      "percentualPlSoma" : 0.6,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02200BKP",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1393141,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1393141"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "waiver",
+      "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+      "dataBase" : "2026-07-03",
+      "documento" : {
+        "documentoId" : 1239601,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1239601"
+      }
+    },
+    "eventos" : 3,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "itaueira",
+    "nome" : "Itaueira",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 8.4,
+      "percentualPlSoma" : 0.5,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02200CCH",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1395241,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395241"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "exposto",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "dacalda",
+    "nome" : "Dacalda",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 8.3,
+      "percentualPlSoma" : 0.5,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02200AYH",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-01",
+      "documento" : {
+        "documentoId" : 1394661,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394661"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "resgate_antecipado",
+      "rotulo" : "Resgate antecipado",
+      "dataBase" : "2026-11-24",
+      "documento" : {
+        "documentoId" : 1390449,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390449"
+      }
+    },
+    "eventos" : 6,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "exposto",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "fiagronagro",
+    "nome" : "FIAGRO Nagro",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 7.2,
+      "percentualPlSoma" : 0.4,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "fiagrogreenplace",
+    "nome" : "Fiagro Green Place",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 6.9,
+      "percentualPlSoma" : 0.4,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "portalagro",
+    "nome" : "Portal Agro",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 2,
+      "valorMilhoesSoma" : 6.7,
+      "percentualPlSoma" : 0.4,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      }, {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Soma das 2 linhas impressas, feita aqui; a carta não imprime o total por devedor."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02300GTM",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-09-01",
+      "documento" : {
+        "documentoId" : 1391220,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1391220"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "recuperacao_judicial",
+      "rotulo" : "Recuperação judicial",
+      "dataBase" : "2026-06-30",
+      "documento" : {
+        "documentoId" : 1329258,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258"
+      }
+    },
+    "eventos" : 3,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "fiagrobbm",
+    "nome" : "Fiagro BBM",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 6.5,
+      "percentualPlSoma" : 0.4,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "edsonignacio",
+    "nome" : "Edson Ignácio",
+    "tipo" : "pessoa física",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 4.9,
+      "percentualPlSoma" : 0.3,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "exposto",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "usinasaojose",
+    "nome" : "Usina São José",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 4.7,
+      "percentualPlSoma" : 0.3,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 11,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA0220086H",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-30",
+      "documento" : {
+        "documentoId" : 1391775,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1391775"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "exposto",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "paranatex",
+    "nome" : "Paranatex",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 2.1,
+      "percentualPlSoma" : 0.1,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA022008T1",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-31",
+      "documento" : {
+        "documentoId" : 1392761,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1392761"
+      }
+    } ],
+    "ultimoEvento" : {
+      "tipo" : "waiver",
+      "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+      "dataBase" : "2025-09-17",
+      "documento" : {
+        "documentoId" : 993679,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=993679"
+      }
+    },
+    "eventos" : 2,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "não exposto pela regra",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "cocari",
+    "nome" : "Cocari",
+    "tipo" : "cooperativa",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 2.0,
+      "percentualPlSoma" : 0.1,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA021005L2",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-01",
+      "documento" : {
+        "documentoId" : 1394658,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394658"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "exposto",
+      "safra" : "não dá para saber"
+    }
+  }, {
+    "chave" : "santahelena",
+    "nome" : "Santa Helena",
+    "tipo" : "PJ",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 1.9,
+      "percentualPlSoma" : 0.1,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "localizado",
+    "situacaoInformada" : [ {
+      "codigo" : "CRA02200CT5",
+      "situacao" : "Adimplente",
+      "dataBase" : "2026-10-30",
+      "documento" : {
+        "documentoId" : 1393285,
+        "pagina" : null,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1393285"
+      }
+    } ],
+    "ultimoEvento" : null,
+    "eventos" : 1,
+    "fatores" : {
+      "enso" : "não exposto pela regra",
+      "soja" : "não exposto pela regra",
+      "milho" : "não exposto pela regra",
+      "algodao" : "não exposto pela regra",
+      "acucar" : "exposto",
+      "fertilizantes" : "não exposto pela regra",
+      "diesel" : "exposto",
+      "safra" : "não exposto pela regra"
+    }
+  }, {
+    "chave" : "fiagrolavoro",
+    "nome" : "FIAGRO Lavoro",
+    "tipo" : "fundo",
+    "exposicao" : {
+      "competencia" : "2026-10",
+      "linhas" : 1,
+      "valorMilhoesSoma" : 0.0,
+      "percentualPlSoma" : 0.0,
+      "fontes" : [ {
+        "documentoId" : 1385016,
+        "pagina" : 12,
+        "noXml" : null,
+        "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=12"
+      } ],
+      "nota" : "Linha como impressa na carta."
+    },
+    "buscaFundosNet" : "fora do escopo",
+    "situacaoInformada" : [ ],
+    "ultimoEvento" : null,
+    "eventos" : 0,
+    "fatores" : {
+      "enso" : "não dá para saber",
+      "soja" : "não dá para saber",
+      "milho" : "não dá para saber",
+      "algodao" : "não dá para saber",
+      "acucar" : "não dá para saber",
+      "fertilizantes" : "não dá para saber",
+      "diesel" : "não dá para saber",
+      "safra" : "não dá para saber"
+    }
+  } ]
+}

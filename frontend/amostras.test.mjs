@@ -14,6 +14,7 @@ import { decomposicaoDoLookThrough, divergenciasDeValor } from './app/graficos/i
 import { devedoresLookThroughValidos, escolherCompetencia, resumoValido, somaConfere } from './app/lookthrough.mjs';
 import { linhasDoPainel } from './app/risco.mjs';
 import { fichaValida, historico, listaValida, montarFicha } from './app/ficha-credito.mjs';
+import { dossieValido } from './app/dossie.mjs';
 
 const amostra = nome => JSON.parse(readFileSync(new URL('./scripts/amostras/' + nome + '.json', import.meta.url), 'utf8'));
 const nomes = readdirSync(new URL('./scripts/amostras/', import.meta.url)).filter(n => n.endsWith('.json'))
@@ -74,6 +75,8 @@ test('cada rota servida aponta para uma amostra que existe, e toda amostra é se
       : n.startsWith('companhia-') ? '/api/companhias/' + n.slice('companhia-'.length)
       : n === 'credito' ? '/api/credito'
       : n.startsWith('credito-') ? '/api/credito/' + n.slice('credito-'.length)
+      : n === 'dossie-devedores' ? '/api/devedores'
+      : n.startsWith('dossie-') ? '/api/devedores/' + n.slice('dossie-'.length)
       : RURA + n
       .replace(/^carteira-atual$/, 'carteiras/atual')
       .replace(/^(exposicao|divergencias)-/, '$1/')
@@ -132,6 +135,22 @@ test('/risco monta a tabela de exposição com a fonte de cada linha', async () 
 test('/devedor/hohl e /comparador carregam da API de amostras', async () => {
   assert.equal((await consultar(RURA + 'devedores/hohl/linha-do-tempo')).modo, 'api');
   assert.equal((await consultar('/api/comparador/rastreabilidade')).modo, 'api');
+});
+
+// /devedor/{chave}: o dossiê de cada amostra passa no validador da página e está na lista de /api/devedores.
+test('dossiês de amostra passam no validador e estão na lista', async () => {
+  const lista = await consultar('/api/devedores');
+  assert.equal(lista.modo, 'api');
+  assert.equal(lista.dados.devedores.length, 57);
+  const dossies = nomes.filter(n => n.startsWith('dossie-') && n !== 'dossie-devedores');
+  assert.ok(dossies.length >= 3);
+  for (const n of dossies) {
+    const r = await consultar('/api/devedores/' + n.slice('dossie-'.length));
+    assert.equal(r.modo, 'api', n);
+    assert.ok(dossieValido(r.dados), n);
+    assert.ok(lista.dados.devedores.some(d => d.chave === r.dados.chave), n);
+  }
+  assert.equal((await consultar('/api/devedores/naoexiste')).modo, 'ausente');
 });
 
 // /credito e /credito/{codigo}: a lista traz todo título da DF, e cada ficha de amostra passa no validador da página,
