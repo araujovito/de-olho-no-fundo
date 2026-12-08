@@ -120,7 +120,7 @@ export default function MinhaLista({ paineis, amostra = false, semCompanhias = f
         <input id="importar-lista" type="file" accept="application/json,.json" onChange={importar} /></div>
     </div>}
     <p className="legenda">O arquivo exportado é gerado no navegador e baixado direto para o seu aparelho; importar lê o
-      arquivo aqui mesmo, sem enviá-lo. A lista guarda só o tipo, o CNPJ e o código ou nome de cada item, sem data nem identificação.
+      arquivo aqui mesmo, sem enviá-lo. A lista guarda só o tipo, o CNPJ (número de registro na Receita Federal) e o código ou nome de cada item, sem data nem identificação.
       Não é recomendação de investimento.</p>
   </section>;
 }

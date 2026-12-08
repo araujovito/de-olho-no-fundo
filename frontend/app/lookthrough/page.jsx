@@ -49,9 +49,10 @@ function Divisao({ respostas, selecionada }) {
         </>} />
       {r?.indiretaParaNoEmissor && <Aviso role="note" titulo="Por que &quot;Indireta, com devedor&quot; é R$ 0,00.">
         A CDA de cada Fiagro investido diz o emissor de cada título, não o devedor. O nome do devedor só aparece no
-        Relatório Gerencial, e nenhum fundo investido pelo RURA11 publica Relatório Gerencial no Fundos.NET. A parte
-        indireta, então, chega ao emissor declarado e para nele. É o que os documentos permitem afirmar hoje, não uma
-        falha de leitura.</Aviso>}
+        Relatório Gerencial, relatório mensal da gestora. Nenhum fundo investido pelo RURA11 publica esse relatório no
+        Fundos.NET, sistema em que os fundos publicam os documentos. A parte indireta, então, chega ao emissor declarado
+        (quem a CDA aponta como emissor) e para nele. É o que os documentos permitem afirmar hoje, não uma falha de
+        leitura.</Aviso>}
     </>}
   </section>;
 }
@@ -77,7 +78,7 @@ function Resumo({ r }) {
     <div className="secao-cab"><h2 id="titulo-resumo">Resumo: o PL em três parcelas</h2>
       <span className="data-base">CDA <strong>{competencia(r.competencia)}</strong> · R$ milhões</span></div>
     <p className="muted">Cada posição de cada carteira vai para um lugar só. A cota de um fundo investido some em favor
-      do conteúdo dele, na proporção do RURA11; o que não pôde ser aberto fica como não detalhado, com o tamanho e o motivo.</p>
+      do conteúdo dele, na proporção do RURA11. O que não pôde ser aberto fica como não detalhado, com o tamanho e o motivo.</p>
     <TabelaDados rotulo="Resumo do look-through" densa>
         <thead><tr><th scope="col" className="fixa">Parcela</th><th scope="col" className="numero">Valor (R$ mi)</th>
           <th scope="col" className="numero">% do PL</th><th scope="col">Fonte</th><th scope="col">Coleta</th></tr></thead>
@@ -91,7 +92,7 @@ function Resumo({ r }) {
           <td colSpan={2}>{confere ? 'Igual ao PL da CDA' : 'Diferente do PL da CDA'} ({emMilhoes(r.patrimonioLiquido)})</td></tr></tfoot>
       </TabelaDados>
     <p className="legenda">A direta inclui {emMilhoes(r.diretaDiferencaSaldoPl)} de diferença entre o PL declarado e a soma
-      das posições da própria CDA do RURA11 (do balanço do fundo, não é exposição a terceiro).
+      das posições da própria CDA do RURA11. Essa diferença é do balanço do fundo; não é exposição a terceiro.
       {Number(r.foraDoPatrimonio) !== 0 && <> Derivativos na proporção do RURA11, fora das somas: {emMilhoes(r.foraDoPatrimonio)}.</>}</p>
     {r.naoDetalhadoPorMotivo?.length > 0 && <>
       <h3>Não detalhado, por motivo</h3>
@@ -114,7 +115,10 @@ function Emissores({ resposta, estado }) {
       {resposta && <span className="data-base">{LIMITE_EMISSORES} maiores pela soma direta + indireta · R$ milhões</span>}</div>
     {!resposta ? <Aviso>{estado === 'ausente' ? 'Sem exposição por emissor nesta competência.'
       : 'Não foi possível consultar as exposições por emissor agora.'}</Aviso> : <>
-      <Aviso role="note"><strong>Emissor declarado não é devedor.</strong> {resposta.aviso}</Aviso>
+      <p className="muted">A soma do que o RURA11 tem em títulos de cada emissor. Num CRA (certificado de recebíveis do
+        agronegócio), o emissor é a securitizadora, empresa que emite o título. Cada emissor aparece com o CNPJ, o número
+        de registro na Receita Federal.</p>
+      <Aviso role="note"><strong>Emissor declarado não é devedor.</strong> <span data-origem="api">{resposta.aviso}</span></Aviso>
       <TabelaDados rotulo="Exposição por emissor declarado" densa>
           <thead><tr><th scope="col" className="fixa">Emissor declarado na CDA</th>
             <th scope="col" className="numero">Direta</th><th scope="col" className="numero">Indireta</th>
@@ -166,7 +170,7 @@ function NaoDetalhado({ resposta, estado, nomes }) {
     {!resposta ? <Aviso>{estado === 'ausente' ? 'Sem parcelas não detalhadas nesta competência.'
       : 'Não foi possível consultar as parcelas não detalhadas agora.'}</Aviso> : <>
       <p className="muted">Cada parcela com o motivo, os números que o justificam e o nó do XML de onde saiu. Divergência
-        é dado: quando o PL do investido não fecha com as posições que ele declara, os dois números aparecem e o projeto
+        é dado. Quando o PL do investido não fecha com as posições que ele declara, os dois números aparecem, e o projeto
         não escolhe um lado.</p>
       <TabelaNaoDetalhada linhas={linhas.slice(0, PARCELAS_VISIVEIS)} nomes={nomes} rotulo="Maiores parcelas não detalhadas" />
       {linhas.length > PARCELAS_VISIVEIS && <details className="historico">
@@ -188,7 +192,9 @@ function Ligacoes({ resposta, estado }) {
       : 'Não foi possível consultar as ligações de recuperação agora.'}</Aviso>
       : lista.length === 0 ? <Aviso>Nenhuma ligação gravada nesta competência.</Aviso> : <>
       <p className="muted">Quando um crédito em recuperação vira cota de um fundo veículo, a ligação entre o CRA original e
-        o veículo só é feita com evidência documental. O que nenhum documento diz fica escrito como lacuna.</p>
+        o veículo só é feita com evidência documental. O que nenhum documento diz fica escrito como lacuna. As evidências
+        citam a DF (demonstrações financeiras) e taxas em CDI (taxa de juros de referência entre bancos). Citam também provisões, valores
+        que o fundo separa porque pode não receber tudo.</p>
       {lista.map(l => <div key={l.veiculoCnpj} className="ligacao">
         <h3>{l.devedorNoRelatorio} → {l.veiculoNome}</h3>
         <dl className="ficha">
@@ -198,7 +204,7 @@ function Ligacoes({ resposta, estado }) {
           <div><dt>CRA original</dt><dd>Emissor declarado CNPJ {cnpjFormatado(l.craEmissorDeclaradoCnpj)}, vencimento{' '}
             {dataSimples(l.craVencimento)}{Number.isFinite(l.craSpread) ? ', spread ' + pct(l.craSpread) : ''}</dd></div>
           <div><dt>CRA na CDA até</dt><dd>{competencia(l.craUltimaCompetencia)}; veículo desde {competencia(l.primeiraCompetenciaVeiculo)}</dd></div>
-          <div><dt>Ligação do CRA ao devedor</dt><dd>{l.craLigacaoAoDevedor}</dd></div>
+          <div><dt>Ligação do CRA ao devedor</dt><dd data-origem="api">{l.craLigacaoAoDevedor}</dd></div>
           <div><dt>Fonte do valor</dt><dd><Documentos ids={l.fonteValorVeiculo?.documentos} /></dd></div>
         </dl>
         <h3 className="sub">Evidências</h3>
@@ -208,11 +214,11 @@ function Ligacoes({ resposta, estado }) {
             <tbody>{evidencias(l).map((e, i) => <tr key={i}>
               <th scope="row" className="fixa quebra">{e.fonte}</th>
               <td>{e.link ? <a href={e.link} target="_blank" rel="noreferrer">{e.onde}</a> : e.onde}</td>
-              <td className="quebra-larga">{e.trecho || '–'}</td>
+              <td className="quebra-larga" data-origem="api">{e.trecho || '–'}</td>
               <td>{e.documental ? <Selo tipo="marca">Documental</Selo> : <Selo>De apoio</Selo>}</td></tr>)}</tbody>
           </TabelaDados>
         {l.lacunas?.length > 0 && <Aviso bloco titulo="Lacunas declaradas">
-          <ul>{l.lacunas.map(t => <li key={t}>{t}</li>)}</ul></Aviso>}
+          <ul data-origem="api">{l.lacunas.map(t => <li key={t}>{t}</li>)}</ul></Aviso>}
       </div>)}
     </>}
   </section>;
@@ -224,7 +230,9 @@ function DevedoresLookThrough({ resposta }) {
   return <section id="devedores-lookthrough" className="secao" aria-labelledby="titulo-devedores-lt">
     <div className="secao-cab"><h2 id="titulo-devedores-lt">Exposição por devedor, direta + indireta</h2>
       <span className="data-base">CDA <strong>{competencia(resposta.competencia)}</strong> · R$ milhões</span></div>
-    {resposta.aviso && <p className="muted">{resposta.aviso}</p>}
+    <p className="muted">Direta mais indireta, por devedor. A ligação ao devedor vem da conciliação, a ligação de cada linha
+      do relatório a uma posição da CDA.</p>
+    {resposta.aviso && <p className="muted" data-origem="api">{resposta.aviso}</p>}
     <TabelaDados rotulo="Exposição por devedor no look-through" densa>
         <thead><tr><th scope="col" className="fixa">Devedor</th><th scope="col" className="numero">Direta</th>
           <th scope="col" className="numero">Indireta</th><th scope="col" className="numero">Total</th>
@@ -262,8 +270,13 @@ export default async function PaginaLookThrough({ searchParams }) {
     asOf={[{ rotulo: 'CDA', valor: selecionada && competencia(selecionada) }]}>
     <div className="produto">
       <p className="tipo">RURA11 · look-through</p>
-      <h1>Fiagros dentro do Fiagro<small>Direta, indireta detalhada e não detalhada, por competência da CDA</small></h1>
+      <h1>Fiagros dentro do Fiagro<small>Abrir a carteira de cada fundo investido (fundos do agronegócio) até o
+        devedor</small></h1>
     </div>
+    {/* Siglas e termos da página explicados antes do primeiro bloco (docs/ROTEIRO-leitura.md, Etapas 2 e 8) */}
+    <p className="legenda">A CDA é a carteira declarada pelo fundo a cada trimestre. Em cada competência, o mês a que os
+      números se referem, o PL (patrimônio líquido) do RURA11 se divide em direta, indireta detalhada e não detalhada.
+      Exposição é quanto o fundo tem aplicado em cada emissor ou devedor.</p>
     <p><a href="/#pl">Voltar à ficha do RURA11</a></p>
     {!selecionada ? <Aviso>{lista.modo === 'sem-api' ? 'O look-through vem da API do projeto, que não está configurada aqui.'
       : lista.modo === 'erro' ? 'Não foi possível consultar o look-through agora.'

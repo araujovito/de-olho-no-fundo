@@ -28,9 +28,15 @@ export default async function Comparador() {
   const competencias = [...(dados?.competencias ?? [])].sort((a, b) => b.competencia.localeCompare(a.competencia));
   return <Moldura atualizacao={null} pagina="comparador">
     <div className="produto">
-      <p className="tipo">Comparador · Fiagros de crédito</p>
+      <p className="tipo">Comparador · Fiagros (fundos do agronegócio) de crédito</p>
       <h1>Rastreabilidade comparada<small>{dados?.metrica ?? '% do PL rastreável até o devedor'}</small></h1>
     </div>
+    {/* Siglas e termos da página explicados antes do primeiro bloco (docs/ROTEIRO-leitura.md, Etapas 2 e 8) */}
+    <p className="legenda">Quanto do PL (patrimônio líquido) de cada fundo os documentos ligam a um devedor com nome. A CDA
+      é a carteira declarada a cada trimestre; o Relatório Gerencial é o relatório mensal da gestora. Os dois ficam no
+      Fundos.NET, sistema em que os fundos publicam os documentos. Cada competência é o mês a que os números se referem. Os
+      fundos aparecem pelo CNPJ, o número de registro na Receita Federal. No gráfico, FIDC é o fundo de investimento em
+      direitos creditórios.</p>
     <p><a href="/">Voltar à ficha do RURA11</a></p>
     <section className="secao" aria-labelledby="titulo-fundos-comparados">
       <div className="secao-cab"><h2 id="titulo-fundos-comparados">Fundos comparados</h2>

@@ -14,8 +14,10 @@ import { codigoValido, fatos, fichaValida, historico, hojeEmBrasilia, inadimplen
   montarFicha, normalizarCodigo, NOTA_NAO_LOCALIZADA, provisaoAtribuivel, vencimento } from '../../ficha-credito.mjs';
 import { metadados } from '../../metadados.mjs';
 import { alertasDoCodigo } from '../../alertas.mjs';
+import { GLOSSARIO } from '../../glossario.mjs';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { CreditoX, CreditoY } from '../../ousado/credito';
+import { CreditoZ } from '../../ousado/relatorio-credito';
 import { criarNotas } from '../../ousado/pecas';
 
 export const dynamic = 'force-dynamic';
@@ -55,9 +57,11 @@ export default async function FichaDeCredito({ params, searchParams }) {
   const alertas = alertasDoCodigo(await consultar('/api/alertas?codigo=' + encodeURIComponent(ficha.codigo)), ficha.codigo);
   const direcao = await direcaoDaPagina(await searchParams);
   if (direcao) {
-    const Variante = direcao === 'x' ? CreditoX : CreditoY;
-    return <Moldura direcao={direcao} secoes={[['#situacao', 'Situação de crédito'], ['#instrumento', 'Instrumento'], ['#alertas', 'Documentos novos'],
-      ['#historico', 'Histórico'], ['#notas', 'Fontes']]}>
+    const Variante = { x: CreditoX, y: CreditoY, z: CreditoZ }[direcao];
+    const secoesZ = [['#informacoes', 'Informações gerais'], ['#situacao', 'Situação de crédito'], registrados.length && ['#fatos', 'Fatos registrados'],
+      ['#alertas', 'Documentos novos'], ['#historico', 'Histórico']].filter(Boolean).map(([h, r], i) => [h, i + 1 + ' ' + r]);
+    return <Moldura direcao={direcao} secoes={direcao === 'z' ? secoesZ : [['#situacao', 'Situação de crédito'], ['#instrumento', 'Instrumento'],
+      ['#alertas', 'Documentos novos'], ['#historico', 'Histórico'], ['#notas', 'Fontes']]}>
       <Variante ficha={ficha} linha={linha} nota={nota} comp={comp} venc={venc} inad={inad} liq={liq} prov={prov} linhas={linhas}
         registrados={registrados} chave={chave} alertas={alertas} notas={criarNotas()} />
     </Moldura>;
@@ -66,7 +70,15 @@ export default async function FichaDeCredito({ params, searchParams }) {
     <div className="produto">
       <p className="tipo">RURA11 · ficha de crédito por código</p>
       <h1>{ficha.codigo}</h1>
-      <p>{ficha.tipo} da carteira do RURA11 cuja devedora a demonstração financeira identifica como {linha.devedor ?? 'não informado'}.</p>
+      <p>{ficha.tipo}{GLOSSARIO[ficha.tipo] ? ' (' + GLOSSARIO[ficha.tipo].curta + ')' : ''} da carteira do RURA11 cuja
+        devedora a demonstração financeira identifica como {linha.devedor ?? 'não informado'}.</p>
+      {/* Siglas e termos da ficha explicados antes do primeiro bloco (docs/ROTEIRO-leitura.md, Etapas 2 e 8) */}
+      <p className="legenda">A ficha junta três fontes: a DF (demonstrações financeiras), a CDA (carteira declarada a cada
+        trimestre) e o Relatório Gerencial (relatório mensal da gestora). A conciliação é a ligação de cada linha do
+        relatório a uma posição da CDA. Data-base é o dia a que os números se referem; competência, o mês a que se referem.
+        A emissora é a securitizadora, empresa que emite o título; o CNPJ é o número de registro na Receita Federal.
+        Provisão é o valor que o fundo separa porque pode não receber tudo; o CDI é a taxa de juros de referência entre
+        bancos. Os documentos ficam no Fundos.NET, sistema em que os fundos publicam os documentos.</p>
     </div>
     <p><a href="/credito">Todos os títulos das demonstrações financeiras</a> · <a href={'/carteira?codigo=' + ficha.codigo + '#credito'}>Consulta por código na carteira</a>
       {chave && <> · <a href={'/devedor/' + chave}>Linha do tempo no relatório gerencial</a></>}</p>
@@ -122,7 +134,7 @@ export default async function FichaDeCredito({ params, searchParams }) {
       </tbody></TabelaDados>
       {registrados.length > 0 && <><h3>Fatos registrados</h3>
       <ul>{registrados.map(e => <li key={e.fonte + e.item}>
-        <Fonte f={e}>{e.documento}, {dia(e.dataBase ?? e.data)}</Fonte>{' ('}{e.item}{'): '}{e.texto}
+        <Fonte f={e}>{e.documento}, {dia(e.dataBase ?? e.data)}</Fonte>{' ('}{e.item}{'). '}{e.texto}
       </li>)}</ul></>}
       {comp && <p className="muted legenda">O número do processo é o impresso pela emissora; não foi conferido no tribunal.</p>}
     </section>

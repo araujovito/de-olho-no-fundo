@@ -25,13 +25,19 @@ export default async function PainelDeCredito() {
     <div className="produto">
       <p className="tipo">RURA11 · monitoramento de crédito</p>
       <h1>Painel de crédito</h1>
-      <p>Onde está a exposição do fundo, o que aconteceu e o que vale acompanhar.</p>
+      <p>Onde está a exposição do fundo, isto é, quanto o fundo tem aplicado em cada devedor; o que aconteceu; e o que vale
+        acompanhar.</p>
+      {/* Siglas da página explicadas antes dos cartões (docs/ROTEIRO-leitura.md, Etapas 2 e 8) */}
+      <p className="legenda">O RURA11 é um Fiagro (fundo do agronegócio). Os valores vêm do Relatório Gerencial, relatório
+        mensal da gestora, em % do PL (patrimônio líquido). Os títulos são CRA (certificado de recebíveis do agronegócio),
+        CRI (certificado de recebíveis imobiliários) e CPR (cédula de produto rural). Há também um CDCA (certificado de
+        direitos creditórios do agronegócio).</p>
     </div>
     <section className="secao" id="casos-credito" aria-labelledby="titulo-casos">
       <h2 id="titulo-casos">Casos em acompanhamento</h2>
-      <p>Última carta analisada neste painel: <a href={fonteOutubro}>outubro de 2026, p. 4</a>. A gestora informou que
-        os casos marcados com provisão somam 9,3% de valor bruto e que a provisão marcada é de 3,0%. Provisão é uma
-        estimativa contábil, não uma perda já realizada. A <a href={fonteSetembro}>carta de setembro (p. 4)</a> contava
+      <p>Última carta analisada neste painel: <a href={fonteOutubro}>outubro de 2026, p. 4</a>. Provisão é uma estimativa
+        contábil do que o fundo pode não receber, não uma perda já realizada. A gestora informou que os casos marcados com
+        provisão somam 9,3% de valor bruto e que a provisão marcada é de 3,0%. A <a href={fonteSetembro}>carta de setembro (p. 4)</a> contava
         seis casos com provisão e nomeava quatro (Leal, Dacalda, Lot e Portal Agro); a Consentini aparece na mesma
         página, pela recuperação da garantia. Os casos abaixo são os que a carta detalha, não a relação completa.</p>
       <div className={estilos.casos}>{casos.map(c => <article key={c.id} className={estilos.caso} aria-labelledby={c.id}>
@@ -55,7 +61,10 @@ export default async function PainelDeCredito() {
       <h2 id="titulo-exposicao">Onde o fundo está exposto</h2>
       {linhas.length ? <>
         <p>Relatório Gerencial de {competencia(exposicao.competencia)}. Valores da posição do fundo, não da dívida total do devedor.
-          <a href={'/devedores?competencia=' + exposicao.competencia}> Ver conciliação e evolução por devedor.</a></p>
+          A coluna de emissor vem da CDA, a carteira declarada a cada trimestre. Num CRA, o emissor é a securitizadora,
+          empresa que emite o título. Competência é o mês a que os números se referem.
+          <a href={'/devedores?competencia=' + exposicao.competencia}> Ver a conciliação (ligação de cada linha do relatório a
+          uma posição da CDA) e a evolução por devedor.</a></p>
         <TabelaDados rotulo="Exposição por devedor, maior valor primeiro" densa>
           <thead><tr><th scope="col">Nome no relatório</th><th scope="col">Exposição · % do PL</th>
             <th scope="col">Título, região e setor</th><th scope="col">Garantia reportada</th>

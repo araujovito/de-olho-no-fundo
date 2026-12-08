@@ -26,8 +26,15 @@ export default async function ListaDeCredito() {
   return <Moldura pagina="carteira">
     <div className="produto">
       <p className="tipo">RURA11 · crédito por código</p>
-      <h1>Títulos nas demonstrações financeiras<small>Cada CRA, CRI e CPR que a DF imprime, com a ficha do código</small></h1>
+      <h1>Títulos nas demonstrações financeiras<small>Cada título de dívida que as demonstrações financeiras (DF) imprimem,
+        com a ficha do código</small></h1>
     </div>
+    {/* Siglas e termos da tabela explicados antes dela (docs/ROTEIRO-leitura.md, Etapas 2 e 8) */}
+    <p className="legenda">Os tipos são CRA (certificado de recebíveis do agronegócio), CRI (certificado de recebíveis
+      imobiliários) e CPR (cédula de produto rural). O emissor costuma ser uma securitizadora, empresa que emite o título;
+      não é o devedor. A data-base é o dia a que os números se referem. Provisão é o valor que o fundo separa porque pode
+      não receber tudo. A CDA é a carteira declarada a cada trimestre; o Relatório Gerencial, o relatório mensal da
+      gestora. A conciliação é a ligação de cada linha do relatório a uma posição da CDA.</p>
     <p><a href="/carteira#credito">Voltar à carteira</a></p>
     {lista && !titulos.length && <Aviso>Nenhuma demonstração financeira importada.</Aviso>}
     {!lista ? <Aviso>{r.modo === 'sem-api' ? 'A API do projeto não está configurada aqui: a lista vem da API.'
@@ -35,7 +42,7 @@ export default async function ListaDeCredito() {
       : 'Não foi possível consultar a API agora. Nada é mostrado no lugar.'}</Aviso> : titulos.length > 0 && <>
       <p className="muted">{titulos.length} títulos em {lista.demonstracoes.length === 1 ? 'uma demonstração' : lista.demonstracoes.length + ' demonstrações'} (
         {lista.demonstracoes.map(d => <a key={d.documento.documentoId} href={d.documento.url} target="_blank" rel="noreferrer">data-base {dia(d.dataBase)}</a>)
-          .reduce((a, b) => [a, ', ', b])}). {lista.aviso}</p>
+          .reduce((a, b) => [a, ', ', b])}). <span data-origem="api">{lista.aviso}</span></p>
       <TabelaDados rotulo="Títulos das demonstrações financeiras" densa>
         <thead><tr><th scope="col" className="fixa">Código</th><th scope="col">Tipo</th><th scope="col">Emissor</th>
           <th scope="col">Devedor</th><th scope="col">Vencimento</th><th scope="col" className="numero">R$ mil na data-base</th>
