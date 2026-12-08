@@ -203,7 +203,11 @@ a.zs:hover,a.zs:focus-visible{text-decoration:underline}
 
 /* As seções de sempre, sob Z: o número-resposta perde o tamanho de manchete (no relatório o número grande é só a
    faixa de números), avisos e a nota da auditoria viram nota com filete, sem caixa. */
-[data-direcao="z"] .num-resposta{font-size:var(--z-tam-numero);font-weight:300;letter-spacing:0}
+[data-direcao="z"] main .num-resposta{font-size:var(--z-tam-numero);font-weight:300;letter-spacing:0}
+[data-direcao="z"] main .indicadores dd{font-size:var(--tam-corpo);font-weight:400}
+/* Título dos gráficos de sempre em 500; os cabeçalhos de coluna dentro do SVG têm peso 600 em estilo inline
+   (graficos/figura.mjs) e ficam como estão. */
+[data-direcao="z"] main .gf-tit{font-weight:500}
 [data-direcao="z"] .resposta{font-size:var(--tam-corpo);font-weight:400}
 [data-direcao="z"] .aviso{background:none;border:0;border-left:2px solid var(--cor-filete);padding:var(--esp-1) 0 var(--esp-1) var(--esp-3)}
 [data-direcao="z"] .nota-auditoria{background:none;border:0;border-top:1px solid var(--cor-texto);border-bottom:1px solid var(--cor-filete);
