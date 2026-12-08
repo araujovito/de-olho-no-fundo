@@ -21,9 +21,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -40,6 +43,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
+@ExtendWith(OutputCaptureExtension.class)
 class AlertasIT {
     private static final String CODIGO = "CRA099999ZZ";
 
@@ -193,6 +197,32 @@ class AlertasIT {
         // e continua sem cobertura: nenhuma verificação "não citado" foi inventada para ele
         assertThat(banco.queryForObject("select count(*) from alerta_verificacao where documento_id=108", Long.class))
                 .isZero();
+    }
+
+    @Test
+    void documentoQueFalhaNaVerificacaoContaSoComoFalhaEOLogTrazAPilha(CapturedOutput saida) throws Exception {
+        // 102 é baixado e guardado, mas o banco recusa a verificação dele (só ele): o documento não foi tratado
+        banco.execute("alter table alerta_verificacao add constraint teste_recusa check (documento_id <> 102)");
+        try {
+            var primeira = verificador.verificar();
+            // baixados: 101 e 103; falhas: 106 (HTML) e 102
+            assertThat(primeira.baixados()).isEqualTo(2);
+            assertThat(primeira.falhas()).isEqualTo(2);
+            var segunda = verificador.verificar();
+            // 102 sai do texto guardado e falha de novo: não conta como lido do cache
+            assertThat(segunda.doCache()).isZero();
+            assertThat(segunda.falhas()).isEqualTo(2);
+        } finally {
+            banco.execute("alter table alerta_verificacao drop constraint teste_recusa");
+        }
+        // a entrada do erro (até a próxima linha de log) traz a exceção e a pilha
+        var log = saida.getOut();
+        int i = log.indexOf("documento 102 (Fato Relevante, certificado:77) não verificado");
+        assertThat(i).isNotNegative();
+        var entrada = log.substring(i).split("\\R(?=\\d{4}-\\d{2}-\\d{2}T)", 2)[0];
+        assertThat(entrada)
+                .contains("DataIntegrityViolationException")
+                .containsPattern("\\R\\s+at org\\.springframework\\.jdbc\\.");
     }
 
     @Test
