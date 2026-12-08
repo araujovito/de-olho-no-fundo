@@ -90,6 +90,16 @@ function Tabela({ lista, inicio, rotulo, ligacao, sparklines, ...comum }) {
     </TabelaDados>;
 }
 
+/** A tabela de todos os devedores, sem a seção em volta: a alternativa em tabela da lista visual (app/ousado). */
+export function TabelaDeDevedores({ exposicao, livro, sparklines = null, rotulo = 'Todos os devedores' }) {
+  const lista = ordenar(exposicao.devedores);
+  const casas = { valor: casasDaColuna(lista.map(d => d.valorMilhoes), { minimo: 1 }),
+    pl: casasDaColuna(lista.map(d => d.percentualPl), { minimo: 1 }) };
+  return <Tabela lista={lista} inicio={0} rotulo={rotulo} ligacao={exposicao.ligacao} livro={livro}
+    competenciaExposicao={exposicao.competencia} relatorio={exposicao.relatorio} casas={casas} sparklines={sparklines}
+    ancora={'/divergencias?competencia=' + exposicao.competencia} />;
+}
+
 /** Barras dos maiores devedores do relatório, com a fonte. Na home fica no topo da página (abertura). */
 export function GraficoDosMaiores({ exposicao, livro, fonte }) {
   const total = exposicao.devedores.length;
