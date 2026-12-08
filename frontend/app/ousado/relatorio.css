@@ -8,10 +8,13 @@
    rótulos). Petróleo para estrutura, ocre só para situação de crédito.
 
    Contrastes medidos (WCAG 2.x, luminância relativa), em branco salvo indicação:
-     texto #1d2a2c 14,55:1 (13,09:1 na faixa #e6eef0); texto 2 #566467 6,20:1 (5,58:1 na faixa);
-     fonte #5f6d70 5,63:1; estrutura #0d3b44 12,13:1 (branco sobre ela, o mesmo); número de seção #00788e 5,12:1;
-     ocre de situação #8a4b0c 6,90:1; série 1 #00788e 5,12:1; série 2 #a19326 3,13:1, texto dentro #1d2a2c 4,65:1;
-     filete de controle #6f8184 4,08:1. validate_palette (#00788e + #a19326): luminosidade, daltonismo (ΔE 20,3),
+     texto #1d2a2c 14,79:1 (12,57:1 na faixa #e6eef0); texto 2 #566467 6,15:1 (5,23:1 na faixa);
+     fonte #5f6d70 5,37:1; estrutura #0d3b44 12,17:1 (branco sobre ela, o mesmo); texto 2 da faixa do topo #d3e2e4
+     no petróleo 9,14:1; número de seção e série 1 #00788e 5,15:1 (4,15:1 no trilho #e1e8e9); ocre de situação
+     #8a4b0c 6,79:1; série 2 #a19326 3,13:1, texto dentro #1d2a2c 4,73:1; filete de controle #6f8184 4,08:1;
+     mapa: texto #1d2a2c em #d9e7e8 / #a9c9cd / #7fb0b7 11,65 / 8,40 / 6,20:1, branco em #2f6f7a / #0e4a55
+     5,71 / 9,86:1. O filete de tabela #c9d5d7 (1,50:1) é decorativo; nenhuma informação depende dele.
+     validate_palette (#00788e + #a19326): luminosidade, daltonismo (ΔE 20,3),
      visão normal (ΔE 23,6) e contraste aprovados; croma de #00788e 0,094, abaixo do piso de 0,1 do validador (o
      petróleo é pouco saturado; a barra sempre vem com o número escrito ao lado). */
 
