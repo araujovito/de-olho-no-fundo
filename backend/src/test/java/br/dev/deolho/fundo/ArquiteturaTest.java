@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
  *       tipos comuns de {@code carteira}). Um pacote novo, como {@code carteira.lookthrough}, entra aqui sem ajuste.</li>
  *   <li><b>Companhias</b> ({@code companhia}): critério do universo, leitura dos CSVs da CVM já decodificados e regras
  *       da camada larga; como o domínio, roda sem Spring, banco nem HTTP.</li>
+ *   <li><b>Fatores externos</b> ({@code fator}): leitura dos arquivos do CPC/NOAA, do Banco Mundial, da ANP e da Conab
+ *       já baixados, e o catálogo das séries; roda sem Spring, banco nem HTTP. Baixar e gravar ficam na raiz.</li>
  *   <li><b>Alertas</b> ({@code alerta}): lista de acompanhamento, seleção dos documentos, busca do código e a
  *       gravação dos alertas; usa a coleta para listar e baixar, e nada da carteira nem da raiz.</li>
  *   <li><b>Raiz</b> ({@code br.dev.deolho.fundo}): aplicação, importadores e controllers (API).</li>
@@ -43,6 +45,7 @@ class ArquiteturaTest {
     private static final String CARTEIRA = "br.dev.deolho.fundo.carteira..";
     private static final String COMPANHIA = "br.dev.deolho.fundo.companhia..";
     private static final String ALERTA = "br.dev.deolho.fundo.alerta..";
+    private static final String FATOR = "br.dev.deolho.fundo.fator..";
     private static final String[] LEITURA = {
         "br.dev.deolho.fundo.carteira.cda..", "br.dev.deolho.fundo.carteira.relatorio.."
     };
@@ -154,6 +157,19 @@ class ArquiteturaTest {
             .resideInAPackage(RAIZ)
             .because("as regras da camada larga rodam sem contexto nos testes de propriedade e de mutação; quem baixa,"
                     + " grava e serve fica na raiz");
+
+    @ArchTest
+    static final ArchRule fatorSoJavaPuro = noClasses()
+            .that()
+            .resideInAPackage(FATOR)
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(concat(SPRING, JDBC, HTTP, new String[] {COLETA, CARTEIRA, COMPANHIA, ALERTA}))
+            .orShould()
+            .dependOnClassesThat()
+            .resideInAPackage(RAIZ)
+            .because("a leitura dos fatores externos recebe bytes já baixados e devolve pontos; baixar, gravar e servir"
+                    + " ficam na raiz, e os testes de mutação rodam sem contexto");
 
     @ArchTest
     static final ArchRule alertaNaoDependeDaCarteiraNemDaRaiz = noClasses()
