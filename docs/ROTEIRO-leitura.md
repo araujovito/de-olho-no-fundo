@@ -169,7 +169,7 @@ vista), médio, baixo. Esforço: baixo (CSS e texto), médio (componente novo ou
 | 2 | Siglas explicadas em todas as rotas e glossário em `/sobre#glossario` | alto | médio |
 | 3 | Resposta primeiro em `/risco` e `/lookthrough` | alto | médio |
 | 4 | Frases longas | médio | baixo |
-| 5 | Faixa do topo no celular | médio | médio |
+| 5 | Faixa do topo no celular (implementada como cabeçalho único + índice, seção 7) | médio | médio |
 | 6 | Linhas de fonte compactas em todos os blocos da home | médio | baixo |
 | 7 | Lista de companhias com busca e paginação | médio | médio |
 | 8 | Termos de leigo (competência, cota patrimonial, exposição) com dica | baixo | médio |
@@ -224,7 +224,7 @@ Critérios de aceite:
 - Aceite: nenhuma frase acima de 35 palavras e média ≤ 16 palavras por frase em todas as rotas, medido pelo script
   de leitura. Listas de nomes (cotas da ressalva) contam como lista, não como frase, e passam a ser `<ul>`.
 
-### Etapa 5: faixa do topo no celular
+### Etapa 5: faixa do topo no celular (implementada, seção 7)
 
 - Opção A: a faixa mostra marca, "Ficha", "Devedores" e um botão "Mais" que abre os outros itens (`<details>` ou
   botão com `aria-expanded`). Opção B: os nove itens numa linha rolável, com o mesmo sinal de rolagem da barra de
@@ -302,3 +302,64 @@ outros blocos da home) tira ~300 px no celular.
   (375 e 1366), `/lookthrough`, `/risco` e `/sobre` (375). A home tem 78 paradas de Tab (102 no site no ar): os
   links da nota ficam no `<details>` até ele ser aberto. A ordem segue a visual: pular para o conteúdo, marca,
   navegação, âncoras, conteúdo.
+
+## 7. Cabeçalho único e índice "Nesta página": resultado (07/12/2026)
+
+Pedido do dono: os dois cabeçalhos (faixa com nove páginas e, embaixo, a barra de âncoras em negrito com as datas à
+direita) tinham o mesmo peso, repetiam itens com sentidos diferentes ("Devedores" e "Divergências" eram página e
+seção) e somavam 176 px no celular antes do conteúdo. Direção escolhida: **um menu + índice lateral**, que cumpre a
+Etapa 5 pela opção A (botão que abre os itens) e vai além dela, tirando também a barra de âncoras do topo. Padrão de
+navegação em [sistema.md, seção 7](design/sistema.md#7-navegação-07122026); branch `feat/cabecalho-unico`.
+
+- Uma faixa fixa, numa linha: no computador, marca, Ficha, Devedores, Carteira, Companhias, "Mais" (Divergências,
+  Look-through, Comparador, Sobre) e "Minha lista" à direita; no celular, marca e "Menu".
+- As seções da página num índice "Nesta página": coluna lateral fixa a partir de 1100 px, com a seção em leitura
+  marcada; botão no início do conteúdo nas telas estreitas. A API `secoes` da `Moldura` não mudou: as 9 páginas que
+  passavam `secoes` trocaram de componente sem edição.
+- Datas das bases ("Dados: CDA 09/2026") no início do conteúdo, na linha do sobretítulo. `/devedores`,
+  `/divergencias` e `/historico` passavam `asOf` sem ter seções, e as datas não apareciam: agora aparecem.
+- Sem JavaScript, "Mais", "Menu" e "Nesta página" são `<details>`; com JavaScript, botões com `aria-expanded` e
+  `aria-controls`, Escape fecha e devolve o foco ao botão.
+
+### 7.1 Medidas
+
+Mesmo método da seção 1 (build de produção, API de amostras, Chromium `zenika/alpine-chrome:with-puppeteer`,
+movimento reduzido). "Antes" é o `main` local (`ee39eb9`).
+
+| Medida | Antes | Depois | Meta |
+|---|---:|---:|---:|
+| Cabeçalho antes do conteúdo, celular (375), home | 176 px (faixa de 3 linhas 135 + âncoras 41) | 44 px (faixa); o conteúdo, com o botão "Nesta página", começa em 96 px | ≤ 64 px |
+| Topo do gráfico principal da home, celular (375) | 706 px | 626 px (−80) | subir |
+| Topo do `h1` da home, celular / computador | 213 / 137 px | 134 / 94 px | |
+| O que fica fixo ao rolar, computador / celular | 92 / 41 px | 48 / 44 px | |
+| Paradas de Tab antes do conteúdo, home, celular | 20 | 4 (pular, marca, Menu, Nesta página) | menos |
+| Paradas de Tab antes do conteúdo, home, computador | 20 | 17 (8 do cabeçalho + 9 do índice; o "pular" salta as 16) | menos |
+| Paradas de Tab antes do conteúdo, celular / computador: `/lookthrough`, `/risco`, `/sobre`, `/devedores` | 17, 16, 17, 11 | 4 / 14, 4 / 13, 4 / 14, 3 / 8 | |
+| Paradas de Tab na home inteira, computador / celular | 78 | 74 / 61 | |
+| Altura da home, computador / celular | 5.693 / 8.730 px | 5.670 / 8.651 px | |
+| axe (WCAG 2.0–2.2 A/AA e boas práticas), 19 rotas do script, 1366 e 390 px | 0 violações | 0 violações | 0 |
+| axe sem o JavaScript do site (`/`, `/lookthrough`, `/en/about`, `/devedores`; 1366 e 375), com os painéis abertos e fechados | não medido | 0 violações | 0 |
+
+No celular, a faixa passou a ficar fixa em todas as páginas (antes, só a barra de âncoras ficava fixa, e só nas
+páginas com seções; `/devedores` não tinha nada fixo). Troca: 44 px ocupados ao rolar, em troca do menu sempre a um
+toque. Na faixa de 1100 a 1366 px, o conteúdo das páginas com índice fica até 54 px mais estreito que antes (1126 px em
+1366, eram 1180); a tabela de devedores da home continua sem rolar na horizontal.
+
+### 7.2 Verificações
+
+- `npm test`: 233 testes, 0 falhas (5 novos em `navegacao.test.mjs`: o HTML sem JavaScript do cabeçalho e do índice,
+  `aria-current` nas duas versões, a versão em inglês e a regra da seção em leitura).
+- `scripts/leitura.mjs` mede o desenho novo no lugar da largura da barra de âncoras e falha se: o cabeçalho do celular
+  passar de 64 px; o do computador não for uma linha (48 px); "Menu", "Mais" ou "Nesta página" não abrirem com
+  `aria-expanded="true"` e a lista inteira à vista, ou o Escape não fechar e devolver o foco ao botão; o índice
+  lateral não ficar à vista abaixo da faixa ao rolar ou não marcar `#divergencias` depois de rolar até ela; a página
+  rolar na horizontal. Ok em Chromium e Firefox; imprime também as paradas de Tab antes do conteúdo.
+- Teclado (Tab do início ao fim, Chromium, `/`, `/lookthrough`, `/risco`, `/sobre`, `/en/about`, 1366 e 375): nenhum
+  foco sem contorno e nenhum coberto pela faixa. As únicas exceções detectadas são regiões de tabela roláveis mais
+  altas que a tela, de que fica à vista a parte abaixo da faixa.
+- Relatório de siglas das outras rotas (Etapa 2): igual ao da seção 6.3, com uma diferença: `/credito/CRA022007KK`
+  deixou de listar DF. A linha "Dados: CDA …" no início do conteúdo traz a sigla em `<abbr>`, mas não o extenso; nas
+  rotas que já listavam CDA, continua listada.
+- Capturas antes e depois (1366 e 375, primeira tela de 7 rotas, home rolada, "Mais" aberto, menu do celular aberto,
+  "Nesta página" aberto, índice lateral com a seção marcada, e o menu e o "Mais" abertos sem JavaScript) em
+  `/tmp/claude-1000/s/366077685765/scratchpad/cabecalho/` (`antes-*`, `depois-*`), fora do repositório.
