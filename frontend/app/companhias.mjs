@@ -5,8 +5,10 @@ import { cnpjValido } from './minha-lista.mjs';
 import { dataCurta, numeroFixo } from './componentes/formato.mjs';
 
 /** O critério do universo em palavras; o texto exato que a API aplica vai ao lado (campo criterio). */
-export const CRITERIO_EM_PALAVRAS = 'Entram as companhias que, no cadastro de companhias abertas da CVM, têm registro '
-  + 'ativo, categoria A e negociação em bolsa. Cada companhia é contada uma vez, pelo CNPJ.';
+export const CRITERIO_EM_PALAVRAS = 'Entram as companhias que, no cadastro de companhias abertas da Comissão de Valores '
+  + 'Mobiliários (CVM), têm registro '
+  + 'ativo, categoria A e negociação em bolsa. Cada companhia é contada uma vez, pelo CNPJ, o número de registro na '
+  + 'Receita Federal.';
 
 /** Os sete números declarados, na ordem da DFP (balanço, depois resultado). */
 export const INDICADORES = ['ATIVO_TOTAL', 'CAIXA_E_EQUIVALENTES', 'EMPRESTIMOS_CIRCULANTE', 'EMPRESTIMOS_NAO_CIRCULANTE',
