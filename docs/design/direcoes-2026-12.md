@@ -475,7 +475,7 @@ escrito ao lado.
 | Tabela de devedores rolava de lado a 1366 px (Tipo e Taxa escondidos) | Cabe: nenhuma tabela das três telas rola de lado a 1366 px | Setor, garantia e taxa quebram linha no computador; no celular nada quebra e a tabela rola |
 | Situação na ficha de crédito: texto da DF cortado na borda da coluna | Quebra linha; no celular, largura mínima e rolagem | A tabela era "densa" (sem quebra) |
 | Nota da auditoria e avisos em caixa com borda | Texto com filete em cima e embaixo, rótulo "Nota" | Sem caixa, como no resto |
-| 4 violações do axe e 56 falhas de leitura nas telas Z | 0 e 0 | Nome acessível dos links, alvo de toque dos selos, siglas explicadas antes do uso |
+| Sem teste. Na primeira rodada de testes depois da revisão: axe com nome acessível que não começava pelo texto visível (PL, cota, cotistas) e selos empilhados abaixo de 24 px; leitura com CVM, competência, CRA, CRI, CPR, CDI e outros termos sem explicação antes do uso | axe e leitura sem falhas | Nome acessível começa pelo número, selo com alvo de 24 px, siglas explicadas antes do primeiro uso |
 | Legenda das siglas depois da tabela em /devedores | Antes | CRA, CRI, CPR e CDI apareciam na tabela sem explicação |
 | Legenda de cores do mapa partia ("10% ou mais" sem a amostra) | Cada par amostra + texto não quebra | |
 
