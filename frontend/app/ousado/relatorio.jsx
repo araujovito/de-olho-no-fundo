@@ -1,7 +1,7 @@
-// Direção Z, "Relatório" (docs/design/direcoes-2026-12.md, "Rodada 3"). Referência: o jeito de um relatório mensal de
-// analista (pesos leves, cabeçalho corrido, seções numeradas, painel de informações gerais em pares rótulo/valor,
-// tabela densa, "Fonte:" pequena no pé de cada bloco). Identidade própria: Public Sans 300/400, petróleo e um ocre só
-// para situação de crédito; nada da identidade da gestora.
+// Direção Z, "Relatório" (docs/design/direcoes-2026-12.md, "Rodada 3"). Referência: a linguagem de um relatório mensal
+// de gestora (cabeçalho corrido, seções numeradas, ficha técnica em linhas rótulo | valor, tabela densa com cabeçalho
+// em faixa, "Fonte:" pequena no pé de cada bloco, faixa de números). Identidade própria: Public Sans 300/400/500,
+// petróleo e um ocre só para situação de crédito; nada da marca, da cor ou da fonte da gestora.
 // Peças de servidor, sem estado: funcionam sem JavaScript.
 import TabelaDados, { ColunaNumero } from '../componentes/TabelaDados';
 import { GLOSSARIO } from '../glossario.mjs';
@@ -99,7 +99,7 @@ export function TabelaZ({ exposicao, livro, selos, limite, rotulo, ordenacao, re
     return <th scope="col" className={className} aria-sort={ativa ? (o === 'pl' ? 'descending' : 'ascending') : undefined}>
       {ativa ? <>{children} <span aria-hidden="true">▾</span></> : <a href={ordenacao.href(o)}>{children}<span className="so-leitor">: ordenar por esta coluna</span></a>}</th>;
   };
-  return <TabelaDados rotulo={rotulo} densa>
+  return <div className="z-tabela-devedores"><TabelaDados rotulo={rotulo}>
     <caption className="so-leitor">{rotulo}, Relatório Gerencial {comp}{ordem !== 'pl' ? ', em ordem de ' + ORDENS[ordem].rotulo : ''}</caption>
     <thead><tr>
       <th scope="col" className="numero fixa-n">Nº</th>
@@ -134,13 +134,13 @@ export function TabelaZ({ exposicao, livro, selos, limite, rotulo, ordenacao, re
         <td className="numero">{Number.isFinite(d.valorMilhoes) ? d.valorMilhoes.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : 'Não informado'}</td>
         <td className="z-sit">{meus.length ? meus.map(s => <SeloZ key={s.texto + s.quando} s={s} />)
           : e?.divergencia ? <span className="zs zs-registro">Divergência: {e.divergencia}</span> : <span className="z-traco">–</span>}</td>
-        <td>{d.setores?.join(' · ') || 'Não informado'}</td>
+        <td className="z-setor">{d.setores?.join(' · ') || 'Não informado'}</td>
         <td className={d.regioes?.length ? undefined : 'num-ausente'}>{ufDe(d)}</td>
-        <td>{d.garantias?.join(' · ') || 'Não informada'}</td>
-        {!resumida && <><td>{d.instrumentos?.join(' · ') || 'Não informado'}</td><td>{taxaDe(d)}</td></>}
+        <td className="z-setor">{d.garantias?.join(' · ') || 'Não informada'}</td>
+        {!resumida && <><td>{d.instrumentos?.join(' · ') || 'Não informado'}</td><td className="z-setor">{taxaDe(d)}</td></>}
       </tr>;
     })}</tbody>
-  </TabelaDados>;
+  </TabelaDados></div>;
 }
 
 // Grade de UFs (aproximação da posição no mapa do Brasil): [coluna, linha], 1 a 6 × 1 a 8.
@@ -186,9 +186,8 @@ export function MapaUF({ exposicao, fonte }) {
           <thead><tr><th scope="col">UF</th><ColunaNumero titulo="% do PL" unidade="soma" /><ColunaNumero titulo="Devedores" /></tr></thead>
           <tbody>{ufs.map(([uf, x]) => <tr key={uf}><th scope="row">{uf}</th><td className="numero">{fmt(x.soma)}</td><td className="numero">{x.n}</td></tr>)}</tbody>
         </TabelaDados>
-        <p className="z-legenda z-escala" aria-hidden="true"><span className="z-uf-amostra z-d1" /> até 1%
-          <span className="z-uf-amostra z-d2" /> 1 a 3% <span className="z-uf-amostra z-d3" /> 3 a 6%
-          <span className="z-uf-amostra z-d4" /> 6 a 10% <span className="z-uf-amostra z-d5" /> 10% ou mais</p>
+        <p className="z-legenda z-escala" aria-hidden="true">{[['z-d1', 'até 1%'], ['z-d2', '1 a 3%'], ['z-d3', '3 a 6%'], ['z-d4', '6 a 10%'],
+          ['z-d5', '10% ou mais']].map(([c, t]) => <span key={c}><span className={'z-uf-amostra ' + c} />{t}</span>)}</p>
       </div>
     </div>
     <h3 className="z-h3">Mais de uma UF, como impresso</h3>
