@@ -29,7 +29,13 @@ aws_opcoes=()
 # manual, docs/deploy-aws.md), e um deploy correto não pode ser revertido por isso. /credito responde 200 com a lista
 # vazia ou com a API fora (mostra o aviso): testa a rota e a renderização da página sem exigir a carga.
 caminhos_fumaca=(/ /sobre /credito)
-espera_maxima_s=2400 # build do Maven e do Next na t3.small leva alguns minutos; a pior subida vista foi ~10 min
+# O Run Command mata o comando na instância depois de executionTimeout. A espera aqui vai além disso (com folga para o
+# SSM registrar o TimedOut): esperar menos deixava o script desistir com o deploy ainda rodando e relatar um resultado
+# vazio, como se tivesse falhado. 40 min são quatro vezes a pior subida vista (~10 min de build do Maven e do Next na
+# t3.small), e os 45 min de espera cabem no timeout de 60 min do job e na credencial de uma hora do OIDC.
+tempo_execucao_s=2400
+espera_maxima_s=$((tempo_execucao_s + 300))
+intervalo_s=10
 
 uso() {
   sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
@@ -72,7 +78,7 @@ enviar() {
   {
     printf '#!/bin/bash\nset -- %q %q\n' "$modo_remoto" "$sha_remoto"
     cat "$raiz/scripts/deploy-na-instancia.sh"
-  } | jq -Rs '{commands: [.], executionTimeout: ["3600"]}' >"$parametros"
+  } | jq -Rs --arg tempo "$tempo_execucao_s" '{commands: [.], executionTimeout: [$tempo]}' >"$parametros"
   aws_ ssm send-command \
     --document-name AWS-RunShellScript \
     --instance-ids "$instancia" \
@@ -83,13 +89,15 @@ enviar() {
   rm -f -- "$parametros"
 }
 
-# Espera o comando terminar, mostra a saída e devolve 0 só se o status final for Success. A saída fica em $saida.
+# Espera o comando terminar, mostra a saída e devolve 0 só se o status final for Success. A saída fica em $saida, o
+# status em $status_final e o id em $comando_id.
 saida=""
+status_final=""
+comando_id=""
 esperar() {
-  local id="$1" inicio status=""
-  inicio=$SECONDS
-  while ((SECONDS - inicio < espera_maxima_s)); do
-    sleep 10
+  local id="$1" tentativa status=""
+  for ((tentativa = 0; tentativa < espera_maxima_s / intervalo_s; tentativa++)); do
+    sleep "$intervalo_s"
     # Logo depois do envio a invocação ainda não existe (InvocationDoesNotExist): segue tentando.
     status="$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
       --query Status --output text 2>/dev/null || echo Pending)"
@@ -98,6 +106,7 @@ esperar() {
       *) break ;;
     esac
   done
+  status_final="$status"
   saida="$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
     --query StandardOutputContent --output text 2>/dev/null || true)"
   echo "----- saída do comando $id ($status) -----"
@@ -109,6 +118,15 @@ esperar() {
 }
 
 valor() { sed -n "s/^DEPLOY_$1=//p" <<<"$saida" | tail -n 1; }
+
+# A espera acabou sem status final: o comando continua na instância e o resultado ainda não existe.
+em_andamento() { [[ "$status_final" == Pending || "$status_final" == InProgress || "$status_final" == Delayed ]]; }
+
+tempo_esgotado() {
+  resumo "- **tempo esgotado, comando ainda em andamento**$1: depois de ${espera_maxima_s}s o comando $comando_id está" \
+    "$status_final na instância. Nada foi invalidado nem revertido. Acompanhar com \`aws ssm get-command-invocation" \
+    "--command-id $comando_id --instance-id $instancia\` e ver docs/deploy-aws.md, \"Deploy automático\"."
+}
 
 invalidar() {
   local id
@@ -137,6 +155,7 @@ fumaca() {
 publicar() {
   local modo_remoto="$1" sha_remoto="$2" id
   id="$(enviar "$modo_remoto" "$sha_remoto")"
+  comando_id="$id"
   echo "Comando $id enviado para $instancia ($modo_remoto ${sha_remoto:0:12})."
   esperar "$id"
 }
@@ -147,10 +166,14 @@ if publicar "$modo" "$sha"; then
 else
   comando_ok=false
 fi
+resumo "### $modo ${sha:0:12}"
+if em_andamento; then
+  tempo_esgotado ""
+  exit 1
+fi
 anterior="$(valor ANTERIOR)"
 resultado="$(valor RESULTADO)"
 migracao="$(valor MIGRACAO)"
-resumo "### $modo ${sha:0:12}"
 resumo "- antes: \`${anterior:-?}\`; serviços: $(valor SERVICOS); migração: ${migracao:-?}; resultado: ${resultado:-?}"
 if [[ -n "$(valor BACKUP)" ]]; then resumo "- backup na instância: $(valor BACKUP)"; fi
 
@@ -190,6 +213,8 @@ if publicar rollback "$anterior"; then
   else
     resumo "- **rollback feito, mas o site continua falhando**: o problema pode não ser do código."
   fi
+elif em_andamento; then
+  tempo_esgotado " no rollback"
 else
   resumo "- **rollback falhou** ($(valor RESULTADO)). Intervir pelo Session Manager."
 fi

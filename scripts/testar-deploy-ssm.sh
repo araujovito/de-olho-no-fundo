@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Teste do scripts/deploy-ssm.sh sem AWS: "aws" e "curl" falsos no PATH. Confere o caminho feliz, o rollback
-# automático quando o teste de fumaça falha, a recusa de rollback depois de migração e o "nada a fazer".
+# automático quando o teste de fumaça falha, a recusa de rollback depois de migração, o "nada a fazer" e o tempo
+# esgotado com o comando ainda rodando.
 set -euo pipefail
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
@@ -80,6 +81,19 @@ rm "$tmp/status-deploy"
 printf 'DEPLOY_ANTERIOR=%s\nDEPLOY_RESULTADO=nada\n' "$sha_novo" >"$tmp/saida-deploy"
 caso "nada a fazer: não invalida" 0 "nada a fazer"
 if grep -q create-invalidation "$tmp/chamadas"; then echo "FALHA: invalidou sem deploy"; falhas=$((falhas + 1)); fi
+
+# comando que não termina: a espera vai até depois do executionTimeout (2400 s) e diz que ainda está em andamento
+echo InProgress >"$tmp/status-deploy"
+printf 'DEPLOY_ANTERIOR=%s\n' "$sha_velho" >"$tmp/saida-deploy"
+caso "tempo esgotado: diz que o comando continua, sem rollback" 1 "tempo esgotado, comando ainda em andamento"
+consultas=$(grep -c -- '--query Status' "$tmp/chamadas" || true)
+if ((consultas * 10 <= 2400)) || grep -qE 'create-invalidation|--comment rollback' "$tmp/chamadas"; then
+  echo "FALHA: esperou ${consultas}0 s (menos que o executionTimeout) ou invalidou/reverteu"
+  falhas=$((falhas + 1))
+else
+  echo "ok   esperou ${consultas}0 s, além do executionTimeout de 2400 s"
+fi
+rm "$tmp/status-deploy"
 
 rc=0
 bash "$raiz/scripts/deploy-ssm.sh" deploy abc >/dev/null 2>&1 || rc=$?
