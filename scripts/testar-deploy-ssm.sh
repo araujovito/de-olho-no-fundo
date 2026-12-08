@@ -20,7 +20,9 @@ case "\$*" in
   *send-command*)
     modo=\$(grep -o 'set -- [a-z]*' "\$(sed -n 's#.*file://\([^ ]*\).*#\1#p' <<<"\$*")" | cut -d' ' -f3)
     echo "\$modo" >"$tmp/ultimo-modo"; echo "cmd-\$modo" ;;
-  *"--query Status"*) cat "$tmp/status-\$(cat "$tmp/ultimo-modo")" 2>/dev/null || echo Success ;;
+  *"--query Status"*)
+    if [[ -f "$tmp/erro-aws" ]]; then cat "$tmp/erro-aws" >&2; exit 254; fi
+    cat "$tmp/status-\$(cat "$tmp/ultimo-modo")" 2>/dev/null || echo Success ;;
   *StandardOutputContent*) cat "$tmp/saida-\$(cat "$tmp/ultimo-modo")" ;;
   *StandardErrorContent*) echo ;;
   *create-invalidation*) echo I123 ;;
@@ -94,6 +96,18 @@ else
   echo "ok   esperou ${consultas}0 s, além do executionTimeout de 2400 s"
 fi
 rm "$tmp/status-deploy"
+
+# a AWS CLI falha em toda consulta do status: o script não inventa "Pending" e diz que o status é desconhecido
+echo "An error occurred (AccessDeniedException) when calling the GetCommandInvocation operation: negado" >"$tmp/erro-aws"
+caso "erro da AWS CLI: status desconhecido, com o erro" 1 "status desconhecido (erro da AWS CLI)"
+if grep -q 'AccessDeniedException' "$tmp/saida" && ! grep -qE 'create-invalidation|--comment rollback' "$tmp/chamadas"
+then
+  echo "ok   o erro da AWS CLI aparece e nada é invalidado nem revertido"
+else
+  echo "FALHA: erro da AWS CLI escondido, ou invalidou/reverteu"
+  falhas=$((falhas + 1))
+fi
+rm "$tmp/erro-aws"
 
 rc=0
 bash "$raiz/scripts/deploy-ssm.sh" deploy abc >/dev/null 2>&1 || rc=$?

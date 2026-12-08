@@ -90,37 +90,61 @@ enviar() {
 }
 
 # Espera o comando terminar, mostra a saída e devolve 0 só se o status final for Success. A saída fica em $saida, o
-# status em $status_final e o id em $comando_id.
+# status em $status_final e o id em $comando_id. O status é sempre um que a AWS devolveu: se nenhuma consulta deu
+# certo, $status_final é "desconhecido" e $erro_aws tem o último erro da AWS CLI (nunca vira um "Pending" inventado).
 saida=""
 status_final=""
 comando_id=""
+erro_aws=""
 esperar() {
-  local id="$1" tentativa status=""
+  local id="$1" tentativa status="" lido agora arquivo_erro
+  arquivo_erro="$(mktemp)"
   for ((tentativa = 0; tentativa < espera_maxima_s / intervalo_s; tentativa++)); do
     sleep "$intervalo_s"
-    # Logo depois do envio a invocação ainda não existe (InvocationDoesNotExist): segue tentando.
-    status="$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
-      --query Status --output text 2>/dev/null || echo Pending)"
-    case "$status" in
-      Pending | InProgress | Delayed) continue ;;
-      *) break ;;
-    esac
+    # Logo depois do envio a invocação pode ainda não existir (InvocationDoesNotExist): o erro aparece no log e a
+    # consulta se repete, mas não conta como status lido.
+    if agora="$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
+      --query Status --output text 2>"$arquivo_erro")"; then
+      status="$agora"
+      case "$status" in
+        Pending | InProgress | Delayed) continue ;;
+        *) break ;;
+      esac
+    else
+      erro_aws="$(tr -s '\n' ' ' <"$arquivo_erro")"
+      echo "  consulta do status falhou (AWS CLI): $erro_aws" >&2
+    fi
   done
-  status_final="$status"
-  saida="$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
-    --query StandardOutputContent --output text 2>/dev/null || true)"
-  echo "----- saída do comando $id ($status) -----"
+  status_final="${status:-desconhecido}"
+  if ! saida="$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
+    --query StandardOutputContent --output text 2>"$arquivo_erro")"; then
+    saida=""
+    echo "  saída do comando não lida (AWS CLI): $(tr -s '\n' ' ' <"$arquivo_erro")" >&2
+  fi
+  echo "----- saída do comando $id ($status_final) -----"
   echo "$saida"
-  aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
-    --query StandardErrorContent --output text 2>/dev/null | sed 's/^/[stderr] /' || true
+  if lido="$(aws_ ssm get-command-invocation --command-id "$id" --instance-id "$instancia" \
+    --query StandardErrorContent --output text 2>"$arquivo_erro")"; then
+    while IFS= read -r agora; do echo "[stderr] $agora"; done <<<"$lido"
+  else
+    echo "  stderr do comando não lido (AWS CLI): $(tr -s '\n' ' ' <"$arquivo_erro")" >&2
+  fi
   echo "-----"
-  [[ "$status" == Success ]]
+  rm -f -- "$arquivo_erro"
+  [[ "$status_final" == Success ]]
 }
 
 valor() { sed -n "s/^DEPLOY_$1=//p" <<<"$saida" | tail -n 1; }
 
 # A espera acabou sem status final: o comando continua na instância e o resultado ainda não existe.
 em_andamento() { [[ "$status_final" == Pending || "$status_final" == InProgress || "$status_final" == Delayed ]]; }
+
+# Nenhuma consulta do status deu certo: não se sabe se o comando rodou, terminou ou falhou.
+status_desconhecido() {
+  resumo "- **status desconhecido (erro da AWS CLI)**$1 do comando $comando_id: ${erro_aws:-sem mensagem}. Nada foi" \
+    "invalidado nem revertido. Conferir com \`aws ssm get-command-invocation --command-id $comando_id" \
+    "--instance-id $instancia\` e ver docs/deploy-aws.md, \"Deploy automático\"."
+}
 
 tempo_esgotado() {
   resumo "- **tempo esgotado, comando ainda em andamento**$1: depois de ${espera_maxima_s}s o comando $comando_id está" \
@@ -167,6 +191,10 @@ else
   comando_ok=false
 fi
 resumo "### $modo ${sha:0:12}"
+if [[ "$status_final" == desconhecido ]]; then
+  status_desconhecido ""
+  exit 1
+fi
 if em_andamento; then
   tempo_esgotado ""
   exit 1
@@ -213,6 +241,8 @@ if publicar rollback "$anterior"; then
   else
     resumo "- **rollback feito, mas o site continua falhando**: o problema pode não ser do código."
   fi
+elif [[ "$status_final" == desconhecido ]]; then
+  status_desconhecido " no rollback"
 elif em_andamento; then
   tempo_esgotado " no rollback"
 else

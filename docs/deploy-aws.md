@@ -416,7 +416,9 @@ Com ele ligado, cada push no `main` que passa na CI ("Testes e build") é public
    O comando tem `executionTimeout` de 40 minutos (quatro vezes a pior subida vista) e o script espera até 45, para
    receber sempre um status final; os dois cabem no limite de 60 minutos do job e na credencial de uma hora do OIDC. Se
    ainda assim não houver status final, termina com erro dizendo "tempo esgotado, comando ainda em andamento", sem
-   invalidar nem reverter nada: o deploy pode estar terminando, e o resultado se confere pelo Session Manager.
+   invalidar nem reverter nada: o deploy pode estar terminando, e o resultado se confere pelo Session Manager. Se a
+   AWS CLI falhar em todas as consultas do status (credencial, permissão, rede), o erro aparece no log de cada consulta
+   e o resumo diz "status desconhecido (erro da AWS CLI)", com a última mensagem, também sem invalidar nem reverter.
 4. Com o comando em `Success`, invalida `/*` no CloudFront, espera a invalidação e testa HTTP 200 em `/`, `/sobre` e
    `/credito`. São páginas que respondem 200 com o banco vazio: a ficha `/credito/<código>` é 404 até a DF ser
    importada (passo manual acima), e um deploy correto não pode ser revertido por falta de carga. A conferência da
