@@ -28,6 +28,9 @@ import org.springframework.web.bind.annotation.RestController;
  *       da camada larga; como o domínio, roda sem Spring, banco nem HTTP.</li>
  *   <li><b>Fatores externos</b> ({@code fator}): leitura dos arquivos do CPC/NOAA, do Banco Mundial, da ANP e da Conab
  *       já baixados, e o catálogo das séries; roda sem Spring, banco nem HTTP. Baixar e gravar ficam na raiz.</li>
+ *   <li><b>Dossiê de devedores</b> ({@code dossie}): leitura do inventário, do levantamento de documentos, dos
+ *       Informes Mensais e da classificação dos trechos, e as regras da matriz de exposição; roda sem Spring, banco nem
+ *       HTTP. Gravar e servir ficam na raiz.</li>
  *   <li><b>Alertas</b> ({@code alerta}): lista de acompanhamento, seleção dos documentos, busca do código e a
  *       gravação dos alertas; usa a coleta para listar e baixar, e nada da carteira nem da raiz.</li>
  *   <li><b>Raiz</b> ({@code br.dev.deolho.fundo}): aplicação, importadores e controllers (API).</li>
@@ -46,6 +49,7 @@ class ArquiteturaTest {
     private static final String COMPANHIA = "br.dev.deolho.fundo.companhia..";
     private static final String ALERTA = "br.dev.deolho.fundo.alerta..";
     private static final String FATOR = "br.dev.deolho.fundo.fator..";
+    private static final String DOSSIE = "br.dev.deolho.fundo.dossie..";
     private static final String[] LEITURA = {
         "br.dev.deolho.fundo.carteira.cda..", "br.dev.deolho.fundo.carteira.relatorio.."
     };
@@ -170,6 +174,19 @@ class ArquiteturaTest {
             .resideInAPackage(RAIZ)
             .because("a leitura dos fatores externos recebe bytes já baixados e devolve pontos; baixar, gravar e servir"
                     + " ficam na raiz, e os testes de mutação rodam sem contexto");
+
+    @ArchTest
+    static final ArchRule dossieSoJavaPuro = noClasses()
+            .that()
+            .resideInAPackage(DOSSIE)
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(concat(SPRING, JDBC, HTTP, new String[] {COLETA, CARTEIRA, COMPANHIA, ALERTA, FATOR}))
+            .orShould()
+            .dependOnClassesThat()
+            .resideInAPackage(RAIZ)
+            .because("as regras do dossiê (quem é exposto a quê, que trecho sustenta que evento) rodam sem contexto nos"
+                    + " testes de mutação; gravar e servir ficam na raiz");
 
     @ArchTest
     static final ArchRule alertaNaoDependeDaCarteiraNemDaRaiz = noClasses()
