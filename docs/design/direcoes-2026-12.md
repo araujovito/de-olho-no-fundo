@@ -250,3 +250,137 @@ nenhuma caixa), ao custo de fonte, altura e da regra do briefing sobre serifa.
 - `/risco`, `/devedores` e `/lookthrough` não foram ajustadas além do que os tokens mudam; os cartões de `/risco` vêm de
   `risco/painel.module.css`.
 - Teste de teclado e leitor de tela só depois da escolha, na direção escolhida.
+
+---
+
+# Rodada 2 (07/12/2026): duas direções que mudam estrutura
+
+O dono viu A, B e C e escolheu "nenhuma: mais ousado". As três mudavam fonte, peso e moldura; a estrutura das páginas
+era a mesma. A rodada 2 tem duas direções, X e Y, que mudam ordem, hierarquia e componentes, aplicadas de verdade à
+home, a `/devedores` e a `/credito/CRA022007KK`. Base: `main` local em 4c37d8c (cabeçalho único e índice "Nesta
+página"), com as fontes da rodada 1.
+
+## 1. Como ver
+
+- `?direcao=x` ou `?direcao=y` em qualquer página; o script do `<head>` grava o cookie `direcao` e os links internos
+  seguem na mesma direção. `?direcao=atual` volta ao site de sempre e apaga o cookie.
+- `FUNDO_DIRECAO=x|y` no servidor fixa a direção para todos, também sem JavaScript.
+- Sem JavaScript, `?direcao=` na URL também funciona nas três páginas: o servidor escolhe a estrutura e a Moldura marca
+  um `<div data-direcao>` para o CSS.
+- Código: `frontend/app/ousado/` (direção, selos, peças, as três páginas e `ousado.css`). Fora das direções, nada muda na
+  tela: a `LinhaDeFonte` emite também a forma recolhida, escondida por padrão.
+
+## 2. O que as duas têm em comum
+
+| Ideia do briefing | Como ficou |
+|---|---|
+| Primeira tela responde a uma pergunta | "Quem deve ao fundo?": 57 devedores, 10 maiores = 33,8% do PL, o maior (Fiagro Quatro Gerações, 5,1%) e a lista dos 10 maiores em largura total |
+| Rótulo do gráfico do tamanho do texto | A lista dos maiores é HTML, não SVG: nome a 17/18 px, % do PL a 17/20 px, barra de 12–16 px na mesma escala, a partir do zero |
+| Fonte como nota | Marcador [n] depois do número ou da frase, com o documento e a data-base no nome acessível, levando à lista "Fontes desta página" no fim. O número continua sendo link para a página do documento. As linhas de fonte das seções de baixo viram "ⓘ Fonte · documento", que abre a linha completa (`<details>`) |
+| Sem caixa em tudo | `.secao` perde fundo e borda; 64 px de espaço, filete fino e título de 28/32 px separam as seções |
+| Cartão só com significado | Cartões só para situação de crédito: os quatro registros da ficha (inadimplência, vencimento, liquidação, provisão) e, em Y, os devedores com situação informada nas cartas |
+| Tipografia | Número-chave 44 px no celular / 64 px no computador; títulos de seção 28/32; corpo 17/18; parágrafos limitados a 70 caracteres |
+| Cor com função | Marinho = estrutura (faixa, links, barras). Uma cor de destaque, `#9a4a00`, só para "olhe isto" (selos de situação, posição do devedor com caso). O resto neutro |
+| `/devedores` como lista visual | Cada devedor: posição, nome, barra de % do PL, valor em R$, chips de setor, UF e instrumento, selos. A tabela completa (origem de cada linha, ativos na CDA, garantia, trimestres) fica em "Ver como tabela" |
+| Celular primeiro | Na home a 375 px, a primeira tela tem o número-chave e o começo da lista (X: 1º devedor com barra; Y: os três números e o 1º devedor) |
+
+### Linguagem de selos de situação
+
+Para o dossiê por devedor que vem aí. Sempre palavra + forma; a cor é reforço.
+
+| Nível | Quando | Forma | Exemplos |
+|---|---|---|---|
+| Alerta | Um documento afirma um fato de crédito | Fundo de destaque `#fff1e0`, texto `#6b3300` (9,01:1), borda `#9a4a00`, quadrado cheio | Inadimplência documentada, Execução informada; depois: Em atraso, Vencimento antecipado |
+| Acompanhar | O documento descreve um processo em curso | Fundo branco, borda de destaque, quadrado vazado | Recuperação pela garantia, Pagamentos retomados, Reestruturação, Liquidação não confirmada; depois: Renegociação |
+| Registro | Registro contábil ou de calendário | Borda neutra `#767f8c` (4,05:1), círculo vazado | Provisão na DF, Vencimento informado |
+| Modificador | A ligação ao devedor não é confirmada | Borda tracejada + "· vínculo provável" no texto | Provisão na DF · vínculo provável 06/2026 |
+
+Cada selo traz a data (mês da carta ou data-base da DF) e é link para a página do documento; o nome acessível começa
+pelo texto visível e termina com o documento. A tabela caso → devedor é explícita em `ousado/situacao.mjs`
+(`CHAVE_DO_CASO`), e o teste confere que toda chave existe no relatório de 10/2026. O selo diz o que o documento
+informa; não é nota de risco, e exposição não vira perda.
+
+### Cores, conferidas
+
+| Par | Contraste |
+|---|---|
+| Destaque `#9a4a00` em branco / em `#fff1e0` | 6,26:1 / 5,64:1 |
+| Barra `#2f5f98` em branco | 6,54:1 |
+| Série 2 `#2a9d8f` em branco; texto dentro em `#16191d` | 3,32:1; 5,31:1 |
+| Texto 2 da faixa `#c9d6e8` em marinho `#0a2d5c` | 9,25:1 |
+
+O laranja `#e76624` deixou de ser a série 2 dos gráficos sob as direções: laranja passa a querer dizer "atenção".
+Par de séries `#2f5f98` + `#2a9d8f` no `validate_palette.js`: faixa de luminosidade, croma, separação para
+daltonismo (ΔE 18,5) e visão normal (ΔE 19,3) e contraste ≥ 3:1, todos aprovados.
+
+## 3. X, Manchete
+
+Página de jornal de dados: uma coluna, título e número em Source Serif 4, corpo em IBM Plex Sans.
+
+- **Home:** "57 devedores" em 64 px como título; frase de abertura em serifa de 26 px com os 10 maiores e o maior;
+  "Os 10 maiores devedores, por % do PL" e a lista larga (barra de 16 px sob cada nome). Depois, o PL do Informe, a
+  frase da CDA, a nota da auditoria e as seções de sempre sem caixa.
+- **/devedores:** "57 devedores" em 64 px, "7 têm situação informada pela gestora ou provisão na DF", e a lista dos
+  57 de cima a baixo; tabela em "Ver como tabela".
+- **Ficha de crédito:** o código em mono de 64 px; frase com devedora e emissora; os quatro cartões de situação
+  lado a lado (empilhados no celular); instrumento como pares rótulo/valor com nota [n] em cada campo; fatos,
+  documentos novos, histórico e fontes.
+
+## 4. Y, Dossiê
+
+Painel de análise: só IBM Plex Sans, faixa marinho com três números no topo.
+
+- **Home:** faixa com "RURA11: quem deve ao fundo" e 57 · 33,8% · R$ 1.637,5 mi (cada número com link e nota);
+  abaixo, a lista dos 10 maiores em linhas de razão (posição | nome, selos e chips | % e R$ | barra).
+- **/devedores:** faixa com 57 devedores · 5 com situação nas cartas · 33,8% com os 10 maiores; os cinco casos em
+  cartões (nome, % do PL, selos, a frase da carta); depois os 57 em linhas de razão com cabeçalho de colunas.
+- **Ficha de crédito:** faixa com o código, chips (tipo, emissora, devedora) e três números (valor na DF,
+  vencimento informado, taxa); no computador, situação e instrumento em duas colunas.
+
+## 5. Medidas (Firefox, primeira tela e página inteira)
+
+| | Atual | X | Y |
+|---|---|---|---|
+| Altura da home 1366 / 375 (px) | 5.687 / 8.805 | 7.490 / 10.219 | 7.038 / 10.248 |
+| Altura de /devedores 1366 / 375 | 7.394 / 8.603 | 9.101 / 10.321 | 6.517 / 11.337 |
+| Altura da ficha de crédito 1366 / 375 | 3.230 / 6.039 | 4.385 / 6.936 | 4.244 / 7.072 |
+| Tamanhos de fonte distintos, home 1366 | 8 | 14 | 13 |
+| Tamanhos de fonte distintos, ficha 1366 | 7 | 11 | 10 |
+| Rolagem lateral, todas as páginas | 0 | 0 | 0 |
+| axe, 3 páginas × 1366 e 375 | 0 | 0 | 0 |
+| axe com todos os `<details>` abertos | — | 0 | 0 |
+
+axe-core (WCAG 2.0–2.2 A/AA e boas práticas), Firefox. Uma violação apareceu na primeira medição
+(`label-content-name-mismatch`, o nome do selo provável não começava pelo texto visível) e foi corrigida.
+`npm test` (238 testes) e `npm run build` passam.
+
+Os números de tamanhos de fonte sobem porque as seções de baixo da home continuam com a escala antiga (13/15 px) ao
+lado da nova (17/18, 28/32, 44/64). Na implementação, a escala nova substitui a antiga nos componentes.
+
+## 6. Trocas
+
+| | X, Manchete | Y, Dossiê |
+|---|---|---|
+| Primeira tela | Um número e uma frase; a lista começa no fim da tela | Três números de uma vez; a lista começa mais cedo no computador |
+| Densidade | Baixa: cada devedor ocupa ~140 px a 1366; /devedores fica 23% mais longa | Alta: ~75 px por devedor a 1366; /devedores fica 12% mais curta. No celular, vira a mesma pilha de X e fica a mais longa |
+| Fonte | +51 KB (Source Serif 4); o briefing reservava serifa para a marca | Nenhuma fonte nova |
+| Cor | Marinho quase só em links e barras; o destaque aparece mais | Faixa marinho grande no topo de cada página; o destaque compete menos com ela |
+| Celular | Número-chave de 44 px e o 1º devedor na primeira tela | A faixa ocupa ~410 px; os três números cabem, a lista começa logo abaixo |
+| Casos de crédito | Selo na linha do devedor | Selo na linha e cartões com a frase da carta em /devedores |
+
+## 7. Recomendação (fatos)
+
+Y, se o critério for chegar ao dossiê por devedor: já separa casos em cartões, mostra três números sem rolar, não
+acrescenta fonte e deixa /devedores mais curta no computador. X, se o critério for a maior mudança de leitura: é a
+mais diferente do site atual, com a pergunta e a resposta na primeira tela em tipografia de manchete, ao custo de
+páginas mais longas e de uma fonte a mais. As duas peças comuns (lista visual com selos, notas de fonte, ficha com
+cartões de situação e pares rótulo/valor) valem para qualquer uma.
+
+## 8. Ainda não feito
+
+- `/risco`, `/lookthrough` e as outras páginas recebem só os tokens (página branca, seções sem caixa, fonte
+  recolhida); a estrutura delas não mudou.
+- Os gráficos SVG das seções de baixo (concentração, divisão do PL, o que mudou) continuam com o texto de 12–15 px.
+- A ligação "devedora do CRA" ↔ devedor do relatório na ficha de crédito ainda não tem selo; a ficha mostra os quatro
+  registros do código.
+- Teste de teclado e leitor de tela só na direção escolhida.
