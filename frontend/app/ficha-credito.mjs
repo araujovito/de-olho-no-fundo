@@ -36,7 +36,7 @@ export const complementos = Object.freeze({
       Object.freeze({
         tipo: 'RECUPERACAO_JUDICIAL', data: FATO_OPEA.data, item: 'Fato relevante (IF CRA022007KK)',
         texto: 'A emissora informa que acompanha a recuperação judicial do Grupo Safras, processo nº ' +
-          '1007134-62.2025.8.11.0015, 4ª Vara Cível da Comarca de Sinop/MT, e que o administrador judicial reconheceu ' +
+          '1007134-62.2025.8.11.0015, 4ª Vara Cível da Comarca de Sinop/MT. Segundo ela, o administrador judicial reconheceu ' +
           'a extraconcursalidade do crédito da Opea em relação à Safras Agroindústria S.A., mantida a concursalidade ' +
           'em relação aos avalistas.',
         ...doFato,

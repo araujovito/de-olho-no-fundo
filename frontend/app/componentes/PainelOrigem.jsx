@@ -8,7 +8,8 @@ import { camposDaOrigem, linkDaOrigem } from './formato.mjs';
  *
  * origem: { documento, competencia, documentoId, pagina, linha, retangulo: {x0,y0,x1,y1}, caminhoXml, etapa,
  *           confianca, coletadoEm, sha256, url }
- * extras: [{ rotulo, valor, href, mono }] para o que só aquela tela tem (ex.: a CDA do fundo investido).
+ * extras: [{ rotulo, valor, href, mono, api }] para o que só aquela tela tem (ex.: a CDA do fundo investido); api:
+ *   texto que vem pronto da API (fica de fora da contagem de frases do script de leitura).
  */
 export default function PainelOrigem({ origem, rotulo = 'ver origem', descricao, extras = [] }) {
   const campos = [...camposDaOrigem(origem), ...extras.filter(e => e?.valor)];
@@ -20,7 +21,7 @@ export default function PainelOrigem({ origem, rotulo = 'ver origem', descricao,
     <div className="origem-corpo">
       <dl>{campos.map(c => <Fragment key={c.rotulo}>
         <dt>{c.rotulo}</dt>
-        <dd>{c.href ? <a href={c.href} target="_blank" rel="noreferrer">{c.mono ? <code>{c.valor}</code> : c.valor}</a>
+        <dd data-origem={c.api ? 'api' : undefined}>{c.href ? <a href={c.href} target="_blank" rel="noreferrer">{c.mono ? <code>{c.valor}</code> : c.valor}</a>
           : c.mono ? <code>{c.valor}</code> : c.valor}</dd>
       </Fragment>)}</dl>
       {href && <a className="abrir" href={href} target="_blank" rel="noreferrer">

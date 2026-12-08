@@ -48,7 +48,8 @@ export default function CreditoDocumentado({ codigo, busca, ordem, fichas }) {
       <h2 id="titulo-credito">Consulta de CRA por código</h2>
       <span className="data-base">Demonstração financeira · data-base <strong>{dia(inicial.dataBase)}</strong></span>
     </div>
-    <p className="muted">Recorte de {posicoesDocumentadas.length} títulos da demonstração financeira. Não atribui devedores às posições da CDA.
+    <p className="muted">Recorte de {posicoesDocumentadas.length} títulos da demonstração financeira. A data-base é o dia a
+      que os números da demonstração se referem. Não atribui devedores às posições da CDA.
       {' '}<a href="/credito">Fichas de todos os CRAs, CRIs e CPRs das demonstrações financeiras</a>, servidas pela API.</p>
     <form className="tools" method="get" action="/carteira#credito" role="search" aria-label="Consultar CRA por código">
       <div><label htmlFor="codigo-cra">Código do título</label>

@@ -22,8 +22,13 @@ export default async function PaginaHistorico() {
     asOf={[{ rotulo: 'Informe', valor: atual && mes(atual.competencia) }]}>
     <div className="produto">
       <p className="tipo">RURA11 · histórico patrimonial</p>
-      <h1>Patrimônio mês a mês<small>Informes mensais entregues à CVM, um ponto por mês</small></h1>
+      <h1>Patrimônio mês a mês<small>Informes mensais, entregues todo mês à Comissão de Valores Mobiliários (CVM): um ponto por
+        mês</small></h1>
     </div>
+    <p className="legenda">O Informe Mensal é o formulário que o fundo entrega todo mês. Traz o PL (patrimônio líquido),
+      a cota patrimonial (patrimônio dividido pelo número de cotas) e os cotistas. Cada ponto é uma competência, o mês a
+      que os números se referem. O RURA11 é um Fiagro (fundo do agronegócio). Até 05/2025, entregava o informe de FII (fundo
+      de investimento imobiliário), com o mesmo CNPJ, o número de registro na Receita Federal.</p>
     <p><a href="/#historico">Voltar à ficha do RURA11</a></p>
     <Historico estado={serieLonga.modo} serie={serieLonga.modo === 'api' ? serieLonga.dados : null} series={series} />
   </Moldura>;

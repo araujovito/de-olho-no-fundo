@@ -98,7 +98,8 @@ function Exercicio({ e, nome }) {
       </TabelaDados>
       <p className="legenda">Calculados pelo site com os números acima; um número ausente deixa o cálculo incompleto, nunca
         vira zero. Empréstimos e financiamentos incluem debêntures e a subconta de arrendamento, que as companhias não
-        preenchem todas do mesmo jeito: a dívida bruta não é comparável entre companhias sem olhar essa subconta.</p>
+        preenchem todas do mesmo jeito. Por isso, a dívida bruta não é comparável entre companhias sem olhar essa
+        subconta.</p>
     </>}
     {e.versoesEntregues?.length > 0 && <>
       <h3>Versões entregues</h3>
@@ -130,12 +131,16 @@ export default async function PaginaCompanhia({ params }) {
     asOf={recente ? [{ rotulo: 'DFP', valor: dataCurta(recente.dataReferencia) }] : undefined}>
     <div className="produto">
       <p className="tipo">Companhia aberta{c?.setorAtividade ? ' · ' + c.setorAtividade : ''}</p>
-      <h1>{c?.denominacaoSocial ?? 'Companhia aberta'}{cnpj && <small>CNPJ {cnpjFormatado(cnpj)}</small>}</h1>
+      <h1>{c?.denominacaoSocial ?? 'Companhia aberta'}{cnpj && <small>CNPJ (número de registro na Receita Federal){' '}
+        {cnpjFormatado(cnpj)}</small>}</h1>
       {c && <BotaoLista item={{ tipo: 'companhia', cnpj: c.cnpj, rotulo }} />}
       {recente && <p className="data-base">{pendente ? 'DFP mais recente com números no site' : 'DFP mais recente'}: exercício
         encerrado em <strong>{dataCurta(recente.dataReferencia)}</strong>, versão {recente.versao}, entregue
         em {dataCurta(recente.dataEntrega)}</p>}
     </div>
+    {/* Siglas da página explicadas antes do primeiro bloco (docs/ROTEIRO-leitura.md, Etapa 2) */}
+    <p className="legenda">Os números vêm das Demonstrações Financeiras Padronizadas (DFP), o balanço anual que a companhia
+      entrega à Comissão de Valores Mobiliários (CVM).</p>
     {pendente && <Aviso>A CVM já indexa uma DFP mais nova desta companhia: exercício encerrado
       em {dataCurta(pendente.dataReferencia)}, versão {pendente.versao}, entregue em {dataCurta(pendente.dataEntrega)}
       ({linkCvm(pendente.linkDocumento) ? <a href={pendente.linkDocumento} target="_blank" rel="noreferrer">documento {pendente.idDocumento} na CVM</a>

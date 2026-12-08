@@ -26,8 +26,13 @@ export default async function LivroDeDivergencias({ searchParams }) {
     asOf={[{ rotulo: 'CDA', valor: livro && competencia(livro.competencia) }]}>
     <div className="produto">
       <p className="tipo">RURA11 · livro de divergências</p>
-      <h1>Onde as fontes divergem<small>Relatório Gerencial da gestora × CDA entregue à CVM, trimestre a trimestre</small></h1>
+      <h1>Onde as fontes divergem<small>O relatório mensal da gestora ao lado da carteira declarada (CDA), trimestre a
+        trimestre</small></h1>
     </div>
+    <p className="legenda">O Relatório Gerencial, relatório mensal da gestora, nomeia os devedores. A CDA é entregue à
+      Comissão de Valores Mobiliários (CVM). O livro lista onde os dois não dizem a mesma coisa, com valores em % do PL
+      (patrimônio líquido), sem escolher um lado. Vários devedores do RURA11 são cotas de outros Fiagros (fundos do
+      agronegócio).</p>
     <p><a href="/#divergencias">Voltar à ficha do RURA11</a></p>
     {cdas.length > 1 && <form className="tools" method="get" action="/divergencias">
       <div><label htmlFor="competencia">Trimestre com CDA</label>

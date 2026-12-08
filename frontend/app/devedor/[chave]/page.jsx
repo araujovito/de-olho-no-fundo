@@ -81,13 +81,16 @@ export default async function LinhaDoTempo({ params }) {
       : 'Não foi possível consultar a linha do tempo agora.'}</Aviso> : <section className="secao" aria-labelledby="titulo-tempo">
       <div className="secao-cab"><h2 id="titulo-tempo">Mês a mês</h2>
         <span className="data-base">Relatórios Gerenciais aceitos · {itens.length ? intervalo({ de: itens[0].de, ate: itens.at(-1).ate }) : ''}</span></div>
-      <p className="muted">Valor e % do PL como impressos em cada Relatório Gerencial. Entrada e saída são as que a série de
+      <p className="muted">Exposição é quanto o fundo tem aplicado no devedor. Aqui, o valor e o % do PL (patrimônio líquido)
+        como impressos em cada Relatório Gerencial, relatório mensal da gestora. Entrada e saída são as que a série de
         relatórios aceitos mostra; mês sem relatório aceito aparece como tal, não como ausência.</p>
       <LinhaDoTempoDevedor {...linhaDoTempo(dados)} titulo={`${dados.nome}: % do PL mês a mês`}
         fonte={ultimo && <LinhaDeFonte documento="Relatório Gerencial" url={ultimo.relatorio?.url}
           id={ultimo.relatorio?.documentoId} competencia={ultimo.de} coletadoEm={ultimo.relatorio?.coletadoEm}
           proximo="o mês seguinte, um documento por mês (links de cada mês na tabela)" />} />
       <h3>Mês a mês, com a origem de cada número</h3>
+      <p className="legenda">Competência é o mês a que os números se referem. Provisão é o valor que o fundo separa porque pode
+        não receber tudo; o texto do relatório que a traz ainda não é extraído.</p>
       {dados.periodos?.map((p, n) => <p key={n} className="legenda">
         Período {n + 1}: {p.entradaObservada ? 'entrada em ' + competencia(p.entrada) + ' (fora do relatório em ' + competencia(p.ausenteAntesEm) + ')'
           : 'já estava no primeiro relatório lido (' + competencia(p.entrada) + ')'}; última presença em {competencia(p.ultimaPresenca)}

@@ -53,7 +53,7 @@ export default async function PaginaCompanhias({ searchParams }) {
     .filter(Boolean).sort().at(-1);
   return <Moldura atualizacao={coleta} pagina="companhias" secoes={[['#universo', 'Quem entra'], ['#lista', 'Companhias']]}>
     <div className="produto">
-      <p className="tipo">Companhias abertas · camada larga da DFP</p>
+      <p className="tipo">Companhias abertas · camada larga das Demonstrações Financeiras Padronizadas (DFP)</p>
       <h1>Companhias abertas<small>O universo coberto, com os números da DFP mais recente de cada uma</small></h1>
     </div>
     <section id="universo" className="secao" aria-labelledby="titulo-universo">
@@ -96,12 +96,12 @@ export default async function PaginaCompanhias({ searchParams }) {
             </tr></thead>
             <tbody>{linhas.map(item => <Linha key={item.companhia.cnpj} item={item} />)}</tbody>
           </TabelaDados>}
-        <p className="legenda">Valores em R$ milhões, com uma casa, só para leitura: o valor exato em reais, a conta, o
-          arquivo, a linha, a versão e a data de entrega de cada número estão na página da companhia. Cada linha mostra a
+        <p className="legenda">Valores em R$ milhões, com uma casa, só para leitura. A página da companhia traz o valor
+          exato em reais, a conta, o arquivo, a linha, a versão e a data de entrega de cada número. Cada linha mostra a
           versão vigente da DFP mais recente; o exercício nem sempre termina em dezembro. &quot;Não se aplica&quot;: o plano
           de contas de bancos e seguradoras não tem a conta (receita de venda e empréstimos e financiamentos). A dívida
-          líquida é um cálculo (empréstimos e financiamentos circulante e não circulante, menos caixa e equivalentes),
-          não uma linha da DFP; empréstimos e financiamentos incluem a subconta de arrendamento, que as companhias não
+          líquida é um cálculo, não uma linha da DFP: empréstimos e financiamentos circulante e não circulante, menos
+          caixa e equivalentes. Empréstimos e financiamentos incluem a subconta de arrendamento, que as companhias não
           preenchem todas do mesmo jeito. Patrimônio líquido e lucro incluem os acionistas não controladores. Não é
           recomendação de investimento.</p>
         <LinhaDeFonte documento="Cadastro e DFP de companhias abertas" origem="Portal de Dados Abertos da CVM"

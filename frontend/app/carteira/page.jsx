@@ -25,8 +25,14 @@ export default async function PaginaCarteira({ searchParams }) {
     asOf={[{ rotulo: 'CDA', valor: carteira.dados && mes(carteira.dados.competencia) }]}>
     <div className="produto">
       <p className="tipo">RURA11 · carteira</p>
-      <h1>Carteira na CDA<small>O que o fundo declara à CVM a cada trimestre, posição a posição</small></h1>
+      <h1>Carteira na CDA<small>A carteira declarada pelo fundo à Comissão de Valores Mobiliários (CVM) a cada trimestre,
+        posição a posição</small></h1>
     </div>
+    {/* Siglas e termos da tabela explicados antes dela (docs/ROTEIRO-leitura.md, Etapas 2 e 8) */}
+    <p className="legenda">Cada posição traz o emissor declarado, quem a CDA aponta como emissor do título, e o % do PL
+      (patrimônio líquido). Num CRA (certificado de recebíveis do agronegócio), o emissor é a securitizadora, empresa que
+      emite o título; não é o devedor. Há também CRI (certificado de recebíveis imobiliários) e CPR (cédula de produto
+      rural).</p>
     <p><a href="/#fontes">Voltar à ficha do RURA11</a></p>
     <Carteira carteira={carteira} busca={busca} ordem={ordem} codigo={codigo} />
     <CreditoDocumentado codigo={codigo} busca={busca} ordem={ordem} fichas={fichas} />

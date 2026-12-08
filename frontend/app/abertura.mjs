@@ -69,7 +69,7 @@ export const NOTA_21 = Object.freeze([
   { item: '21(b.1)', chave: 'josedomingoslot', nome: 'José Domingos Lot', vinculo: 'provavel',
     comoLiga: 'A DF identifica o devedor do CRA como pessoa física; a ligação ao nome do relatório vem do valor e da taxa (CDI + 5,00%).' },
   { item: '21(b.2)', chave: 'consentini', nome: 'Consentini', vinculo: 'provavel',
-    comoLiga: 'A DF identifica o devedor do CRA024002S4 como pessoa física; a ligação vem da taxa (CDI + 4,80%) e do histórico, e o valor da DF difere do relatório de 06/2026.' },
+    comoLiga: 'A DF identifica o devedor do CRA024002S4 como pessoa física. A ligação vem da taxa (CDI + 4,80%) e do histórico; o valor da DF difere do relatório de 06/2026.' },
   { item: '21(b.3)', chave: 'lermen', nome: 'Lermen', vinculo: 'provavel',
     comoLiga: 'A DF identifica o devedor do CRA como pessoa física; a ligação ao nome do relatório vem do valor e da taxa (CDI + 4,85%).' },
   { item: '21(b.4)', chave: 'copagri', nome: 'Copagri', vinculo: 'confirmado',
@@ -144,7 +144,7 @@ export function Analise({ exposicao, informe }) {
   if (!n) return null;
   const comp = competencia(n.competencia);
   return h('p', { className: 'resposta abertura-analise' },
-    `Em ${comp}, o Relatório Gerencial da gestora lista `, h(Numero, { n: n.devedores }), ' devedores. ',
+    `Em ${comp}, o Relatório Gerencial, relatório mensal da gestora, lista `, h(Numero, { n: n.devedores }), ' devedores. ',
     'Os 10 maiores somam ', h(Numero, { n: n.top10 }), ' do patrimônio líquido (', h(Sigla, { s: 'PL' }), ')',
     n.maior ? h(Fragment, null, '; o maior, ', h('a', { href: '/devedor/' + n.maior.chave }, n.maior.nome), ', tem ',
       h(Numero, { n: n.maior.pl }), '. ') : '. ',
@@ -266,20 +266,26 @@ export function textosDaNota(nota) {
     titulo: nota.mesmoMes ? `Posições de ${comp} e auditoria de ${df}: documentos diferentes`
       : `Posições de ${comp} e auditoria de ${df}: datas diferentes`,
     abertura: nota.mesmoMes
-      ? `O gráfico e a auditoria têm a mesma data-base, mas são documentos diferentes, publicados separadamente.`
-      : `O gráfico e a auditoria têm datas diferentes: as posições são de ${comp}; as demonstrações auditadas, de ${df}.`,
+      ? `O gráfico e a auditoria têm a mesma data-base, o dia a que os números se referem, mas são documentos diferentes, publicados separadamente.`
+      : `O gráfico e a auditoria têm datas diferentes: as posições são de ${comp}; as demonstrações auditadas, de ${df}.`
+        + ' Abaixo, cada fonte traz a sua data-base, a data a que os números se referem. O número do documento é o do'
+        + ' Fundos.NET, sistema em que os fundos publicam os documentos.',
     // Resumo sempre à vista (o resto da nota fica recolhido): as duas datas, a ressalva sobre cotas de fundos
-    // investidos, as provisões e o limite do que o site afirma, sem mudar o sentido do texto completo.
+    // investidos, as provisões e o limite do que o site afirma, sem mudar o sentido do texto completo. Três frases
+    // curtas (Etapa 4): a segunda frase antiga tinha 32 palavras, e a provisão ganhou a explicação de leigo (Etapa 8).
     resumo: nota.mesmoMes
       ? [`As posições do gráfico e as demonstrações financeiras (DF) auditadas têm a mesma data-base, ${comp}, mas são documentos diferentes.`,
-        'Nelas, o auditor ressalvou que faltou evidência para conferir o valor de cotas de fundos investidos, e a nota 21 registra provisões que o valor do relatório não desconta.']
+        'Nelas, o auditor ressalvou que faltou evidência para conferir o valor de cotas de fundos investidos.',
+        'A nota 21 registra provisões para o que o fundo pode não receber; o valor do relatório não as desconta.']
       : [`As posições do gráfico são de ${comp}; as demonstrações financeiras (DF) auditadas mais recentes são de ${df}: datas e documentos diferentes.`,
-        `Nelas, o auditor ressalvou que faltou evidência para conferir o valor de cotas de fundos investidos, e a nota 21 registra provisões; o site não presume que isso continuava valendo em ${comp}.`],
+        'Nelas, o auditor ressalvou que faltou evidência para conferir o valor de cotas de fundos investidos.',
+        `A nota 21 registra provisões para o que o fundo pode não receber; o site não presume que a ressalva e as provisões continuavam valendo em ${comp}.`],
     tituloDetalhe: 'Ler a nota completa: ressalva do auditor, provisões da nota 21 e as duas fontes',
     tituloRessalva: 'O relatório do auditor: opinião com ressalva',
     ressalva: `O auditor independente emitiu opinião com ressalva sobre as demonstrações de ${df}. A base é uma limitação`
       + ' de escopo: ele não obteve evidência de auditoria suficiente sobre a posição de dois grupos de fundos investidos'
-      + ` naquela data (${grupo(g1)}; e ${grupo(g2)}, ${g2.motivo}). Por isso, escreve que "${RESSALVA.citacao}"`
+      + ` naquela data. O primeiro grupo tem ${grupo(g1)}. O segundo tem ${grupo(g2)}: ${g2.motivo}.`
+      + ` Por isso, o auditor escreve que "${RESSALVA.citacao}"`
       + ' nesses investimentos. O relatório do auditor não tem parágrafo de ênfase nem outro principal assunto de auditoria.'
       + ' A ressalva trata do valor dessas cotas; não trata dos CRAs (certificados de recebíveis do agronegócio) nem das'
       + ' provisões da nota 21.',
@@ -288,8 +294,8 @@ export function textosDaNota(nota) {
       ? 'A ressalva diz que faltou evidência para conferir o valor dessas cotas; não diz que o valor estava errado.'
       : `A ressalva diz que faltou evidência para conferir o valor dessas cotas em ${df}; não diz que o valor estava errado. Este site não presume que a ressalva continuava valendo em ${comp}.`,
     tituloNota21: 'Provisões da nota 21',
-    nota21: `A nota 21 das demonstrações de ${df} registra provisões em cinco posições, identificadas pelo código do título.`
-      + ` Como cada uma aparece no relatório de ${comp}, pelo nome que a gestora usa (o selo diz como a DF liga o código a esse nome):`,
+    nota21: `A nota 21 das demonstrações de ${df} registra provisões em cinco posições, identificadas pelo código do título.`,
+    nota21Lista: `Abaixo, cada uma como aparece no relatório de ${comp}, pelo nome que a gestora usa. O selo diz como a DF liga o código a esse nome.`,
     // Primeira vez que o CDI aparece na home (nas taxas dos casos abaixo).
     cdi: 'Nas taxas, CDI é a taxa de juros de referência entre bancos; "CDI + 5,00%" é essa taxa mais 5 pontos percentuais ao ano.',
     limites: [
@@ -325,13 +331,14 @@ function Caso({ c, comp }) {
 /** Um grupo da ressalva: as cotas com o mesmo nome no relatório mostrado, cada %PL com a página da fonte. */
 function GrupoDaRessalva({ g, comp }) {
   const fora = Object.keys(g.chaves).length - g.cotas.length;
-  return h('li', { 'data-grupo': g.nome },
-    h('strong', null, g.nome), ` (${pct2.format(g.percentualPl)}% do PL em 30/06/2026): `,
-    g.cotas.length === 0
-      ? h('span', { className: 'num-ausente', 'data-numero': 'ausente' }, `nenhum com o mesmo nome em ${comp}`)
-      : g.cotas.map((c, i) => h(Fragment, { key: c.chave }, i > 0 ? '; ' : null, c.nome, ' ', h(Numero, { n: c.pl }),
-        c.vinculo === 'provavel' ? h(Fragment, null, ' ', h(Selo, { vinculo: c.vinculo })) : null)),
-    fora > 0 ? `. ${fora === 1 ? 'Um nome de junho não aparece' : fora + ' nomes de junho não aparecem'} no relatório de ${comp}.` : '.');
+  const cab = h(Fragment, null, h('strong', null, g.nome), ` (${pct2.format(g.percentualPl)}% do PL em 30/06/2026)`);
+  if (g.cotas.length === 0) return h('li', { 'data-grupo': g.nome }, cab, ': ',
+    h('span', { className: 'num-ausente', 'data-numero': 'ausente' }, `nenhum com o mesmo nome em ${comp}`), '.');
+  // Os nomes viram lista (Etapa 4 do roteiro): em linha, eram uma "frase" de 38 palavras separadas por ponto e vírgula.
+  return h('li', { 'data-grupo': g.nome }, cab,
+    fora > 0 ? `. ${fora === 1 ? 'Um nome de junho não aparece' : fora + ' nomes de junho não aparecem'} no relatório de ${comp}.` : ':',
+    h('ul', null, g.cotas.map(c => h('li', { key: c.chave }, c.nome, ' ', h(Numero, { n: c.pl }),
+      c.vinculo === 'provavel' ? h(Fragment, null, ' ', h(Selo, { vinculo: c.vinculo })) : null))));
 }
 
 /**
@@ -345,7 +352,7 @@ export function NotaAuditoria({ exposicao }) {
   const comp = competencia(nota.competencia);
   const link = (href, texto) => h('a', { href, target: '_blank', rel: 'noreferrer' }, texto);
   // Recolhível (docs/ROTEIRO-leitura.md, Etapa 1): no celular a nota aberta media 2.437 px, 22% da home, e empurrava as
-  // perguntas para baixo. À vista ficam o título, o resumo de duas frases e o limite da exposição; o texto completo,
+  // perguntas para baixo. À vista ficam o título, o resumo de três frases curtas e o limite da exposição; o texto completo,
   // sem mudança, fica no <details>, que funciona sem JavaScript e é alcançável pelo teclado.
   return h('aside', { className: 'nota-auditoria', id: 'auditoria', 'aria-labelledby': 'titulo-auditoria' },
     h('h2', { id: 'titulo-auditoria' }, t.titulo),
@@ -363,7 +370,8 @@ export function NotaAuditoria({ exposicao }) {
       h('p', { className: 'nota-limite' }, t.limiteRessalva)),
     h('div', { 'data-parte': 'nota21' },
       h('h3', null, t.tituloNota21),
-      h('p', null, t.nota21, ' ', link(nota.linkNota21, `Nota 21, pp. 61–62 (documento ${DF_JUNHO.documentoId})`)),
+      h('p', null, t.nota21, ' ', link(nota.linkNota21, `Nota 21, pp. 61–62 (documento ${DF_JUNHO.documentoId})`), '. ',
+        t.nota21Lista),
       h('p', { className: 'legenda' }, t.cdi),
       h('ul', { className: 'nota-casos' }, nota.casos.map(c => h(Caso, { key: c.chave, c, comp }))),
       h('p', { className: 'nota-limite' }, t.limites[0]))));
