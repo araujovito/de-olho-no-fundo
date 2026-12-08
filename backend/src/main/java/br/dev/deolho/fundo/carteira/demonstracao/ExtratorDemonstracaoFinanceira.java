@@ -162,6 +162,7 @@ public final class ExtratorDemonstracaoFinanceira {
                     notas.get(t.tipo() + "#" + t.numero())));
         verificacoes.addAll(tabelas.verificar(titulos));
         verificacoes.add(numeroUnicoPorTipo(titulos));
+        verificacoes.add(numeroPositivo(titulos));
         var semNota = titulos.stream()
                 .filter(t -> t.nota() == null)
                 .map(t -> t.tipo() + " " + t.numero())
@@ -175,6 +176,7 @@ public final class ExtratorDemonstracaoFinanceira {
         var provisoes = provisoes(corpo);
         verificacoes.add(tabelas.provisaoConfere(provisoes));
         verificacoes.add(itemDeProvisaoUnico(provisoes));
+        verificacoes.add(montanteNaoNegativo(provisoes));
         verificacoes.add(percentuaisNaFaixa(provisoes));
         return new DemonstracaoFinanceira(
                 cnpj == null ? null : cnpj.group(1).replaceAll("\\D", ""),
@@ -189,9 +191,11 @@ public final class ExtratorDemonstracaoFinanceira {
     // ------------------------------------------------------------------ o que o banco exige
 
     /*
-     * As três regras abaixo são as restrições do banco (V15) que a leitura pode violar: chave de df_titulo, chave de
-     * df_provisao e o percentual entre 0 e 100. Conferidas aqui, viram recusa registrada com o motivo, em vez de um erro
-     * de banco que desfaz a transação sem dizer o que estava errado na DF.
+     * As cinco regras abaixo são as restrições do banco (V15) que a leitura pode violar: chave de df_titulo e número
+     * maior que zero, chave de df_provisao e montante não negativo, e o percentual em (0, 100]. Conferidas aqui, viram
+     * recusa registrada com o motivo, em vez de um erro de banco que desfaz a transação sem dizer o que estava errado
+     * na DF. O montante hoje sai sempre sem sinal (o padrão lê só dígitos, sem os parênteses); a regra fica para que
+     * uma mudança na leitura não chegue ao banco como violação de restrição.
      */
 
     /** Tipo e número identificam a linha e ligam a nota: dois títulos com o mesmo par não têm como ser gravados. */
@@ -206,6 +210,32 @@ public final class ExtratorDemonstracaoFinanceira {
                 "numero-unico-por-tipo",
                 repetidos.isEmpty(),
                 repetidos.isEmpty() ? "um número por linha em cada tipo" : "repetidos: " + repetidos);
+    }
+
+    /** A coluna "N°" aceita até três dígitos, e "0" casa: o banco exige número maior que zero (df_titulo.numero). */
+    static Verificacao numeroPositivo(List<Titulo> titulos) {
+        var invalidos = titulos.stream()
+                .filter(t -> t.numero() <= 0)
+                .map(t -> t.tipo() + " " + t.numero() + " (" + t.codigo() + ")")
+                .toList();
+        return Verificacao.bloqueante(
+                "numero-positivo",
+                invalidos.isEmpty(),
+                invalidos.isEmpty() ? "todo número de linha maior que zero" : "número zero ou negativo: " + invalidos);
+    }
+
+    /** O montante do item de provisão é gravado em valor absoluto (df_provisao.total_mil >= 0). */
+    static Verificacao montanteNaoNegativo(List<Provisao> provisoes) {
+        var invalidos = provisoes.stream()
+                .filter(p -> p.totalMil() == null || p.totalMil().signum() < 0)
+                .map(p -> p.nota() + "(" + p.item() + "): " + p.totalMil())
+                .toList();
+        return Verificacao.bloqueante(
+                "montante-de-provisao",
+                invalidos.isEmpty(),
+                invalidos.isEmpty()
+                        ? "todo montante de provisão lido e não negativo"
+                        : "montante ausente ou negativo: " + invalidos);
     }
 
     /** Nota e letra identificam o item de provisão; um item repetido teria os subitens misturados. */
@@ -233,7 +263,7 @@ public final class ExtratorDemonstracaoFinanceira {
         return Verificacao.bloqueante(
                 "percentual-de-provisao",
                 fora.isEmpty(),
-                fora.isEmpty() ? "todo percentual impresso entre 0 e 100%" : "fora de (0, 100]: " + fora);
+                fora.isEmpty() ? "todo percentual impresso em (0, 100]" : "fora de (0, 100]: " + fora);
     }
 
     private static boolean foraDaFaixa(BigDecimal percentual) {

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import br.dev.deolho.fundo.carteira.Verificacao;
 import br.dev.deolho.fundo.carteira.demonstracao.ExtratorDemonstracaoFinanceira.Linha;
 import br.dev.deolho.fundo.carteira.relatorio.PalavraPdf;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -454,7 +455,55 @@ class ExtratorGeometriaTest {
         assertThat(ExtratorDemonstracaoFinanceira.percentuaisNaFaixa(dentro).aprovada())
                 .isTrue();
         assertThat(ExtratorDemonstracaoFinanceira.percentuaisNaFaixa(dentro).detalhe())
-                .isEqualTo("todo percentual impresso entre 0 e 100%");
+                .isEqualTo("todo percentual impresso em (0, 100]");
+    }
+
+    @Test
+    void numeroZeroNaLinhaRecusa() {
+        // "0" casa com a coluna N° (até três dígitos), mas df_titulo exige número maior que zero
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(titulo(70, "0", "CRA0000001A", "01/01/2030", "10", "20"))));
+        var v = regra(df, "numero-positivo");
+        assertThat(v.bloqueia()).isTrue();
+        assertThat(v.detalhe()).isEqualTo("número zero ou negativo: [CRA 0 (CRA0000001A)]");
+        var ok = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"))));
+        assertThat(regra(ok, "numero-positivo").aprovada()).isTrue();
+        assertThat(regra(ok, "numero-positivo").detalhe()).isEqualTo("todo número de linha maior que zero");
+    }
+
+    @Test
+    void montanteDeProvisaoNegativoOuAusenteRecusa() {
+        var lidas = provisoes("a) Provisão para perdas no montante de R$ (10)");
+        assertThat(lidas.getFirst().totalMil()).isEqualByComparingTo("10");
+        var ok = ExtratorDemonstracaoFinanceira.montanteNaoNegativo(lidas);
+        assertThat(ok.aprovada()).isTrue();
+        assertThat(ok.detalhe()).isEqualTo("todo montante de provisão lido e não negativo");
+        // a leitura de hoje nunca produz montante negativo; a regra protege a restrição do banco de uma mudança nela
+        var p = lidas.getFirst();
+        var negativo = new DemonstracaoFinanceira.Provisao(
+                p.nota(),
+                "b",
+                p.pagina(),
+                new BigDecimal("-10"),
+                p.texto(),
+                p.codigos(),
+                p.percentual(),
+                p.percentualImpresso(),
+                p.subitens());
+        var semMontante = new DemonstracaoFinanceira.Provisao(
+                p.nota(),
+                "c",
+                p.pagina(),
+                null,
+                p.texto(),
+                p.codigos(),
+                p.percentual(),
+                p.percentualImpresso(),
+                p.subitens());
+        var v = ExtratorDemonstracaoFinanceira.montanteNaoNegativo(List.of(p, negativo, semMontante));
+        assertThat(v.bloqueia()).isTrue();
+        assertThat(v.detalhe()).isEqualTo("montante ausente ou negativo: [21(b): -10, 21(c): null]");
     }
 
     @Test

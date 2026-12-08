@@ -129,7 +129,8 @@ As linhas 31 e 32 contam porque a célula de quatro linhas da Tecnomyl não pode
 - soma das linhas mais a provisão igual ao total impresso, por tabela e exercício (cada tabela com o próprio total;
   a segunda tabela de um tipo é `total-cra-2-<data>`). Uma tabela sem Total cujo cabeçalho se repete logo no início da
   página seguinte é a mesma tabela, qualquer que seja o tipo das linhas novas (uma tabela pode misturar CRA e CRI);
-- tipo e número únicos por linha, nota e letra únicas por item de provisão e percentual de provisão entre 0 e 100%.
+- tipo e número únicos por linha e número maior que zero; nota e letra únicas por item de provisão, montante de
+  provisão não negativo e percentual de provisão em (0, 100].
   São as restrições do banco que a leitura pode violar: conferidas antes, viram recusa com o motivo.
 
 Se ainda assim o banco recusar a gravação de uma DF por violar uma restrição que o extrator não confere, a importação
