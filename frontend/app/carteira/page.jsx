@@ -4,6 +4,7 @@
 import Moldura from '../moldura';
 import Carteira from '../secoes/carteira';
 import CreditoDocumentado from '../secoes/credito';
+import { consultar } from '../api.mjs';
 import { carregarCarteira, parametro } from '../carga.mjs';
 import { mes } from '../dados.mjs';
 import { metadados } from '../metadados.mjs';
@@ -19,7 +20,7 @@ export const metadata = metadados({
 export default async function PaginaCarteira({ searchParams }) {
   const p = (await searchParams) ?? {};
   const busca = parametro(p.busca).trim(), ordem = parametro(p.ordem, 'maior'), codigo = parametro(p.codigo, '', 32).trim();
-  const carteira = await carregarCarteira();
+  const [carteira, fichas] = await Promise.all([carregarCarteira(), consultar('/api/credito')]);
   return <Moldura pagina="carteira" secoes={[['#carteira', 'Posições na CDA'], ['#credito', 'Consulta de CRA']]}
     asOf={[{ rotulo: 'CDA', valor: carteira.dados && mes(carteira.dados.competencia) }]}>
     <div className="produto">
@@ -28,6 +29,6 @@ export default async function PaginaCarteira({ searchParams }) {
     </div>
     <p><a href="/#fontes">Voltar à ficha do RURA11</a></p>
     <Carteira carteira={carteira} busca={busca} ordem={ordem} codigo={codigo} />
-    <CreditoDocumentado codigo={codigo} busca={busca} ordem={ordem} />
+    <CreditoDocumentado codigo={codigo} busca={busca} ordem={ordem} fichas={fichas} />
   </Moldura>;
 }

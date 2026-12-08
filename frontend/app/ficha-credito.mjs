@@ -82,6 +82,23 @@ export function listaValida(l) {
     && l.titulos.every(t => CODIGO.test(t.codigo ?? '') && data(t.dataBase) && Number.isInteger(t.documentoId));
 }
 
+/**
+ * Para onde a consulta da carteira leva quem quer a ficha de um código. resposta: a de consultar('/api/credito').
+ * A ficha só existe para código que uma DF importada traz; sem a DF ela é 404. Então o link para /credito/{codigo}
+ * aparece só quando a lista confirma o código. Sem confirmação, o link vai para a lista, com o motivo:
+ *   - FICHA: a lista traz o código;
+ *   - SEM_FICHA: a lista respondeu e não traz o código (DF não importada ou código fora dela);
+ *   - NAO_CONFIRMADA: a lista não pôde ser consultada (sem API, erro ou resposta fora do formato).
+ */
+export function linkDaFicha(codigo, resposta) {
+  const lista = resposta?.modo === 'api' && listaValida(resposta.dados) ? resposta.dados
+    : resposta?.modo === 'ausente' ? { titulos: [] } : null;
+  if (!lista) return { estado: 'NAO_CONFIRMADA', href: '/credito' };
+  return lista.titulos.some(t => t.codigo === codigo)
+    ? { estado: 'FICHA', href: '/credito/' + codigo }
+    : { estado: 'SEM_FICHA', href: '/credito' };
+}
+
 /** Ficha da página: a resposta da API, as DFs da mais recente para a mais antiga, e o complemento do código. */
 export function montarFicha(api) {
   const demonstracoes = [...api.demonstracoes].sort((a, b) => b.dataBase.localeCompare(a.dataBase));
