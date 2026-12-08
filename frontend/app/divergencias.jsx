@@ -49,8 +49,8 @@ export default function Divergencias({ estado, livro, competenciaExposicao, plMi
       : estado === 'ausente' ? 'Não há conciliação com CDA para comparar as fontes até esta competência.'
         : 'Não foi possível consultar o livro de divergências agora.'}</Aviso> : <>
       <p className="resposta"><strong className="num-resposta">{livro.divergencias.length} {livro.divergencias.length === 1 ? 'entrada' : 'entradas'}</strong>{' '}
-        no livro de {competencia(livro.competencia)}, em que o relatório da gestora e a CDA entregue à CVM não dizem a mesma
-        coisa{tipos.length ? ': ' + tipos.map(([t, n]) => tipoCurto(t) + ' (' + n + ')').join('; ') : ''}.</p>
+        no livro de {competencia(livro.competencia)}: casos em que o relatório da gestora e a CDA entregue à CVM não dizem a
+        mesma coisa.{tipos.length ? ' Por tipo: ' + tipos.map(([t, n]) => tipoCurto(t) + ' (' + n + ')').join('; ') + '.' : ''}</p>
       {completo && livro.aviso && <p className="muted">{livro.aviso}</p>}
       {competenciaExposicao && competenciaExposicao !== livro.competencia && <p className="muted">Este livro é do trimestre
         de {competencia(livro.competencia)}, o último com CDA; as linhas do relatório de {competencia(competenciaExposicao)}{' '}
@@ -69,7 +69,9 @@ export default function Divergencias({ estado, livro, competenciaExposicao, plMi
       {completo && <>
       <h3>O livro inteiro</h3>
       <p className="legenda">Cada entrada mostra o que o relatório informa e o que a CDA informa, com a linha e o nó do
-        XML. O texto não diz qual lado está certo.</p>
+        XML. O texto não diz qual lado está certo. Nas taxas, CDI é a taxa de juros de referência entre bancos. O emissor
+        é a securitizadora, empresa que emite o título, ou o fundo investido, identificado pelo CNPJ, o número de registro
+        na Receita Federal.</p>
       <div className="divergencias">
         {livro.divergencias.map(d => <details key={d.ordem} id={'divergencia-' + d.ordem} className="divergencia">
           <summary><span className="tipo-div">{tipoDivergencia(d.tipo)}:</span>{' '}
