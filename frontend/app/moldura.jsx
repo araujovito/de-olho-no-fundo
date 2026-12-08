@@ -48,16 +48,18 @@ function Rodape({ idioma, atualizacao }) {
  * asOf: [{ rotulo, valor }] datas das bases mostradas; atualizacao: data da coleta mais recente (dd/mm/aaaa);
  * idioma: 'pt' (padrão) ou 'en' (página de case em inglês: navegação, rodapé e lang do conteúdo).
  */
-export default function Moldura({ children, atualizacao, pagina, secoes, asOf, idioma = 'pt' }) {
+export default function Moldura({ children, atualizacao, pagina, secoes, asOf, idioma = 'pt', direcao = null }) {
   const en = idioma === 'en';
   const r = ROTULOS[en ? 'en' : 'pt'];
   const conteudo = <main className={secoes?.length ? 'conteudo' : 'shell conteudo'} id="conteudo" tabIndex={-1}
     lang={en ? 'en' : undefined}><DatasDasBases asOf={asOf} idioma={idioma} />{children}</main>;
-  return <>
+  // direcao: 'x' | 'y' nas páginas que mudam de estrutura (app/ousado); marca o bloco para o CSS mesmo sem JavaScript.
+  const corpo = <>
     <a className="skip" href="#conteudo" lang={en ? 'en' : undefined}>{r.pular}</a>
     <Cabecalho pagina={pagina} idioma={idioma} />
     {secoes?.length ? <div className="shell-largo com-indice" lang={en ? 'en' : undefined}>
       <IndiceDaPagina secoes={secoes} rotulo={r.nestaPagina} />{conteudo}</div> : conteudo}
     <Rodape idioma={idioma} atualizacao={atualizacao} />
   </>;
+  return direcao ? <div className="direcao" data-direcao={direcao}>{corpo}</div> : corpo;
 }
