@@ -157,6 +157,29 @@ O que fica para o dono decidir antes de publicar:
 
 O painel `/risco` cita poucos valores da Pink Sheet (Commodity Markets Outlook, Banco Mundial): ureia, DAP e Brent, com a página do PDF. O catálogo de dados do Banco Mundial declara **Creative Commons Attribution 4.0** para os conjuntos de preços de commodities ([Commodity Prices – History and Projections](https://datacatalog.worldbank.org/search/dataset/0038238/commodity-prices-history-and-projections), consultado em 06/12/2026; o espelho do conjunto "Commodity Markets" também lista cc-by). O PDF mensal da Pink Sheet não traz aviso de licença próprio; vale a do conjunto. A CC BY exige atribuição e a indicação da licença: a página escreve "Banco Mundial, licença CC BY 4.0" ao lado do link do documento. Nenhum arquivo do Banco Mundial é guardado no repositório.
 
+## Fatores externos | licenças conferidas em 07/12/2026
+
+Séries importadas por `./scripts/importar-fatores.sh` ([fatores-externos.md](fatores-externos.md)). Cada documento
+guardado leva a licença na tabela `fator_documento`, e a API a devolve com cada ponto. Não é parecer jurídico: é o que
+cada fonte declara e o que o projeto faz com ela.
+
+| Fonte | O que a fonte declara | Uso no projeto | Atribuição |
+|---|---|---|---|
+| NOAA Climate Prediction Center: `oni.ascii.txt`, `RONI.ascii.txt`, página "Official NOAA CPC ENSO Probabilities" | O [aviso do National Weather Service](https://www.weather.gov/disclaimer) declara a informação das páginas do NWS em domínio público, de uso livre para qualquer fim lícito, desde que não se reivindique autoria, não se sugira endosso da NOAA/NWS e não se apresente conteúdo modificado como material oficial. | Anomalia e probabilidades como publicadas; a condição (El Niño/Neutro/La Niña) é calculada aqui pelo limiar oficial e identificada como tal. | "Fonte: NOAA Climate Prediction Center", com o link do arquivo. |
+| Banco Mundial, `CMO-Historical-Data-Monthly.xlsx` (Pink Sheet) | CC BY 4.0, a licença do conjunto (seção anterior). | Oito preços mensais, unidade e especificação como impressas; o arquivo não vai para o Git (o recorte dos testes vai, com atribuição). | "Banco Mundial, Commodity Price Data (The Pink Sheet), CC BY 4.0", com o link. |
+| ANP, Série Histórica de Preços de Combustíveis | A página publica os CSVs como "dados abertos". O rodapé do portal gov.br declara CC BY-ND 3.0 para "todo o conteúdo deste site"; os dados abertos do Executivo federal seguem o [Decreto 8.777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm), que os define como de "livre utilização, consumo ou cruzamento, limitando-se a creditar a autoria ou a fonte" (art. 2º, III). A ficha do conjunto no dados.gov.br não foi lida: a API exige login (401). | Média mensal por UF calculada aqui a partir das coletas (é uma derivação), com o número de coletas e o link de cada arquivo. Lida sob o Decreto, que é a regra específica dos dados abertos. | "Fonte: ANP, Série Histórica de Preços de Combustíveis; média calculada pelo projeto". |
+| Conab, Portal de Informações Agropecuárias, `LevantamentoGraos.txt` | A [página de dados abertos da Conab](https://www.gov.br/conab/pt-br/acesso-a-informacao/dados-abertos) informa que a Conab "não está no escopo" do Decreto 8.777/2016. A única licença declarada é a do rodapé do site: CC BY-ND 3.0 (atribuição, sem derivações). O Portal de Informações não mostra termo próprio (o link "termo de uso" leva à página inicial). | Valores como impressos, sem conta (área, produção, produtividade), só o levantamento mais recente de cada ano. A seleção de linhas e o recorte por UF/cultura não alteram nenhum número. O calendário de plantio, só em PDF, **não** foi transcrito: seria uma derivação. | "Fonte: Conab, Acompanhamento da Safra Brasileira de Grãos, CC BY-ND 3.0", com o link. |
+
+Ficam para o dono decidir antes de publicar a página que use estas séries:
+
+1. **Conab e CC BY-ND.** A leitura acima (valores como impressos, sem conta) é a mais restrita das possíveis. Se a
+   página quiser somar UFs, calcular variação entre safras ou cruzar com a carteira num número novo, isso é derivação:
+   pedir autorização à Conab ou deixar a conta para o leitor.
+2. **ANP.** Se a ficha do dados.gov.br declarar outra licença, ela prevalece sobre a leitura pelo Decreto.
+3. **Fontes descartadas.** A B3 veda a redistribuição de preços (seção seguinte); o Cepea (preços agrícolas no Brasil)
+   ficou de fora pelo mesmo critério, sem conferência própria da licença. O INMET não
+   publica o ENSO em formato de dados (lacuna em [fatores-externos.md](fatores-externos.md#lacunas)).
+
 ## Preço de bolsa | licença consultada em 05/12/2026 (Fase 6)
 
 Pergunta: o fechamento diário das cotas (RURA11 e outros Fiagros) pode ser republicado num site público e gratuito?

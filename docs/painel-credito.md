@@ -15,6 +15,8 @@ Quatro cenários com nove exposições selecionadas (carta de outubro, p. 11): s
 
 A Pink Sheet de 02/12/2026 traz valores observados de outubro e novembro de 2026 em USD (Brent na p. 1; ureia e DAP na p. 2, com a especificação impressa no documento). Não projetamos esses valores para o custo da empresa. A série ANP é referenciada para conferência de diesel local, sem transcrever preço não verificado. Para a próxima camada, versionar séries, introduzir chuva observada e calendário de cada cultura, e testar sensibilidade a custo/receita só quando houver dados de operação, travas e repasse. A informação disponível não permite regressão de inadimplência.
 
+**Séries importadas (07/12/2026).** ENSO (ONI, RONI e a previsão de probabilidades do CPC), oito preços da Pink Sheet, diesel S10 médio por UF (ANP) e safra por UF e cultura (Conab) passaram a ser importados com a fonte, a licença e o SHA-256 de cada arquivo, e servidos em `/api/fatores` ([fatores-externos.md](fatores-externos.md)). A página ainda usa os valores digitados; trocar pela API é trabalho do frontend. As séries não presumem impacto: ligar um fator a um devedor continua exigindo a evidência descrita acima. O calendário de plantio da Conab ficou como lacuna (só em PDF).
+
 ## Conferência das transcrições (06/12/2026)
 
 Antes de juntar ao `main`, os números e fatos transcritos foram conferidos contra os documentos:
