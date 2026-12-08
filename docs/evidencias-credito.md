@@ -126,7 +126,8 @@ As linhas 31 e 32 contam porque a célula de quatro linhas da Tecnomyl não pode
 - código legível e único por linha;
 - data em cada linha;
 - cada ano do cabeçalho igual à data-base ou ao comparativo;
-- soma das linhas mais a provisão igual ao total impresso, por tipo e exercício;
+- soma das linhas mais a provisão igual ao total impresso, por tabela e exercício (cada tabela com o próprio total;
+  a segunda tabela de um tipo é `total-cra-2-<data>`; a que continua na página seguinte sem Total é a mesma tabela);
 - tipo e número únicos por linha, nota e letra únicas por item de provisão e percentual de provisão entre 0 e 100%.
   São as restrições do banco que a leitura pode violar: conferidas antes, viram recusa com o motivo.
 

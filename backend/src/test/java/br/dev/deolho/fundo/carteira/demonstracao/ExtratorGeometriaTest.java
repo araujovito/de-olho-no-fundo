@@ -283,6 +283,55 @@ class ExtratorGeometriaTest {
     }
 
     @Test
+    void duasTabelasDoMesmoTipoConferemCadaUmaComOProprioTotal() {
+        // duas tabelas de CRA (por exemplo, em notas diferentes), cada uma com o seu Total
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"),
+                        linha(1, 80, 30, "Provisão para perdas"),
+                        List.of(new PalavraPdf("(4)", 1, 0, 465, 480, 72, 80, F)),
+                        total(90, "6", "20"),
+                        cabecalho(110),
+                        titulo(120, "2", "CRA0000002A", "01/01/2031", "300", "400"),
+                        titulo(130, "3", "CRA0000003A", "01/01/2032", "5", "6"),
+                        total(140, "305", "406"))));
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 10 + provisão -4 = 6; total impresso 6 (R$ mil)");
+        assertThat(regra(df, "total-cra-2025-06-30").detalhe())
+                .isEqualTo("soma das linhas 20 = 20; total impresso 20 (R$ mil)");
+        // a provisão da primeira tabela não entra na conta da segunda
+        assertThat(regra(df, "total-cra-2-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 305 = 305; total impresso 305 (R$ mil)");
+        assertThat(regra(df, "total-cra-2-2025-06-30").aprovada()).isTrue();
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+        assertThat(regra(df, "provisao-da-tabela-na-nota").detalhe())
+                .isEqualTo("provisão da tabela sem item de mesmo montante na nota: [CRA -4]");
+    }
+
+    @Test
+    void tabelaQueContinuaSemTotalEhUmaSoComATabelaQueFecha() {
+        // a primeira parte não tem Total: o da segunda parte soma as duas (como a tabela de CRA da DF oficial)
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"),
+                        cabecalho(90),
+                        titulo(100, "2", "CRA0000002A", "01/01/2031", "300", "400"),
+                        total(110, "310", "420"),
+                        cabecalho(130),
+                        titulo("CPR", 140, "1", "CPR0000003A", "01/01/2032", "5", "6"),
+                        cabecalho(160),
+                        titulo(170, "3", "CRA0000004A", "01/01/2033", "7", "8"),
+                        total(180, "7", "8"))));
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 310 = 310; total impresso 310 (R$ mil)");
+        // o CPR sem Total não é conferido, e o CRA depois dele é outra tabela, com o próprio total
+        assertThat(df.verificacoes()).noneMatch(v -> v.regra().startsWith("total-cpr"));
+        assertThat(regra(df, "total-cra-2-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 7 = 7; total impresso 7 (R$ mil)");
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+    }
+
+    @Test
     void fechamentoParaNoPrimeiroTotalNoCabecalhoNoRodapeOuNaPagina() {
         var corpo = new ArrayList<Linha>();
         corpo.add(new Linha(1, 10, linha(1, 10, 30, "Provisão para perdas")));

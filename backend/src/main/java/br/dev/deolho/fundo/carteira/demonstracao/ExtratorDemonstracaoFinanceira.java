@@ -38,8 +38,8 @@ import java.util.regex.Pattern;
  * </ol>
  *
  * <p>O texto vem do {@link LeitorPalavrasPdf}, na ordem do conteúdo e com a posição de cada palavra. O extrator não
- * corrige grafia, não rateia agregados e não completa o que a DF não imprime. A tabela de cada tipo é conferida contra
- * a linha de total da própria DF; se não fecha, a leitura é recusada.
+ * corrige grafia, não rateia agregados e não completa o que a DF não imprime. Cada tabela é conferida contra a linha
+ * de total dela na própria DF; se não fecha, a leitura é recusada.
  */
 public final class ExtratorDemonstracaoFinanceira {
     private static final Pattern NUMERO_LINHA = Pattern.compile("\\d{1,3}");
@@ -512,15 +512,31 @@ public final class ExtratorDemonstracaoFinanceira {
             List<Valor> valores,
             Retangulo origem) {}
 
-    /** As tabelas de composição da carteira do documento inteiro, com as linhas de provisão e de total de cada tipo. */
+    /**
+     * Uma tabela de composição da carteira, do cabeçalho até a linha "Total" que a fecha: as linhas lidas, a linha
+     * "Provisão para perdas" e o total impressos, por exercício. Uma tabela que continua na página seguinte (cabeçalho
+     * repetido, sem Total na primeira parte) é um quadro só, porque o Total da última parte soma as duas.
+     */
+    static final class Quadro {
+        final TipoTitulo tipo;
+        final List<Lida> linhas = new ArrayList<>();
+        final Map<LocalDate, BigDecimal> provisao = new TreeMap<>();
+        final Map<LocalDate, BigDecimal> total = new TreeMap<>();
+        boolean fechado;
+
+        Quadro(TipoTitulo tipo) {
+            this.tipo = tipo;
+        }
+    }
+
+    /** As tabelas de composição da carteira do documento inteiro, cada uma com a sua provisão e o seu total. */
     static final class Tabelas {
         private final LocalDate base;
         private final LocalDate anterior;
         final List<Lida> titulos = new ArrayList<>();
-        /** Por tipo, a soma impressa em cada linha "Total" e o valor da linha "Provisão para perdas". */
-        final Map<TipoTitulo, Map<LocalDate, BigDecimal>> totais = new EnumMap<>(TipoTitulo.class);
+        /** Na ordem do documento. O total de cada tabela é conferido só com as linhas dela. */
+        final List<Quadro> quadros = new ArrayList<>();
 
-        final Map<TipoTitulo, Map<LocalDate, BigDecimal>> provisao = new EnumMap<>(TipoTitulo.class);
         final List<String> anosSemExercicio = new ArrayList<>();
 
         Tabelas(LocalDate base, LocalDate anterior) {
@@ -653,6 +669,7 @@ public final class ExtratorDemonstracaoFinanceira {
                 for (var p : devedores.get(k)) r = r.unir(p.retangulo());
                 retangulos.add(r);
             }
+            var lidas = new ArrayList<Lida>();
             for (int k = 0; k < ancoras.size(); k++) {
                 var a = ancoras.get(k);
                 var palavras = a.palavras();
@@ -676,7 +693,7 @@ public final class ExtratorDemonstracaoFinanceira {
                 for (int j = 0; j < anos.size(); j++)
                     if (exercicios.get(j) != null && celulas.get(j) != null)
                         valores.add(new Valor(exercicios.get(j), valorMil(celulas.get(j)), celulas.get(j)));
-                titulos.add(new Lida(
+                lidas.add(new Lida(
                         tipos.get(k),
                         secao,
                         numero,
@@ -688,20 +705,30 @@ public final class ExtratorDemonstracaoFinanceira {
                         valores,
                         retangulos.get(k)));
             }
-            var tipo = tipos.getFirst();
+            titulos.addAll(lidas);
+            var quadro = quadro(tipos.getFirst());
+            quadro.linhas.addAll(lidas);
             for (var l : fechamento) {
                 var primeira = l.primeira().texto();
-                Map<TipoTitulo, Map<LocalDate, BigDecimal>> destino =
-                        primeira.equals("Provisão") ? provisao : primeira.equalsIgnoreCase("Total") ? totais : null;
+                boolean total = primeira.equalsIgnoreCase("Total");
+                var destino = primeira.equals("Provisão") ? quadro.provisao : total ? quadro.total : null;
                 if (destino == null) continue;
+                quadro.fechado |= total;
                 var celulas = valores(l, vencimento, anos);
                 for (int j = 0; j < anos.size(); j++)
                     if (exercicios.get(j) != null
                             && celulas.get(j) != null
-                            && !celulas.get(j).equals("-"))
-                        destino.computeIfAbsent(tipo, t -> new TreeMap<>())
-                                .put(exercicios.get(j), valorMil(celulas.get(j)));
+                            && !celulas.get(j).equals("-")) destino.put(exercicios.get(j), valorMil(celulas.get(j)));
             }
+        }
+
+        /** O quadro aberto do mesmo tipo (a tabela continua) ou um novo. */
+        private Quadro quadro(TipoTitulo tipo) {
+            var ultimo = quadros.isEmpty() ? null : quadros.getLast();
+            if (ultimo != null && ultimo.tipo == tipo && !ultimo.fechado) return ultimo;
+            var novo = new Quadro(tipo);
+            quadros.add(novo);
+            return novo;
         }
 
         /** As células de valor da linha, uma por coluna de ano (nula se a coluna está vazia). */
@@ -826,18 +853,23 @@ public final class ExtratorDemonstracaoFinanceira {
                     anosSemExercicio.isEmpty()
                             ? "cada ano do cabeçalho é a data-base ou o comparativo"
                             : "anos sem data-base correspondente: " + anosSemExercicio));
-            for (var e : totais.entrySet()) {
-                var tipo = e.getKey();
-                for (var t : e.getValue().entrySet()) {
-                    var soma = lidos.stream()
-                            .filter(x -> x.tipo() == tipo)
-                            .map(x -> x.valor(t.getKey()).map(Valor::valorMil).orElse(null))
-                            .filter(Objects::nonNull)
+            // Cada tabela contra o próprio total. A primeira de cada tipo é "total-cra-<data>"; a segunda tabela de CRA
+            // vira "total-cra-2-<data>", e assim por diante, porque a regra é única por documento.
+            var ordem = new EnumMap<TipoTitulo, Integer>(TipoTitulo.class);
+            for (var q : quadros) {
+                if (q.total.isEmpty()) continue;
+                int n = ordem.merge(q.tipo, 1, Integer::sum);
+                var nome = "total-" + q.tipo.name().toLowerCase(Locale.ROOT) + (n == 1 ? "" : "-" + n) + "-";
+                for (var t : q.total.entrySet()) {
+                    var soma = q.linhas.stream()
+                            .flatMap(x -> x.valores().stream())
+                            .filter(v -> v.exercicio().equals(t.getKey()) && v.valorMil() != null)
+                            .map(Valor::valorMil)
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
-                    var pdd = provisao.getOrDefault(tipo, Map.of()).getOrDefault(t.getKey(), BigDecimal.ZERO);
+                    var pdd = q.provisao.getOrDefault(t.getKey(), BigDecimal.ZERO);
                     var calculado = soma.add(pdd);
                     verificacoes.add(Verificacao.bloqueante(
-                            "total-" + tipo.name().toLowerCase(Locale.ROOT) + "-" + t.getKey(),
+                            nome + t.getKey(),
                             calculado.compareTo(t.getValue()) == 0,
                             "soma das linhas " + soma.toPlainString()
                                     + (pdd.signum() == 0 ? "" : " + provisão " + pdd.toPlainString())
@@ -851,11 +883,11 @@ public final class ExtratorDemonstracaoFinanceira {
         /** A provisão impressa na tabela de cada tipo é o montante de um item da nota de provisões. */
         Verificacao provisaoConfere(List<Provisao> provisoes) {
             var semItem = new ArrayList<String>();
-            for (var e : provisao.entrySet()) {
-                var valor = e.getValue().get(base);
+            for (var q : quadros) {
+                var valor = base == null ? null : q.provisao.get(base);
                 if (valor == null) continue;
                 boolean achou = provisoes.stream().anyMatch(p -> p.totalMil().compareTo(valor.abs()) == 0);
-                if (!achou) semItem.add(e.getKey() + " " + valor.toPlainString());
+                if (!achou) semItem.add(q.tipo + " " + valor.toPlainString());
             }
             return Verificacao.informativa(
                     "provisao-da-tabela-na-nota",
