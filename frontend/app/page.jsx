@@ -21,6 +21,10 @@ import { carregarCarteira, carregarDevedores, carregarInformes, parametro } from
 import { metadados } from './metadados.mjs';
 import { Sigla } from './glossario.mjs';
 import { FUNDOS_COBERTOS } from './minha-lista.mjs';
+import { direcaoDaPagina } from './ousado/direcao.mjs';
+import { AberturaX, AberturaY } from './ousado/home';
+import { ListaDeNotas, criarNotas } from './ousado/pecas';
+import { selosPorDevedor } from './ousado/situacao.mjs';
 
 const RURA11 = FUNDOS_COBERTOS.find(f => f.rotulo === 'RURA11');
 
@@ -33,7 +37,9 @@ export const metadata = metadados({
 });
 
 export default async function Fundo({ searchParams }) {
-  const pedida = parametro((await searchParams)?.competencia, null, 7);
+  const parametros = await searchParams;
+  const pedida = parametro(parametros?.competencia, null, 7);
+  const direcao = await direcaoDaPagina(parametros);
   const [{ series, modo }, carteira, devedores, serieLonga] = await Promise.all([
     carregarInformes(), carregarCarteira(), carregarDevedores(pedida),
     consultar('/api/fundos/rura11/serie-longa')]);
@@ -50,7 +56,14 @@ export default async function Fundo({ searchParams }) {
   const estadoLivro = devedores.livro?.modo ?? devedores.estado;
   // Só o que os componentes de cliente usam atravessa para o navegador (payload RSC): Posicao recebe a cota, os cinco
   // maiores (chave, nome, %PL) e a parcela não detalhada, nunca a exposição inteira.
-  return <Moldura atualizacao={atualizacao} pagina="ficha" secoes={secoes}>
+  const item = { tipo: RURA11.tipo, cnpj: RURA11.cnpj, rotulo: RURA11.rotulo };
+  const notas = criarNotas();
+  const Abertura = direcao === 'x' ? AberturaX : direcao === 'y' ? AberturaY : null;
+  const ousada = Abertura && exposicao;
+  return <Moldura atualizacao={atualizacao} pagina="ficha" direcao={ousada ? direcao : null} secoes={ousada
+    ? [['#panorama', 'Quem deve'], ...secoes.filter(([h]) => h !== '#devedores'), ['#notas', 'Notas de fonte']] : secoes}>
+    {ousada ? <Abertura exposicao={exposicao} informe={atual} modoInforme={modo} livro={livro} selos={selosPorDevedor()}
+      notas={notas} meses={devedores.meses} selecionada={devedores.selecionada} item={item} /> : <>
     <section id="panorama" className="produto" aria-labelledby="titulo-panorama">
       <p className="tipo"><Sigla s="Fiagro" />: fundo do agronegócio com cotas em bolsa</p>
       <h1 id="titulo-panorama">RURA11<small>Itaú Asset Rural Fiagro</small></h1>
@@ -80,7 +93,7 @@ export default async function Fundo({ searchParams }) {
         documentos oficiais declaram, com a fonte; não dá nota de risco e não mostra preço de bolsa.</p>
     </section>
     <Devedores estado={devedores.estado} exposicao={exposicao} livro={livro}
-      meses={devedores.meses} selecionada={devedores.selecionada} sparklines={null} grafico={false} />
+      meses={devedores.meses} selecionada={devedores.selecionada} sparklines={null} grafico={false} /></>}
     <Concentracao estado={devedores.estado} exposicao={exposicao} />
     <ComoOPlSeDivide estado={devedores.ltDevedores?.modo ?? devedores.estado} lt={lt} />
     <OQueMudouSecao estado={devedores.estado} antes={devedores.comparar?.antes} depois={devedores.comparar?.depois} />
@@ -95,5 +108,6 @@ export default async function Fundo({ searchParams }) {
       relatorio={exposicao ? { competencia: exposicao.competencia, url: exposicao.relatorio?.url } : null}
       naoDetalhado={ltResumo?.indiretaNaoDetalhada
         ? { percentualDoPl: ltResumo.indiretaNaoDetalhada.percentualDoPl, competencia: ltResumo.competencia } : null} />
+    {ousada && <ListaDeNotas notas={notas} titulo="Notas de fonte" />}
   </Moldura>;
 }

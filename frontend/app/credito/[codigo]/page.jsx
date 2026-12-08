@@ -14,6 +14,9 @@ import { codigoValido, fatos, fichaValida, historico, hojeEmBrasilia, inadimplen
   montarFicha, normalizarCodigo, NOTA_NAO_LOCALIZADA, provisaoAtribuivel, vencimento } from '../../ficha-credito.mjs';
 import { metadados } from '../../metadados.mjs';
 import { alertasDoCodigo } from '../../alertas.mjs';
+import { direcaoDaPagina } from '../../ousado/direcao.mjs';
+import { CreditoX, CreditoY } from '../../ousado/credito';
+import { criarNotas } from '../../ousado/pecas';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +27,7 @@ export async function generateMetadata({ params }) {
     caminho: '/credito/' + encodeURIComponent(codigo) });
 }
 
-export default async function FichaDeCredito({ params }) {
+export default async function FichaDeCredito({ params, searchParams }) {
   const codigo = normalizarCodigo((await params).codigo);
   if (!codigoValido(codigo)) notFound();
   const resposta = await consultar('/api/credito/' + codigo);
@@ -50,6 +53,15 @@ export default async function FichaDeCredito({ params }) {
   const daDf = { fonte: linha.fonte };
   const chave = ficha.relatorio[0]?.chave;
   const alertas = alertasDoCodigo(await consultar('/api/alertas?codigo=' + encodeURIComponent(ficha.codigo)), ficha.codigo);
+  const direcao = await direcaoDaPagina(await searchParams);
+  if (direcao) {
+    const Variante = direcao === 'x' ? CreditoX : CreditoY;
+    return <Moldura direcao={direcao} secoes={[['#situacao', 'Situação de crédito'], ['#instrumento', 'Instrumento'], ['#alertas', 'Documentos novos'],
+      ['#historico', 'Histórico'], ['#notas', 'Fontes']]}>
+      <Variante ficha={ficha} linha={linha} nota={nota} comp={comp} venc={venc} inad={inad} liq={liq} prov={prov} linhas={linhas}
+        registrados={registrados} chave={chave} alertas={alertas} notas={criarNotas()} />
+    </Moldura>;
+  }
   return <Moldura secoes={[['#instrumento', 'Instrumento'], ['#situacao', 'Situação de crédito'], ['#alertas', 'Documentos novos'], ['#historico', 'Histórico']]}>
     <div className="produto">
       <p className="tipo">RURA11 · ficha de crédito por código</p>
