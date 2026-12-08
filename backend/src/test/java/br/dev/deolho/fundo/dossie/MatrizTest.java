@@ -69,13 +69,13 @@ class MatrizTest {
     }
 
     @Test
-    void lermenAlgodaoEGraosEmMt() {
-        var d = RECORTE.get("lermen");
+    void lealAlgodaoEGraosNaBahia() {
+        var d = RECORTE.get("leal");
         var enso = celula(d, "enso");
         assertThat(enso.estado()).isEqualTo(Estado.EXPOSTO);
         assertThat(enso.regra()).isEqualTo("E1");
-        assertThat(enso.recortes()).containsExactly("MT");
-        assertThat(enso.motivo()).contains("Centro-Oeste").contains("algodão");
+        assertThat(enso.recortes()).containsExactly("BA");
+        assertThat(enso.motivo()).contains("Nordeste").contains("algodão");
         // a linha da carta (setor, UF) e a cultura, lida do setor impresso na mesma página
         assertThat(enso.fontes()).hasSize(2).extracting(Fonte::documentoId).containsOnly(1385016L);
         assertThat(enso.fontes().get(1).obs()).contains("Algodão e Grãos");
@@ -88,10 +88,10 @@ class MatrizTest {
         var fert = celula(d, "fertilizantes");
         assertThat(fert.estado()).isEqualTo(Estado.EXPOSTO);
         assertThat(fert.regra()).isEqualTo("F2");
-        assertThat(celula(d, "diesel").recortes()).containsExactly("MT");
+        assertThat(celula(d, "diesel").recortes()).containsExactly("BA");
         var safra = celula(d, "safra");
         assertThat(safra.estado()).isEqualTo(Estado.EXPOSTO);
-        assertThat(safra.recortes()).containsExactly("MT · ALGOD");
+        assertThat(safra.recortes()).containsExactly("BA · ALGOD");
     }
 
     @Test
@@ -150,7 +150,7 @@ class MatrizTest {
 
     @Test
     void ufNoSudesteENoCentroOesteLigaSoPelaDoCentroOeste() {
-        var lot = RECORTE.get("josedomingoslot");
+        var lot = devedor("PJ", "Produtor Rural - Grãos", "SP - MS", "soja");
         var enso = celula(lot, "enso");
         assertThat(enso.estado()).isEqualTo(Estado.EXPOSTO);
         assertThat(enso.recortes()).containsExactly("MS");

@@ -744,6 +744,52 @@
    ]
   },
   {
+   "nome": "Comber Biomassa Ltda.",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA02500BKP"
+   ],
+   "emissora_df": "Opea Securitizadora S.A.",
+   "situacao": "Informe 10/2026: Adimplente; nada além de comunicado ao mercado da oferta (12/2025, categoria 'Esclarecimentos de consulta B3 / CVM')",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 24222,
+     "descricao": "OPEA CRA Emissão:216 Série(s):1 (+1) COMBER BIOMASSA LTDA 12/2025 BRRBRACRA8J5",
+     "documentos_listados_ativos": 18
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA02500BKP",
+     "id": 1395280,
+     "competencia": "2026-10-31",
+     "dataEntrega": "30/11/2026 09:20",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395280",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2030-12-18",
+     "CodigoISIN": "BRRBRACRA8J5",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": null
+    }
+   ],
+   "documentos": [
+    {
+     "id": 1067076,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Esclarecimentos de consulta B3 / CVM",
+     "dataEntrega": "19/12/2025 18:38",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1067076",
+     "arquivo": "1067076.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [],
+   "nada_encontrado": "nada encontrado até 07/12/2026 além do Informe Mensal e de assembleias/comunicados de rotina"
+  },
+  {
    "nome": "Nativa Agrícola Ltda.",
    "tipo": "empresa",
    "codigos": [
@@ -1495,6 +1541,85 @@
      "trecho": "que a DACALDA – AÇÚCAR E ÁLCOOL LTDA. não realizou, em 17 de novembro de 2026, o pagamento da Remuneração das Notas Comerciais que constituem o lastro dos CRA, tendo permanecido inadimplente após o decurso do prazo de cura aplicável de 2 (dois) Dias Úteis. Em razão do referido inadimplemento, não foi realizado, em 19 de novembro de 2026, o pagamento da Remuneração dos CRA. Diante da não regularização da obrigação, foi caracterizado o Evento de Vencimento Antecipado Automático das Notas Comerciais e, consequentemente, o Resgate Antecipado dos CRA, a ser realizado em 24 de novembro de 2026, nos termos dos Documentos da Operação, de forma que os CRA, após o referido Resgate Antecipado, serão cancelados e deixarão de ser negociados no mercado. Diante do exposto acima, visando a proteção dos interesses dos Titulares dos CRA, a Emissora seguirá adotando […]"
     }
    ]
+  },
+  {
+   "nome": "Alibem",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA02500C1D"
+   ],
+   "emissora_df": "Eco Securitizadora",
+   "situacao": "Informe 10/2026: Adimplente; 'Nada a destacar.'",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 23641,
+     "descricao": "ECO SEC AGRO CRA Emissão:426 Série(s):1 (+4) ALIBEM ALIMENTOS 12/2025 BRECOACRALJ8",
+     "documentos_listados_ativos": 25
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA02500C1D",
+     "id": 1397632,
+     "competencia": "2026-10-31",
+     "dataEntrega": "30/11/2026 18:48",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1397632",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2029-07-16",
+     "CodigoISIN": "BRECOACRALJ8",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": "Nada a destacar."
+    }
+   ],
+   "documentos": [
+    {
+     "id": 1064843,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "17/12/2025 10:45",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1064843",
+     "arquivo": "1064843.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1391628,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "25/11/2026 15:42",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1391628",
+     "arquivo": "1391628.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1393044,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "26/11/2026 15:58",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1393044",
+     "arquivo": "1393044.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1401989,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "04/12/2026 15:37",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1401989",
+     "arquivo": "1401989.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [],
+   "nada_encontrado": "nada encontrado até 07/12/2026 além do Informe Mensal e de assembleias/comunicados de rotina"
   },
   {
    "nome": "Solubio Tecnologias Agrícolas S.A.",

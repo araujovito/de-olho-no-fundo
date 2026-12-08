@@ -19,7 +19,7 @@ public final class Recortes {
             "dacalda",
             "agronorte",
             "leal",
-            "lermen",
+            "comber",
             "fiagroquatrogeracoes",
             "copagri",
             "nativa",
@@ -27,7 +27,7 @@ public final class Recortes {
             "portalagro",
             "terrafortecmaa",
             "morroverde",
-            "josedomingoslot",
+            "alibem",
             "solubio");
 
     public static final List<Long> XMLS =

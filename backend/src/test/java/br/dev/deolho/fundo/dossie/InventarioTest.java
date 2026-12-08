@@ -66,7 +66,7 @@ class InventarioTest {
 
     @Test
     void regiaoComVariasUfsViraUmaUfPorSiglaEDiversasNaoViraUf() {
-        assertThat(devedor("josedomingoslot").valores(TipoAtributo.UF)).containsExactly("SP", "MS");
+        assertThat(devedor("alibem").valores(TipoAtributo.UF)).containsExactly("RS", "MT");
         var solubio = devedor("solubio");
         assertThat(solubio.valores(TipoAtributo.UF)).isEmpty();
         assertThat(solubio.valores(TipoAtributo.REGIAO)).containsExactly("Diversas");
@@ -77,9 +77,9 @@ class InventarioTest {
 
     @Test
     void culturaSoEntraComAFonteDoDocumento() {
-        var lermen = devedor("lermen");
-        assertThat(lermen.tipo()).isEqualTo("pessoa física");
-        var culturas = lermen.atributos(TipoAtributo.CULTURA);
+        var leal = devedor("leal");
+        assertThat(leal.tipo()).isEqualTo("PJ");
+        var culturas = leal.atributos(TipoAtributo.CULTURA);
         assertThat(culturas)
                 .extracting(Devedor.Atributo::valor)
                 .containsExactly("algodão", "grãos (não especificados)");

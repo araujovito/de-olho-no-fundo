@@ -37,6 +37,8 @@ class DocumentosTest {
                         "portalagro",
                         "terrafortecmaa",
                         "morroverde",
+                        "comber",
+                        "alibem",
                         "solubio");
         assertThat(LEITURA.buscas().get("hohl").situacao()).isEqualTo(SituacaoFundosNet.LOCALIZADO);
         assertThat(LEITURA.buscas().get("leal").situacao()).isEqualTo(SituacaoFundosNet.NAO_LOCALIZADO);
@@ -239,8 +241,22 @@ class DocumentosTest {
     void semEntradaNoLevantamentoOMotivoDependeDoTipo() {
         var por = new HashMap<String, Devedor>();
         for (var d : Recortes.inventario()) por.put(d.chave(), d);
-        assertThat(Documentos.semEntrada(por.get("lermen")).situacao()).isEqualTo(SituacaoFundosNet.FORA_DO_ESCOPO);
-        assertThat(Documentos.semEntrada(por.get("lermen")).nota()).startsWith("Pessoa física");
+        // pessoa física fictícia: o recorte versionado não traz pessoas físicas, só empresas, cooperativas e fundos
+        var h = por.get("hohl");
+        var pessoaFisica = new Devedor(
+                "pf",
+                "Pessoa física (teste)",
+                "pessoa física",
+                null,
+                h.competencia(),
+                h.linhas(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of());
+        assertThat(Documentos.semEntrada(pessoaFisica).situacao()).isEqualTo(SituacaoFundosNet.FORA_DO_ESCOPO);
+        assertThat(Documentos.semEntrada(pessoaFisica).nota()).startsWith("Pessoa física");
         assertThat(Documentos.semEntrada(por.get("fiagroquatrogeracoes")).nota())
                 .startsWith("Fundo investido");
         assertThat(Documentos.semEntrada(por.get("hohl")).situacao()).isEqualTo(SituacaoFundosNet.NAO_PESQUISADO);

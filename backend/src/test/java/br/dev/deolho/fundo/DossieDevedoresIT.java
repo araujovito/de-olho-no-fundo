@@ -147,9 +147,9 @@ class DossieDevedoresIT {
                 .andExpect(jsonPath("$.regras[1].codigo").value("E1"))
                 .andExpect(jsonPath("$.regras[1].fonteUrl").value(br.dev.deolho.fundo.dossie.Matriz.MAPA_URL))
                 .andExpect(jsonPath("$.contagens.devedores").value(14))
-                .andExpect(jsonPath("$.contagens.comEventos").value(10))
+                .andExpect(jsonPath("$.contagens.comEventos").value(12))
                 .andExpect(
-                        jsonPath("$.contagens.buscaFundosNet['fora do escopo']").value(3))
+                        jsonPath("$.contagens.buscaFundosNet['fora do escopo']").value(1))
                 .andExpect(jsonPath("$.devedores", hasSize(14)))
                 // do maior valor impresso para o menor
                 .andExpect(jsonPath("$.devedores[0].chave").value("fiagroquatrogeracoes"))
@@ -164,7 +164,7 @@ class DossieDevedoresIT {
                         .value(contains("exposto")))
                 .andExpect(jsonPath("$.devedores[?(@.chave=='leal')].buscaFundosNet")
                         .value(contains("não localizado")))
-                .andExpect(jsonPath("$.devedores[?(@.chave=='lermen')].buscaFundosNet")
+                .andExpect(jsonPath("$.devedores[?(@.chave=='fiagroquatrogeracoes')].buscaFundosNet")
                         .value(contains("fora do escopo")))
                 .andExpect(jsonPath("$.devedores[?(@.chave=='hohl')].exposicao.valorMilhoesSoma")
                         .value(contains(61.0)));
@@ -255,18 +255,18 @@ class DossieDevedoresIT {
                 .andExpect(jsonPath("$.eventos[0].tipo").value("nao_pagamento"))
                 .andExpect(jsonPath("$.eventos[0].dataBase").value("2026-10-31"))
                 .andExpect(jsonPath("$.fatores[?(@.fator=='safra')].estado").value(contains("exposto")))
+                .andExpect(jsonPath("$.fatores[?(@.fator=='enso')].valores[0].valor")
+                        .exists())
                 .andExpect(jsonPath("$.fatores[?(@.fator=='safra')].nota")
                         .value(contains(startsWith("Valores como a Conab"))))
                 .andReturn();
         gravar("devedor-leal.json", leal.getResponse().getContentAsString());
-        var lermen = mvc.perform(get("/api/devedores/lermen"))
-                .andExpect(jsonPath("$.tipo").value("pessoa física"))
+        var fundo = mvc.perform(get("/api/devedores/fiagroquatrogeracoes"))
+                .andExpect(jsonPath("$.tipo").value("fundo"))
                 .andExpect(jsonPath("$.eventos", hasSize(0)))
-                .andExpect(jsonPath("$.fundosNet.nota", startsWith("Pessoa física")))
-                .andExpect(jsonPath("$.fatores[?(@.fator=='enso')].valores[0].valor")
-                        .exists())
+                .andExpect(jsonPath("$.fundosNet.nota", startsWith("Fundo investido")))
                 .andReturn();
-        gravar("devedor-lermen.json", lermen.getResponse().getContentAsString());
+        gravar("devedor-fiagroquatrogeracoes.json", fundo.getResponse().getContentAsString());
         mvc.perform(get("/api/devedores/hohl"))
                 .andExpect(jsonPath("$.eventos[0].tipo").value("adimplente_informado"))
                 // a emissão da Höhl tem duas séries no Informe; o fundo tem a CRA02300LWZ
