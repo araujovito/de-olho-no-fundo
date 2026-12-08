@@ -32,10 +32,19 @@ caminhos_fumaca=(/ /sobre /credito)
 # O Run Command mata o comando na instância depois de executionTimeout. A espera aqui vai além disso (com folga para o
 # SSM registrar o TimedOut): esperar menos deixava o script desistir com o deploy ainda rodando e relatar um resultado
 # vazio, como se tivesse falhado. 40 min são quatro vezes a pior subida vista (~10 min de build do Maven e do Next na
-# t3.small), e os 45 min de espera cabem no timeout de 60 min do job e na credencial de uma hora do OIDC.
+# t3.small).
 tempo_execucao_s=2400
-espera_maxima_s=$((tempo_execucao_s + 300))
+folga_ssm_s=300
 intervalo_s=10
+# Tudo conta no relógio de parede ($SECONDS), não em tentativas: cada consulta da AWS CLI também leva tempo. O job tem
+# 60 min e a credencial do OIDC, uma hora, emitida logo antes deste passo; o script se dá 55 min (os outros 5 são dos
+# passos antes dele e de folga). Deploy, invalidação, fumaça e, se preciso, o rollback cabem nesse orçamento: o
+# rollback recebe o executionTimeout que ainda cabe, menos a reserva para invalidar e testar de novo depois dele, e
+# não é enviado se sobrar menos que o mínimo (um comando cortado no meio do build é pior do que não reverter).
+orcamento_s=3300
+reserva_pos_comando_s=600
+rollback_minimo_s=900
+inicio_s=0
 
 uso() {
   sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
@@ -65,6 +74,13 @@ site="${site%/}"
 
 aws_() { aws "${aws_opcoes[@]}" --region "$regiao" "$@"; }
 
+# Segundos desde o início. Nos testes (scripts/testar-deploy-ssm.sh) o relógio é um arquivo que o "sleep" falso avança.
+agora_s() {
+  if [[ -n "${DEPLOY_RELOGIO_TESTE:-}" ]]; then cat "$DEPLOY_RELOGIO_TESTE"; else echo "$SECONDS"; fi
+}
+inicio_s="$(agora_s)"
+restante_s() { echo $((orcamento_s - ($(agora_s) - inicio_s))); }
+
 resumo() {
   echo "$*"
   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then echo "$*" >>"$GITHUB_STEP_SUMMARY"; fi
@@ -72,13 +88,13 @@ resumo() {
 
 # Envia o script da instância com os argumentos na frente e devolve o id do comando.
 enviar() {
-  local modo_remoto="$1" sha_remoto="$2" parametros
+  local modo_remoto="$1" sha_remoto="$2" tempo_s="$3" parametros
   parametros="$(mktemp)"
   # O shebang vem antes do "set --": o Run Command grava os comandos num arquivo e o executa, e o script usa bash.
   {
     printf '#!/bin/bash\nset -- %q %q\n' "$modo_remoto" "$sha_remoto"
     cat "$raiz/scripts/deploy-na-instancia.sh"
-  } | jq -Rs --arg tempo "$tempo_execucao_s" '{commands: [.], executionTimeout: [$tempo]}' >"$parametros"
+  } | jq -Rs --arg tempo "$tempo_s" '{commands: [.], executionTimeout: [$tempo]}' >"$parametros"
   aws_ ssm send-command \
     --document-name AWS-RunShellScript \
     --instance-ids "$instancia" \
@@ -97,9 +113,10 @@ status_final=""
 comando_id=""
 erro_aws=""
 esperar() {
-  local id="$1" tentativa status="" lido agora arquivo_erro
+  local id="$1" limite_s="$2" desde status="" lido agora arquivo_erro
   arquivo_erro="$(mktemp)"
-  for ((tentativa = 0; tentativa < espera_maxima_s / intervalo_s; tentativa++)); do
+  desde="$(agora_s)"
+  while (($(agora_s) - desde < limite_s)); do
     sleep "$intervalo_s"
     # Logo depois do envio a invocação pode ainda não existir (InvocationDoesNotExist): o erro aparece no log e a
     # consulta se repete, mas não conta como status lido.
@@ -147,7 +164,7 @@ status_desconhecido() {
 }
 
 tempo_esgotado() {
-  resumo "- **tempo esgotado, comando ainda em andamento**$1: depois de ${espera_maxima_s}s o comando $comando_id está" \
+  resumo "- **tempo esgotado, comando ainda em andamento**$1: depois de ${espera_s}s o comando $comando_id está" \
     "$status_final na instância. Nada foi invalidado nem revertido. Acompanhar com \`aws ssm get-command-invocation" \
     "--command-id $comando_id --instance-id $instancia\` e ver docs/deploy-aws.md, \"Deploy automático\"."
 }
@@ -176,16 +193,19 @@ fumaca() {
   $ok
 }
 
+# publicar <modo> <sha> <executionTimeout>: espera até executionTimeout + folga do SSM.
+espera_s=0
 publicar() {
-  local modo_remoto="$1" sha_remoto="$2" id
-  id="$(enviar "$modo_remoto" "$sha_remoto")"
+  local modo_remoto="$1" sha_remoto="$2" tempo_s="$3" id
+  espera_s=$((tempo_s + folga_ssm_s))
+  id="$(enviar "$modo_remoto" "$sha_remoto" "$tempo_s")"
   comando_id="$id"
-  echo "Comando $id enviado para $instancia ($modo_remoto ${sha_remoto:0:12})."
-  esperar "$id"
+  echo "Comando $id enviado para $instancia ($modo_remoto ${sha_remoto:0:12}, executionTimeout ${tempo_s}s)."
+  esperar "$id" "$espera_s"
 }
 
 # ---------- deploy ou rollback pedido ----------
-if publicar "$modo" "$sha"; then
+if publicar "$modo" "$sha" "$tempo_execucao_s"; then
   comando_ok=true
 else
   comando_ok=false
@@ -233,8 +253,18 @@ if [[ "$migracao" == sim ]]; then
   exit 1
 fi
 
-resumo "- voltando para \`$anterior\`."
-if publicar rollback "$anterior"; then
+# O rollback recebe o que sobra do orçamento, menos a folga do SSM e a reserva para invalidar e testar depois dele.
+tempo_rollback_s=$(($(restante_s) - folga_ssm_s - reserva_pos_comando_s))
+((tempo_rollback_s <= tempo_execucao_s)) || tempo_rollback_s=$tempo_execucao_s
+if ((tempo_rollback_s < rollback_minimo_s)); then
+  resumo "- **tempo insuficiente para rollback**: restam $(restante_s)s dos ${orcamento_s}s do job e da credencial," \
+    "e o rollback precisa de ${rollback_minimo_s}s de execução mais $((folga_ssm_s + reserva_pos_comando_s))s de" \
+    "espera, invalidação e teste. Nada foi revertido; à mão: \`scripts/deploy-ssm.sh --profile deolho rollback" \
+    "$anterior\` (docs/deploy-aws.md, \"Rollback\")."
+  exit 1
+fi
+resumo "- voltando para \`$anterior\` (executionTimeout ${tempo_rollback_s}s)."
+if publicar rollback "$anterior" "$tempo_rollback_s"; then
   invalidar
   if fumaca; then
     resumo "- rollback concluído: \`$anterior\` no ar e respondendo."

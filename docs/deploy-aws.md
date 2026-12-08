@@ -416,8 +416,9 @@ Com ele ligado, cada push no `main` que passa na CI ("Testes e build") é public
    - roda `docker compose up -d --build --wait` só nos serviços afetados e `docker image prune -f`. O build vai para
      `/var/log/deolhofundo-deploy/`, porque o log do Actions deste repositório é público.
    O comando tem `executionTimeout` de 40 minutos (quatro vezes a pior subida vista) e o script espera até 45, para
-   receber sempre um status final; os dois cabem no limite de 60 minutos do job e na credencial de uma hora do OIDC. Se
-   ainda assim não houver status final, termina com erro dizendo "tempo esgotado, comando ainda em andamento", sem
+   receber sempre um status final. A espera é medida no relógio (`$SECONDS`), não em número de consultas, porque cada
+   consulta da AWS CLI também leva tempo. O script se dá 55 minutos no total (o job tem 60 e a credencial do OIDC, uma
+   hora, emitida logo antes dele). Se ainda assim não houver status final, termina com erro dizendo "tempo esgotado, comando ainda em andamento", sem
    invalidar nem reverter nada: o deploy pode estar terminando, e o resultado se confere pelo Session Manager. Se a
    AWS CLI falhar em todas as consultas do status (credencial, permissão, rede), o erro aparece no log de cada consulta
    e o resumo diz "status desconhecido (erro da AWS CLI)", com a última mensagem, também sem invalidar nem reverter.
@@ -454,7 +455,10 @@ Instância, distribuição e endereço têm padrão no script; as variáveis do 
 
 - Automático, sem migração: se o build ou a saúde dos containers falha, a instância volta sozinha ao commit anterior.
   Se o teste de fumaça falha depois, o workflow manda `rollback` para o commit que estava no ar, invalida e testa de
-  novo. O resumo do job mostra o que aconteceu.
+  novo. O rollback recebe como `executionTimeout` o que sobra dos 55 minutos, menos 5 de folga do SSM e 10 para
+  invalidar e testar depois dele (no máximo 40). Se sobrar menos de 15 minutos de execução, ele não é enviado: o resumo
+  diz "tempo insuficiente para rollback" e o comando para fazê-lo à mão, porque um rollback cortado no meio do build
+  deixaria a instância pior. O resumo do job mostra o que aconteceu.
 - Com migração não há volta automática: o Flyway não desfaz migração, e o código antigo sobre o banco novo pode quebrar
   de outro jeito. O site fica no commit novo. Pelo Session Manager: corrigir para a frente (um commit novo) ou voltar o
   código e restaurar o backup:
