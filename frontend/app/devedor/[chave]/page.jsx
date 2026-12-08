@@ -85,6 +85,17 @@ export default async function LinhaDoTempo({ params }) {
       <h1>{dados?.nome ?? dossieOk?.nome ?? 'Devedor'}
         {dados?.nomesNoRelatorio?.length > 1 && <small>No relatório também como: {dados.nomesNoRelatorio.join(', ')}</small>}</h1>
     </div>
+    {/* Siglas e termos da página explicados antes do primeiro bloco (docs/ROTEIRO-leitura.md, Etapas 2 e 8): a linha do
+        tempo pode faltar (devedor fora dos relatórios aceitos), e aí o dossiê é o primeiro texto depois do título. */}
+    <p className="legenda">Exposição é quanto o fundo tem aplicado no devedor, em reais e em % do PL (patrimônio
+      líquido). Os números vêm do Relatório Gerencial (relatório mensal da gestora), da DF (demonstrações financeiras)
+      e da CDA (carteira declarada a cada trimestre). Os títulos são em geral CRA (certificado de recebíveis do
+      agronegócio). Muitos pagam CDI (taxa de juros de referência entre bancos) mais uma taxa fixa. A securitizadora é a
+      empresa que emite o título; não é a devedora. O CNPJ é o número de registro na Receita Federal.</p>
+    <p className="legenda">O Informe Mensal é o formulário que a securitizadora entrega todo mês sobre cada emissão.
+      Os documentos ficam no Fundos.NET, sistema em que os fundos publicam os documentos. Competência é o mês a que os
+      números se referem; data-base é o dia a que se referem. A conciliação é a ligação de cada linha do relatório a
+      uma posição da CDA.</p>
     <p><a href="/#devedores">Voltar à exposição por devedor</a></p>
     {!dados ? <section className="secao" aria-labelledby="titulo-tempo"><h2 id="titulo-tempo">Mês a mês</h2>
       <Aviso>{resposta.modo === 'sem-api' ? 'A linha do tempo vem da API do projeto, que não está configurada aqui.'

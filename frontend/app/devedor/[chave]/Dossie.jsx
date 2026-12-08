@@ -32,8 +32,8 @@ function Evento({ e }) {
       {informe && <> Competência {data(informe.competencia)}; situação informada: {informe.situacao}
         {Number.isFinite(informe.direitosCreditoriosVencidosNaoPagos) && informe.direitosCreditoriosVencidosNaoPagos > 0
           && <>; direitos creditórios vencidos e não pagos (campo da emissão no XML): {reais.format(informe.direitosCreditoriosVencidosNaoPagos)}</>}.</>}
-      {informe?.nota && <> {informe.nota}</>}
-      {e.observacao && <> {e.observacao}</>}</p>
+      {informe?.nota && <> <span data-origem="api">{informe.nota}</span></>}
+      {e.observacao && <> <span data-origem="api">{e.observacao}</span></>}</p>
   </li>;
 }
 
@@ -55,7 +55,7 @@ export default function Dossie({ d }) {
   return <section className="secao" aria-labelledby="titulo-dossie">
     <div className="secao-cab"><h2 id="titulo-dossie">Dossiê</h2>
       <span className="data-base">Carta de {competencia(exp?.competencia)}, DF de 30/06/2026, CDA e Fundos.NET</span></div>
-    <Aviso>{d.aviso}</Aviso>
+    <Aviso><span data-origem="api">{d.aviso}</span></Aviso>
 
     <h3 id="dossie-identidade">Identidade</h3>
     <FichaChaveValor itens={[
@@ -86,7 +86,7 @@ export default function Dossie({ d }) {
       <h4>Documentos citados que não sustentam evento</h4>
       <ul className="lista-alertas">{d.documentosSemEvento.map((c, i) => <li key={i}>
         <blockquote lang="pt-BR">{c.trecho}</blockquote>
-        <p className="legenda">Fonte: <Fonte f={c.fonte} rotulo={c.documento} />. {c.motivo}</p></li>)}</ul></>}
+        <p className="legenda">Fonte: <Fonte f={c.fonte} rotulo={c.documento} />. <span data-origem="api">{c.motivo}</span></p></li>)}</ul></>}
 
     <h3 id="dossie-matriz">Exposição a fatores externos</h3>
     <p className="muted">Exposto quer dizer que um documento declara o atributo que a regra liga ao fator; não é impacto
@@ -102,15 +102,15 @@ export default function Dossie({ d }) {
         <td className="quebra"><Valores c={c} /></td>
       </tr>)}</tbody>
     </TabelaDados>
-    {notas.map(n => <p key={n} className="legenda">{n}</p>)}
+    {notas.map(n => <p key={n} className="legenda" data-origem="api">{n}</p>)}
     {regras.length > 0 && <dl className="ficha ficha-1">{regras.map(r => <div key={r.codigo}>
       <dt>Regra {r.codigo}</dt>
-      <dd>{r.texto}{r.fonteUrl && <> Fonte: <a href={r.fonteUrl} target="_blank" rel="noreferrer">{r.fonte ?? r.fonteUrl}</a>.</>}</dd>
+      <dd><span data-origem="api">{r.texto}</span>{r.fonteUrl && <> Fonte: <a href={r.fonteUrl} target="_blank" rel="noreferrer">{r.fonte ?? r.fonteUrl}</a>.</>}</dd>
     </div>)}</dl>}
 
     <h3 id="dossie-divergencias">Divergências entre fontes</h3>
     {d.divergencias?.length ? <ul className="lista-alertas">{d.divergencias.map((v, i) => <li key={i}>
-      <p><strong>{v.tipo}</strong>: {v.texto}</p>
+      <p><strong>{v.tipo}</strong>: <span data-origem="api">{v.texto}</span></p>
       {v.fontes?.length > 0 && <p className="legenda">Documentos: <Fontes fontes={v.fontes} />.</p>}</li>)}</ul>
       : <p>Nenhuma divergência registrada entre as fontes lidas.</p>}
   </section>;
