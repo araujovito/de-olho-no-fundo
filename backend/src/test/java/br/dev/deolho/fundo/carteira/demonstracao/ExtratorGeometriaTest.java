@@ -131,9 +131,37 @@ class ExtratorGeometriaTest {
     }
 
     private static List<PalavraPdf> titulo(float base, String n, String codigo, String venc, String... valores) {
+        return titulo("CRA", base, n, codigo, venc, valores);
+    }
+
+    /** O cabeçalho da tabela na altura {@code base}, com as mesmas colunas do de {@link #df}. */
+    private static List<PalavraPdf> cabecalho(float base) {
+        var p = new ArrayList<PalavraPdf>();
+        float y0 = base - F;
+        p.add(new PalavraPdf("Título", 1, 0, 30, 55, y0, base, F));
+        p.add(new PalavraPdf("Emissor", 1, 0, 100, 135, y0, base, F));
+        p.add(new PalavraPdf("Rating", 1, 0, 170, 200, y0, base, F));
+        p.add(new PalavraPdf("Devedor", 1, 0, 230, 265, y0, base, F));
+        p.add(new PalavraPdf("Código", 1, 0, 300, 330, y0, base, F));
+        p.add(new PalavraPdf("Vencimento", 1, 0, 360, 410, y0, base, F));
+        p.add(new PalavraPdf("2026", 1, 0, 460, 480, y0, base, F));
+        p.add(new PalavraPdf("2025", 1, 0, 520, 540, y0, base, F));
+        return p;
+    }
+
+    /** Linha "Total" com os valores alinhados à direita das colunas 2026 e 2025. */
+    private static List<PalavraPdf> total(float base, String v2026, String v2025) {
+        var l = new ArrayList<>(linha(1, base, 30, "Total"));
+        l.add(new PalavraPdf(v2026, 1, 0, 480 - 5 * v2026.length(), 480, base - F, base, F));
+        l.add(new PalavraPdf(v2025, 1, 0, 540 - 5 * v2025.length(), 540, base - F, base, F));
+        return l;
+    }
+
+    private static List<PalavraPdf> titulo(
+            String tipo, float base, String n, String codigo, String venc, String... valores) {
         var l = new ArrayList<PalavraPdf>();
         l.add(em(1, base, 20, n));
-        l.add(em(1, base, 42, "CRA"));
+        l.add(em(1, base, 42, tipo));
         l.add(em(1, base, 117, "Emissora"));
         l.add(em(1, base, 247, "Devedora"));
         l.add(em(1, base, 312, codigo));
@@ -231,6 +259,51 @@ class ExtratorGeometriaTest {
         assertThat(df.verificacoes())
                 .filteredOn(x -> x.regra().startsWith("total-"))
                 .hasSize(1);
+    }
+
+    @Test
+    void totalDeUmaTabelaSemRodapeNaoLevaOTotalDaTabelaSeguinte() {
+        // CPR fechando em Total, sem "(*)", e logo abaixo, na mesma página, a tabela de CRA com o total dela
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo("CPR", 70, "1", "CPR0000001A", "01/01/2030", "10", "20"),
+                        total(80, "10", "20"),
+                        cabecalho(100),
+                        titulo(110, "2", "CRA0000002A", "01/01/2031", "300", "400"),
+                        titulo(120, "3", "CRA0000003A", "01/01/2032", "5", "6"),
+                        total(130, "305", "406"))));
+        assertThat(df.titulos()).extracting(t -> t.tipo().name()).containsExactly("CPR", "CRA", "CRA");
+        assertThat(regra(df, "total-cpr-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 10 = 10; total impresso 10 (R$ mil)");
+        assertThat(regra(df, "total-cpr-2025-06-30").detalhe())
+                .isEqualTo("soma das linhas 20 = 20; total impresso 20 (R$ mil)");
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 305 = 305; total impresso 305 (R$ mil)");
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+    }
+
+    @Test
+    void fechamentoParaNoPrimeiroTotalNoCabecalhoNoRodapeOuNaPagina() {
+        var corpo = new ArrayList<Linha>();
+        corpo.add(new Linha(1, 10, linha(1, 10, 30, "Provisão para perdas")));
+        corpo.add(new Linha(1, 20, linha(1, 20, 30, "Total 1")));
+        corpo.add(new Linha(1, 30, linha(1, 30, 30, "Total 2")));
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(corpo, 0, 1))
+                .isEqualTo(2);
+        var cabecalho = new ArrayList<Linha>(List.of(corpo.getFirst()));
+        cabecalho.add(new Linha(1, 20, linha(1, 20, 30, "Título Emissor Devedor Vencimento")));
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(cabecalho, 0, 1))
+                .isEqualTo(1);
+        var rodape = new ArrayList<Linha>(List.of(corpo.getFirst()));
+        rodape.add(new Linha(1, 20, linha(1, 20, 30, "(*) nota")));
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(rodape, 0, 1))
+                .isEqualTo(1);
+        var outraPagina = new ArrayList<Linha>(List.of(corpo.getFirst()));
+        outraPagina.add(new Linha(2, 20, linha(2, 20, 30, "Total 3")));
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(outraPagina, 0, 1))
+                .isEqualTo(1);
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(corpo, 3, 1))
+                .isEqualTo(3);
     }
 
     @Test

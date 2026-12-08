@@ -486,10 +486,7 @@ public final class ExtratorDemonstracaoFinanceira {
                 while (fim < corpo.size()
                         && corpo.get(fim).pagina() == corpo.get(i).pagina()
                         && !fimDaTabela(corpo.get(fim))) fim++;
-                int rodape = fim;
-                while (rodape < corpo.size()
-                        && corpo.get(rodape).pagina() == corpo.get(i).pagina()
-                        && !corpo.get(rodape).texto().startsWith("(*")) rodape++;
+                int rodape = fechamento(corpo, fim, corpo.get(i).pagina());
                 tabela(
                         corpo.get(i),
                         corpo.subList(i + 1, fim),
@@ -497,6 +494,23 @@ public final class ExtratorDemonstracaoFinanceira {
                         nota != null && letra != null ? nota + "(" + letra + ")" : null);
                 i = fim - 1;
             }
+        }
+
+        /**
+         * Onde acaba o fechamento (linhas de provisão e de total) que começa em {@code inicio}: na primeira linha
+         * "Total" (inclusive), no rodapé "(*", no cabeçalho de outra tabela ou no fim da página. Sem o limite do total e
+         * do cabeçalho, uma tabela sem nota de rodapé seguida de outra na mesma página levava as linhas da seguinte,
+         * e o total dela era gravado como o desta.
+         */
+        static int fechamento(List<Linha> corpo, int inicio, int pagina) {
+            int fim = inicio;
+            while (fim < corpo.size()
+                    && corpo.get(fim).pagina() == pagina
+                    && !corpo.get(fim).texto().startsWith("(*")
+                    && !ehCabecalhoDeTabela(corpo.get(fim))) {
+                if (corpo.get(fim++).primeira().texto().equalsIgnoreCase("Total")) break;
+            }
+            return fim;
         }
 
         private static boolean fimDaTabela(Linha l) {
