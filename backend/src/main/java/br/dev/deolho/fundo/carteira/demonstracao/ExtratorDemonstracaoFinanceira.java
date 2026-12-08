@@ -555,7 +555,14 @@ public final class ExtratorDemonstracaoFinanceira {
         final int pagina;
         final List<Lida> linhas = new ArrayList<>();
         final Map<LocalDate, BigDecimal> provisao = new TreeMap<>();
-        final Map<LocalDate, BigDecimal> total = new TreeMap<>();
+        /**
+         * As linhas Total do rodapé, na ordem impressa: uma só (líquido, com a provisão antes dela, ou bruto, sem
+         * provisão) ou bruto e líquido, com a provisão entre as duas.
+         */
+        final List<Map<LocalDate, BigDecimal>> totais = new ArrayList<>();
+        /** Quantas linhas Total vieram antes da linha "Provisão" (-1 sem provisão). */
+        int provisaoDepoisDe = -1;
+
         boolean fechado;
 
         Quadro(TipoTitulo tipo, int pagina) {
@@ -625,10 +632,15 @@ public final class ExtratorDemonstracaoFinanceira {
             while (fim < corpo.size()
                     && corpo.get(fim).pagina() == pagina
                     && !corpo.get(fim).texto().startsWith("(*")
-                    && !ehCabecalhoDeTabela(corpo.get(fim))) {
-                if (corpo.get(fim++).primeira().texto().equalsIgnoreCase("Total")) break;
-            }
+                    && !ehCabecalhoDeTabela(corpo.get(fim))
+                    && ehLinhaDeRodape(corpo.get(fim))) fim++;
             return fim;
+        }
+
+        /** O rodapé de uma tabela só tem linhas "Provisão ..." e "Total": qualquer outra já é outra coisa. */
+        private static boolean ehLinhaDeRodape(Linha l) {
+            var primeira = l.primeira().texto();
+            return primeira.equals("Provisão") || primeira.equalsIgnoreCase("Total");
         }
 
         private static boolean fimDaTabela(Linha l) {
@@ -755,9 +767,15 @@ public final class ExtratorDemonstracaoFinanceira {
             for (var l : fechamento) {
                 var primeira = l.primeira().texto();
                 boolean total = primeira.equalsIgnoreCase("Total");
-                var destino = primeira.equals("Provisão") ? quadro.provisao : total ? quadro.total : null;
-                if (destino == null) continue;
-                quadro.fechado |= total;
+                Map<LocalDate, BigDecimal> destino;
+                if (total) {
+                    destino = new TreeMap<>();
+                    quadro.totais.add(destino);
+                    quadro.fechado = true;
+                } else if (primeira.equals("Provisão")) {
+                    destino = quadro.provisao;
+                    quadro.provisaoDepoisDe = quadro.totais.size();
+                } else continue;
                 var celulas = valores(l, vencimento, anos);
                 for (int j = 0; j < anos.size(); j++)
                     if (exercicios.get(j) != null
@@ -904,25 +922,12 @@ public final class ExtratorDemonstracaoFinanceira {
             // vira "total-cra-2-<data>", e assim por diante, porque a regra é única por documento.
             var ordem = new EnumMap<TipoTitulo, Integer>(TipoTitulo.class);
             for (var q : quadros) {
-                if (q.total.isEmpty()) continue;
+                if (q.totais.isEmpty()) continue;
                 int n = ordem.merge(q.tipo, 1, Integer::sum);
-                var nome = "total-" + q.tipo.name().toLowerCase(Locale.ROOT) + (n == 1 ? "" : "-" + n) + "-";
-                for (var t : q.total.entrySet()) {
-                    var soma = q.linhas.stream()
-                            .flatMap(x -> x.valores().stream())
-                            .filter(v -> v.exercicio().equals(t.getKey()) && v.valorMil() != null)
-                            .map(Valor::valorMil)
-                            .reduce(BigDecimal.ZERO, BigDecimal::add);
-                    var pdd = q.provisao.getOrDefault(t.getKey(), BigDecimal.ZERO);
-                    var calculado = soma.add(pdd);
-                    verificacoes.add(Verificacao.bloqueante(
-                            nome + t.getKey(),
-                            calculado.compareTo(t.getValue()) == 0,
-                            "soma das linhas " + soma.toPlainString()
-                                    + (pdd.signum() == 0 ? "" : " + provisão " + pdd.toPlainString())
-                                    + " = " + calculado.toPlainString() + "; total impresso "
-                                    + t.getValue().toPlainString() + " (R$ mil)"));
-                }
+                var sufixo = q.tipo.name().toLowerCase(Locale.ROOT) + (n == 1 ? "" : "-" + n) + "-";
+                var datas = new TreeSet<LocalDate>();
+                q.totais.forEach(t -> datas.addAll(t.keySet()));
+                for (var d : datas) verificacoes.addAll(conferirRodape(q, d, sufixo));
             }
             // Informativa, não bloqueante: a DF oficial de jun/2026 imprime a tabela de CPR (uma linha) sem Total, e
             // recusar por isso recusaria o documento autêntico. Fica registrado que as linhas dessa tabela não foram
@@ -938,6 +943,50 @@ public final class ExtratorDemonstracaoFinanceira {
                             ? "cada tabela fecha numa linha Total"
                             : "tabelas sem linha Total, linhas não conferidas: " + semTotal));
             return verificacoes;
+        }
+
+        /**
+         * O rodapé da tabela num exercício. Layouts aceitos: "Provisão, Total" (a DF de jun/2026: soma + provisão =
+         * total), "Total" sem provisão (soma = total), "Total, Provisão" (soma = total; a provisão fica só informada) e
+         * "Total, Provisão, Total" (soma = bruto, regra total-...; bruto + provisão = líquido, regra total-liquido-...).
+         * A provisão é impressa negativa, entre parênteses: "bruto + provisão" é o bruto menos a provisão.
+         */
+        private List<Verificacao> conferirRodape(Quadro q, LocalDate d, String sufixo) {
+            var resultado = new ArrayList<Verificacao>();
+            var soma = q.linhas.stream()
+                    .flatMap(x -> x.valores().stream())
+                    .filter(v -> v.exercicio().equals(d) && v.valorMil() != null)
+                    .map(Valor::valorMil)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            var pdd = q.provisao.getOrDefault(d, BigDecimal.ZERO);
+            // o valor de onde a próxima linha Total parte: a soma das linhas e, depois do primeiro Total, o anterior
+            BigDecimal anterior = null;
+            boolean provisaoPendente = false;
+            int conferidos = 0;
+            for (int k = 0; k < q.totais.size(); k++) {
+                if (q.provisaoDepoisDe == k) provisaoPendente = true;
+                var impresso = q.totais.get(k).get(d);
+                if (impresso == null) continue;
+                var parcela = provisaoPendente ? pdd : BigDecimal.ZERO;
+                provisaoPendente = false;
+                var base = anterior == null ? soma : anterior;
+                var calculado = base.add(parcela);
+                var nome = conferidos == 0
+                        ? "total-" + sufixo
+                        : "total-liquido-" + sufixo + (conferidos == 1 ? "" : conferidos + "-");
+                var origem = anterior == null ? "soma das linhas " : "total bruto ";
+                resultado.add(Verificacao.bloqueante(
+                        nome + d,
+                        calculado.compareTo(impresso) == 0,
+                        origem + base.toPlainString()
+                                + (parcela.signum() == 0 ? "" : " + provisão " + parcela.toPlainString())
+                                + " = " + calculado.toPlainString()
+                                + (anterior == null ? "; total impresso " : "; total líquido impresso ")
+                                + impresso.toPlainString() + " (R$ mil)"));
+                anterior = impresso;
+                conferidos++;
+            }
+            return resultado;
         }
 
         /** A provisão impressa na tabela de cada tipo é o montante de um item da nota de provisões. */

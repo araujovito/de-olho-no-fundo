@@ -128,7 +128,11 @@ As linhas 31 e 32 contam porque a célula de quatro linhas da Tecnomyl não pode
 - cada ano do cabeçalho igual à data-base ou ao comparativo;
 - soma das linhas mais a provisão igual ao total impresso, por tabela e exercício (cada tabela com o próprio total;
   a segunda tabela de um tipo é `total-cra-2-<data>`). Uma tabela sem Total cujo cabeçalho se repete logo no início da
-  página seguinte é a mesma tabela, qualquer que seja o tipo das linhas novas (uma tabela pode misturar CRA e CRI);
+  página seguinte é a mesma tabela, qualquer que seja o tipo das linhas novas (uma tabela pode misturar CRA e CRI).
+  O rodapé vai até a primeira linha que não começa por "Provisão" nem por "Total". A DF de jun/2026 imprime
+  "Provisão, Total" (soma + provisão = total); o layout "Total bruto, Provisão, Total líquido" também é aceito: a soma
+  é conferida com o bruto (`total-cra-<data>`) e o bruto mais a provisão, impressa negativa, com o líquido
+  (`total-liquido-cra-<data>`);
 - tipo e número únicos por linha e número maior que zero; nota e letra únicas por item de provisão, montante de
   provisão não negativo e percentual de provisão em (0, 100].
   São as restrições do banco que a leitura pode violar: conferidas antes, viram recusa com o motivo.

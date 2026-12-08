@@ -391,13 +391,15 @@ class ExtratorGeometriaTest {
     }
 
     @Test
-    void fechamentoParaNoPrimeiroTotalNoCabecalhoNoRodapeOuNaPagina() {
+    void fechamentoVaiAteALinhaQueNaoEhProvisaoNemTotalNoCabecalhoNoRodapeOuNaPagina() {
         var corpo = new ArrayList<Linha>();
         corpo.add(new Linha(1, 10, linha(1, 10, 30, "Provisão para perdas")));
         corpo.add(new Linha(1, 20, linha(1, 20, 30, "Total 1")));
-        corpo.add(new Linha(1, 30, linha(1, 30, 30, "Total 2")));
+        corpo.add(new Linha(1, 30, linha(1, 30, 30, "Provisão para perdas")));
+        corpo.add(new Linha(1, 40, linha(1, 40, 30, "Total 2")));
+        corpo.add(new Linha(1, 50, linha(1, 50, 30, "1 CRA0000009A texto que já não é rodapé")));
         assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(corpo, 0, 1))
-                .isEqualTo(2);
+                .isEqualTo(4);
         var cabecalho = new ArrayList<Linha>(List.of(corpo.getFirst()));
         cabecalho.add(new Linha(1, 20, linha(1, 20, 30, "Título Emissor Devedor Vencimento")));
         assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(cabecalho, 0, 1))
@@ -410,8 +412,56 @@ class ExtratorGeometriaTest {
         outraPagina.add(new Linha(2, 20, linha(2, 20, 30, "Total 3")));
         assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(outraPagina, 0, 1))
                 .isEqualTo(1);
-        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(corpo, 3, 1))
-                .isEqualTo(3);
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(corpo, 4, 1))
+                .isEqualTo(4);
+    }
+
+    /** Uma linha "Provisão para perdas" com os valores nas colunas de 2026 e 2025. */
+    private static List<PalavraPdf> provisao(float base, String v2026, String v2025) {
+        var l = new ArrayList<>(linha(1, base, 30, "Provisão para perdas"));
+        l.add(new PalavraPdf(v2026, 1, 0, 480 - 5 * v2026.length(), 480, base - F, base, F));
+        l.add(new PalavraPdf(v2025, 1, 0, 540 - 5 * v2025.length(), 540, base - F, base, F));
+        return l;
+    }
+
+    @Test
+    void rodapeComTotalBrutoProvisaoETotalLiquidoConfereOsDois() {
+        // Total bruto, provisão e Total líquido: soma = bruto e bruto + provisão = líquido
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "300", "400"),
+                        titulo(80, "2", "CRA0000002A", "01/01/2031", "10", "20"),
+                        total(90, "310", "420"),
+                        provisao(100, "(10)", "(20)"),
+                        total(110, "300", "400"))));
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 310 = 310; total impresso 310 (R$ mil)");
+        assertThat(regra(df, "total-liquido-cra-2026-06-30").detalhe())
+                .isEqualTo("total bruto 310 + provisão -10 = 300; total líquido impresso 300 (R$ mil)");
+        assertThat(regra(df, "total-liquido-cra-2025-06-30").aprovada()).isTrue();
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+        // líquido que não fecha com bruto menos provisão: recusa
+        var errado = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "300", "400"),
+                        total(90, "300", "400"),
+                        provisao(100, "(10)", "(20)"),
+                        total(110, "299", "380"))));
+        assertThat(regra(errado, "total-cra-2026-06-30").aprovada()).isTrue();
+        var v = regra(errado, "total-liquido-cra-2026-06-30");
+        assertThat(v.bloqueia()).isTrue();
+        assertThat(v.detalhe()).isEqualTo("total bruto 300 + provisão -10 = 290; total líquido impresso 299 (R$ mil)");
+        assertThat(regra(errado, "total-liquido-cra-2025-06-30").aprovada()).isTrue();
+        // só o bruto e a provisão depois dele: a soma é conferida com o bruto, sem a provisão
+        var soBruto = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "300", "400"),
+                        total(90, "300", "400"),
+                        provisao(100, "(10)", "(20)"))));
+        assertThat(regra(soBruto, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 300 = 300; total impresso 300 (R$ mil)");
+        assertThat(soBruto.verificacoes()).noneMatch(x -> x.regra().startsWith("total-liquido"));
+        assertThat(soBruto.verificacoes()).noneMatch(Verificacao::bloqueia);
     }
 
     @Test
