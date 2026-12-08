@@ -115,15 +115,15 @@ class AlertasIT {
         var primeira = verificador.verificar();
         // 101, 102, 103 e 106 gastam os 4 downloads (106 devolve HTML e falha); 202, do fundo, fica para depois.
         // 104 é anterior ao "desde", 105 é versão inativa e 201 é CDA: nenhum dos três é baixado.
-        assertThat(primeira).isEqualTo(new VerificadorDeAlertas.Resumo(2, 8, 5, 3, 0, 1, 1, 3, 2, 0));
+        assertThat(primeira).isEqualTo(new VerificadorDeAlertas.Resumo(2, 8, 5, 3, 0, 1, 0, 1, 3, 2, 0));
 
         var segunda = verificador.verificar();
         // 106 é tentado de novo (não foi guardado) e 202 entra agora
-        assertThat(segunda).isEqualTo(new VerificadorDeAlertas.Resumo(2, 8, 2, 1, 0, 0, 1, 1, 1, 0));
+        assertThat(segunda).isEqualTo(new VerificadorDeAlertas.Resumo(2, 8, 2, 1, 0, 0, 0, 1, 1, 1, 0));
         var contagem = contagens();
 
         var terceira = verificador.verificar();
-        assertThat(terceira).isEqualTo(new VerificadorDeAlertas.Resumo(2, 8, 1, 0, 0, 0, 1, 0, 0, 0));
+        assertThat(terceira).isEqualTo(new VerificadorDeAlertas.Resumo(2, 8, 1, 0, 0, 0, 0, 1, 0, 0, 0));
         assertThat(contagens())
                 .isEqualTo(contagem)
                 .containsEntry("alerta_documento", 4L)
@@ -164,20 +164,35 @@ class AlertasIT {
             // 108 derruba o PDFBox (RuntimeException), 109 vem vazio, 110 o banco recusa: três falhas contadas, e o
             // 111,
             // depois deles na fila, é baixado e verificado. O 202 do fundo fica para depois (limite de 4 downloads).
-            assertThat(r).isEqualTo(new VerificadorDeAlertas.Resumo(2, 6, 5, 1, 0, 1, 3, 1, 1, 0));
-            assertThat(banco.queryForList("select documento_id from alerta_documento", Long.class))
-                    .containsExactly(111L);
+            assertThat(r).isEqualTo(new VerificadorDeAlertas.Resumo(2, 6, 5, 1, 0, 1, 0, 3, 1, 1, 0));
+            // o 108 chegou e não pôde ser lido: fica registrado sem texto, com o motivo, e sem verificação
+            assertThat(banco.queryForList(
+                            "select documento_id from alerta_documento order by documento_id", Long.class))
+                    .containsExactly(108L, 111L);
+            assertThat(banco.queryForMap("select texto, falha_na_leitura from alerta_documento where documento_id=108"))
+                    .containsEntry("texto", null)
+                    .hasEntrySatisfying("falha_na_leitura", f -> assertThat((String) f)
+                            .startsWith("java.lang.IndexOutOfBoundsException"));
+            assertThat(banco.queryForObject(
+                            "select count(*) from alerta_verificacao where documento_id=108", Long.class))
+                    .isZero();
             for (var id : List.of("108", "109", "110", "111"))
                 assertThat(downloads(id)).as(id).isEqualTo(1);
         } finally {
             banco.execute("alter table alerta_documento drop constraint teste_recusa");
         }
-        // na execução seguinte as três são tentadas de novo (nada foi gravado delas) e o 202 entra
+        // na execução seguinte o 108 não é baixado de novo (ler o mesmo arquivo dá o mesmo erro); 109 e 110 são
+        // tentados de novo (nada foi gravado deles) e o 202 entra
         FUNDOS_NET.pedidos.clear();
         var segunda = verificador.verificar();
-        assertThat(segunda.falhas()).isEqualTo(2);
+        assertThat(segunda.ilegiveis()).isEqualTo(1);
+        assertThat(segunda.falhas()).isEqualTo(1);
         assertThat(segunda.baixados()).isEqualTo(2);
-        assertThat(downloads("108")).isEqualTo(1);
+        assertThat(downloads("108")).isZero();
+        assertThat(downloads("109")).isEqualTo(1);
+        // e continua sem cobertura: nenhuma verificação "não citado" foi inventada para ele
+        assertThat(banco.queryForObject("select count(*) from alerta_verificacao where documento_id=108", Long.class))
+                .isZero();
     }
 
     @Test
@@ -191,7 +206,7 @@ class AlertasIT {
         var r = verificador.verificar();
 
         // só a versão 2 (107) é baixada; a 102 vira IC sem novo download e o alerta dela continua
-        assertThat(r).isEqualTo(new VerificadorDeAlertas.Resumo(2, 9, 2, 1, 0, 0, 1, 1, 1, 1));
+        assertThat(r).isEqualTo(new VerificadorDeAlertas.Resumo(2, 9, 2, 1, 0, 0, 0, 1, 1, 1, 1));
         assertThat(downloads("107")).isEqualTo(1);
         assertThat(downloads("102")).isZero();
         assertThat(banco.queryForMap("select status, versao from alerta_documento where documento_id=102"))

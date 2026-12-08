@@ -315,13 +315,15 @@ Feita pelo Run Command do SSM, nesta ordem, com o site no ar:
    Resultado igual ao uso local: 307 companhias, ITR 903/918/918/889 trimestres (2023 a 2026), IPE 6.662/6.398/5.843.
 5. Invalidação `/*` no CloudFront: a `/sobre` e as imagens de `/og/` estavam em cache com o nome antigo.
 
-### Próxima atualização: V15, V16 e V17 numa sequência só
+### Próxima atualização: V15 a V18 numa sequência só
 
-Esta atualização traz três migrações independentes, que o Flyway aplica nesta ordem na mesma subida:
+Esta atualização traz quatro migrações, que o Flyway aplica nesta ordem na mesma subida:
 
 - **V15:** demonstração financeira e `/api/credito` ([evidencias-credito.md](evidencias-credito.md)).
 - **V16:** alertas por código ([alertas.md](alertas.md)).
 - **V17:** continuidade do crédito na conciliação, com o estado ATRIBUTOS_MUDARAM ([conciliacao.md](conciliacao.md#atributos-do-título-continuidade-do-crédito)).
+- **V18:** documento de alerta que não pôde ser lido fica registrado e não é baixado de novo; altera a
+  tabela da V16 ([alertas.md](alertas.md#ritmo-e-falhas)).
 
 Uma base que já tenha V17 e ainda não tenha V15 ou V16 recusa essas duas como fora de ordem: recriar a base ou
 aplicar na ordem. O deploy automático (abaixo), quando ligado, faz o backup e os passos 1 e 2. Os passos 3 a 7 são
@@ -333,8 +335,8 @@ Pelo Session Manager, na instância, sempre nesta ordem:
 sudo -i
 cd /opt/deolhofundo
 # 1. backup antes das migrações
-docker compose exec -T postgres pg_dump -U fundo -d fundos -Fc > /root/fundos-$(date +%F)-antes-v15-v17.dump
-# 2. código novo; o Flyway aplica V15, V16 e V17 na subida da API
+docker compose exec -T postgres pg_dump -U fundo -d fundos -Fc > /root/fundos-$(date +%F)-antes-v15-v18.dump
+# 2. código novo; o Flyway aplica V15 a V18 na subida da API
 git pull --ff-only
 docker compose up -d --build --wait
 docker image prune -f

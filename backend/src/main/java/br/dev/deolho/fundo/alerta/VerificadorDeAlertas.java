@@ -17,7 +17,8 @@ import org.springframework.stereotype.Service;
  * <p>O ritmo é o do {@link ClienteFundosNet} (uma chamada por vez, intervalo mínimo, espera crescente nas falhas),
  * mais um teto de downloads por execução. Cada documento é gravado na sua própria transação: um download, uma leitura
  * ou uma gravação que falha conta em {@link Resumo#falhas()}, não desfaz os anteriores, não impede os seguintes e é
- * tentado de novo na execução seguinte.
+ * tentado de novo na execução seguinte. A exceção é o arquivo baixado cujo texto não pôde ser extraído: a falha conta
+ * uma vez e fica registrada no documento, que não é baixado de novo (ler o mesmo arquivo dá o mesmo erro).
  *
  * <p>Não interpreta o documento: registra que o código foi citado, com o trecho literal. Se o trecho fala de
  * pagamento, atraso ou liquidação é leitura de quem abre o documento.
@@ -47,6 +48,7 @@ public class VerificadorDeAlertas {
      * @param baixados          documentos baixados nesta execução
      * @param doCache           documentos verificados a partir do texto já guardado, sem download
      * @param adiados           pendentes deixados para a próxima execução por causa do limite de downloads
+     * @param ilegiveis         pendentes pulados porque o texto não pôde ser extraído numa execução anterior
      * @param falhas            listagens ou documentos (download, leitura ou gravação) que falharam; o motivo vai
      *                          para o log
      * @param verificacoes      pares (documento, código) gravados nesta execução
@@ -60,6 +62,7 @@ public class VerificadorDeAlertas {
             int baixados,
             int doCache,
             int adiados,
+            int ilegiveis,
             int falhas,
             int verificacoes,
             int alertasNovos,
@@ -70,7 +73,8 @@ public class VerificadorDeAlertas {
     }
 
     public Resumo verificar() throws InterruptedException {
-        int origens = 0, listados = 0, pendentes = 0, baixados = 0, doCache = 0, adiados = 0, falhas = 0;
+        int origens = 0, listados = 0, pendentes = 0, baixados = 0, doCache = 0, adiados = 0, ilegiveis = 0;
+        int falhas = 0;
         int verificacoes = 0, alertasNovos = 0, statusAtualizados = 0;
         int downloads = 0;
         for (var entrada : lista.porOrigem().entrySet()) {
@@ -99,6 +103,10 @@ public class VerificadorDeAlertas {
                 // RuntimeException de dentro do PDFBox, e a gravação, DataAccessException: nenhuma delas pode parar os
                 // documentos seguintes nem impedir o resumo da execução.
                 try {
+                    if (gravados.ilegivel(id)) {
+                        ilegiveis++;
+                        continue;
+                    }
                     var texto = gravados.texto(id);
                     if (texto.isPresent()) {
                         doCache++;
@@ -108,7 +116,19 @@ public class VerificadorDeAlertas {
                     } else {
                         downloads++;
                         var arquivo = cliente.baixar(id);
-                        var extraido = TextoDoDocumento.extrair(arquivo.conteudo(), arquivo.formato());
+                        String extraido;
+                        try {
+                            extraido = TextoDoDocumento.extrair(arquivo.conteudo(), arquivo.formato());
+                        } catch (IOException | RuntimeException e) {
+                            // O arquivo chegou e a leitura falhou: o mesmo arquivo falha sempre. Fica registrado, conta
+                            // como falha desta execução e não é baixado de novo.
+                            try {
+                                gravados.gravarIlegivel(origem, p.documento(), arquivo, e.toString());
+                            } catch (RuntimeException g) {
+                                e.addSuppressed(g);
+                            }
+                            throw e;
+                        }
                         gravados.gravarDocumento(origem, p.documento(), arquivo, extraido);
                         texto = Optional.of(extraido);
                         baixados++;
@@ -153,6 +173,7 @@ public class VerificadorDeAlertas {
                 baixados,
                 doCache,
                 adiados,
+                ilegiveis,
                 falhas,
                 verificacoes,
                 alertasNovos,
