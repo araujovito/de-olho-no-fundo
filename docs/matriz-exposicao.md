@@ -161,5 +161,6 @@ saem com o estado e sem valores. Na AWS: [deploy-aws.md](deploy-aws.md#próxima-
 - **Resgates anunciados:** Dacalda (24/11/2026) e a oferta de resgate da UISA não têm efetivação localizada nos
   documentos lidos; o primeiro fica como evento com a observação, a segunda como documento sem evento.
 - **Devedores finais dos Fiagros investidos:** fora (regra V0).
-- **`frontend/app/risco-cenarios.mjs`** continua com os valores da Pink Sheet digitados (TODO no arquivo): trocar
-  pela API pede amostras de `/api/fatores` e mudar os testes de `/risco`, fora deste trabalho.
+- **Painel `/risco`:** o resumo usa `GET /api/devedores` e mostra a competência do inventário, mesmo que seja
+  diferente da última carta. Para cada fator, lista até três posições documentadas pelo valor no fundo, com links
+  aos dossiês. Não estima perda nem soma posições entre fatores. Sem inventário, o painel não inventa contagens.

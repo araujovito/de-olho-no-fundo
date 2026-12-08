@@ -2,6 +2,8 @@ import Moldura from '../moldura';
 import Aviso from '../componentes/Aviso';
 import TabelaDados from '../componentes/TabelaDados';
 import { carregarExposicao } from '../carga.mjs';
+import { carregarFatoresCredito, carregarMatrizCredito } from '../fatores-credito.mjs';
+import { MatrizCredito } from './FatoresCredito.jsx';
 import { competencia, emissores, linkPagina, milhoes, pontos } from '../devedores.mjs';
 import { metadados } from '../metadados.mjs';
 import { baseDosCasos, casos, fonteDaPosicao, linhasDoPainel, relatorios, situacoes } from '../risco.mjs';
@@ -17,11 +19,13 @@ export const metadata = metadados({
 });
 
 export default async function PainelDeCredito() {
-  const { exposicao } = await carregarExposicao();
+  const [{ exposicao }, fatores, matriz] = await Promise.all([
+    carregarExposicao(), carregarFatoresCredito(), carregarMatrizCredito(),
+  ]);
   const linhas = linhasDoPainel(exposicao);
   const fonteOutubro = linkPagina({ documentoId: relatorios[baseDosCasos], pagina: 4 });
   const fonteSetembro = linkPagina({ documentoId: relatorios['2026-09'], pagina: 4 });
-  return <Moldura secoes={[['#casos-credito', 'Casos em acompanhamento'], ['#carteira-credito', 'Exposição'], ['#cenarios', 'Choques externos'], ['#agenda-credito', 'Agenda de crédito'], ['#proximos-sinais', 'Próximos sinais']]}>
+  return <Moldura secoes={[['#casos-credito', 'Casos em acompanhamento'], ['#carteira-credito', 'Exposição'], ['#fatores-devedores', 'Fatores e devedores'], ['#cenarios', 'Choques externos'], ['#agenda-credito', 'Agenda de crédito'], ['#proximos-sinais', 'Próximos sinais']]}>
     <div className="produto">
       <p className="tipo">RURA11 · monitoramento de crédito</p>
       <h1>Painel de crédito</h1>
@@ -83,7 +87,8 @@ export default async function PainelDeCredito() {
         </TabelaDados>
       </> : <Aviso>O relatório da carteira não está disponível nesta conexão. Os cartões acima continuam com a data e a fonte próprias; eles não substituem a carteira.</Aviso>}
     </section>
-    <Cenarios />
+    <MatrizCredito matriz={matriz} />
+    <Cenarios fatores={fatores} />
     <Agenda />
     <section className="secao" id="proximos-sinais" aria-labelledby="titulo-sinais">
       <h2 id="titulo-sinais">O que observar nos próximos meses</h2>

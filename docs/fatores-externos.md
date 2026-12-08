@@ -2,8 +2,10 @@
 
 Séries oficiais, de licença aberta, que descrevem o ambiente em que os devedores do RURA11 operam: a fase do ENSO no
 Pacífico, preços internacionais de insumos, energia e produtos agrícolas, o diesel S10 por UF e a safra por UF e
-cultura. Substituem os valores digitados à mão em `frontend/app/risco-cenarios.mjs` (Pink Sheet de ureia, DAP e
-Brent; links do INMET, do Mapa e da ANP) por séries importadas, com a fonte de cada número.
+cultura. O painel `/risco` consulta o catálogo e uma janela curta dos pontos de RONI, ureia, DAP e Brent. Cada ponto preserva
+período, versão, fonte e licença; a variação só aparece entre meses consecutivos de uma mesma série de preços.
+Diesel e safra entram pelo recorte documentado no dossiê. Série sem dado importado ou API indisponível não ganha
+valor fixo, estimativa ou zero.
 
 **O que estas séries não fazem.** Não dizem o efeito de um fator sobre um devedor nem sobre o fundo. El Niño forte
 não é seca no município do devedor; ureia mais cara na Pink Sheet não é custo contratado no Brasil; diesel médio da
@@ -140,8 +142,7 @@ V19, para não adiantar migração em relação aos outros branches). 52 arquivo
 | `conab-area`, `conab-producao` | 1.140 cada | 239 | 2017 | 2025/26 · 12º LEV |
 | `conab-produtividade` | 1.139 | 239 | 2017 | 2025/26 · 12º LEV |
 
-Conferências: ureia 420,0 → 414,4, DAP 803,1 → 779,8 e Brent 125,0 → 95,3 (out → nov/2026) batem com os valores que
-`risco-cenarios.mjs` traz digitados da Pink Sheet de 02/12/2026 (a página ainda não lê a API). Diesel S10 de nov/2026
+Conferências: ureia 420,0 → 414,4, DAP 803,1 → 779,8 e Brent 125,0 → 95,3 (out → nov/2026) foram conferidos na Pink Sheet de 02/12/2026. Diesel S10 de nov/2026
 no AC: 8,201 R$/l em 39 coletas, igual à média do mesmo arquivo calculada à parte (Python, `csv` da biblioteca
 padrão); gravados também MT 7,528 (229 coletas) e SP 7,295 (3.847). Soja de MT em 2025/26, 12º levantamento: 51.621,6 mil t, como no arquivo.
 
