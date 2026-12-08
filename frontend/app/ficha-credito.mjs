@@ -61,12 +61,18 @@ export const codigoValido = codigo => CODIGO.test(normalizarCodigo(codigo));
 const data = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const pagina = o => o && Number.isInteger(o.documentoId) && Number.isInteger(o.pagina);
 
+/**
+ * A nota do título, ou null quando a DF não tem nota com o número. A API manda null nesse caso; uma resposta antiga
+ * mandava um objeto com origem e texto nulos (garantia NOTA_NAO_LOCALIZADA), que também é "nota não localizada".
+ */
+const notaLocalizada = n => n?.origem ? n : null;
+
 /** A resposta de /api/credito/{codigo} tem o que a página mostra (cada linha da DF com documento e página). */
 export function fichaValida(f) {
   return !!f && CODIGO.test(f.codigo ?? '') && Array.isArray(f.demonstracoes) && f.demonstracoes.length > 0
     && Array.isArray(f.provisoes) && Array.isArray(f.cda) && Array.isArray(f.relatorio)
     && f.demonstracoes.every(d => data(d.dataBase) && pagina(d.origem) && Array.isArray(d.valores)
-      && (d.nota === null || pagina(d.nota.origem)))
+      && (!notaLocalizada(d.nota) || pagina(d.nota.origem) && Array.isArray(d.nota.garantias)))
     && f.provisoes.every(p => data(p.dataBase) && pagina(p.origem) && Array.isArray(p.codigosCitados));
 }
 
@@ -85,15 +91,21 @@ export function montarFicha(api) {
 const linkDe = o => o?.documentoId ? fonte(o.documentoId, o.pagina) : null;
 const nomeDf = d => 'DF de ' + d.dataBase.split('-').reverse().join('/');
 
-/** Instrumento como a DF mais recente o registra, com a nota de mesmo número. */
+export const NOTA_NAO_LOCALIZADA = 'Nota não localizada';
+
+/**
+ * Instrumento como a DF mais recente o registra, com a nota de mesmo número. nota null = a DF não tem nota com esse
+ * número ("nota não localizada"), o que não é nota sem garantia.
+ */
 export function instrumento(ficha) {
   const df = ficha.demonstracoes[0] ?? null;
   if (!df) return { linha: null, nota: null };
   const atual = df.valores.find(v => v.exercicio === df.dataBase) ?? null;
+  const nota = notaLocalizada(df.nota);
   return {
     linha: { ...df, valor: Number.isFinite(atual?.valor) ? atual.valor : null, impresso: atual?.impresso ?? null,
       fonte: linkDe(df.origem), documentoId: df.origem.documentoId },
-    nota: df.nota ? { ...df.nota, fonte: linkDe(df.nota.origem) } : null,
+    nota: nota ? { ...nota, fonte: linkDe(nota.origem) } : null,
   };
 }
 

@@ -137,7 +137,8 @@ não grava nada (`IGUAL`). Uma leitura diferente, por exemplo depois de corrigir
 serve a ficha:
 
 - a linha de cada DF pelo código: vínculo `CONFIRMADO_POR_CODIGO`, com documento, página e retângulo;
-- a nota do título;
+- a nota do título, ou `null` quando a DF não tem nota com o número (a página mostra "Nota não localizada", que não
+  é nota sem garantia);
 - os itens de provisão que citam o código, com o subitem do código quando existe;
 - a posição da CDA, como **provável**;
 - a linha do relatório gerencial que a conciliação ligou a essa posição, também **provável**.

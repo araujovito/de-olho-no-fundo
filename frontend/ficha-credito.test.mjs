@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { codigoValido, complementos, fatos, fichaValida, historico, hojeEmBrasilia, inadimplencia, instrumento,
-  liquidacao, listaValida, montarFicha, normalizarCodigo, provisaoAtribuivel, vencimento } from './app/ficha-credito.mjs';
+  liquidacao, listaValida, montarFicha, normalizarCodigo, NOTA_NAO_LOCALIZADA, provisaoAtribuivel,
+  vencimento } from './app/ficha-credito.mjs';
 
 // Respostas reais de /api/credito/{codigo} (CreditoDocumentosOficiaisIT), as mesmas que a API de amostras serve.
 const resposta = codigo => JSON.parse(readFileSync(new URL('./scripts/amostras/credito-' + codigo + '.json', import.meta.url)));
@@ -43,6 +44,25 @@ test('instrumento vem da DF pelo código, com a nota 29 e o complemento do fato 
   const c = instrumento(coruripe).linha;
   assert.equal(c.valor, null);
   assert.equal(c.impresso, '-');
+});
+
+test('título sem nota com o número: a ficha é válida e a nota fica "não localizada", não vazia nem sem garantia', () => {
+  const base = resposta('CRA022007KK');
+  const semNota = d => ({ ...base, demonstracoes: base.demonstracoes.map((x, i) => i === 0 ? { ...x, nota: d } : x) });
+  // a API manda null; uma API anterior mandava o objeto com origem e texto nulos e garantia NOTA_NAO_LOCALIZADA
+  const nula = semNota(null);
+  const vazia = semNota({ numero: null, origem: null, texto: null, garantia: 'NOTA_NAO_LOCALIZADA', garantias: [],
+    emitidoEm: null, taxaAquisicao: null });
+  for (const f of [nula, vazia]) {
+    assert.ok(fichaValida(f));
+    const { linha, nota } = instrumento(montarFicha(f));
+    assert.equal(nota, null);
+    assert.equal(linha.numero, 29);
+  }
+  assert.equal(NOTA_NAO_LOCALIZADA, 'Nota não localizada');
+  // nota com origem continua exigindo página e lista de garantias
+  assert.equal(fichaValida(semNota({ ...base.demonstracoes[0].nota, origem: { documentoId: 1 } })), false);
+  assert.equal(fichaValida(semNota({ ...base.demonstracoes[0].nota, garantias: undefined })), false);
 });
 
 test('os três estados são independentes: inadimplência documentada, vencimento informado, liquidação não confirmada', () => {

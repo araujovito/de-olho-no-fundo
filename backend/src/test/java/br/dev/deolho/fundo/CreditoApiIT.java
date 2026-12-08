@@ -2,6 +2,7 @@ package br.dev.deolho.fundo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -84,12 +85,29 @@ class CreditoApiIT {
                 java.nio.file.StandardOpenOption.APPEND);
     }
 
+    /** Linhas gravadas da DF 1329258: os outros testes desta classe importam DFs próprias no mesmo banco. */
     private List<Long> contar() {
         return List.of(
-                banco.queryForObject("select count(*) from df_titulo", Long.class),
-                banco.queryForObject("select count(*) from df_titulo_valor", Long.class),
-                banco.queryForObject("select count(*) from df_provisao", Long.class),
-                banco.queryForObject("select count(*) from df_provisao_subitem", Long.class));
+                banco.queryForObject("select count(*) from df_titulo where documento_id=1329258", Long.class),
+                banco.queryForObject("select count(*) from df_titulo_valor where documento_id=1329258", Long.class),
+                banco.queryForObject("select count(*) from df_provisao where documento_id=1329258", Long.class),
+                banco.queryForObject(
+                        "select count(*) from df_provisao_subitem where documento_id=1329258", Long.class));
+    }
+
+    /**
+     * Tira do banco uma DF importada por um teste, com o documento: a DF vigente de uma data-base é a de maior id, e uma
+     * DF de teste que ficasse mudaria o que os outros testes leem da API.
+     */
+    private void esquecer(long id) {
+        for (var tabela : List.of(
+                "df_provisao_subitem",
+                "df_provisao",
+                "df_titulo_valor",
+                "df_titulo",
+                "demonstracao_financeira",
+                "verificacao_documento")) banco.update("delete from " + tabela + " where documento_id=?", id);
+        banco.update("delete from documento_fundosnet where id=?", id);
     }
 
     @Test
@@ -178,6 +196,32 @@ class CreditoApiIT {
         http.perform(get("/api/credito/CRA02300GTM")).andExpect(status().isNotFound());
         http.perform(get("/api/credito/CRA-22")).andExpect(status().isBadRequest());
         http.perform(get("/api/credito/CRA0000000X")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void tituloSemNotaVemComNotaNulaENaoComUmaNotaVazia(@TempDir Path outra) throws Exception {
+        // id maior que o da DF do outro teste: esta é a vigente na data-base enquanto o teste roda
+        long id = 1_400_000L;
+        try {
+            escrever(outra, id, new DfDeTeste().semNota(3).bytes(), null);
+            dfs.guardarDoDiretorio(outra, InformeCvm.CNPJ);
+            var p = dfs.processar(id, Instant.parse("2026-12-07T15:00:00Z"));
+            assertThat(p.situacao()).isEqualTo(DemonstracoesFinanceirasImportadas.Situacao.NOVO);
+            assertThat(p.detalhe()).isEqualTo("divergências informativas [nota-de-cada-titulo]");
+            // a ausência é dita explicitamente: nota nula, não um objeto com número, página e texto nulos
+            http.perform(get("/api/credito/CRA022007KK"))
+                    .andExpect(status().isOk())
+                    .andExpect(
+                            jsonPath("$.demonstracoes[0].documento.documentoId").value(id))
+                    .andExpect(jsonPath("$.demonstracoes[0].numero").value(3))
+                    .andExpect(jsonPath("$.demonstracoes[0].nota").value(nullValue()));
+            // o título com nota continua com ela
+            http.perform(get("/api/credito/CRA024002S4"))
+                    .andExpect(jsonPath("$.demonstracoes[0].nota.numero").value(1))
+                    .andExpect(jsonPath("$.demonstracoes[0].nota.origem.pagina").value(2));
+        } finally {
+            esquecer(id);
+        }
     }
 
     @Test
