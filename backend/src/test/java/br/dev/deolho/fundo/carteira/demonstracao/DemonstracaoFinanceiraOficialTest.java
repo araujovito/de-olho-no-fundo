@@ -44,7 +44,13 @@ class DemonstracaoFinanceiraOficialTest {
     @Test
     void todasAsVerificacoesAprovadas() {
         assumeTrue(df != null, "DF de jun/2026 é opcional");
-        assertThat(df.verificacoes()).allMatch(Verificacao::aprovada);
+        // a única divergência é a tabela de CPR (nota 5(c), uma linha), que a DF imprime sem linha Total
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+        assertThat(df.verificacoes())
+                .filteredOn(v -> !v.aprovada())
+                .extracting(Verificacao::regra, Verificacao::detalhe)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(
+                        "tabela-sem-total", "tabelas sem linha Total, linhas não conferidas: [CPR (p. 21)]"));
         assertThat(df.cnpjFundo()).isEqualTo("42479593000160");
         assertThat(df.dataBase()).isEqualTo(JUN26);
         assertThat(df.exercicioAnterior()).isEqualTo(JUN25);

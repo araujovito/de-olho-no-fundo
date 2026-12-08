@@ -516,16 +516,21 @@ public final class ExtratorDemonstracaoFinanceira {
      * Uma tabela de composição da carteira, do cabeçalho até a linha "Total" que a fecha: as linhas lidas, a linha
      * "Provisão para perdas" e o total impressos, por exercício. Uma tabela que continua na página seguinte (cabeçalho
      * repetido, sem Total na primeira parte) é um quadro só, porque o Total da última parte soma as duas.
+     *
+     * @param tipo   o tipo da primeira linha; uma tabela pode misturar tipos (CRA e CRI), e o total é da tabela
+     * @param pagina a página do primeiro cabeçalho
      */
     static final class Quadro {
         final TipoTitulo tipo;
+        final int pagina;
         final List<Lida> linhas = new ArrayList<>();
         final Map<LocalDate, BigDecimal> provisao = new TreeMap<>();
         final Map<LocalDate, BigDecimal> total = new TreeMap<>();
         boolean fechado;
 
-        Quadro(TipoTitulo tipo) {
+        Quadro(TipoTitulo tipo, int pagina) {
             this.tipo = tipo;
+            this.pagina = pagina;
         }
     }
 
@@ -547,6 +552,10 @@ public final class ExtratorDemonstracaoFinanceira {
         void ler(List<Linha> corpo) {
             String nota = null;
             String letra = null;
+            // fim do trecho de tabela anterior no corpo: um cabeçalho exatamente ali, numa página seguinte, é a
+            // mesma tabela repetindo o cabeçalho (o corpo já não tem o cabeçalho da página nem o envelope)
+            int fimAnterior = -1;
+            int paginaAnterior = 0;
             for (int i = 0; i < corpo.size(); i++) {
                 var texto = corpo.get(i).texto();
                 var cabecalho = CABECALHO_NOTA.matcher(texto);
@@ -562,11 +571,15 @@ public final class ExtratorDemonstracaoFinanceira {
                         && corpo.get(fim).pagina() == corpo.get(i).pagina()
                         && !fimDaTabela(corpo.get(fim))) fim++;
                 int rodape = fechamento(corpo, fim, corpo.get(i).pagina());
+                boolean continua = i == fimAnterior && corpo.get(i).pagina() > paginaAnterior;
                 tabela(
                         corpo.get(i),
                         corpo.subList(i + 1, fim),
                         corpo.subList(fim, rodape),
-                        nota != null && letra != null ? nota + "(" + letra + ")" : null);
+                        nota != null && letra != null ? nota + "(" + letra + ")" : null,
+                        continua);
+                fimAnterior = rodape;
+                paginaAnterior = corpo.get(i).pagina();
                 i = fim - 1;
             }
         }
@@ -603,7 +616,8 @@ public final class ExtratorDemonstracaoFinanceira {
                     .orElseThrow();
         }
 
-        private void tabela(Linha cabecalho, List<Linha> linhas, List<Linha> fechamento, String secao) {
+        private void tabela(
+                Linha cabecalho, List<Linha> linhas, List<Linha> fechamento, String secao, boolean continua) {
             var titulo = palavra(cabecalho, "Título");
             var emissor = palavra(cabecalho, "Emissor");
             var devedor = palavra(cabecalho, "Devedor");
@@ -706,7 +720,7 @@ public final class ExtratorDemonstracaoFinanceira {
                         retangulos.get(k)));
             }
             titulos.addAll(lidas);
-            var quadro = quadro(tipos.getFirst());
+            var quadro = quadro(tipos.getFirst(), cabecalho.pagina(), continua);
             quadro.linhas.addAll(lidas);
             for (var l : fechamento) {
                 var primeira = l.primeira().texto();
@@ -722,11 +736,14 @@ public final class ExtratorDemonstracaoFinanceira {
             }
         }
 
-        /** O quadro aberto do mesmo tipo (a tabela continua) ou um novo. */
-        private Quadro quadro(TipoTitulo tipo) {
+        /**
+         * O quadro aberto, quando o cabeçalho repetido vem logo depois dele na página seguinte (a tabela continua,
+         * qualquer que seja o tipo da primeira linha nova); senão, um novo.
+         */
+        private Quadro quadro(TipoTitulo tipo, int pagina, boolean continua) {
             var ultimo = quadros.isEmpty() ? null : quadros.getLast();
-            if (ultimo != null && ultimo.tipo == tipo && !ultimo.fechado) return ultimo;
-            var novo = new Quadro(tipo);
+            if (continua && ultimo != null && !ultimo.fechado) return ultimo;
+            var novo = new Quadro(tipo, pagina);
             quadros.add(novo);
             return novo;
         }
@@ -877,6 +894,19 @@ public final class ExtratorDemonstracaoFinanceira {
                                     + t.getValue().toPlainString() + " (R$ mil)"));
                 }
             }
+            // Informativa, não bloqueante: a DF oficial de jun/2026 imprime a tabela de CPR (uma linha) sem Total, e
+            // recusar por isso recusaria o documento autêntico. Fica registrado que as linhas dessa tabela não foram
+            // conferidas com nada.
+            var semTotal = quadros.stream()
+                    .filter(q -> !q.linhas.isEmpty() && !q.fechado)
+                    .map(q -> q.tipo + " (p. " + q.pagina + ")")
+                    .toList();
+            verificacoes.add(Verificacao.informativa(
+                    "tabela-sem-total",
+                    semTotal.isEmpty(),
+                    semTotal.isEmpty()
+                            ? "cada tabela fecha numa linha Total"
+                            : "tabelas sem linha Total, linhas não conferidas: " + semTotal));
             return verificacoes;
         }
 

@@ -357,8 +357,9 @@ docker compose run --rm --no-deps backend --spring.main.web-application-type=non
 
 **Passo 4, a DF (V15)**
 
-- **Saída esperada:** `DF 1329258 (2026-06-30): NOVO, 69 títulos, 2 itens de provisão; todas as verificações
-  aprovadas`.
+- **Saída esperada:** `DF 1329258 (2026-06-30): NOVO, 69 títulos, 2 itens de provisão; divergências informativas
+  [tabela-sem-total]`. A tabela de CPR (nota 5(c), p. 21) não tem linha Total na própria DF; isso fica registrado e não
+  impede a importação.
 - **Se a DF for recusada,** o comando termina com erro e nada é gravado nas tabelas `df_*`. A verificação que falhou
   fica em `verificacao_documento`.
 - **Rodar de novo** responde `IGUAL` e não duplica nada. Sem `FUNDO_DF_DADOS`, o script relê só as DFs já guardadas

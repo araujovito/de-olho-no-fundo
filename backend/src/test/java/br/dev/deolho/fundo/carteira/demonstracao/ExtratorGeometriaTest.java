@@ -308,27 +308,85 @@ class ExtratorGeometriaTest {
                 .isEqualTo("provisão da tabela sem item de mesmo montante na nota: [CRA -4]");
     }
 
+    /** As palavras, levadas para a página 2 (mesma posição). */
+    private static List<PalavraPdf> naPagina2(List<PalavraPdf> palavras) {
+        return palavras.stream()
+                .map(p -> new PalavraPdf(
+                        p.texto(), 2, p.trecho(), p.x0(), p.x1(), p.topo(), p.linhaBase(), p.tamanhoFonte()))
+                .toList();
+    }
+
+    /** A DF mínima de {@link #df} com uma segunda página, sem o cabeçalho repetido da página (o corpo começa nela). */
+    private static List<List<PalavraPdf>> df(List<List<PalavraPdf>> pagina1, List<List<PalavraPdf>> pagina2) {
+        var paginas = new ArrayList<>(df(pagina1));
+        var p2 = new ArrayList<PalavraPdf>();
+        for (var e : pagina2) p2.addAll(naPagina2(e));
+        paginas.add(p2);
+        return paginas;
+    }
+
     @Test
-    void tabelaQueContinuaSemTotalEhUmaSoComATabelaQueFecha() {
-        // a primeira parte não tem Total: o da segunda parte soma as duas (como a tabela de CRA da DF oficial)
+    void tabelaMistaQueContinuaNaPaginaSeguinteEhUmaSo() {
+        // CRA na página 1 sem Total; a página 2 começa pelo cabeçalho repetido e segue com um CRI: é a mesma tabela,
+        // e o Total da página 2 soma as duas partes
         var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(
+                        List.of(titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20")),
+                        List.of(
+                                cabecalho(50),
+                                titulo("CRI", 60, "2", "CRI0000002A", "01/01/2031", "300", "400"),
+                                total(70, "310", "420"))));
+        assertThat(df.titulos()).extracting(t -> t.tipo().name()).containsExactly("CRA", "CRI");
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 310 = 310; total impresso 310 (R$ mil)");
+        assertThat(regra(df, "total-cra-2025-06-30").aprovada()).isTrue();
+        assertThat(df.verificacoes()).noneMatch(v -> v.regra().startsWith("total-cri"));
+        assertThat(regra(df, "tabela-sem-total").aprovada()).isTrue();
+        assertThat(regra(df, "tabela-sem-total").detalhe()).isEqualTo("cada tabela fecha numa linha Total");
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+    }
+
+    @Test
+    void tabelaSemTotalFicaRegistradaENaoContinuaNaTabelaSeguinte() {
+        // CPR sem Total e com nota de rodapé; a tabela da página seguinte não vem logo depois dela: é outra
+        var separada = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(
+                        List.of(
+                                titulo("CPR", 70, "1", "CPR0000001A", "01/01/2030", "5", "6"),
+                                linha(1, 80, 10, "(*) Os CPR não foram objeto de análise de classificação de risco.")),
+                        List.of(
+                                cabecalho(50),
+                                titulo(60, "2", "CRA0000002A", "01/01/2031", "7", "8"),
+                                total(70, "7", "8"))));
+        assertThat(regra(separada, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 7 = 7; total impresso 7 (R$ mil)");
+        var v = regra(separada, "tabela-sem-total");
+        assertThat(v.aprovada()).isFalse();
+        assertThat(v.bloqueia()).isFalse();
+        assertThat(v.detalhe()).isEqualTo("tabelas sem linha Total, linhas não conferidas: [CPR (p. 1)]");
+        // cabeçalho repetido na mesma página, depois de uma tabela sem Total: também é outra tabela
+        var mesmaPagina = new ExtratorDemonstracaoFinanceira()
                 .extrair(df(List.of(
                         titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"),
                         cabecalho(90),
                         titulo(100, "2", "CRA0000002A", "01/01/2031", "300", "400"),
-                        total(110, "310", "420"),
-                        cabecalho(130),
-                        titulo("CPR", 140, "1", "CPR0000003A", "01/01/2032", "5", "6"),
-                        cabecalho(160),
-                        titulo(170, "3", "CRA0000004A", "01/01/2033", "7", "8"),
-                        total(180, "7", "8"))));
-        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
-                .isEqualTo("soma das linhas 310 = 310; total impresso 310 (R$ mil)");
-        // o CPR sem Total não é conferido, e o CRA depois dele é outra tabela, com o próprio total
-        assertThat(df.verificacoes()).noneMatch(v -> v.regra().startsWith("total-cpr"));
-        assertThat(regra(df, "total-cra-2-2026-06-30").detalhe())
+                        total(110, "300", "400"))));
+        assertThat(regra(mesmaPagina, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 300 = 300; total impresso 300 (R$ mil)");
+        assertThat(regra(mesmaPagina, "tabela-sem-total").detalhe())
+                .isEqualTo("tabelas sem linha Total, linhas não conferidas: [CRA (p. 1)]");
+        // tabela fechada não continua, mesmo com o cabeçalho logo no início da página seguinte
+        var fechada = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(
+                        List.of(titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"), total(80, "10", "20")),
+                        List.of(
+                                cabecalho(50),
+                                titulo(60, "2", "CRA0000002A", "01/01/2031", "7", "8"),
+                                total(70, "7", "8"))));
+        assertThat(regra(fechada, "total-cra-2-2026-06-30").detalhe())
                 .isEqualTo("soma das linhas 7 = 7; total impresso 7 (R$ mil)");
-        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+        assertThat(regra(fechada, "tabela-sem-total").aprovada()).isTrue();
+        assertThat(fechada.verificacoes()).noneMatch(Verificacao::bloqueia);
     }
 
     @Test

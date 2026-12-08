@@ -127,7 +127,8 @@ As linhas 31 e 32 contam porque a célula de quatro linhas da Tecnomyl não pode
 - data em cada linha;
 - cada ano do cabeçalho igual à data-base ou ao comparativo;
 - soma das linhas mais a provisão igual ao total impresso, por tabela e exercício (cada tabela com o próprio total;
-  a segunda tabela de um tipo é `total-cra-2-<data>`; a que continua na página seguinte sem Total é a mesma tabela);
+  a segunda tabela de um tipo é `total-cra-2-<data>`). Uma tabela sem Total cujo cabeçalho se repete logo no início da
+  página seguinte é a mesma tabela, qualquer que seja o tipo das linhas novas (uma tabela pode misturar CRA e CRI);
 - tipo e número únicos por linha, nota e letra únicas por item de provisão e percentual de provisão entre 0 e 100%.
   São as restrições do banco que a leitura pode violar: conferidas antes, viram recusa com o motivo.
 
@@ -135,7 +136,9 @@ Se ainda assim o banco recusar a gravação de uma DF por violar uma restrição
 grava a recusa dela como a verificação bloqueante `gravacao-no-banco`, com o erro do banco, e segue com a próxima DF.
 Um erro transitório do banco (lock, timeout, conexão) interrompe o comando sem apagar o que já estava gravado.
 
-Nota não localizada e provisão da tabela sem item de mesmo montante na nota ficam como informativas. A data-base vem
+Nota não localizada, provisão da tabela sem item de mesmo montante na nota e tabela sem linha Total ficam como
+informativas. A última não é bloqueante porque a DF oficial de jun/2026 imprime a tabela de CPR (uma linha) sem Total:
+recusar por isso recusaria o documento autêntico; a divergência diz que aquelas linhas não foram conferidas. A data-base vem
 do texto da DF ("Em 30 de junho de 2026 e 2025"), não de uma constante. Reimportar o mesmo arquivo com a mesma leitura
 não grava nada (`IGUAL`). Uma leitura diferente, por exemplo depois de corrigir o extrator, substitui a anterior
 (`ATUALIZADO`).
