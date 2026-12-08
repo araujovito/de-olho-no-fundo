@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<InformeMensalCRA xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<DadosGerais>
+		<Competencia>2026-09-01</Competencia>
+		<CompanhiaEmissora>Ceres Securitizadora</CompanhiaEmissora>
+		<CNPJCompanhia>41534746000162</CNPJCompanhia>
+		<AgenteFiduciario>Oliveira Trust </AgenteFiduciario>
+		<CustodianteRegistradora>Vórtx</CustodianteRegistradora>
+		<InstituicaoRegimeFiduciario>Sim</InstituicaoRegimeFiduciario>
+		<Revolvencia>Não</Revolvencia>
+		<Emissao>
+			<NumeroEmissao>22</NumeroEmissao>
+			<NomeEmissao>22ª emissão de CRA</NomeEmissao>
+			<CodigoIdentificacao>BRCESCCRA140</CodigoIdentificacao>
+			<QuantidadeSeries>3</QuantidadeSeries>
+			<DataEmissao>2023-07-19</DataEmissao>
+		</Emissao>
+		<TipoLastro>Título de Dívida</TipoLastro>
+		<DetalhamentoLastro>Certificado de Direitos Creditórios do Agronegócios</DetalhamentoLastro>
+		<Series>
+			<Serie>
+				<Classe>Sênior</Classe>
+				<NumeroSerie>1</NumeroSerie>
+				<TipoOferta>Profissionais</TipoOferta>
+				<CodigoNegociacaoMercadoSec>CRA02300GTL</CodigoNegociacaoMercadoSec>
+				<CodigoISIN>BRCESCCRA140</CodigoISIN>
+				<DataVencimento>2027-08-31</DataVencimento>
+				<Situacao>Adimplente</Situacao>
+				<VlrTotalIntegralizado>53747000</VlrTotalIntegralizado>
+				<TaxaJuros>IPCA + 9,00% a.a.</TaxaJuros>
+				<PeriodicidadePagtoRemunAmort>Semestral</PeriodicidadePagtoRemunAmort>
+				<MesBaseApuracaoPagtoRemunAmort>07/2023</MesBaseApuracaoPagtoRemunAmort>
+			</Serie>
+			<Serie>
+				<Classe>Sênior</Classe>
+				<NumeroSerie>2</NumeroSerie>
+				<TipoOferta>Profissionais</TipoOferta>
+				<CodigoNegociacaoMercadoSec>CRA02300GTM</CodigoNegociacaoMercadoSec>
+				<CodigoISIN>BRCESCCRA157</CodigoISIN>
+				<DataVencimento>2027-08-31</DataVencimento>
+				<Situacao>Adimplente</Situacao>
+				<VlrTotalIntegralizado>38500000</VlrTotalIntegralizado>
+				<TaxaJuros>CDI + 6,00% a.a.</TaxaJuros>
+				<PeriodicidadePagtoRemunAmort>Semestral</PeriodicidadePagtoRemunAmort>
+				<MesBaseApuracaoPagtoRemunAmort>07/2024</MesBaseApuracaoPagtoRemunAmort>
+			</Serie>
+			<Serie>
+				<Classe>Subordinada</Classe>
+				<NumeroSerie>3</NumeroSerie>
+				<TipoOferta>Qualificados</TipoOferta>
+				<CodigoNegociacaoMercadoSec>CRA02300GZ5</CodigoNegociacaoMercadoSec>
+				<CodigoISIN>BRCESCCRA165</CodigoISIN>
+				<DataVencimento>2027-08-31</DataVencimento>
+				<Situacao>Adimplente</Situacao>
+				<VlrTotalIntegralizado>30000000</VlrTotalIntegralizado>
+				<TaxaJuros>100% do CDI</TaxaJuros>
+				<PeriodicidadePagtoRemunAmort>Semestral</PeriodicidadePagtoRemunAmort>
+				<MesBaseApuracaoPagtoRemunAmort>07/2025</MesBaseApuracaoPagtoRemunAmort>
+			</Serie>
+		</Series>
+		<Sobrecolateralizacao/>
+		<OutrasCaracteristicas>
+			<OutrasCaracteristicasEmissao/>
+			<CadeiaProducao>Outros</CadeiaProducao>
+			<TipoSegmento>Outros</TipoSegmento>
+			<TipoRetencaoRisco/>
+			<RetentorRisco/>
+		</OutrasCaracteristicas>
+	</DadosGerais>
+	<DetalhesSeries>
+		<Series>
+			<Serie>
+				<Classe>Sênior</Classe>
+				<NumeroSerie>1</NumeroSerie>
+				<QtdCertificadosPorClasse>53747</QtdCertificadosPorClasse>
+				<VlrCertificadosPorClasse>44955015.91</VlrCertificadosPorClasse>
+				<RendimentosDistribuidosPeriodo>0</RendimentosDistribuidosPeriodo>
+				<AmortizacoesRealizadasPeriodo>0</AmortizacoesRealizadasPeriodo>
+				<RentabilidadePeriodo>0</RentabilidadePeriodo>
+				<ClassificacaoRiscoAtual xsi:nil="true"/>
+				<IndiceSubordinacaoMinimo xsi:nil="true"/>
+				<IndiceSubordinacaoDataBase xsi:nil="true"/>
+			</Serie>
+			<Serie>
+				<Classe>Sênior</Classe>
+				<NumeroSerie>2</NumeroSerie>
+				<QtdCertificadosPorClasse>38500</QtdCertificadosPorClasse>
+				<VlrCertificadosPorClasse>31211346.48</VlrCertificadosPorClasse>
+				<RendimentosDistribuidosPeriodo>0</RendimentosDistribuidosPeriodo>
+				<AmortizacoesRealizadasPeriodo>0</AmortizacoesRealizadasPeriodo>
+				<RentabilidadePeriodo>0</RentabilidadePeriodo>
+				<ClassificacaoRiscoAtual xsi:nil="true"/>
+				<IndiceSubordinacaoMinimo xsi:nil="true"/>
+				<IndiceSubordinacaoDataBase xsi:nil="true"/>
+			</Serie>
+			<Serie>
+				<Classe>Subordinada</Classe>
+				<NumeroSerie>3</NumeroSerie>
+				<QtdCertificadosPorClasse>30000</QtdCertificadosPorClasse>
+				<VlrCertificadosPorClasse>31356263.4</VlrCertificadosPorClasse>
+				<RendimentosDistribuidosPeriodo>0</RendimentosDistribuidosPeriodo>
+				<AmortizacoesRealizadasPeriodo>0</AmortizacoesRealizadasPeriodo>
+				<RentabilidadePeriodo>0</RentabilidadePeriodo>
+				<ClassificacaoRiscoAtual xsi:nil="true"/>
+				<IndiceSubordinacaoMinimo xsi:nil="true"/>
+				<IndiceSubordinacaoDataBase xsi:nil="true"/>
+			</Serie>
+		</Series>
+		<totalQtdCertificados>122247</totalQtdCertificados>
+		<totalVlrCertificados>107522625.79</totalVlrCertificados>
+		<totalRendimentosDistribuidos>0</totalRendimentosDistribuidos>
+		<totalAmortizacoesRealizadas>0</totalAmortizacoesRealizadas>
+		<Subordinacao>
+			<RecomposicaoIndice/>
+		</Subordinacao>
+	</DetalhesSeries>
+	<Ativo total="25877.13">
+		<DireitosCreditorios total="0">
+			<DirCredAVencerSemParcelasAtraso>0</DirCredAVencerSemParcelasAtraso>
+			<DirCredAVencerComParcelasAtraso>0</DirCredAVencerComParcelasAtraso>
+			<DirCredVencidosNaoPagos>0</DirCredVencidosNaoPagos>
+		</DireitosCreditorios>
+		<ProvisaoRecuperacaoDireitosCreditorios>0</ProvisaoRecuperacaoDireitosCreditorios>
+		<CaixaEquivalentes total="24049.72">
+			<TitulosPublicosFederais>0</TitulosPublicosFederais>
+			<CotasFILiquidezDiaria>0</CotasFILiquidezDiaria>
+			<OperacoesCompromissadas>0</OperacoesCompromissadas>
+			<Outros>24049.72</Outros>
+		</CaixaEquivalentes>
+		<Derivativos total="0">
+			<ContratosTermo>0</ContratosTermo>
+			<Futuros>0</Futuros>
+			<Opcoes>0</Opcoes>
+			<Swap>0</Swap>
+		</Derivativos>
+		<OutrosAtivos>1827.41</OutrosAtivos>
+	</Ativo>
+	<Passivo total="25877.13">
+		<Derivativos total="0">
+			<ContratosTermo>0</ContratosTermo>
+			<Futuros>0</Futuros>
+			<Opcoes>0</Opcoes>
+			<Swap>0</Swap>
+		</Derivativos>
+		<VlrAtualizadoEmissao>107522625.79</VlrAtualizadoEmissao>
+		<ReducaoVlrEmissao>0</ReducaoVlrEmissao>
+		<Outros>-107496748.66</Outros>
+		<CompanhiaSecuritizadoraEmissora>0</CompanhiaSecuritizadoraEmissora>
+	</Passivo>
+	<VlrPatrimonioLiquidoEmissao>0</VlrPatrimonioLiquidoEmissao>
+	<InfoDireitosCreditoriosAgro>
+		<VlrTotalParcelasAtraso>0</VlrTotalParcelasAtraso>
+		<VlrDireitosCreditoriosPorRamoAtuacao total="0">
+			<ProducaoProdutosAgropecuarios>0</ProducaoProdutosAgropecuarios>
+			<ComercializacaoProdutosAgropecuarios>0</ComercializacaoProdutosAgropecuarios>
+			<BeneficiamentoProdutosAgropecuarios>0</BeneficiamentoProdutosAgropecuarios>
+			<IndustrializacaoProdutosAgropecuarios>0</IndustrializacaoProdutosAgropecuarios>
+			<ProducaoInsumosAgropecuarios>0</ProducaoInsumosAgropecuarios>
+			<ComercializacaoInsumosAgropecuarios>0</ComercializacaoInsumosAgropecuarios>
+			<BeneficiamentoInsumosAgropecuarios>0</BeneficiamentoInsumosAgropecuarios>
+			<IndustrializacaoInsumosAgropecuarios>0</IndustrializacaoInsumosAgropecuarios>
+			<ProducaoMaquinasImplementos>0</ProducaoMaquinasImplementos>
+			<ComercializacaoMaquinasImplementos>0</ComercializacaoMaquinasImplementos>
+			<BeneficiamentoMaquinasImplementos>0</BeneficiamentoMaquinasImplementos>
+			<IndustrializacaoMaquinasImplementos>0</IndustrializacaoMaquinasImplementos>
+		</VlrDireitosCreditoriosPorRamoAtuacao>
+		<Concentracao>Pulverizado - até 20% por um único devedor</Concentracao>
+		<AVencerPorPrazoVencimento total="107522625.79">
+			<Ate30Dias>0</Ate30Dias>
+			<De31a60Dias>0</De31a60Dias>
+			<De61a90Dias>0</De61a90Dias>
+			<De91a120Dias>0</De91a120Dias>
+			<De121a150Dias>5250846.77</De121a150Dias>
+			<De151a180Dias>0</De151a180Dias>
+			<De181a360Dias>0</De181a360Dias>
+			<Acima361Dias>102271779.02</Acima361Dias>
+		</AVencerPorPrazoVencimento>
+		<VencidosNaoPagos total="0">
+			<Entre1e30Dias>0</Entre1e30Dias>
+			<Entre31e60Dias>0</Entre31e60Dias>
+			<Entre61e90Dias>0</Entre61e90Dias>
+			<Entre91e120Dias>0</Entre91e120Dias>
+			<Entre121e150Dias>0</Entre121e150Dias>
+			<Entre151e180Dias>0</Entre151e180Dias>
+			<Entre181e360Dias>0</Entre181e360Dias>
+			<Acima361Dias>0</Acima361Dias>
+		</VencidosNaoPagos>
+		<PrePgtosPeriodo total="0">
+			<MontanteRecebidoPrePgtoLastro>0</MontanteRecebidoPrePgtoLastro>
+			<InfoImpactoPrePgtoInvestidores xsi:nil="true"/>
+		</PrePgtosPeriodo>
+		<OutrasInfoDireitosCreditoriosAReceber>
+			<VlrDividasAdquiridasEmissorSecuritizadora>0</VlrDividasAdquiridasEmissorSecuritizadora>
+			<PercentualDireitosCreditoriosCedentesTerceiros>0</PercentualDireitosCreditoriosCedentesTerceiros>
+			<PercentualDireitosCreditoriosOutrasGarantias>0</PercentualDireitosCreditoriosOutrasGarantias>
+			<VlrTotalGarantias>0</VlrTotalGarantias>
+			<PeriodicidadeAvaliacaoGarantias>0</PeriodicidadeAvaliacaoGarantias>
+			<DurationCarteira>0</DurationCarteira>
+			<VlrTotalDirCredRelacaoVlrTotalEmissao>0</VlrTotalDirCredRelacaoVlrTotalEmissao>
+			<OutrasConsideracoesRelevantes xsi:nil="true"/>
+		</OutrasInfoDireitosCreditoriosAReceber>
+		<ConcentracaoEmissaoPorGrupoDevedor>
+			<MaiorDevedor>0</MaiorDevedor>
+			<CincoMaioresDevedores>0</CincoMaioresDevedores>
+			<DezMaioresDevedores>0</DezMaioresDevedores>
+			<VinteMaioresDevedores>0</VinteMaioresDevedores>
+		</ConcentracaoEmissaoPorGrupoDevedor>
+		<DevedoresRepresentamMais20Porcento>
+		</DevedoresRepresentamMais20Porcento>
+		<ConcentracaoEmissaoPorGrupoCedente>
+			<MaiorCedente>0</MaiorCedente>
+			<CincoMaioresCedentes>0</CincoMaioresCedentes>
+			<DezMaioresCedentes>0</DezMaioresCedentes>
+			<VinteMaioresCedentes>0</VinteMaioresCedentes>
+		</ConcentracaoEmissaoPorGrupoCedente>
+		<CedentesRepresentamMais20Porcento>
+		</CedentesRepresentamMais20Porcento>
+	</InfoDireitosCreditoriosAgro>
+	<DerivativosExposicaoLiquida>
+		<MercadoTermo>
+			<Juros>0</Juros>
+			<CommoditiesAgricolas>0</CommoditiesAgricolas>
+			<Cambio>0</Cambio>
+			<Outros>0</Outros>
+		</MercadoTermo>
+		<Futuros>
+			<Juros>0</Juros>
+			<CommoditiesAgricolas>0</CommoditiesAgricolas>
+			<Cambio>0</Cambio>
+			<Outros>0</Outros>
+		</Futuros>
+		<Opcoes>
+			<Juros>0</Juros>
+			<CommoditiesAgricolas>0</CommoditiesAgricolas>
+			<Cambio>0</Cambio>
+			<Outros>0</Outros>
+		</Opcoes>
+		<Swap>
+			<Juros>0</Juros>
+			<CommoditiesAgricolas>0</CommoditiesAgricolas>
+			<Cambio>0</Cambio>
+			<Outros>0</Outros>
+		</Swap>
+	</DerivativosExposicaoLiquida>
+	<VlrPresenteDesembolsoEsperado>
+		<CronogramaPrevistoPgtoDespesas total="0">
+			<Ate30Dias>0</Ate30Dias>
+			<De31a60Dias>0</De31a60Dias>
+			<De61a90Dias>0</De61a90Dias>
+			<De91a120Dias>0</De91a120Dias>
+			<De121a150Dias>0</De121a150Dias>
+			<De151a180Dias>0</De151a180Dias>
+			<De181a360Dias>0</De181a360Dias>
+			<Acima361Dias>0</Acima361Dias>
+		</CronogramaPrevistoPgtoDespesas>
+		<CronogramaPrevistoPgtoInvestidoresSr total="0">
+			<Ate30Dias>0</Ate30Dias>
+			<De31a60Dias>0</De31a60Dias>
+			<De61a90Dias>0</De61a90Dias>
+			<De91a120Dias>0</De91a120Dias>
+			<De121a150Dias>0</De121a150Dias>
+			<De151a180Dias>0</De151a180Dias>
+			<De181a360Dias>0</De181a360Dias>
+			<Acima361Dias>0</Acima361Dias>
+		</CronogramaPrevistoPgtoInvestidoresSr>
+	</VlrPresenteDesembolsoEsperado>
+	<FluxoCaixaLiquidoMes>
+		<RecebimentosDireitosCreditorios>0</RecebimentosDireitosCreditorios>
+		<PagamentosDespesas>0</PagamentosDespesas>
+		<PgtosEfetuadosClasseSenior total="0">
+			<AmortizacaoPrincipal>0</AmortizacaoPrincipal>
+			<Juros>0</Juros>
+		</PgtosEfetuadosClasseSenior>
+		<PgtosEfetuadosClasseSubordinadaMezanino total="0">
+			<AmortizacaoPrincipal>0</AmortizacaoPrincipal>
+			<Juros>0</Juros>
+		</PgtosEfetuadosClasseSubordinadaMezanino>
+		<PgtosEfetuadosClasseSubordinadaJunior total="0">
+			<AmortizacaoPrincipal>0</AmortizacaoPrincipal>
+			<Juros>0</Juros>
+		</PgtosEfetuadosClasseSubordinadaJunior>
+		<RecebimentosAlienacaoCaixaEquivalentes>0</RecebimentosAlienacaoCaixaEquivalentes>
+		<AquisicaoCaixaEquivalentes>0</AquisicaoCaixaEquivalentes>
+		<AquisicaoNovosDireitosCreditorios>0</AquisicaoNovosDireitosCreditorios>
+		<OutrosRecebimentos>0</OutrosRecebimentos>
+		<OutrosPagamentos>0</OutrosPagamentos>
+		<VariacaoLiquidaCaixaPatrimonioSeparado>0</VariacaoLiquidaCaixaPatrimonioSeparado>
+	</FluxoCaixaLiquidoMes>
+	<OutrasInfoRelevantesDesempenhoEmissao/>
+	<ContingenciaPatrimonioSeparado>
+		<ProcessosRelevantes>
+			<PrincipaisFatos/>
+			<ValoresBensDireitosEnvolvidos/>
+		</ProcessosRelevantes>
+		<OutrasContigenciasRelevantes/>
+	</ContingenciaPatrimonioSeparado>
+</InformeMensalCRA>

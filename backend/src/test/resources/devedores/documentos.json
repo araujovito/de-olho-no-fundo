@@ -1,0 +1,1984 @@
+{
+ "gerado_em": "07/12/2026",
+ "fonte_listagem": "Fundos.NET (B3), listagem pública por idFundo&paginaCertificados=true",
+ "regra": "trechos literais extraídos do arquivo; 'Em atraso' no Informe Mensal é o campo <Situacao>, não perda",
+ "devedores": [
+  {
+   "nome": "Copagri Comercial Paranaense Agrícola S.A. (Grupo Safras)",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA022007KK"
+   ],
+   "emissora_df": "Opea Securitizadora S.A.",
+   "situacao": "Recuperação judicial citada; Informe 10/2026: Em atraso; DF: inadimplente",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 9082,
+     "descricao": "RBCAPITALRES CRA Emissão:55 Série:1 COPAGRI COMERCIAL PA 11/2022 BRRBRACRA2J8",
+     "documentos_listados_ativos": 99
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA022007KK",
+     "id": 1396708,
+     "competencia": "2026-10-01",
+     "dataEntrega": "30/11/2026 15:45",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1396708",
+     "Situacao": "Em atraso",
+     "DataVencimento": "2026-11-18",
+     "CodigoISIN": "BRRBRACRA2J8",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": "Fato Relevante publicado em 16/10/2026. Detalhes em: https://app.opea.com.br/pt/pt/emissoes/CRA022007KK"
+    }
+   ],
+   "documentos": [
+    {
+     "id": 873480,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "07/04/2025 09:30",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=873480",
+     "arquivo": "873480.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 938093,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "02/07/2025 15:08",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=938093",
+     "arquivo": "938093.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 938967,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "03/07/2025 15:30",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=938967",
+     "arquivo": "938967.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 950870,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "22/07/2025 21:35",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=950870",
+     "arquivo": "950870.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 954227,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "28/07/2025 17:35",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=954227",
+     "arquivo": "954227.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": false
+    },
+    {
+     "id": 962667,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "07/08/2025 19:53",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=962667",
+     "arquivo": "962667.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1008370,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "07/10/2025 19:30",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1008370",
+     "arquivo": "1008370.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1353804,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "16/10/2026 18:47",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1353804",
+     "arquivo": "1353804.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [
+    {
+     "id": 873480,
+     "rotulo": "fato relevante",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=873480",
+     "trecho": "que tomou conhecimento da propositura, por Copagri – Comercial Paranaense Agrícola S.A. (antiga denominação de Safras Agroindústria S.A.) e demais empresas do Grupo Safras, de pedido de recuperação judicial (processo n.º 1007134-62.2025.8.11.0015), em trâmite perante a 4ª Vara Cível da Comarca de Sinop, Estado do Mato Grosso. A Emissora identificou a ocorrência dos eventos de vencimento antecipado automáticos descritos na Cláusula 16.1.1, itens (i), (ii) e (iv), bem como dos eventos de vencimento antecipado não automáticos, previstos na Cláusula 16.1.2, itens (i), (ii), (iii), (iv) e (xiv) da CPR-F, sendo que os Titulares dos CRA reunidos em Assembleia realizada em 19 de março de 2025, condicionaram a não declaração de vencimento antecipado a não […]"
+    },
+    {
+     "id": 950870,
+     "rotulo": "assembleia (sumário)",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=950870",
+     "trecho": "(n) Prazo de vencimento da 2ª Série: 18 de novembro de 2026; (o) Coobrigação da Emissora: não há. (ii) O(s) Titular(es) […]"
+    },
+    {
+     "id": 1353804,
+     "rotulo": "fato relevante",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1353804",
+     "trecho": "que acompanha os desdobramentos da Recuperação Judicial do Grupo Safras (atual denominação social de Copagri Comercial Paranaense Agrícola S.A.), objeto do processo nº 1007134-62.2025.8.11.0015, em trâmite perante a 4ª Vara Cível da Comarca de Sinop/MT. Nesse contexto, a Emissora informa aos investidores os mais recentes acontecimentos processuais relacionados à referida Recuperação Judicial: (i) Nos termos de decisão judicial proferida nos autos, houve o afastamento cautelar dos administradores e sócios controladores, com fundamento no artigo 64, incisos II, III e IV, alínea “c”, da Lei nº 11.101/2005, bem como a manutenção […]"
+    },
+    {
+     "id": 1396708,
+     "rotulo": "informe mensal",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1396708",
+     "trecho": "<CodigoNegociacaoMercadoSec>CRA022007KK</CodigoNegociacaoMercadoSec> <CodigoISIN>BRRBRACRA2J8</CodigoISIN> <DataVencimento>2026-11-18</DataVencimento> <Situacao>Em atraso</Situacao> […]"
+    }
+   ]
+  },
+  {
+   "nome": "Höhl Máquinas Agrícolas Ltda.",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA02300LWZ"
+   ],
+   "emissora_df": "True Securitizadora S.A. (no Fundos.NET: Opea, 74ª emissão)",
+   "situacao": "Informe 10/2026: Adimplente; waiver em 07/2025 por atraso no envio de informação (não pecuniário)",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 10993,
+     "descricao": "OPEA CRA Emissão:74 Série(s):1 (+1) HÖHL MÁQUINAS  10/2023 BRAPCSCRA231",
+     "documentos_listados_ativos": 70
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA02300LWZ",
+     "id": 1395253,
+     "competencia": "2026-10-31",
+     "dataEntrega": "30/11/2026 09:20",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395253",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2029-10-18",
+     "CodigoISIN": "BRAPCSCRA231",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": "Assembleia publicada em 05/10/2026. Detalhes em: https://app.opea.com.br/pt/pt/emissoes/CRA02300LWZ"
+    }
+   ],
+   "documentos": [
+    {
+     "id": 943833,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "10/07/2025 19:08",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=943833",
+     "arquivo": "943833.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 949884,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "18/07/2025 19:05",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=949884",
+     "arquivo": "949884.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 952216,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "24/07/2025 16:42",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=952216",
+     "arquivo": "952216.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": false
+    },
+    {
+     "id": 1010674,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "10/10/2025 16:26",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1010674",
+     "arquivo": "1010674.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1026293,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "03/11/2025 07:09",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1026293",
+     "arquivo": "1026293.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1026466,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "03/11/2025 13:24",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1026466",
+     "arquivo": "1026466.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1034686,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "12/11/2025 11:27",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1034686",
+     "arquivo": "1034686.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1308309,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "02/09/2026 17:40",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1308309",
+     "arquivo": "1308309.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1308310,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "02/09/2026 17:41",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1308310",
+     "arquivo": "1308310.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1327070,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "23/09/2026 18:19",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1327070",
+     "arquivo": "1327070.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1327997,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "24/09/2026 19:30",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1327997",
+     "arquivo": "1327997.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1340326,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "05/10/2026 17:54",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1340326",
+     "arquivo": "1340326.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1341306,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "06/10/2026 17:57",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1341306",
+     "arquivo": "1341306.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [
+    {
+     "id": 949884,
+     "rotulo": "assembleia (sumário)",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=949884",
+     "trecho": "aprovou(aram) a não declaração do Vencimento Antecipado Não Automático das Notas Comerciais Escriturais e, consequentemente, a não declaração do Resgate Antecipado dos CRA, nos termos da Cláusula 7.4.2 do Termo de Securitização, em razão da verificação descumprimento pontual da obrigação de envio à Securitizadora e ao Agente Fiduciário, em até 120 (cento e vinte) dias contados da data do encerramento do exercício social encerrado em 2024, cópia das demonstrações financeiras auditadas da Devedora, acompanhadas de […]"
+    }
+   ]
+  },
+  {
+   "nome": "Mineração Morro Verde Ltda. (devedora no CRA: MV Fosfato S.A.)",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA02300A6P"
+   ],
+   "emissora_df": "Virgo Companhia de Securitização",
+   "situacao": "Informe 10/2026: Adimplente; assembleia de 01/2026 aprovou anuência pelo não pagamento de jan e fev/2026; waiver de alavancagem 2025",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 10023,
+     "descricao": "ISEC CRA Emissão:169 Série:1 CORP MINERALLIS 05/2023 BRIMWLCRA6I9",
+     "documentos_listados_ativos": 77
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA02300A6P",
+     "id": 1392260,
+     "competencia": "2026-10-30",
+     "dataEntrega": "26/11/2026 09:22",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1392260",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2030-05-17",
+     "CodigoISIN": "BRIMWLCRA6I9",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": null,
+     "OutrasConsideracoesRelevantes": "Não há"
+    }
+   ],
+   "documentos": [
+    {
+     "id": 1087808,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "19/01/2026 19:21",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1087808",
+     "arquivo": "1087808.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1089476,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "21/01/2026 18:37",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1089476",
+     "arquivo": "1089476.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1118293,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "19/02/2026 20:36",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1118293",
+     "arquivo": "1118293.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1195024,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "15/05/2026 15:51",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1195024",
+     "arquivo": "1195024.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1215412,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "09/06/2026 20:34",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1215412",
+     "arquivo": "1215412.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1217896,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "11/06/2026 16:42",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1217896",
+     "arquivo": "1217896.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1223771,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "17/06/2026 23:21",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1223771",
+     "arquivo": "1223771.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [
+    {
+     "id": 1087808,
+     "rotulo": "assembleia (sumário)",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1087808",
+     "trecho": "(i) a aprovação da concessão de anuência prévia, em razão do não pagamento da Amortização de Principal e da Remuneração das Notas Comerciais, e da Amortização de Principal e da Remuneração dos CRA, referente aos meses de janeiro e fevereiro, ficando ajustado que, a Remuneração de janeiro e fevereiro serão acruados e pagos em março e a Amortização da principal de janeiro e fevereiro serão diluídos em 10 parcelas iguais entre março e dezembro de 2026 e, por 1 Rua Gerivatiba, 207 - Butantã, São Paulo - SP, 05501-030 | Edifício River One - 16º andar […]"
+    },
+    {
+     "id": 1087808,
+     "rotulo": "assembleia (sumário)",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1087808",
+     "trecho": "Examinadas e debatidas as matérias previstas na Ordem do Dia da presente Assembleia, em sua integralidade, foram deliberadas e aprovadas pelos Titulares dos CRA, sem quaisquer restrições ou ressalvas, sem voto contrário ou abstenção. 7. DISPOSIÇÕES FINAIS: […]"
+    },
+    {
+     "id": 1118293,
+     "rotulo": "assembleia (ata)",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1118293",
+     "trecho": "(iii) Aprovar, a concessão de waiver para o não cumprimento pela Devedora, do Índice de Alavancagem exclusivamente em relação ao exercício social ﬁndo em 2025 de modo que, tal descumprimento não enseje Evento de Vencimento Antecipado Não Automá co nos termos da cláusula 9.2 item xix das Notas Comerciais; (iv) Autorizar a […]"
+    }
+   ]
+  },
+  {
+   "nome": "Agro Norte Pesquisa e Sementes Ltda.",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA0230060P"
+   ],
+   "emissora_df": "Canal Companhia de Securitização",
+   "situacao": "Informe 10/2026: Adimplente, mas DirCredVencidosNaoPagos = 90.481.279,17; parcela de amortização de jul/2026 não paga, waivers e incorporação ao saldo devedor",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 9777,
+     "descricao": "CANAL SEC CRA Emissão:41 Série:1 Agro Norte Sementes 03/2023 BRCASCCRA0H1",
+     "documentos_listados_ativos": 119
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA0230060P",
+     "id": 1394582,
+     "competencia": "2026-10-31",
+     "dataEntrega": "27/11/2026 16:18",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394582",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2029-01-24",
+     "CodigoISIN": "BRCASCCRA0H1",
+     "DirCredVencidosNaoPagos": "90481279.17",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": null
+    }
+   ],
+   "documentos": [
+    {
+     "id": 436804,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "30/03/2023 14:25",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=436804",
+     "arquivo": "436804.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 764802,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "28/10/2024 10:02",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=764802",
+     "arquivo": "764802.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 767168,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "29/10/2024 18:33",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=767168",
+     "arquivo": "767168.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 995353,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "22/09/2025 18:13",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=995353",
+     "arquivo": "995353.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1005461,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "03/10/2025 09:15",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1005461",
+     "arquivo": "1005461.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1066089,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "18/12/2025 18:09",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1066089",
+     "arquivo": "1066089.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1226537,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "23/06/2026 16:54",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1226537",
+     "arquivo": "1226537.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1226550,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "23/06/2026 17:03",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1226550",
+     "arquivo": "1226550.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1239471,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "03/07/2026 16:44",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1239471",
+     "arquivo": "1239471.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1243446,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "09/07/2026 22:58",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1243446",
+     "arquivo": "1243446.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1253195,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "18/07/2026 00:31",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1253195",
+     "arquivo": "1253195.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1270609,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "30/07/2026 18:14",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1270609",
+     "arquivo": "1270609.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1316234,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "11/09/2026 17:30",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316234",
+     "arquivo": "1316234.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1316237,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "11/09/2026 17:31",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316237",
+     "arquivo": "1316237.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1316238,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "11/09/2026 17:32",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316238",
+     "arquivo": "1316238.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1340108,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "05/10/2026 16:12",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1340108",
+     "arquivo": "1340108.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1347544,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "13/10/2026 16:09",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1347544",
+     "arquivo": "1347544.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1348322,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "14/10/2026 10:20",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1348322",
+     "arquivo": "1348322.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1354475,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "19/10/2026 18:23",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1354475",
+     "arquivo": "1354475.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1360710,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "28/10/2026 16:59",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1360710",
+     "arquivo": "1360710.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [
+    {
+     "id": 995353,
+     "rotulo": "fato relevante",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=995353",
+     "trecho": "informar que, até a presente data, não foi realizada a recomposição do Fundo de Despesas no prazo estipulado, permanecendo o referido Fundo em situação de desenquadramento, no montante de R$ 42.345,68 (quarenta e dois mil, trezentos e quarenta e cinco reais e sessenta e oito centavos). Ressalta-se que o inadimplemento mencionado configura hipótese de Evento de Vencimento Antecipado Automático, nos termos da Cláusula 8.1, subitem (i), da Cédula de Produto Rural com Liquidação Financeira nº 01/2023 (“CPR-F DI”). A Securitizadora esclarece que permanece […]"
+    },
+    {
+     "id": 1066089,
+     "rotulo": "fato relevante",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1066089",
+     "trecho": "Até a presente data, os valores devidos para recomposição do Fundo de Despesas permanecem em aberto, encontrando-se o referido Fundo em situação de desenquadramento, no montante atualizado de R$ 149.999,00 (cento e […]"
+    },
+    {
+     "id": 1270609,
+     "rotulo": "assembleia (ata)",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1270609",
+     "trecho": "concedendo waiver, pelo prazo de 30 (trinta) dias, contados da data de vencimento da parcela prevista para julho de 2026, para que o inadimplemento da referida obrigação pecuniária não configure Evento de Vencimento Antecipado Automático, nos termos da Cláusula 8, alínea (I), da CPR-F. Durante o referido período, ficará suspensa a caracterização do Evento de Vencimento Antecipado Automático exclusivamente em relação […]"
+    },
+    {
+     "id": 1316237,
+     "rotulo": "assembleia (ata)",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316237",
+     "trecho": "Titulares dos CRA representando 100% (cem por cento) dos presentes, deliberaram, sem qualquer voto contrário ou abstenção; (a) pela aprovação do item (i) da Ordem do Dia, concedendo um novo waiver, pelo prazo de 30 (trinta) dias, contados a partir do término do prazo do waiver anteriormente concedido pelos Titulares dos CRA, de modo que o novo período de waiver terá início em 28 de agosto de 2026 e permanecerá vigente até 26 de setembro de 2026, inclusive, para que o inadimplemento da referida obrigação pecuniária não configure Evento de Vencimento Antecipado Automático, nos termos da Cláusula 8, alínea (I), da CPR-F. Durante o referido período, ficará suspensa a caracterização do Evento de Vencimento Antecipado Automático exclusivamente em relação à referida obrigação, sendo que, ao término do prazo do novo waiver, o valor correspondente à parcela inadimplida, acrescido da Remuneração e dos demais encargos previstos nos Documentos da Operação, será incorporado ao saldo devedor da […]"
+    }
+   ]
+  },
+  {
+   "nome": "Nativa Agrícola Ltda.",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA022008C4"
+   ],
+   "emissora_df": "Eco Securitizadora",
+   "situacao": "Informe 10/2026: Em atraso; pagamento parcial de parcelas (12/2025 e 06/2026), repactuação aprovada; fato relevante 07/12/2026 (liquidação do BMP, banco da conta vinculada, sem perda segundo a securitizadora)",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 8597,
+     "descricao": "ECO SEC AGRO CRA Emissão:185 Série(s):1 (+2) NATIVA AGRÍCOLA LTDA 08/2022 BRECOACRAB97",
+     "documentos_listados_ativos": 132
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA022008C4",
+     "id": 1392762,
+     "competencia": "2026-10-31",
+     "dataEntrega": "26/11/2026 11:46",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1392762",
+     "Situacao": "Em atraso",
+     "DataVencimento": "2026-12-30",
+     "CodigoISIN": "BRECOACRAB97",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": "Nada a destacar."
+    }
+   ],
+   "documentos": [
+    {
+     "id": 643224,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "22/04/2024 18:43",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=643224",
+     "arquivo": "643224.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 657313,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "10/05/2024 17:18",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=657313",
+     "arquivo": "657313.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 714674,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "09/08/2024 19:04",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=714674",
+     "arquivo": "714674.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 771740,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "05/11/2024 17:44",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=771740",
+     "arquivo": "771740.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 790801,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "28/11/2024 18:07",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=790801",
+     "arquivo": "790801.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1069355,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "24/12/2025 11:55",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1069355",
+     "arquivo": "1069355.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1074809,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "02/01/2026 20:10",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1074809",
+     "arquivo": "1074809.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1074995,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "05/01/2026 14:12",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1074995",
+     "arquivo": "1074995.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1090233,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "22/01/2026 18:25",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1090233",
+     "arquivo": "1090233.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1182065,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "07/05/2026 18:07",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1182065",
+     "arquivo": "1182065.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1200305,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "20/05/2026 19:09",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1200305",
+     "arquivo": "1200305.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1202396,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "25/05/2026 19:08",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1202396",
+     "arquivo": "1202396.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1237576,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "01/07/2026 18:56",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1237576",
+     "arquivo": "1237576.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1260168,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "20/07/2026 18:03",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1260168",
+     "arquivo": "1260168.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1278746,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "06/08/2026 16:27",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1278746",
+     "arquivo": "1278746.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1291486,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "14/08/2026 10:20",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1291486",
+     "arquivo": "1291486.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1300012,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "25/08/2026 17:36",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1300012",
+     "arquivo": "1300012.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1307348,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "01/09/2026 18:24",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1307348",
+     "arquivo": "1307348.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1316042,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "11/09/2026 16:34",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316042",
+     "arquivo": "1316042.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1319496,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "15/09/2026 09:23",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1319496",
+     "arquivo": "1319496.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1323997,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "18/09/2026 16:58",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1323997",
+     "arquivo": "1323997.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1328992,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "25/09/2026 18:02",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1328992",
+     "arquivo": "1328992.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1340280,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "05/10/2026 17:33",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1340280",
+     "arquivo": "1340280.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1344529,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "09/10/2026 15:01",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1344529",
+     "arquivo": "1344529.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1347896,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "13/10/2026 17:38",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1347896",
+     "arquivo": "1347896.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1356936,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "22/10/2026 19:10",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1356936",
+     "arquivo": "1356936.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1362792,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "29/10/2026 17:25",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1362792",
+     "arquivo": "1362792.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1370569,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "05/11/2026 21:59",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1370569",
+     "arquivo": "1370569.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1403757,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "07/12/2026 19:31",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1403757",
+     "arquivo": "1403757.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1403775,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "07/12/2026 19:36",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1403775",
+     "arquivo": "1403775.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [
+    {
+     "id": 1074809,
+     "rotulo": "fato relevante",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1074809",
+     "trecho": "recebeu comunicação formal da Devedora, informando que, em razão de das condições climáticas desfavoráveis que afetaram a capacidade produtiva de sua base de clientes, houve um aumento do índice de inadimplência de tais clientes, fato que, aliado a outros fatores de mercado, impactaram diretamente a capacidade de geração de receita da Devedora. Nesse sentido, a Devedora informou a Securitizadora que não foi possível o pagamento total da parcela de juros remuneratórios e […]"
+    },
+    {
+     "id": 1362792,
+     "rotulo": "assembleia (ata)",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1362792",
+     "trecho": "(i) Os Titulares dos CRA presentes, representativos de 70,29% dos CRA em Circulação Docusign Envelope ID: 9B576BA5-F366-86DD-81B2-DE45BE2EC781 aprovaram a não declaração do vencimento antecipado do CDCA e, consequentemente, a não realização do resgate antecipado dos CRA, em razão do pagamento parcial da Parcela Vencida, observado o cumprimento, pela Devedora, da Condicionante, conforme definida abaixo. 3,82% dos Titulares dos CRA em Circulação presentes se abstiveram e nenhum dos Titulares dos CRA em Circulação presentes rejeitaram. Desta forma, o […]"
+    },
+    {
+     "id": 1403775,
+     "rotulo": "fato relevante",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1403775",
+     "trecho": "Tendo em vista o BMP atuar como banco depositário da conta vinculada cedida no âmbito da estrutura dos CRA, a Securitizadora informa que está atuando para substituição do referido prestador de serviço, respeitadas as disposições no Termo de Securitizadora e demais Documentos da Oferta, sendo certo que o evento ora comunicado não gerou qualquer tipo de perda financeira para a operação e/ou aos Titulares de CRA, não […]"
+    },
+    {
+     "id": 1392762,
+     "rotulo": "informe mensal",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1392762",
+     "trecho": "<CodigoNegociacaoMercadoSec>CRA022008C4</CodigoNegociacaoMercadoSec> <CodigoISIN>BRECOACRAB97</CodigoISIN> <DataVencimento>2026-12-30</DataVencimento> <Situacao>Em atraso</Situacao> […]"
+    }
+   ]
+  },
+  {
+   "nome": "Terra Forte Empreendimentos e Participações S.A. (CMAA)",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA024003EA"
+   ],
+   "emissora_df": "Opea Securitizadora S.A. (no Fundos.NET: Eco, 312ª emissão)",
+   "situacao": "Resgate antecipado total da série subordinada (CRA024003EA) efetivado em 30/11/2026",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 11942,
+     "descricao": "ECO SEC AGRO CRA Emissão:312 Série(s):1 (+1) Terra Forte 03/2024 BRECOACRAG84",
+     "documentos_listados_ativos": 52
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA024003EA",
+     "id": 1395177,
+     "competencia": "2026-10-31",
+     "dataEntrega": "30/11/2026 06:57",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395177",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2034-03-21",
+     "CodigoISIN": "BRECOACRAG92",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": "Nada a destacar."
+    }
+   ],
+   "documentos": [
+    {
+     "id": 944963,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "11/07/2025 19:28",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=944963",
+     "arquivo": "944963.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 944965,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "11/07/2025 19:29",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=944965",
+     "arquivo": "944965.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 957935,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "31/07/2025 19:04",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=957935",
+     "arquivo": "957935.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 982756,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "02/09/2025 18:30",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=982756",
+     "arquivo": "982756.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 982757,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "02/09/2025 18:30",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=982757",
+     "arquivo": "982757.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 991669,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "15/09/2025 18:11",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=991669",
+     "arquivo": "991669.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1319534,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "15/09/2026 09:46",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1319534",
+     "arquivo": "1319534.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1340308,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "05/10/2026 17:41",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1340308",
+     "arquivo": "1340308.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1370575,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "05/11/2026 22:10",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1370575",
+     "arquivo": "1370575.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1387207,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "16/11/2026 18:57",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1387207",
+     "arquivo": "1387207.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1388668,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "18/11/2026 18:08",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1388668",
+     "arquivo": "1388668.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1397376,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "30/11/2026 18:01",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1397376",
+     "arquivo": "1397376.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [
+    {
+     "id": 1397376,
+     "rotulo": "comunicado",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1397376",
+     "trecho": "que foi efetivado, nesta data, o Resgate Antecipado Total da Série Subordinada, conforme aprovado pelos Titulares dos CRA em assembleia realizada em 16 de novembro de 2026, no montante total de R$ 44.063.305,51 (quarenta e quatro milhões, sessenta e três mil, trezentos e cinco reais e cinquenta e um centavos), nos seguintes termos: 2ª Série – 312ª Emissão – CETIP CRA024003EA PU Principal 888,88900000 PU Juros Remuneratórios 103,52779071 PU Prêmio N/A PU Total 992,41679071 São Paulo, 30 de novembro de 2026. Danilo […]"
+    }
+   ]
+  },
+  {
+   "nome": "Agrológica",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA02200ENW"
+   ],
+   "emissora_df": "Virgo Companhia de Securitização",
+   "situacao": "Último Informe Mensal ativo é de 08/2023 (Adimplente); nenhum documento depois disso na listagem (20 documentos)",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 9416,
+     "descricao": "ISEC CRA Emissão:141 Série(s):1 (+2) PULV AGROLÓGICA 12/2022 BRIMWLCRA5Y8",
+     "documentos_listados_ativos": 15
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA02200ENW",
+     "id": 525935,
+     "competencia": "2023-08-31",
+     "dataEntrega": "25/09/2023 09:29",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=525935",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2026-06-17",
+     "CodigoISIN": "BRIMWLCRA5Z5",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": "Não há"
+    }
+   ],
+   "documentos": [],
+   "destaques": [],
+   "nada_encontrado": "nada encontrado até 07/12/2026 além do Informe Mensal e de assembleias/comunicados de rotina"
+  },
+  {
+   "nome": "Dacalda Açúcar e Álcool Ltda.",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA02200AYH"
+   ],
+   "emissora_df": "Opea Securitizadora S.A.",
+   "situacao": "Fato relevante 23/09/2026: pagamento de 21/09 não realizado; fato relevante 23/11/2026: vencimento antecipado automático e resgate antecipado em 24/11/2026; Informe 10/2026: Adimplente",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 9964,
+     "descricao": "RBCAPITALRES CRA Emissão:46 Série:1 DACALDA 10/2022 BRRBRACRA2G4",
+     "documentos_listados_ativos": 75
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA02200AYH",
+     "id": 1394661,
+     "competencia": "2026-10-01",
+     "dataEntrega": "27/11/2026 16:44",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394661",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2028-10-19",
+     "CodigoISIN": "BRRBRACRA2G4",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": null
+    }
+   ],
+   "documentos": [
+    {
+     "id": 986995,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "09/09/2025 13:48",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=986995",
+     "arquivo": "986995.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 998977,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "26/09/2025 07:54",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=998977",
+     "arquivo": "998977.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1001881,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "30/09/2025 10:05",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1001881",
+     "arquivo": "1001881.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1010321,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "10/10/2025 11:36",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1010321",
+     "arquivo": "1010321.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1275200,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "03/08/2026 17:51",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1275200",
+     "arquivo": "1275200.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1275451,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "03/08/2026 21:37",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1275451",
+     "arquivo": "1275451.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1301494,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "26/08/2026 20:25",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1301494",
+     "arquivo": "1301494.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1309434,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "03/09/2026 19:15",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1309434",
+     "arquivo": "1309434.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1327178,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "23/09/2026 18:44",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1327178",
+     "arquivo": "1327178.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1390449,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "23/11/2026 21:04",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390449",
+     "arquivo": "1390449.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [
+    {
+     "id": 1327178,
+     "rotulo": "fato relevante",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1327178",
+     "trecho": "que que o pagamento dos CRA vencido em 21 de setembro de 2026, conforme estabelecido no Termo de Securitização, não foi realizado por insuficiência de recursos no Patrimônio Separado, devido ao inadimplemento da Devedora, da parcela prevista para 17 de setembro de 2026. Diante do exposto acima, visando a proteção dos interesses […]"
+    },
+    {
+     "id": 1390449,
+     "rotulo": "fato relevante",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390449",
+     "trecho": "que a DACALDA – AÇÚCAR E ÁLCOOL LTDA. não realizou, em 17 de novembro de 2026, o pagamento da Remuneração das Notas Comerciais que constituem o lastro dos CRA, tendo permanecido inadimplente após o decurso do prazo de cura aplicável de 2 (dois) Dias Úteis. Em razão do referido inadimplemento, não foi realizado, em 19 de novembro de 2026, o pagamento da Remuneração dos CRA. Diante da não regularização da obrigação, foi caracterizado o Evento de Vencimento Antecipado Automático das Notas Comerciais e, consequentemente, o Resgate Antecipado dos CRA, a ser realizado em 24 de novembro de 2026, nos termos dos Documentos da Operação, de forma que os CRA, após o referido Resgate Antecipado, serão cancelados e deixarão de ser negociados no mercado. Diante do exposto acima, visando a proteção dos interesses dos Titulares dos CRA, a Emissora seguirá adotando […]"
+    }
+   ]
+  },
+  {
+   "nome": "Solubio Tecnologias Agrícolas S.A.",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA024008C2"
+   ],
+   "emissora_df": "Eco Securitizadora",
+   "situacao": "Informe 10/2026: Adimplente; waiver prévio do não pagamento da parcela de abril/2026 e novo cronograma; waiver por incorporação societária (10/2026)",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 13100,
+     "descricao": "ECO SEC AGRO CRA Emissão:352 Série:1 SOLUBIO TECNOLOGIAS  08/2024 BRECOACRAHE7",
+     "documentos_listados_ativos": 81
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA024008C2",
+     "id": 1395164,
+     "competencia": "2026-10-31",
+     "dataEntrega": "30/11/2026 04:46",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395164",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2029-08-20",
+     "CodigoISIN": "BRECOACRAHE7",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": "Nada a destacar"
+    }
+   ],
+   "documentos": [
+    {
+     "id": 773402,
+     "categoria": "Comunicado ao Mercado",
+     "especie": "Outros Comunicados Não Considerados Fatos Relevantes ",
+     "dataEntrega": "07/11/2024 12:15",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=773402",
+     "arquivo": "773402.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1090030,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "22/01/2026 15:24",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1090030",
+     "arquivo": "1090030.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1093012,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "26/01/2026 16:43",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1093012",
+     "arquivo": "1093012.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1144390,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "25/03/2026 19:44",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1144390",
+     "arquivo": "1144390.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1144768,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "26/03/2026 13:23",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1144768",
+     "arquivo": "1144768.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1161576,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "14/04/2026 16:38",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1161576",
+     "arquivo": "1161576.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1219310,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "12/06/2026 18:01",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1219310",
+     "arquivo": "1219310.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1220458,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "15/06/2026 13:28",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1220458",
+     "arquivo": "1220458.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1238883,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "03/07/2026 15:05",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1238883",
+     "arquivo": "1238883.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1339139,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "02/10/2026 18:01",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1339139",
+     "arquivo": "1339139.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1355619,
+     "categoria": "Assembleia",
+     "especie": "Proposta do Administrador",
+     "dataEntrega": "21/10/2026 11:08",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1355619",
+     "arquivo": "1355619.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1358878,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "26/10/2026 17:35",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1358878",
+     "arquivo": "1358878.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1359620,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "27/10/2026 17:10",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1359620",
+     "arquivo": "1359620.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1371646,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "06/11/2026 20:47",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1371646",
+     "arquivo": "1371646.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": true,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1398794,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "01/12/2026 16:44",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1398794",
+     "arquivo": "1398794.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [
+    {
+     "id": 1161576,
+     "rotulo": "assembleia (ata)",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1161576",
+     "trecho": "(i) Os Titulares dos CRA presentes, representando 91,91% dos Titulares dos CRA em Circulação aprovaram a concessão do Waiver Prévio de Descumprimento da Parcela Abril/2026, 5,05% dos Titulares dos CRA em Circulação presentes se abstiveram e nenhum dos Titulares dos CRA em Circulação presentes rejeitaram. Desta forma, o referido item restou aprovado; e (ii) Os Titulares dos CRA presentes, representando 91,91% dos Titulares dos CRA em Circulação aprovaram a Alteração dos Cronogramas de Pagamento, os quais passarão a viger nos termos do Anexo I da presente ata, de modo que: (a) os valores devidos a título de Remuneração das Debêntures e dos CRA referente à Parcela Abril/2026, objeto da anuência prévia (waiver) deliberado no item (i), acima, seja […]"
+    }
+   ]
+  },
+  {
+   "nome": "Portal Agro Comércio e Serviços Ltda. (CRA substituído por cotas do Fiagro Jatobá em 02/2026)",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA02300GTM"
+   ],
+   "emissora_df": "Ceres Securitizadora S.A.",
+   "situacao": "Recuperação judicial citada (fato relevante 27/09/2024); DF 30/06/2026 nota 21(a) 'Portal Agro (RJ)'",
+   "emissoes_fundosnet": [
+    {
+     "idFundo": 10383,
+     "descricao": "CERES SEC CRA Emissão:22 Série(s):1 (+2) PORTAL AGRO 07/2023 BRCESCCRA140",
+     "documentos_listados_ativos": 84
+    }
+   ],
+   "informes": [
+    {
+     "codigo": "CRA02300GTM",
+     "id": 1391220,
+     "competencia": "2026-09-01",
+     "dataEntrega": "25/11/2026 07:43",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1391220",
+     "Situacao": "Adimplente",
+     "DataVencimento": "2027-08-31",
+     "CodigoISIN": "BRCESCCRA157",
+     "DirCredVencidosNaoPagos": "0",
+     "VlrTotalParcelasAtraso": "0",
+     "OutrasConsideracoesRelevantes": null
+    }
+   ],
+   "documentos": [
+    {
+     "id": 747410,
+     "categoria": "Fato Relevante",
+     "especie": "",
+     "dataEntrega": "27/09/2024 17:28",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=747410",
+     "arquivo": "747410.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1096426,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "29/01/2026 21:20",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1096426",
+     "arquivo": "1096426.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1099160,
+     "categoria": "Assembleia",
+     "especie": "Sumário das Decisões",
+     "dataEntrega": "02/02/2026 15:31",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1099160",
+     "arquivo": "1099160.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1099161,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "02/02/2026 15:33",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1099161",
+     "arquivo": "1099161.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1129729,
+     "categoria": "Assembleia",
+     "especie": "Edital de Convocação",
+     "dataEntrega": "05/03/2026 22:21",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1129729",
+     "arquivo": "1129729.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1144486,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "25/03/2026 23:39",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1144486",
+     "arquivo": "1144486.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1149130,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "30/03/2026 20:33",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1149130",
+     "arquivo": "1149130.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1154795,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "06/04/2026 18:54",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1154795",
+     "arquivo": "1154795.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1160710,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "13/04/2026 21:10",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1160710",
+     "arquivo": "1160710.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1179630,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "04/05/2026 23:54",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1179630",
+     "arquivo": "1179630.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1179634,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "04/05/2026 23:55",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1179634",
+     "arquivo": "1179634.pdf",
+     "cita_codigo": true,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1324855,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "21/09/2026 15:55",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1324855",
+     "arquivo": "1324855.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1324864,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "21/09/2026 15:58",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1324864",
+     "arquivo": "1324864.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    },
+    {
+     "id": 1324905,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "21/09/2026 16:11",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1324905",
+     "arquivo": "1324905.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": false
+    },
+    {
+     "id": 1324914,
+     "categoria": "Assembleia",
+     "especie": "Ata da Assembleia",
+     "dataEntrega": "21/09/2026 16:14",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1324914",
+     "arquivo": "1324914.pdf",
+     "cita_codigo": false,
+     "so_DF_do_patrimonio_separado": false,
+     "texto_extraivel": true
+    }
+   ],
+   "destaques": [
+    {
+     "id": 747410,
+     "rotulo": "fato relevante",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=747410",
+     "trecho": "que tomou conhecimento do pedido de Recuperação Judicial formulado pela Portal Agro Comércio e Serviços Ltda., emissora do CDCA lastro do CRA. Em decorrência do Fato Relevante ocorrido, a Emissora convocou, na presente data, Assembleia Geral de Investidores para deliberar sobre as medidas a serem […]"
+    },
+    {
+     "id": 1329258,
+     "rotulo": "DF do RURA11",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258",
+     "trecho": "A provisão foi mantida no novo ativo, refletindo o mesmo risco econômico anteriormente associado ao Portal Agro (RJ). Na ocasião, foi adotada provisão equivalente a aproximadamente 95,24% do valor do ativo, decorrente da deterioração do crédito subjacente. b) Em 30/06/2026 está registrado no Balanço Patrimonial provisão para […]"
+    }
+   ]
+  },
+  {
+   "nome": "Leal Empreendimentos e Participações Ltda. (Grupo Leal)",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA02300ID5"
+   ],
+   "emissora_df": "Vert Companhia Securitizadora",
+   "situacao": "Emissão não localizada no Fundos.NET; cartas do gestor: atraso de juros e execução",
+   "emissoes_fundosnet": [],
+   "informes": [],
+   "documentos": [],
+   "destaques": [
+    {
+     "id": 1350030,
+     "rotulo": "carta do gestor 09/2026",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1350030",
+     "trecho": "Grupo Leal, um produtor rural que representa 1,7% do PL e atrasou o pagamento de juros devido. E a Usina Dacalda (0,6% do PL), que também atrasou, porém pagou os juros devidos no início de outubro. Em ambos os casos […]"
+    },
+    {
+     "id": 1385016,
+     "rotulo": "carta do gestor 10/2026",
+     "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016",
+     "trecho": "ingressamos com as medidas de execução contra o grupo Leal, que ficou inadimplente com a parcela de juros. Em Portal Agro, tivemos a […]"
+    }
+   ]
+  },
+  {
+   "nome": "Solinftec",
+   "tipo": "empresa",
+   "codigos": [
+    "CRA02500A1B"
+   ],
+   "emissora_df": "Vórtx DTVM (como impresso no DF)",
+   "situacao": "Emissão não localizada no Fundos.NET (3 emissões Solinftec de 2021-2023, nenhuma com o código)",
+   "emissoes_fundosnet": [],
+   "informes": [],
+   "documentos": [],
+   "destaques": [],
+   "nada_encontrado": "emissão não localizada no Fundos.NET até 07/12/2026"
+  }
+ ],
+ "documentos_do_fundo": [
+  {
+   "id": 1329258,
+   "tipo": "Demonstrações financeiras RURA11 30/06/2026 (nota 21)",
+   "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258",
+   "destaques": [
+    "b. 4) CRA022007KK - O ativo encontra-se inadimplente e o devedor ingressou com pedido de recuperação judicial. A provisão reflete o haircut implícito observado na última negociação de mercado realizada entre partes independentes. c) Em […]"
+   ]
+  },
+  {
+   "id": 1385016,
+   "tipo": "Carta do gestor 10/2026",
+   "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016",
+   "destaques": [
+    "Atualizando sobre os casos marcados com PDD, que somam 9,3% de valor bruto total no fechamento de outubro, sendo 3,0% de PDD marcada: tivemos o pagamento de juros e amortização no CRA de Dacalda, que segue sob acompanhamento para a resolução completa do caso. Além disso, ingressamos com as medidas de execução contra o grupo Leal, que ficou inadimplente com a parcela de juros. Em Portal Agro, tivemos a conclusão do leilão das UPIs, e a estratégia da reestruturação do caso teve êxito, com o Fiagro Jatobá - veículo que consolidou os CRAs - sendo o ganhador do leilão e agora aguardando somente a expedição das cartas de arrematação para consolidar os imóveis no Fiagro e termos uma melhora […]"
+   ]
+  },
+  {
+   "id": 1350030,
+   "tipo": "Carta do gestor 09/2026",
+   "link": "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1350030",
+   "destaques": [
+    "Entrando em mais detalhes dos casos da carteira, o administrador realizou a aplicação de PDD em dois novos casos: Grupo Leal, um produtor rural que representa 1,7% do PL e atrasou o pagamento de juros devido. E a Usina Dacalda (0,6% do PL), que também atrasou, porém pagou os juros devidos no início de outubro. Em ambos os casos possuímos garantia real de alienação fiduciária de imóveis rurais, e já estamos atuando para buscar o recebimento dos valores e manteremos os cotistas informados. Com isso, fechamos setembro com 6 casos com provisão para perda, […]"
+   ]
+  }
+ ]
+}
