@@ -62,13 +62,13 @@
   --colunas:12;
   --raio:2px;
   --linha-tabela:36px;            /* densa; 44 px no celular */
-  --altura-faixa:48px;
-  --altura-ancoras:0px;           /* vira 44px quando a página tem barra de âncoras */
+  --altura-faixa:48px;            /* a faixa do cabeçalho, a única coisa fixa ao rolar; 44 px no celular */
+  --largura-indice:11rem;         /* coluna do índice "Nesta página" (≥ 1100 px) */
+  --largura-pagina:calc(var(--largura-max) + var(--largura-indice) + var(--esp-6)); /* cabeçalho, rodapé e página com índice */
   /* Movimento */
   --duracao:160ms;
   --curva:ease-out;
 }
-:root:has(.ancoras){--altura-ancoras:44px}
 
 @font-face{font-family:'IBM Plex Sans';src:url('/fonts/ibm-plex-sans-latin.woff2') format('woff2');font-style:normal;font-weight:100 700;font-display:swap}
 @font-face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-latin-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
@@ -76,7 +76,7 @@
 /* ---------- Base ------------------------------------------------------------------------------------------------ */
 *{box-sizing:border-box}
 /* O cabeçalho fixo não pode cobrir o alvo de âncora nem o foco (WCAG 2.4.11). */
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--altura-faixa) + var(--altura-ancoras) + var(--esp-4))}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--altura-faixa) + var(--esp-4))}
 body{margin:0;background:var(--cor-fundo);color:var(--cor-texto);font-family:var(--fonte-sans);font-size:var(--tam-15);line-height:var(--entrelinha)}
 a{color:var(--cor-marca);text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
@@ -86,6 +86,7 @@ a:hover{text-decoration-thickness:2px}
 h1,h2,h3,p{margin-top:0}
 code,.mono{font-family:var(--fonte-mono);font-size:var(--tam-12);font-weight:400;overflow-wrap:anywhere}
 .shell{width:min(var(--largura-max),100% - 2 * var(--margem));margin-inline:auto}
+.shell-largo{width:min(var(--largura-pagina),100% - 2 * var(--margem));margin-inline:auto}
 .skip{position:absolute;left:var(--esp-3);top:-100px;background:var(--cor-superficie);padding:var(--esp-2);z-index:20}.skip:focus{top:var(--esp-2)}
 .so-leitor{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* Algarismos tabulares e de altura de caixa-alta em todo número (a Plex já desenha assim; a regra cobre a fonte de
@@ -97,23 +98,84 @@ code,.mono{font-family:var(--fonte-mono);font-size:var(--tam-12);font-weight:400
 .grade>*{grid-column:1/-1;min-width:0}
 .col-3{grid-column:span 3}.col-4{grid-column:span 4}.col-6{grid-column:span 6}.col-8{grid-column:span 8}.col-12{grid-column:1/-1}
 
-/* ---------- Cabeçalho fixo: faixa institucional e barra de âncoras -------------------------------------------- */
-/* Computador: faixa e barra de âncoras fixas, uma sob a outra. Celular: só a barra fica fixa (ver o fim do arquivo). */
-.topo{position:sticky;top:0;z-index:10;background:var(--cor-marca)}
-.ancoras{position:sticky;top:var(--altura-faixa);z-index:9;background:var(--cor-superficie);border-bottom:1px solid var(--cor-filete)}
-.faixa{background:var(--cor-marca);color:var(--cor-marca-texto)}
-.faixa .shell{display:flex;align-items:center;justify-content:space-between;gap:0 var(--esp-4);min-height:var(--altura-faixa);flex-wrap:wrap}
-.faixa :focus-visible{outline-color:var(--cor-marca-texto)}
+/* ---------- Cabeçalho único: faixa da marca com a navegação do site ------------------------------------------- */
+/* Uma linha, a única coisa fixa ao rolar (48 px; 44 no celular). Computador: marca, páginas principais, "Mais" e
+   "Minha lista" à direita. Celular: marca e "Menu". As duas versões estão no HTML (navegacao.mjs); o CSS mostra uma.
+   As seções da página ficam no índice "Nesta página" (mais abaixo). Padrão em docs/design/sistema.md, "Navegação". */
+.topo{position:sticky;top:0;z-index:10;background:var(--cor-marca);color:var(--cor-marca-texto)}
+.topo-linha{display:flex;align-items:center;gap:var(--esp-6);height:var(--altura-faixa)}
+.topo :focus-visible{outline-color:var(--cor-marca-texto)}
+.topo-linha :focus-visible{outline-offset:0} /* o contorno cabe na faixa de 48 px */
 .marca{display:inline-block;padding-block:var(--esp-1);color:var(--cor-marca-texto);text-decoration:none;font-weight:var(--peso-marca);font-size:var(--tam-16);letter-spacing:-.01em;white-space:nowrap}
-.site-nav{display:flex;gap:var(--esp-5);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-.site-nav a{color:var(--cor-marca-texto);font-size:var(--tam-13);font-weight:var(--peso-forte);text-decoration:none;padding:var(--esp-3) 0;border-bottom:2px solid transparent;display:inline-block}
-.site-nav a:hover,.site-nav a[aria-current="page"]{border-bottom-color:var(--cor-marca-texto)}
-.ancoras .shell{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-2) var(--esp-5)}
-.ancoras ul{display:flex;gap:var(--esp-5);margin:0;padding:0;list-style:none;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;min-width:0}
-.ancoras a{display:inline-block;padding:10px 0 8px;font-size:var(--tam-15);font-weight:var(--peso-forte);color:var(--cor-texto);text-decoration:none;border-bottom:2px solid transparent}
-.ancoras a:hover,.ancoras a:focus-visible{border-bottom-color:var(--cor-marca);color:var(--cor-marca)}
-.ancoras .as-of{margin:0;font-size:var(--tam-12);color:var(--cor-texto-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ancoras .as-of strong{color:var(--cor-texto);font-weight:var(--peso-forte)}
+.site-nav{flex:1;min-width:0;display:flex;justify-content:flex-end}
+.site-nav ul{margin:0;padding:0;list-style:none}
+.nav-linha{flex:1;display:flex;align-items:center;gap:var(--esp-5);white-space:nowrap}
+.nav-lista{margin-left:auto}
+/* li em flex: os links viram blocos, sem a caixa de linha do texto do corpo, e ficam todos na mesma altura */
+.nav-linha>li{display:flex;align-items:center}
+.nav-linha>li>a,.menu-mais>.revelar-botao{display:block;padding:10px 0;color:var(--cor-marca-texto);
+  font-size:var(--tam-13);font-weight:var(--peso-forte);text-decoration:none;border-bottom:2px solid transparent}
+.nav-linha>li>a:hover,.nav-linha>li>a[aria-current="page"],.menu-mais>.revelar-botao:hover,.menu-mais[data-atual]>.revelar-botao{border-bottom-color:var(--cor-marca-texto)}
+/* "Ficha do RURA11": o complemento só em tela larga */
+@media(max-width:999px){.nav-linha .longo{display:none}}
+
+/* Revelar (componentes/Revelar.mjs): <details> sem JavaScript, botão com aria-expanded com JavaScript; mesma aparência. */
+.revelar>summary{list-style:none}
+.revelar>summary::-webkit-details-marker{display:none}
+.revelar-botao{font:inherit;background:none;border:0;margin:0;cursor:pointer;color:inherit;width:auto}
+summary.revelar-botao{padding-block:0}
+.seta{display:inline-block;vertical-align:middle;width:0;height:0;margin-left:6px;border-top:5px solid currentColor;border-inline:4px solid transparent;transition:transform var(--duracao) var(--curva)}
+.revelar[open]>.revelar-botao .seta,.revelar[data-aberto]>.revelar-botao .seta{transform:rotate(180deg)}
+/* Painéis que flutuam sob a faixa ("Mais" e o menu do celular): superfície branca, texto escuro, foco na cor da marca. */
+.menu-mais{position:relative}
+.menu-mais>.revelar-painel,.menu-celular>.revelar-painel{position:absolute;z-index:11;background:var(--cor-superficie);border:1px solid var(--cor-filete);
+  box-shadow:0 6px 16px rgb(10 45 92 / .16);padding:var(--esp-1) 0} /* sombra: a cor da marca a 16%, só para separar do conteúdo */
+.menu-mais>.revelar-painel{top:100%;left:calc(-1 * var(--esp-4));min-width:12rem}
+.topo .revelar-painel a{display:block;padding:10px var(--esp-4);color:var(--cor-texto);
+  font-size:var(--tam-15);font-weight:var(--peso-normal);text-decoration:none;border-left:3px solid transparent;white-space:normal}
+.topo .revelar-painel a:hover{background:var(--cor-marca-claro)}
+.topo .revelar-painel a[aria-current="page"]{border-left-color:var(--cor-marca);font-weight:var(--peso-forte);color:var(--cor-marca)}
+.topo .revelar-painel :focus-visible{outline-color:var(--cor-foco);outline-offset:-3px}
+/* Menu do celular: botão com o ícone de três linhas (bordas, para aparecer também em cores forçadas); a lista abre sob
+   a faixa, na largura da tela, e rola se não couber. */
+.menu-celular{display:none}
+.menu-celular>.revelar-botao{display:inline-flex;align-items:center;gap:var(--esp-2);min-height:32px;padding:0 var(--esp-3);
+  border:1px solid var(--cor-marca-texto-2);border-radius:var(--raio);color:var(--cor-marca-texto);font-size:var(--tam-15);font-weight:var(--peso-forte)}
+.tres-linhas{display:inline-flex;flex-direction:column;gap:3px}
+.tres-linhas span{display:block;width:14px;border-top:2px solid currentColor}
+.menu-celular>.revelar-painel{top:100%;left:0;right:0;max-height:calc(100vh - var(--altura-faixa));overflow:auto;border-width:0 0 1px}
+.menu-celular>.revelar-painel a{padding-block:11px} /* 44 px de alvo de toque */
+
+/* ---------- Índice "Nesta página" (componentes/IndiceDaPagina.mjs) ---------------------------------------------- */
+/* Telas estreitas: botão no início do conteúdo, que abre a lista e empurra o conteúdo. Computador (≥ 1100 px): coluna
+   à esquerda, fixa abaixo da faixa ao rolar, com a seção em leitura marcada. */
+.nesta-pagina ul{margin:0;padding:0;list-style:none}
+.nesta-pagina-lateral{display:none}
+.nesta-pagina-celular{margin-top:var(--esp-4)}
+.nesta-pagina-celular>.revelar-botao{display:inline-flex;align-items:center;min-height:36px;padding:0 var(--esp-3);background:var(--cor-superficie);
+  border:1px solid var(--cor-borda-controle);border-radius:var(--raio);color:var(--cor-marca);font-size:var(--tam-15);font-weight:var(--peso-forte)}
+.nesta-pagina-celular>.revelar-painel{margin-top:var(--esp-2);background:var(--cor-superficie);border:1px solid var(--cor-filete);padding:var(--esp-1) 0}
+.nesta-pagina-celular a{display:block;padding:11px var(--esp-4);color:var(--cor-texto);text-decoration:none;border-left:3px solid transparent}
+.nesta-pagina-celular a[aria-current]{border-left-color:var(--cor-marca);color:var(--cor-marca);font-weight:var(--peso-forte)}
+.nesta-pagina-celular a:focus-visible{outline-offset:-3px}
+.nesta-pagina-titulo{margin:0 0 var(--esp-2);font-size:var(--tam-12);font-weight:var(--peso-forte);color:var(--cor-texto-2)}
+.nesta-pagina-lateral ul{border-left:1px solid var(--cor-filete)}
+.nesta-pagina-lateral a{display:block;margin-left:-1px;padding:6px 0 6px var(--esp-3);border-left:2px solid transparent;font-size:var(--tam-13);
+  line-height:var(--entrelinha-celula);color:var(--cor-texto-2);text-decoration:none}
+.nesta-pagina-lateral a:hover{color:var(--cor-marca);border-left-color:var(--cor-borda-controle)}
+.nesta-pagina-lateral a[aria-current]{color:var(--cor-marca);font-weight:var(--peso-forte);border-left-color:var(--cor-marca)}
+.nesta-pagina-lateral a:focus-visible{outline-offset:-2px}
+@media(min-width:1100px){
+  .com-indice{display:grid;grid-template-columns:var(--largura-indice) minmax(0,1fr);column-gap:var(--esp-6);align-items:start}
+  .nesta-pagina{position:sticky;top:var(--altura-faixa);max-height:calc(100vh - var(--altura-faixa));overflow-y:auto;padding:var(--esp-5) 0 var(--esp-4)}
+  .nesta-pagina-lateral{display:block}
+  .nesta-pagina-celular{display:none}
+}
+
+/* Datas das bases ("as of"), no início do conteúdo: no computador, à direita, na linha do sobretítulo da página; no
+   celular, uma linha acima dele. Texto secundário, só a data em destaque. */
+.datas-pagina{float:right;margin:var(--esp-5) 0 0 var(--esp-4);font-size:var(--tam-13);color:var(--cor-texto-2);font-variant-numeric:tabular-nums}
+.datas-pagina strong{color:var(--cor-texto);font-weight:var(--peso-forte)}
 
 /* ---------- Identificação do produto ---------------------------------------------------------------------------- */
 .produto{padding:var(--esp-5) 0 var(--esp-4)}
@@ -341,33 +403,17 @@ svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity
 @media(forced-colors:active){.gf-dica{border-color:CanvasText}.gf-dica-chave{forced-color-adjust:none}}
 @media(max-width:760px){
   :root{--colunas:4;--calha:16px;--linha-tabela:44px;--altura-faixa:44px}
-  /* Só a barra de âncoras fica fixa; a faixa rola junto e quebra em duas linhas (marca; navegação), sem cortar itens. */
-  html{scroll-padding-top:calc(var(--altura-ancoras) + var(--esp-4))}
-  .topo{position:static}
-  .ancoras{top:0}
-  .faixa .shell{padding-block:var(--esp-1)}
-  .site-nav{overflow:visible;flex-wrap:wrap;gap:0 var(--esp-4)}
-  .site-nav a{padding:6px 0;line-height:1.4}
+  /* Faixa do celular: marca e o botão "Menu", numa linha; a lista inteira abre embaixo, sobre o conteúdo. */
+  .nav-linha{display:none}
+  .menu-celular{display:block}
+  .datas-pagina{float:none;margin:var(--esp-3) 0 0}
+  .datas-pagina+.produto{padding-top:var(--esp-2)}
   .secao.pergunta{margin:var(--esp-5) 0}
   .resposta{font-size:var(--tam-16)}
-  :root:has(.ancoras){--altura-ancoras:44px}
   body{font-size:var(--tam-16)}
   .col-3,.col-4,.col-6,.col-8{grid-column:1/-1}
   .col-m-2{grid-column:span 2}
-  .faixa .shell{gap:0 var(--esp-3)}
   .marca{font-size:var(--tam-15)}
-  .site-nav{gap:0 var(--esp-3)}
-  .site-nav .longo{display:none}
-  .ancoras .as-of{display:none}
-  /* Barra de âncoras do celular: mais curta (texto de 13 px, como a navegação do topo, e espaço menor), com sombra nas
-     bordas enquanto houver item escondido daquele lado (a sombra é fundo, nunca cobre o texto) e folga lateral para o
-     link em foco não encostar na borda. O respiro vertical evita que a rolagem horizontal corte o contorno do foco. */
-  .ancoras ul{gap:var(--esp-3);padding:3px var(--esp-1);margin:0 calc(-1 * var(--esp-1));scroll-padding-inline:var(--esp-6);
-    background:linear-gradient(to right,var(--cor-superficie) 30%,transparent) left/40px 100% no-repeat local,
-      linear-gradient(to left,var(--cor-superficie) 30%,transparent) right/40px 100% no-repeat local,
-      radial-gradient(farthest-side at 0 50%,rgba(10,45,92,.28),transparent) left/12px 100% no-repeat scroll,
-      radial-gradient(farthest-side at 100% 50%,rgba(10,45,92,.28),transparent) right/12px 100% no-repeat scroll}
-  .ancoras a{font-size:var(--tam-13);padding:7px 0 5px}
   h1{font-size:var(--tam-24)}
   .indicadores{grid-template-columns:1fr 1fr}
   .indicadores dd{font-size:var(--tam-17);overflow-wrap:normal}
