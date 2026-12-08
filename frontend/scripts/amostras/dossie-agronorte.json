@@ -1,0 +1,641 @@
+{
+  "aviso" : "Exposição não é impacto: a matriz diz só que um documento declara uma cultura, um setor ou uma UF que a regra liga ao fator; não mede efeito nem estima perda. Atributo ausente aparece como \"não dá para saber\", nunca como \"não exposto\". \"Em atraso\" e \"Adimplente\" são o campo Situacao do Informe Mensal na data-base, não perda nem quitação.",
+  "chave" : "agronorte",
+  "nome" : "Agronorte",
+  "tipo" : "PJ",
+  "tipoBase" : "DF p.22 nº 8: \"Agro Norte Pesquisa e Sementes Ltda.\"",
+  "nomes" : [ {
+    "nome" : "Agronorte",
+    "origem" : "carta do gestor",
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "nome" : "Agro Norte Pesquisa e Sementes Ltda.",
+    "origem" : "DF, devedor do título CRA0230060P",
+    "fonte" : {
+      "documentoId" : 1329258,
+      "pagina" : 22,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=22"
+    }
+  } ],
+  "codigos" : [ "CRA0230060P" ],
+  "securitizadoras" : [ {
+    "origem" : "DF jun/26",
+    "codigo" : "CRA0230060P",
+    "nome" : "Canal Companhia de Securitização.",
+    "cnpj" : null,
+    "fonte" : {
+      "documentoId" : 1329258,
+      "pagina" : 22,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=22"
+    }
+  }, {
+    "origem" : "CDA set/26",
+    "codigo" : null,
+    "nome" : "CANAL COMPANHIA DE SECURITIZACAO",
+    "cnpj" : "41811375000119",
+    "fonte" : {
+      "documentoId" : 1348746,
+      "pagina" : null,
+      "noXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[46]",
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1348746"
+    }
+  } ],
+  "emissoes" : [ {
+    "idFundo" : 9777,
+    "descricao" : "CANAL SEC CRA Emissão:41 Série:1 Agro Norte Sementes 03/2023 BRCASCCRA0H1"
+  } ],
+  "fundosNet" : {
+    "situacao" : "localizado",
+    "nota" : "Informe 10/2026: Adimplente, mas DirCredVencidosNaoPagos = 90.481.279,17; parcela de amortização de jul/2026 não paga, waivers e incorporação ao saldo devedor"
+  },
+  "exposicao" : {
+    "competencia" : "2026-10",
+    "linhas" : 1,
+    "valorMilhoesSoma" : 39.2,
+    "percentualPlSoma" : 2.4,
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "nota" : "Linha como impressa na carta."
+  },
+  "linhas" : [ {
+    "ordem" : 10,
+    "valorMilhoes" : 39.2,
+    "valorImpresso" : "39,2",
+    "percentualPl" : 2.4,
+    "percentualPlImpresso" : "2,4%",
+    "taxa" : "CDI+ 4,70%",
+    "instrumento" : "CRA",
+    "garantia" : "AF Terras e Recebíveis",
+    "setor" : "Produtor Rural - Grãos",
+    "regiao" : "MT",
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  } ],
+  "atributos" : [ {
+    "atributo" : "cultura",
+    "valor" : "grãos (não especificados)",
+    "impresso" : "grãos (não especificados)",
+    "observacao" : "setor impresso \"Produtor Rural - Grãos\"",
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "atributo" : "regiao",
+    "valor" : "MT",
+    "impresso" : "MT",
+    "observacao" : null,
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "atributo" : "setor",
+    "valor" : "Produtor Rural - Grãos",
+    "impresso" : "Produtor Rural - Grãos",
+    "observacao" : null,
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "atributo" : "uf",
+    "valor" : "MT",
+    "impresso" : "MT",
+    "observacao" : null,
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  } ],
+  "eventos" : [ {
+    "tipo" : "adimplente_informado",
+    "rotulo" : "Adimplente (Informe Mensal)",
+    "codigo" : "CRA0230060P",
+    "dataBase" : "2026-10-31",
+    "dataFato" : null,
+    "dataDocumento" : "2026-11-27",
+    "documento" : "Informe Mensal",
+    "fonte" : {
+      "documentoId" : 1394582,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394582"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394582",
+    "trecho" : "<CodigoNegociacaoMercadoSec>CRA0230060P</CodigoNegociacaoMercadoSec> … <Situacao>Adimplente</Situacao> … <DirCredVencidosNaoPagos>90481279.17</DirCredVencidosNaoPagos>",
+    "observacao" : null,
+    "informe" : {
+      "nota" : "O Informe cobre 2 séries (CRA0230060P, CRA0230060Q); os campos de direitos creditórios são da emissão inteira, não só da série do fundo.",
+      "situacao" : "Adimplente",
+      "vencimento" : "2029-01-24",
+      "competencia" : "2026-10-31",
+      "seriesDoInforme" : [ "CRA0230060P", "CRA0230060Q" ],
+      "valorParcelasEmAtraso" : 0,
+      "direitosCreditoriosVencidosNaoPagos" : 9.048127917E7
+    }
+  }, {
+    "tipo" : "waiver",
+    "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+    "codigo" : null,
+    "dataBase" : "2026-09-11",
+    "dataFato" : null,
+    "dataDocumento" : "2026-09-11",
+    "documento" : "assembleia (ata)",
+    "fonte" : {
+      "documentoId" : 1316237,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316237"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316237",
+    "trecho" : "concedendo um novo waiver, pelo prazo de 30 (trinta) dias",
+    "observacao" : "Novo waiver, de 28/08/2026 a 26/09/2026.",
+    "informe" : null
+  }, {
+    "tipo" : "renegociacao",
+    "rotulo" : "Renegociação (cronograma, carência ou incorporação ao saldo)",
+    "codigo" : null,
+    "dataBase" : "2026-09-11",
+    "dataFato" : null,
+    "dataDocumento" : "2026-09-11",
+    "documento" : "assembleia (ata)",
+    "fonte" : {
+      "documentoId" : 1316237,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316237"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316237",
+    "trecho" : "o valor correspondente à parcela inadimplida, acrescido da Remuneração e",
+    "observacao" : "Ao fim do waiver, a parcela inadimplida é incorporada ao saldo devedor (o trecho continua no documento).",
+    "informe" : null
+  }, {
+    "tipo" : "waiver",
+    "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+    "codigo" : null,
+    "dataBase" : "2026-07-30",
+    "dataFato" : null,
+    "dataDocumento" : "2026-07-30",
+    "documento" : "assembleia (ata)",
+    "fonte" : {
+      "documentoId" : 1270609,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1270609"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1270609",
+    "trecho" : "concedendo waiver, pelo prazo de 30 (trinta) dias, contados da data de vencimento da parcela prevista para julho de 2026",
+    "observacao" : "Waiver de 30 dias para a parcela de julho de 2026.",
+    "informe" : null
+  }, {
+    "tipo" : "nao_pagamento",
+    "rotulo" : "Não pagamento ou pagamento parcial",
+    "codigo" : null,
+    "dataBase" : "2026-07-30",
+    "dataFato" : null,
+    "dataDocumento" : "2026-07-30",
+    "documento" : "assembleia (ata)",
+    "fonte" : {
+      "documentoId" : 1270609,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1270609"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1270609",
+    "trecho" : "para que o inadimplemento da referida obrigação pecuniária não configure Evento de Vencimento Antecipado Automático",
+    "observacao" : "O inadimplemento é o da parcela prevista para julho de 2026.",
+    "informe" : null
+  }, {
+    "tipo" : "nao_pagamento",
+    "rotulo" : "Não pagamento ou pagamento parcial",
+    "codigo" : null,
+    "dataBase" : "2025-12-18",
+    "dataFato" : null,
+    "dataDocumento" : "2025-12-18",
+    "documento" : "fato relevante",
+    "fonte" : {
+      "documentoId" : 1066089,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1066089"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1066089",
+    "trecho" : "os valores devidos para recomposição do Fundo de Despesas permanecem em aberto",
+    "observacao" : "Obrigação de recompor o Fundo de Despesas da emissão, não parcela do CRA.",
+    "informe" : null
+  }, {
+    "tipo" : "nao_pagamento",
+    "rotulo" : "Não pagamento ou pagamento parcial",
+    "codigo" : null,
+    "dataBase" : "2025-09-22",
+    "dataFato" : null,
+    "dataDocumento" : "2025-09-22",
+    "documento" : "fato relevante",
+    "fonte" : {
+      "documentoId" : 995353,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=995353"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=995353",
+    "trecho" : "não foi realizada a recomposição do Fundo de Despesas no prazo estipulado",
+    "observacao" : "Obrigação de recompor o Fundo de Despesas da emissão, não parcela do CRA.",
+    "informe" : null
+  } ],
+  "documentosSemEvento" : [ ],
+  "fatores" : [ {
+    "fator" : "enso",
+    "nome" : "Fase do ENSO (El Niño / La Niña)",
+    "estado" : "exposto",
+    "estadoRotulo" : "exposto",
+    "regra" : "E1",
+    "motivo" : "Cultura declarada (grãos (não especificados)) em UF que a fonte associa ao ENSO (Centro-Oeste).",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }, {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ {
+      "serie" : "enso-roni",
+      "nome" : "ENSO: Relative Oceanic Niño Index (RONI)",
+      "unidade" : "°C",
+      "recorte" : "",
+      "periodo" : "SON 2026",
+      "referencia" : "2026-10-01",
+      "valor" : 2.15,
+      "rotulo" : "El Niño",
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "42b925feb7a2e7988ca5b9b4be2b1e6154d02d5c8ed40d7bc5523fcfd4ac993d",
+        "licenca" : "domínio público"
+      }
+    }, {
+      "serie" : "enso-prob-el-nino",
+      "nome" : "ENSO: probabilidade de El Niño (previsão oficial do CPC)",
+      "unidade" : "%",
+      "recorte" : "emitida em 2026-11",
+      "periodo" : "OND 2026",
+      "referencia" : "2026-11-01",
+      "valor" : 100,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "92ba02ae5726677a5e047061d6c037c806c1c7c0c58a128e4dded1d14bced0b1",
+        "licenca" : "domínio público"
+      }
+    }, {
+      "serie" : "enso-prob-neutro",
+      "nome" : "ENSO: probabilidade de Neutro (previsão oficial do CPC)",
+      "unidade" : "%",
+      "recorte" : "emitida em 2026-11",
+      "periodo" : "OND 2026",
+      "referencia" : "2026-11-01",
+      "valor" : 0,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "92ba02ae5726677a5e047061d6c037c806c1c7c0c58a128e4dded1d14bced0b1",
+        "licenca" : "domínio público"
+      }
+    }, {
+      "serie" : "enso-prob-la-nina",
+      "nome" : "ENSO: probabilidade de La Niña (previsão oficial do CPC)",
+      "unidade" : "%",
+      "recorte" : "emitida em 2026-11",
+      "periodo" : "OND 2026",
+      "referencia" : "2026-11-01",
+      "valor" : 0,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/probabilities/",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "92ba02ae5726677a5e047061d6c037c806c1c7c0c58a128e4dded1d14bced0b1",
+        "licenca" : "domínio público"
+      }
+    } ],
+    "nota" : null
+  }, {
+    "fator" : "soja",
+    "nome" : "Soja (preço internacional)",
+    "estado" : "nao_da_para_saber",
+    "estadoRotulo" : "não dá para saber",
+    "regra" : "G1",
+    "motivo" : "O documento diz \"grãos\" sem dizer quais.",
+    "falta" : [ "qual grão" ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "milho",
+    "nome" : "Milho (preço internacional)",
+    "estado" : "nao_da_para_saber",
+    "estadoRotulo" : "não dá para saber",
+    "regra" : "G1",
+    "motivo" : "O documento diz \"grãos\" sem dizer quais.",
+    "falta" : [ "qual grão" ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "algodao",
+    "nome" : "Algodão (preço internacional)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "A1",
+    "motivo" : "Culturas declaradas (grãos (não especificados)) não incluem algodão.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "acucar",
+    "nome" : "Açúcar (preço internacional)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "S1",
+    "motivo" : "Nem o setor nem as culturas declaradas falam em açúcar ou cana. Setor: Produtor Rural - Grãos.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "fertilizantes",
+    "nome" : "Fertilizantes (ureia, DAP, cloreto de potássio)",
+    "estado" : "exposto",
+    "estadoRotulo" : "exposto",
+    "regra" : "F2",
+    "motivo" : "Produtor rural com cultura declarada (grãos (não especificados)): fertilizante como custo de produção.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }, {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ {
+      "serie" : "pink-ureia",
+      "nome" : "Ureia (Pink Sheet)",
+      "unidade" : "$/mt",
+      "recorte" : "",
+      "periodo" : "2026M11",
+      "referencia" : "2026-11-01",
+      "valor" : 414.4,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.worldbank.org/en/research/commodity-markets",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "d4f6c2466afd244f856be183c958663d435ec632b7dc9b3f3c4672938fd10b8e",
+        "licenca" : "CC BY 4.0"
+      }
+    }, {
+      "serie" : "pink-ureia",
+      "nome" : "Ureia (Pink Sheet)",
+      "unidade" : "$/mt",
+      "recorte" : "",
+      "periodo" : "2026M10",
+      "referencia" : "2026-10-01",
+      "valor" : 420,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.worldbank.org/en/research/commodity-markets",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "d4f6c2466afd244f856be183c958663d435ec632b7dc9b3f3c4672938fd10b8e",
+        "licenca" : "CC BY 4.0"
+      }
+    }, {
+      "serie" : "pink-dap",
+      "nome" : "DAP (fosfato diamônico) (Pink Sheet)",
+      "unidade" : "$/mt",
+      "recorte" : "",
+      "periodo" : "2026M11",
+      "referencia" : "2026-11-01",
+      "valor" : 779.8,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.worldbank.org/en/research/commodity-markets",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "d4f6c2466afd244f856be183c958663d435ec632b7dc9b3f3c4672938fd10b8e",
+        "licenca" : "CC BY 4.0"
+      }
+    }, {
+      "serie" : "pink-dap",
+      "nome" : "DAP (fosfato diamônico) (Pink Sheet)",
+      "unidade" : "$/mt",
+      "recorte" : "",
+      "periodo" : "2026M10",
+      "referencia" : "2026-10-01",
+      "valor" : 803.1,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.worldbank.org/en/research/commodity-markets",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "d4f6c2466afd244f856be183c958663d435ec632b7dc9b3f3c4672938fd10b8e",
+        "licenca" : "CC BY 4.0"
+      }
+    }, {
+      "serie" : "pink-cloreto-potassio",
+      "nome" : "Cloreto de potássio (Pink Sheet)",
+      "unidade" : "$/mt",
+      "recorte" : "",
+      "periodo" : "2026M11",
+      "referencia" : "2026-11-01",
+      "valor" : 354.3,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.worldbank.org/en/research/commodity-markets",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "d4f6c2466afd244f856be183c958663d435ec632b7dc9b3f3c4672938fd10b8e",
+        "licenca" : "CC BY 4.0"
+      }
+    }, {
+      "serie" : "pink-cloreto-potassio",
+      "nome" : "Cloreto de potássio (Pink Sheet)",
+      "unidade" : "$/mt",
+      "recorte" : "",
+      "periodo" : "2026M10",
+      "referencia" : "2026-10-01",
+      "valor" : 357.5,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.worldbank.org/en/research/commodity-markets",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "d4f6c2466afd244f856be183c958663d435ec632b7dc9b3f3c4672938fd10b8e",
+        "licenca" : "CC BY 4.0"
+      }
+    } ],
+    "nota" : null
+  }, {
+    "fator" : "diesel",
+    "nome" : "Diesel S10 na UF",
+    "estado" : "exposto",
+    "estadoRotulo" : "exposto",
+    "regra" : "D1",
+    "motivo" : "UF declarada: MT.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "safra",
+    "nome" : "Safra da cultura na UF (Conab)",
+    "estado" : "nao_da_para_saber",
+    "estadoRotulo" : "não dá para saber",
+    "regra" : "C1",
+    "motivo" : "O documento diz \"grãos\" sem dizer quais.",
+    "falta" : [ "qual grão" ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  } ],
+  "regras" : [ {
+    "codigo" : "V0",
+    "fator" : "todos",
+    "texto" : "Devedor do tipo fundo (cota de Fiagro): não dá para saber. Os devedores finais do veículo não estão nos documentos lidos, e a regra não estende o fator ao veículo.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "E1",
+    "fator" : "enso",
+    "texto" : "Setor de produtor rural ou cooperativa, com cultura declarada em documento e UF declarada no Sul, Norte, Nordeste ou Centro-Oeste → exposto à fase do ENSO. UF do Sudeste: não dá para saber (a fonte descreve o Sudeste como padrão variável e separa o norte da região). Nenhum documento diz se a lavoura é irrigada ou de sequeiro; a regra não distingue.",
+    "fonte" : "Mapa, El Niño Agro: \"Sul (RS, SC, PR) – excesso de chuvas\"; \"Norte e Nordeste – estiagem e risco de incêndios\"; \"Centro-Oeste – gestão de janela e estresse térmico\"; \"Sudeste – padrão variável\"",
+    "fonteUrl" : "https://www.gov.br/agricultura/pt-br/campanhas/el-nino-agro"
+  }, {
+    "codigo" : "G1",
+    "fator" : "soja, milho",
+    "texto" : "Cultura declarada em documento = soja (ou milho) → exposto à série da Pink Sheet. \"Grãos\" sem dizer quais: não dá para saber.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "A1",
+    "fator" : "algodao",
+    "texto" : "Cultura declarada em documento = algodão → exposto a pink-algodao.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "S1",
+    "fator" : "acucar",
+    "texto" : "Setor declarado com \"Açúcar\" (Açúcar e Etanol) → exposto a pink-acucar. Cultura cana sem setor de açúcar: não dá para saber (o documento não diz o destino da cana).",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "F1",
+    "fator" : "fertilizantes",
+    "texto" : "Setor declarado = Insumos Agrícolas → exposto a ureia, DAP e cloreto de potássio. A carta não separa fertilizantes de outros insumos.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "F2",
+    "fator" : "fertilizantes",
+    "texto" : "Setor de produtor rural com cultura agrícola declarada → exposto a ureia, DAP e cloreto de potássio, como custo de produção. Preço internacional não é custo contratado.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "D1",
+    "fator" : "diesel",
+    "texto" : "UF declarada em documento → exposto ao diesel S10 médio de cada UF declarada. Região \"Diversas\": não dá para saber.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "C1",
+    "fator" : "safra",
+    "texto" : "Cultura declarada coberta pelo levantamento de grãos da Conab (algodão, soja, milho, arroz, feijão, trigo, sorgo) e UF declarada → exposto à safra da cultura na UF, com os valores como a Conab imprime.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "X0",
+    "fator" : "todos",
+    "texto" : "Sem o atributo que a regra pede, em setor em que ele importaria (produtor rural, cooperativa, trading, revenda): não dá para saber. Em setor declarado que a regra não liga ao fator: não exposto pela regra.",
+    "fonte" : null,
+    "fonteUrl" : null
+  } ],
+  "divergencias" : [ ]
+}

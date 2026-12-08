@@ -34,6 +34,10 @@ export function responder(caminho) {
   // crédito por código: respostas da API sobre a DF de jun/2026 e as conciliações (CreditoDocumentosOficiaisIT)
   if (caminho === '/api/credito') return 'credito';
   if ((m = /^\/api\/credito\/([0-9A-Z]{8,14})$/.exec(caminho))) return 'credito-' + m[1];
+  // dossiê de devedores: respostas da API sobre o levantamento completo de 07/12/2026 com os recortes de teste dos
+  // fatores externos (DossieDevedoresIT.levantamentoCompleto, com DEVEDORES_DADOS)
+  if (caminho === '/api/devedores') return 'dossie-devedores';
+  if ((m = /^\/api\/devedores\/([a-z0-9]{1,200})$/.exec(caminho))) return 'dossie-' + m[1];
   if ((m = /^exposicao\/(\d{4}-\d{2})$/.exec(p))) return 'exposicao-' + m[1];
   if ((m = /^divergencias\/(\d{4}-\d{2})$/.exec(p))) return 'divergencias-' + m[1];
   if ((m = /^lookthrough\/(\d{4}-\d{2})$/.exec(p))) return 'lookthrough-' + m[1];

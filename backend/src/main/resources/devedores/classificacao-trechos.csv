@@ -1,0 +1,55 @@
+chave;documento;ordem;tipo;data_fato;data_base;recorte;observacao
+# Leitura, feita à mão, de cada trecho destacado em documentos.json (docs/matriz-exposicao.md, "Eventos de crédito").
+# tipo "-": o trecho foi lido e não sustenta nenhum tipo de evento; a observação diz por quê.
+# Trechos do Informe Mensal aparecem como "-": o evento do Informe sai do campo <Situacao>, lido à parte.
+copagri;873480;1;recuperacao_judicial;;;de pedido de recuperação judicial (processo n.º 1007134-62.2025.8.11.0015), em trâmite perante a 4ª Vara Cível da Comarca de Sinop, Estado do Mato Grosso;Pedido de recuperação judicial do Grupo Safras (antiga Copagri).
+copagri;950870;1;-;;;;Sumário de assembleia com o prazo de vencimento da 2ª série, o trecho não diz se o prazo mudou.
+copagri;1353804;1;recuperacao_judicial;;;que acompanha os desdobramentos da Recuperação Judicial do Grupo Safras;Andamento do processo de recuperação judicial.
+copagri;1396708;1;-;;;;Trecho do Informe Mensal, o evento sai do campo <Situacao>.
+copagri;1329258;1;nao_pagamento;;2026-06-30;O ativo encontra-se inadimplente;DF do RURA11 de 30/06/2026, nota 21 (b.4).
+copagri;1329258;1;recuperacao_judicial;;2026-06-30;o devedor ingressou com pedido de recuperação judicial;DF do RURA11 de 30/06/2026, nota 21 (b.4).
+hohl;949884;1;waiver;;;;Não declaração do vencimento antecipado por atraso no envio das demonstrações financeiras (obrigação não pecuniária).
+morroverde;1087808;1;renegociacao;;;a aprovação da concessão de anuência prévia, em razão do não pagamento da Amortização de Principal e da Remuneração das Notas Comerciais, e da Amortização de Principal e da Remuneração dos CRA, referente aos meses de janeiro e fevereiro;Anuência prévia: remuneração de janeiro e fevereiro paga em março e amortização diluída de março a dezembro de 2026.
+morroverde;1087808;2;-;;;;Fecho da ata (aprovação sem ressalvas), sem fato novo além do primeiro trecho.
+morroverde;1118293;1;waiver;;;;Waiver do índice de alavancagem do exercício de 2025.
+agronorte;995353;1;nao_pagamento;;;não foi realizada a recomposição do Fundo de Despesas no prazo estipulado;Obrigação de recompor o Fundo de Despesas da emissão, não parcela do CRA.
+agronorte;1066089;1;nao_pagamento;;;os valores devidos para recomposição do Fundo de Despesas permanecem em aberto;Obrigação de recompor o Fundo de Despesas da emissão, não parcela do CRA.
+agronorte;1270609;1;waiver;;;concedendo waiver, pelo prazo de 30 (trinta) dias, contados da data de vencimento da parcela prevista para julho de 2026;Waiver de 30 dias para a parcela de julho de 2026.
+agronorte;1270609;1;nao_pagamento;;;para que o inadimplemento da referida obrigação pecuniária não configure Evento de Vencimento Antecipado Automático;O inadimplemento é o da parcela prevista para julho de 2026.
+agronorte;1316237;1;waiver;;;concedendo um novo waiver, pelo prazo de 30 (trinta) dias;Novo waiver, de 28/08/2026 a 26/09/2026.
+agronorte;1316237;1;renegociacao;;;o valor correspondente à parcela inadimplida, acrescido da Remuneração e;Ao fim do waiver, a parcela inadimplida é incorporada ao saldo devedor (o trecho continua no documento).
+agroavila;1402401;1;-;;;;Edital de convocação: pauta de assembleia sobre índices financeiros de 2026, sem deliberação.
+impactobioenergia;1078630;1;nao_pagamento;2026-01-05;;informar o pagamento parcial, pela Devedora, dos Juros Remuneratórios e Amortização das CPR-F, em 05 de janeiro de 2026;Pagamento parcial, o trecho informa o recebimento posterior de R$ 4.425.000,00 para o remanescente.
+impactobioenergia;1130930;1;nao_pagamento;2026-03-05;;informar que não houve o pagamento, pela Devedora, dos Juros Remuneratórios e Amortização das CPR-F, em 05 de março de 2026;
+impactobioenergia;1403789;1;nao_pagamento;;;em razão do descumprimento de obrigação pecuniária, caracterizado pelo não pagamento da parcela de amortização;Ordem do dia de assembleia sobre a sustação do vencimento antecipado automático, o resultado da deliberação não está no trecho.
+jb;1395254;1;-;;;;Trecho do Informe Mensal, o evento sai do campo <Situacao>.
+coplana;1337620;1;waiver;;;aprovaram a concessão do Waiver DFs;Waiver por demonstrações financeiras não entregues.
+coplana;1362719;1;renegociacao;;;aprovaram a concessão à Devedora, de prazo de carência de 6 (seis) meses para o pagamento da remuneração devida no âmbito da CPRF, programado para 28 de outubro de 2026;Remuneração de 28-30/10/2026 incorporada ao saldo, sem encargos moratórios.
+coopintegrada;1064430;1;waiver;;;;Waiver prévio de índices financeiros.
+coopintegrada;1066145;1;waiver;;;;Condição do mesmo waiver: waiver fee de 0,50% do saldo devedor dos CRA.
+uisa;1102947;1;-;;;;Comunicado de oferta de resgate antecipado total feita pela devedora, a efetivação não foi localizada nos documentos lidos.
+nativa;1074809;1;nao_pagamento;;;não foi possível o pagamento total da parcela de juros remuneratórios;A devedora atribui a falta de pagamento à inadimplência de clientes afetados por condições climáticas.
+nativa;1362792;1;waiver;;;aprovaram a não declaração do vencimento antecipado do CDCA e, consequentemente, a não realização do resgate antecipado dos CRA, em razão do pagamento parcial da Parcela Vencida;Aprovação condicionada ao cumprimento da Condicionante definida na ata.
+nativa;1403775;1;-;;;;Liquidação do banco depositário da conta vinculada, a securitizadora diz que não houve perda, não é evento de crédito da devedora.
+nativa;1392762;1;-;;;;Trecho do Informe Mensal, o evento sai do campo <Situacao>.
+terrafortecmaa;1397376;1;resgate_antecipado;2026-11-30;;que foi efetivado, nesta data, o Resgate Antecipado Total da Série Subordinada;Série subordinada (CRA024003EA), aprovado em assembleia de 16/11/2026.
+agrivale;1239601;1;waiver;;;aprovaram a não caracterização de Evento de Vencimento Antecipado Automático da CPR-Financeira;
+agrivale;1239601;1;nao_pagamento;;;em razão do Pagamento Parcial da Parcela de Junho/26;Residual remarcado para 13/07/2026 (CPR-F) e 14/07/2026 (CRA).
+capal;1403600;1;-;;;;Edital de convocação: pauta sobre a não declaração do vencimento antecipado por índice de cobertura de juros de 2025, sem deliberação.
+dacalda;1327178;1;nao_pagamento;2026-09-21;;o pagamento dos CRA vencido em 21 de setembro de 2026, conforme estabelecido no Termo de Securitização, não foi realizado por insuficiência de recursos no Patrimônio Separado;
+dacalda;1390449;1;nao_pagamento;2026-11-17;;não realizou, em 17 de novembro de 2026, o pagamento da Remuneração das Notas Comerciais que constituem o lastro dos CRA;
+dacalda;1390449;1;vencimento_antecipado;;;foi caracterizado o Evento de Vencimento Antecipado Automático das Notas Comerciais;
+dacalda;1390449;1;resgate_antecipado;2026-11-24;;o Resgate Antecipado dos CRA, a ser realizado em 24 de novembro de 2026;Anunciado no fato relevante de 23/11/2026, a efetivação não foi localizada nos documentos lidos.
+dacalda;1350030;1;nao_pagamento;;2026-09-30;a Usina Dacalda (0,6% do PL), que também atrasou, porém pagou os juros devidos no início de outubro;Carta do gestor de 09/2026 (data-base = fim do mês da carta).
+dacalda;1385016;1;-;;;tivemos o pagamento de juros e amortização no CRA de Dacalda, que segue sob acompanhamento para a resolução completa do caso;Pagamento informado pela gestora na carta de 10/2026, não é um dos tipos de evento.
+solubio;1161576;1;waiver;;;aprovaram a concessão do Waiver Prévio de Descumprimento da Parcela Abril/2026;
+solubio;1161576;1;renegociacao;;;aprovaram a Alteração dos Cronogramas de Pagamento;
+itaueira;1227454;1;-;;;;Edital de convocação sobre anuência para imóveis dados em garantia, sem deliberação, não é evento de crédito.
+paranatex;993679;1;waiver;;;;Não declaração do vencimento antecipado por Dívida Líquida/EBITDA de 2024, com waiver fee.
+santahelena;1302600;1;-;;;;Edital de convocação sobre índice de liquidez corrente do 2º trimestre de 2026, sem deliberação.
+cibra;1299424;1;-;;;;Edital de convocação sobre a venda de imóvel, não é evento de crédito.
+portalagro;747410;1;recuperacao_judicial;;;que tomou conhecimento do pedido de Recuperação Judicial formulado pela Portal Agro Comércio e Serviços Ltda.;
+portalagro;1329258;1;recuperacao_judicial;;2026-06-30;anteriormente associado ao Portal Agro (RJ);DF do RURA11 de 30/06/2026, nota 21 (a): a provisão foi mantida no ativo que substituiu o CRA.
+portalagro;1385016;1;-;;;Em Portal Agro, tivemos a conclusão do leilão das UPIs;Andamento da recuperação judicial na carta de 10/2026 (leilão das UPIs), não é um dos tipos de evento.
+leal;1350030;1;nao_pagamento;;2026-09-30;Grupo Leal, um produtor rural que representa 1,7% do PL e atrasou o pagamento de juros devido;Carta do gestor de 09/2026 (data-base = fim do mês da carta).
+leal;1385016;1;nao_pagamento;;2026-10-31;ingressamos com as medidas de execução contra o grupo Leal, que ficou inadimplente com a parcela de juros;Carta do gestor de 10/2026, a carta também informa o início da execução.

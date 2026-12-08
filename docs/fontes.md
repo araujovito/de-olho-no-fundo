@@ -180,6 +180,18 @@ Ficam para o dono decidir antes de publicar a página que use estas séries:
    ficou de fora pelo mesmo critério, sem conferência própria da licença. O INMET não
    publica o ENSO em formato de dados (lacuna em [fatores-externos.md](fatores-externos.md#lacunas)).
 
+## Dossiê de devedores | fontes conferidas em 07/12/2026
+
+[matriz-exposicao.md](matriz-exposicao.md). Os eventos de crédito vêm de documentos do Fundos.NET (Informes Mensais de
+CRA/CRI, fatos relevantes, comunicados e atas das securitizadoras; cartas e DF do RURA11), sob as condições registradas
+na seção do Fundos.NET acima: trecho literal, id do documento e link, sem reproduzir o documento inteiro. A ligação
+entre região e fase do ENSO (regra E1) cita a página [El Niño Agro, do Ministério da Agricultura e
+Pecuária](https://www.gov.br/agricultura/pt-br/campanhas/el-nino-agro), lida em 07/12/2026: "Sul (RS, SC, PR) –
+excesso de chuvas", "Norte e Nordeste – estiagem e risco de incêndios", "Centro-Oeste – gestão de janela e estresse
+térmico", "Sudeste – padrão variável". A página não traz data própria (cita um anúncio de 29/07/2026 e o relatório
+final de um grupo de trabalho de 24/09/2026); o rodapé do gov.br declara CC BY-ND 3.0, e o projeto só cita as frases,
+sem derivar números delas. Os valores da Conab entram no dossiê como impressos, sem conta (item 1 acima).
+
 ## Preço de bolsa | licença consultada em 05/12/2026 (Fase 6)
 
 Pergunta: o fechamento diário das cotas (RURA11 e outros Fiagros) pode ser republicado num site público e gratuito?

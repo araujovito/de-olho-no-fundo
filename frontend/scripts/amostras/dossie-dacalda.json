@@ -1,0 +1,492 @@
+{
+  "aviso" : "Exposição não é impacto: a matriz diz só que um documento declara uma cultura, um setor ou uma UF que a regra liga ao fator; não mede efeito nem estima perda. Atributo ausente aparece como \"não dá para saber\", nunca como \"não exposto\". \"Em atraso\" e \"Adimplente\" são o campo Situacao do Informe Mensal na data-base, não perda nem quitação.",
+  "chave" : "dacalda",
+  "nome" : "Dacalda",
+  "tipo" : "PJ",
+  "tipoBase" : "DF p.23 nº 31: \"Dacalda Açúcar e Álcool Ltda.\"; carta set/26 p.4: \"Usina Dacalda\"",
+  "nomes" : [ {
+    "nome" : "Dacalda",
+    "origem" : "carta do gestor",
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "nome" : "Dacalda Açúcar e Álcool Ltda.",
+    "origem" : "DF, devedor do título CRA02200AYH",
+    "fonte" : {
+      "documentoId" : 1329258,
+      "pagina" : 23,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=23"
+    }
+  } ],
+  "codigos" : [ "CRA02200AYH" ],
+  "securitizadoras" : [ {
+    "origem" : "DF jun/26",
+    "codigo" : "CRA02200AYH",
+    "nome" : "Opea Securitizadora S.A.",
+    "cnpj" : null,
+    "fonte" : {
+      "documentoId" : 1329258,
+      "pagina" : 23,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=23"
+    }
+  }, {
+    "origem" : "CDA set/26",
+    "codigo" : null,
+    "nome" : "OPEA SECURITIZADORA S.A.",
+    "cnpj" : "02773542000122",
+    "fonte" : {
+      "documentoId" : 1348746,
+      "pagina" : null,
+      "noXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[12]",
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1348746"
+    }
+  } ],
+  "emissoes" : [ {
+    "idFundo" : 9964,
+    "descricao" : "RBCAPITALRES CRA Emissão:46 Série:1 DACALDA 10/2022 BRRBRACRA2G4"
+  } ],
+  "fundosNet" : {
+    "situacao" : "localizado",
+    "nota" : "Fato relevante 23/09/2026: pagamento de 21/09 não realizado; fato relevante 23/11/2026: vencimento antecipado automático e resgate antecipado em 24/11/2026; Informe 10/2026: Adimplente"
+  },
+  "exposicao" : {
+    "competencia" : "2026-10",
+    "linhas" : 1,
+    "valorMilhoesSoma" : 8.3,
+    "percentualPlSoma" : 0.5,
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "nota" : "Linha como impressa na carta."
+  },
+  "linhas" : [ {
+    "ordem" : 49,
+    "valorMilhoes" : 8.3,
+    "valorImpresso" : "8,3",
+    "percentualPl" : 0.5,
+    "percentualPlImpresso" : "0,5%",
+    "taxa" : "CDI+ 4,25%",
+    "instrumento" : "CRA",
+    "garantia" : "AF Terras",
+    "setor" : "Açúcar e Etanol",
+    "regiao" : "PR",
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  } ],
+  "atributos" : [ {
+    "atributo" : "regiao",
+    "valor" : "PR",
+    "impresso" : "PR",
+    "observacao" : null,
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "atributo" : "setor",
+    "valor" : "Açúcar e Etanol",
+    "impresso" : "Açúcar e Etanol",
+    "observacao" : null,
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "atributo" : "uf",
+    "valor" : "PR",
+    "impresso" : "PR",
+    "observacao" : null,
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  } ],
+  "eventos" : [ {
+    "tipo" : "resgate_antecipado",
+    "rotulo" : "Resgate antecipado",
+    "codigo" : null,
+    "dataBase" : "2026-11-24",
+    "dataFato" : "2026-11-24",
+    "dataDocumento" : "2026-11-23",
+    "documento" : "fato relevante",
+    "fonte" : {
+      "documentoId" : 1390449,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390449"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390449",
+    "trecho" : "o Resgate Antecipado dos CRA, a ser realizado em 24 de novembro de 2026",
+    "observacao" : "Anunciado no fato relevante de 23/11/2026, a efetivação não foi localizada nos documentos lidos.",
+    "informe" : null
+  }, {
+    "tipo" : "vencimento_antecipado",
+    "rotulo" : "Vencimento antecipado",
+    "codigo" : null,
+    "dataBase" : "2026-11-23",
+    "dataFato" : null,
+    "dataDocumento" : "2026-11-23",
+    "documento" : "fato relevante",
+    "fonte" : {
+      "documentoId" : 1390449,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390449"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390449",
+    "trecho" : "foi caracterizado o Evento de Vencimento Antecipado Automático das Notas Comerciais",
+    "observacao" : null,
+    "informe" : null
+  }, {
+    "tipo" : "nao_pagamento",
+    "rotulo" : "Não pagamento ou pagamento parcial",
+    "codigo" : null,
+    "dataBase" : "2026-11-17",
+    "dataFato" : "2026-11-17",
+    "dataDocumento" : "2026-11-23",
+    "documento" : "fato relevante",
+    "fonte" : {
+      "documentoId" : 1390449,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390449"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1390449",
+    "trecho" : "não realizou, em 17 de novembro de 2026, o pagamento da Remuneração das Notas Comerciais que constituem o lastro dos CRA",
+    "observacao" : null,
+    "informe" : null
+  }, {
+    "tipo" : "adimplente_informado",
+    "rotulo" : "Adimplente (Informe Mensal)",
+    "codigo" : "CRA02200AYH",
+    "dataBase" : "2026-10-01",
+    "dataFato" : null,
+    "dataDocumento" : "2026-11-27",
+    "documento" : "Informe Mensal",
+    "fonte" : {
+      "documentoId" : 1394661,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394661"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1394661",
+    "trecho" : "<CodigoNegociacaoMercadoSec>CRA02200AYH</CodigoNegociacaoMercadoSec> … <Situacao>Adimplente</Situacao>",
+    "observacao" : null,
+    "informe" : {
+      "nota" : null,
+      "situacao" : "Adimplente",
+      "vencimento" : "2028-10-19",
+      "competencia" : "2026-10-01",
+      "seriesDoInforme" : [ "CRA02200AYH" ],
+      "valorParcelasEmAtraso" : 0,
+      "direitosCreditoriosVencidosNaoPagos" : 0
+    }
+  }, {
+    "tipo" : "nao_pagamento",
+    "rotulo" : "Não pagamento ou pagamento parcial",
+    "codigo" : null,
+    "dataBase" : "2026-09-30",
+    "dataFato" : null,
+    "dataDocumento" : null,
+    "documento" : "Carta do gestor 09/2026",
+    "fonte" : {
+      "documentoId" : 1350030,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1350030"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1350030",
+    "trecho" : "a Usina Dacalda (0,6% do PL), que também atrasou, porém pagou os juros devidos no início de outubro",
+    "observacao" : "Carta do gestor de 09/2026 (data-base = fim do mês da carta).",
+    "informe" : null
+  }, {
+    "tipo" : "nao_pagamento",
+    "rotulo" : "Não pagamento ou pagamento parcial",
+    "codigo" : null,
+    "dataBase" : "2026-09-21",
+    "dataFato" : "2026-09-21",
+    "dataDocumento" : "2026-09-23",
+    "documento" : "fato relevante",
+    "fonte" : {
+      "documentoId" : 1327178,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1327178"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1327178",
+    "trecho" : "o pagamento dos CRA vencido em 21 de setembro de 2026, conforme estabelecido no Termo de Securitização, não foi realizado por insuficiência de recursos no Patrimônio Separado",
+    "observacao" : null,
+    "informe" : null
+  } ],
+  "documentosSemEvento" : [ {
+    "documento" : "Carta do gestor 10/2026",
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016"
+    },
+    "dataDocumento" : null,
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016",
+    "trecho" : "tivemos o pagamento de juros e amortização no CRA de Dacalda, que segue sob acompanhamento para a resolução completa do caso",
+    "motivo" : "Pagamento informado pela gestora na carta de 10/2026, não é um dos tipos de evento."
+  } ],
+  "fatores" : [ {
+    "fator" : "enso",
+    "nome" : "Fase do ENSO (El Niño / La Niña)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "E1",
+    "motivo" : "Setor declarado não é de produtor rural nem cooperativa. Setor: Açúcar e Etanol.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "soja",
+    "nome" : "Soja (preço internacional)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "G1",
+    "motivo" : "Setor declarado sem cultura, e a regra pede cultura. Setor: Açúcar e Etanol.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "milho",
+    "nome" : "Milho (preço internacional)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "G1",
+    "motivo" : "Setor declarado sem cultura, e a regra pede cultura. Setor: Açúcar e Etanol.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "algodao",
+    "nome" : "Algodão (preço internacional)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "A1",
+    "motivo" : "Setor declarado sem cultura, e a regra pede cultura. Setor: Açúcar e Etanol.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "acucar",
+    "nome" : "Açúcar (preço internacional)",
+    "estado" : "exposto",
+    "estadoRotulo" : "exposto",
+    "regra" : "S1",
+    "motivo" : "Setor declarado: Açúcar e Etanol.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ {
+      "serie" : "pink-acucar",
+      "nome" : "Açúcar (Pink Sheet)",
+      "unidade" : "$/kg",
+      "recorte" : "",
+      "periodo" : "2026M11",
+      "referencia" : "2026-11-01",
+      "valor" : 0.39,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.worldbank.org/en/research/commodity-markets",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "d4f6c2466afd244f856be183c958663d435ec632b7dc9b3f3c4672938fd10b8e",
+        "licenca" : "CC BY 4.0"
+      }
+    }, {
+      "serie" : "pink-acucar",
+      "nome" : "Açúcar (Pink Sheet)",
+      "unidade" : "$/kg",
+      "recorte" : "",
+      "periodo" : "2026M10",
+      "referencia" : "2026-10-01",
+      "valor" : 0.43,
+      "rotulo" : null,
+      "observacoes" : null,
+      "versao" : 1,
+      "documento" : {
+        "url" : "https://www.worldbank.org/en/research/commodity-markets",
+        "coletadoEm" : "2026-12-07T21:00:00Z",
+        "sha256" : "d4f6c2466afd244f856be183c958663d435ec632b7dc9b3f3c4672938fd10b8e",
+        "licenca" : "CC BY 4.0"
+      }
+    } ],
+    "nota" : null
+  }, {
+    "fator" : "fertilizantes",
+    "nome" : "Fertilizantes (ureia, DAP, cloreto de potássio)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "F1",
+    "motivo" : "Setor declarado não é de insumos nem de produtor rural. Setor: Açúcar e Etanol.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "diesel",
+    "nome" : "Diesel S10 na UF",
+    "estado" : "exposto",
+    "estadoRotulo" : "exposto",
+    "regra" : "D1",
+    "motivo" : "UF declarada: PR.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "safra",
+    "nome" : "Safra da cultura na UF (Conab)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "C1",
+    "motivo" : "Setor declarado sem cultura, e a regra pede cultura. Setor: Açúcar e Etanol.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  } ],
+  "regras" : [ {
+    "codigo" : "V0",
+    "fator" : "todos",
+    "texto" : "Devedor do tipo fundo (cota de Fiagro): não dá para saber. Os devedores finais do veículo não estão nos documentos lidos, e a regra não estende o fator ao veículo.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "E1",
+    "fator" : "enso",
+    "texto" : "Setor de produtor rural ou cooperativa, com cultura declarada em documento e UF declarada no Sul, Norte, Nordeste ou Centro-Oeste → exposto à fase do ENSO. UF do Sudeste: não dá para saber (a fonte descreve o Sudeste como padrão variável e separa o norte da região). Nenhum documento diz se a lavoura é irrigada ou de sequeiro; a regra não distingue.",
+    "fonte" : "Mapa, El Niño Agro: \"Sul (RS, SC, PR) – excesso de chuvas\"; \"Norte e Nordeste – estiagem e risco de incêndios\"; \"Centro-Oeste – gestão de janela e estresse térmico\"; \"Sudeste – padrão variável\"",
+    "fonteUrl" : "https://www.gov.br/agricultura/pt-br/campanhas/el-nino-agro"
+  }, {
+    "codigo" : "G1",
+    "fator" : "soja, milho",
+    "texto" : "Cultura declarada em documento = soja (ou milho) → exposto à série da Pink Sheet. \"Grãos\" sem dizer quais: não dá para saber.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "A1",
+    "fator" : "algodao",
+    "texto" : "Cultura declarada em documento = algodão → exposto a pink-algodao.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "S1",
+    "fator" : "acucar",
+    "texto" : "Setor declarado com \"Açúcar\" (Açúcar e Etanol) → exposto a pink-acucar. Cultura cana sem setor de açúcar: não dá para saber (o documento não diz o destino da cana).",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "F1",
+    "fator" : "fertilizantes",
+    "texto" : "Setor declarado = Insumos Agrícolas → exposto a ureia, DAP e cloreto de potássio. A carta não separa fertilizantes de outros insumos.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "F2",
+    "fator" : "fertilizantes",
+    "texto" : "Setor de produtor rural com cultura agrícola declarada → exposto a ureia, DAP e cloreto de potássio, como custo de produção. Preço internacional não é custo contratado.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "D1",
+    "fator" : "diesel",
+    "texto" : "UF declarada em documento → exposto ao diesel S10 médio de cada UF declarada. Região \"Diversas\": não dá para saber.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "C1",
+    "fator" : "safra",
+    "texto" : "Cultura declarada coberta pelo levantamento de grãos da Conab (algodão, soja, milho, arroz, feijão, trigo, sorgo) e UF declarada → exposto à safra da cultura na UF, com os valores como a Conab imprime.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "X0",
+    "fator" : "todos",
+    "texto" : "Sem o atributo que a regra pede, em setor em que ele importaria (produtor rural, cooperativa, trading, revenda): não dá para saber. Em setor declarado que a regra não liga ao fator: não exposto pela regra.",
+    "fonte" : null,
+    "fonteUrl" : null
+  } ],
+  "divergencias" : [ {
+    "tipo" : "variação set→out",
+    "texto" : "total impresso passa de R$ 10,6 mi (set/26) para R$ 8,3 mi (out/26), -22%",
+    "fontes" : [ {
+      "documentoId" : 1350030,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1350030#page=11"
+    }, {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ]
+  } ]
+}

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import br.dev.deolho.fundo.carteira.conciliacao.MotorConciliacao;
 import br.dev.deolho.fundo.carteira.modulofalso.RegraQueGrava;
+import br.dev.deolho.fundo.dossie.Matriz;
+import br.dev.deolho.fundo.dossie.RegraDoDossieQueGrava;
 import br.dev.deolho.fundo.fundosnet.ColetorFundosNet;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
@@ -60,6 +62,19 @@ class ArquiteturaRegrasTest {
                 .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
                 .importPackagesOf(MotorConciliacao.class);
         assertThat(ArquiteturaTest.dominioNaoDependeDeSpring.evaluate(classes).hasViolation())
+                .isFalse();
+    }
+
+    @Test
+    void regraDoDossieQueGravaViolaARegraEOPacoteRealPassa() {
+        var falsa = new ClassFileImporter().importClasses(RegraDoDossieQueGrava.class);
+        var resultado = ArquiteturaTest.dossieSoJavaPuro.evaluate(falsa);
+        assertThat(resultado.hasViolation()).isTrue();
+        assertThat(resultado.getFailureReport().getDetails()).anyMatch(d -> d.contains("JdbcTemplate"));
+        var reais = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackagesOf(Matriz.class);
+        assertThat(ArquiteturaTest.dossieSoJavaPuro.evaluate(reais).hasViolation())
                 .isFalse();
     }
 

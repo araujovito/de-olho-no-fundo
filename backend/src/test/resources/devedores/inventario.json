@@ -1,0 +1,4532 @@
+[
+ {
+  "chave": "fiagroquatrogeracoes",
+  "nome_impresso": "Fiagro Quatro Gerações",
+  "tipo": "fundo",
+  "tipo_base": "carta: tipo FIAGRO, setor \"Fiagro Terras\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 83.8,
+  "percentual_pl_soma_impressa": 5.1,
+  "setores": [
+   "Fiagro Terras"
+  ],
+  "regioes": [
+   "MG"
+  ],
+  "garantias": [
+   "Terras"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 1,
+    "devedor_impresso": "Fiagro Quatro Gerações",
+    "setor": "Fiagro Terras",
+    "regiao": "MG",
+    "garantia": "Terras",
+    "tipo_instrumento": "FIAGRO",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 5,20%",
+    "valor_milhoes": 83.8,
+    "valor_impresso": "83,8",
+    "percentual_pl": 5.1,
+    "percentual_pl_impresso": "5,1%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 71.9,
+    "linhas": [
+     {
+      "valor": 71.9,
+      "pl": 4.4,
+      "taxa": "CDI+ 5,20%",
+      "tipo": "FIAGRO",
+      "setor": "Fiagro Terras",
+      "regiao": "MG",
+      "garantia": "Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 75.3,
+    "linhas": [
+     {
+      "valor": 75.3,
+      "pl": 4.6,
+      "taxa": "CDI+ 5,20%",
+      "tipo": "FIAGRO",
+      "setor": "Fiagro Terras",
+      "regiao": "MG",
+      "garantia": "Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 78.7,
+    "linhas": [
+     {
+      "valor": 78.7,
+      "pl": 4.8,
+      "taxa": "CDI+ 5,20%",
+      "tipo": "FIAGRO",
+      "setor": "Fiagro Terras",
+      "regiao": "MG",
+      "garantia": "Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 82.6,
+    "linhas": [
+     {
+      "valor": 82.6,
+      "pl": 5.0,
+      "taxa": "CDI+ 5,20%",
+      "tipo": "FIAGRO",
+      "setor": "Fiagro Terras",
+      "regiao": "MG",
+      "garantia": "Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 83.8,
+    "linhas": [
+     {
+      "valor": 83.8,
+      "pl": 5.1,
+      "taxa": "CDI+ 5,20%",
+      "tipo": "FIAGRO",
+      "setor": "Fiagro Terras",
+      "regiao": "MG",
+      "garantia": "Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 3,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/COTAS[9]",
+     "bloco": "COTAS",
+     "vencimento": "não informado",
+     "valor_reais": 79210541.32,
+     "quantidade": 63114.234082,
+     "cnpj_fundo_investido": "59521704000152"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 82.6,
+      "taxa": "CDI+ 5,20%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": null,
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/COTAS[9]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": "não informado",
+  "df_jun26_cotas": [
+   {
+    "fundo_df": [
+     "Quatro Gerações Fundo de Investimento nas Cadeias Produtivas do Agronegócio - Responsabilidade Limitada"
+    ],
+    "secao": "5(a)",
+    "numeros": [],
+    "valor_mil_2026": [
+     76073
+    ],
+    "cnpj_fundo_investido_cda": "59521704000152",
+    "nome_cadastro_fundosnet": "Quatro Gerações",
+    "vinculo": "DF↔CDA jun/26 por valor ao R$ mil (provável); CNPJ é o impresso na CDA; ligação à linha da carta pela conciliação (provável)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 19
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/COTAS[4]"
+     },
+     {
+      "documentoId": 1348746
+     }
+    ]
+   }
+  ],
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": "não informado",
+  "observacao_culturas": "veículo (fundo); a carta não informa culturas da carteira do veículo",
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": "não informado",
+  "codigos_cra_cri_cpr": "não informado",
+  "divergencias_set26": [
+   {
+    "tipo": "VALOR_DIVERGE",
+    "redacao": "o relatório informa R$ 82,6 mi para Fiagro Quatro Gerações (linha 1); a CDA informa R$ 79,21 mi em LISTA_ATIV/COTAS[9] (cotas do fundo CNPJ 59521704000152) (diferença de R$ -3,39 mi)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/COTAS[9]"
+     }
+    ]
+   }
+  ],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": [
+   {
+    "tipo": "livro de divergências set/26: VALOR_DIVERGE",
+    "texto": "o relatório informa R$ 82,6 mi para Fiagro Quatro Gerações (linha 1); a CDA informa R$ 79,21 mi em LISTA_ATIV/COTAS[9] (cotas do fundo CNPJ 59521704000152) (diferença de R$ -3,39 mi)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/COTAS[9]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "chave": "hohl",
+  "nome_impresso": "Hohl",
+  "tipo": "PJ",
+  "tipo_base": "DF p.22 nº 2: \"Höhl Máquinas Agrícolas Ltda.\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 61.0,
+  "percentual_pl_soma_impressa": 3.7,
+  "setores": [
+   "Máquinas Agrícolas"
+  ],
+  "regioes": [
+   "GO"
+  ],
+  "garantias": [
+   "AF Terras"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 3,
+    "devedor_impresso": "Hohl",
+    "setor": "Máquinas Agrícolas",
+    "regiao": "GO",
+    "garantia": "AF Terras",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 2,50%",
+    "valor_milhoes": 61.0,
+    "valor_impresso": "61,0",
+    "percentual_pl": 3.7,
+    "percentual_pl_impresso": "3,7%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 74.2,
+    "linhas": [
+     {
+      "valor": 74.2,
+      "pl": 4.5,
+      "taxa": "CDI+ 2,50%",
+      "tipo": "CRA",
+      "setor": "Máquinas Agrícolas",
+      "regiao": "GO",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 70.2,
+    "linhas": [
+     {
+      "valor": 70.2,
+      "pl": 4.3,
+      "taxa": "CDI+ 2,50%",
+      "tipo": "CRA",
+      "setor": "Máquinas Agrícolas",
+      "regiao": "GO",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 66.1,
+    "linhas": [
+     {
+      "valor": 66.1,
+      "pl": 4.0,
+      "taxa": "CDI+ 2,50%",
+      "tipo": "CRA",
+      "setor": "Máquinas Agrícolas",
+      "regiao": "GO",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 62.3,
+    "linhas": [
+     {
+      "valor": 62.3,
+      "pl": 3.8,
+      "taxa": "CDI+ 2,50%",
+      "tipo": "CRA",
+      "setor": "Máquinas Agrícolas",
+      "regiao": "GO",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 61.0,
+    "linhas": [
+     {
+      "valor": 61.0,
+      "pl": 3.7,
+      "taxa": "CDI+ 2,50%",
+      "tipo": "CRA",
+      "setor": "Máquinas Agrícolas",
+      "regiao": "GO",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 1,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2029-10-18",
+     "valor_reais": 62281137.58,
+     "quantidade": 75000.0,
+     "emissor_cnpj": "12130744000100",
+     "emissor_nome": "TRUE SECURITIZADORA S.A.",
+     "remuneracao": "OUT 100% + 2,5"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 62.3,
+      "taxa": "CDI+ 2,50%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "TRUE SECURITIZADORA S.A.",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA02300LWZ",
+    "tipo": "CRA",
+    "numero_df": 2,
+    "securitizadora_df": "True Securitizadora S.A.",
+    "devedor_df": "Höhl Máquinas Agrícolas Ltda.",
+    "vencimento": "2029-10-18",
+    "valor_mil_2026": 66117,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Aval; e (ii) Alienação Fiduciária. O CRA foi emitido em 30/10/2023, sendo adquirido pelo Fundo com a taxa CDI + 2,50%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[5]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 22
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 25,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[5]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": "não informado",
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA02300LWZ",
+    "securitizadora": "True Securitizadora S.A.",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 22
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]",
+    "securitizadora": "TRUE SECURITIZADORA S.A.",
+    "cnpj_emissor": "12130744000100",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA02300LWZ"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": []
+ },
+ {
+  "chave": "morroverde",
+  "nome_impresso": "Morro Verde",
+  "tipo": "PJ",
+  "tipo_base": "DF p.22 nº 3: \"Mineração Morro Verde Ltda.\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 56.2,
+  "percentual_pl_soma_impressa": 3.4,
+  "setores": [
+   "Insumos Agrícolas"
+  ],
+  "regioes": [
+   "MG"
+  ],
+  "garantias": [
+   "AF Direitos Minerários"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 4,
+    "devedor_impresso": "Morro Verde",
+    "setor": "Insumos Agrícolas",
+    "regiao": "MG",
+    "garantia": "AF Direitos Minerários",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 4,50%",
+    "valor_milhoes": 56.2,
+    "valor_impresso": "56,2",
+    "percentual_pl": 3.4,
+    "percentual_pl_impresso": "3,4%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 52.2,
+    "linhas": [
+     {
+      "valor": 52.2,
+      "pl": 3.2,
+      "taxa": "CDI+ 4,50%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "MG",
+      "garantia": "AF Direitos Minerários",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 52.3,
+    "linhas": [
+     {
+      "valor": 52.3,
+      "pl": 3.2,
+      "taxa": "CDI+ 4,50%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "MG",
+      "garantia": "AF Direitos Minerários",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 52.8,
+    "linhas": [
+     {
+      "valor": 52.8,
+      "pl": 3.2,
+      "taxa": "CDI+ 4,50%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "MG",
+      "garantia": "AF Direitos Minerários",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 55.5,
+    "linhas": [
+     {
+      "valor": 55.5,
+      "pl": 3.4,
+      "taxa": "CDI+ 4,50%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "MG",
+      "garantia": "AF Direitos Minerários",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 56.2,
+    "linhas": [
+     {
+      "valor": 56.2,
+      "pl": 3.4,
+      "taxa": "CDI+ 4,50%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "MG",
+      "garantia": "AF Direitos Minerários",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 1,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[25]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2030-11-19",
+     "valor_reais": 55539889.6,
+     "quantidade": 60000.0,
+     "emissor_cnpj": "08769451000108",
+     "emissor_nome": "VIRGO COMPANHIA DE SECURITIZA  O",
+     "remuneracao": "OUT 100% + 4,5"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 55.5,
+      "taxa": "CDI+ 4,50%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "VIRGO COMPANHIA DE SECURITIZA  O",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[25]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA02300A6P",
+    "tipo": "CRA",
+    "numero_df": 3,
+    "securitizadora_df": "Virgo Companhia de Securitização.",
+    "devedor_df": "Mineração Morro Verde Ltda.",
+    "vencimento": "2030-11-19",
+    "valor_mil_2026": 52811,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Aval; e (ii) Garantia Reais. O CRA foi emitido em 17/05/2023, sendo adquirido pelo Fundo com a taxa CDI + 4,5%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[26]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[25]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 22
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 25,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[26]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": "não informado",
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA02300A6P",
+    "securitizadora": "Virgo Companhia de Securitização.",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 22
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[25]",
+    "securitizadora": "VIRGO COMPANHIA DE SECURITIZA  O",
+    "cnpj_emissor": "08769451000108",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[25]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA02300A6P"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": []
+ },
+ {
+  "chave": "agronorte",
+  "nome_impresso": "Agronorte",
+  "tipo": "PJ",
+  "tipo_base": "DF p.22 nº 8: \"Agro Norte Pesquisa e Sementes Ltda.\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 39.2,
+  "percentual_pl_soma_impressa": 2.4,
+  "setores": [
+   "Produtor Rural - Grãos"
+  ],
+  "regioes": [
+   "MT"
+  ],
+  "garantias": [
+   "AF Terras e Recebíveis"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 10,
+    "devedor_impresso": "Agronorte",
+    "setor": "Produtor Rural - Grãos",
+    "regiao": "MT",
+    "garantia": "AF Terras e Recebíveis",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 4,70%",
+    "valor_milhoes": 39.2,
+    "valor_impresso": "39,2",
+    "percentual_pl": 2.4,
+    "percentual_pl_impresso": "2,4%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 35.1,
+    "linhas": [
+     {
+      "valor": 35.1,
+      "pl": 2.1,
+      "taxa": "CDI+ 4,70%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Grãos",
+      "regiao": "MT",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 36.7,
+    "linhas": [
+     {
+      "valor": 36.7,
+      "pl": 2.2,
+      "taxa": "CDI+ 4,70%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Grãos",
+      "regiao": "MT",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 36.9,
+    "linhas": [
+     {
+      "valor": 36.9,
+      "pl": 2.2,
+      "taxa": "CDI+ 4,70%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Grãos",
+      "regiao": "MT",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 38.9,
+    "linhas": [
+     {
+      "valor": 38.9,
+      "pl": 2.4,
+      "taxa": "CDI+ 4,70%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Grãos",
+      "regiao": "MT",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 39.2,
+    "linhas": [
+     {
+      "valor": 39.2,
+      "pl": 2.4,
+      "taxa": "CDI+ 4,70%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Grãos",
+      "regiao": "MT",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 1,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[46]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2029-01-24",
+     "valor_reais": 38880773.98,
+     "quantidade": 44500.0,
+     "emissor_cnpj": "41811375000119",
+     "emissor_nome": "CANAL COMPANHIA DE SECURITIZACAO",
+     "remuneracao": "OUT 100% + 4,7"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 38.9,
+      "taxa": "CDI+ 4,70%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "CANAL COMPANHIA DE SECURITIZACAO",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[46]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA0230060P",
+    "tipo": "CRA",
+    "numero_df": 8,
+    "securitizadora_df": "Canal Companhia de Securitização.",
+    "devedor_df": "Agro Norte Pesquisa e Sementes Ltda.",
+    "vencimento": "2029-01-24",
+    "valor_mil_2026": 36854,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Garantia Fidejussória; (ii) Cessão Fiduciária e (iii) Alienação Fiduciária. O CRA foi emitido em 29/03/2023, sendo adquirido pelo Fundo com a taxa CDI + 4,7%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[46]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 22
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 25,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": [
+   {
+    "cultura": "grãos (não especificados)",
+    "fonte": {
+     "documentoId": 1385016,
+     "pagina": 11,
+     "obs": "setor impresso \"Produtor Rural - Grãos\""
+    }
+   }
+  ],
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA0230060P",
+    "securitizadora": "Canal Companhia de Securitização.",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 22
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[46]",
+    "securitizadora": "CANAL COMPANHIA DE SECURITIZACAO",
+    "cnpj_emissor": "41811375000119",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[46]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA0230060P"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": []
+ },
+ {
+  "chave": "comber",
+  "nome_impresso": "Comber",
+  "tipo": "PJ",
+  "tipo_base": "DF p.22 nº 13: \"Comber Biomassa Ltda.\"; carta dez/25 p.4: \"empresa\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 33.2,
+  "percentual_pl_soma_impressa": 2.0,
+  "setores": [
+   "Florestal"
+  ],
+  "regioes": [
+   "GO - MT - TO"
+  ],
+  "garantias": [
+   "AF Terras e Recebíveis"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 16,
+    "devedor_impresso": "Comber",
+    "setor": "Florestal",
+    "regiao": "GO - MT - TO",
+    "garantia": "AF Terras e Recebíveis",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 3,00%",
+    "valor_milhoes": 33.2,
+    "valor_impresso": "33,2",
+    "percentual_pl": 2.0,
+    "percentual_pl_impresso": "2,0%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 33.1,
+    "linhas": [
+     {
+      "valor": 33.1,
+      "pl": 2.0,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Florestal",
+      "regiao": "GO - MT - TO",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 33.2,
+    "linhas": [
+     {
+      "valor": 33.2,
+      "pl": 2.0,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Florestal",
+      "regiao": "GO - MT - TO",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 33.2,
+    "linhas": [
+     {
+      "valor": 33.2,
+      "pl": 2.0,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Florestal",
+      "regiao": "GO - MT – TO",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 33.2,
+    "linhas": [
+     {
+      "valor": 33.2,
+      "pl": 2.0,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Florestal",
+      "regiao": "GO - MT - TO",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 33.2,
+    "linhas": [
+     {
+      "valor": 33.2,
+      "pl": 2.0,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Florestal",
+      "regiao": "GO - MT - TO",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [
+   {
+    "campo": "regiao",
+    "sequencia": [
+     "dez/25: GO - MT - TO",
+     "jun/26: GO - MT – TO",
+     "set/26: GO - MT - TO"
+    ]
+   }
+  ],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 1,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2030-12-18",
+     "valor_reais": 33187030.58,
+     "quantidade": 33000.0,
+     "emissor_cnpj": "02773542000122",
+     "emissor_nome": "OPEA SECURITIZADORA S.A.",
+     "remuneracao": "OUT 100% + 3"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 33.2,
+      "taxa": "CDI+ 3,00%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "OPEA SECURITIZADORA S.A.",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA02500BKP",
+    "tipo": "CRA",
+    "numero_df": 13,
+    "securitizadora_df": "Opea Securitizadora S.A.",
+    "devedor_df": "Comber Biomassa Ltda.",
+    "vencimento": "2030-12-18",
+    "valor_mil_2026": 33193,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Cessão Fiduciária, (ii) Alienação Fiduciária e (iii) Aval. O CRA foi emitido em 15/12/2025, sendo adquirido pelo Fundo com a taxa CDI + 3,00%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[1]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 22
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 26,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[1]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": [
+   {
+    "cultura": "eucalipto",
+    "fonte": {
+     "documentoId": 1082759,
+     "pagina": 4,
+     "obs": "\"empresa que atua na produção de eucalipto e biomassa, com atuação principalmente nos estados de Mato Grosso, Goiás, Minas Gerais e Tocantins\""
+    }
+   }
+  ],
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [
+   {
+    "documentoId": 1082759,
+    "pagina": 4,
+    "obs": "\"empresa que atua na produção de eucalipto e biomassa\""
+   }
+  ],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA02500BKP",
+    "securitizadora": "Opea Securitizadora S.A.",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 22
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]",
+    "securitizadora": "OPEA SECURITIZADORA S.A.",
+    "cnpj_emissor": "02773542000122",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[11]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA02500BKP"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": []
+ },
+ {
+  "chave": "leal",
+  "nome_impresso": "Leal",
+  "tipo": "PJ",
+  "tipo_base": "DF p.22 nº 19: \"Leal Empreendimentos e Participações Ltda.\"; carta set/26 p.4 chama de \"Grupo Leal, um produtor rural\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 28.2,
+  "percentual_pl_soma_impressa": 1.7,
+  "setores": [
+   "Produtor Rural - Algodão e Grãos"
+  ],
+  "regioes": [
+   "BA"
+  ],
+  "garantias": [
+   "AF Terras"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 20,
+    "devedor_impresso": "Leal",
+    "setor": "Produtor Rural - Algodão e Grãos",
+    "regiao": "BA",
+    "garantia": "AF Terras",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 4,75%",
+    "valor_milhoes": 28.2,
+    "valor_impresso": "28,2",
+    "percentual_pl": 1.7,
+    "percentual_pl_impresso": "1,7%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 23.3,
+    "linhas": [
+     {
+      "valor": 23.3,
+      "pl": 1.4,
+      "taxa": "CDI+ 4,75%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Algodão e Grãos",
+      "regiao": "BA",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 24.7,
+    "linhas": [
+     {
+      "valor": 24.7,
+      "pl": 1.5,
+      "taxa": "CDI+ 4,75%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Algodão e Grãos",
+      "regiao": "BA",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 23.0,
+    "linhas": [
+     {
+      "valor": 23.0,
+      "pl": 1.4,
+      "taxa": "CDI+ 4,75%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Algodão e Grãos",
+      "regiao": "BA",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 19.4,
+    "linhas": [
+     {
+      "valor": 19.4,
+      "pl": 1.7,
+      "taxa": "CDI+ 4,75%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Algodão e Grãos",
+      "regiao": "BA",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 28.2,
+    "linhas": [
+     {
+      "valor": 28.2,
+      "pl": 1.7,
+      "taxa": "CDI+ 4,75%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Algodão e Grãos",
+      "regiao": "BA",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 5,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2031-09-29",
+     "valor_reais": 27770152.77,
+     "quantidade": 25000.0,
+     "emissor_cnpj": "02773542000122",
+     "emissor_nome": "OPEA SECURITIZADORA S.A.",
+     "remuneracao": "OUT 100% + 4,75"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 19.4,
+      "taxa": "CDI+ 4,75%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "OPEA SECURITIZADORA S.A.",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA02300ID5",
+    "tipo": "CRA",
+    "numero_df": 19,
+    "securitizadora_df": "Vert Companhia Securitizadora",
+    "devedor_df": "Leal Empreendimentos e Participações Ltda.",
+    "vencimento": "2031-09-29",
+    "valor_mil_2026": 23023,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação não conta com garantias. O CRA foi emitido em 15/03/2023, sendo adquirido pelo Fundo com a taxa CDI + 4,50%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[29]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 22
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 26,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[29]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": [
+   {
+    "cultura": "algodão",
+    "fonte": {
+     "documentoId": 1385016,
+     "pagina": 11,
+     "obs": "setor impresso \"Produtor Rural - Algodão e Grãos\""
+    }
+   },
+   {
+    "cultura": "grãos (não especificados)",
+    "fonte": {
+     "documentoId": 1385016,
+     "pagina": 11,
+     "obs": "setor impresso \"Produtor Rural - Algodão e Grãos\""
+    }
+   }
+  ],
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [
+   {
+    "documentoId": 1350030,
+    "pagina": 4,
+    "obs": "\"Grupo Leal, um produtor rural que representa 1,7% do PL e atrasou o pagamento de juros devido\" (PDD aplicada)"
+   },
+   {
+    "documentoId": 1385016,
+    "pagina": 4,
+    "obs": "\"ingressamos com as medidas de execução contra o grupo Leal, que ficou inadimplente com a parcela de juros\""
+   }
+  ],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA02300ID5",
+    "securitizadora": "Vert Companhia Securitizadora",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 22
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]",
+    "securitizadora": "OPEA SECURITIZADORA S.A.",
+    "cnpj_emissor": "02773542000122",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA02300ID5"
+  ],
+  "divergencias_set26": [
+   {
+    "tipo": "VALOR_DIVERGE",
+    "redacao": "o relatório informa R$ 19,4 mi para Leal (linha 24); a CDA informa R$ 27,77 mi em LISTA_ATIV/TIT_AGRO_CRED_PRIV[14] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2031-09-29) (diferença de R$ 8,37 mi)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]"
+     }
+    ]
+   },
+   {
+    "tipo": "PERCENTUAL_INCOERENTE",
+    "redacao": "o relatório informa R$ 19,4 mi e 1,7% do PL para Leal (R$ 19,4 mi são 1,18% do total de R$ 1.645,1 mi); a CDA informa R$ 27,77 mi, 1,69% do PL, em LISTA_ATIV/TIT_AGRO_CRED_PRIV[14] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2031-09-29)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]"
+     }
+    ]
+   }
+  ],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": [
+   {
+    "tipo": "taxa",
+    "texto": "DF jun/26 (CRA02300ID5): taxa de aquisição \"CDI + 4,50%\"; carta out/26 imprime CDI+ 4,75% (taxa de aquisição e cupom podem diferir; não decidido)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 26
+     },
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "tipo": "securitizadora",
+    "texto": "CRA02300ID5: DF jun/26 imprime emissor \"Vert Companhia Securitizadora\"; CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]) declara \"OPEA SECURITIZADORA S.A.\" (CNPJ 02773542000122)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 22
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]"
+     }
+    ]
+   },
+   {
+    "tipo": "variação set→out",
+    "texto": "total impresso passa de R$ 19,4 mi (set/26) para R$ 28,2 mi (out/26), +45%",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "tipo": "livro de divergências set/26: VALOR_DIVERGE",
+    "texto": "o relatório informa R$ 19,4 mi para Leal (linha 24); a CDA informa R$ 27,77 mi em LISTA_ATIV/TIT_AGRO_CRED_PRIV[14] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2031-09-29) (diferença de R$ 8,37 mi)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]"
+     }
+    ]
+   },
+   {
+    "tipo": "livro de divergências set/26: PERCENTUAL_INCOERENTE",
+    "texto": "o relatório informa R$ 19,4 mi e 1,7% do PL para Leal (R$ 19,4 mi são 1,18% do total de R$ 1.645,1 mi); a CDA informa R$ 27,77 mi, 1,69% do PL, em LISTA_ATIV/TIT_AGRO_CRED_PRIV[14] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2031-09-29)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[14]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "chave": "solinftec",
+  "nome_impresso": "Solinftec",
+  "tipo": "PJ",
+  "tipo_base": "DF p.22 nº 20: \"Solinftec\"; carta dez/25 p.4: \"agtech [...] evolução positiva da empresa\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 19.4,
+  "percentual_pl_soma_impressa": 1.2,
+  "setores": [
+   "Agtech"
+  ],
+  "regioes": [
+   "Diversas"
+  ],
+  "garantias": [
+   "CF Recebíveis"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 27,
+    "devedor_impresso": "Solinftec",
+    "setor": "Agtech",
+    "regiao": "Diversas",
+    "garantia": "CF Recebíveis",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 2,65%",
+    "valor_milhoes": 19.4,
+    "valor_impresso": "19,4",
+    "percentual_pl": 1.2,
+    "percentual_pl_impresso": "1,2%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 19.3,
+    "linhas": [
+     {
+      "valor": 19.3,
+      "pl": 1.2,
+      "taxa": "CDI+ 2,65%",
+      "tipo": "CRA",
+      "setor": "Agtech",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 19.3,
+    "linhas": [
+     {
+      "valor": 19.3,
+      "pl": 1.2,
+      "taxa": "CDI+ 2,65%",
+      "tipo": "CRA",
+      "setor": "Agtech",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 19.3,
+    "linhas": [
+     {
+      "valor": 19.3,
+      "pl": 1.2,
+      "taxa": "CDI+ 2,65%",
+      "tipo": "CRA",
+      "setor": "Agtech",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 19.3,
+    "linhas": [
+     {
+      "valor": 19.3,
+      "pl": 1.2,
+      "taxa": "CDI+ 2,65%",
+      "tipo": "CRA",
+      "setor": "Agtech",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 19.4,
+    "linhas": [
+     {
+      "valor": 19.4,
+      "pl": 1.2,
+      "taxa": "CDI+ 2,65%",
+      "tipo": "CRA",
+      "setor": "Agtech",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 1,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2030-11-18",
+     "valor_reais": 19281258.8,
+     "quantidade": 19208.0,
+     "emissor_cnpj": "02773542000122",
+     "emissor_nome": "OPEA SECURITIZADORA S.A.",
+     "remuneracao": "DI1 100% + 2,65"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 19.3,
+      "taxa": "CDI+ 2,65%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "OPEA SECURITIZADORA S.A.",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA02500A1B",
+    "tipo": "CRA",
+    "numero_df": 20,
+    "securitizadora_df": "Vórtx Distribuidora de Títulos e Valores Mobiliários Ltda.",
+    "devedor_df": "Solinftec",
+    "vencimento": "2030-11-18",
+    "valor_mil_2026": 19281,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Cessão Fiduciária de Recebíveis. O CRA foi emitido em 15/11/2025, sendo adquirido pelo Fundo com a taxa CDI + 2,65%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[38]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 22
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 27,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[38]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": "não informado",
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [
+   {
+    "documentoId": 1082759,
+    "pagina": 4,
+    "obs": "\"agtech que já temos na carteira\""
+   }
+  ],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA02500A1B",
+    "securitizadora": "Vórtx Distribuidora de Títulos e Valores Mobiliários Ltda.",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 22
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]",
+    "securitizadora": "OPEA SECURITIZADORA S.A.",
+    "cnpj_emissor": "02773542000122",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA02500A1B"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": [
+   {
+    "tipo": "securitizadora",
+    "texto": "CRA02500A1B: DF jun/26 imprime emissor \"Vórtx Distribuidora de Títulos e Valores Mobiliários Ltda.\"; CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]) declara \"OPEA SECURITIZADORA S.A.\" (CNPJ 02773542000122)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 22
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[9]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "chave": "terrafortecmaa",
+  "nome_impresso": "Terra Forte (CMAA)",
+  "tipo": "PJ",
+  "tipo_base": "DF p.23 nº 24: \"Terra Forte Empreendimentos e Participações S.A.\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 15.1,
+  "percentual_pl_soma_impressa": 0.9,
+  "setores": [
+   "Produtor Rural - Cana"
+  ],
+  "regioes": [
+   "MG"
+  ],
+  "garantias": [
+   "AF Terras e Recebíveis"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 31,
+    "devedor_impresso": "Terra Forte (CMAA)",
+    "setor": "Produtor Rural - Cana",
+    "regiao": "MG",
+    "garantia": "AF Terras e Recebíveis",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 3,00%",
+    "valor_milhoes": 15.1,
+    "valor_impresso": "15,1",
+    "percentual_pl": 0.9,
+    "percentual_pl_impresso": "0,9%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 18.2,
+    "linhas": [
+     {
+      "valor": 18.2,
+      "pl": 1.1,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Cana",
+      "regiao": "MG",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 14.4,
+    "linhas": [
+     {
+      "valor": 14.4,
+      "pl": 0.9,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Cana",
+      "regiao": "MG",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 14.7,
+    "linhas": [
+     {
+      "valor": 14.7,
+      "pl": 0.9,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Cana",
+      "regiao": "MG",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 15.2,
+    "linhas": [
+     {
+      "valor": 15.2,
+      "pl": 0.9,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Cana",
+      "regiao": "MG",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 15.1,
+    "linhas": [
+     {
+      "valor": 15.1,
+      "pl": 0.9,
+      "taxa": "CDI+ 3,00%",
+      "tipo": "CRA",
+      "setor": "Produtor Rural - Cana",
+      "regiao": "MG",
+      "garantia": "AF Terras e Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 1,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2034-03-21",
+     "valor_reais": 15187324.32,
+     "quantidade": 15400.0,
+     "emissor_cnpj": "10753164000143",
+     "emissor_nome": "ECO SECURITIZADORA D C AGRONEGOCIO",
+     "remuneracao": "OUT 100% + 3"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 15.2,
+      "taxa": "CDI+ 3,00%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "ECO SECURITIZADORA D C AGRONEGOCIO",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA024003EA",
+    "tipo": "CRA",
+    "numero_df": 24,
+    "securitizadora_df": "Opea Securitizadora S.A.",
+    "devedor_df": "Terra Forte Empreendimentos e Participações S.A.",
+    "vencimento": "2034-03-21",
+    "valor_mil_2026": 14691,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Aval; e (ii) Cessão Fiduciária. O CRA foi emitido em 16/11/2020, sendo adquirido pelo Fundo com a taxa IPCA + 4,2957%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 23
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 27,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": [
+   {
+    "cultura": "cana",
+    "fonte": {
+     "documentoId": 1385016,
+     "pagina": 11,
+     "obs": "setor impresso \"Produtor Rural - Cana\""
+    }
+   }
+  ],
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA024003EA",
+    "securitizadora": "Opea Securitizadora S.A.",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 23
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]",
+    "securitizadora": "ECO SECURITIZADORA D C AGRONEGOCIO",
+    "cnpj_emissor": "10753164000143",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA024003EA"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": [
+   {
+    "tipo": "taxa",
+    "texto": "DF jun/26 (CRA024003EA): taxa de aquisição \"IPCA + 4,2957%\"; carta out/26 imprime CDI+ 3,00% (taxa de aquisição e cupom podem diferir; não decidido)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 27
+     },
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "tipo": "securitizadora",
+    "texto": "CRA024003EA: DF jun/26 imprime emissor \"Opea Securitizadora S.A.\"; CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]) declara \"ECO SECURITIZADORA D C AGRONEGOCIO\" (CNPJ 10753164000143)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 23
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[31]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "chave": "copagri",
+  "nome_impresso": "Copagri",
+  "tipo": "PJ",
+  "tipo_base": "DF p.23 nº 29: \"Copagri Comercial Paranaesnse Agrícola S.A.\" (grafia da DF)",
+  "n_linhas_out26": 2,
+  "valor_total_out26_milhoes": 12.4,
+  "percentual_pl_soma_impressa": 0.8,
+  "setores": [
+   "Trading e Beneficiamento"
+  ],
+  "regioes": [
+   "MT - SP"
+  ],
+  "garantias": [
+   "CF Recebíveis"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 38,
+    "devedor_impresso": "Copagri",
+    "setor": "Trading e Beneficiamento",
+    "regiao": "MT - SP",
+    "garantia": "CF Recebíveis",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 5,50%",
+    "valor_milhoes": 12.3,
+    "valor_impresso": "12,3",
+    "percentual_pl": 0.8,
+    "percentual_pl_impresso": "0,8%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "ordem": 70,
+    "devedor_impresso": "Copagri",
+    "setor": "Trading e Beneficiamento",
+    "regiao": "MT - SP",
+    "garantia": "CF Recebíveis",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 0,00%",
+    "valor_milhoes": 0.1,
+    "valor_impresso": "0,1",
+    "percentual_pl": 0.0,
+    "percentual_pl_impresso": "0,0%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 12
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 12.3,
+    "linhas": [
+     {
+      "valor": 12.3,
+      "pl": 0.7,
+      "taxa": "CDI+ 5,50%",
+      "tipo": "CRA",
+      "setor": "Trading e Beneficiamento",
+      "regiao": "MT - SP",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 12.3,
+    "linhas": [
+     {
+      "valor": 12.3,
+      "pl": 0.7,
+      "taxa": "CDI+ 5,50%",
+      "tipo": "CRA",
+      "setor": "Trading e Beneficiamento",
+      "regiao": "MT - SP",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 12.3,
+    "linhas": [
+     {
+      "valor": 12.3,
+      "pl": 0.7,
+      "taxa": "CDI+ 5,50%",
+      "tipo": "CRA",
+      "setor": "Trading e Beneficiamento",
+      "regiao": "MT - SP",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 12.4,
+    "linhas": [
+     {
+      "valor": 12.3,
+      "pl": 0.7,
+      "taxa": "CDI+ 5,50%",
+      "tipo": "CRA",
+      "setor": "Trading e Beneficiamento",
+      "regiao": "MT - SP",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     },
+     {
+      "valor": 0.1,
+      "pl": 0.0,
+      "taxa": "CDI+ 0,00%",
+      "tipo": "CRA",
+      "setor": "Trading e Beneficiamento",
+      "regiao": "MT - SP",
+      "garantia": "CF Recebíveis",
+      "pagina": 12
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 12.4,
+    "linhas": [
+     {
+      "valor": 12.3,
+      "pl": 0.8,
+      "taxa": "CDI+ 5,50%",
+      "tipo": "CRA",
+      "setor": "Trading e Beneficiamento",
+      "regiao": "MT - SP",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     },
+     {
+      "valor": 0.1,
+      "pl": 0.0,
+      "taxa": "CDI+ 0,00%",
+      "tipo": "CRA",
+      "setor": "Trading e Beneficiamento",
+      "regiao": "MT - SP",
+      "garantia": "CF Recebíveis",
+      "pagina": 12
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 2,
+    "confianca": "MEDIA",
+    "concordancia_historico": "ATRIBUTOS_MUDARAM",
+    "motivo_historico": "em jun/2026 o histórico liga Copagri a título do emissor CNPJ 02773542000122, vencimento 2026-11-18, OUT 100% (LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]); nesta CDA o título mudou além da tolerância: quantidade 20.885 → 102.119 (+389,0%; limite 110%); spread 6,5 → 13 (6,5 p.p.; limite 0,005 p.p.). O identificador é inferido (a CDA não traz o código do ativo), e a continuidade não é confirmada",
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2026-11-18",
+     "valor_reais": 12386836.85,
+     "quantidade": 102119.0,
+     "emissor_cnpj": "02773542000122",
+     "emissor_nome": "OPEA SECURITIZADORA S.A.",
+     "remuneracao": "OUT 100% + 13"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 12.3,
+      "taxa": "CDI+ 5,50%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "OPEA SECURITIZADORA S.A.",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA022007KK",
+    "tipo": "CRA",
+    "numero_df": 29,
+    "securitizadora_df": "Opea Securitizadora S.A.",
+    "devedor_df": "Copagri Comercial Paranaesnse Agrícola S.A.",
+    "vencimento": "2026-11-18",
+    "valor_mil_2026": 12305,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Aval; e (ii) Cessão Fiduciária. O CRA foi emitido em 07/11/2022, sendo adquirido pelo Fundo com a taxa CDI + 5,50%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 23
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 28,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": [
+   {
+    "codigo": "CRA022007KK",
+    "subitem": "21 b.4",
+    "montante_do_titulo": "não informado (o item 21(b) imprime R$ 48.160 mil agregados para CRA023006BT, CRA024002S4, CRA0240058Y e CRA022007KK; não rateado)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 61
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 62
+     }
+    ]
+   }
+  ],
+  "culturas": "não informado",
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA022007KK",
+    "securitizadora": "Opea Securitizadora S.A.",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 23
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]",
+    "securitizadora": "OPEA SECURITIZADORA S.A.",
+    "cnpj_emissor": "02773542000122",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA022007KK"
+  ],
+  "divergencias_set26": [
+   {
+    "tipo": "TAXA_DIVERGE",
+    "redacao": "o relatório informa taxa CDI+ 5,50% para Copagri (linha 38); a CDA informa taxa OUT 100% + 13% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[8] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2026-11-18)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]"
+     }
+    ]
+   },
+   {
+    "tipo": "VALOR_DIVERGE",
+    "redacao": "o relatório informa R$ 12,3 mi para Copagri (linha 38); a CDA informa R$ 12,39 mi em LISTA_ATIV/TIT_AGRO_CRED_PRIV[8] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2026-11-18) (diferença de R$ 0,09 mi)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]"
+     }
+    ]
+   }
+  ],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": [
+   {
+    "tipo": "vencimento passado",
+    "texto": "CRA022007KK: vencimento impresso na DF 2026-11-18 já passou na data deste inventário; liquidação não confirmada por documento lido",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 23
+     }
+    ]
+   },
+   {
+    "tipo": "ATRIBUTOS_MUDARAM",
+    "texto": "em jun/2026 o histórico liga Copagri a título do emissor CNPJ 02773542000122, vencimento 2026-11-18, OUT 100% (LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]); nesta CDA o título mudou além da tolerância: quantidade 20.885 → 102.119 (+389,0%; limite 110%); spread 6,5 → 13 (6,5 p.p.; limite 0,005 p.p.). O identificador é inferido (a CDA não traz o código do ativo), e a continuidade não é confirmada",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]"
+     }
+    ]
+   },
+   {
+    "tipo": "confiança da conciliação",
+    "texto": "par de set/26 com confiança MEDIA (LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]), etapa 2, histórico ATRIBUTOS_MUDARAM",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]"
+     }
+    ]
+   },
+   {
+    "tipo": "taxa zero",
+    "texto": "linha de R$ 0,1 mi impressa com taxa CDI+ 0,00%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 12
+     }
+    ]
+   },
+   {
+    "tipo": "livro de divergências set/26: TAXA_DIVERGE",
+    "texto": "o relatório informa taxa CDI+ 5,50% para Copagri (linha 38); a CDA informa taxa OUT 100% + 13% em LISTA_ATIV/TIT_AGRO_CRED_PRIV[8] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2026-11-18)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]"
+     }
+    ]
+   },
+   {
+    "tipo": "livro de divergências set/26: VALOR_DIVERGE",
+    "texto": "o relatório informa R$ 12,3 mi para Copagri (linha 38); a CDA informa R$ 12,39 mi em LISTA_ATIV/TIT_AGRO_CRED_PRIV[8] (emissor CNPJ 02773542000122, OPEA SECURITIZADORA S.A., vencimento 2026-11-18) (diferença de R$ 0,09 mi)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[8]"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "chave": "alibem",
+  "nome_impresso": "Alibem",
+  "tipo": "PJ",
+  "tipo_base": "DF p.23 nº 34: \"Alibem\" (sem forma jurídica); carta: setor \"Frigorífico - Suínos\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 10.5,
+  "percentual_pl_soma_impressa": 0.6,
+  "setores": [
+   "Frigorífico - Suínos"
+  ],
+  "regioes": [
+   "RS - MT"
+  ],
+  "garantias": [
+   "Clean"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 41,
+    "devedor_impresso": "Alibem",
+    "setor": "Frigorífico - Suínos",
+    "regiao": "RS - MT",
+    "garantia": "Clean",
+    "tipo_instrumento": "CRA",
+    "indexador": "Pré",
+    "taxa": "Pré 14,80%",
+    "valor_milhoes": 10.5,
+    "valor_impresso": "10,5",
+    "percentual_pl": 0.6,
+    "percentual_pl_impresso": "0,6%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": false
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 10.2,
+    "linhas": [
+     {
+      "valor": 10.2,
+      "pl": 0.6,
+      "taxa": "CDI+ 14,80%",
+      "tipo": "CRA",
+      "setor": "Frigorífico - Suínos",
+      "regiao": "RS - MT",
+      "garantia": "Clean",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 9.8,
+    "linhas": [
+     {
+      "valor": 9.8,
+      "pl": 0.6,
+      "taxa": "Pré 14,80%",
+      "tipo": "CRA",
+      "setor": "Frigorífico - Suínos",
+      "regiao": "RS - MT",
+      "garantia": "Clean",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 10.2,
+    "linhas": [
+     {
+      "valor": 10.2,
+      "pl": 0.6,
+      "taxa": "Pré 14,80%",
+      "tipo": "CRA",
+      "setor": "Frigorífico - Suínos",
+      "regiao": "RS - MT",
+      "garantia": "Clean",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 10.5,
+    "linhas": [
+     {
+      "valor": 10.5,
+      "pl": 0.6,
+      "taxa": "Pré 14,80%",
+      "tipo": "CRA",
+      "setor": "Frigorífico - Suínos",
+      "regiao": "RS - MT",
+      "garantia": "Clean",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "mar/26",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 2,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/DEMAIS_N_CODIF[2]",
+     "bloco": "DEMAIS_N_CODIF",
+     "vencimento": "não informado",
+     "valor_reais": 10196706.15,
+     "quantidade": 10000.0,
+     "emissor_cnpj": "10753164000143",
+     "emissor_nome": "ECO SECURITIZADORA D C AGRONEGOCIO",
+     "descricao": "CRA PR  C/ FLUXO - ECO SECURITIZADORA D C AGRONEGOCIO - CRA:ECOA:181230"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 10.2,
+      "taxa": "Pré 14,80%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "ECO SECURITIZADORA D C AGRONEGOCIO",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/DEMAIS_N_CODIF[2]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA02500C1D",
+    "tipo": "CRA",
+    "numero_df": 34,
+    "securitizadora_df": "Eco Securitizadora de Direitos Creditórios do Agronegocio S.A..",
+    "devedor_df": "Alibem",
+    "vencimento": "2030-12-18",
+    "valor_mil_2026": 9808,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação não conta com garantias. O CRA foi emitido em 15/04/2025, sendo adquirido pelo Fundo com a taxa pré- fixada 14,08%",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/DEMAIS_N_CODIF[3]) → CDA set/26 (LISTA_ATIV/DEMAIS_N_CODIF[2]) → conciliação set/26 → linha",
+    "id_instrumento_cda": "CRA:ECOA:181230",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 23
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 28,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/DEMAIS_N_CODIF[3]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": "não informado",
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA02500C1D",
+    "securitizadora": "Eco Securitizadora de Direitos Creditórios do Agronegocio S.A..",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 23
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/DEMAIS_N_CODIF[2]",
+    "securitizadora": "ECO SECURITIZADORA D C AGRONEGOCIO",
+    "cnpj_emissor": "10753164000143",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/DEMAIS_N_CODIF[2]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA02500C1D"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": [
+   {
+    "tipo": "taxa",
+    "texto": "DF jun/26 (CRA02500C1D): taxa de aquisição \"pré- fixada 14,08%\"; carta out/26 imprime Pré 14,80% (taxa de aquisição e cupom podem diferir; não decidido)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 28
+     },
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "chave": "nativa",
+  "nome_impresso": "Nativa",
+  "tipo": "PJ",
+  "tipo_base": "DF p.23 nº 33: \"Nativa Agrícola Ltda.\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 10.4,
+  "percentual_pl_soma_impressa": 0.6,
+  "setores": [
+   "Revenda Agrícola"
+  ],
+  "regioes": [
+   "GO"
+  ],
+  "garantias": [
+   "Subordinação"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 42,
+    "devedor_impresso": "Nativa",
+    "setor": "Revenda Agrícola",
+    "regiao": "GO",
+    "garantia": "Subordinação",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 5,00%",
+    "valor_milhoes": 10.4,
+    "valor_impresso": "10,4",
+    "percentual_pl": 0.6,
+    "percentual_pl_impresso": "0,6%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 9.9,
+    "linhas": [
+     {
+      "valor": 9.9,
+      "pl": 0.6,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "CRA",
+      "setor": "Revenda Agrícola",
+      "regiao": "GO",
+      "garantia": "Subordinação",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 10.3,
+    "linhas": [
+     {
+      "valor": 10.3,
+      "pl": 0.6,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "CRA",
+      "setor": "Revenda Agrícola",
+      "regiao": "GO",
+      "garantia": "Subordinação",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 9.8,
+    "linhas": [
+     {
+      "valor": 9.8,
+      "pl": 0.6,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "CRA",
+      "setor": "Revenda Agrícola",
+      "regiao": "GO",
+      "garantia": "Subordinação",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 10.3,
+    "linhas": [
+     {
+      "valor": 10.3,
+      "pl": 0.6,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "CRA",
+      "setor": "Revenda Agrícola",
+      "regiao": "GO",
+      "garantia": "Subordinação",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 10.4,
+    "linhas": [
+     {
+      "valor": 10.4,
+      "pl": 0.6,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "CRA",
+      "setor": "Revenda Agrícola",
+      "regiao": "GO",
+      "garantia": "Subordinação",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 1,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2026-12-30",
+     "valor_reais": 10261757.26,
+     "quantidade": 10000.0,
+     "emissor_cnpj": "10753164000143",
+     "emissor_nome": "ECO SECURITIZADORA D C AGRONEGOCIO",
+     "remuneracao": "DI1 100% + 5"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 10.3,
+      "taxa": "CDI+ 5,00%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "ECO SECURITIZADORA D C AGRONEGOCIO",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA022008C4",
+    "tipo": "CRA",
+    "numero_df": 33,
+    "securitizadora_df": "Eco Securitizadora de Direitos Creditórios do Agronegocio S.A..",
+    "devedor_df": "Nativa Agrícola Ltda.",
+    "vencimento": "2026-12-30",
+    "valor_mil_2026": 9826,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Aval; e (ii) Cessão Fiduciária. O CRA foi emitido em 08/08/2022, sendo adquirido pelo Fundo com a taxa CDI + 5%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[30]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 23
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 28,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[30]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": "não informado",
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA022008C4",
+    "securitizadora": "Eco Securitizadora de Direitos Creditórios do Agronegocio S.A..",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 23
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]",
+    "securitizadora": "ECO SECURITIZADORA D C AGRONEGOCIO",
+    "cnpj_emissor": "10753164000143",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[36]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA022008C4"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": []
+ },
+ {
+  "chave": "solubio",
+  "nome_impresso": "Solubio",
+  "tipo": "PJ",
+  "tipo_base": "DF p.23 nº 35: \"Solubio\" (sem forma jurídica); carta: setor \"Insumos Agrícolas\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 9.9,
+  "percentual_pl_soma_impressa": 0.6,
+  "setores": [
+   "Insumos Agrícolas"
+  ],
+  "regioes": [
+   "Diversas"
+  ],
+  "garantias": [
+   "CF Recebíveis"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 43,
+    "devedor_impresso": "Solubio",
+    "setor": "Insumos Agrícolas",
+    "regiao": "Diversas",
+    "garantia": "CF Recebíveis",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 5,25%",
+    "valor_milhoes": 9.9,
+    "valor_impresso": "9,9",
+    "percentual_pl": 0.6,
+    "percentual_pl_impresso": "0,6%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 8.5,
+    "linhas": [
+     {
+      "valor": 8.5,
+      "pl": 0.5,
+      "taxa": "CDI+ 5,25%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 8.9,
+    "linhas": [
+     {
+      "valor": 8.9,
+      "pl": 0.5,
+      "taxa": "CDI+ 5,25%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 9.2,
+    "linhas": [
+     {
+      "valor": 9.2,
+      "pl": 0.6,
+      "taxa": "CDI+ 5,25%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 9.7,
+    "linhas": [
+     {
+      "valor": 9.7,
+      "pl": 0.6,
+      "taxa": "CDI+ 5,25%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 9.9,
+    "linhas": [
+     {
+      "valor": 9.9,
+      "pl": 0.6,
+      "taxa": "CDI+ 5,25%",
+      "tipo": "CRA",
+      "setor": "Insumos Agrícolas",
+      "regiao": "Diversas",
+      "garantia": "CF Recebíveis",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 1,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[32]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2034-02-22",
+     "valor_reais": 9708464.13,
+     "quantidade": 8004476.0,
+     "emissor_cnpj": "10753164000143",
+     "emissor_nome": "ECO SECURITIZADORA D C AGRONEGOCIO",
+     "remuneracao": "OUT 100% + 5,25"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 9.7,
+      "taxa": "CDI+ 5,25%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "ECO SECURITIZADORA D C AGRONEGOCIO",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[32]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA024008C2",
+    "tipo": "CRA",
+    "numero_df": 35,
+    "securitizadora_df": "Eco Securitizadora de Direitos Creditórios do Agronegocio S.A..",
+    "devedor_df": "Solubio",
+    "vencimento": "2034-02-22",
+    "valor_mil_2026": 9249,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Garantia Fidejussória. O CRA foi emitido em 20/08/2024, sendo adquirido pelo Fundo com a taxa CDI + 4,44%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[2]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[32]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 23
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 28,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[2]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": "não informado",
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA024008C2",
+    "securitizadora": "Eco Securitizadora de Direitos Creditórios do Agronegocio S.A..",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 23
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[32]",
+    "securitizadora": "ECO SECURITIZADORA D C AGRONEGOCIO",
+    "cnpj_emissor": "10753164000143",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[32]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA024008C2"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": [
+   {
+    "tipo": "taxa",
+    "texto": "DF jun/26 (CRA024008C2): taxa de aquisição \"CDI + 4,44%\"; carta out/26 imprime CDI+ 5,25% (taxa de aquisição e cupom podem diferir; não decidido)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 28
+     },
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "chave": "dacalda",
+  "nome_impresso": "Dacalda",
+  "tipo": "PJ",
+  "tipo_base": "DF p.23 nº 31: \"Dacalda Açúcar e Álcool Ltda.\"; carta set/26 p.4: \"Usina Dacalda\"",
+  "n_linhas_out26": 1,
+  "valor_total_out26_milhoes": 8.3,
+  "percentual_pl_soma_impressa": 0.5,
+  "setores": [
+   "Açúcar e Etanol"
+  ],
+  "regioes": [
+   "PR"
+  ],
+  "garantias": [
+   "AF Terras"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 49,
+    "devedor_impresso": "Dacalda",
+    "setor": "Açúcar e Etanol",
+    "regiao": "PR",
+    "garantia": "AF Terras",
+    "tipo_instrumento": "CRA",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 4,25%",
+    "valor_milhoes": 8.3,
+    "valor_impresso": "8,3",
+    "percentual_pl": 0.5,
+    "percentual_pl_impresso": "0,5%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 13.0,
+    "linhas": [
+     {
+      "valor": 13.0,
+      "pl": 0.8,
+      "taxa": "CDI+ 4,25%",
+      "tipo": "CRA",
+      "setor": "Açúcar e Etanol",
+      "regiao": "PR",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 12.8,
+    "linhas": [
+     {
+      "valor": 12.8,
+      "pl": 0.8,
+      "taxa": "CDI+ 4,25%",
+      "tipo": "CRA",
+      "setor": "Açúcar e Etanol",
+      "regiao": "PR",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 10.7,
+    "linhas": [
+     {
+      "valor": 10.7,
+      "pl": 0.6,
+      "taxa": "CDI+ 4,25%",
+      "tipo": "CRA",
+      "setor": "Açúcar e Etanol",
+      "regiao": "PR",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 10.6,
+    "linhas": [
+     {
+      "valor": 10.6,
+      "pl": 0.6,
+      "taxa": "CDI+ 4,25%",
+      "tipo": "CRA",
+      "setor": "Açúcar e Etanol",
+      "regiao": "PR",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 8.3,
+    "linhas": [
+     {
+      "valor": 8.3,
+      "pl": 0.5,
+      "taxa": "CDI+ 4,25%",
+      "tipo": "CRA",
+      "setor": "Açúcar e Etanol",
+      "regiao": "PR",
+      "garantia": "AF Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 1,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[12]",
+     "bloco": "TIT_AGRO_CRED_PRIV",
+     "vencimento": "2028-10-19",
+     "valor_reais": 10581493.46,
+     "quantidade": 20750.0,
+     "emissor_cnpj": "02773542000122",
+     "emissor_nome": "OPEA SECURITIZADORA S.A.",
+     "remuneracao": "OUT 100% + 4,25"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 10.6,
+      "taxa": "CDI+ 4,25%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": "OPEA SECURITIZADORA S.A.",
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[12]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA02200AYH",
+    "tipo": "CRA",
+    "numero_df": 31,
+    "securitizadora_df": "Opea Securitizadora S.A.",
+    "devedor_df": "Dacalda Açúcar e Álcool Ltda.",
+    "vencimento": "2028-10-19",
+    "valor_mil_2026": 10659,
+    "nota_texto": "O CRA é lastreado em direitos creditórios do agronegócio. A operação conta com as seguintes garantias: (i) Fiança; (ii) Cessão Fiduciária e (iii) Alienação Fiduciária. O CRA foi emitido em 17/10/2022, sendo adquirido pelo Fundo com a taxa CDI + 4,25%.",
+    "vinculo": "código confirmado na DF; ligação à linha da carta é provável",
+    "caminho": "DF→CDA jun/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[7]) → CDA set/26 (LISTA_ATIV/TIT_AGRO_CRED_PRIV[12]) → conciliação set/26 → linha",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 23
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 28,
+      "obs": "nota do título"
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[7]"
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": "não informado",
+  "provisao_nota21": "não citado na nota 21 da DF jun/26",
+  "culturas": "não informado",
+  "observacao_culturas": "setor \"Açúcar e Etanol\": a carta não nomeia a matéria-prima (cana ou milho)",
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [
+   {
+    "documentoId": 1350030,
+    "pagina": 4,
+    "obs": "\"Usina Dacalda (0,6% do PL), que também atrasou, porém pagou os juros devidos no início de outubro\" (PDD aplicada); \"voltaram a ter fluxo de pagamentos (Lot e Dacalda)\""
+   },
+   {
+    "documentoId": 1385016,
+    "pagina": 4,
+    "obs": "\"tivemos o pagamento de juros e amortização no CRA de Dacalda, que segue sob acompanhamento\""
+   }
+  ],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA02200AYH",
+    "securitizadora": "Opea Securitizadora S.A.",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 23
+    }
+   },
+   {
+    "fonte": "CDA set/26",
+    "no": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[12]",
+    "securitizadora": "OPEA SECURITIZADORA S.A.",
+    "cnpj_emissor": "02773542000122",
+    "doc": {
+     "documentoId": 1348746,
+     "noXml": "LISTA_ATIV/TIT_AGRO_CRED_PRIV[12]"
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA02200AYH"
+  ],
+  "divergencias_set26": [],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": [
+   {
+    "tipo": "variação set→out",
+    "texto": "total impresso passa de R$ 10,6 mi (set/26) para R$ 8,3 mi (out/26), -22%",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "chave": "portalagro",
+  "nome_impresso": "Portal Agro",
+  "tipo": "fundo",
+  "tipo_base": "carta out/26: as duas linhas são tipo FIAGRO (cota do Jatobá, DF p.61 nota 21(a)); o devedor original \"Portal Agro Comércio e Serviços Ltda.\" (DF p.24 nº 57, só em 2025) é PJ",
+  "n_linhas_out26": 2,
+  "valor_total_out26_milhoes": 6.7,
+  "percentual_pl_soma_impressa": 0.4,
+  "setores": [
+   "Revenda Agrícola"
+  ],
+  "regioes": [
+   "PA - MA"
+  ],
+  "garantias": [
+   "Terras"
+  ],
+  "linhas_out26": [
+   {
+    "ordem": 53,
+    "devedor_impresso": "Portal Agro",
+    "setor": "Revenda Agrícola",
+    "regiao": "PA - MA",
+    "garantia": "Terras",
+    "tipo_instrumento": "FIAGRO",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 5,00%",
+    "valor_milhoes": 5.9,
+    "valor_impresso": "5,9",
+    "percentual_pl": 0.4,
+    "percentual_pl_impresso": "0,4%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "ordem": 68,
+    "devedor_impresso": "Portal Agro",
+    "setor": "Revenda Agrícola",
+    "regiao": "PA - MA",
+    "garantia": "Terras",
+    "tipo_instrumento": "FIAGRO",
+    "indexador": "CDI+",
+    "taxa": "CDI+ 0,00%",
+    "valor_milhoes": 0.8,
+    "valor_impresso": "0,8",
+    "percentual_pl": 0.0,
+    "percentual_pl_impresso": "0,0%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 12
+     }
+    ]
+   }
+  ],
+  "historico": [
+   {
+    "mes": "dez/25",
+    "documentoId": 1082759,
+    "presente": true,
+    "valor_total_milhoes": 21.3,
+    "linhas": [
+     {
+      "valor": 16.2,
+      "pl": 1.0,
+      "taxa": "CDI+ 6,00%",
+      "tipo": "CRA",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Subordinação",
+      "pagina": 11
+     },
+     {
+      "valor": 5.1,
+      "pl": 0.3,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "FIAGRO",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Terras",
+      "pagina": 12
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1082759,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "mar/26",
+    "documentoId": 1164713,
+    "presente": true,
+    "valor_total_milhoes": 21.4,
+    "linhas": [
+     {
+      "valor": 16.1,
+      "pl": 1.0,
+      "taxa": "%CDI 100,00%",
+      "tipo": "FIAGRO",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Terras",
+      "pagina": 11
+     },
+     {
+      "valor": 5.3,
+      "pl": 0.3,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "FIAGRO",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Terras",
+      "pagina": 12
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1164713,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "jun/26",
+    "documentoId": 1244447,
+    "presente": true,
+    "valor_total_milhoes": 21.1,
+    "linhas": [
+     {
+      "valor": 15.5,
+      "pl": 0.9,
+      "taxa": "%CDI 100,00%",
+      "tipo": "FIAGRO",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Terras",
+      "pagina": 11
+     },
+     {
+      "valor": 5.6,
+      "pl": 0.3,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "FIAGRO",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1244447,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "set/26",
+    "documentoId": 1350030,
+    "presente": true,
+    "valor_total_milhoes": 21.0,
+    "linhas": [
+     {
+      "valor": 15.2,
+      "pl": 0.9,
+      "taxa": "%CDI 100,00%",
+      "tipo": "FIAGRO",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Terras",
+      "pagina": 11
+     },
+     {
+      "valor": 5.8,
+      "pl": 0.4,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "FIAGRO",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Terras",
+      "pagina": 11
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "mes": "out/26",
+    "documentoId": 1385016,
+    "presente": true,
+    "valor_total_milhoes": 6.7,
+    "linhas": [
+     {
+      "valor": 5.9,
+      "pl": 0.4,
+      "taxa": "CDI+ 5,00%",
+      "tipo": "FIAGRO",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Terras",
+      "pagina": 11
+     },
+     {
+      "valor": 0.8,
+      "pl": 0.0,
+      "taxa": "CDI+ 0,00%",
+      "tipo": "FIAGRO",
+      "setor": "Revenda Agrícola",
+      "regiao": "PA - MA",
+      "garantia": "Terras",
+      "pagina": 12
+     }
+    ],
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "presente_em": [
+   "dez/25",
+   "mar/26",
+   "jun/26",
+   "set/26",
+   "out/26"
+  ],
+  "entrou_na_serie": "presente desde dez/25 (início da série lida)",
+  "mudancas_entre_cartas": [
+   {
+    "campo": "garantia",
+    "sequencia": [
+     "dez/25: Subordinação | Terras",
+     "mar/26: Terras"
+    ]
+   },
+   {
+    "campo": "tipo",
+    "sequencia": [
+     "dez/25: CRA | FIAGRO",
+     "mar/26: FIAGRO"
+    ]
+   }
+  ],
+  "predecessor": null,
+  "cda_set26": [
+   {
+    "competencia_cda": "set/26",
+    "etapa": 4,
+    "confianca": "ALTA",
+    "concordancia_historico": "CONFIRMA",
+    "motivo_historico": null,
+    "posicao": {
+     "no": "LISTA_ATIV/COTAS[15]",
+     "bloco": "COTAS",
+     "vencimento": "não informado",
+     "valor_reais": 20892934.2,
+     "quantidade": 25057.999997,
+     "cnpj_fundo_investido": "63884798000100"
+    },
+    "linhas_set26_no_par": [
+     {
+      "valor": 15.2,
+      "taxa": "%CDI 100,00%",
+      "pagina": 11
+     },
+     {
+      "valor": 5.8,
+      "taxa": "CDI+ 5,00%",
+      "pagina": 11
+     }
+    ],
+    "securitizadora_cda": null,
+    "vinculo": "provável (conciliação por valor/taxa; a CDA não traz código nem devedor)",
+    "fontes": [
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/COTAS[15]"
+     },
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     }
+    ]
+   }
+  ],
+  "df_jun26_titulos": [
+   {
+    "codigo": "CRA02300GTM",
+    "tipo": "CRA",
+    "numero_df": 57,
+    "securitizadora_df": "Ceres Securitizadora S.A.",
+    "devedor_df": "Portal Agro Comércio e Serviços Ltda.",
+    "vencimento": "2027-08-31",
+    "valor_mil_2026": null,
+    "valor_mil_2025": 16217,
+    "nota_texto": "não informado",
+    "vinculo": "crédito ANTERIOR: nota 21(a) diz que as cotas do Jatobá substituíram o CRA Portal Agro (CRA02300GTM) em fev/2026; DF imprime \"-\" em 2026",
+    "caminho": "documental (DF nota 21(a))",
+    "id_instrumento_cda": null,
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 24
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 61
+     }
+    ]
+   }
+  ],
+  "df_jun26_cotas": [
+   {
+    "fundo_df": [
+     "Jatobá Fundo de Investimento nas Cadeias Produtivas do Agronegócio Direitos Creditórios não Padronizado"
+    ],
+    "secao": "5(a)",
+    "numeros": [],
+    "valor_mil_2026": [
+     20939
+    ],
+    "cnpj_fundo_investido_cda": "63884798000100",
+    "nome_cadastro_fundosnet": "Jatobá",
+    "vinculo": "DF↔CDA jun/26 por valor ao R$ mil (provável); CNPJ é o impresso na CDA; ligação à linha da carta pela conciliação (provável)",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 19
+     },
+     {
+      "documentoId": 1243612,
+      "noXml": "LISTA_ATIV/COTAS[14]"
+     },
+     {
+      "documentoId": 1348746
+     }
+    ]
+   }
+  ],
+  "provisao_nota21": [
+   {
+    "codigo": "4JATOMZ4 (cotas Jatobá) / CRA02300GTM",
+    "subitem": "21(a)",
+    "montante_do_titulo": "R$ 15.285 mil (item 21(a), cita só este ativo); \"provisão equivalente a aproximadamente 95,24% do valor do ativo\"",
+    "fontes": [
+     {
+      "documentoId": 1329258,
+      "pagina": 61
+     },
+     {
+      "documentoId": 1329258,
+      "pagina": 19
+     }
+    ]
+   }
+  ],
+  "culturas": "não informado",
+  "observacao_culturas": null,
+  "outras_atividades": [],
+  "mencoes_texto_cartas": [
+   {
+    "documentoId": 1350030,
+    "pagina": 4,
+    "obs": "\"solução endereçada via troca da dívida por ativos reais (Portal Agro)\""
+   },
+   {
+    "documentoId": 1385016,
+    "pagina": 4,
+    "obs": "\"conclusão do leilão das UPIs [...] Fiagro Jatobá - veículo que consolidou os CRAs - sendo o ganhador do leilão\""
+   }
+  ],
+  "cnpj_devedor": "não informado (nenhum documento oficial lido imprime o CNPJ do devedor)",
+  "securitizadora_emissor": [
+   {
+    "fonte": "DF jun/26",
+    "codigo": "CRA02300GTM",
+    "securitizadora": "Ceres Securitizadora S.A.",
+    "doc": {
+     "documentoId": 1329258,
+     "pagina": 24
+    }
+   }
+  ],
+  "codigos_cra_cri_cpr": [
+   "CRA02300GTM"
+  ],
+  "divergencias_set26": [
+   {
+    "tipo": "LINHAS_SOMADAS",
+    "redacao": "o relatório informa Portal Agro (linha 30, 52) em 2 linhas (R$ 15,2 mi + R$ 5,8 mi = R$ 21,0 mi); a CDA informa uma posição, LISTA_ATIV/COTAS[15] (cotas do fundo CNPJ 63884798000100), de R$ 20,89 mi",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/COTAS[15]"
+     }
+    ]
+   },
+   {
+    "tipo": "VALOR_DIVERGE",
+    "redacao": "o relatório informa R$ 21,0 mi para Portal Agro (linha 30, 52); a CDA informa R$ 20,89 mi em LISTA_ATIV/COTAS[15] (cotas do fundo CNPJ 63884798000100) (diferença de R$ -0,11 mi)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/COTAS[15]"
+     }
+    ]
+   }
+  ],
+  "fontes": [
+   {
+    "documentoId": 1385016,
+    "pagina": 11
+   }
+  ],
+  "inconsistencias_entre_fontes": [
+   {
+    "tipo": "taxa zero",
+    "texto": "linha de R$ 0,8 mi impressa com taxa CDI+ 0,00%",
+    "fontes": [
+     {
+      "documentoId": 1385016,
+      "pagina": 12
+     }
+    ]
+   },
+   {
+    "tipo": "variação set→out",
+    "texto": "total impresso passa de R$ 21,0 mi (set/26) para R$ 6,7 mi (out/26), -68%",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1385016,
+      "pagina": 11
+     }
+    ]
+   },
+   {
+    "tipo": "livro de divergências set/26: LINHAS_SOMADAS",
+    "texto": "o relatório informa Portal Agro (linha 30, 52) em 2 linhas (R$ 15,2 mi + R$ 5,8 mi = R$ 21,0 mi); a CDA informa uma posição, LISTA_ATIV/COTAS[15] (cotas do fundo CNPJ 63884798000100), de R$ 20,89 mi",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/COTAS[15]"
+     }
+    ]
+   },
+   {
+    "tipo": "livro de divergências set/26: VALOR_DIVERGE",
+    "texto": "o relatório informa R$ 21,0 mi para Portal Agro (linha 30, 52); a CDA informa R$ 20,89 mi em LISTA_ATIV/COTAS[15] (cotas do fundo CNPJ 63884798000100) (diferença de R$ -0,11 mi)",
+    "fontes": [
+     {
+      "documentoId": 1350030,
+      "pagina": 11
+     },
+     {
+      "documentoId": 1348746,
+      "noXml": "LISTA_ATIV/COTAS[15]"
+     }
+    ]
+   }
+  ]
+ }
+]

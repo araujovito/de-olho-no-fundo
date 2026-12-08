@@ -1,0 +1,360 @@
+{
+  "aviso" : "Exposição não é impacto: a matriz diz só que um documento declara uma cultura, um setor ou uma UF que a regra liga ao fator; não mede efeito nem estima perda. Atributo ausente aparece como \"não dá para saber\", nunca como \"não exposto\". \"Em atraso\" e \"Adimplente\" são o campo Situacao do Informe Mensal na data-base, não perda nem quitação.",
+  "chave" : "hohl",
+  "nome" : "Hohl",
+  "tipo" : "PJ",
+  "tipoBase" : "DF p.22 nº 2: \"Höhl Máquinas Agrícolas Ltda.\"",
+  "nomes" : [ {
+    "nome" : "Hohl",
+    "origem" : "carta do gestor",
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "nome" : "Höhl Máquinas Agrícolas Ltda.",
+    "origem" : "DF, devedor do título CRA02300LWZ",
+    "fonte" : {
+      "documentoId" : 1329258,
+      "pagina" : 22,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=22"
+    }
+  } ],
+  "codigos" : [ "CRA02300LWZ" ],
+  "securitizadoras" : [ {
+    "origem" : "DF jun/26",
+    "codigo" : "CRA02300LWZ",
+    "nome" : "True Securitizadora S.A.",
+    "cnpj" : null,
+    "fonte" : {
+      "documentoId" : 1329258,
+      "pagina" : 22,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=22"
+    }
+  }, {
+    "origem" : "CDA set/26",
+    "codigo" : null,
+    "nome" : "TRUE SECURITIZADORA S.A.",
+    "cnpj" : "12130744000100",
+    "fonte" : {
+      "documentoId" : 1348746,
+      "pagina" : null,
+      "noXml" : "LISTA_ATIV/TIT_AGRO_CRED_PRIV[39]",
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1348746"
+    }
+  } ],
+  "emissoes" : [ {
+    "idFundo" : 10993,
+    "descricao" : "OPEA CRA Emissão:74 Série(s):1 (+1) HÖHL MÁQUINAS  10/2023 BRAPCSCRA231"
+  } ],
+  "fundosNet" : {
+    "situacao" : "localizado",
+    "nota" : "Informe 10/2026: Adimplente; waiver em 07/2025 por atraso no envio de informação (não pecuniário)"
+  },
+  "exposicao" : {
+    "competencia" : "2026-10",
+    "linhas" : 1,
+    "valorMilhoesSoma" : 61.0,
+    "percentualPlSoma" : 3.7,
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "nota" : "Linha como impressa na carta."
+  },
+  "linhas" : [ {
+    "ordem" : 3,
+    "valorMilhoes" : 61.0,
+    "valorImpresso" : "61,0",
+    "percentualPl" : 3.7,
+    "percentualPlImpresso" : "3,7%",
+    "taxa" : "CDI+ 2,50%",
+    "instrumento" : "CRA",
+    "garantia" : "AF Terras",
+    "setor" : "Máquinas Agrícolas",
+    "regiao" : "GO",
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  } ],
+  "atributos" : [ {
+    "atributo" : "regiao",
+    "valor" : "GO",
+    "impresso" : "GO",
+    "observacao" : null,
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "atributo" : "setor",
+    "valor" : "Máquinas Agrícolas",
+    "impresso" : "Máquinas Agrícolas",
+    "observacao" : null,
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  }, {
+    "atributo" : "uf",
+    "valor" : "GO",
+    "impresso" : "GO",
+    "observacao" : null,
+    "fonte" : {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    }
+  } ],
+  "eventos" : [ {
+    "tipo" : "adimplente_informado",
+    "rotulo" : "Adimplente (Informe Mensal)",
+    "codigo" : "CRA02300LWZ",
+    "dataBase" : "2026-10-31",
+    "dataFato" : null,
+    "dataDocumento" : "2026-11-30",
+    "documento" : "Informe Mensal",
+    "fonte" : {
+      "documentoId" : 1395253,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395253"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1395253",
+    "trecho" : "<CodigoNegociacaoMercadoSec>CRA02300LWZ</CodigoNegociacaoMercadoSec> … <Situacao>Adimplente</Situacao>",
+    "observacao" : null,
+    "informe" : {
+      "nota" : "O Informe cobre 2 séries (CRA02300LWZ, CRA02300M2H); os campos de direitos creditórios são da emissão inteira, não só da série do fundo.",
+      "situacao" : "Adimplente",
+      "vencimento" : "2029-10-18",
+      "competencia" : "2026-10-31",
+      "seriesDoInforme" : [ "CRA02300LWZ", "CRA02300M2H" ],
+      "valorParcelasEmAtraso" : 0,
+      "direitosCreditoriosVencidosNaoPagos" : 0
+    }
+  }, {
+    "tipo" : "waiver",
+    "rotulo" : "Waiver (não declaração de vencimento antecipado)",
+    "codigo" : null,
+    "dataBase" : "2025-07-18",
+    "dataFato" : null,
+    "dataDocumento" : "2025-07-18",
+    "documento" : "assembleia (sumário)",
+    "fonte" : {
+      "documentoId" : 949884,
+      "pagina" : null,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=949884"
+    },
+    "link" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=949884",
+    "trecho" : "aprovou(aram) a não declaração do Vencimento Antecipado Não Automático das Notas Comerciais Escriturais e, consequentemente, a não declaração do Resgate Antecipado dos CRA, nos termos da Cláusula 7.4.2 do Termo de Securitização, em razão da verificação descumprimento pontual da obrigação de envio à Securitizadora e ao Agente Fiduciário, em até 120 (cento e vinte) dias contados da data do encerramento do exercício social encerrado em 2024, cópia das demonstrações financeiras auditadas da Devedora, acompanhadas de […]",
+    "observacao" : "Não declaração do vencimento antecipado por atraso no envio das demonstrações financeiras (obrigação não pecuniária).",
+    "informe" : null
+  } ],
+  "documentosSemEvento" : [ ],
+  "fatores" : [ {
+    "fator" : "enso",
+    "nome" : "Fase do ENSO (El Niño / La Niña)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "E1",
+    "motivo" : "Setor declarado não é de produtor rural nem cooperativa. Setor: Máquinas Agrícolas.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "soja",
+    "nome" : "Soja (preço internacional)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "G1",
+    "motivo" : "Setor declarado sem cultura, e a regra pede cultura. Setor: Máquinas Agrícolas.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "milho",
+    "nome" : "Milho (preço internacional)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "G1",
+    "motivo" : "Setor declarado sem cultura, e a regra pede cultura. Setor: Máquinas Agrícolas.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "algodao",
+    "nome" : "Algodão (preço internacional)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "A1",
+    "motivo" : "Setor declarado sem cultura, e a regra pede cultura. Setor: Máquinas Agrícolas.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "acucar",
+    "nome" : "Açúcar (preço internacional)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "S1",
+    "motivo" : "Setor declarado sem cultura, e a regra pede cultura. Setor: Máquinas Agrícolas.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "fertilizantes",
+    "nome" : "Fertilizantes (ureia, DAP, cloreto de potássio)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "F1",
+    "motivo" : "Setor declarado não é de insumos nem de produtor rural. Setor: Máquinas Agrícolas.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "diesel",
+    "nome" : "Diesel S10 na UF",
+    "estado" : "exposto",
+    "estadoRotulo" : "exposto",
+    "regra" : "D1",
+    "motivo" : "UF declarada: GO.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  }, {
+    "fator" : "safra",
+    "nome" : "Safra da cultura na UF (Conab)",
+    "estado" : "nao_exposto",
+    "estadoRotulo" : "não exposto pela regra",
+    "regra" : "C1",
+    "motivo" : "Setor declarado sem cultura, e a regra pede cultura. Setor: Máquinas Agrícolas.",
+    "falta" : [ ],
+    "fontes" : [ {
+      "documentoId" : 1385016,
+      "pagina" : 11,
+      "noXml" : null,
+      "url" : "https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=11"
+    } ],
+    "valores" : [ ],
+    "nota" : null
+  } ],
+  "regras" : [ {
+    "codigo" : "V0",
+    "fator" : "todos",
+    "texto" : "Devedor do tipo fundo (cota de Fiagro): não dá para saber. Os devedores finais do veículo não estão nos documentos lidos, e a regra não estende o fator ao veículo.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "E1",
+    "fator" : "enso",
+    "texto" : "Setor de produtor rural ou cooperativa, com cultura declarada em documento e UF declarada no Sul, Norte, Nordeste ou Centro-Oeste → exposto à fase do ENSO. UF do Sudeste: não dá para saber (a fonte descreve o Sudeste como padrão variável e separa o norte da região). Nenhum documento diz se a lavoura é irrigada ou de sequeiro; a regra não distingue.",
+    "fonte" : "Mapa, El Niño Agro: \"Sul (RS, SC, PR) – excesso de chuvas\"; \"Norte e Nordeste – estiagem e risco de incêndios\"; \"Centro-Oeste – gestão de janela e estresse térmico\"; \"Sudeste – padrão variável\"",
+    "fonteUrl" : "https://www.gov.br/agricultura/pt-br/campanhas/el-nino-agro"
+  }, {
+    "codigo" : "G1",
+    "fator" : "soja, milho",
+    "texto" : "Cultura declarada em documento = soja (ou milho) → exposto à série da Pink Sheet. \"Grãos\" sem dizer quais: não dá para saber.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "A1",
+    "fator" : "algodao",
+    "texto" : "Cultura declarada em documento = algodão → exposto a pink-algodao.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "S1",
+    "fator" : "acucar",
+    "texto" : "Setor declarado com \"Açúcar\" (Açúcar e Etanol) → exposto a pink-acucar. Cultura cana sem setor de açúcar: não dá para saber (o documento não diz o destino da cana).",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "F1",
+    "fator" : "fertilizantes",
+    "texto" : "Setor declarado = Insumos Agrícolas → exposto a ureia, DAP e cloreto de potássio. A carta não separa fertilizantes de outros insumos.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "F2",
+    "fator" : "fertilizantes",
+    "texto" : "Setor de produtor rural com cultura agrícola declarada → exposto a ureia, DAP e cloreto de potássio, como custo de produção. Preço internacional não é custo contratado.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "D1",
+    "fator" : "diesel",
+    "texto" : "UF declarada em documento → exposto ao diesel S10 médio de cada UF declarada. Região \"Diversas\": não dá para saber.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "C1",
+    "fator" : "safra",
+    "texto" : "Cultura declarada coberta pelo levantamento de grãos da Conab (algodão, soja, milho, arroz, feijão, trigo, sorgo) e UF declarada → exposto à safra da cultura na UF, com os valores como a Conab imprime.",
+    "fonte" : null,
+    "fonteUrl" : null
+  }, {
+    "codigo" : "X0",
+    "fator" : "todos",
+    "texto" : "Sem o atributo que a regra pede, em setor em que ele importaria (produtor rural, cooperativa, trading, revenda): não dá para saber. Em setor declarado que a regra não liga ao fator: não exposto pela regra.",
+    "fonte" : null,
+    "fonteUrl" : null
+  } ],
+  "divergencias" : [ ]
+}
