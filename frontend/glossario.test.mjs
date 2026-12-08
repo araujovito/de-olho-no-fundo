@@ -56,6 +56,8 @@ test('cada termo do glossário tem definição, explicação curta que a regra a
     // a explicação curta, posta ao lado do termo, satisfaz a própria regra (fonte única: texto e verificador)
     assert.deepEqual(siglasSemExplicacao(`Texto sobre ${t} (${g.curta}).`, [t]), [], t);
     assert.deepEqual(siglasSemExplicacao(renderToStaticMarkup(h(Explica, { t })).replace(/<[^>]+>/g, ''), [t]), [], t);
+    // a linha do glossário de /sobre também explica o termo ao lado dele
+    assert.deepEqual(siglasSemExplicacao(`${t} ${g.definicao}`, [t]), [], t + ' (definição)');
     ancoras.add(ancora(t));
   }
   assert.equal(ancoras.size, CONFERIDOS.length);
