@@ -21,3 +21,17 @@ ibm-plex-mono-latin-400.woff2
 
 Os subsets são versões modificadas no sentido da OFL, usadas só por este site como fonte web; não são distribuídos
 como fonte independente.
+
+Fontes das direções visuais em avaliação (docs/design/direcoes-2026-12.md); só baixam quando a página usa
+data-direcao="a" (Source Serif 4) ou "c" (Public Sans). Subset latin do Fontsource, sem modificação.
+
+source-serif-4-latin.woff2 (50,9 KB)
+  Origem: pacote npm @fontsource-variable/source-serif-4@5.3.2, files/source-serif-4-latin-wght-normal.woff2
+          (eixo de peso 200–900). SHA-256 382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a.
+  Licença: SIL OFL 1.1 (Source-Serif-4-OFL.txt).
+
+public-sans-latin.woff2 (26,8 KB)
+  Origem: pacote npm @fontsource-variable/public-sans@5.3.1, files/public-sans-latin-wght-normal.woff2
+          (eixo de peso 100–900). SHA-256 5ed4d31c988e73b258894244f209069ebe77dc7e564861954b21198b6de90d68.
+  Licença: SIL OFL 1.1 (Public-Sans-OFL.txt).
+  O subset latin não traz setas (→) nem ≈ ≤ ≥: esses caracteres caem na fonte de reserva.
