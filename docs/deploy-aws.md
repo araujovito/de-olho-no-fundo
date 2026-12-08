@@ -385,6 +385,61 @@ docker compose run --rm --no-deps backend --spring.main.web-application-type=non
 
 O resultado aparece em `/api/alertas` e na seção "Documentos novos" da ficha por código.
 
+### Próxima atualização: V19 e V20 (fatores externos e dossiê de devedores)
+
+Não executado. Vem depois da V15 a V18 (acima). O Flyway aplica a V19 (fatores externos,
+[fatores-externos.md](fatores-externos.md)) e a V20 (dossiê de devedores, [matriz-exposicao.md](matriz-exposicao.md))
+na mesma subida; as duas só criam tabelas novas.
+
+O dossiê lê um diretório que não está no repositório nem na instância: `inventario.json`, `documentos.json` e os 40
+Informes Mensais (`<id>.xml`), cerca de 90 KB em `.tgz`. A instância não tem SSH nem bucket; o envio é pelo Run
+Command, em partes de 40 KB de base64, da máquina do dono:
+
+```sh
+dados=~/Documents/de-olho-no-fundo-dados/devedores-2026-12
+tar -czf /tmp/devedores.tgz -C "$dados" inventario.json documentos.json $(cd "$dados" && ls *.xml)
+sha256sum /tmp/devedores.tgz                       # anotar para conferir na instância
+base64 -w0 /tmp/devedores.tgz | split -b 40000 - /tmp/devedores.b64.
+enviar() {
+  id=$(aws ssm send-command --profile deolho --region us-east-2 --document-name AWS-RunShellScript \
+    --instance-ids i-06c3cc8afa2b40ebe --comment "dossiê de devedores" \
+    --parameters "{\"commands\":[\"$1\"]}" --query Command.CommandId --output text)
+  aws ssm wait command-executed --profile deolho --region us-east-2 --command-id "$id" \
+    --instance-id i-06c3cc8afa2b40ebe
+}
+enviar "rm -f /root/devedores.b64"
+for parte in /tmp/devedores.b64.*; do enviar "printf %s $(cat "$parte") >> /root/devedores.b64"; done
+enviar "mkdir -p /opt/deolhofundo-dados/devedores-2026-12 && base64 -d /root/devedores.b64 > /root/devedores.tgz && sha256sum /root/devedores.tgz && tar -xzf /root/devedores.tgz -C /opt/deolhofundo-dados/devedores-2026-12"
+```
+
+Conferir o SHA-256 impresso pelo último comando (`aws ssm get-command-invocation ... --query StandardOutputContent`)
+contra o anotado. Depois, pelo Session Manager, na instância:
+
+```sh
+sudo -i
+cd /opt/deolhofundo
+# 1. backup antes das migrações
+docker compose exec -T postgres pg_dump -U fundo -d fundos -Fc > /root/fundos-$(date +%F)-antes-v19-v20.dump
+# 2. código novo; o Flyway aplica V19 e V20 na subida da API
+git pull --ff-only
+docker compose up -d --build --wait
+docker image prune -f
+# 3. fatores externos (vai à rede: NOAA, Banco Mundial, ANP, Conab; alguns minutos)
+./scripts/importar-fatores.sh
+# 4. dossiê de devedores (não vai à rede)
+FUNDO_DEVEDORES_DADOS=/opt/deolhofundo-dados/devedores-2026-12 ./scripts/importar-devedores.sh
+```
+
+5. Invalidar `/*` no CloudFront.
+
+- **Saída esperada do passo 4:** `Dossiê de devedores: 57 devedor(es), 75 evento(s) novo(s), 0 igual(is) ao já
+  gravado, 14 trecho(s) citado(s) novo(s)`, e três linhas "Fora do inventário" (Agrológica, Agrosecpac, Tecnomyl).
+  Rodar de novo: 0 novo, 75 iguais.
+- **Se a importação for recusada** (trecho sem classificação, recorte que não está no trecho, situação do Informe
+  diferente entre o XML e o JSON), nada é gravado: a transação inteira volta.
+- **Conferência:** `docker compose exec -T backend wget -qO- http://127.0.0.1:8080/api/devedores/dacalda` e a página
+  `/devedor/dacalda` no site.
+- **Ordem:** o passo 4 não depende do 3; sem os fatores, as células saem com o estado e sem valores.
 
 Backup manual do banco, guardado fora da instância pelo dono:
 
