@@ -225,6 +225,38 @@ class CreditoApiIT {
     }
 
     @Test
+    void erroDoBancoNumaDfViraRecusaGravadaEAImportacaoSegueComAProxima(@TempDir Path outra) throws Exception {
+        long falha = 1_400_001L, seguinte = 1_400_002L;
+        // uma restrição que o extrator não confere, só nesta DF: simula a gravação que o banco recusa
+        banco.execute("alter table df_titulo add constraint teste_recusa check (documento_id <> " + falha + ")");
+        try {
+            escrever(outra, falha, new DfDeTeste().bytes(), null);
+            escrever(outra, seguinte, new DfDeTeste().semNota(4).bytes(), null);
+            assertThatThrownBy(() -> new ImportarDemonstracaoFinanceira(dfs, outra.toString()).run(null))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining(falha + " (gravacao-no-banco (o banco recusou a gravação: ")
+                    .hasMessageContaining("teste_recusa");
+            // a DF que falhou fica recusada com o motivo, sem linhas pela metade
+            assertThat(banco.queryForMap(
+                            "select gravidade, aprovada from verificacao_documento where documento_id=? and regra=?",
+                            falha,
+                            "gravacao-no-banco"))
+                    .containsEntry("gravidade", "BLOQUEANTE")
+                    .containsEntry("aprovada", false);
+            assertThat(banco.queryForObject("select count(*) from df_titulo where documento_id=?", Long.class, falha))
+                    .isZero();
+            // e a seguinte foi importada
+            assertThat(banco.queryForObject(
+                            "select count(*) from df_titulo where documento_id=?", Long.class, seguinte))
+                    .isEqualTo(4);
+        } finally {
+            banco.execute("alter table df_titulo drop constraint teste_recusa");
+            esquecer(falha);
+            esquecer(seguinte);
+        }
+    }
+
+    @Test
     void dfQueNaoFechaERecusadaEOComandoTerminaComErro(@TempDir Path outra) throws Exception {
         escrever(outra, 999L, new DfDeTeste().total2026("1").bytes(), null);
         dfs.guardarDoDiretorio(outra, InformeCvm.CNPJ);

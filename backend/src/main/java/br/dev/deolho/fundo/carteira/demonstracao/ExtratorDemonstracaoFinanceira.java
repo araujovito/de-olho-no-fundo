@@ -161,6 +161,7 @@ public final class ExtratorDemonstracaoFinanceira {
                     t.origem(),
                     notas.get(t.tipo() + "#" + t.numero())));
         verificacoes.addAll(tabelas.verificar(titulos));
+        verificacoes.add(numeroUnicoPorTipo(titulos));
         var semNota = titulos.stream()
                 .filter(t -> t.nota() == null)
                 .map(t -> t.tipo() + " " + t.numero())
@@ -173,6 +174,8 @@ public final class ExtratorDemonstracaoFinanceira {
                         : "sem nota com o número: " + String.join(", ", semNota)));
         var provisoes = provisoes(corpo);
         verificacoes.add(tabelas.provisaoConfere(provisoes));
+        verificacoes.add(itemDeProvisaoUnico(provisoes));
+        verificacoes.add(percentuaisNaFaixa(provisoes));
         return new DemonstracaoFinanceira(
                 cnpj == null ? null : cnpj.group(1).replaceAll("\\D", ""),
                 base,
@@ -182,6 +185,62 @@ public final class ExtratorDemonstracaoFinanceira {
                 provisoes,
                 verificacoes);
     }
+
+    // ------------------------------------------------------------------ o que o banco exige
+
+    /*
+     * As três regras abaixo são as restrições do banco (V15) que a leitura pode violar: chave de df_titulo, chave de
+     * df_provisao e o percentual entre 0 e 100. Conferidas aqui, viram recusa registrada com o motivo, em vez de um erro
+     * de banco que desfaz a transação sem dizer o que estava errado na DF.
+     */
+
+    /** Tipo e número identificam a linha e ligam a nota: dois títulos com o mesmo par não têm como ser gravados. */
+    static Verificacao numeroUnicoPorTipo(List<Titulo> titulos) {
+        var vistos = new HashSet<String>();
+        var repetidos = titulos.stream()
+                .map(t -> t.tipo() + " " + t.numero())
+                .filter(chave -> !vistos.add(chave))
+                .distinct()
+                .toList();
+        return Verificacao.bloqueante(
+                "numero-unico-por-tipo",
+                repetidos.isEmpty(),
+                repetidos.isEmpty() ? "um número por linha em cada tipo" : "repetidos: " + repetidos);
+    }
+
+    /** Nota e letra identificam o item de provisão; um item repetido teria os subitens misturados. */
+    static Verificacao itemDeProvisaoUnico(List<Provisao> provisoes) {
+        var vistos = new HashSet<String>();
+        var repetidos = provisoes.stream()
+                .map(p -> p.nota() + "(" + p.item() + ")")
+                .filter(chave -> !vistos.add(chave))
+                .distinct()
+                .toList();
+        return Verificacao.bloqueante(
+                "item-de-provisao-unico",
+                repetidos.isEmpty(),
+                repetidos.isEmpty() ? "uma letra por item em cada nota" : "repetidos: " + repetidos);
+    }
+
+    /** Percentual de provisão impresso fora de (0, 100]: a leitura pegou outro número, ou a DF tem um erro a olhar. */
+    static Verificacao percentuaisNaFaixa(List<Provisao> provisoes) {
+        var fora = new ArrayList<String>();
+        for (var p : provisoes) {
+            if (foraDaFaixa(p.percentual())) fora.add(p.nota() + "(" + p.item() + "): " + p.percentualImpresso());
+            for (var s : p.subitens())
+                if (foraDaFaixa(s.percentual())) fora.add(s.rotulo() + ": " + s.percentualImpresso());
+        }
+        return Verificacao.bloqueante(
+                "percentual-de-provisao",
+                fora.isEmpty(),
+                fora.isEmpty() ? "todo percentual impresso entre 0 e 100%" : "fora de (0, 100]: " + fora);
+    }
+
+    private static boolean foraDaFaixa(BigDecimal percentual) {
+        return percentual != null && (percentual.signum() <= 0 || percentual.compareTo(CEM) > 0);
+    }
+
+    private static final BigDecimal CEM = BigDecimal.valueOf(100);
 
     // ------------------------------------------------------------------ texto
 

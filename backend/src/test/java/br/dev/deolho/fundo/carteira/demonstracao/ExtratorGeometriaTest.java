@@ -307,6 +307,64 @@ class ExtratorGeometriaTest {
     }
 
     @Test
+    void numeroRepetidoNoMesmoTipoRecusa() {
+        // duas linhas "1" de CRA: a chave (tipo, número) de df_titulo não aceitaria as duas
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"),
+                        titulo(80, "1", "CRA0000002A", "01/01/2031", "1", "2"),
+                        titulo("CPR", 90, "1", "CPR0000003A", "01/01/2032", "3", "4"))));
+        var v = regra(df, "numero-unico-por-tipo");
+        assertThat(v.bloqueia()).isTrue();
+        assertThat(v.detalhe()).isEqualTo("repetidos: [CRA 1]");
+        var ok = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"))));
+        assertThat(regra(ok, "numero-unico-por-tipo").aprovada()).isTrue();
+        assertThat(regra(ok, "numero-unico-por-tipo").detalhe()).isEqualTo("um número por linha em cada tipo");
+    }
+
+    private static List<DemonstracaoFinanceira.Provisao> provisoes(String... linhas) {
+        var p = new ArrayList<PalavraPdf>();
+        p.addAll(linha(1, 10, 10, "21. Informações adicionais"));
+        for (int i = 0; i < linhas.length; i++) p.addAll(linha(1, 20 + 10 * i, 10, linhas[i]));
+        return ExtratorDemonstracaoFinanceira.provisoes(ExtratorDemonstracaoFinanceira.linhas(p));
+    }
+
+    @Test
+    void percentualForaDeZeroACemRecusa() {
+        var fora = provisoes(
+                "a) Provisão para perdas no montante de R$ (10), provisão de 150%",
+                "b) Provisão para perdas no montante de R$ (20) dos CRAs:",
+                "b.1) CRA0000001A - provisão de 0%",
+                "b.2) CRA0000002A - provisão de 100%");
+        var v = ExtratorDemonstracaoFinanceira.percentuaisNaFaixa(fora);
+        assertThat(v.bloqueia()).isTrue();
+        assertThat(v.detalhe()).isEqualTo("fora de (0, 100]: [21(a): provisão de 150%, b.1: provisão de 0%]");
+        var dentro = provisoes(
+                "a) Provisão para perdas no montante de R$ (10), provisão de 100%",
+                "b) Provisão para perdas no montante de R$ (20), provisão de 0,5%",
+                "c) Provisão para perdas no montante de R$ (30) sem percentual");
+        assertThat(ExtratorDemonstracaoFinanceira.percentuaisNaFaixa(dentro).aprovada())
+                .isTrue();
+        assertThat(ExtratorDemonstracaoFinanceira.percentuaisNaFaixa(dentro).detalhe())
+                .isEqualTo("todo percentual impresso entre 0 e 100%");
+    }
+
+    @Test
+    void itemDeProvisaoRepetidoNaMesmaNotaRecusa() {
+        var repetido = provisoes(
+                "a) Provisão para perdas no montante de R$ (10)",
+                "a) Provisão para perdas no montante de R$ (20)",
+                "b) Provisão para perdas no montante de R$ (30)");
+        var v = ExtratorDemonstracaoFinanceira.itemDeProvisaoUnico(repetido);
+        assertThat(v.bloqueia()).isTrue();
+        assertThat(v.detalhe()).isEqualTo("repetidos: [21(a)]");
+        var unico = ExtratorDemonstracaoFinanceira.itemDeProvisaoUnico(repetido.subList(1, 3));
+        assertThat(unico.aprovada()).isTrue();
+        assertThat(unico.detalhe()).isEqualTo("uma letra por item em cada nota");
+    }
+
+    @Test
     void semCnpjRecusa() {
         var p = linha(1, 20, 10, "Em 30 de junho de 2026 e 2025");
         var df = new ExtratorDemonstracaoFinanceira().extrair(List.of(p));

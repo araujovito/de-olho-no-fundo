@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,7 +22,8 @@ import org.springframework.stereotype.Component;
  * relê só as DFs já guardadas no banco. Não vai ao Fundos.NET.
  *
  * <p>Rodar de novo é seguro: nada é gravado em dobro. Termina com erro, depois de processar todas, se alguma DF foi
- * recusada: a recusa quer dizer que a leitura não fecha com o próprio documento, e alguém precisa olhar.
+ * recusada: a recusa quer dizer que a leitura não fecha com o próprio documento, e alguém precisa olhar. Um erro do
+ * banco ao gravar uma DF também vira recusa registrada dela, e as seguintes são processadas.
  */
 @Component
 @ConditionalOnProperty(name = "fundo.importar-df", havingValue = "true")
@@ -43,7 +45,14 @@ class ImportarDemonstracaoFinanceira implements ApplicationRunner {
         var recusadas = new ArrayList<String>();
         var agora = Instant.now();
         for (long id : dfs.guardadas(InformeCvm.CNPJ)) {
-            var p = dfs.processar(id, agora);
+            DemonstracoesFinanceirasImportadas.Processamento p;
+            try {
+                p = dfs.processar(id, agora);
+            } catch (DataAccessException e) {
+                // Uma DF que o banco recusa não pode parar as outras: a recusa fica gravada e a importação segue
+                log.error("DF {}: o banco recusou a gravação", id, e);
+                p = dfs.recusarPorFalhaNoBanco(id, agora, e);
+            }
             if (p.situacao() == DemonstracoesFinanceirasImportadas.Situacao.RECUSADO) {
                 log.error("DF {} recusada: {}", id, p.detalhe());
                 recusadas.add(id + " (" + p.detalhe() + ")");
