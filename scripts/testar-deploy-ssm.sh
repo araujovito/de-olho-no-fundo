@@ -44,6 +44,7 @@ url="\${*: -1}"
 echo "\$url" >>"$tmp/urls"
 if [[ -f "$tmp/codigo-http" ]]; then cat "$tmp/codigo-http"
 elif [[ "\$url" == */credito/* ]]; then echo 404
+elif [[ "\$url" == */api/saude && -f "$tmp/api-fora" ]]; then echo 503
 else echo 200; fi
 EOF
 # sleep falso: não espera, só avança o relógio
@@ -74,13 +75,19 @@ printf 'DEPLOY_ANTERIOR=%s\nDEPLOY_RESULTADO=ok\n' "$sha_novo" >"$tmp/saida-roll
 
 caso "no ar: invalida e passa" 0 "respondendo 200" "create-invalidation --distribution-id E1BG1J8WVBPAPY --paths /*"
 # a fumaça não depende de dado carregado: passou sem a DF importada, testou /credito (a lista) e nenhuma ficha
-if grep -q '/credito/' "$tmp/urls" || ! grep -qx 'https://dtzljvdhpfcyx.cloudfront.net/credito' "$tmp/urls"; then
-  echo "FALHA: a fumaça deve testar /credito e nenhuma ficha"
+if grep -q '/credito/' "$tmp/urls" || ! grep -qx 'https://dtzljvdhpfcyx.cloudfront.net/credito' "$tmp/urls" \
+  || ! grep -qx 'https://dtzljvdhpfcyx.cloudfront.net/api/saude' "$tmp/urls"; then
+  echo "FALHA: a fumaça deve testar /credito e /api/saude, e nenhuma ficha"
   sed 's/^/     | /' "$tmp/urls"
   falhas=$((falhas + 1))
 else
   echo "ok   fumaça só em páginas que não dependem da carga"
 fi
+
+# API quebrada com as páginas respondendo 200 (elas mostram o aviso): a fumaça pega pela /api/saude e reverte
+touch "$tmp/api-fora"
+caso "API fora com páginas em 200: rollback" 1 "voltando para \`$sha_velho\`" "--comment rollback ${sha_velho:0:12}"
+rm "$tmp/api-fora"
 
 echo 500 >"$tmp/codigo-http"
 caso "fumaça falha: rollback para o anterior" 1 "voltando para \`$sha_velho\`" "--comment rollback ${sha_velho:0:12}"

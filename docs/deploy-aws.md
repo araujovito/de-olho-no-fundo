@@ -422,10 +422,13 @@ Com ele ligado, cada push no `main` que passa na CI ("Testes e build") é public
    invalidar nem reverter nada: o deploy pode estar terminando, e o resultado se confere pelo Session Manager. Se a
    AWS CLI falhar em todas as consultas do status (credencial, permissão, rede), o erro aparece no log de cada consulta
    e o resumo diz "status desconhecido (erro da AWS CLI)", com a última mensagem, também sem invalidar nem reverter.
-4. Com o comando em `Success`, invalida `/*` no CloudFront, espera a invalidação e testa HTTP 200 em `/`, `/sobre` e
-   `/credito`. São páginas que respondem 200 com o banco vazio: a ficha `/credito/<código>` é 404 até a DF ser
-   importada (passo manual acima), e um deploy correto não pode ser revertido por falta de carga. A conferência da
-   ficha fica no passo da importação da DF.
+4. Com o comando em `Success`, invalida `/*` no CloudFront, espera a invalidação e testa HTTP 200 em `/`, `/sobre`,
+   `/credito` e `/api/saude`. As três páginas respondem 200 com o banco vazio: a ficha `/credito/<código>` é 404 até a
+   DF ser importada (passo manual acima), e um deploy correto não pode ser revertido por falta de carga. A conferência
+   da ficha fica no passo da importação da DF. Como as páginas também respondem 200 com a API fora (mostram um aviso),
+   `/api/saude` cobre a API: é uma rota do Next, porque a distribuição só tem o comportamento padrão, que vai para o
+   Next, e a API não tem porta pública. Ela consulta `/api/credito` na API e responde 503 se a API falha, responde 404
+   ou devolve algo fora do formato. A lista vazia, sem DF importada, é 200.
 
 Disparo manual: aba Actions, "Deploy na AWS", "Run workflow" no `main`, com um SHA opcional (exige CI verde nele). Da
 máquina do dono, o mesmo script: `scripts/deploy-ssm.sh --profile deolho deploy <sha de 40 caracteres>`.

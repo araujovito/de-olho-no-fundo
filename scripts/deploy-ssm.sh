@@ -14,8 +14,9 @@
 #   --sem-rollback         se o teste de fumaça falhar, só avisa (não volta a versão anterior)
 #
 # Passos: comando na instância e espera o resultado; invalidação /* no CloudFront e espera; teste de fumaça (HTTP 200
-# em /, /sobre e /credito, páginas que respondem 200 mesmo com o banco vazio). Se o teste falhar e não houve migração,
-# volta ao commit anterior pelo mesmo caminho. Sai com 0 só se a versão pedida ficou no ar e respondeu.
+# em /, /sobre e /credito, páginas que respondem 200 mesmo com o banco vazio, e em /api/saude, que só responde 200 com
+# a API no ar). Se o teste falhar e não houve migração, volta ao commit anterior pelo mesmo caminho. Sai com 0 só se a
+# versão pedida ficou no ar e respondeu.
 set -euo pipefail
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,8 +28,11 @@ auto_rollback=true
 aws_opcoes=()
 # Só páginas que não dependem de dado carregado: a ficha /credito/<código> é 404 enquanto a DF não foi importada (passo
 # manual, docs/deploy-aws.md), e um deploy correto não pode ser revertido por isso. /credito responde 200 com a lista
-# vazia ou com a API fora (mostra o aviso): testa a rota e a renderização da página sem exigir a carga.
-caminhos_fumaca=(/ /sobre /credito)
+# vazia ou com a API fora (mostra o aviso): testa a rota e a renderização da página sem exigir a carga. Por isso as
+# páginas não pegam uma API quebrada; /api/saude pega: é uma rota do Next (a distribuição só tem o comportamento padrão,
+# que vai para o Next; a API não tem porta pública) que consulta /api/credito na API e responde 503 se ela falha. Lista
+# vazia é 200: continua sem depender da DF.
+caminhos_fumaca=(/ /sobre /credito /api/saude)
 # O Run Command mata o comando na instância depois de executionTimeout. A espera aqui vai além disso (com folga para o
 # SSM registrar o TimedOut): esperar menos deixava o script desistir com o deploy ainda rodando e relatar um resultado
 # vazio, como se tivesse falhado. 40 min são quatro vezes a pior subida vista (~10 min de build do Maven e do Next na
