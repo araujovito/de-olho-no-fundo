@@ -5,9 +5,9 @@
 // também sem JavaScript). "?direcao=atual" desliga: o site de sempre.
 import { cookies } from 'next/headers.js';
 
-export const DIRECOES = Object.freeze({ x: 'Manchete', y: 'Dossiê' });
+export const DIRECOES = Object.freeze({ x: 'Manchete', y: 'Dossiê', z: 'Relatório' });
 
-/** 'x' | 'y' | null a partir dos valores crus; exportada para o teste. */
+/** 'x' | 'y' | 'z' | null a partir dos valores crus; exportada para o teste. */
 export function escolherDirecao(daUrl, doCookie, doAmbiente) {
   const valida = v => (typeof v === 'string' && Object.hasOwn(DIRECOES, v) ? v : null);
   if (daUrl === 'atual') return null;

@@ -23,6 +23,7 @@ import { Sigla } from './glossario.mjs';
 import { FUNDOS_COBERTOS } from './minha-lista.mjs';
 import { direcaoDaPagina } from './ousado/direcao.mjs';
 import { AberturaX, AberturaY } from './ousado/home';
+import { AberturaZ } from './ousado/relatorio-home';
 import { ListaDeNotas, criarNotas } from './ousado/pecas';
 import { selosPorDevedor } from './ousado/situacao.mjs';
 
@@ -58,10 +59,14 @@ export default async function Fundo({ searchParams }) {
   // maiores (chave, nome, %PL) e a parcela não detalhada, nunca a exposição inteira.
   const item = { tipo: RURA11.tipo, cnpj: RURA11.cnpj, rotulo: RURA11.rotulo };
   const notas = criarNotas();
-  const Abertura = direcao === 'x' ? AberturaX : direcao === 'y' ? AberturaY : null;
+  const Abertura = { x: AberturaX, y: AberturaY, z: AberturaZ }[direcao] ?? null;
   const ousada = Abertura && exposicao;
-  return <Moldura atualizacao={atualizacao} pagina="ficha" direcao={ousada ? direcao : null} secoes={ousada
-    ? [['#panorama', 'Quem deve'], ...secoes.filter(([h]) => h !== '#devedores'), ['#notas', 'Notas de fonte']] : secoes}>
+  // Z numera as seções como um relatório; o número do índice é o mesmo que o CSS põe no título.
+  const secoesZ = [['#informacoes', 'Informações gerais'], ['#devedores', 'Devedores'], ['#auditoria', 'Auditoria'], ['#uf', 'Exposição por UF'],
+    ...secoes.filter(([h]) => h !== '#devedores' && h !== '#auditoria')].map(([h, r], i, l) => [h, h === '#auditoria' ? r
+      : (l.slice(0, i + 1).filter(([x]) => x !== '#auditoria').length) + ' ' + r]);
+  return <Moldura atualizacao={atualizacao} pagina="ficha" direcao={ousada ? direcao : null} secoes={!ousada ? secoes
+    : direcao === 'z' ? secoesZ : [['#panorama', 'Quem deve'], ...secoes.filter(([h]) => h !== '#devedores'), ['#notas', 'Notas de fonte']]}>
     {ousada ? <Abertura exposicao={exposicao} informe={atual} modoInforme={modo} livro={livro} selos={selosPorDevedor()}
       notas={notas} meses={devedores.meses} selecionada={devedores.selecionada} item={item} /> : <>
     <section id="panorama" className="produto" aria-labelledby="titulo-panorama">
@@ -108,6 +113,6 @@ export default async function Fundo({ searchParams }) {
       relatorio={exposicao ? { competencia: exposicao.competencia, url: exposicao.relatorio?.url } : null}
       naoDetalhado={ltResumo?.indiretaNaoDetalhada
         ? { percentualDoPl: ltResumo.indiretaNaoDetalhada.percentualDoPl, competencia: ltResumo.competencia } : null} />
-    {ousada && <ListaDeNotas notas={notas} titulo="Notas de fonte" />}
+    {ousada && direcao !== 'z' && <ListaDeNotas notas={notas} titulo="Notas de fonte" />}
   </Moldura>;
 }

@@ -1,0 +1,195 @@
+/* Direção Z, "Relatório" (docs/design/direcoes-2026-12.md, "Rodada 3"). Vale sob [data-direcao="z"]; vem depois de
+   ousado.css e desfaz o que X e Y põem em comum (título forte, fonte recolhida).
+
+   Contrastes medidos (scratchpad/design/contraste.mjs), em branco salvo indicação:
+     estrutura #0d3b44 12,17:1 (branco sobre ela, o mesmo); texto #1d2a2c 13,21:1 no painel #eef3f3; texto 2 #566467
+     6,15:1 (5,96:1 no painel); fonte cinza #667477 4,85:1; ocre de situação #8a4b0c 6,79:1 (6,06:1 no painel);
+     série 1 #00788e 5,15:1 (branco dentro, o mesmo); série 2 #a19326 3,13:1, texto dentro #1d2a2c 4,73:1;
+     borda de controle #6f8184 4,08:1. validate_palette (#00788e + #a19326): luminosidade, daltonismo (ΔE 20,3),
+     visão normal (ΔE 23,6) e contraste aprovados; croma de #00788e 0,094, abaixo do piso de 0,1 do validador: o
+     petróleo é pouco saturado por natureza, e a barra sempre vem com o número escrito ao lado. */
+
+@font-face{font-family:'Public Sans';src:url('/fonts/public-sans-latin.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+
+[data-direcao="z"]{
+  --fonte-sans:'Public Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --fonte-titulo:var(--fonte-sans);
+  --cor-fundo:#fff;
+  --cor-marca:#0d3b44;--cor-marca-forte:#082a31;--cor-marca-claro:#e6eff0;--cor-marca-texto:#fff;--cor-marca-texto-2:#d3e2e4;
+  --cor-foco:#0d3b44;
+  --cor-texto:#1d2a2c;--cor-texto-2:#566467;
+  --cor-filete:#cfd9da;--cor-filete-leve:#e3eaea;
+  --cor-superficie-2:#f6f8f8;--cor-superficie-3:#eef3f3;
+  --cor-borda-controle:#6f8184;
+  --cor-dado-1:#00788e;--cor-dado-2:#a19326;--cor-dado-fundo:#e3eaea;
+  --cor-destaque:#8a4b0c;--cor-destaque-fundo:#f7efe4;
+  --z-painel:#eef3f3;--z-fonte:#667477;--z-regua:#00788e;
+  --peso-forte:500;
+  --tam-corpo:1rem;
+}
+@media(min-width:760px){[data-direcao="z"]{--tam-corpo:1.0625rem}}
+
+/* Fonte: no Z a linha aberta, pequena e cinza, no pé do bloco (como no relatório); sem o "ⓘ" recolhido. */
+[data-direcao="z"] .fonte-aberta{display:block}
+[data-direcao="z"] .fonte-recolhida{display:none}
+[data-direcao="z"] .linha-fonte{color:var(--z-fonte);font-size:var(--tam-12);margin-top:var(--esp-3)}
+[data-direcao="z"] .linha-fonte a{color:var(--z-fonte)}
+[data-direcao="z"] .z-fonte>span+span::before{content:none}
+[data-direcao="z"] .linha-fonte strong{font-weight:400;color:var(--z-fonte)}
+
+/* Pesos leves: títulos 300, nada em negrito de 700. */
+[data-direcao="z"] main{font-size:var(--tam-corpo);font-weight:400}
+[data-direcao="z"] main strong,[data-direcao="z"] main b{font-weight:500}
+[data-direcao="z"] main h1{font-weight:300;font-size:2rem;line-height:1.1;letter-spacing:-.01em;margin:0}
+@media(min-width:760px){[data-direcao="z"] main h1{font-size:2.75rem}}
+[data-direcao="z"] main h1 span{display:block;font-size:var(--tam-corpo);font-weight:400;color:var(--cor-texto-2);letter-spacing:0;margin-top:var(--esp-1)}
+[data-direcao="z"] main h2,[data-direcao="z"] .secao h2,[data-direcao="z"] .z-secao h2{font-family:var(--fonte-sans);font-weight:300;font-size:1.625rem;line-height:1.2;letter-spacing:0;margin:0}
+@media(min-width:760px){[data-direcao="z"] main h2,[data-direcao="z"] .secao h2,[data-direcao="z"] .z-secao h2{font-size:1.875rem}}
+[data-direcao="z"] main h3{font-weight:500;font-size:var(--tam-corpo)}
+
+/* Seções numeradas, com filete curto de cor sob o título; o espaço entre seções varia com o peso do bloco. */
+[data-direcao="z"] main{counter-reset:secz}
+[data-direcao="z"] :is(section.secao,section.z-secao){counter-increment:secz}
+[data-direcao="z"] :is(section.secao,section.z-secao)>:is(.secao-cab,.z-secao-cab)>h2::before,[data-direcao="z"] :is(section.secao,section.z-secao)>h2::before{content:counter(secz) "\2002";color:var(--z-regua);font-weight:400}
+[data-direcao="z"] .secao{background:none;border:0;padding:0;margin:var(--esp-8) 0 0}
+[data-direcao="z"] .secao-cab,[data-direcao="z"] .z-secao-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--esp-2) var(--esp-4);
+  border:0;padding:0 0 var(--esp-3);margin:0 0 var(--esp-4);position:relative}
+[data-direcao="z"] .secao-cab::after,[data-direcao="z"] .z-secao-cab::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:2px;background:var(--z-regua)}
+[data-direcao="z"] .z-secao{margin:var(--esp-7) 0 0}
+[data-direcao="z"] .z-canto{margin:0;color:var(--cor-texto-2);font-size:var(--tam-13)}
+[data-direcao="z"] main p,[data-direcao="z"] main .legenda{max-width:72ch}
+
+/* Cabeçalho corrido e título */
+.z-corrido{display:flex;justify-content:space-between;gap:var(--esp-4);font-size:var(--tam-12);color:var(--cor-texto-2);
+  border-bottom:1px solid var(--cor-filete);padding:var(--esp-3) 0 var(--esp-2);margin:0 0 var(--esp-5);max-width:none!important;letter-spacing:.02em}
+.z-titulo{margin:0 0 var(--esp-5)}
+.z-lede{margin:var(--esp-3) 0 0;color:var(--cor-texto);font-weight:300;font-size:1.0625rem;line-height:1.5}
+@media(min-width:760px){.z-lede{font-size:1.1875rem}}
+.z-lede .marcar-lista{display:inline-block;margin-left:var(--esp-2)}
+.z-lede .botao-lista{min-height:28px;font-weight:400;font-size:var(--tam-13)}
+.z-texto{color:var(--cor-texto);margin:0 0 var(--esp-4)}
+.z-legenda{font-size:var(--tam-13);color:var(--cor-texto-2);margin:var(--esp-3) 0 0}
+.z-mais{font-size:var(--tam-15);margin:var(--esp-3) 0 0}
+.z-aviso{margin-top:var(--esp-7)!important;color:var(--cor-texto-2)}
+.z-h3{margin:var(--esp-6) 0 var(--esp-1)}
+
+/* Link discreto para a fonte */
+.zq{color:inherit;text-decoration:underline;text-decoration-color:rgb(0 120 142 / .35);text-decoration-thickness:1px;text-underline-offset:3px}
+.zq:hover,.zq:focus-visible{text-decoration-color:currentColor;text-decoration-thickness:2px}
+[data-direcao="z"] a:focus-visible{outline:2px solid var(--cor-foco);outline-offset:2px;border-radius:1px}
+
+/* Painel "Informações gerais": bloco claro, pares em duas colunas, data no canto. */
+.z-painel{background:var(--z-painel);padding:var(--esp-4) var(--esp-4) var(--esp-3);margin-top:var(--esp-5)!important}
+@media(min-width:760px){.z-painel{padding:var(--esp-5) var(--esp-6) var(--esp-4)}}
+.z-pares{display:grid;grid-template-columns:1fr 1fr;gap:var(--esp-3) var(--esp-4);margin:0}
+@media(min-width:900px){.z-pares{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--esp-4) var(--esp-6)}}
+.z-pares>div{min-width:0}
+.z-par-largo{grid-column:1 / -1}
+.z-pares dt{font-size:var(--tam-13);color:var(--cor-texto-2)}
+.z-pares dd{margin:2px 0 0;font-size:1.1875rem;font-weight:300;line-height:1.3;overflow-wrap:anywhere}
+@media(min-width:760px){.z-pares dd{font-size:1.375rem}}
+.z-pares dd small{display:block;font-size:var(--tam-12);font-weight:400;color:var(--cor-texto-2);line-height:1.35;margin-top:2px}
+.z-painel .z-legenda{max-width:none}
+
+/* Números-chave no pé: leves, grandes, filete vertical entre eles, sem caixa. */
+.z-numeros{display:grid;grid-template-columns:1fr 1fr;margin:var(--esp-6) 0 0;border-top:1px solid var(--cor-filete);padding-top:var(--esp-4)}
+@media(min-width:760px){.z-numeros{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.z-numeros>div{padding:var(--esp-2) var(--esp-4);border-left:1px solid var(--cor-filete);margin:0 0 var(--esp-3)}
+.z-numeros>div:nth-child(2n+1){border-left:0;padding-left:0}
+@media(min-width:760px){.z-numeros>div:nth-child(2n+1){border-left:1px solid var(--cor-filete);padding-left:var(--esp-4)}.z-numeros>div:first-child{border-left:0;padding-left:0}}
+.z-numeros dt{font-size:var(--tam-13);color:var(--cor-texto-2)}
+.z-numeros dd{margin:var(--esp-1) 0 0}
+.z-numero{font-size:2.25rem;font-weight:300;line-height:1;color:var(--cor-marca);font-variant-numeric:tabular-nums}
+@media(min-width:760px){.z-numero{font-size:2.75rem}}
+.z-unidade{font-size:var(--tam-15);color:var(--cor-texto-2)}
+
+/* Tabela densa */
+[data-direcao="z"] table.densa{font-size:var(--tam-13)}
+[data-direcao="z"] table th{font-weight:500}
+[data-direcao="z"] thead th{background:none;border-bottom:1px solid var(--cor-texto);color:var(--cor-texto-2);font-weight:500;font-size:var(--tam-12);vertical-align:bottom}
+[data-direcao="z"] tbody tr:nth-child(even) :is(td,th){background:var(--cor-superficie-2)}
+[data-direcao="z"] tbody :is(td,th){border-bottom:1px solid var(--cor-filete-leve)}
+[data-direcao="z"] tbody th[scope="row"]{font-weight:400}
+[data-direcao="z"] tbody th[scope="row"] a{color:var(--cor-texto);text-decoration-color:rgb(13 59 68 / .3)}
+[data-direcao="z"] thead th a{color:var(--cor-texto-2)}
+[data-direcao="z"] thead th[aria-sort]{color:var(--cor-texto)}
+[data-direcao="z"] .table-wrap{border:0;background:none}
+.z-col-barra{width:9rem;min-width:6rem}
+.zb{display:block;width:100%;height:10px}
+.zb-trilho{fill:var(--cor-dado-fundo)}
+.zb-barra{fill:var(--cor-dado-1)}
+.zb-fraca{fill:var(--cor-dado-1);fill-opacity:.45;stroke:var(--cor-dado-1);stroke-width:.8;stroke-dasharray:2 1.5;vector-effect:non-scaling-stroke}
+.z-sit{white-space:normal;min-width:11rem}
+.z-sit .zs{display:block}
+.z-sit .zs+.zs{margin-top:2px}
+.z-traco{color:var(--cor-texto-2)}
+.z-atencao .fixa-n{color:var(--cor-destaque);font-weight:500}
+
+/* Selo discreto: quadradinho + texto. alerta: cheio de ocre; acompanhar: vazado de ocre; registro: vazado neutro;
+   vínculo provável: tracejado e escrito. */
+.zs{font-size:var(--tam-13);color:var(--cor-texto);text-decoration:none;white-space:normal}
+.zs::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.45em;vertical-align:.05em;border:1.5px solid var(--cor-borda-controle)}
+a.zs:hover,a.zs:focus-visible{text-decoration:underline}
+.zs-alerta{color:var(--cor-destaque)}
+.zs-alerta::before{background:var(--cor-destaque);border-color:var(--cor-destaque)}
+.zs-acompanhar{color:var(--cor-destaque)}
+.zs-acompanhar::before{border-color:var(--cor-destaque)}
+.zs-provavel::before{border-style:dashed}
+.zs-vazio{color:var(--cor-texto-2)}
+.zs-vazio::before{border-color:transparent;border-top-color:var(--cor-texto-2);height:0;vertical-align:.25em}
+.zs-quando{color:var(--cor-texto-2)}
+.z-chave-selos .zs{margin-right:2px}
+
+/* Exposição por UF: grade de UFs + tabela ao lado. */
+.z-mapa-bloco{display:grid;gap:var(--esp-5)}
+@media(min-width:760px){.z-mapa-bloco{grid-template-columns:auto minmax(0,1fr);align-items:start;gap:var(--esp-7)}}
+.z-mapa{display:grid;grid-template-columns:repeat(6,44px);grid-template-rows:repeat(8,44px);gap:3px}
+.z-uf{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.15;background:#f3f6f6;color:var(--cor-texto-2);outline:1px dashed var(--cor-filete);outline-offset:-1px}
+.z-uf::before{content:attr(data-uf);font-weight:500}
+.z-uf::after{content:attr(data-v)}
+.z-d1{background:#d9e7e8;color:var(--cor-texto);outline:0}
+.z-d2{background:#a9c9cd;color:var(--cor-texto);outline:0}
+.z-d3{background:#7fb0b7;color:var(--cor-texto);outline:0}
+.z-d4{background:#2f6f7a;color:#fff;outline:0}
+.z-d5{background:#0e4a55;color:#fff;outline:0}
+.z-mapa-tabela{max-width:22rem}
+.z-escala{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.z-uf-amostra{display:inline-block;width:12px;height:12px;margin-right:-6px}
+.z-lista-uf{list-style:none;padding:0;margin:var(--esp-2) 0 0;font-size:var(--tam-13);max-width:30rem}
+.z-lista-uf li{display:grid;grid-template-columns:1fr 4rem 6rem;gap:var(--esp-3);padding:4px 0;border-bottom:1px solid var(--cor-filete-leve)}
+.z-lista-uf .numero{text-align:right;font-variant-numeric:tabular-nums}
+.z-n{color:var(--cor-texto-2)}
+
+.z-form{margin-top:var(--esp-5)}
+.z-conferencia{margin:var(--esp-5) 0 0;border-top:1px solid var(--cor-filete);padding-top:var(--esp-3)}
+.z-conferencia>summary{cursor:pointer;color:var(--cor-marca);font-size:var(--tam-15);min-height:24px}
+.z-conferencia[open]>summary{margin-bottom:var(--esp-3)}
+.z-fatos{padding-left:1.1em;display:grid;gap:var(--esp-2);max-width:72ch}
+.z-nota-cda{font-size:var(--tam-15);color:var(--cor-texto-2);border-left:2px solid var(--cor-filete);padding-left:var(--esp-3)}
+
+/* As seções de sempre, sob Z: avisos e destaques sem caixa pesada. */
+[data-direcao="z"] .aviso{background:var(--cor-superficie-2);border:0;border-left:2px solid var(--z-regua)}
+[data-direcao="z"] .botao{font-weight:500}
+
+@media(forced-colors:active){.zb-barra,.zb-fraca{fill:CanvasText}.zs::before{border-color:CanvasText}.zs-alerta::before{background:CanvasText}.z-uf{outline:1px solid CanvasText}}
+
+/* Celular: o painel cabe na primeira tela com o começo da tabela de devedores. */
+@media(max-width:759px){
+  [data-direcao="z"] main h2,[data-direcao="z"] .secao h2,[data-direcao="z"] .z-secao h2{font-size:1.375rem}
+  .z-corrido{margin-bottom:var(--esp-3);padding-top:var(--esp-2)}
+  .z-titulo{margin-bottom:var(--esp-3)}
+  .z-lede{font-size:var(--tam-15);margin-top:var(--esp-2)}
+  .z-painel{margin-top:var(--esp-3)!important;padding:var(--esp-3)}
+  .z-painel .z-canto{display:none}
+  .z-painel .z-secao-cab{flex-wrap:nowrap;margin-bottom:var(--esp-3);padding-bottom:var(--esp-2)}
+  .z-pares{gap:var(--esp-2) var(--esp-3)}
+  .z-pares dd{font-size:1.0625rem}
+  .z-pares dd small{font-size:11px}
+  .z-painel .z-fonte{font-size:11px;margin-top:var(--esp-2)}
+  [data-direcao="z"] .z-secao{margin-top:var(--esp-6)}
+  [data-direcao="z"] .z-painel+.z-secao{margin-top:var(--esp-5)}
+  [data-direcao="z"] .z-secao-cab{margin-bottom:var(--esp-3)}
+  #devedores .z-texto{margin-bottom:var(--esp-2);font-size:var(--tam-15)}
+}
+.z-lista{margin:var(--esp-3) 0 0}
+.z-lista .botao-lista{font-weight:400;font-size:var(--tam-13);min-height:28px}

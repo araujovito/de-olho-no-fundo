@@ -1,4 +1,4 @@
-// Peças da ficha de crédito usadas pela página padrão e pelas direções da rodada 2 (app/ousado/credito.jsx).
+// Peças da ficha de crédito usadas pela página padrão e pelas direções visuais (app/ousado/).
 import Aviso from '../componentes/Aviso';
 import Selo from '../componentes/Selo';
 import TabelaDados from '../componentes/TabelaDados';
@@ -71,10 +71,10 @@ export function SecaoHistorico({ linhas }) {
   return <>
     <section className="secao" id="historico" aria-labelledby="titulo-historico">
       <h2 id="titulo-historico">Histórico por data-base</h2>
-      <p className="muted">Cada linha diz de onde vem e como se liga ao título. A CDA e o relatório gerencial não trazem o código:
-        a posição da CDA aparece como vínculo provável (mesmo vencimento e valor da DF na data-base; nos outros trimestres,
-        mesmo vencimento e emissor) e a linha do relatório é a que a conciliação ligou a essa posição. Valores de fontes
-        diferentes não são somados nem substituídos.</p>
+      <p className="muted">Cada linha diz de onde vem e como se liga ao título. A CDA e o relatório gerencial não trazem o
+        código. Por isso, a posição da CDA aparece como vínculo provável: mesmo vencimento e valor da DF na data-base; nos
+        outros trimestres, mesmo vencimento e emissor. A linha do relatório é a que a conciliação ligou a essa posição.
+        Valores de fontes diferentes não são somados nem substituídos.</p>
       <TabelaDados rotulo="Histórico do título por data-base" densa>
         <thead><tr><th scope="col" className="fixa">Data-base</th><th scope="col">Fonte</th><th scope="col">Vínculo com o código</th>
           <th scope="col" className="numero">Valor</th><th scope="col">Detalhe</th><th scope="col">Documento</th></tr></thead>
