@@ -152,6 +152,7 @@
                         <param>br.dev.deolho.fundo.lookthrough.*</param>
                         <param>br.dev.deolho.fundo.companhia.*</param>
                         <param>br.dev.deolho.fundo.alerta.*</param>
+                        <param>br.dev.deolho.fundo.fator.*</param>
                     </targetClasses>
                     <excludedClasses>
                         <!-- Só grava no banco; quem o exercita é o ImportacaoCarteiraIT, que precisa de Testcontainers. -->
@@ -168,6 +169,7 @@
                         <param>br.dev.deolho.fundo.lookthrough.*</param>
                         <param>br.dev.deolho.fundo.companhia.*</param>
                         <param>br.dev.deolho.fundo.alerta.*</param>
+                        <param>br.dev.deolho.fundo.fator.*</param>
                     </targetTests>
                     <!--
                         Testes que leem os documentos oficiais em FUNDO_FIXTURES: o CI não os tem, e numa máquina que

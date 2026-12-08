@@ -169,7 +169,7 @@ vista), médio, baixo. Esforço: baixo (CSS e texto), médio (componente novo ou
 | 2 | Siglas explicadas em todas as rotas e glossário em `/sobre#glossario` | alto | médio |
 | 3 | Resposta primeiro em `/risco` e `/lookthrough` | alto | médio |
 | 4 | Frases longas | médio | baixo |
-| 5 | Faixa do topo no celular | médio | médio |
+| 5 | Faixa do topo no celular (implementada como cabeçalho único + índice, seção 7) | médio | médio |
 | 6 | Linhas de fonte compactas em todos os blocos da home | médio | baixo |
 | 7 | Lista de companhias com busca e paginação | médio | médio |
 | 8 | Termos de leigo (competência, cota patrimonial, exposição) com dica | baixo | médio |
@@ -200,7 +200,7 @@ Critérios de aceite:
 | Resumo da nota sem termos de perda e com as duas datas | não havia | teste |
 | axe, sérias e críticas, home nas duas telas | 0 | 0 |
 
-### Etapa 2: siglas em todas as rotas (implementada, resultado na seção 7)
+### Etapa 2: siglas em todas as rotas (implementada, resultado na seção 8)
 
 - O verificador da Etapa 1 (`siglasSemExplicacao`) roda em todas as rotas no script de leitura do CI.
 - Glossário da seção 4 em `/sobre#glossario`, com âncora por termo; a primeira ocorrência de cada sigla nas
@@ -217,14 +217,14 @@ Critérios de aceite:
   celular de 16.612 px para ≤ 10.000 px; nenhum texto factual muda de sentido (testes dos textos existentes passam
   sem edição de expectativa).
 
-### Etapa 4: frases longas (implementada, resultado na seção 7)
+### Etapa 4: frases longas (implementada, resultado na seção 8)
 
 - Dividir as frases acima de 30 palavras (home 6, `/sobre` 8, `/lookthrough` 5, `/companhias` 2, ficha de
   companhia 2, `/divergencias` 1, `/credito` 1).
 - Aceite: nenhuma frase acima de 35 palavras e média ≤ 16 palavras por frase em todas as rotas, medido pelo script
   de leitura. Listas de nomes (cotas da ressalva) contam como lista, não como frase, e passam a ser `<ul>`.
 
-### Etapa 5: faixa do topo no celular
+### Etapa 5: faixa do topo no celular (implementada, seção 7)
 
 - Opção A: a faixa mostra marca, "Ficha", "Devedores" e um botão "Mais" que abre os outros itens (`<details>` ou
   botão com `aria-expanded`). Opção B: os nove itens numa linha rolável, com o mesmo sinal de rolagem da barra de
@@ -246,7 +246,7 @@ Critérios de aceite:
 - Aceite: `/companhias` no ar ≤ 4.000 px no computador e ≤ 6.000 px no celular (hoje 25.823 e 29.171 px); o total
   de companhias e a data-base continuam no topo.
 
-### Etapa 8: termos de leigo com dica (implementada, resultado na seção 7)
+### Etapa 8: termos de leigo com dica (implementada, resultado na seção 8)
 
 - Competência, data-base, cota patrimonial e exposição com explicação curta na primeira ocorrência de cada página,
   pelo mesmo mecanismo das siglas.
@@ -303,13 +303,74 @@ outros blocos da home) tira ~300 px no celular.
   links da nota ficam no `<details>` até ele ser aberto. A ordem segue a visual: pular para o conteúdo, marca,
   navegação, âncoras, conteúdo.
 
-## 7. Etapas 2, 4 e 8: resultado (07/12/2026)
+## 7. Cabeçalho único e índice "Nesta página": resultado (07/12/2026)
+
+Pedido do dono: os dois cabeçalhos (faixa com nove páginas e, embaixo, a barra de âncoras em negrito com as datas à
+direita) tinham o mesmo peso, repetiam itens com sentidos diferentes ("Devedores" e "Divergências" eram página e
+seção) e somavam 176 px no celular antes do conteúdo. Direção escolhida: **um menu + índice lateral**, que cumpre a
+Etapa 5 pela opção A (botão que abre os itens) e vai além dela, tirando também a barra de âncoras do topo. Padrão de
+navegação em [sistema.md, seção 7](design/sistema.md#7-navegação-07122026); branch `feat/cabecalho-unico`.
+
+- Uma faixa fixa, numa linha: no computador, marca, Ficha, Devedores, Carteira, Companhias, "Mais" (Divergências,
+  Look-through, Comparador, Sobre) e "Minha lista" à direita; no celular, marca e "Menu".
+- As seções da página num índice "Nesta página": coluna lateral fixa a partir de 1100 px, com a seção em leitura
+  marcada; botão no início do conteúdo nas telas estreitas. A API `secoes` da `Moldura` não mudou: as 9 páginas que
+  passavam `secoes` trocaram de componente sem edição.
+- Datas das bases ("Dados: CDA 09/2026") no início do conteúdo, na linha do sobretítulo. `/devedores`,
+  `/divergencias` e `/historico` passavam `asOf` sem ter seções, e as datas não apareciam: agora aparecem.
+- Sem JavaScript, "Mais", "Menu" e "Nesta página" são `<details>`; com JavaScript, botões com `aria-expanded` e
+  `aria-controls`, Escape fecha e devolve o foco ao botão.
+
+### 7.1 Medidas
+
+Mesmo método da seção 1 (build de produção, API de amostras, Chromium `zenika/alpine-chrome:with-puppeteer`,
+movimento reduzido). "Antes" é o `main` local (`ee39eb9`).
+
+| Medida | Antes | Depois | Meta |
+|---|---:|---:|---:|
+| Cabeçalho antes do conteúdo, celular (375), home | 176 px (faixa de 3 linhas 135 + âncoras 41) | 44 px (faixa); o conteúdo, com o botão "Nesta página", começa em 96 px | ≤ 64 px |
+| Topo do gráfico principal da home, celular (375) | 706 px | 626 px (−80) | subir |
+| Topo do `h1` da home, celular / computador | 213 / 137 px | 134 / 94 px | |
+| O que fica fixo ao rolar, computador / celular | 92 / 41 px | 48 / 44 px | |
+| Paradas de Tab antes do conteúdo, home, celular | 20 | 4 (pular, marca, Menu, Nesta página) | menos |
+| Paradas de Tab antes do conteúdo, home, computador | 20 | 17 (8 do cabeçalho + 9 do índice; o "pular" salta as 16) | menos |
+| Paradas de Tab antes do conteúdo, celular / computador: `/lookthrough`, `/risco`, `/sobre`, `/devedores` | 17, 16, 17, 11 | 4 / 14, 4 / 13, 4 / 14, 3 / 8 | |
+| Paradas de Tab na home inteira, computador / celular | 78 | 74 / 61 | |
+| Altura da home, computador / celular | 5.693 / 8.730 px | 5.670 / 8.651 px | |
+| axe (WCAG 2.0–2.2 A/AA e boas práticas), 19 rotas do script, 1366 e 390 px | 0 violações | 0 violações | 0 |
+| axe sem o JavaScript do site (`/`, `/lookthrough`, `/en/about`, `/devedores`; 1366 e 375), com os painéis abertos e fechados | não medido | 0 violações | 0 |
+
+No celular, a faixa passou a ficar fixa em todas as páginas (antes, só a barra de âncoras ficava fixa, e só nas
+páginas com seções; `/devedores` não tinha nada fixo). Troca: 44 px ocupados ao rolar, em troca do menu sempre a um
+toque. Na faixa de 1100 a 1366 px, o conteúdo das páginas com índice fica até 54 px mais estreito que antes (1126 px em
+1366, eram 1180); a tabela de devedores da home continua sem rolar na horizontal.
+
+### 7.2 Verificações
+
+- `npm test`: 233 testes, 0 falhas (5 novos em `navegacao.test.mjs`: o HTML sem JavaScript do cabeçalho e do índice,
+  `aria-current` nas duas versões, a versão em inglês e a regra da seção em leitura).
+- `scripts/leitura.mjs` mede o desenho novo no lugar da largura da barra de âncoras e falha se: o cabeçalho do celular
+  passar de 64 px; o do computador não for uma linha (48 px); "Menu", "Mais" ou "Nesta página" não abrirem com
+  `aria-expanded="true"` e a lista inteira à vista, ou o Escape não fechar e devolver o foco ao botão; o índice
+  lateral não ficar à vista abaixo da faixa ao rolar ou não marcar `#divergencias` depois de rolar até ela; a página
+  rolar na horizontal. Ok em Chromium e Firefox; imprime também as paradas de Tab antes do conteúdo.
+- Teclado (Tab do início ao fim, Chromium, `/`, `/lookthrough`, `/risco`, `/sobre`, `/en/about`, 1366 e 375): nenhum
+  foco sem contorno e nenhum coberto pela faixa. As únicas exceções detectadas são regiões de tabela roláveis mais
+  altas que a tela, de que fica à vista a parte abaixo da faixa.
+- Relatório de siglas das outras rotas (Etapa 2): igual ao da seção 6.3, com uma diferença: `/credito/CRA022007KK`
+  deixou de listar DF. A linha "Dados: CDA …" no início do conteúdo traz a sigla em `<abbr>`, mas não o extenso; nas
+  rotas que já listavam CDA, continua listada.
+- Capturas antes e depois (1366 e 375, primeira tela de 7 rotas, home rolada, "Mais" aberto, menu do celular aberto,
+  "Nesta página" aberto, índice lateral com a seção marcada, e o menu e o "Mais" abertos sem JavaScript) em
+  `/tmp/claude-1000/s/366077685765/scratchpad/cabecalho/` (`antes-*`, `depois-*`), fora do repositório.
+
+## 8. Etapas 2, 4 e 8: resultado (07/12/2026)
 
 Medido como na seção 1: build do branch `leitura/texto`, API de amostras, Chromium, 1366 × 900 e 375 × 812.
 "Antes" é o build de partida (`850386d`) lido pelo verificador novo, com o glossário inteiro; "depois" é o
 `scripts/leitura.mjs` do CI, que falha em qualquer item abaixo.
 
-### 7.1 Por rota
+### 8.1 Por rota
 
 Frases: texto corrido (`p`, `li`, `dd`, `figcaption`, `summary`) com os `<details>` abertos. Siglas e termos: os 28
 itens de `app/glossario.mjs`, sem explicação na primeira vez, somados fechado e aberto, computador e celular.
@@ -338,20 +399,24 @@ Total de falhas do verificador nas 17 rotas (cada sigla ou termo conta por tela 
 Frases entre 26 e 30 palavras que ficaram (meta de 25): 17, quase todas na home e em `/lookthrough`; nenhuma é
 lista de nomes. A média por rota ficou entre 8,8 e 16,1 palavras (meta ≤ 16; `/minha-lista` e `/companhias` com 16,1).
 
-### 7.2 Regras do verificador
+### 8.2 Regras do verificador
 
 - Explicação: o extenso, a definição curta ou uma das formas de `explica` do glossário, antes do termo ou até 80
   caracteres depois da primeira ocorrência; sem acento e sem caixa.
 - Metadado fora da regra das siglas e termos: `.linha-fonte`, `.data-base` e `.gf-cab` (linhas de fonte, de data e
   cabeçalho dos gráficos). Repetem o mesmo formato em todo bloco ("Fonte: Relatório Gerencial 10/2026 (Fundos.NET,
   documento N) · Competência: 10/2026"); pôr a explicação nelas a repetiria em cada bloco. O termo é conferido no
-  texto em volta, que vem antes ou logo depois.
+  texto em volta, que vem antes ou logo depois. A linha "Dados: CDA 09/2026 · …" que o cabeçalho único (seção 7)
+  pôs no início do conteúdo (`.datas-pagina`) entra pela mesma razão: é a data das bases, no mesmo formato em várias
+  páginas, com a sigla em `<abbr>` que leva o nome oficial. Sem isso, CDA e DFP falhavam em `/devedores`,
+  `/divergencias`, `/lookthrough` e nas fichas de companhia (20 falhas), com a explicação de leigo logo abaixo, na
+  legenda do título.
 - Texto pronto da API (`data-origem="api"`): fora da regra das frases. São avisos, lacunas, trechos de evidência e
   motivos gerados no backend; mudar a redação deles é mudança no backend (pendência abaixo).
 - Usos que não são o termo (`ignorar`): DF em lista de UFs ("DF - GO - TO"), FII dentro de nome de fundo.
 - `/en/about` entra só na regra das frases.
 
-### 7.3 O que mudou no texto
+### 8.3 O que mudou no texto
 
 - Cada rota ganhou, logo depois do título, uma legenda curta com as siglas e os termos que as tabelas usam, ou a
   explicação entrou na própria frase do termo.
@@ -383,35 +448,36 @@ Cinco reescritas, antes e depois:
    financiamentos circulante e não circulante, menos caixa e equivalentes." + "Empréstimos e financiamentos incluem a
    subconta de arrendamento, ...". A fórmula e a ressalva sobre a subconta ficaram iguais.
 
-### 7.4 Medidas da home e trocas
+### 8.4 Medidas da home e trocas
 
-| Medida | Depois da Etapa 1 | Depois das Etapas 2, 4 e 8 | Meta da Etapa 1 |
-|---|---:|---:|---:|
-| Altura no computador | 5.693 px | 5.818 px | |
-| Altura no celular (375) | 8.730 px | 9.057 px | ≤ 8.700 px |
-| Topo do gráfico no celular | 706 px | 726 px | ≤ 812 px no CI (3 barras inteiras) |
-| Nota da auditoria fechada, celular | 388 px | 433 px | ≤ 400 px |
+| Medida | Depois da Etapa 1 | Etapas 2, 4 e 8, antes do cabeçalho único | Com o cabeçalho único (seção 7) | Meta da Etapa 1 |
+|---|---:|---:|---:|---:|
+| Altura no computador | 5.693 px | 5.818 px | 5.795 px | |
+| Altura no celular (375) | 8.730 px | 9.057 px | 8.977 px | ≤ 8.700 px |
+| Topo do gráfico no celular | 706 px | 726 px | 646 px | ≤ 812 px no CI (3 barras inteiras) |
+| Nota da auditoria fechada, celular | 388 px | 433 px | 433 px | ≤ 400 px |
 
 A explicação das siglas e termos custa altura: o resumo da nota tem uma frase a mais (provisão explicada) e o bloco
 de método ganhou a explicação de conciliação e Informe Mensal. As opções são aceitar os 33 px a mais na nota,
 recolher a terceira frase do resumo no `<details>`, ou levar a explicação da provisão só para o glossário com link.
 A Etapa 6 (fontes compactas) tira ~300 px da home no celular.
 
-### 7.5 Testes e verificações
+### 8.5 Testes e verificações
 
-- `npm test`: 238 testes, 0 falhas. Novos: `frases.test.mjs` (divisão de frases, abreviações) e casos do glossário
+- `npm test`: 243 testes, 0 falhas, já com os testes da navegação (seção 7). Novos: `frases.test.mjs` (divisão de frases, abreviações) e casos do glossário
   (plural, caixa, `ignorar`, render do glossário em ordem, âncoras únicas).
-- `scripts/leitura.mjs`, 17 rotas, Chromium: "Regras de leitura: ok".
+- `scripts/leitura.mjs`, 17 rotas, Chromium: "Regras de leitura: ok", com as regras de navegação da seção 7 na home
+  (cabeçalho ≤ 64 px, "Menu", "Mais" e "Nesta página", índice lateral, paradas de Tab).
 - axe nas 19 rotas do script, computador e celular: 38 de 38 sem violações.
 - `npm run build`: ok.
 
-### 7.6 Pendências
+### 8.6 Pendências
 
 - Frases longas geradas no backend (aviso de `Sucessoes.java`, motivos de `HistoricoDePares`, lacunas e evidências
   do look-through, aviso da lista de `/credito` sobre o vínculo provável, de 26 a 48 palavras). Estão marcadas com `data-origem="api"`.
 - Jargão fora do glossário: "extraconcursalidade" (fato relevante da Opea), "fundo veículo", "etapa"/"confiança"
   da conciliação.
-- Link "Glossário" na barra de âncoras de `/sobre` e na navegação: fica com quem cuida da navegação. Hoje o link
-  está na linha de tipo de `/sobre`.
+- Link "Glossário": feito no índice "Nesta página" de `/sobre` (pela `secoes` da `Moldura`) e na linha de tipo. Fora
+  de `/sobre`, a navegação do site não liga para o glossário.
 - `/en/about` não tem regra de siglas (o glossário é em português).
 - Firefox não foi rodado nesta etapa.

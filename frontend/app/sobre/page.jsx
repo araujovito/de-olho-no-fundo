@@ -16,7 +16,7 @@ const REPO = 'https://github.com/araujovito/de-olho-no-fundo';
 
 export default function Sobre() {
   const secoes = [['#problema', 'Problema'], ['#tese', 'Tese'], ['#metodo', 'Método'], ['#decisoes', 'Decisões'],
-    ['#numeros', 'Números'], ['#creditos', 'Créditos']];
+    ['#numeros', 'Números'], ['#glossario', 'Glossário'], ['#creditos', 'Créditos']];
   return <Moldura pagina="sobre" secoes={secoes}>
     <div className="produto">
       <p className="tipo">Sobre o projeto · <a href="#glossario">Glossário</a> · <a href="/en/about" lang="en" hrefLang="en">English version</a></p>

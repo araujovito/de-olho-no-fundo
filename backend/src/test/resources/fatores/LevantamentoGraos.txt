@@ -1,0 +1,21 @@
+ano_agricola;safra;uf;produto;id_produto;id_levantamento;dsc_levantamento;area_plantada_mil_ha;producao_mil_t;produtividade_mil_ha_mil_t
+2025/26             ;3ª SAFRA       ;AC;MILHO                                   ;4742; 011;11º LEV             ;0;0;0
+2025/26             ;3ª SAFRA       ;AC;MILHO                                   ;4742; 012;12º LEV             ;0;0;0
+2025/26             ;1ª SAFRA       ;BA;MILHO                                   ;4742; 011;11º LEV             ;361.6;1821.7;5
+2025/26             ;1ª SAFRA       ;BA;MILHO                                   ;4742; 012;12º LEV             ;361.6;1821.7;5
+2025/26             ;2ª SAFRA       ;BA;MILHO                                   ;4742; 011;11º LEV             ;50;120;2.4
+2025/26             ;2ª SAFRA       ;BA;MILHO                                   ;4742; 012;12º LEV             ;50;120;2.4
+2025/26             ;3ª SAFRA       ;BA;MILHO                                   ;4742; 011;11º LEV             ;367;1293.7;3.5
+2025/26             ;3ª SAFRA       ;BA;MILHO                                   ;4742; 012;12º LEV             ;367;1293.7;3.5
+2025/26             ;1ª SAFRA       ;MT;MILHO                                   ;4742; 011;11º LEV             ;72.7;611.6;8.4
+2025/26             ;1ª SAFRA       ;MT;MILHO                                   ;4742; 012;12º LEV             ;72.7;611.6;8.4
+2025/26             ;2ª SAFRA       ;MT;MILHO                                   ;4742; 011;11º LEV             ;7546.6;57384.3;7.6
+2025/26             ;2ª SAFRA       ;MT;MILHO                                   ;4742; 012;12º LEV             ;7546.6;57965.4;7.7
+2025/26             ;3ª SAFRA       ;MT;MILHO                                   ;4742; 011;11º LEV             ;0;0;0
+2025/26             ;3ª SAFRA       ;MT;MILHO                                   ;4742; 012;12º LEV             ;0;0;0
+2025/26             ;UNICA          ;BA;SOJA                                    ;4744; 011;11º LEV             ;2218.9;9452.5;4.3
+2025/26             ;UNICA          ;BA;SOJA                                    ;4744; 012;12º LEV             ;2218.9;9452.5;4.3
+2025/26             ;UNICA          ;MT;SOJA                                    ;4744; 011;11º LEV             ;13006.2;51621.6;4
+2025/26             ;UNICA          ;MT;SOJA                                    ;4744; 012;12º LEV             ;13006.2;51621.6;4
+2025                ;UNICA          ;PR;TRIGO                                   ;4747; 011;11º LEV             ;721.5;2140.7;3
+2025                ;UNICA          ;PR;TRIGO                                   ;4747; 012;12º LEV             ;727.3;2157.9;3
