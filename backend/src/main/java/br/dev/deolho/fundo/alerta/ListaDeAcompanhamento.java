@@ -10,6 +10,7 @@ import java.net.URI;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -39,6 +40,7 @@ public record ListaDeAcompanhamento(String criterio, List<Codigo> codigos) {
     }
 
     /**
+     * @param criterios na ordem do arquivo
      * @param desde     documentos entregues antes desta data (Brasília) não são baixados: é o ponto de partida do
      *                  acompanhamento, não uma busca no histórico inteiro
      * @param evidencia o documento que justifica a entrada na lista
@@ -108,8 +110,14 @@ public record ListaDeAcompanhamento(String criterio, List<Codigo> codigos) {
         }
         var origens = new ArrayList<Origem>();
         for (var o : lista(no, "origens")) origens.add(origem(codigo, o));
+        // Set.copyOf não guarda a ordem: a API e a página mostrariam os critérios em ordem diferente da do arquivo
         return new Codigo(
-                codigo, texto(no, "descricao"), Set.copyOf(criterios), evidencia, desde, List.copyOf(origens));
+                codigo,
+                texto(no, "descricao"),
+                Collections.unmodifiableSet(criterios),
+                evidencia,
+                desde,
+                List.copyOf(origens));
     }
 
     private static Origem origem(String codigo, JsonNode no) {

@@ -4,6 +4,7 @@ import Aviso from '../componentes/Aviso';
 import TabelaDados from '../componentes/TabelaDados';
 import { brl, dia } from '../dados.mjs';
 import { conciliarEvidencia, posicoesDocumentadas } from '../evidencia.mjs';
+import { linkDaFicha } from '../ficha-credito.mjs';
 
 const inicial = posicoesDocumentadas[0];
 const mensagens = {
@@ -20,8 +21,23 @@ function descricaoGarantia(garantia, ambigua) {
   return garantia.tipos.join(' · ');
 }
 
-/** codigo: o da URL (padrão: o primeiro título documentado); busca, ordem: os do filtro da carteira, preservados. */
-export default function CreditoDocumentado({ codigo, busca, ordem }) {
+/** O link da ficha só aponta para /credito/{codigo} quando /api/credito traz o código; senão leva à lista. */
+function LinkDaFicha({ codigo, fichas }) {
+  const link = linkDaFicha(codigo, fichas);
+  if (link.estado === 'FICHA') {
+    return <p className="legenda"><a href={link.href}>Ficha completa de {codigo}</a>: situação de crédito e histórico por data-base, com a fonte de cada campo.</p>;
+  }
+  return <p className="legenda">{link.estado === 'SEM_FICHA'
+    ? 'As demonstrações financeiras importadas na API não trazem ' + codigo + ', então não há ficha dele por enquanto. '
+    : 'Não foi possível confirmar agora se há ficha de ' + codigo + '. '}
+    <a href={link.href}>Ver os títulos que têm ficha</a>.</p>;
+}
+
+/**
+ * codigo: o da URL (padrão: o primeiro título documentado); busca, ordem: os do filtro da carteira, preservados;
+ * fichas: a resposta de consultar('/api/credito'), que decide se há ficha do código.
+ */
+export default function CreditoDocumentado({ codigo, busca, ordem, fichas }) {
   const pedido = codigo || inicial.codigo;
   const resultado = conciliarEvidencia(pedido);
   const { linha, garantia, quadro, cartas } = resultado;
@@ -76,7 +92,7 @@ export default function CreditoDocumentado({ codigo, busca, ordem }) {
       </ul>
       <p className="muted">As cartas citam a operação pelo nome. Este histórico não confirma posição atual, quitação ou recuperação integral.</p>
     </div>}
-    <p className="legenda"><a href={'/credito/' + linha.codigo}>Ficha completa de {linha.codigo}</a>: situação de crédito e histórico por data-base, com a fonte de cada campo.</p>
+    <LinkDaFicha codigo={linha.codigo} fichas={fichas} />
     {resultado.quadroAmbiguo && <Aviso>Emissão e série não confirmadas no quadro consultado.</Aviso>}
     <p className="muted legenda">O registro não confirma vigência, suficiência ou valor atual das garantias, nem é uma nota de crédito.</p>
     </>}

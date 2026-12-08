@@ -92,9 +92,10 @@ class CreditoServido {
     record ValorServido(LocalDate exercicio, BigDecimal valorMil, BigDecimal valor, String impresso) {}
 
     /**
-     * A nota do título pelo número.
+     * A nota do título pelo número. Só existe quando a DF tem nota com esse número; sem ela, {@link NaDf#nota()} é
+     * nulo (o estado NOTA_NAO_LOCALIZADA da importação).
      *
-     * @param garantia DESCRITA, SEM_DETALHE, SEM_GARANTIA_DECLARADA, NAO_RECONHECIDA ou NOTA_NAO_LOCALIZADA
+     * @param garantia DESCRITA, SEM_DETALHE, SEM_GARANTIA_DECLARADA ou NAO_RECONHECIDA
      */
     record NotaServida(
             Integer numero,
@@ -354,14 +355,18 @@ class CreditoServido {
     }
 
     private NaDf naDf(Linha l, Fonte fonte, Map<String, List<ValorServido>> valores) {
-        var nota = new NotaServida(
-                l.notaTexto() == null ? null : l.numero(),
-                l.notaPagina() == null ? null : pagina(l.documentoId(), l.notaPagina()),
-                l.notaTexto(),
-                l.garantiaEstado(),
-                textos(l.garantias()),
-                l.emitidoEm(),
-                l.taxaAquisicao());
+        // Sem nota com o número (NOTA_NAO_LOCALIZADA), a ficha leva nota nula: um objeto com tudo nulo pareceria uma
+        // nota lida sem conteúdo. O banco garante que texto e página andam juntos.
+        var nota = l.notaTexto() == null
+                ? null
+                : new NotaServida(
+                        l.numero(),
+                        pagina(l.documentoId(), l.notaPagina()),
+                        l.notaTexto(),
+                        l.garantiaEstado(),
+                        textos(l.garantias()),
+                        l.emitidoEm(),
+                        l.taxaAquisicao());
         return new NaDf(
                 l.dataBase(),
                 fonte,

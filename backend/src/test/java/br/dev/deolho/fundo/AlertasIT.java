@@ -53,7 +53,11 @@ class AlertasIT {
             "103", pdf("COMUNICADO AO MERCADO", "Sem menção ao título vigiado."),
             "106", "<!DOCTYPE html><html>manutenção</html>".getBytes(StandardCharsets.UTF_8),
             "107", pdf("FATO RELEVANTE (reapresentação)", "Titulares do CRA099999ZZ, versão corrigida."),
-            "202", pdf("Relatório Gerencial", "Carteira: cra099999zz, devedora fictícia."));
+            "202", pdf("Relatório Gerencial", "Carteira: cra099999zz, devedora fictícia."),
+            "108", recurso("pdf-que-derruba-o-pdfbox.pdf"),
+            "109", new byte[0],
+            "110", pdf("COMUNICADO", "O banco recusa este; o CRA099999ZZ não chega a ser procurado."),
+            "111", pdf("FATO RELEVANTE", "Depois das falhas, o CRA099999ZZ é verificado."));
 
     /** A listagem do certificado muda no meio do teste (reapresentação); a do fundo é fixa. */
     private static final AtomicReference<String> LISTAGEM_CERTIFICADO = new AtomicReference<>();
@@ -148,6 +152,32 @@ class AlertasIT {
                 .containsEntry("cnpj", "22222222000191");
         assertThat(banco.queryForObject("select origem from alerta_documento where documento_id=101", String.class))
                 .isEqualTo("certificado:77");
+    }
+
+    @Test
+    void documentoQueFalhaNaLeituraOuNaGravacaoContaComoFalhaEOsSeguintesSaoVerificados() throws Exception {
+        LISTAGEM_CERTIFICADO.set(new String(recurso("listagem-certificado-com-falhas.json"), StandardCharsets.UTF_8));
+        // 110: uma restrição só para ele simula a gravação que o banco recusa (DataIntegrityViolationException)
+        banco.execute("alter table alerta_documento add constraint teste_recusa check (documento_id <> 110)");
+        try {
+            var r = verificador.verificar();
+            // 108 derruba o PDFBox (RuntimeException), 109 vem vazio, 110 o banco recusa: três falhas contadas, e o
+            // 111,
+            // depois deles na fila, é baixado e verificado. O 202 do fundo fica para depois (limite de 4 downloads).
+            assertThat(r).isEqualTo(new VerificadorDeAlertas.Resumo(2, 6, 5, 1, 0, 1, 3, 1, 1, 0));
+            assertThat(banco.queryForList("select documento_id from alerta_documento", Long.class))
+                    .containsExactly(111L);
+            for (var id : List.of("108", "109", "110", "111"))
+                assertThat(downloads(id)).as(id).isEqualTo(1);
+        } finally {
+            banco.execute("alter table alerta_documento drop constraint teste_recusa");
+        }
+        // na execução seguinte as três são tentadas de novo (nada foi gravado delas) e o 202 entra
+        FUNDOS_NET.pedidos.clear();
+        var segunda = verificador.verificar();
+        assertThat(segunda.falhas()).isEqualTo(2);
+        assertThat(segunda.baixados()).isEqualTo(2);
+        assertThat(downloads("108")).isEqualTo(1);
     }
 
     @Test

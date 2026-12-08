@@ -59,6 +59,23 @@ class ListaDeAcompanhamentoTest {
     }
 
     @Test
+    void criteriosNaOrdemDoArquivo() throws Exception {
+        // as duas ordens: um Set sem ordem definida devolve as duas iguais, e uma delas difere do arquivo
+        var inad = ListaDeAcompanhamento.Criterio.INADIMPLENCIA_DOCUMENTADA;
+        var venc = ListaDeAcompanhamento.Criterio.VENCIDO_SEM_LIQUIDACAO_CONFIRMADA;
+        var umaOrdem = ler(lista(CODIGO.replace(
+                "[\"INADIMPLENCIA_DOCUMENTADA\"]",
+                "[\"INADIMPLENCIA_DOCUMENTADA\", \"VENCIDO_SEM_LIQUIDACAO_CONFIRMADA\"]")));
+        var outra = ler(lista(CODIGO.replace(
+                "[\"INADIMPLENCIA_DOCUMENTADA\"]",
+                "[\"VENCIDO_SEM_LIQUIDACAO_CONFIRMADA\", \"INADIMPLENCIA_DOCUMENTADA\"]")));
+        assertThat(umaOrdem.codigos().getFirst().criterios()).containsExactly(inad, venc);
+        assertThat(outra.codigos().getFirst().criterios()).containsExactly(venc, inad);
+        assertThatThrownBy(() -> outra.codigos().getFirst().criterios().add(inad))
+                .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
     void origemCompartilhadaPorDoisCodigosEhListadaUmaVez() throws Exception {
         var lista = ler(lista(CODIGO, CODIGO.replace("CRA022007KK", "CRA023006BT")));
         var porOrigem = lista.porOrigem();

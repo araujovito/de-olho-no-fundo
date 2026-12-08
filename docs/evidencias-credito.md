@@ -126,7 +126,13 @@ As linhas 31 e 32 contam porque a célula de quatro linhas da Tecnomyl não pode
 - código legível e único por linha;
 - data em cada linha;
 - cada ano do cabeçalho igual à data-base ou ao comparativo;
-- soma das linhas mais a provisão igual ao total impresso, por tipo e exercício.
+- soma das linhas mais a provisão igual ao total impresso, por tabela e exercício (cada tabela com o próprio total;
+  a segunda tabela de um tipo é `total-cra-2-<data>`; a que continua na página seguinte sem Total é a mesma tabela);
+- tipo e número únicos por linha, nota e letra únicas por item de provisão e percentual de provisão entre 0 e 100%.
+  São as restrições do banco que a leitura pode violar: conferidas antes, viram recusa com o motivo.
+
+Se ainda assim o banco recusar a gravação de uma DF (uma restrição que o extrator não confere), a importação grava a
+recusa dela como a verificação bloqueante `gravacao-no-banco`, com o erro do banco, e segue com a próxima DF.
 
 Nota não localizada e provisão da tabela sem item de mesmo montante na nota ficam como informativas. A data-base vem
 do texto da DF ("Em 30 de junho de 2026 e 2025"), não de uma constante. Reimportar o mesmo arquivo com a mesma leitura
@@ -137,7 +143,8 @@ não grava nada (`IGUAL`). Uma leitura diferente, por exemplo depois de corrigir
 serve a ficha:
 
 - a linha de cada DF pelo código: vínculo `CONFIRMADO_POR_CODIGO`, com documento, página e retângulo;
-- a nota do título;
+- a nota do título, ou `null` quando a DF não tem nota com o número (a página mostra "Nota não localizada", que não
+  é nota sem garantia);
 - os itens de provisão que citam o código, com o subitem do código quando existe;
 - a posição da CDA, como **provável**;
 - a linha do relatório gerencial que a conciliação ligou a essa posição, também **provável**.

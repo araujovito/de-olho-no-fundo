@@ -11,7 +11,7 @@ import { consultar } from '../../api.mjs';
 import { brl, dia } from '../../dados.mjs';
 import { milhoes, pontos } from '../../devedores.mjs';
 import { codigoValido, fatos, fichaValida, historico, hojeEmBrasilia, inadimplencia, instrumento, liquidacao,
-  montarFicha, normalizarCodigo, provisaoAtribuivel, vencimento } from '../../ficha-credito.mjs';
+  montarFicha, normalizarCodigo, NOTA_NAO_LOCALIZADA, provisaoAtribuivel, vencimento } from '../../ficha-credito.mjs';
 import { metadados } from '../../metadados.mjs';
 import { alertasDoCodigo } from '../../alertas.mjs';
 
@@ -132,10 +132,12 @@ export default async function FichaDeCredito({ params }) {
           <td><Fonte f={daDf}>DF de {dia(linha.dataBase)}, linha {linha.numero}</Fonte></td></tr>
         {comp && <tr><th scope="row">Devedora na emissora</th><td>{comp.devedoraAtual.texto}</td>
           <td><Fonte f={comp.devedoraAtual}>{comp.devedoraAtual.documento}, {dia(comp.devedoraAtual.data)}</Fonte></td></tr>}
-        <tr><th scope="row">Garantias</th><td>{!nota ? 'Não informado'
+        <tr><th scope="row">Garantias</th><td>{!nota ? NOTA_NAO_LOCALIZADA
           : nota.garantias.length ? nota.garantias.join(' · ') : garantias[nota.garantia] ?? 'Não informado'}</td>
-          <td>{nota ? <Fonte f={nota}>DF, nota {nota.numero}, p. {nota.origem.pagina}</Fonte> : 'Nota com o mesmo número não localizada'}</td></tr>
-        <tr><th scope="row">Emitido em · taxa de aquisição</th><td>{dia(nota?.emitidoEm)} · {nota?.taxaAquisicao ?? 'Não informado'}</td>
+          <td>{nota ? <Fonte f={nota}>DF, nota {nota.numero}, p. {nota.origem.pagina}</Fonte>
+            : <>DF de {dia(linha.dataBase)}: nenhuma nota com o número {linha.numero}</>}</td></tr>
+        <tr><th scope="row">Emitido em · taxa de aquisição</th><td>{nota ? dia(nota.emitidoEm) + ' · ' + (nota.taxaAquisicao ?? 'Não informado')
+          : NOTA_NAO_LOCALIZADA}</td>
           <td>{nota ? <Fonte f={nota}>DF, nota {nota.numero}</Fonte> : 'Não informado'}</td></tr>
         <tr><th scope="row">Valor na data-base</th><td>{Number.isFinite(linha.valor) ? brl.format(linha.valor)
           : linha.impresso === '-' ? '"-" na DF' : 'Não informado'} <small>(R$ mil na fonte: {linha.impresso ?? 'não informado'}; bruto, a provisão é linha separada)</small></td>

@@ -23,6 +23,7 @@ import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.*;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -192,6 +193,33 @@ class DemonstracoesFinanceirasImportadas {
                 informativas.isEmpty()
                         ? "todas as verificações aprovadas"
                         : "divergências informativas " + informativas);
+    }
+
+    /**
+     * Último recurso quando o banco recusa a gravação de uma DF que passou nas verificações (uma restrição que o
+     * extrator ainda não confere). A transação de {@link #processar} já foi desfeita; esta grava, numa transação nova, a
+     * recusa com o erro do banco como verificação bloqueante, para que a DF apareça como recusada (e não suma) e a
+     * importação siga com a próxima.
+     */
+    @Transactional
+    public Processamento recusarPorFalhaNoBanco(long documentoId, Instant agora, DataAccessException erro) {
+        var causa = erro.getMostSpecificCause().getMessage();
+        var detalhe = "o banco recusou a gravação: "
+                + (causa == null ? erro.getClass().getSimpleName() : causa);
+        banco.update("delete from verificacao_documento where documento_id=?", documentoId);
+        banco.update(
+                """
+                insert into verificacao_documento(documento_id,regra,gravidade,aprovada,detalhe,verificado_em)
+                values (?,?,?,?,?,?)
+                """,
+                documentoId,
+                "gravacao-no-banco",
+                Verificacao.Gravidade.BLOQUEANTE.name(),
+                false,
+                detalhe,
+                OffsetDateTime.ofInstant(agora, ZoneOffset.UTC));
+        apagar(documentoId);
+        return new Processamento(documentoId, null, Situacao.RECUSADO, 0, 0, "gravacao-no-banco (" + detalhe + ")");
     }
 
     private void apagar(long documentoId) {

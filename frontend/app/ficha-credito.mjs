@@ -61,12 +61,18 @@ export const codigoValido = codigo => CODIGO.test(normalizarCodigo(codigo));
 const data = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const pagina = o => o && Number.isInteger(o.documentoId) && Number.isInteger(o.pagina);
 
+/**
+ * A nota do título, ou null quando a DF não tem nota com o número. A API manda null nesse caso; uma resposta antiga
+ * mandava um objeto com origem e texto nulos (garantia NOTA_NAO_LOCALIZADA), que também é "nota não localizada".
+ */
+const notaLocalizada = n => n?.origem ? n : null;
+
 /** A resposta de /api/credito/{codigo} tem o que a página mostra (cada linha da DF com documento e página). */
 export function fichaValida(f) {
   return !!f && CODIGO.test(f.codigo ?? '') && Array.isArray(f.demonstracoes) && f.demonstracoes.length > 0
     && Array.isArray(f.provisoes) && Array.isArray(f.cda) && Array.isArray(f.relatorio)
     && f.demonstracoes.every(d => data(d.dataBase) && pagina(d.origem) && Array.isArray(d.valores)
-      && (d.nota === null || pagina(d.nota.origem)))
+      && (!notaLocalizada(d.nota) || pagina(d.nota.origem) && Array.isArray(d.nota.garantias)))
     && f.provisoes.every(p => data(p.dataBase) && pagina(p.origem) && Array.isArray(p.codigosCitados));
 }
 
@@ -74,6 +80,23 @@ export function fichaValida(f) {
 export function listaValida(l) {
   return !!l && Array.isArray(l.demonstracoes) && Array.isArray(l.titulos)
     && l.titulos.every(t => CODIGO.test(t.codigo ?? '') && data(t.dataBase) && Number.isInteger(t.documentoId));
+}
+
+/**
+ * Para onde a consulta da carteira leva quem quer a ficha de um código. resposta: a de consultar('/api/credito').
+ * A ficha só existe para código que uma DF importada traz; sem a DF ela é 404. Então o link para /credito/{codigo}
+ * aparece só quando a lista confirma o código. Sem confirmação, o link vai para a lista, com o motivo:
+ *   - FICHA: a lista traz o código;
+ *   - SEM_FICHA: a lista respondeu e não traz o código (DF não importada ou código fora dela);
+ *   - NAO_CONFIRMADA: a lista não pôde ser consultada (sem API, erro ou resposta fora do formato).
+ */
+export function linkDaFicha(codigo, resposta) {
+  const lista = resposta?.modo === 'api' && listaValida(resposta.dados) ? resposta.dados
+    : resposta?.modo === 'ausente' ? { titulos: [] } : null;
+  if (!lista) return { estado: 'NAO_CONFIRMADA', href: '/credito' };
+  return lista.titulos.some(t => t.codigo === codigo)
+    ? { estado: 'FICHA', href: '/credito/' + codigo }
+    : { estado: 'SEM_FICHA', href: '/credito' };
 }
 
 /** Ficha da página: a resposta da API, as DFs da mais recente para a mais antiga, e o complemento do código. */
@@ -85,15 +108,21 @@ export function montarFicha(api) {
 const linkDe = o => o?.documentoId ? fonte(o.documentoId, o.pagina) : null;
 const nomeDf = d => 'DF de ' + d.dataBase.split('-').reverse().join('/');
 
-/** Instrumento como a DF mais recente o registra, com a nota de mesmo número. */
+export const NOTA_NAO_LOCALIZADA = 'Nota não localizada';
+
+/**
+ * Instrumento como a DF mais recente o registra, com a nota de mesmo número. nota null = a DF não tem nota com esse
+ * número ("nota não localizada"), o que não é nota sem garantia.
+ */
 export function instrumento(ficha) {
   const df = ficha.demonstracoes[0] ?? null;
   if (!df) return { linha: null, nota: null };
   const atual = df.valores.find(v => v.exercicio === df.dataBase) ?? null;
+  const nota = notaLocalizada(df.nota);
   return {
     linha: { ...df, valor: Number.isFinite(atual?.valor) ? atual.valor : null, impresso: atual?.impresso ?? null,
       fonte: linkDe(df.origem), documentoId: df.origem.documentoId },
-    nota: df.nota ? { ...df.nota, fonte: linkDe(df.nota.origem) } : null,
+    nota: nota ? { ...nota, fonte: linkDe(nota.origem) } : null,
   };
 }
 

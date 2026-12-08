@@ -412,8 +412,14 @@ Com ele ligado, cada push no `main` que passa na CI ("Testes e build") é public
      `/root/fundos-<data>-antes-deploy-<sha>.dump` (guarda os três últimos desse tipo);
    - roda `docker compose up -d --build --wait` só nos serviços afetados e `docker image prune -f`. O build vai para
      `/var/log/deolhofundo-deploy/`, porque o log do Actions deste repositório é público.
+   O comando tem `executionTimeout` de 40 minutos (quatro vezes a pior subida vista) e o script espera até 45, para
+   receber sempre um status final; os dois cabem no limite de 60 minutos do job e na credencial de uma hora do OIDC. Se
+   ainda assim não houver status final, termina com erro dizendo "tempo esgotado, comando ainda em andamento", sem
+   invalidar nem reverter nada: o deploy pode estar terminando, e o resultado se confere pelo Session Manager.
 4. Com o comando em `Success`, invalida `/*` no CloudFront, espera a invalidação e testa HTTP 200 em `/`, `/sobre` e
-   `/credito/CRA022007KK`.
+   `/credito`. São páginas que respondem 200 com o banco vazio: a ficha `/credito/<código>` é 404 até a DF ser
+   importada (passo manual acima), e um deploy correto não pode ser revertido por falta de carga. A conferência da
+   ficha fica no passo da importação da DF.
 
 Disparo manual: aba Actions, "Deploy na AWS", "Run workflow" no `main`, com um SHA opcional (exige CI verde nele). Da
 máquina do dono, o mesmo script: `scripts/deploy-ssm.sh --profile deolho deploy <sha de 40 caracteres>`.

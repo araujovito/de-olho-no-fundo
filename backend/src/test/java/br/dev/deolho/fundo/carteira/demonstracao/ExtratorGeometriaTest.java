@@ -131,9 +131,37 @@ class ExtratorGeometriaTest {
     }
 
     private static List<PalavraPdf> titulo(float base, String n, String codigo, String venc, String... valores) {
+        return titulo("CRA", base, n, codigo, venc, valores);
+    }
+
+    /** O cabeçalho da tabela na altura {@code base}, com as mesmas colunas do de {@link #df}. */
+    private static List<PalavraPdf> cabecalho(float base) {
+        var p = new ArrayList<PalavraPdf>();
+        float y0 = base - F;
+        p.add(new PalavraPdf("Título", 1, 0, 30, 55, y0, base, F));
+        p.add(new PalavraPdf("Emissor", 1, 0, 100, 135, y0, base, F));
+        p.add(new PalavraPdf("Rating", 1, 0, 170, 200, y0, base, F));
+        p.add(new PalavraPdf("Devedor", 1, 0, 230, 265, y0, base, F));
+        p.add(new PalavraPdf("Código", 1, 0, 300, 330, y0, base, F));
+        p.add(new PalavraPdf("Vencimento", 1, 0, 360, 410, y0, base, F));
+        p.add(new PalavraPdf("2026", 1, 0, 460, 480, y0, base, F));
+        p.add(new PalavraPdf("2025", 1, 0, 520, 540, y0, base, F));
+        return p;
+    }
+
+    /** Linha "Total" com os valores alinhados à direita das colunas 2026 e 2025. */
+    private static List<PalavraPdf> total(float base, String v2026, String v2025) {
+        var l = new ArrayList<>(linha(1, base, 30, "Total"));
+        l.add(new PalavraPdf(v2026, 1, 0, 480 - 5 * v2026.length(), 480, base - F, base, F));
+        l.add(new PalavraPdf(v2025, 1, 0, 540 - 5 * v2025.length(), 540, base - F, base, F));
+        return l;
+    }
+
+    private static List<PalavraPdf> titulo(
+            String tipo, float base, String n, String codigo, String venc, String... valores) {
         var l = new ArrayList<PalavraPdf>();
         l.add(em(1, base, 20, n));
-        l.add(em(1, base, 42, "CRA"));
+        l.add(em(1, base, 42, tipo));
         l.add(em(1, base, 117, "Emissora"));
         l.add(em(1, base, 247, "Devedora"));
         l.add(em(1, base, 312, codigo));
@@ -231,6 +259,158 @@ class ExtratorGeometriaTest {
         assertThat(df.verificacoes())
                 .filteredOn(x -> x.regra().startsWith("total-"))
                 .hasSize(1);
+    }
+
+    @Test
+    void totalDeUmaTabelaSemRodapeNaoLevaOTotalDaTabelaSeguinte() {
+        // CPR fechando em Total, sem "(*)", e logo abaixo, na mesma página, a tabela de CRA com o total dela
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo("CPR", 70, "1", "CPR0000001A", "01/01/2030", "10", "20"),
+                        total(80, "10", "20"),
+                        cabecalho(100),
+                        titulo(110, "2", "CRA0000002A", "01/01/2031", "300", "400"),
+                        titulo(120, "3", "CRA0000003A", "01/01/2032", "5", "6"),
+                        total(130, "305", "406"))));
+        assertThat(df.titulos()).extracting(t -> t.tipo().name()).containsExactly("CPR", "CRA", "CRA");
+        assertThat(regra(df, "total-cpr-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 10 = 10; total impresso 10 (R$ mil)");
+        assertThat(regra(df, "total-cpr-2025-06-30").detalhe())
+                .isEqualTo("soma das linhas 20 = 20; total impresso 20 (R$ mil)");
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 305 = 305; total impresso 305 (R$ mil)");
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+    }
+
+    @Test
+    void duasTabelasDoMesmoTipoConferemCadaUmaComOProprioTotal() {
+        // duas tabelas de CRA (por exemplo, em notas diferentes), cada uma com o seu Total
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"),
+                        linha(1, 80, 30, "Provisão para perdas"),
+                        List.of(new PalavraPdf("(4)", 1, 0, 465, 480, 72, 80, F)),
+                        total(90, "6", "20"),
+                        cabecalho(110),
+                        titulo(120, "2", "CRA0000002A", "01/01/2031", "300", "400"),
+                        titulo(130, "3", "CRA0000003A", "01/01/2032", "5", "6"),
+                        total(140, "305", "406"))));
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 10 + provisão -4 = 6; total impresso 6 (R$ mil)");
+        assertThat(regra(df, "total-cra-2025-06-30").detalhe())
+                .isEqualTo("soma das linhas 20 = 20; total impresso 20 (R$ mil)");
+        // a provisão da primeira tabela não entra na conta da segunda
+        assertThat(regra(df, "total-cra-2-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 305 = 305; total impresso 305 (R$ mil)");
+        assertThat(regra(df, "total-cra-2-2025-06-30").aprovada()).isTrue();
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+        assertThat(regra(df, "provisao-da-tabela-na-nota").detalhe())
+                .isEqualTo("provisão da tabela sem item de mesmo montante na nota: [CRA -4]");
+    }
+
+    @Test
+    void tabelaQueContinuaSemTotalEhUmaSoComATabelaQueFecha() {
+        // a primeira parte não tem Total: o da segunda parte soma as duas (como a tabela de CRA da DF oficial)
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"),
+                        cabecalho(90),
+                        titulo(100, "2", "CRA0000002A", "01/01/2031", "300", "400"),
+                        total(110, "310", "420"),
+                        cabecalho(130),
+                        titulo("CPR", 140, "1", "CPR0000003A", "01/01/2032", "5", "6"),
+                        cabecalho(160),
+                        titulo(170, "3", "CRA0000004A", "01/01/2033", "7", "8"),
+                        total(180, "7", "8"))));
+        assertThat(regra(df, "total-cra-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 310 = 310; total impresso 310 (R$ mil)");
+        // o CPR sem Total não é conferido, e o CRA depois dele é outra tabela, com o próprio total
+        assertThat(df.verificacoes()).noneMatch(v -> v.regra().startsWith("total-cpr"));
+        assertThat(regra(df, "total-cra-2-2026-06-30").detalhe())
+                .isEqualTo("soma das linhas 7 = 7; total impresso 7 (R$ mil)");
+        assertThat(df.verificacoes()).noneMatch(Verificacao::bloqueia);
+    }
+
+    @Test
+    void fechamentoParaNoPrimeiroTotalNoCabecalhoNoRodapeOuNaPagina() {
+        var corpo = new ArrayList<Linha>();
+        corpo.add(new Linha(1, 10, linha(1, 10, 30, "Provisão para perdas")));
+        corpo.add(new Linha(1, 20, linha(1, 20, 30, "Total 1")));
+        corpo.add(new Linha(1, 30, linha(1, 30, 30, "Total 2")));
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(corpo, 0, 1))
+                .isEqualTo(2);
+        var cabecalho = new ArrayList<Linha>(List.of(corpo.getFirst()));
+        cabecalho.add(new Linha(1, 20, linha(1, 20, 30, "Título Emissor Devedor Vencimento")));
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(cabecalho, 0, 1))
+                .isEqualTo(1);
+        var rodape = new ArrayList<Linha>(List.of(corpo.getFirst()));
+        rodape.add(new Linha(1, 20, linha(1, 20, 30, "(*) nota")));
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(rodape, 0, 1))
+                .isEqualTo(1);
+        var outraPagina = new ArrayList<Linha>(List.of(corpo.getFirst()));
+        outraPagina.add(new Linha(2, 20, linha(2, 20, 30, "Total 3")));
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(outraPagina, 0, 1))
+                .isEqualTo(1);
+        assertThat(ExtratorDemonstracaoFinanceira.Tabelas.fechamento(corpo, 3, 1))
+                .isEqualTo(3);
+    }
+
+    @Test
+    void numeroRepetidoNoMesmoTipoRecusa() {
+        // duas linhas "1" de CRA: a chave (tipo, número) de df_titulo não aceitaria as duas
+        var df = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(
+                        titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"),
+                        titulo(80, "1", "CRA0000002A", "01/01/2031", "1", "2"),
+                        titulo("CPR", 90, "1", "CPR0000003A", "01/01/2032", "3", "4"))));
+        var v = regra(df, "numero-unico-por-tipo");
+        assertThat(v.bloqueia()).isTrue();
+        assertThat(v.detalhe()).isEqualTo("repetidos: [CRA 1]");
+        var ok = new ExtratorDemonstracaoFinanceira()
+                .extrair(df(List.of(titulo(70, "1", "CRA0000001A", "01/01/2030", "10", "20"))));
+        assertThat(regra(ok, "numero-unico-por-tipo").aprovada()).isTrue();
+        assertThat(regra(ok, "numero-unico-por-tipo").detalhe()).isEqualTo("um número por linha em cada tipo");
+    }
+
+    private static List<DemonstracaoFinanceira.Provisao> provisoes(String... linhas) {
+        var p = new ArrayList<PalavraPdf>();
+        p.addAll(linha(1, 10, 10, "21. Informações adicionais"));
+        for (int i = 0; i < linhas.length; i++) p.addAll(linha(1, 20 + 10 * i, 10, linhas[i]));
+        return ExtratorDemonstracaoFinanceira.provisoes(ExtratorDemonstracaoFinanceira.linhas(p));
+    }
+
+    @Test
+    void percentualForaDeZeroACemRecusa() {
+        var fora = provisoes(
+                "a) Provisão para perdas no montante de R$ (10), provisão de 150%",
+                "b) Provisão para perdas no montante de R$ (20) dos CRAs:",
+                "b.1) CRA0000001A - provisão de 0%",
+                "b.2) CRA0000002A - provisão de 100%");
+        var v = ExtratorDemonstracaoFinanceira.percentuaisNaFaixa(fora);
+        assertThat(v.bloqueia()).isTrue();
+        assertThat(v.detalhe()).isEqualTo("fora de (0, 100]: [21(a): provisão de 150%, b.1: provisão de 0%]");
+        var dentro = provisoes(
+                "a) Provisão para perdas no montante de R$ (10), provisão de 100%",
+                "b) Provisão para perdas no montante de R$ (20), provisão de 0,5%",
+                "c) Provisão para perdas no montante de R$ (30) sem percentual");
+        assertThat(ExtratorDemonstracaoFinanceira.percentuaisNaFaixa(dentro).aprovada())
+                .isTrue();
+        assertThat(ExtratorDemonstracaoFinanceira.percentuaisNaFaixa(dentro).detalhe())
+                .isEqualTo("todo percentual impresso entre 0 e 100%");
+    }
+
+    @Test
+    void itemDeProvisaoRepetidoNaMesmaNotaRecusa() {
+        var repetido = provisoes(
+                "a) Provisão para perdas no montante de R$ (10)",
+                "a) Provisão para perdas no montante de R$ (20)",
+                "b) Provisão para perdas no montante de R$ (30)");
+        var v = ExtratorDemonstracaoFinanceira.itemDeProvisaoUnico(repetido);
+        assertThat(v.bloqueia()).isTrue();
+        assertThat(v.detalhe()).isEqualTo("repetidos: [21(a)]");
+        var unico = ExtratorDemonstracaoFinanceira.itemDeProvisaoUnico(repetido.subList(1, 3));
+        assertThat(unico.aprovada()).isTrue();
+        assertThat(unico.detalhe()).isEqualTo("uma letra por item em cada nota");
     }
 
     @Test

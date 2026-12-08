@@ -15,8 +15,9 @@ import org.springframework.stereotype.Service;
  * documento e código, se o código aparece e onde.
  *
  * <p>O ritmo é o do {@link ClienteFundosNet} (uma chamada por vez, intervalo mínimo, espera crescente nas falhas),
- * mais um teto de downloads por execução. Cada documento é gravado na sua própria transação: um download que falha
- * não desfaz os anteriores e é tentado de novo na execução seguinte.
+ * mais um teto de downloads por execução. Cada documento é gravado na sua própria transação: um download, uma leitura
+ * ou uma gravação que falha conta em {@link Resumo#falhas()}, não desfaz os anteriores, não impede os seguintes e é
+ * tentado de novo na execução seguinte.
  *
  * <p>Não interpreta o documento: registra que o código foi citado, com o trecho literal. Se o trecho fala de
  * pagamento, atraso ou liquidação é leitura de quem abre o documento.
@@ -46,7 +47,8 @@ public class VerificadorDeAlertas {
      * @param baixados          documentos baixados nesta execução
      * @param doCache           documentos verificados a partir do texto já guardado, sem download
      * @param adiados           pendentes deixados para a próxima execução por causa do limite de downloads
-     * @param falhas            listagens ou downloads que falharam (o motivo vai para o log)
+     * @param falhas            listagens ou documentos (download, leitura ou gravação) que falharam; o motivo vai
+     *                          para o log
      * @param verificacoes      pares (documento, código) gravados nesta execução
      * @param alertasNovos      desses pares, quantos têm o código citado
      * @param statusAtualizados documentos já guardados cuja versão ou status mudou na listagem
@@ -92,47 +94,50 @@ public class VerificadorDeAlertas {
             pendentes += fila.size();
             for (var p : fila) {
                 var id = p.documento().id();
-                var texto = gravados.texto(id);
-                if (texto.isPresent()) {
-                    doCache++;
-                } else if (downloads >= limiteDownloads) {
-                    adiados++;
-                    continue;
-                } else {
-                    downloads++;
-                    try {
+                // Cada documento falha sozinho e é tentado de novo na próxima execução. Além do download (IOException;
+                // arquivo vazio inclusive, recusado pelo ClienteFundosNet), a leitura de um PDF malformado pode lançar
+                // RuntimeException de dentro do PDFBox, e a gravação, DataAccessException: nenhuma delas pode parar os
+                // documentos seguintes nem impedir o resumo da execução.
+                try {
+                    var texto = gravados.texto(id);
+                    if (texto.isPresent()) {
+                        doCache++;
+                    } else if (downloads >= limiteDownloads) {
+                        adiados++;
+                        continue;
+                    } else {
+                        downloads++;
                         var arquivo = cliente.baixar(id);
                         var extraido = TextoDoDocumento.extrair(arquivo.conteudo(), arquivo.formato());
                         gravados.gravarDocumento(origem, p.documento(), arquivo, extraido);
                         texto = Optional.of(extraido);
                         baixados++;
-                    } catch (IOException e) {
-                        falhas++;
-                        log.error(
-                                "Alertas: documento {} ({}, {}) não verificado: {}",
-                                id,
-                                p.documento().categoria(),
-                                origem.fundosNet().chave(),
-                                e.getMessage());
-                        continue;
                     }
-                }
-                for (var codigo : p.codigos()) {
-                    var ocorrencia = BuscaDeCodigo.procurar(texto.get(), codigo);
-                    if (!gravados.gravarVerificacao(id, codigo, ocorrencia, Instant.now())) continue;
-                    verificacoes++;
-                    if (ocorrencia.isPresent()) {
-                        alertasNovos++;
-                        log.info(
-                                "Alertas: documento {} ({} {}, entregue {}) cita {} {} vez(es): {}",
-                                id,
-                                p.documento().categoria(),
-                                p.documento().tipo(),
-                                p.documento().dataEntrega(),
-                                codigo,
-                                ocorrencia.get().ocorrencias(),
-                                ocorrencia.get().trecho());
+                    for (var codigo : p.codigos()) {
+                        var ocorrencia = BuscaDeCodigo.procurar(texto.get(), codigo);
+                        if (!gravados.gravarVerificacao(id, codigo, ocorrencia, Instant.now())) continue;
+                        verificacoes++;
+                        if (ocorrencia.isPresent()) {
+                            alertasNovos++;
+                            log.info(
+                                    "Alertas: documento {} ({} {}, entregue {}) cita {} {} vez(es): {}",
+                                    id,
+                                    p.documento().categoria(),
+                                    p.documento().tipo(),
+                                    p.documento().dataEntrega(),
+                                    codigo,
+                                    ocorrencia.get().ocorrencias(),
+                                    ocorrencia.get().trecho());
+                        }
                     }
+                } catch (IOException | RuntimeException e) {
+                    falhas++;
+                    log.error(
+                            "Alertas: documento {} ({}, {}) não verificado: {}",
+                            id,
+                            p.documento().categoria(),
+                            origem.fundosNet().chave(),
+                            e instanceof IOException ? e.getMessage() : e.toString());
                 }
             }
         }
