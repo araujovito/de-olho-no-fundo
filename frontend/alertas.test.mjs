@@ -68,8 +68,11 @@ test('datas da API viram o dia de Brasília', () => {
 });
 
 test('nenhum texto da seção interpreta o documento como pagamento ou inadimplência', () => {
-  const pagina = readFileSync(new URL('./app/credito/[codigo]/page.jsx', import.meta.url), 'utf8');
-  const secao = pagina.slice(pagina.indexOf('function SecaoAlertas'), pagina.indexOf('export default'));
+  // A seção mudou para app/credito/pecas.jsx, usada pela ficha padrão e pelas direções da rodada 2 (app/ousado).
+  const pagina = readFileSync(new URL('./app/credito/pecas.jsx', import.meta.url), 'utf8');
+  const inicio = pagina.indexOf('function SecaoAlertas');
+  assert.ok(inicio >= 0, 'SecaoAlertas em app/credito/pecas.jsx');
+  const secao = pagina.slice(inicio, pagina.indexOf('export function SecaoHistorico'));
   assert.match(secao, /Documento novo cita o código/);
   assert.doesNotMatch(secao, /\b(pag[oa]u|inadimpl|default|calote|quitad)/i);
 });
