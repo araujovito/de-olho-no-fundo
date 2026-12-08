@@ -26,8 +26,8 @@ export function CreditoZ({ ficha, linha, nota, comp, venc, inad, liq, prov, regi
     <header className="z-titulo">
       <h1>{ficha.codigo} <span>ficha de crédito · RURA11</span></h1>
       <p className="z-lede">{ficha.tipo}{GLOSSARIO[ficha.tipo] ? ' (' + GLOSSARIO[ficha.tipo].curta + ')' : ''} da carteira do RURA11.
-        A demonstração financeira identifica a devedora como {linha.devedor ?? 'não informada'}.</p>
-      <p className="z-texto">A ficha junta três fontes: a DF (demonstrações financeiras), a CDA (carteira declarada a cada
+        A demonstração financeira identifica a devedora como {linha.devedor ?? 'não informada'}{/\.$/.test(linha.devedor ?? '') ? '' : '.'}</p>
+      <p className="z-como-ler">A ficha junta três fontes: a DF (demonstrações financeiras), a CDA (carteira declarada a cada
         trimestre) e o Relatório Gerencial (relatório mensal da gestora). A conciliação é a ligação de cada linha do
         relatório a uma posição da CDA. Data-base é o dia a que os números se referem; competência, o mês a que se referem.
         A emissora é a securitizadora, empresa que emite o título; o CNPJ é o número de registro na Receita Federal.
@@ -37,7 +37,7 @@ export function CreditoZ({ ficha, linha, nota, comp, venc, inad, liq, prov, regi
         por código na carteira</a>{chave && <> · <a href={'/devedor/' + chave}>Linha do tempo no relatório gerencial</a></>}</p>
     </header>
 
-    <Secao id="informacoes" titulo="Informações gerais" canto={'data-base ' + dia(linha.dataBase)} className="z-painel">
+    <Secao id="informacoes" titulo="Informações gerais" canto={'data-base ' + dia(linha.dataBase)}>
       <dl className="z-pares">
         <div><dt>Valor na data-base</dt><dd><Q href={linha.fonte} rotulo={`${valor}: abrir a ${df}, página ${linha.origem.pagina}`}>{valor}</Q>
           <small>R$ mil na fonte: {linha.impresso ?? 'não informado'}; bruto, a provisão é linha separada</small></dd></div>
@@ -59,7 +59,7 @@ export function CreditoZ({ ficha, linha, nota, comp, venc, inad, liq, prov, regi
     <Secao id="situacao" titulo="Situação de crédito" canto={df}>
       <p className="z-texto">Quatro registros separados. Um não é deduzido do outro: vencer não é pagar nem deixar de pagar,
         e provisão não é inadimplência.</p>
-      <TabelaDados rotulo="Situação de crédito por registro" densa>
+      <div className="z-quebra"><TabelaDados rotulo="Situação de crédito por registro">
         <thead><tr><th scope="col">Registro</th><th scope="col">Situação</th><th scope="col">O que o documento diz</th><th scope="col">Documento</th></tr></thead>
         <tbody>
           <tr><th scope="row">Inadimplência</th><td><Sit nivel={inad.estado === 'DOCUMENTADA' ? 'alerta' : 'vazio'}>{inad.rotulo}</Sit></td>
@@ -79,9 +79,10 @@ export function CreditoZ({ ficha, linha, nota, comp, venc, inad, liq, prov, regi
               {prov.percentual !== null && prov.percentual !== undefined && <> Percentual impresso na nota: {porCento(prov.percentual)} («{prov.percentualImpresso}»), sem valor calculado aqui.</>}</td>
             <td>{prov.nota ? <Doc f={prov.nota}>DF de {dia(prov.nota.dataBase)}, {prov.nota.item}</Doc> : 'Não informado'}</td></tr>
         </tbody>
-      </TabelaDados>
-      <p className="z-legenda z-chave-selos"><span className="zs zs-alerta">alerta</span> um documento afirma um fato de crédito ·{' '}
-        <span className="zs zs-acompanhar">acompanhar</span> processo em curso · <span className="zs zs-registro">registro</span> contábil ou de calendário</p>
+      </TabelaDados></div>
+      <p className="z-legenda z-chave-selos"><span><span className="zs zs-alerta">alerta</span>: um documento afirma um fato de crédito</span>
+        <span><span className="zs zs-acompanhar">acompanhar</span>: processo em curso</span>
+        <span><span className="zs zs-registro">registro</span>: contábil ou de calendário</span></p>
     </Secao>
 
     {registrados.length > 0 && <Secao id="fatos" titulo="Fatos registrados">
