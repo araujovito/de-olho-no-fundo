@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,8 +22,9 @@ import org.springframework.stereotype.Component;
  * relê só as DFs já guardadas no banco. Não vai ao Fundos.NET.
  *
  * <p>Rodar de novo é seguro: nada é gravado em dobro. Termina com erro, depois de processar todas, se alguma DF foi
- * recusada: a recusa quer dizer que a leitura não fecha com o próprio documento, e alguém precisa olhar. Um erro do
- * banco ao gravar uma DF também vira recusa registrada dela, e as seguintes são processadas.
+ * recusada: a recusa quer dizer que a leitura não fecha com o próprio documento, e alguém precisa olhar. Uma
+ * restrição do banco violada ao gravar uma DF também vira recusa registrada dela, e as seguintes são processadas; um
+ * erro transitório do banco interrompe o comando sem tocar no que já estava gravado.
  */
 @Component
 @ConditionalOnProperty(name = "fundo.importar-df", havingValue = "true")
@@ -48,8 +49,11 @@ class ImportarDemonstracaoFinanceira implements ApplicationRunner {
             DemonstracoesFinanceirasImportadas.Processamento p;
             try {
                 p = dfs.processar(id, agora);
-            } catch (DataAccessException e) {
-                // Uma DF que o banco recusa não pode parar as outras: a recusa fica gravada e a importação segue
+            } catch (DataIntegrityViolationException e) {
+                // Uma DF que o banco recusa não pode parar as outras: a recusa fica gravada e a importação segue. Só
+                // violação de restrição: é a DF que não cabe no banco, e tentar de novo dá o mesmo erro. Erro
+                // transitório (lock, deadlock, timeout, conexão) sobe e para o comando: a DF já importada fica como
+                // está, porque registrar a recusa apagaria as linhas dela por um problema que não é do documento.
                 log.error("DF {}: o banco recusou a gravação", id, e);
                 p = dfs.recusarPorFalhaNoBanco(id, agora, e);
             }

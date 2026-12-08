@@ -197,7 +197,8 @@ class DemonstracoesFinanceirasImportadas {
 
     /**
      * Último recurso quando o banco recusa a gravação de uma DF que passou nas verificações (uma restrição que o
-     * extrator ainda não confere). A transação de {@link #processar} já foi desfeita; esta grava, numa transação nova, a
+     * extrator ainda não confere). Só para violação de restrição: apaga as linhas da DF, então não serve para erro
+     * transitório. A transação de {@link #processar} já foi desfeita; esta grava, numa transação nova, a
      * recusa com o erro do banco como verificação bloqueante, para que a DF apareça como recusada (e não suma) e a
      * importação siga com a próxima.
      */

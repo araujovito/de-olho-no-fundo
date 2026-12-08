@@ -9,15 +9,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import br.dev.deolho.fundo.carteira.demonstracao.DfDeTeste;
 import br.dev.deolho.fundo.fundosnet.ArquivosFundosNet;
+import com.zaxxer.hikari.HikariDataSource;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.time.Instant;
 import java.util.List;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -52,6 +56,9 @@ class CreditoApiIT {
 
     @Autowired
     JdbcTemplate banco;
+
+    @Autowired
+    DataSource fonte;
 
     @Autowired
     DemonstracoesFinanceirasImportadas dfs;
@@ -253,6 +260,52 @@ class CreditoApiIT {
             banco.execute("alter table df_titulo drop constraint teste_recusa");
             esquecer(falha);
             esquecer(seguinte);
+        }
+    }
+
+    @Test
+    void erroTransitorioDoBancoNaoApagaADfJaImportada(@TempDir Path outra) throws Exception {
+        long id = 1_400_003L;
+        var pool = fonte.unwrap(HikariDataSource.class).getHikariPoolMXBean();
+        var base = POSTGRES.getDatabaseName();
+        try {
+            escrever(outra, id, new DfDeTeste().bytes(), null);
+            dfs.guardarDoDiretorio(outra, InformeCvm.CNPJ);
+            assertThat(dfs.processar(id, Instant.parse("2026-12-07T15:00:00Z")).situacao())
+                    .isEqualTo(DemonstracoesFinanceirasImportadas.Situacao.NOVO);
+            // leitura gravada diferente: a próxima importação vai até a gravação
+            banco.update(
+                    "update demonstracao_financeira set extracao_sha256=? where documento_id=?", "0".repeat(64), id);
+            // erro transitório: outra conexão segura a linha do documento e o lock_timeout estoura no "for update"
+            // (o Spring não classifica o 55P03 do PostgreSQL: sai como UncategorizedSQLException, ainda uma
+            // DataAccessException; por isso pegar DataAccessException inteira apagava a DF)
+            banco.execute("alter database " + base + " set lock_timeout = '300ms'");
+            pool.softEvictConnections();
+            try (var outraConexao = DriverManager.getConnection(
+                    POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())) {
+                outraConexao.setAutoCommit(false);
+                try (var trava = outraConexao.prepareStatement(
+                        "select id from documento_fundosnet where id=? for no key update")) {
+                    trava.setLong(1, id);
+                    trava.executeQuery().close();
+                }
+                assertThatThrownBy(() -> new ImportarDemonstracaoFinanceira(dfs, "").run(null))
+                        .isInstanceOf(DataAccessException.class)
+                        .hasMessageContaining("lock timeout");
+                outraConexao.rollback();
+            }
+            // a DF importada antes continua inteira, sem recusa registrada
+            assertThat(banco.queryForObject("select count(*) from df_titulo where documento_id=?", Long.class, id))
+                    .isEqualTo(4);
+            assertThat(banco.queryForObject(
+                            "select count(*) from verificacao_documento where documento_id=? and not aprovada",
+                            Long.class,
+                            id))
+                    .isZero();
+        } finally {
+            banco.execute("alter database " + base + " reset lock_timeout");
+            pool.softEvictConnections();
+            esquecer(id);
         }
     }
 
