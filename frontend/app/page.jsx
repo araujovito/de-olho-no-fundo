@@ -45,13 +45,12 @@ export default async function Fundo({ searchParams }) {
   const atualizacao = ultimaColeta(atual?.coletadoEm, exposicao?.relatorio?.coletadoEm, exposicao?.ligacao?.cda?.coletadoEm);
   const secoes = [['#auditoria', 'Auditoria'], ['#devedores', 'Devedores'], ['#concentracao', 'Concentração'], ['#pl', 'PL'], ['#mudou', 'Mudanças'],
     ['#divergencias', 'Divergências'], ['#fontes', 'Fontes'], ['#historico', 'Histórico'], ['#posicao', 'Posição']];
-  const asOf = [{ rotulo: 'Informe', valor: atual && mes(atual.competencia) },
-    { rotulo: 'Relatório', valor: exposicao && competencia(exposicao.competencia) },
-    { rotulo: 'CDA', valor: exposicao?.ligacao && competencia(exposicao.ligacao.competenciaCda) }];
+  // Sem asOf na Moldura: as datas das três bases já estão ao lado do título (datas-ficha), com o nome de cada documento
+  // e a sigla CDA explicada; a linha curta da Moldura repetiria as mesmas datas logo acima.
   const estadoLivro = devedores.livro?.modo ?? devedores.estado;
   // Só o que os componentes de cliente usam atravessa para o navegador (payload RSC): Posicao recebe a cota, os cinco
   // maiores (chave, nome, %PL) e a parcela não detalhada, nunca a exposição inteira.
-  return <Moldura atualizacao={atualizacao} pagina="ficha" secoes={secoes} asOf={asOf}>
+  return <Moldura atualizacao={atualizacao} pagina="ficha" secoes={secoes}>
     <section id="panorama" className="produto" aria-labelledby="titulo-panorama">
       <p className="tipo"><Sigla s="Fiagro" />: fundo do agronegócio com cotas em bolsa</p>
       <h1 id="titulo-panorama">RURA11<small>Itaú Asset Rural Fiagro</small></h1>

@@ -83,7 +83,9 @@ Os tamanhos estão em `rem` (base 16 px), para acompanhar o zoom de texto do nav
 | `--colunas` | 12 (4 no celular) |
 | `--raio` | 2 px |
 | `--linha-tabela` | 36 px densa; 44 px no celular (alvo de toque) |
-| `--altura-faixa`, `--altura-ancoras` | 48 px (44 no celular); 44 px quando a página tem barra de âncoras |
+| `--altura-faixa` | 48 px (44 no celular): a faixa do cabeçalho, a única coisa fixa ao rolar |
+| `--largura-indice` | 11 rem: coluna do índice "Nesta página" (≥ 1100 px) |
+| `--largura-pagina` | `--largura-max` + `--largura-indice` + 32 px: cabeçalho, rodapé e página com índice (`.shell-largo`) |
 | `--duracao`, `--curva` | 160 ms, `ease-out` |
 
 ---
@@ -113,14 +115,14 @@ pode desalinhar 1 px em relação às linhas em 400 na mesma coluna.
 - **Grade:** `.grade` com `repeat(var(--colunas), minmax(0, 1fr))` e calha `--calha`; filhos com `.col-3`, `.col-4`,
   `.col-6`, `.col-8`, `.col-12`. No celular (≤ 760 px) são 4 colunas e todo `.col-*` ocupa a linha inteira; `.col-m-2`
   ocupa meia linha. O rodapé usa a grade (4 × `.col-3`).
-- **Cabeçalho fixo** (`.topo`, em `moldura.jsx`): faixa institucional na cor da marca com a navegação do site
-  (Ficha do RURA11, Look-through, Comparador; `aria-current="page"` na atual) e, embaixo, a **barra de âncoras** da
-  página com as datas das bases à direita ("Dados: Informe 10/2026 · Relatório 10/2026 · CDA 09/2026", o "as of"
-  do iShares). No celular as datas saem da barra (continuam nos blocos) e "Ficha do RURA11" vira "Ficha".
-- **Foco não encoberto (WCAG 2.4.11):** `scroll-padding-top` = faixa + barra de âncoras + 16 px. Medido com
-  Chromium em 05/12/2026: ao clicar "Divergências", a base do cabeçalho fica em 91,5 px e o topo da seção em 108,5
-  px (computador); 89 px e 104,8 px (celular). A página não rola na horizontal em 390 px (reflow, 1.4.10): só as
-  tabelas rolam, dentro da própria região.
+- **Cabeçalho fixo** (`.topo`, em `navegacao.mjs`): uma faixa na cor da marca, numa linha só, com a navegação entre
+  páginas; as seções da página ficam no índice "Nesta página" e as datas das bases no início do conteúdo. Padrão
+  completo na seção 7.
+- **Foco não encoberto (WCAG 2.4.11):** `scroll-padding-top` = faixa + 16 px, nas duas telas (só a faixa é fixa).
+  Medido com Chromium em 07/12/2026 (Tab do início ao fim em `/`, `/lookthrough`, `/risco`, `/sobre` e `/en/about`,
+  1366 e 375 px): nenhum foco sem contorno e nenhum coberto pela faixa; as únicas exceções são regiões de tabela
+  roláveis mais altas que a tela, de que fica à vista a parte abaixo da faixa. A página não rola na horizontal em
+  375 px (reflow, 1.4.10): só as tabelas rolam, dentro da própria região.
 - **Rodapé institucional:** Fontes, Licença (ODbL 1.0 da CVM e OFL da tipografia), Aviso legal ("não é
   recomendação de investimento"; cota patrimonial não é preço) e Atualização (coleta mais recente).
 
@@ -216,10 +218,15 @@ de vazio, erro da API, "mês sem CDA" e lacunas. `bloco` para lista ou parágraf
 em negrito. Em uso: todos os avisos do site (a antiga classe `.notice` continua estilizada igual, por
 compatibilidade).
 
-### `BarraDeAncoras` e `Moldura`
+### `Moldura`, `Cabecalho`, `IndiceDaPagina` e `Revelar`
 
 `<Moldura pagina="ficha" secoes={[['#panorama', 'Visão geral'], …]} asOf={[{ rotulo: 'CDA', valor: '09/2026' }]}>`.
-A ordem das âncoras segue a ordem das seções na página.
+A API é a mesma da antiga barra de âncoras: `secoes` (na ordem das seções na página) vira o índice "Nesta página";
+`asOf` vira a linha "Dados: CDA 09/2026" no início do conteúdo, com a sigla em `<abbr>`. `Cabecalho`
+(`app/navegacao.mjs`) e `IndiceDaPagina` (`app/componentes/IndiceDaPagina.mjs`) são escritos com `createElement`,
+como os gráficos, para o teste renderizar o HTML sem JavaScript no Node (`frontend/navegacao.test.mjs`). `Revelar`
+(`app/componentes/Revelar.mjs`) é o painel que abre e fecha, usado no "Mais", no "Menu" e no "Nesta página" do
+celular (seção 7).
 
 ---
 
@@ -236,7 +243,7 @@ ficha técnica num `details` em "De onde vem cada número?"; favicon (`app/icon.
 desenho: três barras ordenadas na cor da marca); Open Graph e Twitter por página; 404; `/sobre` e `/en/about`.
 Mudanças no sistema:
 
-- **Cabeçalho no celular.** A faixa deixou de ser fixa abaixo de 760 px e quebra em duas linhas (marca; navegação),
+- **Cabeçalho no celular** (substituído em 07/12/2026 pelo cabeçalho único da seção 7). A faixa deixou de ser fixa abaixo de 760 px e quebra em duas linhas (marca; navegação),
   para "Comparador" e "Sobre" não serem cortados; só a barra de âncoras fica fixa (`.ancoras` agora é irmã do
   `<header>`, com `position: sticky` própria). O `scroll-padding-top` no celular passou a contar só a barra.
 - **Tabela de devedores.** Ordem: devedor, valor, % do PL, % do PL por trimestre (sparkline), origem no relatório,
@@ -245,3 +252,55 @@ Mudanças no sistema:
   além do corpo.
 - Classes novas: `.pergunta` (48 px entre blocos da narrativa; 24 no celular), `.resposta`, `.num-resposta`, `.mais`,
   `.lista-metodo`, `.lista-case`, `.texto-case`, `td.spark`.
+
+## 7. Navegação (07/12/2026)
+
+Antes havia dois cabeçalhos empilhados com o mesmo peso: a faixa da marca com nove páginas (três linhas e 135 px no
+celular) e, embaixo, a barra de âncoras da página em negrito, com as datas das bases espremidas à direita. Itens se
+repetiam com sentidos diferentes ("Devedores" e "Divergências" eram página e seção), e o celular gastava 176 px antes
+do conteúdo. Direção escolhida pelo dono: **um menu + índice lateral**.
+
+**Faixa do site (`Cabecalho`, `app/navegacao.mjs`).** Uma linha, fixa ao rolar, 48 px (44 no celular).
+
+| Onde | O quê |
+|---|---|
+| Computador (> 760 px) | marca · Ficha (do RURA11, ≥ 1000 px) · Devedores · Carteira · Companhias · Mais ▾ · … · Minha lista (à direita) |
+| "Mais" | Divergências · Look-through · Comparador · Sobre |
+| Celular (≤ 760 px) | marca · botão "Menu" (ícone de três linhas), que abre as nove páginas numa lista sob a faixa |
+| Inglês (`/en/about`) | quatro páginas, sem "More"; "Menu" no celular |
+
+Critério da divisão: as principais respondem às perguntas de primeira visita (o fundo, a quem ele empresta, o que ele
+declara ter, as companhias devedoras). Em "Mais" ficam os aprofundamentos de uma pergunta que a ficha já responde em
+resumo (Divergências e Look-through são seções da ficha abertas em página própria), a comparação com outros Fiagros e
+o "Sobre". "Minha lista" é da pessoa, não do fundo: fica separada, à direita. Quando a página atual está em "Mais", o
+botão ganha o mesmo sublinhado do item atual.
+
+**Índice "Nesta página" (`IndiceDaPagina`).** As seções saem do topo.
+
+- ≥ 1100 px: coluna à esquerda (`--largura-indice`), fixa abaixo da faixa ao rolar (`position: sticky`, sem cobrir o
+  conteúdo, que fica na coluna ao lado), texto de 13 px em `--cor-texto-2`, filete à esquerda; a seção em leitura fica
+  em `--cor-marca`, 600, com o filete da marca e `aria-current="location"`. A seção em leitura é a última cujo topo
+  passou da linha de leitura (um terço da janela abaixo da faixa), calculada com `IntersectionObserver`.
+- < 1100 px: botão "Nesta página ▾" no início do conteúdo (borda `--cor-borda-controle`, 36 px), que abre a lista e
+  empurra o conteúdo; alvos de 44 px.
+
+**Datas das bases.** "Dados: Informe 10/2026 · CDA 09/2026" no início do conteúdo (`.datas-pagina`, 13 px,
+`--cor-texto-2`, só a data em `--cor-texto` 600): no computador, à direita, na linha do sobretítulo; no celular, uma
+linha acima dele. A home não usa: as três datas já estão ao lado do título, com o nome de cada documento.
+
+**Sem JavaScript e acessibilidade (`Revelar`).**
+
+- O HTML do servidor traz `<details>`/`<summary>` para "Mais", "Menu" e "Nesta página": abrem e fecham sem
+  JavaScript, com Enter e Espaço, e o leitor de tela anuncia o estado. O índice lateral é uma lista de links; só a
+  marcação da seção atual depende de JavaScript.
+- Depois da hidratação, o `<summary>` vira `<button aria-expanded aria-controls>` e o painel ganha `hidden`. Escape
+  fecha e devolve o foco ao botão; clicar num link do painel fecha. "Mais" e "Menu" também fecham com clique ou foco
+  fora deles; "Nesta página" (que empurra o conteúdo) não fecha sozinho, para a página não pular durante a leitura.
+- As versões de computador e de celular estão as duas no HTML; o CSS mostra uma (a outra fica com `display: none`,
+  fora da ordem de Tab e da árvore de acessibilidade). `aria-current="page"` no item atual das duas.
+- "Pular para o conteúdo" leva ao `<main>`, depois do índice. Foco branco sobre a faixa (contorno sem afastamento,
+  para caber nos 48 px) e na cor da marca dentro dos painéis brancos.
+- Seta e ícone de menu são desenhados com borda (não com caractere fora do subset da Plex nem com fundo), para
+  aparecerem também em cores forçadas.
+
+Medidas antes e depois na seção 7 de [ROTEIRO-leitura.md](../ROTEIRO-leitura.md#7-cabeçalho-único-e-índice-nesta-página-resultado-07122026).
