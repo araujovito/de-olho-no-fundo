@@ -82,9 +82,13 @@ O cliente é o mesmo do coletor ([fontes.md](fontes.md#fundosnet--condições-de
 uma chamada por vez, 1,5 s entre chamadas, repetição com espera crescente, User-Agent com o nome do projeto. Além
 disso, no máximo 40 downloads por execução (`alertas.limite-downloads`): o resto fica para a execução seguinte, na
 fila do id mais antigo para o mais novo. Listagem que falha deixa a origem para depois. Um documento que falha não é
-gravado e é tentado de novo: download que falha, que devolve página HTML ou arquivo vazio, PDF que o PDFBox não
-consegue ler (inclusive quando a biblioteca lança exceção de execução) ou gravação que o banco recusa. A falha de um
-documento não impede os seguintes. Nos dois casos o comando termina com erro, depois de verificar todo o resto e de
+gravado e é tentado de novo: download que falha, que devolve página HTML ou arquivo vazio, ou gravação que o banco
+recusa. A exceção é o arquivo que chegou e não pôde ser lido (PDF que o PDFBox não lê, inclusive quando a biblioteca
+lança exceção de execução): ler o mesmo arquivo dá o mesmo erro, então ele conta como falha uma vez e fica registrado
+em `alerta_documento` com `texto` nulo e o motivo em `falha_na_leitura` (V18). Nas execuções seguintes não é baixado
+de novo e aparece no resumo como "ilegíveis de antes", sem contar como falha. Nenhuma verificação é gravada para ele:
+o código fica sem cobertura nesse documento, em vez de "não citado". Para tentar de novo, apagar a linha dele. A falha
+de um documento não impede os seguintes. Nos dois casos o comando termina com erro, depois de verificar todo o resto e de
 registrar o resumo da execução no log.
 
 ## Saída

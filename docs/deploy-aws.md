@@ -315,13 +315,15 @@ Feita pelo Run Command do SSM, nesta ordem, com o site no ar:
    Resultado igual ao uso local: 307 companhias, ITR 903/918/918/889 trimestres (2023 a 2026), IPE 6.662/6.398/5.843.
 5. Invalidação `/*` no CloudFront: a `/sobre` e as imagens de `/og/` estavam em cache com o nome antigo.
 
-### Próxima atualização: V15, V16 e V17 numa sequência só
+### Próxima atualização: V15 a V18 numa sequência só
 
-Esta atualização traz três migrações independentes, que o Flyway aplica nesta ordem na mesma subida:
+Esta atualização traz quatro migrações, que o Flyway aplica nesta ordem na mesma subida:
 
 - **V15:** demonstração financeira e `/api/credito` ([evidencias-credito.md](evidencias-credito.md)).
 - **V16:** alertas por código ([alertas.md](alertas.md)).
 - **V17:** continuidade do crédito na conciliação, com o estado ATRIBUTOS_MUDARAM ([conciliacao.md](conciliacao.md#atributos-do-título-continuidade-do-crédito)).
+- **V18:** documento de alerta que não pôde ser lido fica registrado e não é baixado de novo; altera a
+  tabela da V16 ([alertas.md](alertas.md#ritmo-e-falhas)).
 
 Uma base que já tenha V17 e ainda não tenha V15 ou V16 recusa essas duas como fora de ordem: recriar a base ou
 aplicar na ordem. O deploy automático (abaixo), quando ligado, faz o backup e os passos 1 e 2. Os passos 3 a 7 são
@@ -333,8 +335,8 @@ Pelo Session Manager, na instância, sempre nesta ordem:
 sudo -i
 cd /opt/deolhofundo
 # 1. backup antes das migrações
-docker compose exec -T postgres pg_dump -U fundo -d fundos -Fc > /root/fundos-$(date +%F)-antes-v15-v17.dump
-# 2. código novo; o Flyway aplica V15, V16 e V17 na subida da API
+docker compose exec -T postgres pg_dump -U fundo -d fundos -Fc > /root/fundos-$(date +%F)-antes-v15-v18.dump
+# 2. código novo; o Flyway aplica V15 a V18 na subida da API
 git pull --ff-only
 docker compose up -d --build --wait
 docker image prune -f
@@ -357,8 +359,9 @@ docker compose run --rm --no-deps backend --spring.main.web-application-type=non
 
 **Passo 4, a DF (V15)**
 
-- **Saída esperada:** `DF 1329258 (2026-06-30): NOVO, 69 títulos, 2 itens de provisão; todas as verificações
-  aprovadas`.
+- **Saída esperada:** `DF 1329258 (2026-06-30): NOVO, 69 títulos, 2 itens de provisão; divergências informativas
+  [tabela-sem-total]`. A tabela de CPR (nota 5(c), p. 21) não tem linha Total na própria DF; isso fica registrado e não
+  impede a importação.
 - **Se a DF for recusada,** o comando termina com erro e nada é gravado nas tabelas `df_*`. A verificação que falhou
   fica em `verificacao_documento`.
 - **Rodar de novo** responde `IGUAL` e não duplica nada. Sem `FUNDO_DF_DADOS`, o script relê só as DFs já guardadas
@@ -413,13 +416,19 @@ Com ele ligado, cada push no `main` que passa na CI ("Testes e build") é public
    - roda `docker compose up -d --build --wait` só nos serviços afetados e `docker image prune -f`. O build vai para
      `/var/log/deolhofundo-deploy/`, porque o log do Actions deste repositório é público.
    O comando tem `executionTimeout` de 40 minutos (quatro vezes a pior subida vista) e o script espera até 45, para
-   receber sempre um status final; os dois cabem no limite de 60 minutos do job e na credencial de uma hora do OIDC. Se
-   ainda assim não houver status final, termina com erro dizendo "tempo esgotado, comando ainda em andamento", sem
-   invalidar nem reverter nada: o deploy pode estar terminando, e o resultado se confere pelo Session Manager.
-4. Com o comando em `Success`, invalida `/*` no CloudFront, espera a invalidação e testa HTTP 200 em `/`, `/sobre` e
-   `/credito`. São páginas que respondem 200 com o banco vazio: a ficha `/credito/<código>` é 404 até a DF ser
-   importada (passo manual acima), e um deploy correto não pode ser revertido por falta de carga. A conferência da
-   ficha fica no passo da importação da DF.
+   receber sempre um status final. A espera é medida no relógio (`$SECONDS`), não em número de consultas, porque cada
+   consulta da AWS CLI também leva tempo. O script se dá 55 minutos no total (o job tem 60 e a credencial do OIDC, uma
+   hora, emitida logo antes dele). Se ainda assim não houver status final, termina com erro dizendo "tempo esgotado, comando ainda em andamento", sem
+   invalidar nem reverter nada: o deploy pode estar terminando, e o resultado se confere pelo Session Manager. Se a
+   AWS CLI falhar em todas as consultas do status (credencial, permissão, rede), o erro aparece no log de cada consulta
+   e o resumo diz "status desconhecido (erro da AWS CLI)", com a última mensagem, também sem invalidar nem reverter.
+4. Com o comando em `Success`, invalida `/*` no CloudFront, espera a invalidação e testa HTTP 200 em `/`, `/sobre`,
+   `/credito` e `/api/saude`. As três páginas respondem 200 com o banco vazio: a ficha `/credito/<código>` é 404 até a
+   DF ser importada (passo manual acima), e um deploy correto não pode ser revertido por falta de carga. A conferência
+   da ficha fica no passo da importação da DF. Como as páginas também respondem 200 com a API fora (mostram um aviso),
+   `/api/saude` cobre a API: é uma rota do Next, porque a distribuição só tem o comportamento padrão, que vai para o
+   Next, e a API não tem porta pública. Ela consulta `/api/credito` na API e responde 503 se a API falha, responde 404
+   ou devolve algo fora do formato. A lista vazia, sem DF importada, é 200.
 
 Disparo manual: aba Actions, "Deploy na AWS", "Run workflow" no `main`, com um SHA opcional (exige CI verde nele). Da
 máquina do dono, o mesmo script: `scripts/deploy-ssm.sh --profile deolho deploy <sha de 40 caracteres>`.
@@ -449,7 +458,10 @@ Instância, distribuição e endereço têm padrão no script; as variáveis do 
 
 - Automático, sem migração: se o build ou a saúde dos containers falha, a instância volta sozinha ao commit anterior.
   Se o teste de fumaça falha depois, o workflow manda `rollback` para o commit que estava no ar, invalida e testa de
-  novo. O resumo do job mostra o que aconteceu.
+  novo. O rollback recebe como `executionTimeout` o que sobra dos 55 minutos, menos 5 de folga do SSM e 10 para
+  invalidar e testar depois dele (no máximo 40). Se sobrar menos de 15 minutos de execução, ele não é enviado: o resumo
+  diz "tempo insuficiente para rollback" e o comando para fazê-lo à mão, porque um rollback cortado no meio do build
+  deixaria a instância pior. O resumo do job mostra o que aconteceu.
 - Com migração não há volta automática: o Flyway não desfaz migração, e o código antigo sobre o banco novo pode quebrar
   de outro jeito. O site fica no commit novo. Pelo Session Manager: corrigir para a frente (um commit novo) ou voltar o
   código e restaurar o backup:

@@ -30,7 +30,8 @@ class VerificarAlertas implements ApplicationRunner {
         var r = verificador.verificar();
         log.info(
                 "Alertas: {} origem(ns), {} documentos listados, {} pendentes; baixados={}, do texto guardado={}, "
-                        + "adiados pelo limite={}, falhas={}; verificações gravadas={}, alertas novos={}, "
+                        + "adiados pelo limite={}, ilegíveis de antes={}, falhas={}; verificações gravadas={}, "
+                        + "alertas novos={}, "
                         + "status atualizados={}",
                 r.origens(),
                 r.listados(),
@@ -38,6 +39,7 @@ class VerificarAlertas implements ApplicationRunner {
                 r.baixados(),
                 r.doCache(),
                 r.adiados(),
+                r.ilegiveis(),
                 r.falhas(),
                 r.verificacoes(),
                 r.alertasNovos(),

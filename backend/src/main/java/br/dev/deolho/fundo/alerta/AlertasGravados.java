@@ -17,7 +17,7 @@ import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** Grava e lê os documentos verificados e os pares (documento, código) da V16. */
+/** Grava e lê os documentos verificados e os pares (documento, código) da V16 (e a falha de leitura, da V18). */
 @Repository
 public class AlertasGravados {
     private final JdbcTemplate banco;
@@ -63,9 +63,21 @@ public class AlertasGravados {
     /** O texto guardado do documento, se ele já foi baixado: é o cache que evita um segundo download. */
     public Optional<String> texto(long documentoId) {
         return banco
-                .queryForList("select texto from alerta_documento where documento_id=?", String.class, documentoId)
+                .queryForList(
+                        "select texto from alerta_documento where documento_id=? and texto is not null",
+                        String.class,
+                        documentoId)
                 .stream()
                 .findFirst();
+    }
+
+    /** O documento foi baixado numa execução anterior e o texto não pôde ser extraído: não é baixado de novo. */
+    public boolean ilegivel(long documentoId) {
+        return !banco.queryForList(
+                        "select 1 from alerta_documento where documento_id=? and falha_na_leitura is not null",
+                        Integer.class,
+                        documentoId)
+                .isEmpty();
     }
 
     /**
@@ -93,6 +105,25 @@ public class AlertasGravados {
     /** Guarda metadados e texto do documento baixado. Um id já guardado não é sobrescrito. */
     public void gravarDocumento(
             ListaDeAcompanhamento.Origem origem, DocumentoListado documento, ArquivoBaixado arquivo, String texto) {
+        inserir(origem, documento, arquivo, texto, null);
+    }
+
+    /**
+     * Guarda metadados do documento baixado cujo texto não pôde ser extraído, com o motivo (cortado em 500
+     * caracteres), sem texto. Nenhuma verificação é gravada para ele.
+     */
+    public void gravarIlegivel(
+            ListaDeAcompanhamento.Origem origem, DocumentoListado documento, ArquivoBaixado arquivo, String motivo) {
+        var curto = motivo == null || motivo.isBlank() ? "motivo não informado" : motivo.strip();
+        inserir(origem, documento, arquivo, null, curto.length() > 500 ? curto.substring(0, 500) : curto);
+    }
+
+    private void inserir(
+            ListaDeAcompanhamento.Origem origem,
+            DocumentoListado documento,
+            ArquivoBaixado arquivo,
+            String texto,
+            String falha) {
         if (documento.id() != arquivo.id())
             throw new IllegalArgumentException("arquivo " + arquivo.id() + " não é do documento " + documento.id());
         var baixado = arquivo.coletadoEm().atOffset(ZoneOffset.UTC);
@@ -100,8 +131,8 @@ public class AlertasGravados {
                 """
                 insert into alerta_documento(documento_id, origem, cnpj, descricao_origem, categoria, tipo,
                     data_referencia_texto, data_entrega, versao, status, status_conferido_em, fonte_url, formato,
-                    arquivo_sha256, tamanho_bytes, texto, baixado_em)
-                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) on conflict (documento_id) do nothing
+                    arquivo_sha256, tamanho_bytes, texto, falha_na_leitura, baixado_em)
+                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) on conflict (documento_id) do nothing
                 """,
                 documento.id(),
                 origem.fundosNet().chave(),
@@ -119,6 +150,7 @@ public class AlertasGravados {
                 arquivo.sha256(),
                 arquivo.conteudo().length,
                 texto,
+                falha,
                 baixado);
     }
 

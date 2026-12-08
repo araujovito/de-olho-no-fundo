@@ -17,7 +17,8 @@ import org.springframework.stereotype.Service;
  * <p>O ritmo é o do {@link ClienteFundosNet} (uma chamada por vez, intervalo mínimo, espera crescente nas falhas),
  * mais um teto de downloads por execução. Cada documento é gravado na sua própria transação: um download, uma leitura
  * ou uma gravação que falha conta em {@link Resumo#falhas()}, não desfaz os anteriores, não impede os seguintes e é
- * tentado de novo na execução seguinte.
+ * tentado de novo na execução seguinte. A exceção é o arquivo baixado cujo texto não pôde ser extraído: a falha conta
+ * uma vez e fica registrada no documento, que não é baixado de novo (ler o mesmo arquivo dá o mesmo erro).
  *
  * <p>Não interpreta o documento: registra que o código foi citado, com o trecho literal. Se o trecho fala de
  * pagamento, atraso ou liquidação é leitura de quem abre o documento.
@@ -44,9 +45,11 @@ public class VerificadorDeAlertas {
     /**
      * @param listados          documentos devolvidos pelas listagens (somando as origens)
      * @param pendentes         documentos com algum código ainda não verificado
-     * @param baixados          documentos baixados nesta execução
-     * @param doCache           documentos verificados a partir do texto já guardado, sem download
+     * @param baixados          documentos baixados e verificados nesta execução, todos os códigos gravados
+     * @param doCache           documentos verificados a partir do texto já guardado, sem download, todos os códigos
+     *                          gravados
      * @param adiados           pendentes deixados para a próxima execução por causa do limite de downloads
+     * @param ilegiveis         pendentes pulados porque o texto não pôde ser extraído numa execução anterior
      * @param falhas            listagens ou documentos (download, leitura ou gravação) que falharam; o motivo vai
      *                          para o log
      * @param verificacoes      pares (documento, código) gravados nesta execução
@@ -60,6 +63,7 @@ public class VerificadorDeAlertas {
             int baixados,
             int doCache,
             int adiados,
+            int ilegiveis,
             int falhas,
             int verificacoes,
             int alertasNovos,
@@ -70,7 +74,8 @@ public class VerificadorDeAlertas {
     }
 
     public Resumo verificar() throws InterruptedException {
-        int origens = 0, listados = 0, pendentes = 0, baixados = 0, doCache = 0, adiados = 0, falhas = 0;
+        int origens = 0, listados = 0, pendentes = 0, baixados = 0, doCache = 0, adiados = 0, ilegiveis = 0;
+        int falhas = 0;
         int verificacoes = 0, alertasNovos = 0, statusAtualizados = 0;
         int downloads = 0;
         for (var entrada : lista.porOrigem().entrySet()) {
@@ -99,19 +104,35 @@ public class VerificadorDeAlertas {
                 // RuntimeException de dentro do PDFBox, e a gravação, DataAccessException: nenhuma delas pode parar os
                 // documentos seguintes nem impedir o resumo da execução.
                 try {
+                    if (gravados.ilegivel(id)) {
+                        ilegiveis++;
+                        continue;
+                    }
                     var texto = gravados.texto(id);
-                    if (texto.isPresent()) {
-                        doCache++;
+                    boolean doGuardado = texto.isPresent();
+                    if (doGuardado) {
+                        // contado só no fim, depois de gravar todos os códigos
                     } else if (downloads >= limiteDownloads) {
                         adiados++;
                         continue;
                     } else {
                         downloads++;
                         var arquivo = cliente.baixar(id);
-                        var extraido = TextoDoDocumento.extrair(arquivo.conteudo(), arquivo.formato());
+                        String extraido;
+                        try {
+                            extraido = TextoDoDocumento.extrair(arquivo.conteudo(), arquivo.formato());
+                        } catch (IOException | RuntimeException e) {
+                            // O arquivo chegou e a leitura falhou: o mesmo arquivo falha sempre. Fica registrado, conta
+                            // como falha desta execução e não é baixado de novo.
+                            try {
+                                gravados.gravarIlegivel(origem, p.documento(), arquivo, e.toString());
+                            } catch (RuntimeException g) {
+                                e.addSuppressed(g);
+                            }
+                            throw e;
+                        }
                         gravados.gravarDocumento(origem, p.documento(), arquivo, extraido);
                         texto = Optional.of(extraido);
-                        baixados++;
                     }
                     for (var codigo : p.codigos()) {
                         var ocorrencia = BuscaDeCodigo.procurar(texto.get(), codigo);
@@ -130,14 +151,29 @@ public class VerificadorDeAlertas {
                                     ocorrencia.get().trecho());
                         }
                     }
-                } catch (IOException | RuntimeException e) {
+                    // Só agora o documento foi tratado por inteiro: um que falha no meio conta como falha, não como
+                    // baixado ou lido do texto guardado, para o resumo não somar o mesmo documento duas vezes.
+                    if (doGuardado) doCache++;
+                    else baixados++;
+                } catch (IOException e) {
+                    // download: a mensagem basta (código HTTP, arquivo vazio, página HTML)
                     falhas++;
                     log.error(
                             "Alertas: documento {} ({}, {}) não verificado: {}",
                             id,
                             p.documento().categoria(),
                             origem.fundosNet().chave(),
-                            e instanceof IOException ? e.getMessage() : e.toString());
+                            e.getMessage());
+                } catch (RuntimeException e) {
+                    // erro inesperado (PDFBox, banco): com a pilha, que é o que permite achar a causa
+                    falhas++;
+                    log.error(
+                            "Alertas: documento {} ({}, {}) não verificado: {}",
+                            id,
+                            p.documento().categoria(),
+                            origem.fundosNet().chave(),
+                            e.toString(),
+                            e);
                 }
             }
         }
@@ -153,6 +189,7 @@ public class VerificadorDeAlertas {
                 baixados,
                 doCache,
                 adiados,
+                ilegiveis,
                 falhas,
                 verificacoes,
                 alertasNovos,

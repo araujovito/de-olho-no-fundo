@@ -162,6 +162,7 @@ public final class ExtratorDemonstracaoFinanceira {
                     notas.get(t.tipo() + "#" + t.numero())));
         verificacoes.addAll(tabelas.verificar(titulos));
         verificacoes.add(numeroUnicoPorTipo(titulos));
+        verificacoes.add(numeroPositivo(titulos));
         var semNota = titulos.stream()
                 .filter(t -> t.nota() == null)
                 .map(t -> t.tipo() + " " + t.numero())
@@ -175,6 +176,7 @@ public final class ExtratorDemonstracaoFinanceira {
         var provisoes = provisoes(corpo);
         verificacoes.add(tabelas.provisaoConfere(provisoes));
         verificacoes.add(itemDeProvisaoUnico(provisoes));
+        verificacoes.add(montanteNaoNegativo(provisoes));
         verificacoes.add(percentuaisNaFaixa(provisoes));
         return new DemonstracaoFinanceira(
                 cnpj == null ? null : cnpj.group(1).replaceAll("\\D", ""),
@@ -189,9 +191,11 @@ public final class ExtratorDemonstracaoFinanceira {
     // ------------------------------------------------------------------ o que o banco exige
 
     /*
-     * As três regras abaixo são as restrições do banco (V15) que a leitura pode violar: chave de df_titulo, chave de
-     * df_provisao e o percentual entre 0 e 100. Conferidas aqui, viram recusa registrada com o motivo, em vez de um erro
-     * de banco que desfaz a transação sem dizer o que estava errado na DF.
+     * As cinco regras abaixo são as restrições do banco (V15) que a leitura pode violar: chave de df_titulo e número
+     * maior que zero, chave de df_provisao e montante não negativo, e o percentual em (0, 100]. Conferidas aqui, viram
+     * recusa registrada com o motivo, em vez de um erro de banco que desfaz a transação sem dizer o que estava errado
+     * na DF. O montante hoje sai sempre sem sinal (o padrão lê só dígitos, sem os parênteses); a regra fica para que
+     * uma mudança na leitura não chegue ao banco como violação de restrição.
      */
 
     /** Tipo e número identificam a linha e ligam a nota: dois títulos com o mesmo par não têm como ser gravados. */
@@ -206,6 +210,32 @@ public final class ExtratorDemonstracaoFinanceira {
                 "numero-unico-por-tipo",
                 repetidos.isEmpty(),
                 repetidos.isEmpty() ? "um número por linha em cada tipo" : "repetidos: " + repetidos);
+    }
+
+    /** A coluna "N°" aceita até três dígitos, e "0" casa: o banco exige número maior que zero (df_titulo.numero). */
+    static Verificacao numeroPositivo(List<Titulo> titulos) {
+        var invalidos = titulos.stream()
+                .filter(t -> t.numero() <= 0)
+                .map(t -> t.tipo() + " " + t.numero() + " (" + t.codigo() + ")")
+                .toList();
+        return Verificacao.bloqueante(
+                "numero-positivo",
+                invalidos.isEmpty(),
+                invalidos.isEmpty() ? "todo número de linha maior que zero" : "número zero ou negativo: " + invalidos);
+    }
+
+    /** O montante do item de provisão é gravado em valor absoluto (df_provisao.total_mil >= 0). */
+    static Verificacao montanteNaoNegativo(List<Provisao> provisoes) {
+        var invalidos = provisoes.stream()
+                .filter(p -> p.totalMil() == null || p.totalMil().signum() < 0)
+                .map(p -> p.nota() + "(" + p.item() + "): " + p.totalMil())
+                .toList();
+        return Verificacao.bloqueante(
+                "montante-de-provisao",
+                invalidos.isEmpty(),
+                invalidos.isEmpty()
+                        ? "todo montante de provisão lido e não negativo"
+                        : "montante ausente ou negativo: " + invalidos);
     }
 
     /** Nota e letra identificam o item de provisão; um item repetido teria os subitens misturados. */
@@ -233,7 +263,7 @@ public final class ExtratorDemonstracaoFinanceira {
         return Verificacao.bloqueante(
                 "percentual-de-provisao",
                 fora.isEmpty(),
-                fora.isEmpty() ? "todo percentual impresso entre 0 e 100%" : "fora de (0, 100]: " + fora);
+                fora.isEmpty() ? "todo percentual impresso em (0, 100]" : "fora de (0, 100]: " + fora);
     }
 
     private static boolean foraDaFaixa(BigDecimal percentual) {
@@ -516,16 +546,28 @@ public final class ExtratorDemonstracaoFinanceira {
      * Uma tabela de composição da carteira, do cabeçalho até a linha "Total" que a fecha: as linhas lidas, a linha
      * "Provisão para perdas" e o total impressos, por exercício. Uma tabela que continua na página seguinte (cabeçalho
      * repetido, sem Total na primeira parte) é um quadro só, porque o Total da última parte soma as duas.
+     *
+     * @param tipo   o tipo da primeira linha; uma tabela pode misturar tipos (CRA e CRI), e o total é da tabela
+     * @param pagina a página do primeiro cabeçalho
      */
     static final class Quadro {
         final TipoTitulo tipo;
+        final int pagina;
         final List<Lida> linhas = new ArrayList<>();
         final Map<LocalDate, BigDecimal> provisao = new TreeMap<>();
-        final Map<LocalDate, BigDecimal> total = new TreeMap<>();
+        /**
+         * As linhas Total do rodapé, na ordem impressa: uma só (líquido, com a provisão antes dela, ou bruto, sem
+         * provisão) ou bruto e líquido, com a provisão entre as duas.
+         */
+        final List<Map<LocalDate, BigDecimal>> totais = new ArrayList<>();
+        /** Quantas linhas Total vieram antes da linha "Provisão" (-1 sem provisão). */
+        int provisaoDepoisDe = -1;
+
         boolean fechado;
 
-        Quadro(TipoTitulo tipo) {
+        Quadro(TipoTitulo tipo, int pagina) {
             this.tipo = tipo;
+            this.pagina = pagina;
         }
     }
 
@@ -547,6 +589,10 @@ public final class ExtratorDemonstracaoFinanceira {
         void ler(List<Linha> corpo) {
             String nota = null;
             String letra = null;
+            // fim do trecho de tabela anterior no corpo: um cabeçalho exatamente ali, numa página seguinte, é a
+            // mesma tabela repetindo o cabeçalho (o corpo já não tem o cabeçalho da página nem o envelope)
+            int fimAnterior = -1;
+            int paginaAnterior = 0;
             for (int i = 0; i < corpo.size(); i++) {
                 var texto = corpo.get(i).texto();
                 var cabecalho = CABECALHO_NOTA.matcher(texto);
@@ -562,11 +608,15 @@ public final class ExtratorDemonstracaoFinanceira {
                         && corpo.get(fim).pagina() == corpo.get(i).pagina()
                         && !fimDaTabela(corpo.get(fim))) fim++;
                 int rodape = fechamento(corpo, fim, corpo.get(i).pagina());
+                boolean continua = i == fimAnterior && corpo.get(i).pagina() > paginaAnterior;
                 tabela(
                         corpo.get(i),
                         corpo.subList(i + 1, fim),
                         corpo.subList(fim, rodape),
-                        nota != null && letra != null ? nota + "(" + letra + ")" : null);
+                        nota != null && letra != null ? nota + "(" + letra + ")" : null,
+                        continua);
+                fimAnterior = rodape;
+                paginaAnterior = corpo.get(i).pagina();
                 i = fim - 1;
             }
         }
@@ -582,10 +632,15 @@ public final class ExtratorDemonstracaoFinanceira {
             while (fim < corpo.size()
                     && corpo.get(fim).pagina() == pagina
                     && !corpo.get(fim).texto().startsWith("(*")
-                    && !ehCabecalhoDeTabela(corpo.get(fim))) {
-                if (corpo.get(fim++).primeira().texto().equalsIgnoreCase("Total")) break;
-            }
+                    && !ehCabecalhoDeTabela(corpo.get(fim))
+                    && ehLinhaDeRodape(corpo.get(fim))) fim++;
             return fim;
+        }
+
+        /** O rodapé de uma tabela só tem linhas "Provisão ..." e "Total": qualquer outra já é outra coisa. */
+        private static boolean ehLinhaDeRodape(Linha l) {
+            var primeira = l.primeira().texto();
+            return primeira.equals("Provisão") || primeira.equalsIgnoreCase("Total");
         }
 
         private static boolean fimDaTabela(Linha l) {
@@ -603,7 +658,8 @@ public final class ExtratorDemonstracaoFinanceira {
                     .orElseThrow();
         }
 
-        private void tabela(Linha cabecalho, List<Linha> linhas, List<Linha> fechamento, String secao) {
+        private void tabela(
+                Linha cabecalho, List<Linha> linhas, List<Linha> fechamento, String secao, boolean continua) {
             var titulo = palavra(cabecalho, "Título");
             var emissor = palavra(cabecalho, "Emissor");
             var devedor = palavra(cabecalho, "Devedor");
@@ -706,14 +762,20 @@ public final class ExtratorDemonstracaoFinanceira {
                         retangulos.get(k)));
             }
             titulos.addAll(lidas);
-            var quadro = quadro(tipos.getFirst());
+            var quadro = quadro(tipos.getFirst(), cabecalho.pagina(), continua);
             quadro.linhas.addAll(lidas);
             for (var l : fechamento) {
                 var primeira = l.primeira().texto();
                 boolean total = primeira.equalsIgnoreCase("Total");
-                var destino = primeira.equals("Provisão") ? quadro.provisao : total ? quadro.total : null;
-                if (destino == null) continue;
-                quadro.fechado |= total;
+                Map<LocalDate, BigDecimal> destino;
+                if (total) {
+                    destino = new TreeMap<>();
+                    quadro.totais.add(destino);
+                    quadro.fechado = true;
+                } else if (primeira.equals("Provisão")) {
+                    destino = quadro.provisao;
+                    quadro.provisaoDepoisDe = quadro.totais.size();
+                } else continue;
                 var celulas = valores(l, vencimento, anos);
                 for (int j = 0; j < anos.size(); j++)
                     if (exercicios.get(j) != null
@@ -722,11 +784,14 @@ public final class ExtratorDemonstracaoFinanceira {
             }
         }
 
-        /** O quadro aberto do mesmo tipo (a tabela continua) ou um novo. */
-        private Quadro quadro(TipoTitulo tipo) {
+        /**
+         * O quadro aberto, quando o cabeçalho repetido vem logo depois dele na página seguinte (a tabela continua,
+         * qualquer que seja o tipo da primeira linha nova); senão, um novo.
+         */
+        private Quadro quadro(TipoTitulo tipo, int pagina, boolean continua) {
             var ultimo = quadros.isEmpty() ? null : quadros.getLast();
-            if (ultimo != null && ultimo.tipo == tipo && !ultimo.fechado) return ultimo;
-            var novo = new Quadro(tipo);
+            if (continua && ultimo != null && !ultimo.fechado) return ultimo;
+            var novo = new Quadro(tipo, pagina);
             quadros.add(novo);
             return novo;
         }
@@ -857,27 +922,71 @@ public final class ExtratorDemonstracaoFinanceira {
             // vira "total-cra-2-<data>", e assim por diante, porque a regra é única por documento.
             var ordem = new EnumMap<TipoTitulo, Integer>(TipoTitulo.class);
             for (var q : quadros) {
-                if (q.total.isEmpty()) continue;
+                if (q.totais.isEmpty()) continue;
                 int n = ordem.merge(q.tipo, 1, Integer::sum);
-                var nome = "total-" + q.tipo.name().toLowerCase(Locale.ROOT) + (n == 1 ? "" : "-" + n) + "-";
-                for (var t : q.total.entrySet()) {
-                    var soma = q.linhas.stream()
-                            .flatMap(x -> x.valores().stream())
-                            .filter(v -> v.exercicio().equals(t.getKey()) && v.valorMil() != null)
-                            .map(Valor::valorMil)
-                            .reduce(BigDecimal.ZERO, BigDecimal::add);
-                    var pdd = q.provisao.getOrDefault(t.getKey(), BigDecimal.ZERO);
-                    var calculado = soma.add(pdd);
-                    verificacoes.add(Verificacao.bloqueante(
-                            nome + t.getKey(),
-                            calculado.compareTo(t.getValue()) == 0,
-                            "soma das linhas " + soma.toPlainString()
-                                    + (pdd.signum() == 0 ? "" : " + provisão " + pdd.toPlainString())
-                                    + " = " + calculado.toPlainString() + "; total impresso "
-                                    + t.getValue().toPlainString() + " (R$ mil)"));
-                }
+                var sufixo = q.tipo.name().toLowerCase(Locale.ROOT) + (n == 1 ? "" : "-" + n) + "-";
+                var datas = new TreeSet<LocalDate>();
+                q.totais.forEach(t -> datas.addAll(t.keySet()));
+                for (var d : datas) verificacoes.addAll(conferirRodape(q, d, sufixo));
             }
+            // Informativa, não bloqueante: a DF oficial de jun/2026 imprime a tabela de CPR (uma linha) sem Total, e
+            // recusar por isso recusaria o documento autêntico. Fica registrado que as linhas dessa tabela não foram
+            // conferidas com nada.
+            var semTotal = quadros.stream()
+                    .filter(q -> !q.linhas.isEmpty() && !q.fechado)
+                    .map(q -> q.tipo + " (p. " + q.pagina + ")")
+                    .toList();
+            verificacoes.add(Verificacao.informativa(
+                    "tabela-sem-total",
+                    semTotal.isEmpty(),
+                    semTotal.isEmpty()
+                            ? "cada tabela fecha numa linha Total"
+                            : "tabelas sem linha Total, linhas não conferidas: " + semTotal));
             return verificacoes;
+        }
+
+        /**
+         * O rodapé da tabela num exercício. Layouts aceitos: "Provisão, Total" (a DF de jun/2026: soma + provisão =
+         * total), "Total" sem provisão (soma = total), "Total, Provisão" (soma = total; a provisão fica só informada) e
+         * "Total, Provisão, Total" (soma = bruto, regra total-...; bruto + provisão = líquido, regra total-liquido-...).
+         * A provisão é impressa negativa, entre parênteses: "bruto + provisão" é o bruto menos a provisão.
+         */
+        private List<Verificacao> conferirRodape(Quadro q, LocalDate d, String sufixo) {
+            var resultado = new ArrayList<Verificacao>();
+            var soma = q.linhas.stream()
+                    .flatMap(x -> x.valores().stream())
+                    .filter(v -> v.exercicio().equals(d) && v.valorMil() != null)
+                    .map(Valor::valorMil)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            var pdd = q.provisao.getOrDefault(d, BigDecimal.ZERO);
+            // o valor de onde a próxima linha Total parte: a soma das linhas e, depois do primeiro Total, o anterior
+            BigDecimal anterior = null;
+            boolean provisaoPendente = false;
+            int conferidos = 0;
+            for (int k = 0; k < q.totais.size(); k++) {
+                if (q.provisaoDepoisDe == k) provisaoPendente = true;
+                var impresso = q.totais.get(k).get(d);
+                if (impresso == null) continue;
+                var parcela = provisaoPendente ? pdd : BigDecimal.ZERO;
+                provisaoPendente = false;
+                var base = anterior == null ? soma : anterior;
+                var calculado = base.add(parcela);
+                var nome = conferidos == 0
+                        ? "total-" + sufixo
+                        : "total-liquido-" + sufixo + (conferidos == 1 ? "" : conferidos + "-");
+                var origem = anterior == null ? "soma das linhas " : "total bruto ";
+                resultado.add(Verificacao.bloqueante(
+                        nome + d,
+                        calculado.compareTo(impresso) == 0,
+                        origem + base.toPlainString()
+                                + (parcela.signum() == 0 ? "" : " + provisão " + parcela.toPlainString())
+                                + " = " + calculado.toPlainString()
+                                + (anterior == null ? "; total impresso " : "; total líquido impresso ")
+                                + impresso.toPlainString() + " (R$ mil)"));
+                anterior = impresso;
+                conferidos++;
+            }
+            return resultado;
         }
 
         /** A provisão impressa na tabela de cada tipo é o montante de um item da nota de provisões. */
