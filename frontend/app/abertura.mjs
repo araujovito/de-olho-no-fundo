@@ -144,7 +144,7 @@ export function Analise({ exposicao, informe }) {
   if (!n) return null;
   const comp = competencia(n.competencia);
   return h('p', { className: 'resposta abertura-analise' },
-    `Em ${comp}, o Relatório Gerencial, relatório mensal da gestora, lista `, h(Numero, { n: n.devedores }), ' devedores. ',
+    `Em ${comp}, o Relatório Gerencial, relatório mensal da gestora, lista `, h(Numero, { n: n.devedores }), ' nomes no quadro de exposição, incluindo devedores e fundos investidos. ',
     'Os 10 maiores somam ', h(Numero, { n: n.top10 }), ' do patrimônio líquido (', h(Sigla, { s: 'PL' }), ')',
     n.maior ? h(Fragment, null, '; o maior, ', h('a', { href: '/devedor/' + n.maior.chave }, n.maior.nome), ', tem ',
       h(Numero, { n: n.maior.pl }), '. ') : '. ',

@@ -48,11 +48,9 @@ function Divisao({ respostas, selecionada }) {
             id={escolhida.documentoRelatorioRaiz} competencia={escolhida.competencia} />
         </>} />
       {r?.indiretaParaNoEmissor && <Aviso role="note" titulo="Por que &quot;Indireta, com devedor&quot; é R$ 0,00.">
-        A CDA de cada Fiagro investido diz o emissor de cada título, não o devedor. O nome do devedor só aparece no
-        Relatório Gerencial, relatório mensal da gestora. Nenhum fundo investido pelo RURA11 publica esse relatório no
-        Fundos.NET, sistema em que os fundos publicam os documentos. A parte indireta, então, chega ao emissor declarado
-        (quem a CDA aponta como emissor) e para nele. É o que os documentos permitem afirmar hoje, não uma falha de
-        leitura.</Aviso>}
+        A CDA dos fundos investidos pode identificar o emissor do título, não o devedor final. Nos documentos
+        analisados para esta competência, a exposição indireta detalhada chegou apenas ao emissor declarado.
+        R$ 0,00 de devedor identificado não significa que não exista exposição indireta.</Aviso>}
     </>}
   </section>;
 }

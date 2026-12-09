@@ -63,7 +63,7 @@ export default function Divergencias({ estado, livro, competenciaExposicao, plMi
           {cda && <LinhaDeFonte documento="CDA" url={cda.url} id={cda.documentoId} competencia={livro.competencia}
             coletadoEm={cda.coletadoEm} />}
         </>} />
-      {!completo && <p className="mais"><a href={'/divergencias?competencia=' + (competenciaExposicao ?? livro.competencia)}>
+      {!completo && <p className="mais"><a href={'/divergencias?competencia=' + livro.competencia}>
         O livro inteiro de {competencia(livro.competencia)}</a>: as {livro.divergencias.length} entradas, com o que cada fonte
         informa, a linha do relatório e o nó do XML.</p>}
       {completo && <>

@@ -52,7 +52,7 @@ export default function Dossie({ d }) {
   const exp = d.exposicao;
   const regras = regrasCitadas(d);
   const notas = [...new Set(d.fatores.map(c => c.nota).filter(Boolean))];
-  return <section className="secao" aria-labelledby="titulo-dossie">
+  return <section className="secao" data-dossie="disponivel" aria-labelledby="titulo-dossie">
     <div className="secao-cab"><h2 id="titulo-dossie">Dossiê</h2>
       <span className="data-base">Carta de {competencia(exp?.competencia)}, DF de 30/06/2026, CDA e Fundos.NET</span></div>
     <Aviso><span data-origem="api">{d.aviso}</span></Aviso>

@@ -18,7 +18,7 @@ import puppeteer from 'puppeteer-core';
 const require = createRequire(import.meta.url);
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const [base = 'http://127.0.0.1:3000', lista] = process.argv.slice(2);
-const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/devedor/dacalda', '/divergencias', '/carteira', '/historico',
+const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/devedor/dacalda', '/devedor/copagri', '/devedor/agronorte', '/divergencias', '/carteira', '/historico',
   '/lookthrough', '/comparador', '/risco', '/credito', '/credito/CRA022007KK', '/minha-lista', '/minha-lista+itens', '/sobre', '/en/about', '/pagina-que-nao-existe'];
 // Companhias: a lista e, do recorte de teste, a de maior ativo total no plano de empresas e no de instituição financeira.
 if (!lista) ROTAS.push('/companhias', '/companhias/33000167000101', '/companhias/60746948000112');

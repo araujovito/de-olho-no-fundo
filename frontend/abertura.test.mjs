@@ -154,7 +154,7 @@ test('ausente ≠ 0 no parágrafo de análise: sem top 10, sem informe e sem lin
 test('cada número do topo tem link para o documento, com id e data-base no nome acessível', () => {
   const html = renderToStaticMarkup(h(Analise, { exposicao: outubro, informe }));
   const numeros = [...html.matchAll(/<(a|span) [^>]*data-numero="(\w+)"[^>]*>/g)];
-  assert.equal(numeros.length, 5, '57 devedores, top 10, maior, linha de caixa e PL');
+  assert.equal(numeros.length, 5, '57 nomes, top 10, maior exposição, linha de caixa e PL');
   for (const [tag, el, tipo] of numeros) {
     assert.equal(tipo, 'fonte', tag);
     assert.equal(el, 'a', tag);
@@ -162,7 +162,7 @@ test('cada número do topo tem link para o documento, com id e data-base no nome
     assert.match(tag, /aria-label="[^"]+(Relatório Gerencial 10\/2026 \(Fundos\.NET, documento 1385016\)|Informe Mensal 10\/2026 \(Fundos\.NET, documento 1379676\))/, tag);
   }
   const t = texto(html);
-  assert.match(t, /lista 57 devedores/);
+  assert.match(t, /lista 57 nomes no quadro de exposição, incluindo devedores e fundos investidos/);
   assert.match(t, /somam 33,8% do patrimônio líquido \( PL \)/);
   assert.match(t, /Fiagro Quatro Gerações , tem 5,1%/);
   assert.match(t, /Caixa Fiagro Itaúba, com 15,45% do PL/);
