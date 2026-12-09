@@ -1,4 +1,4 @@
-# De Olho no Fundo | Roteiro v4
+# Carteira Aberta | Roteiro v4
 
 > **Produto:** abrir o RURA11 no celular e, em 30 segundos, saber **quem deve dinheiro ao fundo**, quanto do patrimônio está com cada devedor, o que mudou desde o último trimestre e **onde a própria gestora e o documento entregue à CVM não dizem a mesma coisa**. Cada número leva à página e ao trecho do documento oficial de onde saiu.
 >
@@ -11,6 +11,11 @@ Este roteiro substitui o v2 (commit `0eaefb3`, de 04/12/2026) e **preserva tudo 
 **v4 (06/12/2026):** o site passa a servir quem acompanha uma carteira própria de fundos e ações. Cada visitante marca os seus itens numa lista que **só existe no navegador**. O conjunto que o site cobre é escolhido por critério público, escrito neste roteiro, e não pela carteira de ninguém. Os fundos continuam; entram as companhias abertas (Fase 9). A Fase 8 (FIIs de papel) segue válida, com prioridade menor.
 
 ---
+
+## Próxima publicação: piloto do painel de crédito
+- Fechar o fluxo ficha do RURA11 → painel → Dacalda, Copagri ou Agro Norte → documento de origem.
+- A posição, a situação no Informe e o evento têm cada um sua data. Um fato novo não vira atributo da carteira de um mês anterior.
+- Conferir o [roteiro de homologação](piloto-credito.md) com os dados autorizados antes de promover a versão. O piloto com amostras não significa deploy.
 
 ## 1. A empresa: orquestração de agentes
 
