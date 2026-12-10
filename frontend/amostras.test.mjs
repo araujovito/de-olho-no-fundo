@@ -24,7 +24,8 @@ const RURA = '/api/fundos/rura11/';
 let servidor;
 before(async () => {
   servidor = createServer((req, res) => {
-    const texto = corpo(new URL(req.url, 'http://x').pathname);
+    const url = new URL(req.url, 'http://x');
+    const texto = corpo(url.pathname, url.search);
     res.writeHead(texto ? 200 : 404, { 'content-type': 'application/json' });
     res.end(texto ?? '{}');
   });
@@ -67,9 +68,29 @@ test('look-through de amostra passa nos validadores da página e fecha o PL', ()
   assert.ok(resumoValido(resumo) && somaConfere(resumo));
 });
 
+// Amostras da Itaúsa: cada uma vale para uma combinação de parâmetros, e algumas guardam várias respostas (I1: as três
+// rotas societárias; I3: o arquivo indexado pelo caminho com a consulta). Devolve [caminho, consulta] de cada resposta.
+const CNPJ_ITAUSA = /^itausa-(i1-fre|i2-demonstracoes|i3-motor|i5-governanca)-(\d{14})$/;
+function rotasItausa(n) {
+  const [, fase, cnpj] = CNPJ_ITAUSA.exec(n);
+  const base = '/api/companhias/' + cnpj;
+  if (fase === 'i1-fre') return Object.keys(amostra(n)).map(k => [base + '/' + k, '']);
+  if (fase === 'i5-governanca') return [[base + '/governanca', '']];
+  if (fase === 'i3-motor') return Object.keys(amostra(n)).map(k => [k.split('?')[0], '?' + k.split('?')[1]]);
+  const a = amostra(n);
+  return [[base + '/demonstracoes', `?demonstracao=${a.demonstracao}&escopo=${a.escopo}&periodo=${a.periodo}`]];
+}
+
 test('cada rota servida aponta para uma amostra que existe, e toda amostra é servida', () => {
   const servidos = new Set();
-  for (const n of nomes) {
+  for (const n of nomes.filter(n => CNPJ_ITAUSA.test(n))) {
+    for (const [caminho, busca] of rotasItausa(n)) {
+      assert.equal(responder(caminho, busca)?.split('#')[0], n, caminho + busca);
+      assert.ok(corpo(caminho, busca), caminho + busca);
+    }
+    servidos.add(n);
+  }
+  for (const n of nomes.filter(n => !CNPJ_ITAUSA.test(n))) {
     const caminho = n === 'comparador' ? '/api/comparador/rastreabilidade'
       : n === 'companhias' ? '/api/companhias'
       : n.startsWith('companhia-') ? '/api/companhias/' + n.slice('companhia-'.length)
@@ -88,6 +109,25 @@ test('cada rota servida aponta para uma amostra que existe, e toda amostra é se
     servidos.add(n);
   }
   assert.equal(servidos.size, nomes.length);
+});
+
+// Fora da combinação gravada a amostra não responde (a API daria outra resposta), e o padrão de cada rota é o da API.
+test('amostras da Itaúsa: padrões da API e 404 fora da combinação gravada', () => {
+  const itausa = '61532644000115';
+  assert.equal(responder(`/api/companhias/${itausa}/cadeia`, '?profundidade=5'), null);
+  assert.equal(responder(`/api/companhias/${itausa}/demonstracoes`, '?demonstracao=DRE&escopo=ind').split('#')[0],
+    'itausa-i2-demonstracoes-' + itausa, 'sem período, o mais recente');
+  assert.equal(responder(`/api/companhias/${itausa}/demonstracoes`, '?demonstracao=BPA&escopo=ind'), null);
+  assert.equal(responder(`/api/companhias/${itausa}/demonstracoes`,
+    '?demonstracao=DRE&escopo=ind&corte=2026-01-01'), null);
+  const soma = JSON.parse(corpo(`/api/holdings/${itausa}/soma-das-partes`));
+  assert.equal(soma.data, '2026-10-30', 'sem data, a mais recente');
+  assert.equal(corpo(`/api/holdings/${itausa}/soma-das-partes`, '?data=2026-10-30&dataValorDeMercado=2026-09-30'),
+    null);
+  assert.equal(JSON.parse(corpo(`/api/holdings/${itausa}/conciliacoes`)).periodo, '2026-09-30');
+  assert.equal(responder(`/api/companhias/${itausa}/governanca`, '?meses=12'), null);
+  for (const rota of ['participacoes', 'cadeia', 'controle'])
+    assert.ok(JSON.parse(corpo(`/api/companhias/${itausa}/${rota}`)).companhia, rota);
 });
 
 // O caminho da página, de ponta a ponta: nenhum bloco pode cair em 'erro' (a mensagem "Não foi possível consultar…").
