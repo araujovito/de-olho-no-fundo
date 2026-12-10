@@ -35,7 +35,9 @@ function Rodape({ idioma, atualizacao, direcao }) {
     <div className="col-3"><h2>Licença</h2><p>Contém dados do <a href="https://dados.cvm.gov.br/">Portal de Dados Abertos
       da CVM</a>, disponibilizados sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License
       (ODbL) 1.0</a>.</p>{direcao === 'z'
-        ? <p>Tipografia Public Sans e IBM Plex Mono, <a href="/fonts/Public-Sans-OFL.txt">SIL Open Font License 1.1</a>.</p>
+        ? <p>Tipografia Public Sans e IBM Plex (gráficos e código), SIL Open Font License 1.1: <a
+          href="/fonts/Public-Sans-OFL.txt">licença da Public Sans</a>, <a href="/fonts/IBM-Plex-OFL.txt">licença da IBM
+          Plex</a>.</p>
         : <p>Tipografia IBM Plex, <a href="/fonts/IBM-Plex-OFL.txt">SIL Open Font License 1.1</a>.</p>}</div>
     <div className="col-3"><h2>Aviso legal</h2><p>Não é recomendação de investimento nem avaliação de crédito. Cota
       patrimonial não é preço de bolsa; o site não mostra preço.</p></div>

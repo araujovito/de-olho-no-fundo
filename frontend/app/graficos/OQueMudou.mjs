@@ -110,7 +110,7 @@ export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mos
       const texto = l.classe === 'saiu'
         ? `${encurtar(l.nome, larguraRotEsq - (compacto ? 40 : 90), 12)} ${pct(l.antes, 1)}${compacto ? '' : ' · saiu'}`
         : pct(l.antes, 1);
-      conteudo.push(h(Texto, { key: 're' + l.chave, x: x1 - 14, y: yr, tam: 12, ancora: 'end',
+      conteudo.push(h(Texto, { key: 're' + l.chave, x: x1 - 14, y: yr, tam: 12, ancora: 'end', fixo: compacto && l.classe === 'saiu',
         classe: l.classe === 'saiu' ? undefined : 'gf-t2' }, texto));
       const w = larguraTexto(texto, 12);
       alvoDoRotulo(l, x1 - 14 - w, yr, w, 'are' + l.chave);

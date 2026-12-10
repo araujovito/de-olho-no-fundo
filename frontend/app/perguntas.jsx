@@ -4,7 +4,7 @@
 import Aviso from './componentes/Aviso';
 import FichaChaveValor from './componentes/FichaChaveValor';
 import FaixaIndicadores from './componentes/Indicadores';
-import LinhaDeFonte from './componentes/LinhaDeFonte';
+import LinhaDeFonte, { FontesDoBloco } from './componentes/LinhaDeFonte';
 import TabelaDados, { ColunaNumero } from './componentes/TabelaDados';
 import { casasDaColuna, numeroFixo } from './componentes/formato.mjs';
 import { DecomposicaoPl, OQueMudou, SerieLonga, decomposicaoDoLookThrough, devedoresDaExposicao } from './graficos/index.mjs';
@@ -81,12 +81,12 @@ export function ComoOPlSeDivide({ estado, lt, titulo = 'Como o PL se divide?' })
         {r.percentualAteEmissor !== null ? ' (' + pct1.format(r.percentualAteEmissor) + '% do PL)' : ''} para no emissor porque
         os documentos analisados não identificam o devedor final das posições indiretas.</>}</p>
       <DecomposicaoPl competencias={[item]} painelB={false} titulo={`Como o PL se divide em ${competencia(item.competencia)}`}
-        fonte={<>
-          <LinhaDeFonte documento="CDA do RURA11" url={linkDocumento(lt.documentoCdaRaiz)} id={lt.documentoCdaRaiz}
-            competencia={lt.competencia} coletadoEm={lt.coletadoEmCdaRaiz} />
-          <LinhaDeFonte documento="Relatório Gerencial" url={linkDocumento(lt.documentoRelatorioRaiz)} id={lt.documentoRelatorioRaiz}
-            competencia={lt.competencia} />
-        </>} />
+        fonte={<FontesDoBloco linhas={[
+          { documento: 'CDA do RURA11', url: linkDocumento(lt.documentoCdaRaiz), id: lt.documentoCdaRaiz,
+            competencia: lt.competencia, coletadoEm: lt.coletadoEmCdaRaiz },
+          { documento: 'Relatório Gerencial', url: linkDocumento(lt.documentoRelatorioRaiz), id: lt.documentoRelatorioRaiz,
+            competencia: lt.competencia },
+        ]} />} />
       <p className="mais"><a href={'/lookthrough?competencia=' + item.competencia}>Look-through de {competencia(item.competencia)}</a>:
         abre a carteira de cada fundo investido até o devedor. Traz as competências anteriores, os maiores emissores
         declarados, cada parcela não detalhada com o nó do XML e os casos de recuperação.</p>
@@ -115,12 +115,12 @@ export function OQueMudouSecao({ estado, antes, depois, titulo = 'O que mudou de
         {frasesDoSlope(conta)}</p>
       <OQueMudou titulo={`Maiores devedores em ${ca} e ${cd}, em % do PL`} antes={{ competencia: antes.competencia, itens: itensA }}
         depois={{ competencia: depois.competencia, itens: itensD }}
-        fonte={<>
-          <LinhaDeFonte documento="Relatório Gerencial" url={antes.relatorio?.url} id={antes.relatorio?.documentoId}
-            competencia={antes.competencia} coletadoEm={antes.relatorio?.coletadoEm} />
-          <LinhaDeFonte documento="Relatório Gerencial" url={depois.relatorio?.url} id={depois.relatorio?.documentoId}
-            competencia={depois.competencia} coletadoEm={depois.relatorio?.coletadoEm} />
-        </>} />
+        fonte={<FontesDoBloco linhas={[
+          { documento: 'Relatório Gerencial', url: antes.relatorio?.url, id: antes.relatorio?.documentoId,
+            competencia: antes.competencia, coletadoEm: antes.relatorio?.coletadoEm },
+          { documento: 'Relatório Gerencial', url: depois.relatorio?.url, id: depois.relatorio?.documentoId,
+            competencia: depois.competencia, coletadoEm: depois.relatorio?.coletadoEm },
+        ]} />} />
       {renomes.length > 0 && <p className="legenda"><strong>Nomes parecidos entre os dois relatórios:</strong>{' '}
         {renomes.map((p, i) => <span key={p.chaveAntes + p.chaveDepois}>{i > 0 && '; '}&quot;{p.antes}&quot; em {ca} e
           &quot;{p.depois}&quot; em {cd}</span>)}. O gráfico mostra cada nome como o relatório o escreve, sem juntar os dois.

@@ -525,7 +525,15 @@ ordem de nome) e nas três telas no servidor com `FUNDO_DIRECAO=z` (onde valem a
   Divergências entre relatório e CDA, Fontes dos números, Evolução do patrimônio); o número de abertura fica no corpo
   do texto, em 500, sem manchete; a faixa de PL, cota e cotistas da seção 9 sai, porque repete a ficha técnica da
   seção 1; o peso 600 dos SVG cai para 500. O site padrão não muda (os títulos são um parâmetro com o valor de
-  antes). Falta: as duas linhas "Fonte:" seguidas em várias seções e o texto de 12–15 px dentro dos gráficos.
+  antes).
+- Fontes e gráficos sob Z (09/12/2026): fontes do mesmo bloco viram uma linha só (`FontesDoBloco`, coleta e licença
+  uma vez quando iguais) e a parte "Competência:" sai, porque já vem no nome do documento. O texto dos SVG ganha
+  token próprio (`--gf-tam-N`, cai no `--tam-N` sem ele) e sobe um degrau no Z (12→13, 13→14, 15→16 px). Ele fica
+  na IBM Plex Sans: `larguraTexto` mede com ela, e a Public Sans, ~25% mais larga nos algarismos, cortava o eixo do
+  histórico no celular e sobrepunha nomes no comparador (defeito do Z anterior ao degrau). Três rótulos em espaço
+  apertado usam `Texto fixo` e o comparador fica no tamanho da página. Medido na tela (corte e sobreposição) na
+  home, /historico, /divergencias, /lookthrough, /devedores, /risco e /comparador, a 375 e 1366 px.
+- Pendente, também no site padrão: o "100%" do eixo do comparador passa ~1 px da borda do SVG.
 - A home Z não tinha o link "Painel de crédito: o que acompanhar" que o `main` pôs na abertura padrão; agora fica
   na seção Devedores, e o `piloto-navegador.mjs` passa também com `FUNDO_DIRECAO=z`.
 - `/risco`, `/lookthrough` e as outras páginas não têm estrutura Z; recebem só os tokens quando o cookie está ativo.

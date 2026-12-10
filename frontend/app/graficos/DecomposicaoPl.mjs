@@ -156,7 +156,7 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
       // a hachura tem nome escrito mesmo quando o segmento é estreito demais para o rótulo
       y += 14;
       conteudo.push(h('rect', { key: 'lh', x: colComp, y: y - 7, width: 18, height: 14, rx: 2, fill: `url(#${ids.padrao}-h)` }));
-      conteudo.push(h(Texto, { key: 'lht', x: colComp + 24, y, tam: 12, classe: 'gf-t2' },
+      conteudo.push(h(Texto, { key: 'lht', x: colComp + 24, y, tam: 12, classe: 'gf-t2', fixo: true },
         compacto ? 'hachura: não detalhado (motivo na tabela)' : 'hachura: não detalhado, cota que não pôde ser aberta (o motivo está na tabela da página)'));
       y += 12;
     }

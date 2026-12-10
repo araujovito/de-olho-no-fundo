@@ -135,9 +135,13 @@ export function Hachura({ id, angulo = 45, fundo = 'var(--cor-dado-fundo)', trac
   h('line', { x1: 0, y1: 0, x2: 0, y2: passo, stroke: traco, strokeWidth: espessura }));
 }
 
-/** Texto do SVG em variável de tamanho do design system. */
-export function Texto({ x, y, tam = 12, peso, ancora, classe, base = 'middle', halo, fill, children, ...resto }) {
-  const estilo = { fontSize: `var(--tam-${tam})` };
+/**
+ * Texto do SVG em variável de tamanho do design system. --gf-tam-N é o token do gráfico: sem ele, vale o tamanho da
+ * página (--tam-N); a direção Z sobe o gráfico um degrau sem mexer no resto da página. `fixo` ignora o token, para o
+ * rótulo cortado em espaço apertado: ele foi medido no tamanho da página e precisa ficar nele.
+ */
+export function Texto({ x, y, tam = 12, peso, ancora, classe, base = 'middle', halo, fill, fixo = false, children, ...resto }) {
+  const estilo = { fontSize: fixo ? `var(--tam-${tam})` : `var(--gf-tam-${tam}, var(--tam-${tam}))` };
   if (fill) estilo.fill = fill; // no style, porque a regra .gf text da figura venceria o atributo
   if (peso) estilo.fontWeight = peso;
   if (halo) Object.assign(estilo, { paintOrder: 'stroke', stroke: halo, strokeWidth: 3, strokeLinejoin: 'round' });

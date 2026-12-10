@@ -243,3 +243,20 @@ a.zs:hover,a.zs:focus-visible{text-decoration:underline}
 [data-direcao="z"] main .pergunta .resposta{font-size:var(--tam-corpo);line-height:1.55;max-width:46rem}
 [data-direcao="z"] main .pergunta .num-resposta{display:inline;font-size:inherit;font-weight:500;line-height:inherit}
 [data-direcao="z"] main .gf [style*="font-weight:600"]{font-weight:500 !important}
+
+/* Fonte sob Z: a competência já vem no nome do documento ("CDA 09/2026"), então a parte "Competência:" sai; fontes do
+   mesmo bloco viram uma linha só (FontesDoBloco). Fora de Z, as linhas separadas de sempre. */
+.fontes-juntas{display:none}
+.fontes-juntas>span+span::before{content:none} /* a linha junta escreve a própria pontuação */
+[data-direcao="z"] .fontes-separadas{display:none}
+[data-direcao="z"] .fontes-juntas{display:block}
+[data-direcao="z"] .linha-fonte [data-parte="competencia"]{display:none}
+
+/* Texto dentro dos SVG sob Z: um degrau acima do site (12→13, 13→14, 15→16 px) e na IBM Plex Sans, a fonte com que
+   larguraTexto (graficos/base.mjs) mede os rótulos; a Public Sans é ~25% mais larga nos algarismos e cortava o eixo
+   e sobrepunha nomes. Um degrau cabe na folga da medida; os rótulos em espaço apertado usam Texto fixo. */
+[data-direcao="z"] .gf{--gf-tam-12:.8125rem;--gf-tam-13:.875rem;--gf-tam-15:1rem}
+[data-direcao="z"] .gf svg text{font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+/* O comparador é um múltiplo pequeno com posições fixas (legenda, gestora ao lado do ticker, mês sobre o ano a 15 px):
+   fica no tamanho da página. `initial` invalida o token e o Texto cai no --tam-N. */
+[data-direcao="z"] .gf[data-grafico="comparador"]{--gf-tam-12:initial;--gf-tam-13:initial;--gf-tam-15:initial}
