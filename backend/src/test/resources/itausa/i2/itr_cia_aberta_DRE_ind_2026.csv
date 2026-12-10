@@ -1,0 +1,301 @@
+CNPJ_CIA;DT_REFER;VERSAO;DENOM_CIA;CD_CVM;GRUPO_DFP;MOEDA;ESCALA_MOEDA;ORDEM_EXERC;DT_INI_EXERC;DT_FIM_EXERC;CD_CONTA;DS_CONTA;VL_CONTA;ST_CONTA_FIXA
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.04;Despesas/Receitas Operacionais;4229000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.04;Despesas/Receitas Operacionais;4608000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.04.02;Despesas Gerais e Administrativas;-41000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.04.02;Despesas Gerais e Administrativas;-44000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.04.04;Outras Receitas Operacionais;127000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.04.04;Outras Receitas Operacionais;106000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.04.05;Outras Despesas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.04.05;Outras Despesas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.04.06;Resultado de Equivalência Patrimonial;4143000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.04.06;Resultado de Equivalência Patrimonial;4546000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;4229000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;4608000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.06;Resultado Financeiro;-333000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.06;Resultado Financeiro;-177000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.06.01;Receitas Financeiras;125000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.06.01;Receitas Financeiras;127000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.06.02;Despesas Financeiras;-458000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.06.02;Despesas Financeiras;-304000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.07;Resultado Antes dos Tributos sobre o Lucro;3896000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.07;Resultado Antes dos Tributos sobre o Lucro;4431000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;18000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;-21000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.08.02;Diferido;18000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.08.02;Diferido;-21000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.09;Resultado Líquido das Operações Continuadas;3914000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.09;Resultado Líquido das Operações Continuadas;4410000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.11;Lucro/Prejuízo do Período;3914000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.11;Lucro/Prejuízo do Período;4410000.0000000000;S
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.99.01.01;ON;0.3538400000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.99.01.01;ON;0.3933500000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.99.01.02;PN;0.3538400000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.99.01.02;PN;0.3933500000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.99.02.01;ON;0.3538400000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.99.02.01;ON;0.3933500000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-03-31;3.99.02.02;PN;0.3538400000;N
+61.532.644/0001-15;2026-03-31;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-03-31;3.99.02.02;PN;0.3933500000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.04;Despesas/Receitas Operacionais;8435000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.04;Despesas/Receitas Operacionais;4206000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.04;Despesas/Receitas Operacionais;10117000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.04;Despesas/Receitas Operacionais;5509000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.04.02;Despesas Gerais e Administrativas;-88000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.04.02;Despesas Gerais e Administrativas;-47000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.04.02;Despesas Gerais e Administrativas;-89000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.04.02;Despesas Gerais e Administrativas;-45000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.04.04;Outras Receitas Operacionais;111000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.04.04;Outras Receitas Operacionais;-16000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.04.04;Outras Receitas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.04.04;Outras Receitas Operacionais;-29000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.04.05;Outras Despesas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.04.05;Outras Despesas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.04.05;Outras Despesas Operacionais;77000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.04.05;Outras Despesas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.04.06;Resultado de Equivalência Patrimonial;8412000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.04.06;Resultado de Equivalência Patrimonial;4269000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.04.06;Resultado de Equivalência Patrimonial;10129000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.04.06;Resultado de Equivalência Patrimonial;5583000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;8435000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;4206000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;10117000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;5509000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.06;Resultado Financeiro;-457000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.06;Resultado Financeiro;-124000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.06;Resultado Financeiro;-462000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.06;Resultado Financeiro;-285000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.06.01;Receitas Financeiras;318000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.06.01;Receitas Financeiras;193000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.06.01;Receitas Financeiras;218000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.06.01;Receitas Financeiras;91000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.06.02;Despesas Financeiras;-775000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.06.02;Despesas Financeiras;-317000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.06.02;Despesas Financeiras;-680000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.06.02;Despesas Financeiras;-376000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.07;Resultado Antes dos Tributos sobre o Lucro;7978000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.07;Resultado Antes dos Tributos sobre o Lucro;4082000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.07;Resultado Antes dos Tributos sobre o Lucro;9655000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.07;Resultado Antes dos Tributos sobre o Lucro;5224000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;2000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;-16000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;-1000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;20000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.08.02;Diferido;2000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.08.02;Diferido;-16000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.08.02;Diferido;-1000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.08.02;Diferido;20000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.09;Resultado Líquido das Operações Continuadas;7980000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.09;Resultado Líquido das Operações Continuadas;4066000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.09;Resultado Líquido das Operações Continuadas;9654000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.09;Resultado Líquido das Operações Continuadas;5244000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.11;Lucro/Prejuízo do Período;7980000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.11;Lucro/Prejuízo do Período;4066000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.11;Lucro/Prejuízo do Período;9654000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.11;Lucro/Prejuízo do Período;5244000.0000000000;S
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.99.01.01;ON;0.7181700000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.99.01.01;ON;0.3642900000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.99.01.01;ON;0.8611900000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.99.01.01;ON;0.4678500000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.99.01.02;PN;0.7181700000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.99.01.02;PN;0.3642900000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.99.01.02;PN;0.8611900000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.99.01.02;PN;0.4678500000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.99.02.01;ON;0.7181700000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.99.02.01;ON;0.3642900000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.99.02.01;ON;0.8611900000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.99.02.01;ON;0.4678500000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-06-30;3.99.02.02;PN;0.7181700000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-04-01;2025-06-30;3.99.02.02;PN;0.3642600000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-06-30;3.99.02.02;PN;0.8611900000;N
+61.532.644/0001-15;2026-06-30;2;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-04-01;2026-06-30;3.99.02.02;PN;0.4678500000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.01;Receita de Venda de Bens e/ou Serviços;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.02;Custo dos Bens e/ou Serviços Vendidos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.03;Resultado Bruto;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.04;Despesas/Receitas Operacionais;12918000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.04;Despesas/Receitas Operacionais;4483000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.04;Despesas/Receitas Operacionais;15131000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.04;Despesas/Receitas Operacionais;5014000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.04.01;Despesas com Vendas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.04.02;Despesas Gerais e Administrativas;-133000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.04.02;Despesas Gerais e Administrativas;-45000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.04.02;Despesas Gerais e Administrativas;-139000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.04.02;Despesas Gerais e Administrativas;-50000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.04.03;Perdas pela Não Recuperabilidade de Ativos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.04.04;Outras Receitas Operacionais;312000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.04.04;Outras Receitas Operacionais;201000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.04.04;Outras Receitas Operacionais;231000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.04.04;Outras Receitas Operacionais;154000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.04.05;Outras Despesas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.04.05;Outras Despesas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.04.05;Outras Despesas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.04.05;Outras Despesas Operacionais;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.04.06;Resultado de Equivalência Patrimonial;12739000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.04.06;Resultado de Equivalência Patrimonial;4327000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.04.06;Resultado de Equivalência Patrimonial;15039000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.04.06;Resultado de Equivalência Patrimonial;4910000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;12918000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;4483000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;15131000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.05;Resultado Antes do Resultado Financeiro e dos Tributos;5014000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.06;Resultado Financeiro;-763000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.06;Resultado Financeiro;-306000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.06;Resultado Financeiro;-520000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.06;Resultado Financeiro;-58000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.06.01;Receitas Financeiras;450000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.06.01;Receitas Financeiras;132000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.06.01;Receitas Financeiras;365000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.06.01;Receitas Financeiras;147000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.06.02;Despesas Financeiras;-1213000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.06.02;Despesas Financeiras;-438000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.06.02;Despesas Financeiras;-885000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.06.02;Despesas Financeiras;-205000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.07;Resultado Antes dos Tributos sobre o Lucro;12155000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.07;Resultado Antes dos Tributos sobre o Lucro;4177000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.07;Resultado Antes dos Tributos sobre o Lucro;14611000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.07;Resultado Antes dos Tributos sobre o Lucro;4956000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;32000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;30000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;-2000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.08;Imposto de Renda e Contribuição Social sobre o Lucro;-1000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.08.01;Corrente;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.08.02;Diferido;32000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.08.02;Diferido;30000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.08.02;Diferido;-2000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.08.02;Diferido;-1000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.09;Resultado Líquido das Operações Continuadas;12187000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.09;Resultado Líquido das Operações Continuadas;4207000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.09;Resultado Líquido das Operações Continuadas;14609000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.09;Resultado Líquido das Operações Continuadas;4955000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.10;Resultado Líquido de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.10.01;Lucro/Prejuízo Líquido das Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.10.02;Ganhos/Perdas Líquidas sobre Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.11;Lucro/Prejuízo do Período;12187000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.11;Lucro/Prejuízo do Período;4207000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.11;Lucro/Prejuízo do Período;14609000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.11;Lucro/Prejuízo do Período;4955000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.99;Lucro por Ação - (Reais / Ação);0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.99.01;Lucro Básico por Ação;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.99.01.01;ON;1.0935100000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.99.01.01;ON;0.3752400000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.99.01.01;ON;1.3033100000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.99.01.01;ON;0.4421200000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.99.01.02;PN;1.0935100000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.99.01.02;PN;0.3752400000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.99.01.02;PN;1.3033100000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.99.01.02;PN;0.4421200000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.99.02;Lucro Diluído por Ação;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.99.02.01;ON;1.0935100000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.99.02.01;ON;0.3752400000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.99.02.01;ON;1.3033100000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.99.02.01;ON;0.4421200000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-01-01;2025-09-30;3.99.02.02;PN;1.0935100000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;PENÚLTIMO;2025-07-01;2025-09-30;3.99.02.02;PN;0.3752400000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-01-01;2026-09-30;3.99.02.02;PN;1.3033100000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Demonstração do Resultado;REAL;MIL;ÚLTIMO;2026-07-01;2026-09-30;3.99.02.02;PN;0.4421200000;N
