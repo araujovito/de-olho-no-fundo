@@ -21,10 +21,10 @@ export function fonteValida(f) {
 export function dossieValido(d) {
   if (!d || !texto(d.chave) || !texto(d.nome) || !texto(d.aviso)) return false;
   if (![d.eventos, d.fatores, d.linhas, d.documentosSemEvento, d.regras].every(lista)) return false;
-  if (!d.eventos.every(e => TIPOS_EVENTO.includes(e.tipo) && dataIso.test(e.dataBase) && fonteValida(e.fonte)
+  if (!d.eventos.every(e => e && TIPOS_EVENTO.includes(e.tipo) && dataIso.test(e.dataBase) && fonteValida(e.fonte)
     && texto(e.trecho))) return false;
-  if (!d.linhas.every(l => fonteValida(l.fonte))) return false;
-  return d.fatores.every(c => ESTADOS.includes(c.estado) && texto(c.estadoRotulo) && texto(c.regra) && lista(c.valores)
+  if (!d.linhas.every(l => fonteValida(l?.fonte))) return false;
+  return d.fatores.every(c => c && ESTADOS.includes(c.estado) && texto(c.estadoRotulo) && texto(c.regra) && lista(c.valores)
     && (c.estado === 'exposto' || c.valores.length === 0));
 }
 

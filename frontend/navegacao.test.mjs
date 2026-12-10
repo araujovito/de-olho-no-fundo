@@ -12,7 +12,7 @@ const contar = (html, trecho) => html.split(trecho).length - 1;
 
 test('cada página do site aparece uma vez no menu do celular, e as principais são quatro', () => {
   const ids = todasAsPaginas('pt').map(([id]) => id);
-  assert.deepEqual(ids, ['ficha', 'devedores', 'carteira', 'companhias', 'divergencias', 'lookthrough', 'comparador', 'sobre', 'minha-lista']);
+  assert.deepEqual(ids, ['ficha', 'devedores', 'carteira', 'companhias', 'risco', 'divergencias', 'lookthrough', 'comparador', 'sobre', 'minha-lista']);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(PAGINAS.pt.principais.length, 4);
   assert.deepEqual(todasAsPaginas('en').map(([, href]) => href), ['/', '/lookthrough', '/comparador', '/en/about']);
