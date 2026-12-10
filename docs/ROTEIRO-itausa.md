@@ -215,3 +215,32 @@ fim da rodada.
 ## 7. Estado
 
 Preenchido ao fim de cada rodada.
+
+**Rodada 1, junção de 10/12/2026** (I1, I2, I3 com I4, I5 juntas em `itausa/analise-ampla`; I9 ainda não):
+
+| Fase | Documentação | Importador | Migração | Rotas |
+|---|---|---|---|---|
+| I1 | [itausa-fre.md](itausa-fre.md) | `scripts/importar-itausa-fre.sh` | V21 | `participacoes`, `cadeia`, `controle` |
+| I2 | [itausa-demonstracoes.md](itausa-demonstracoes.md) | `scripts/importar-itausa-demonstracoes.sh` | V22 | `demonstracoes` |
+| I3/I4 | [itausa-motor.md](itausa-motor.md) | `scripts/importar-holding.sh` | V23 | `holdings/{cnpj}/conciliacoes`, `soma-das-partes` |
+| I5 | [itausa-governanca.md](itausa-governanca.md) | `scripts/importar-itausa-governanca.sh` | V24 | `governanca` |
+
+As amostras reais de cada rota estão em `frontend/scripts/amostras/itausa-*.json` e são servidas por
+`frontend/scripts/api-amostras.mjs` só na combinação de parâmetros em que foram gravadas.
+
+Divergências entre o roteiro e os documentos, registradas pelas fases:
+
+- Das 11 sociedades, só 7 têm registro ativo e demonstrações na CVM (Itaúsa, Itaú Unibanco, Aegea, Motiva,
+  Alpargatas, Dexco, NTS). IUPAR, Águas do Rio e Copa Energia não aparecem no cadastro nem nos índices da DFP e do
+  ITR de 2021 a 2026; a Itautec teve o registro cancelado em 15/08/2019; a ITH Zux Cayman vem no FRE com o CNPJ
+  00000000000000. As cinco ficam como lacuna com motivo.
+- Aegea e NTS entregam o FRE de 2023 a 2026, ao contrário do que a tabela da seção 1 sugere.
+- As tabelas 12.2 e 12.3 da nota do ITR 3T26 da Itaúsa são desenhos vetoriais, sem camada de texto: entram por
+  transcrição versionada com autoverificação contra a conta 3.04.06, e não por posição das palavras.
+- Os CSVs da CVM só trazem as contas da última versão de cada documento. As versões anteriores ficam com data,
+  documento e link, sem contas.
+
+Pendências conhecidas: os testes com os arquivos oficiais completos (`*DocumentosOficiaisIT`,
+`HoldingsDocumentosCompletosTest`) só rodam com `CVM_CIA_DADOS` ou `HOLDING_DADOS`, que `ferramentas/testar.sh` não
+repassa; a importação completa da governança (I5) para as 7 companhias não foi conferida pela API; o motor (I3) lê o
+FRE direto do CSV, e não da V21.
