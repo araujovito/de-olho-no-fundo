@@ -31,6 +31,9 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li><b>Dossiê de devedores</b> ({@code dossie}): leitura do inventário, do levantamento de documentos, dos
  *       Informes Mensais e da classificação dos trechos, e as regras da matriz de exposição; roda sem Spring, banco nem
  *       HTTP. Gravar e servir ficam na raiz.</li>
+ *   <li><b>Motor da holding</b> ({@code holding}): leitura dos CSVs do ITR e do FRE já decodificados, das páginas
+ *       do PDF do ITR e das transcrições conferidas, e as conciliações e a soma das partes; roda sem Spring, banco nem
+ *       HTTP. Usa só a verificação e a leitura de palavras do PDF de {@code carteira}. Gravar e servir ficam na raiz.</li>
  *   <li><b>Alertas</b> ({@code alerta}): lista de acompanhamento, seleção dos documentos, busca do código e a
  *       gravação dos alertas; usa a coleta para listar e baixar, e nada da carteira nem da raiz.</li>
  *   <li><b>Raiz</b> ({@code br.dev.deolho.fundo}): aplicação, importadores e controllers (API).</li>
@@ -50,6 +53,7 @@ class ArquiteturaTest {
     private static final String ALERTA = "br.dev.deolho.fundo.alerta..";
     private static final String FATOR = "br.dev.deolho.fundo.fator..";
     private static final String DOSSIE = "br.dev.deolho.fundo.dossie..";
+    private static final String HOLDING = "br.dev.deolho.fundo.holding..";
     private static final String[] LEITURA = {
         "br.dev.deolho.fundo.carteira.cda..", "br.dev.deolho.fundo.carteira.relatorio.."
     };
@@ -187,6 +191,19 @@ class ArquiteturaTest {
             .resideInAPackage(RAIZ)
             .because("as regras do dossiê (quem é exposto a quê, que trecho sustenta que evento) rodam sem contexto nos"
                     + " testes de mutação; gravar e servir ficam na raiz");
+
+    @ArchTest
+    static final ArchRule holdingSoJavaPuro = noClasses()
+            .that()
+            .resideInAPackage(HOLDING)
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage(concat(SPRING, JDBC, HTTP, new String[] {COLETA, COMPANHIA, ALERTA, FATOR, DOSSIE}))
+            .orShould()
+            .dependOnClassesThat()
+            .resideInAPackage(RAIZ)
+            .because("as conciliações e a soma das partes rodam sem contexto nos testes de propriedade e de mutação;"
+                    + " gravar e servir ficam na raiz");
 
     @ArchTest
     static final ArchRule alertaNaoDependeDaCarteiraNemDaRaiz = noClasses()
