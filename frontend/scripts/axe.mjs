@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import puppeteer from 'puppeteer-core';
+import { ROTAS_ITAUSA, ROTAS_ITAUSA_Z } from './rotas-itausa.mjs';
 
 const require = createRequire(import.meta.url);
 const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -22,6 +23,8 @@ const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/
   '/lookthrough', '/comparador', '/risco', '/credito', '/credito/CRA022007KK', '/minha-lista', '/minha-lista+itens', '/sobre', '/en/about', '/pagina-que-nao-existe'];
 // Companhias: a lista e, do recorte de teste, a de maior ativo total no plano de empresas e no de instituição financeira.
 if (!lista) ROTAS.push('/companhias', '/companhias/33000167000101', '/companhias/60746948000112');
+// Itaúsa e investidas (scripts/rotas-itausa.mjs); as rotas na direção Z por último, porque gravam o cookie de direção.
+if (!lista) ROTAS.push(...ROTAS_ITAUSA, ...ROTAS_ITAUSA_Z);
 const LISTA_FICTICIA = JSON.stringify({ versao: 1, itens: [
   { tipo: 'fundo', cnpj: '42479593000160', rotulo: 'RURA11' }, { tipo: 'fundo', cnpj: '41745701000137', rotulo: 'KNCA11' },
   { tipo: 'fundo', cnpj: '43741189000186', rotulo: 'XPAG11' },

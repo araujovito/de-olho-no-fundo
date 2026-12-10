@@ -81,11 +81,12 @@ jobs:
 
   # axe-core em todas as rotas, no computador e no celular, contra o build de produção. Sem banco: a página consulta
   # uma API de mentira que serve as respostas reais guardadas em frontend/scripts/amostras/ (gráficos, tabelas e os
-  # avisos de dado ausente). Falha em violação séria ou crítica. Leva cerca de dois minutos. No mesmo servidor, o teste de
-  # privacidade da Minha lista no navegador (scripts/privacidade-lista.mjs).
+  # avisos de dado ausente). Falha em violação séria ou crítica. Com as rotas da Itaúsa (scripts/rotas-itausa.mjs), o
+  # limite passou de 10 para 20 minutos. No mesmo servidor, o teste de privacidade da Minha lista no navegador
+  # (scripts/privacidade-lista.mjs).
   acessibilidade:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -117,6 +118,10 @@ jobs:
           # Teclado e árvore de acessibilidade: "pular para o conteúdo", foco visível e na ordem da tela, details por
           # Enter e Espaço, um h1 sem salto de nível, e tabelas que viram blocos no celular ainda lidas como tabela
           node scripts/teclado.mjs http://127.0.0.1:3000
+          # Itaúsa e investidas (docs/ROTEIRO-itausa.md, fase I9): páginas da holding e das oito fichas, demonstrações
+          # da holding e da Aegea com a ponte entre versões, lacuna da Copa Energia, governança sem CPF, axe a 375 e
+          # 1366 px e, na direção Z a 375 px, nenhuma tabela rolando de lado
+          node scripts/verificar-itausa.mjs http://127.0.0.1:3000
 
   # Deploy automático (docs/deploy-aws.md, "Deploy automático"): lint dos scripts e do workflow de deploy, e os testes
   # da lógica de deploy sem AWS nem Docker de verdade. Roda em todo push: o deploy só sai se este job passar no main.

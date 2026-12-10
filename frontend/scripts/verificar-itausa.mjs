@@ -1,4 +1,5 @@
-// Smoke test em um Next já iniciado. Não precisa da API externa nem do GitHub.
+// Smoke test em um Next já iniciado, com FUNDO_API_URL apontando para scripts/api-amostras.mjs (fichas e governança,
+// fase I9). Não precisa do GitHub.
 // CHROME_PATH=/usr/bin/chromium node scripts/verificar-itausa.mjs http://127.0.0.1:3000
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -12,6 +13,64 @@ const require = createRequire(import.meta.url);
 const base = process.argv[2] ?? 'http://127.0.0.1:3000';
 const capturas = process.env.ITAUSA_CAPTURAS;
 if (capturas) await mkdir(capturas, { recursive: true });
+
+const CPF = /(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)/;
+const semAxe = async (pag, rotulo) => {
+  await pag.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+  const violacoes = await pag.evaluate(async () => (await window.axe.run()).violations.map(v => ({
+    id: v.id, seletores: v.nodes.map(n => n.target.join(' ')),
+  })));
+  assert.deepEqual(violacoes, [], `${rotulo}: ${JSON.stringify(violacoes)}`);
+};
+
+// Fase I9 (fichas e governança), com a API de amostras: as demonstrações da holding e da Aegea, a lacuna da Copa, a
+// governança da Itaúsa e, na direção Z a 375 px, nenhuma tabela rolando de lado. Precisa de FUNDO_API_URL no Next.
+async function fichasEGovernanca(pag) {
+  const rotas = [
+    ['/itausa/holding', async () => {
+      const t = await pag.$eval('#demonstracoes', e => e.innerText);
+      for (const parte of ['3.04.06', '4.910.000', 'linha 184179', 'ITR 2026, versão 1']) assert.ok(t.includes(parte), parte);
+    }],
+    ['/itausa/aegea?periodo=2024-12-31', async () => {
+      const t = await pag.$eval('#ponte', e => e.innerText);
+      for (const parte of ['14.029.309', '14.212.394', '−183.085', 'DFP 2024 v3']) assert.ok(t.includes(parte), parte);
+      const versoes = await pag.$eval('#demonstracoes', e => e.innerText);
+      assert.ok(versoes.includes('DFP 2024, versão 1') && versoes.includes('DFP 2024, versão 3'));
+      assert.ok(await pag.$('#demonstracoes a[href*="corte=2025-03-19"]'), 'link para como divulgado na época');
+    }],
+    ['/itausa/copa-energia', async () => {
+      const t = await pag.$eval('#demonstracoes', e => e.innerText);
+      assert.match(t, /Lacuna declarada/);
+      assert.match(t, /Sem registro de companhia aberta na CVM/);
+      assert.doesNotMatch(t, /R\$ mil/);
+    }],
+    ['/itausa/governanca', async () => {
+      const t = await pag.$eval('main', e => e.innerText);
+      for (const parte of ['ITSA3', 'ITSA4', 'Pessoas físicas (somadas)', '29 pessoas', 'Conselho Fiscal',
+        'Explicação da companhia, item 1.1.1', 'Controlador ou Vinculado', 'Programa 1680']) assert.ok(t.includes(parte), parte);
+      assert.doesNotMatch(await pag.content(), CPF);
+    }],
+  ];
+  for (const width of [375, 1366]) {
+    await pag.setViewport({ width, height: width === 375 ? 812 : 900, isMobile: width === 375 });
+    for (const [url, conferir] of rotas) for (const z of [false, true]) {
+      const destino = url + (url.includes('?') ? '&' : '?') + 'direcao=' + (z ? 'z' : 'atual');
+      const resposta = await pag.goto(base + destino, { waitUntil: 'networkidle0' });
+      assert.equal(resposta.status(), 200, destino);
+      assert.equal(await pag.$$eval('h1', h => h.length), 1, destino);
+      assert.ok(await pag.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Estouro horizontal: ${destino} (${width})`);
+      if (z && width === 375) {
+        const rolam = await pag.$$eval('main .table-wrap', ts => ts.filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.getAttribute('aria-label')));
+        assert.deepEqual(rolam, [], `Tabela rolando de lado na direção Z: ${destino}`);
+      }
+      await conferir();
+      await semAxe(pag, `${destino} (${width})`);
+      if (capturas) await pag.screenshot({ path: join(capturas, `i9${destino.replace(/[^a-z0-9]+/gi, '-')}-${width}.png`), fullPage: true });
+      console.log(`OK ${width}px ${destino}`);
+    }
+  }
+  await pag.goto(base + '/itausa/governanca?direcao=atual', { waitUntil: 'networkidle0' });
+}
 
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium',
@@ -100,6 +159,7 @@ try {
       console.log(`OK ${width}px ${url}`);
     }
   }
+  await fichasEGovernanca(pag);
   await pag.setViewport({ width: 1366, height: 900 });
   await pag.goto(base + '/companhias', { waitUntil: 'networkidle0' });
   await Promise.all([
