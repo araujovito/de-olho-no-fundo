@@ -55,9 +55,9 @@ export function Referencias({ fatores }) {
   </details>;
 }
 
-export function MatrizCredito({ matriz }) {
+export function MatrizCredito({ matriz, titulo = 'Fatores externos e devedores', fonte }) {
   return <section className="secao" id="fatores-devedores" aria-labelledby="titulo-fatores-devedores">
-    <h2 id="titulo-fatores-devedores">Fatores externos e devedores</h2>
+    <h2 id="titulo-fatores-devedores">{titulo}</h2>
     <p>O vínculo vem de cultura, atividade ou região documentada. Não mede impacto, perda ou probabilidade de atraso.</p>
     {matriz ? <>
       <p>{matriz.total} posições no inventário de {competencia(matriz.competencia)}. As maiores estão ordenadas pelo valor
@@ -75,6 +75,7 @@ export function MatrizCredito({ matriz }) {
         </tr>)}</tbody>
       </TabelaDados>
       <p className="legenda">O dossiê de cada posição mostra a regra, a fonte do atributo e a série disponível.</p>
+      {fonte}
     </> : <p className="legenda">Inventário de devedores indisponível. Não dá para cruzar os fatores nesta conexão.</p>}
   </section>;
 }
