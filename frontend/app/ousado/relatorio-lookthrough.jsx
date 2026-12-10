@@ -61,14 +61,14 @@ function Divisao({ respostas, selecionada }) {
       {r && <p className="z-texto">Em {competencia(escolhida.competencia)}, {pct1.format(r.percentual)}% do PL chega a um devedor com
         nome; a parte indireta{r.percentualAteEmissor !== null ? ' (' + pct1.format(r.percentualAteEmissor) + '% do PL)' : ''} para
         no emissor.</p>}
-      <DecomposicaoPl competencias={competencias} destaque={selecionada}
+      <div className="z-lt-blocos z-lt-divisao"><DecomposicaoPl competencias={competencias} destaque={selecionada} papeis
         titulo={`Como o PL se divide: ${competencia(competencias[0].competencia)} a ${competencia(competencias.at(-1).competencia)}`}
         fonte={escolhida && <FontesDoBloco linhas={[
           { documento: 'CDA do RURA11', url: linkDocumento(escolhida.documentoCdaRaiz), id: escolhida.documentoCdaRaiz,
             competencia: escolhida.competencia, coletadoEm: escolhida.coletadoEmCdaRaiz },
           { documento: 'Relatório Gerencial', url: linkDocumento(escolhida.documentoRelatorioRaiz), id: escolhida.documentoRelatorioRaiz,
             competencia: escolhida.competencia },
-        ]} />} />
+        ]} />} /></div>
       {r?.indiretaParaNoEmissor && <p className="z-nota" role="note"><strong>Por que &quot;Indireta, com devedor&quot; é R$ 0,00.</strong>{' '}
         A CDA dos fundos investidos pode identificar o emissor do título, não o devedor final. O devedor aparece no
         Relatório Gerencial, relatório mensal da gestora, e nenhum fundo investido o publica no Fundos.NET, sistema em
@@ -82,13 +82,13 @@ function Resumo({ r, fonte }) {
   return <Secao id="resumo" titulo="Resumo em três parcelas" canto={'CDA ' + competencia(r.competencia) + ' · R$ milhões'}>
     <p className="z-legenda">Cada posição de cada carteira vai para um lugar só. A cota de um fundo investido some em favor
       do conteúdo dele, na proporção do RURA11. O que não pôde ser aberto fica como não detalhado, com o tamanho e o motivo.</p>
-    <TabelaResumo r={r} />
+    <TabelaResumo r={r} z />
     <p className="z-legenda">A direta inclui R$ {emMilhoes(r.diretaDiferencaSaldoPl)} milhões de diferença entre o PL declarado e a soma
       das posições da própria CDA do RURA11. Essa diferença é do balanço do fundo; não é exposição a terceiro.
       {Number(r.foraDoPatrimonio) !== 0 && <> Derivativos na proporção do RURA11, fora das somas: R$ {emMilhoes(r.foraDoPatrimonio)} milhões.</>}</p>
     {r.naoDetalhadoPorMotivo?.length > 0 && <>
       <h3 className="z-h3">Não detalhado, por motivo</h3>
-      <TabelaMotivos r={r} />
+      <TabelaMotivos r={r} z />
     </>}
     <Fonte partes={[fonte, { texto: 'CDAs dos fundos investidos, um link em cada linha' }]} />
   </Secao>;
@@ -99,7 +99,7 @@ function Devedores({ resposta, fonte }) {
     <p className="z-legenda">Direta mais indireta, por devedor. A ligação ao devedor vem da conciliação, a ligação de cada linha
       do relatório a uma posição da CDA.</p>
     {resposta.aviso && <p className="z-nota" data-origem="api">{resposta.aviso}</p>}
-    <TabelaDevedoresLT resposta={resposta} />
+    <TabelaDevedoresLT resposta={resposta} z />
     <Fonte partes={[fonte, { texto: 'Relatórios Gerenciais da conciliação' }]} />
   </Secao>;
 }
@@ -112,7 +112,7 @@ function Emissores({ resposta, estado, fonte, limite }) {
         (certificado de recebíveis do agronegócio), o emissor é a securitizadora, empresa que emite o título. Cada emissor
         aparece com o CNPJ, o número de registro na Receita Federal.</p>
       <p className="z-nota" role="note"><strong>Emissor declarado não é devedor.</strong> <span data-origem="api">{resposta.aviso}</span></p>
-      <TabelaEmissores linhas={linhasDeEmissores(resposta)} />
+      <TabelaEmissores linhas={linhasDeEmissores(resposta)} z />
       <p className="z-legenda">Direta: posições da CDA do RURA11. Indireta: a parte do RURA11 nas posições que os fundos
         investidos declaram; as linhas "via" abrem a indireta por fundo declarante. Entram só posições do ativo, com o
         sinal do documento. Posição sem emissor declarado (títulos públicos, imóveis, depósito com emissor "DEFINIR") não
@@ -132,10 +132,10 @@ function NaoDetalhado({ resposta, estado, nomes }) {
       <p className="z-legenda">Cada uma vem com o motivo, os números que o justificam e o nó do XML de onde saiu. Divergência é
         dado. Quando o PL do investido não fecha com as posições que ele declara, os dois números aparecem, e o projeto não
         escolhe um lado.</p>
-      <TabelaNaoDetalhada linhas={linhas.slice(0, PARCELAS_VISIVEIS)} nomes={nomes} rotulo="Maiores parcelas não detalhadas" />
+      <TabelaNaoDetalhada linhas={linhas.slice(0, PARCELAS_VISIVEIS)} nomes={nomes} rotulo="Maiores parcelas não detalhadas" z />
       {linhas.length > PARCELAS_VISIVEIS && <details className="z-conferencia">
         <summary>Demais parcelas ({linhas.length - PARCELAS_VISIVEIS})</summary>
-        <TabelaNaoDetalhada linhas={linhas.slice(PARCELAS_VISIVEIS)} nomes={nomes} rotulo="Demais parcelas não detalhadas" />
+        <TabelaNaoDetalhada linhas={linhas.slice(PARCELAS_VISIVEIS)} nomes={nomes} rotulo="Demais parcelas não detalhadas" z />
       </details>}
       <p className="z-legenda">Nível 1 é cota que o RURA11 detém; nível 2 ou 3, cota dentro de um fundo investido ("via"
         diz por onde). Valores do detalhe em reais, como declarados.</p>

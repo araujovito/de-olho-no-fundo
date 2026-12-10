@@ -14,3 +14,72 @@
    junto. */
 .z-secao .gf{max-width:760px}
 .z-h4{font-size:var(--tam-13);font-weight:500;color:var(--cor-texto-2);margin:var(--esp-5) 0 var(--esp-2)}
+/* Tabelas do look-through no celular (até 559 px), no padrão de relatorio-tabela-celular.css: cada linha vira um bloco,
+   o nome em cima, os números numa linha só e o resto em texto corrido com rótulo pequeno. O cabeçalho sai da vista
+   (os rótulos vão na própria linha) e continua lido, com role explícito no JSX. Nó do XML, CNPJ e código longo quebram
+   em qualquer ponto em vez de alargar a página. Acima de 560 px nada muda. */
+@media(max-width:559px){
+  .z-lt-blocos .table-wrap{overflow:visible}
+  .z-lt-blocos :is(table,thead,tbody,tfoot){display:block}
+  .z-lt-blocos table{min-width:0;margin-top:var(--esp-2)}
+  .z-lt-blocos thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .z-lt-blocos tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--esp-3);padding:var(--esp-2) 0;
+    border-bottom:1px solid var(--cor-filete-leve)}
+  .z-lt-blocos tbody tr:first-child{border-top:1px solid var(--cor-texto)}
+  .z-lt-blocos tbody tr:last-child{border-bottom-color:var(--cor-filete)}
+  .z-lt-blocos tfoot tr{border-bottom:0}
+  /* !important: as regras de Z para a última linha, a linha par e o rodapé são mais específicas. */
+  [data-direcao="z"] .z-lt-blocos :is(th,td){display:block;padding:0;border:0!important;white-space:normal;min-width:0;
+    max-width:none;background:none!important;overflow-wrap:anywhere}
+  .z-lt-blocos .fixa{position:static;box-shadow:none;flex:1 0 100%}
+  .z-lt-blocos td:empty{display:none}
+  .z-lt-blocos td:not(.numero){flex:1 0 100%;font-size:var(--tam-13);color:var(--cor-texto-2)}
+  .z-lt-blocos td::before{color:var(--cor-texto-2);font-size:var(--tam-12);font-weight:500;margin-right:.35em}
+  /* Lista de CDAs e painel de origem ao lado do rótulo, não na linha de baixo. */
+  .z-lt-blocos td :is(.docs,.origem){display:inline-block;vertical-align:top}
+
+  /* Valor em R$ milhões e % do PL: resumo, motivos e parcelas não detalhadas. */
+  :is(.z-lt-resumo,.z-lt-motivos,.z-lt-nao-detalhada) td:nth-child(2)::before{content:"R$" / ""}
+  :is(.z-lt-resumo,.z-lt-motivos,.z-lt-nao-detalhada) td:nth-child(2)::after{content:" mi" / ""}
+  :is(.z-lt-resumo,.z-lt-motivos,.z-lt-nao-detalhada) td:nth-child(3)::after{content:" do PL" / ""}
+  .z-lt-resumo tbody td:nth-child(4)::before,.z-lt-motivos td:nth-child(4)::before{content:"Fonte" / ""}
+  .z-lt-resumo tbody td:nth-child(5)::before{content:"Coleta" / ""}
+  /* Na soma, o texto "Igual ao PL da CDA" vem sem rótulo, na linha de baixo. */
+  .z-lt-resumo tfoot th.fixa{flex-basis:auto}
+  .z-lt-nao-detalhada td:nth-child(4)::before{content:"Motivo" / ""}
+  .z-lt-nao-detalhada td:nth-child(5)::before{content:"Detalhe" / ""}
+  .z-lt-nao-detalhada td:nth-child(6)::before{content:"Origem" / ""}
+
+  /* Devedores e emissores: nome e % do PL na primeira linha (o % à direita, como na tabela de devedores da home);
+     direta, indireta e total embaixo. */
+  :is(.z-lt-devedores,.z-lt-emissores) th.fixa{flex:1 1 calc(100% - 7rem)}
+  :is(.z-lt-devedores,.z-lt-emissores) td:not(:nth-child(5)){order:1}
+  :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(5){margin-left:auto}
+  /* CNPJ e fonte dividem uma linha; a linha "via" fica recuada inteira, com indireta e CNPJ lado a lado. */
+  .z-lt-emissores td:nth-child(n+6){flex:0 1 auto}
+  .z-lt-emissores .via{padding-left:var(--esp-3)}
+  .z-lt-emissores .via .recuo{padding-left:0}
+  .z-lt-emissores .via td.numero{font-size:var(--tam-13)}
+  :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(2)::before{content:"Direta" / ""}
+  :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(3)::before{content:"Indireta" / ""}
+  :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(4)::before{content:"Total" / ""}
+  :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(5)::after{content:" do PL" / ""}
+  .z-lt-emissores td:nth-child(6)::before{content:"CNPJ" / ""}
+  .z-lt-emissores td:nth-child(7)::before{content:"Fonte" / ""}
+
+  /* Tabela do gráfico do PL: uma parte por bloco, uma competência por linha (R$ com o mês, % ao lado). O rótulo é o
+     título da coluna, que vem em data-rotulo porque o número de competências varia. */
+  .z-lt-divisao tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px var(--esp-3)}
+  .z-lt-divisao th.fixa{grid-column:1/-1}
+  .z-lt-divisao caption{display:block;text-align:left;padding:0 0 var(--esp-2)}
+  .z-lt-divisao td{text-align:left}
+  .z-lt-divisao td:nth-child(even)::before{content:attr(data-rotulo) / ""}
+  .z-lt-divisao td:nth-child(odd)::after{content:" do PL" / ""}
+
+  /* Evidências: fonte e tipo na primeira linha, onde e o trecho embaixo. */
+  .z-lt-evidencias th.fixa{flex:1 1 10rem}
+  .z-lt-evidencias td:nth-child(-n+3){order:1}
+  .z-lt-evidencias td:nth-child(4){flex:0 0 auto;font-size:var(--tam-12)}
+  .z-lt-evidencias td:nth-child(2)::before{content:"Onde" / ""}
+  .z-lt-evidencias td:nth-child(3)::before{content:"Trecho" / ""}
+}

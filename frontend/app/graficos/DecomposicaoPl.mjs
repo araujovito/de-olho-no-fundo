@@ -41,8 +41,9 @@ function Padroes({ ids }) {
  * @param {boolean} [props.painelB=true] false desenha só o painel A (a home, com uma competência só: a barra 100% repetiria
  *   o painel A; a hachura continua nomeada no rótulo "Não detalhada"). Aí o painel A mede em % do PL, a pergunta da
  *   home, e o R$ fica na dica e na tabela: a ponta da barra leva um número só
+ * @param {boolean} [props.papeis=false] tabela equivalente com role explícito, para virar blocos no celular (Tabela)
  */
-export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mostrarTitulo = true, painelB = true }) {
+export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mostrarTitulo = true, painelB = true, papeis = false }) {
   const id = useIdGrafico('decomposicao');
   const lista = (competencias ?? []).filter(c => c && Number.isFinite(c.patrimonioLiquido) && Array.isArray(c.partes));
   if (lista.length === 0) return null;
@@ -192,5 +193,5 @@ export function DecomposicaoPl({ competencias, destaque, titulo, fonte, nota, mo
     .filter(Boolean).join(' ');
 
   return h(Figura, { id, titulo, mostrarTitulo, cabecalho, descricao, desenho, fonte, nota: notaFinal,
-    tabela: h(Tabela, { legenda: `${titulo} (R$ milhões e % do PL)`, colunas, linhas }) });
+    tabela: h(Tabela, { legenda: `${titulo} (R$ milhões e % do PL)`, colunas, linhas, papeis }) });
 }

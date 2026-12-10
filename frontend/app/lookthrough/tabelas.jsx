@@ -18,69 +18,81 @@ export function Documentos({ ids }) {
     {ids.map(id => <a key={id} className="bloco" href={linkDocumento(id)} target="_blank" rel="noreferrer">CDA {id}</a>)}</details>;
 }
 
-export function TabelaResumo({ r }) {
+// Sob Z, abaixo de 560 px, cada linha vira um bloco (ousado/relatorio-lookthrough.css) e o Safari tira o papel de tabela
+// de quem perde display:table: as tabelas levam role explícito, como TabelaZ. No site, nenhum atributo a mais.
+const PAPEIS = { grupo: 'rowgroup', linha: 'row', col: 'columnheader', lin: 'rowheader', cel: 'cell' };
+function Tabela({ z, classe, rotulo, children }) {
+  return z ? <div className={'z-lt-blocos ' + classe}><TabelaDados rotulo={rotulo} densa papeis>{children}</TabelaDados></div>
+    : <TabelaDados rotulo={rotulo} densa>{children}</TabelaDados>;
+}
+
+export function TabelaResumo({ r, z = false }) {
   const partes = partesDoResumo(r);
   const confere = somaConfere(r);
-  return <TabelaDados rotulo="Resumo do look-through" densa>
-      <thead><tr><th scope="col" className="fixa">Parcela</th><th scope="col" className="numero">Valor (R$ mi)</th>
-        <th scope="col" className="numero">% do PL</th><th scope="col">Fonte</th><th scope="col">Coleta</th></tr></thead>
-      <tbody>{partes.map(p => <tr key={p.campo}>
-        <th scope="row" className="fixa quebra">{p.nome}<small>{p.texto}</small></th>
-        <td className="numero">{emMilhoes(p.valor)}</td><td className="numero">{pct(p.percentualDoPl)}</td>
-        <td><Documentos ids={p.documentos} /></td><td>{data(p.coletadoEm)}</td>
+  const p = z ? PAPEIS : {};
+  return <Tabela z={z} classe="z-lt-resumo" rotulo="Resumo do look-through">
+      <thead role={p.grupo}><tr role={p.linha}><th scope="col" role={p.col} className="fixa">Parcela</th><th scope="col" role={p.col} className="numero">Valor (R$ mi)</th>
+        <th scope="col" role={p.col} className="numero">% do PL</th><th scope="col" role={p.col}>Fonte</th><th scope="col" role={p.col}>Coleta</th></tr></thead>
+      <tbody role={p.grupo}>{partes.map(x => <tr key={x.campo} role={p.linha}>
+        <th scope="row" role={p.lin} className="fixa quebra">{x.nome}<small>{x.texto}</small></th>
+        <td role={p.cel} className="numero">{emMilhoes(x.valor)}</td><td role={p.cel} className="numero">{pct(x.percentualDoPl)}</td>
+        <td role={p.cel}><Documentos ids={x.documentos} /></td><td role={p.cel}>{data(x.coletadoEm)}</td>
       </tr>)}</tbody>
-      <tfoot><tr><th scope="row" className="fixa">Soma</th><td className="numero">{emMilhoes(r.soma)}</td>
-        <td className="numero">{confere ? '100,00%' : '–'}</td>
-        <td colSpan={2}>{confere ? 'Igual ao PL da CDA' : 'Diferente do PL da CDA'} ({emMilhoes(r.patrimonioLiquido)})</td></tr></tfoot>
-    </TabelaDados>;
+      <tfoot role={p.grupo}><tr role={p.linha}><th scope="row" role={p.lin} className="fixa">Soma</th><td role={p.cel} className="numero">{emMilhoes(r.soma)}</td>
+        <td role={p.cel} className="numero">{confere ? '100,00%' : '–'}</td>
+        <td role={p.cel} colSpan={2}>{confere ? 'Igual ao PL da CDA' : 'Diferente do PL da CDA'} ({emMilhoes(r.patrimonioLiquido)})</td></tr></tfoot>
+    </Tabela>;
 }
 
-export function TabelaMotivos({ r }) {
-  return <TabelaDados rotulo="Não detalhado por motivo" densa>
-      <thead><tr><th scope="col" className="fixa">Motivo</th><th scope="col" className="numero">Valor (R$ mi)</th>
-        <th scope="col" className="numero">% do PL</th><th scope="col">Fonte</th></tr></thead>
-      <tbody>{r.naoDetalhadoPorMotivo.map(m => <tr key={m.motivo}>
-        <th scope="row" className="fixa quebra">{m.descricao}</th>
-        <td className="numero">{emMilhoes(m.valor)}</td><td className="numero">{pct(m.percentualDoPl)}</td>
-        <td><Documentos ids={m.fonte?.documentos} /></td></tr>)}</tbody>
-    </TabelaDados>;
+export function TabelaMotivos({ r, z = false }) {
+  const p = z ? PAPEIS : {};
+  return <Tabela z={z} classe="z-lt-motivos" rotulo="Não detalhado por motivo">
+      <thead role={p.grupo}><tr role={p.linha}><th scope="col" role={p.col} className="fixa">Motivo</th><th scope="col" role={p.col} className="numero">Valor (R$ mi)</th>
+        <th scope="col" role={p.col} className="numero">% do PL</th><th scope="col" role={p.col}>Fonte</th></tr></thead>
+      <tbody role={p.grupo}>{r.naoDetalhadoPorMotivo.map(m => <tr key={m.motivo} role={p.linha}>
+        <th scope="row" role={p.lin} className="fixa quebra">{m.descricao}</th>
+        <td role={p.cel} className="numero">{emMilhoes(m.valor)}</td><td role={p.cel} className="numero">{pct(m.percentualDoPl)}</td>
+        <td role={p.cel}><Documentos ids={m.fonte?.documentos} /></td></tr>)}</tbody>
+    </Tabela>;
 }
 
-export function TabelaEmissores({ linhas }) {
-  return <TabelaDados rotulo="Exposição por emissor declarado" densa>
-      <thead><tr><th scope="col" className="fixa">Emissor declarado na CDA</th>
-        <th scope="col" className="numero">Direta</th><th scope="col" className="numero">Indireta</th>
-        <th scope="col" className="numero">Total</th><th scope="col" className="numero">% do PL</th>
-        <th scope="col">CNPJ</th><th scope="col">Fonte</th></tr></thead>
-      <tbody>{linhas.map(l => l.tipo === 'emissor' ? <tr key={l.chave}>
-        <th scope="row" className="fixa quebra">{l.nome}</th>
-        <td className="numero">{emMilhoes(l.direta)}</td><td className="numero">{emMilhoes(l.indireta)}</td>
-        <td className="numero">{emMilhoes(l.total)}</td><td className="numero">{pct(l.percentualDoPl)}</td>
-        <td>{cnpjFormatado(l.cnpj)}</td><td><Documentos ids={l.documentos} /></td>
-      </tr> : <tr key={l.chave} className="via">
-        <th scope="row" className="fixa quebra"><span className="recuo">via {l.nome}</span></th>
-        <td className="numero"></td><td className="numero">{emMilhoes(l.indireta)}</td>
-        <td className="numero"></td><td className="numero"></td><td>{cnpjFormatado(l.cnpj)}</td><td></td>
+export function TabelaEmissores({ linhas, z = false }) {
+  const p = z ? PAPEIS : {};
+  return <Tabela z={z} classe="z-lt-emissores" rotulo="Exposição por emissor declarado">
+      <thead role={p.grupo}><tr role={p.linha}><th scope="col" role={p.col} className="fixa">Emissor declarado na CDA</th>
+        <th scope="col" role={p.col} className="numero">Direta</th><th scope="col" role={p.col} className="numero">Indireta</th>
+        <th scope="col" role={p.col} className="numero">Total</th><th scope="col" role={p.col} className="numero">% do PL</th>
+        <th scope="col" role={p.col}>CNPJ</th><th scope="col" role={p.col}>Fonte</th></tr></thead>
+      <tbody role={p.grupo}>{linhas.map(l => l.tipo === 'emissor' ? <tr key={l.chave} role={p.linha}>
+        <th scope="row" role={p.lin} className="fixa quebra">{l.nome}</th>
+        <td role={p.cel} className="numero">{emMilhoes(l.direta)}</td><td role={p.cel} className="numero">{emMilhoes(l.indireta)}</td>
+        <td role={p.cel} className="numero">{emMilhoes(l.total)}</td><td role={p.cel} className="numero">{pct(l.percentualDoPl)}</td>
+        <td role={p.cel}>{cnpjFormatado(l.cnpj)}</td><td role={p.cel}><Documentos ids={l.documentos} /></td>
+      </tr> : <tr key={l.chave} role={p.linha} className="via">
+        <th scope="row" role={p.lin} className="fixa quebra"><span className="recuo">via {l.nome}</span></th>
+        <td role={p.cel} className="numero"></td><td role={p.cel} className="numero">{emMilhoes(l.indireta)}</td>
+        <td role={p.cel} className="numero"></td><td role={p.cel} className="numero"></td><td role={p.cel}>{cnpjFormatado(l.cnpj)}</td><td role={p.cel}></td>
       </tr>)}</tbody>
-    </TabelaDados>;
+    </Tabela>;
 }
 
-export function TabelaNaoDetalhada({ linhas, nomes, rotulo }) {
-  return <TabelaDados rotulo={rotulo} densa>
-      <thead><tr><th scope="col" className="fixa">Fundo</th><th scope="col" className="numero">Valor (R$ mi)</th>
-        <th scope="col" className="numero">% do PL</th><th scope="col">Motivo</th><th scope="col">Detalhe</th>
-        <th scope="col">Origem (documento e nó)</th></tr></thead>
-      <tbody>{linhas.map(p => <tr key={p.ordem}>
-        <th scope="row" className="fixa nome-fundo">{p.fundo}<small>{p.cnpjFundo ? 'CNPJ ' + cnpjFormatado(p.cnpjFundo) + ' · ' : ''}nível {p.nivel}
-          {p.nivel > 1 && <> · via {descreverCaminho(p.caminho.slice(0, -1), nomes)}</>}</small></th>
-        <td className="numero">{emMilhoes(p.valor)}</td><td className="numero">{pct(p.percentualDoPl)}</td>
-        <td className="quebra">{motivoCurto(p.motivo, p.motivoDescricao)}</td>
-        <td className="quebra-larga">{detalheLegivel(p.detalhe)}</td>
-        <td>{p.linkOrigem ? <PainelOrigem rotulo={'CDA ' + p.documentoId} descricao={'ver origem de ' + p.fundo}
-          origem={{ documento: 'CDA', documentoId: p.documentoId, caminhoXml: p.caminhoXml, coletadoEm: p.coletadoEm, url: p.linkOrigem }}
-          extras={[{ rotulo: 'CDA do investido', valor: p.documentoInvestidoId, href: p.linkInvestido, mono: true }]} /> : '–'}</td>
+export function TabelaNaoDetalhada({ linhas, nomes, rotulo, z = false }) {
+  const p = z ? PAPEIS : {};
+  return <Tabela z={z} classe="z-lt-nao-detalhada" rotulo={rotulo}>
+      <thead role={p.grupo}><tr role={p.linha}><th scope="col" role={p.col} className="fixa">Fundo</th><th scope="col" role={p.col} className="numero">Valor (R$ mi)</th>
+        <th scope="col" role={p.col} className="numero">% do PL</th><th scope="col" role={p.col}>Motivo</th><th scope="col" role={p.col}>Detalhe</th>
+        <th scope="col" role={p.col}>Origem (documento e nó)</th></tr></thead>
+      <tbody role={p.grupo}>{linhas.map(x => <tr key={x.ordem} role={p.linha}>
+        <th scope="row" role={p.lin} className="fixa nome-fundo">{x.fundo}<small>{x.cnpjFundo ? 'CNPJ ' + cnpjFormatado(x.cnpjFundo) + ' · ' : ''}nível {x.nivel}
+          {x.nivel > 1 && <> · via {descreverCaminho(x.caminho.slice(0, -1), nomes)}</>}</small></th>
+        <td role={p.cel} className="numero">{emMilhoes(x.valor)}</td><td role={p.cel} className="numero">{pct(x.percentualDoPl)}</td>
+        <td role={p.cel} className="quebra">{motivoCurto(x.motivo, x.motivoDescricao)}</td>
+        <td role={p.cel} className="quebra-larga">{detalheLegivel(x.detalhe)}</td>
+        <td role={p.cel}>{x.linkOrigem ? <PainelOrigem rotulo={'CDA ' + x.documentoId} descricao={'ver origem de ' + x.fundo}
+          origem={{ documento: 'CDA', documentoId: x.documentoId, caminhoXml: x.caminhoXml, coletadoEm: x.coletadoEm, url: x.linkOrigem }}
+          extras={[{ rotulo: 'CDA do investido', valor: x.documentoInvestidoId, href: x.linkInvestido, mono: true }]} /> : '–'}</td>
       </tr>)}</tbody>
-    </TabelaDados>;
+    </Tabela>;
 }
 
 /** Ficha de uma ligação de recuperação; className: 'ficha' no site, 'z-pares' sob Z. */
@@ -99,26 +111,28 @@ export function FichaDaLigacao({ l, comp, className }) {
 
 /** Evidências de uma ligação. Sob Z o tipo vai em texto, sem o selo em caixa. */
 export function TabelaEvidencias({ l, z = false }) {
-  return <TabelaDados rotulo={'Evidências: ' + l.devedorNoRelatorio} densa>
-      <thead><tr><th scope="col" className="fixa">Fonte</th><th scope="col">Onde</th><th scope="col">Trecho</th>
-        <th scope="col">Tipo</th></tr></thead>
-      <tbody>{evidencias(l).map((e, i) => <tr key={i}>
-        <th scope="row" className="fixa quebra">{e.fonte}</th>
-        <td>{e.link ? <a href={e.link} target="_blank" rel="noreferrer">{e.onde}</a> : e.onde}</td>
-        <td className="quebra-larga" data-origem="api">{e.trecho || '–'}</td>
-        <td>{z ? (e.documental ? 'Documental' : <span className="z-traco">De apoio</span>)
+  const p = z ? PAPEIS : {};
+  return <Tabela z={z} classe="z-lt-evidencias" rotulo={'Evidências: ' + l.devedorNoRelatorio}>
+      <thead role={p.grupo}><tr role={p.linha}><th scope="col" role={p.col} className="fixa">Fonte</th><th scope="col" role={p.col}>Onde</th><th scope="col" role={p.col}>Trecho</th>
+        <th scope="col" role={p.col}>Tipo</th></tr></thead>
+      <tbody role={p.grupo}>{evidencias(l).map((e, i) => <tr key={i} role={p.linha}>
+        <th scope="row" role={p.lin} className="fixa quebra">{e.fonte}</th>
+        <td role={p.cel}>{e.link ? <a href={e.link} target="_blank" rel="noreferrer">{e.onde}</a> : e.onde}</td>
+        <td role={p.cel} className="quebra-larga" data-origem="api">{e.trecho || '–'}</td>
+        <td role={p.cel}>{z ? (e.documental ? 'Documental' : <span className="z-traco">De apoio</span>)
           : e.documental ? <Selo tipo="marca">Documental</Selo> : <Selo>De apoio</Selo>}</td></tr>)}</tbody>
-    </TabelaDados>;
+    </Tabela>;
 }
 
-export function TabelaDevedoresLT({ resposta }) {
-  return <TabelaDados rotulo="Exposição por devedor no look-through" densa>
-      <thead><tr><th scope="col" className="fixa">Devedor</th><th scope="col" className="numero">Direta</th>
-        <th scope="col" className="numero">Indireta</th><th scope="col" className="numero">Total</th>
-        <th scope="col" className="numero">% do PL</th></tr></thead>
-      <tbody>{resposta.devedores.map((d, i) => <tr key={d.chave ?? d.nome + i}>
-        <th scope="row" className="fixa quebra">{d.nome}</th>
-        <td className="numero">{emMilhoes(d.direta)}</td><td className="numero">{emMilhoes(d.indireta)}</td>
-        <td className="numero">{emMilhoes(d.total ?? d.valor)}</td><td className="numero">{pct(d.percentualDoPl)}</td></tr>)}</tbody>
-    </TabelaDados>;
+export function TabelaDevedoresLT({ resposta, z = false }) {
+  const p = z ? PAPEIS : {};
+  return <Tabela z={z} classe="z-lt-devedores" rotulo="Exposição por devedor no look-through">
+      <thead role={p.grupo}><tr role={p.linha}><th scope="col" role={p.col} className="fixa">Devedor</th><th scope="col" role={p.col} className="numero">Direta</th>
+        <th scope="col" role={p.col} className="numero">Indireta</th><th scope="col" role={p.col} className="numero">Total</th>
+        <th scope="col" role={p.col} className="numero">% do PL</th></tr></thead>
+      <tbody role={p.grupo}>{resposta.devedores.map((d, i) => <tr key={d.chave ?? d.nome + i} role={p.linha}>
+        <th scope="row" role={p.lin} className="fixa quebra">{d.nome}</th>
+        <td role={p.cel} className="numero">{emMilhoes(d.direta)}</td><td role={p.cel} className="numero">{emMilhoes(d.indireta)}</td>
+        <td role={p.cel} className="numero">{emMilhoes(d.total ?? d.valor)}</td><td role={p.cel} className="numero">{pct(d.percentualDoPl)}</td></tr>)}</tbody>
+    </Tabela>;
 }
