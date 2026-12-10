@@ -6,6 +6,7 @@ import Moldura, { ultimaColeta } from '../moldura';
 import { competencia } from '../componentes/formato.mjs';
 import { carregarDevedores, parametro } from '../carga.mjs';
 import { metadados } from '../metadados.mjs';
+import { direcaoDaPagina } from '../ousado/direcao.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,8 +17,9 @@ export const metadata = metadados({
 });
 
 export default async function LivroDeDivergencias({ searchParams }) {
-  const pedida = parametro((await searchParams)?.competencia, null, 7);
-  const d = await carregarDevedores(pedida);
+  const parametros = await searchParams;
+  const pedida = parametro(parametros?.competencia, null, 7);
+  const [d, direcao] = await Promise.all([carregarDevedores(pedida), direcaoDaPagina(parametros)]);
   const { exposicao } = d;
   const livro = d.livro?.modo === 'api' ? d.livro.dados : null;
   const lt = d.lookthrough?.modo === 'api' ? d.lookthrough.dados : null;
@@ -42,6 +44,6 @@ export default async function LivroDeDivergencias({ searchParams }) {
       <button type="submit" className="botao">Consultar</button>
     </form>}
     <Divergencias completo estado={d.livro?.modo ?? d.estado} livro={livro} competenciaExposicao={exposicao?.competencia}
-      plMilhoes={Number.isFinite(lt?.patrimonioLiquido) ? lt.patrimonioLiquido / 1e6 : undefined} />
+      plMilhoes={Number.isFinite(lt?.patrimonioLiquido) ? lt.patrimonioLiquido / 1e6 : undefined} papeis={direcao === 'z'} />
   </Moldura>;
 }

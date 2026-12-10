@@ -103,11 +103,11 @@ export default async function Fundo({ searchParams }) {
     <Devedores estado={devedores.estado} exposicao={exposicao} livro={livro}
       meses={devedores.meses} selecionada={devedores.selecionada} sparklines={null} grafico={false} /></>}
     <Concentracao estado={devedores.estado} exposicao={exposicao} titulo={t.concentracao} />
-    <ComoOPlSeDivide estado={devedores.ltDevedores?.modo ?? devedores.estado} lt={lt} titulo={t.pl} />
-    <OQueMudouSecao estado={devedores.estado} antes={devedores.comparar?.antes} depois={devedores.comparar?.depois} titulo={t.mudou} />
+    <ComoOPlSeDivide estado={devedores.ltDevedores?.modo ?? devedores.estado} lt={lt} titulo={t.pl} papeis={z} />
+    <OQueMudouSecao estado={devedores.estado} antes={devedores.comparar?.antes} depois={devedores.comparar?.depois} titulo={t.mudou} papeis={z} />
     <Divergencias estado={estadoLivro} livro={livro} competenciaExposicao={exposicao?.competencia}
-      plMilhoes={Number.isFinite(ltResumo?.patrimonioLiquido) ? ltResumo.patrimonioLiquido / 1e6 : undefined} titulo={t.divergencias} />
-    <DeOndeVem informe={atual} modoInforme={modo} exposicao={exposicao} carteira={carteira} lt={lt} titulo={t.fontes} />
+      plMilhoes={Number.isFinite(ltResumo?.patrimonioLiquido) ? ltResumo.patrimonioLiquido / 1e6 : undefined} titulo={t.divergencias} papeis={z} />
+    <DeOndeVem informe={atual} modoInforme={modo} exposicao={exposicao} carteira={carteira} lt={lt} titulo={t.fontes} papeis={z} />
     <ResumoHistorico estado={serieLonga.modo} serie={serieLonga.modo === 'api' ? serieLonga.dados : null}
       informe={atual} modoInforme={modo} faixa={!z} titulo={t.historico} />
     <Posicao cota={atual ? { valor: atual.valorPatrimonialCota, competencia: atual.competencia, fonteUrl: atual.fonteUrl } : null}

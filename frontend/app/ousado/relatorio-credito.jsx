@@ -92,6 +92,6 @@ export function CreditoZ({ ficha, linha, nota, comp, venc, inad, liq, prov, regi
     </Secao>}
 
     <SecaoAlertas codigo={ficha.codigo} a={alertas} />
-    <SecaoHistorico linhas={linhas} />
+    <SecaoHistorico linhas={linhas} papeis />
   </>;
 }

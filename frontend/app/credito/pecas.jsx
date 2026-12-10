@@ -1,7 +1,7 @@
 // Peças da ficha de crédito usadas pela página padrão e pelas direções visuais (app/ousado/).
 import Aviso from '../componentes/Aviso';
 import Selo from '../componentes/Selo';
-import TabelaDados from '../componentes/TabelaDados';
+import TabelaDados, { atributosDeBloco } from '../componentes/TabelaDados';
 import { brl, dia } from '../dados.mjs';
 import { milhoes, pontos } from '../devedores.mjs';
 
@@ -67,7 +67,8 @@ export function SecaoAlertas({ codigo, a }) {
 
 
 /** Histórico do título por data-base: de onde vem cada linha e como se liga ao código. */
-export function SecaoHistorico({ linhas }) {
+export function SecaoHistorico({ linhas, papeis = false }) {
+  const b = atributosDeBloco(papeis);
   return <>
     <section className="secao" id="historico" aria-labelledby="titulo-historico">
       <h2 id="titulo-historico">Histórico por data-base</h2>
@@ -75,16 +76,17 @@ export function SecaoHistorico({ linhas }) {
         código. Por isso, a posição da CDA aparece como vínculo provável: mesmo vencimento e valor da DF na data-base; nos
         outros trimestres, mesmo vencimento e emissor. A linha do relatório é a que a conciliação ligou a essa posição.
         Valores de fontes diferentes não são somados nem substituídos.</p>
-      <TabelaDados rotulo="Histórico do título por data-base" densa>
-        <thead><tr><th scope="col" className="fixa">Data-base</th><th scope="col">Fonte</th><th scope="col">Vínculo com o código</th>
-          <th scope="col" className="numero">Valor</th><th scope="col">Detalhe</th><th scope="col">Documento</th></tr></thead>
-        <tbody>{linhas.map((l, i) => <tr key={i}>
-          <th scope="row" className="fixa">{dia(l.dataBase)}</th>
-          <td>{rotulosOrigem[l.origem]}</td>
-          <td><Selo tipo={l.vinculo === 'POR_CODIGO' ? 'marca' : l.vinculo === 'NAO_SERVIDO' ? 'ausente' : 'neutro'}>{rotulosVinculo[l.vinculo]}</Selo></td>
-          <td className="numero">{valorDaLinha(l)}</td>
-          <td className="quebra">{detalheDaLinha(l)}</td>
-          <td>{l.fonte ? <a href={l.fonte} target="_blank" rel="noreferrer">{l.documentoId ? 'Fundos.NET ' + l.documentoId : 'Abrir'}</a> : 'Não informado'}</td>
+      <TabelaDados rotulo="Histórico do título por data-base" densa blocos={papeis}>
+        <thead {...b.grupo}><tr {...b.linha}><th scope="col" className="fixa" {...b.col}>Data-base</th><th scope="col" {...b.col}>Fonte</th>
+          <th scope="col" {...b.col}>Vínculo com o código</th><th scope="col" className="numero" {...b.col}>Valor</th>
+          <th scope="col" {...b.col}>Detalhe</th><th scope="col" {...b.col}>Documento</th></tr></thead>
+        <tbody {...b.grupo}>{linhas.map((l, i) => <tr key={i} {...b.linha}>
+          <th scope="row" className="fixa" {...b.cab}>{dia(l.dataBase)}</th>
+          <td {...b.cel('Fonte')}>{rotulosOrigem[l.origem]}</td>
+          <td {...b.cel('Vínculo')}><Selo tipo={l.vinculo === 'POR_CODIGO' ? 'marca' : l.vinculo === 'NAO_SERVIDO' ? 'ausente' : 'neutro'}>{rotulosVinculo[l.vinculo]}</Selo></td>
+          <td className="numero" {...b.cel('Valor')}>{valorDaLinha(l)}</td>
+          <td className="quebra" {...b.cel('Detalhe')}>{detalheDaLinha(l)}</td>
+          <td {...b.cel('Documento')}>{l.fonte ? <a href={l.fonte} target="_blank" rel="noreferrer">{l.documentoId ? 'Fundos.NET ' + l.documentoId : 'Abrir'}</a> : 'Não informado'}</td>
         </tr>)}</tbody>
       </TabelaDados>
       <p className="muted legenda">Valor da posição do fundo, não saldo da emissão. O relatório gerencial imprime R$ milhões com uma casa; a DF, R$ mil; a CDA, reais.
