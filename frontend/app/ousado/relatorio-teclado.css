@@ -1,0 +1,6 @@
+/* Direção Z: leitor de tela (scripts/teclado.mjs). O número da seção e o "Nota" antes do título são marca visual: o
+   leitor fala só o nome. Sem o texto alternativo vazio, o Chromium deixa o número fora do nome do título (lista de
+   títulos) mas o lê na leitura corrida ("4 Concentração" soa como quantidade); o "Nota" entrava nos dois. */
+[data-direcao="z"] :is(section.secao,section.z-secao)>:is(.secao-cab,.z-secao-cab)>h2::before,
+[data-direcao="z"] :is(section.secao,section.z-secao)>h2::before{content:counter(secz) "\2002" / ""}
+[data-direcao="z"] .nota-auditoria h2::before{content:"Nota\2002" / ""}
