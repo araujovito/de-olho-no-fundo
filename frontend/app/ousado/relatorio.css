@@ -237,3 +237,9 @@ a.zs:hover,a.zs:focus-visible{text-decoration:underline}
   .z-quebra td:last-child{min-width:15rem}
   .z-numeros>div{padding:0 var(--esp-3)}
 }
+
+/* Seções 4 a 10 sob Z: o número de abertura fica no corpo do texto, como o relatório escreve "20,2% do PL estão com
+   os 5 maiores"; nada de manchete. O peso 600 que os gráficos trazem inline cai para 500, o peso de rótulo de Z. */
+[data-direcao="z"] main .pergunta .resposta{font-size:var(--tam-corpo);line-height:1.55;max-width:46rem}
+[data-direcao="z"] main .pergunta .num-resposta{display:inline;font-size:inherit;font-weight:500;line-height:inherit}
+[data-direcao="z"] main .gf [style*="font-weight:600"]{font-weight:500 !important}

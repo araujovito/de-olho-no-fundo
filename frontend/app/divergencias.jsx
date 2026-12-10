@@ -34,13 +34,14 @@ function fonteDoLado(livro, lado) {
   return (livro?.divergencias ?? []).map(d => d[lado]?.fonte).find(f => f?.documentoId) ?? null;
 }
 
-export default function Divergencias({ estado, livro, competenciaExposicao, plMilhoes, completo = false }) {
+export default function Divergencias({ estado, livro, competenciaExposicao, plMilhoes, completo = false,
+  titulo = 'Onde as fontes divergem?' }) {
   const tipos = divergenciasPorTipo(livro);
   const rel = fonteDoLado(livro, 'relatorio'), cda = fonteDoLado(livro, 'cda');
   const itens = divergenciasDeValor(livro);
   return <section id="divergencias" className="secao pergunta" aria-labelledby="titulo-divergencias">
     <div className="secao-cab">
-      <h2 id="titulo-divergencias">Onde as fontes divergem?</h2>
+      <h2 id="titulo-divergencias">{titulo}</h2>
       {livro && <span className="data-base">Relatório Gerencial × CDA · <strong>{competencia(livro.competencia)}</strong>
         {livro.versao?.versao ? ' · conciliação versão ' + livro.versao.versao : ''}</span>}
     </div>

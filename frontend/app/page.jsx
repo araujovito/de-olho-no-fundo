@@ -23,7 +23,7 @@ import { Sigla } from './glossario.mjs';
 import { FUNDOS_COBERTOS } from './minha-lista.mjs';
 import { direcaoDaPagina } from './ousado/direcao.mjs';
 import { AberturaX, AberturaY } from './ousado/home';
-import { AberturaZ } from './ousado/relatorio-home';
+import { AberturaZ, TITULOS_Z } from './ousado/relatorio-home';
 import { ListaDeNotas, criarNotas } from './ousado/pecas';
 import { selosPorDevedor } from './ousado/situacao.mjs';
 
@@ -61,9 +61,11 @@ export default async function Fundo({ searchParams }) {
   const notas = criarNotas();
   const Abertura = { x: AberturaX, y: AberturaY, z: AberturaZ }[direcao] ?? null;
   const ousada = Abertura && exposicao;
+  const z = ousada && direcao === 'z';
+  const t = z ? TITULOS_Z : {};
   // Z numera as seções como um relatório; o número do índice é o mesmo que o CSS põe no título.
   const secoesZ = [['#informacoes', 'Informações gerais'], ['#devedores', 'Devedores'], ['#auditoria', 'Auditoria'], ['#uf', 'Exposição por UF'],
-    ...secoes.filter(([h]) => h !== '#devedores' && h !== '#auditoria')].map(([h, r], i, l) => [h, h === '#auditoria' ? r
+    ...secoes.filter(([h]) => h !== '#devedores' && h !== '#auditoria').map(([h, r]) => [h, TITULOS_Z[h.slice(1)] ?? r])].map(([h, r], i, l) => [h, h === '#auditoria' ? r
       : (l.slice(0, i + 1).filter(([x]) => x !== '#auditoria').length) + ' ' + r]);
   return <Moldura atualizacao={atualizacao} pagina="ficha" direcao={ousada ? direcao : null} secoes={!ousada ? secoes
     : direcao === 'z' ? secoesZ : [['#panorama', 'Quem deve'], ...secoes.filter(([h]) => h !== '#devedores'), ['#notas', 'Notas de fonte']]}>
@@ -100,14 +102,14 @@ export default async function Fundo({ searchParams }) {
     </section>
     <Devedores estado={devedores.estado} exposicao={exposicao} livro={livro}
       meses={devedores.meses} selecionada={devedores.selecionada} sparklines={null} grafico={false} /></>}
-    <Concentracao estado={devedores.estado} exposicao={exposicao} />
-    <ComoOPlSeDivide estado={devedores.ltDevedores?.modo ?? devedores.estado} lt={lt} />
-    <OQueMudouSecao estado={devedores.estado} antes={devedores.comparar?.antes} depois={devedores.comparar?.depois} />
+    <Concentracao estado={devedores.estado} exposicao={exposicao} titulo={t.concentracao} />
+    <ComoOPlSeDivide estado={devedores.ltDevedores?.modo ?? devedores.estado} lt={lt} titulo={t.pl} />
+    <OQueMudouSecao estado={devedores.estado} antes={devedores.comparar?.antes} depois={devedores.comparar?.depois} titulo={t.mudou} />
     <Divergencias estado={estadoLivro} livro={livro} competenciaExposicao={exposicao?.competencia}
-      plMilhoes={Number.isFinite(ltResumo?.patrimonioLiquido) ? ltResumo.patrimonioLiquido / 1e6 : undefined} />
-    <DeOndeVem informe={atual} modoInforme={modo} exposicao={exposicao} carteira={carteira} lt={lt} />
+      plMilhoes={Number.isFinite(ltResumo?.patrimonioLiquido) ? ltResumo.patrimonioLiquido / 1e6 : undefined} titulo={t.divergencias} />
+    <DeOndeVem informe={atual} modoInforme={modo} exposicao={exposicao} carteira={carteira} lt={lt} titulo={t.fontes} />
     <ResumoHistorico estado={serieLonga.modo} serie={serieLonga.modo === 'api' ? serieLonga.dados : null}
-      informe={atual} modoInforme={modo} faixa />
+      informe={atual} modoInforme={modo} faixa={!z} titulo={t.historico} />
     <Posicao cota={atual ? { valor: atual.valorPatrimonialCota, competencia: atual.competencia, fonteUrl: atual.fonteUrl } : null}
       devedores={exposicao ? ordenar(exposicao.devedores).slice(0, 5)
         .map(({ chave, nome, percentualPl }) => ({ chave, nome, percentualPl })) : []}

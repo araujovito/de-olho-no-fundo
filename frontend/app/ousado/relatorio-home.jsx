@@ -6,6 +6,16 @@ import { DF_JUNHO, NotaAuditoria } from '../abertura.mjs';
 import { competencia, linkDocumento, ordenar, pontos } from '../devedores.mjs';
 import { Corrido, Fonte, MapaUF, Numeros, Q, Secao, TabelaZ } from './relatorio';
 
+/** Títulos das seções de sempre sob Z: nominais, como no sumário do relatório, no lugar das perguntas do site padrão. */
+export const TITULOS_Z = Object.freeze({
+  concentracao: 'Concentração',
+  pl: 'Composição do PL',
+  mudou: 'Mudanças no trimestre',
+  divergencias: 'Divergências entre relatório e CDA',
+  fontes: 'Fontes dos números',
+  historico: 'Evolução do patrimônio',
+});
+
 const mi = v => (Number.isFinite(v) ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' milhões' : null);
 
 /** Fontes do topo da página, uma vez cada. */
@@ -76,6 +86,7 @@ export function AberturaZ({ exposicao, informe, modoInforme, livro, selos, meses
         { rotulo: 'Com caso nas cartas', valor: lista.filter(x => (selos.get(x.chave) ?? []).some(s => s.nivel !== 'registro')).length },
       ]} />
       <p className="z-mais"><a href={'/devedores?competencia=' + exposicao.competencia}>Os {lista.length} devedores, com a origem de cada linha</a></p>
+      <p className="z-mais"><a href="/risco#piloto-credito">Painel de crédito: o que acompanhar</a></p>
       <Fonte partes={[{ ...f.rel, texto: f.rel.texto + ', tabela da carteira' }, { texto: 'situação: cartas dos Relatórios Gerenciais e DF de 30/06/2026, nota 21, um link em cada selo' }]} />
       <Form meses={meses} selecionada={selecionada} />
     </Secao>

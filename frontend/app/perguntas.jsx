@@ -22,10 +22,10 @@ function SemDado({ estado, sem, ausente, erro }) {
 }
 
 /** "Quanto está com os maiores?": a concentração que a API soma (top 5 e top 10) e a tabela. */
-export function Concentracao({ estado, exposicao }) {
+export function Concentracao({ estado, exposicao, titulo = 'Quanto está com os maiores?' }) {
   const r = respostaConcentracao(exposicao);
   return <section id="concentracao" className="secao pergunta" aria-labelledby="titulo-concentracao">
-    <div className="secao-cab"><h2 id="titulo-concentracao">Quanto está com os maiores?</h2>
+    <div className="secao-cab"><h2 id="titulo-concentracao">{titulo}</h2>
       {exposicao && <span className="data-base">Relatório Gerencial <strong>{competencia(exposicao.competencia)}</strong></span>}</div>
     {!r ? <SemDado estado={estado} sem="A concentração vem da API do projeto, que não está configurada aqui."
       ausente="Não há Relatório Gerencial aceito para somar os maiores devedores. Nenhum valor foi estimado."
@@ -64,11 +64,11 @@ export function Concentracao({ estado, exposicao }) {
 }
 
 /** "Como o PL se divide?": a decomposição da última CDA, com a indireta que para no emissor explicada. */
-export function ComoOPlSeDivide({ estado, lt }) {
+export function ComoOPlSeDivide({ estado, lt, titulo = 'Como o PL se divide?' }) {
   const item = lt ? decomposicaoDoLookThrough(lt) : null;
   const r = item ? respostaDoPl(lt) : null;
   return <section id="pl" className="secao pergunta" aria-labelledby="titulo-pl">
-    <div className="secao-cab"><h2 id="titulo-pl">Como o PL se divide?</h2>
+    <div className="secao-cab"><h2 id="titulo-pl">{titulo}</h2>
       {item && <span className="data-base">CDA <strong>{competencia(item.competencia)}</strong>
         {item.versao ? ' · versão ' + item.versao + ' do cálculo' : ''}</span>}</div>
     {!item || !r ? <SemDado estado={estado} sem="A divisão do PL vem da API do projeto, que não está configurada aqui."
@@ -95,7 +95,7 @@ export function ComoOPlSeDivide({ estado, lt }) {
 }
 
 /** "O que mudou desde o trimestre anterior?": slope entre os dois últimos trimestres com CDA. */
-export function OQueMudouSecao({ estado, antes, depois }) {
+export function OQueMudouSecao({ estado, antes, depois, titulo = 'O que mudou desde o trimestre anterior?' }) {
   const itensA = antes ? devedoresDaExposicao(antes) : [];
   const itensD = depois ? devedoresDaExposicao(depois) : [];
   const linhas = antes && depois ? compararTrimestres(itensA, itensD) : [];
@@ -104,7 +104,7 @@ export function OQueMudouSecao({ estado, antes, depois }) {
   const renomes = nomesQueMudaram(itensA, itensD).filter(p => naTela.has(p.chaveAntes) || naTela.has(p.chaveDepois));
   const ca = antes && competencia(antes.competencia), cd = depois && competencia(depois.competencia);
   return <section id="mudou" className="secao pergunta" aria-labelledby="titulo-mudou">
-    <div className="secao-cab"><h2 id="titulo-mudou">O que mudou desde o trimestre anterior?</h2>
+    <div className="secao-cab"><h2 id="titulo-mudou">{titulo}</h2>
       {linhas.length > 0 && <span className="data-base">Relatórios Gerenciais de <strong>{ca}</strong> e <strong>{cd}</strong>,
         os dois últimos trimestres com CDA</span>}</div>
     {linhas.length === 0 ? <SemDado estado={estado} sem="A comparação vem da API do projeto, que não está configurada aqui."
@@ -131,7 +131,7 @@ export function OQueMudouSecao({ estado, antes, depois }) {
 }
 
 /** "De onde vem cada número?": os documentos desta página, a licença, a metodologia e a ficha técnica. */
-export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
+export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt, titulo = 'De onde vem cada número?' }) {
   const docs = [
     informe && { nome: 'Informe Mensal FIAGRO', href: informe.fonteUrl, quem: 'CVM, dados abertos',
       comp: mes(informe.competencia), detalhe: 'patrimônio, cota patrimonial (patrimônio dividido pelo número de cotas) e cotistas' + (informe.dataEntrega ? '; entregue em ' + dia(informe.dataEntrega) : '') },
@@ -144,7 +144,7 @@ export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
       comp: competencia(lt.competencia), detalhe: 'look-through: a parte do RURA11 na carteira de cada fundo investido' },
   ].filter(Boolean);
   return <section id="fontes" className="secao pergunta" aria-labelledby="titulo-fontes">
-    <div className="secao-cab"><h2 id="titulo-fontes">De onde vem cada número?</h2>
+    <div className="secao-cab"><h2 id="titulo-fontes">{titulo}</h2>
       <span className="data-base">Documentos oficiais, com a competência de cada um</span></div>
     <p className="resposta">Todo número desta página sai de um documento público e leva o link, a competência e a data de
       coleta. A carteira (CDA) é trimestral e chega até 45 dias depois do fim do mês: ela nunca é a carteira de hoje.</p>
@@ -227,14 +227,14 @@ export function FaixaDoInforme({ informe, modo }) {
 }
 
 /** Resumo da série longa na home: o primeiro e o último mês com PL, quantos meses e o link para /historico. */
-export function ResumoHistorico({ estado, serie, informe, modoInforme, faixa = false }) {
+export function ResumoHistorico({ estado, serie, informe, modoInforme, faixa = false, titulo = 'Como o patrimônio evoluiu?' }) {
   const meses = serie ? mesesDaSerie(serie) : [];
   const comPl = meses.map(m => ({ competencia: m.competencia, pl: m.regimes.FIAGRO?.pl ?? m.regimes.FII?.pl ?? null }))
     .filter(m => m.pl !== null);
   const [primeiro, ultimo] = [comPl[0], comPl.at(-1)];
   const semInforme = meses.length - comPl.length;
   return <section id="historico" className="secao" aria-labelledby="titulo-historico">
-    <div className="secao-cab"><h2 id="titulo-historico">Como o patrimônio evoluiu?</h2>
+    <div className="secao-cab"><h2 id="titulo-historico">{titulo}</h2>
       {primeiro && <span className="data-base">Informes mensais da CVM · <strong>{competencia(primeiro.competencia.slice(0, 7))}</strong> a <strong>{competencia(ultimo.competencia.slice(0, 7))}</strong></span>}</div>
     {!primeiro ? <SemDado estado={estado} sem="A série longa vem da API do projeto, que não está configurada aqui."
       ausente="A série longa ainda não foi importada. Nenhum valor foi estimado."

@@ -17,7 +17,7 @@ function DatasDasBases({ asOf = [], idioma }) {
     {i > 0 && ' · '}{Object.hasOwn(SIGLAS, d.rotulo) ? <Sigla s={d.rotulo} /> : d.rotulo} <strong>{d.valor}</strong></span>)}</p>;
 }
 
-function Rodape({ idioma, atualizacao }) {
+function Rodape({ idioma, atualizacao, direcao }) {
   if (idioma === 'en') return <footer className="rodape" lang="en"><div className="shell-largo grade">
     <div className="col-3"><h2>Sources</h2><p>Monthly report (CVM), portfolio filing (CDA) and manager&apos;s report (Fundos.NET).
       Every number carries its document, reference month and a link to the original; files are not redistributed.</p></div>
@@ -34,7 +34,9 @@ function Rodape({ idioma, atualizacao }) {
       leva o documento, a competência e o link para o original; os arquivos não são redistribuídos.</p></div>
     <div className="col-3"><h2>Licença</h2><p>Contém dados do <a href="https://dados.cvm.gov.br/">Portal de Dados Abertos
       da CVM</a>, disponibilizados sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License
-      (ODbL) 1.0</a>.</p><p>Tipografia IBM Plex, <a href="/fonts/IBM-Plex-OFL.txt">SIL Open Font License 1.1</a>.</p></div>
+      (ODbL) 1.0</a>.</p>{direcao === 'z'
+        ? <p>Tipografia Public Sans e IBM Plex Mono, <a href="/fonts/Public-Sans-OFL.txt">SIL Open Font License 1.1</a>.</p>
+        : <p>Tipografia IBM Plex, <a href="/fonts/IBM-Plex-OFL.txt">SIL Open Font License 1.1</a>.</p>}</div>
     <div className="col-3"><h2>Aviso legal</h2><p>Não é recomendação de investimento nem avaliação de crédito. Cota
       patrimonial não é preço de bolsa; o site não mostra preço.</p></div>
     <div className="col-3"><h2>Atualização</h2><p>{atualizacao ? 'Dados coletados até ' + atualizacao + '.' : 'Data de coleta indicada em cada página.'}</p>
@@ -59,7 +61,7 @@ export default function Moldura({ children, atualizacao, pagina, secoes, asOf, i
     <Cabecalho pagina={pagina} idioma={idioma} />
     {secoes?.length ? <div className="shell-largo com-indice" lang={en ? 'en' : undefined}>
       <IndiceDaPagina secoes={secoes} rotulo={r.nestaPagina} />{conteudo}</div> : conteudo}
-    <Rodape idioma={idioma} atualizacao={atualizacao} />
+    <Rodape idioma={idioma} atualizacao={atualizacao} direcao={direcao} />
   </>;
   return direcao ? <div className="direcao" data-direcao={direcao}>{corpo}</div> : corpo;
 }

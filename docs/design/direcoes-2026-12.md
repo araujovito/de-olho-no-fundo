@@ -521,8 +521,13 @@ ordem de nome) e nas três telas no servidor com `FUNDO_DIRECAO=z` (onde valem a
 
 ## 8. Ainda não feito
 
-- As seções de sempre da home (4 a 10) só recebem tokens: pesos, tabela, nota. A estrutura delas não mudou, e os
-  gráficos SVG continuam com texto de 12–15 px e cabeçalhos de coluna em 600.
+- Seções 4 a 10 da home (09/12/2026): títulos nominais (Concentração, Composição do PL, Mudanças no trimestre,
+  Divergências entre relatório e CDA, Fontes dos números, Evolução do patrimônio); o número de abertura fica no corpo
+  do texto, em 500, sem manchete; a faixa de PL, cota e cotistas da seção 9 sai, porque repete a ficha técnica da
+  seção 1; o peso 600 dos SVG cai para 500. O site padrão não muda (os títulos são um parâmetro com o valor de
+  antes). Falta: as duas linhas "Fonte:" seguidas em várias seções e o texto de 12–15 px dentro dos gráficos.
+- A home Z não tinha o link "Painel de crédito: o que acompanhar" que o `main` pôs na abertura padrão; agora fica
+  na seção Devedores, e o `piloto-navegador.mjs` passa também com `FUNDO_DIRECAO=z`.
 - `/risco`, `/lookthrough` e as outras páginas não têm estrutura Z; recebem só os tokens quando o cookie está ativo.
 - Mapa por UF em grade de quadrados, não o mapa do Brasil do relatório; a grade é aproximada.
 - A 375 px, as colunas Situação, Setor, UF e Garantia da tabela de devedores só aparecem rolando de lado.
