@@ -59,25 +59,25 @@ export function CreditoZ({ ficha, linha, nota, comp, venc, inad, liq, prov, regi
     <Secao id="situacao" titulo="Situação de crédito" canto={df}>
       <p className="z-texto">Quatro registros separados. Um não é deduzido do outro: vencer não é pagar nem deixar de pagar,
         e provisão não é inadimplência.</p>
-      <div className="z-quebra"><TabelaDados rotulo="Situação de crédito por registro">
-        <thead><tr><th scope="col">Registro</th><th scope="col">Situação</th><th scope="col">O que o documento diz</th><th scope="col">Documento</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Inadimplência</th><td><Sit nivel={inad.estado === 'DOCUMENTADA' ? 'alerta' : 'vazio'}>{inad.rotulo}</Sit></td>
-            <td data-origem="api">{inad.fontes.map(f => <span key={f.fonte + f.item}>{f.texto} </span>)}</td>
-            <td>{inad.fontes.length ? inad.fontes.map(f => <Doc key={f.fonte + f.item} f={f}>DF de {dia(f.dataBase)}, {f.item}</Doc>) : 'Nenhuma fonte lida afirma'}</td></tr>
-          <tr><th scope="row">Vencimento</th><td><Sit nivel="registro">{venc.rotulo}</Sit></td>
-            <td>{venc.data ? dia(venc.data) : venc.fontes.map(f => dia(f.data)).join(' · ')}</td>
-            <td>{venc.fontes.map(f => <Doc key={f.fonte + f.dataBase} f={f}>{f.documento}, {f.item.toLowerCase()}</Doc>)}</td></tr>
-          <tr><th scope="row">Liquidação</th><td><Sit nivel={liq.estado === 'NAO_CONFIRMADA' ? 'acompanhar' : liq.estado === 'CONFIRMADA' ? 'registro' : 'vazio'}>{liq.rotulo}</Sit></td>
-            <td>{liq.estado === 'NAO_CONFIRMADA' && <>Venceu em {dia(liq.vencidoEm)} e nenhum documento lido{liq.revisadoEm ? ' até ' + dia(liq.revisadoEm) : ''} registra
+      <div className="z-quebra"><TabelaDados rotulo="Situação de crédito por registro" papeis>
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Registro</th><th scope="col" role="columnheader">Situação</th><th scope="col" role="columnheader">O que o documento diz</th><th scope="col" role="columnheader">Documento</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th scope="row" role="rowheader">Inadimplência</th><td role="cell"><Sit nivel={inad.estado === 'DOCUMENTADA' ? 'alerta' : 'vazio'}>{inad.rotulo}</Sit></td>
+            <td role="cell" data-origem="api">{inad.fontes.map(f => <span key={f.fonte + f.item}>{f.texto} </span>)}</td>
+            <td role="cell">{inad.fontes.length ? inad.fontes.map(f => <Doc key={f.fonte + f.item} f={f}>DF de {dia(f.dataBase)}, {f.item}</Doc>) : 'Nenhuma fonte lida afirma'}</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Vencimento</th><td role="cell"><Sit nivel="registro">{venc.rotulo}</Sit></td>
+            <td role="cell">{venc.data ? dia(venc.data) : venc.fontes.map(f => dia(f.data)).join(' · ')}</td>
+            <td role="cell">{venc.fontes.map(f => <Doc key={f.fonte + f.dataBase} f={f}>{f.documento}, {f.item.toLowerCase()}</Doc>)}</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Liquidação</th><td role="cell"><Sit nivel={liq.estado === 'NAO_CONFIRMADA' ? 'acompanhar' : liq.estado === 'CONFIRMADA' ? 'registro' : 'vazio'}>{liq.rotulo}</Sit></td>
+            <td role="cell">{liq.estado === 'NAO_CONFIRMADA' && <>Venceu em {dia(liq.vencidoEm)} e nenhum documento lido{liq.revisadoEm ? ' até ' + dia(liq.revisadoEm) : ''} registra
               o pagamento. Isso não afirma que o pagamento deixou de ocorrer.</>}</td>
-            <td>{liq.estado === 'NAO_CONFIRMADA' ? 'Lidos: ' + liq.documentosRevisados.join('; ') : liq.fontes.map(f => <Doc key={f.fonte} f={f}>{f.documento}</Doc>)}</td></tr>
-          <tr><th scope="row">Provisão atribuível</th><td><Sit nivel="registro">{prov.rotulo}</Sit></td>
-            <td>{prov.estado === 'NAO_INDIVIDUALIZADA' && <>A nota cita o código entre {prov.quantidadeDeCodigos} títulos e informa só o total agregado
+            <td role="cell">{liq.estado === 'NAO_CONFIRMADA' ? 'Lidos: ' + liq.documentosRevisados.join('; ') : liq.fontes.map(f => <Doc key={f.fonte} f={f}>{f.documento}</Doc>)}</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Provisão atribuível</th><td role="cell"><Sit nivel="registro">{prov.rotulo}</Sit></td>
+            <td role="cell">{prov.estado === 'NAO_INDIVIDUALIZADA' && <>A nota cita o código entre {prov.quantidadeDeCodigos} títulos e informa só o total agregado
               de {Number.isFinite(prov.totalDaNota) ? brl.format(prov.totalDaNota) : 'valor não informado'}. O valor deste título não é informado, e não é zero.</>}
               {prov.estado === 'INDIVIDUALIZADA' && brl.format(prov.valor)}
               {prov.percentual !== null && prov.percentual !== undefined && <> Percentual impresso na nota: {porCento(prov.percentual)} («{prov.percentualImpresso}»), sem valor calculado aqui.</>}</td>
-            <td>{prov.nota ? <Doc f={prov.nota}>DF de {dia(prov.nota.dataBase)}, {prov.nota.item}</Doc> : 'Não informado'}</td></tr>
+            <td role="cell">{prov.nota ? <Doc f={prov.nota}>DF de {dia(prov.nota.dataBase)}, {prov.nota.item}</Doc> : 'Não informado'}</td></tr>
         </tbody>
       </TabelaDados></div>
       <p className="z-legenda z-chave-selos"><span><span className="zs zs-alerta">alerta</span>: um documento afirma um fato de crédito</span>
