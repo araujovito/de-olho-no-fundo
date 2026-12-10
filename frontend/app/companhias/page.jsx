@@ -56,6 +56,7 @@ export default async function PaginaCompanhias({ searchParams }) {
       <p className="tipo">Companhias abertas · camada larga das Demonstrações Financeiras Padronizadas (DFP)</p>
       <h1>Companhias abertas<small>O universo coberto, com os números da DFP mais recente de cada uma</small></h1>
     </div>
+    <p className="legenda"><a href="/itausa">Estudo da Itaúsa e suas sete investidas</a>: balanços, recorrência, caixa e participação.</p>
     <section id="universo" className="secao" aria-labelledby="titulo-universo">
       <div className="secao-cab"><h2 id="titulo-universo">Quem entra</h2>
         {dados && <span className="data-base"><strong>{dados.total}</strong> companhias · <strong>{dados.comDfp}</strong> com DFP importada</span>}</div>

@@ -1,0 +1,41 @@
+/* CSS local ao terminal. Não troca os tokens, navegação ou tema das demais páginas. */
+.ita-piloto { min-width: 0; padding-bottom: 2rem; overflow-wrap: anywhere; }
+.ita-piloto .ita-abertura {
+  background: #102846; color: #f6f9fc; border-bottom: 3px solid #55c9be;
+  padding: clamp(1rem, 3vw, 2rem); margin: .5rem 0 1.5rem;
+}
+.ita-abertura h1 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.05; margin: .4rem 0 .8rem; }
+.ita-abertura p { margin-bottom: .6rem; max-width: 63ch; }
+.ita-abertura .ita-chapeu, .ita-abertura .ita-voltar a { color: #a3eee3; }
+.ita-piloto .ita-coleta { font-size: .85rem; color: #d8e6ef; margin: .8rem 0 0; }
+.ita-piloto .ita-chapeu { font-size: .75rem; letter-spacing: .07em; text-transform: uppercase; font-weight: 600; margin: 0 0 .3rem; }
+.ita-piloto .ita-voltar a:focus-visible { outline-color: #a3eee3; }
+.ita-piloto .ita-secao { margin: 0 0 1.65rem; padding: 1rem 0 0; border-top: 1px solid var(--cor-filete); }
+.ita-secao h2 { font-size: clamp(1.25rem, 2.1vw, 1.65rem); margin-bottom: .5rem; }
+.ita-secao h3 { font-size: 1.08rem; margin-top: 1rem; margin-bottom: .45rem; }
+.ita-piloto .ita-cab { display: flex; gap: .75rem 1.5rem; justify-content: space-between; align-items: start; flex-wrap: wrap; }
+.ita-cab > div > strong { font-size: 1.2rem; }
+.ita-piloto small, .ita-piloto .ita-ref, .ita-piloto .ita-nota { font-size: .84rem; color: var(--cor-texto-2); }
+.ita-piloto small, .ita-piloto .ita-ref { display: block; }
+.ita-piloto .ita-ref { margin-top: .22rem; }
+.ita-piloto .ita-investidas, .ita-piloto .ita-ajustes, .ita-piloto .ita-cenarios { padding: 0; margin: .7rem 0; list-style: none; }
+.ita-investidas li { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(2rem, 2fr) 7ch; gap: .7rem; align-items: center; min-height: 48px; border-bottom: 1px solid var(--cor-filete); }
+.ita-investidas li a { font-weight: 600; }
+.ita-investidas li > strong { text-align: right; }
+.ita-investidas li > strong, .ita-resumo dd, .ita-dados dd strong { font-variant-numeric: tabular-nums; }
+.ita-barra { height: 8px; background: var(--cor-dado-fundo); overflow: hidden; }
+.ita-barra span { height: 100%; background: var(--cor-marca); display: block; }
+.ita-piloto .ita-resumo, .ita-piloto .ita-dados { margin: .6rem 0 1rem; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .6rem; }
+.ita-resumo > div, .ita-dados > div { min-width: 0; background: var(--cor-superficie-2); border: 1px solid var(--cor-filete); padding: .65rem .8rem; }
+.ita-resumo dt, .ita-dados dt { font-size: .85rem; color: var(--cor-texto-2); }
+.ita-resumo dd, .ita-dados dd { margin: .13rem 0 0; }
+.ita-resumo dd { font-weight: 600; font-size: clamp(1rem, 1.8vw, 1.4rem); }
+.ita-dados dd strong { font-size: 1.12rem; }
+.ita-ponte { border-bottom: 1px solid var(--cor-filete); padding: .25rem 0 .6rem; }
+.ita-ponte summary { cursor: pointer; color: var(--cor-marca); font-weight: 600; padding: .32rem 0; }
+.ita-ponte dl > div { display: flex; gap: .6rem; justify-content: space-between; border-bottom: 1px solid var(--cor-filete); padding: .25rem 0; }
+.ita-ponte dd { font-variant-numeric: tabular-nums; margin: 0; text-align: right; }
+.ita-ajustes li, .ita-cenarios li { padding: .55rem 0; border-bottom: 1px solid var(--cor-filete); }
+.ita-piloto .ita-destaque { border-inline-start: 3px solid var(--cor-marca); padding: .6rem .85rem; margin-top: .75rem; background: var(--cor-superficie-2); }
+.ita-acompanhar { padding-inline-start: 1.25rem; }
+@media(max-width:420px) { .ita-investidas li { grid-template-columns: minmax(8rem,1fr) minmax(1.75rem,.65fr) 7ch; gap: .45rem; } }
