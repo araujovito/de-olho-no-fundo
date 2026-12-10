@@ -63,7 +63,8 @@ export function TabelaMotivos({ r, z = false }) {
 
 export function TabelaEmissores({ linhas, z = false }) {
   const p = z ? PAPEIS : {};
-  return <Tabela z={z} classe="z-lt-emissores" rotulo="Exposição por emissor declarado">
+  // sob Z a seção tem esse mesmo título, e duas regiões com o mesmo nome confundem quem navega por elas (landmark-unique)
+  return <Tabela z={z} classe="z-lt-emissores" rotulo={'Exposição por emissor declarado' + (z ? ' no look-through' : '')}>
       <thead role={p.grupo}><tr role={p.linha}><th scope="col" role={p.col} className="fixa">Emissor declarado na CDA</th>
         <th scope="col" role={p.col} className="numero">Direta</th><th scope="col" role={p.col} className="numero">Indireta</th>
         <th scope="col" role={p.col} className="numero">Total</th><th scope="col" role={p.col} className="numero">% do PL</th>
