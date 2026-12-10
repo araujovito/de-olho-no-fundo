@@ -2,6 +2,30 @@
 
 Projeto de portfólio independente: entender de onde vem o risco de um fundo, com fontes públicas, data de referência e distinção entre preço negociado e valor patrimonial. O primeiro recorte é o FIAGRO RURA11. Não é recomendação de investimento.
 
+## Situação em 09/12/2026
+
+- **No ar:** <https://dtzljvdhpfcyx.cloudfront.net> (AWS, us-east-2: uma t3.small com o Compose atrás do CloudFront;
+  só `/api/saude` da API é exposta, as páginas consultam a API pelo servidor Next). Último deploy em 09/12/2026, com
+  as migrações V15 a V20: demonstração financeira, alertas por código, fatores externos e dossiê de devedores.
+  Detalhes e custos em [docs/deploy-aws.md](docs/deploy-aws.md).
+- **Páginas:** a ficha do RURA11 (`/`), os devedores (`/devedores`) e a página de cada um com o dossiê
+  (`/devedor/{chave}`: eventos de crédito com o trecho do documento e a matriz de fatores externos), o painel de
+  crédito (`/risco`, com o piloto de três devedores), a ficha de um título por código (`/credito/{codigo}`), o
+  look-through, o livro de divergências, a carteira da CDA, a série longa, o comparador de três Fiagros, as
+  companhias abertas, a lista pessoal guardada só no navegador e a página de case em PT e EN. Rotas e APIs em
+  [frontend/README.md](frontend/README.md#páginas).
+- **Base em produção:** 57 devedores no dossiê, 75 eventos de crédito e 14 trechos; conciliação dos quatro trimestres
+  (tabela abaixo); 540 documentos listados no Fundos.NET para os alertas.
+- **Em prévia, fora do `main`:** a direção visual "Relatório" (Z), que dá ao site a cara de um relatório impresso
+  (títulos nominais, seções numeradas, ficha técnica rótulo e valor, tabelas que viram blocos no celular). Está no
+  branch `codex/direcao-z` e se vê com `?direcao=z`; o site padrão não muda. Decisão e medidas em
+  [docs/design/direcoes-2026-12.md](docs/design/direcoes-2026-12.md).
+
+Verificação do frontend, da pasta `frontend/`: `npm test` (testes unitários e das amostras) e, com o build servido
+contra `scripts/api-amostras.mjs`, os scripts de navegador `axe.mjs` (acessibilidade), `leitura.mjs` (regras de
+leitura), `piloto-navegador.mjs` (ficha → painel → dossiês) e `privacidade-lista.mjs` (a lista não sai do
+navegador). O CI roda os mesmos.
+
 ## Plano de unificação
 
 O Carteira Aberta é o ponto de entrada para entender a carteira e o risco de um fundo,
@@ -233,7 +257,11 @@ flowchart LR
 
 Hoje a API serve o informe mensal, a série longa, as carteiras da CDA, o *look-through*, o comparador de
 rastreabilidade e, desde a Fase 4, os pares e o livro de divergências da conciliação, gravados em versões, com a
-exposição por devedor e a linha do tempo de cada devedor. Publicação na AWS:
+exposição por devedor e a linha do tempo de cada devedor. Depois vieram os títulos de crédito da demonstração
+financeira ([docs/evidencias-credito.md](docs/evidencias-credito.md)), os alertas por código
+([docs/alertas.md](docs/alertas.md)), os fatores externos ([docs/fatores-externos.md](docs/fatores-externos.md)), o
+dossiê de devedores ([docs/matriz-exposicao.md](docs/matriz-exposicao.md)) e as companhias abertas
+([docs/companhias.md](docs/companhias.md)). Publicação na AWS:
 [docs/deploy-aws.md](docs/deploy-aws.md). Por que cada ferramenta: [docs/decisoes.md](docs/decisoes.md).
 
 ## Conciliação por trimestre: Relatório Gerencial × CDA
