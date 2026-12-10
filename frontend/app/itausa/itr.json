@@ -1,0 +1,472 @@
+{
+  "empresas": {
+    "aegea": {
+      "caixaOperacional": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161978,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161978",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2026-11-04",
+          "valor": 1116.433,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2025.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 152721,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=152721",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2025-11-05",
+          "valor": 876.138,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161978,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161978",
+          "inicio": "2026-01-01",
+          "recebidoEm": "2026-11-04",
+          "valor": 1233.548,
+          "versao": 1
+        }
+      },
+      "resultado": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161978,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161978",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2026-11-04",
+          "valor": -140.405,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2025.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 152721,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=152721",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2025-11-05",
+          "valor": 244.403,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161978,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161978",
+          "inicio": "2026-07-01",
+          "recebidoEm": "2026-11-04",
+          "valor": -246.441,
+          "versao": 1
+        }
+      }
+    },
+    "alpargatas": {
+      "caixaOperacional": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162098,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162098",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2026-11-06",
+          "valor": 509.306,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2025.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 152778,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=152778",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2025-11-06",
+          "valor": 509.306,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162098,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162098",
+          "inicio": "2026-01-01",
+          "recebidoEm": "2026-11-06",
+          "valor": 676.514,
+          "versao": 1
+        }
+      },
+      "resultado": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162098,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162098",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2026-11-06",
+          "valor": 171.302,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2025.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 152778,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=152778",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2025-11-06",
+          "valor": 171.302,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162098,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162098",
+          "inicio": "2026-07-01",
+          "recebidoEm": "2026-11-06",
+          "valor": 175.511,
+          "versao": 1
+        }
+      }
+    },
+    "dexco": {
+      "caixaOperacional": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161991,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161991",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2026-11-04",
+          "valor": 540.108,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2025.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 152713,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=152713",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2025-11-05",
+          "valor": 540.108,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161991,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161991",
+          "inicio": "2026-01-01",
+          "recebidoEm": "2026-11-04",
+          "valor": 1566.5,
+          "versao": 1
+        }
+      },
+      "resultado": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161991,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161991",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2026-11-04",
+          "valor": 10.977,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2025.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 152713,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=152713",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2025-11-05",
+          "valor": 10.977,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161991,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161991",
+          "inicio": "2026-07-01",
+          "recebidoEm": "2026-11-04",
+          "valor": -161.939,
+          "versao": 1
+        }
+      }
+    },
+    "itausa": {
+      "resultado": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162174,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162174",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2026-11-09",
+          "valor": 4207.0,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2025.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 152876,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=152876",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2025-11-10",
+          "valor": 4207.0,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162174,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162174",
+          "inicio": "2026-07-01",
+          "recebidoEm": "2026-11-09",
+          "valor": 4955.0,
+          "versao": 1
+        }
+      }
+    },
+    "motiva": {
+      "caixaOperacional": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161880,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161880",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2026-10-28",
+          "valor": 5884.0,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2025.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 152529,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=152529",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2025-10-29",
+          "valor": 5884.402,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DFC_MI_con_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161880,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161880",
+          "inicio": "2026-01-01",
+          "recebidoEm": "2026-10-28",
+          "valor": 5189.0,
+          "versao": 1
+        }
+      },
+      "resultado": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161880,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161880",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2026-10-28",
+          "valor": 1232.0,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DRE_con_2025.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 152529,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=152529",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2025-10-29",
+          "valor": 1231.529,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DRE_con_2026.csv",
+          "conta": "3.11.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 161880,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=161880",
+          "inicio": "2026-07-01",
+          "recebidoEm": "2026-10-28",
+          "valor": 3424.0,
+          "versao": 1
+        }
+      }
+    },
+    "nts": {
+      "caixaOperacional": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_ind_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162383,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162383",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2026-11-12",
+          "valor": 4008.537,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DFC_MI_ind_2025.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 153192,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=153192",
+          "inicio": "2025-01-01",
+          "recebidoEm": "2025-11-13",
+          "valor": 4008.537,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DFC_MI_ind_2026.csv",
+          "conta": "6.01",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162383,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162383",
+          "inicio": "2026-01-01",
+          "recebidoEm": "2026-11-12",
+          "valor": 3872.012,
+          "versao": 1
+        }
+      },
+      "resultado": {
+        "comparativo25": {
+          "arquivo": "itr_cia_aberta_DRE_ind_2026.csv",
+          "conta": "3.11",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162383,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162383",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2026-11-12",
+          "valor": 883.584,
+          "versao": 1
+        },
+        "publicado25": {
+          "arquivo": "itr_cia_aberta_DRE_ind_2025.csv",
+          "conta": "3.11",
+          "dataBaseDocumento": "2025-09-30",
+          "documento": 153192,
+          "fim": "2025-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=153192",
+          "inicio": "2025-07-01",
+          "recebidoEm": "2025-11-13",
+          "valor": 883.584,
+          "versao": 1
+        },
+        "publicado26": {
+          "arquivo": "itr_cia_aberta_DRE_ind_2026.csv",
+          "conta": "3.11",
+          "dataBaseDocumento": "2026-09-30",
+          "documento": 162383,
+          "fim": "2026-09-30",
+          "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=162383",
+          "inicio": "2026-07-01",
+          "recebidoEm": "2026-11-12",
+          "valor": 745.279,
+          "versao": 1
+        }
+      }
+    }
+  },
+  "identidades": {
+    "aegea": {
+      "cnpj": "08.827.501/0001-58",
+      "codigoCvm": "023396"
+    },
+    "alpargatas": {
+      "cnpj": "61.079.117/0001-05",
+      "codigoCvm": "010456"
+    },
+    "dexco": {
+      "cnpj": "97.837.181/0001-47",
+      "codigoCvm": "021091"
+    },
+    "itausa": {
+      "cnpj": "61.532.644/0001-15",
+      "codigoCvm": "007617"
+    },
+    "motiva": {
+      "cnpj": "02.846.056/0001-97",
+      "codigoCvm": "018821"
+    },
+    "nts": {
+      "cnpj": "04.992.714/0001-84",
+      "codigoCvm": "024708"
+    }
+  },
+  "unidade": "BRL milhões",
+  "versao": 1,
+  "zips": {
+    "2025": {
+      "href": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/ITR/DADOS/itr_cia_aberta_2025.zip",
+      "sha256": "6df2922b90783a5e65314c3e48f3acde34564854f050ea7dd0433bffb0a99f1b"
+    },
+    "2026": {
+      "href": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/ITR/DADOS/itr_cia_aberta_2026.zip",
+      "sha256": "0722205f10db5bb9017ac844dcfb09ab1a3811f957ed62d678750f00807bd500"
+    }
+  }
+}
