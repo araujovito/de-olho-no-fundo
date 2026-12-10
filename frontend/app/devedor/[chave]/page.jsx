@@ -39,33 +39,37 @@ function intervalo(i) {
   return i.de === i.ate ? competencia(i.de) : competencia(i.de) + ' a ' + competencia(i.ate);
 }
 
-function Linha({ i }) {
+// Sob Z a tabela vira blocos no celular e leva role explícito (TabelaDados papeis); a página padrão fica sem role.
+const papel = z => z ? role => ({ role }) : () => null;
+
+function Linha({ i, z }) {
   const situacao = situacaoNoMes(i);
+  const p = papel(z);
   if (i.situacao === 'PRESENTE') {
     const [linha] = i.linhas;
-    return <tr>
-      <th scope="row" className="fixa">{intervalo(i)}</th>
-      <td className="numero">{linha ? <a href={linkPagina(linha.origem)} target="_blank" rel="noreferrer"
+    return <tr {...p('row')}>
+      <th scope="row" className="fixa" {...p('rowheader')}>{intervalo(i)}</th>
+      <td className="numero" {...p('cell')}>{linha ? <a href={linkPagina(linha.origem)} target="_blank" rel="noreferrer"
         aria-label={`${milhoes(i.valorMilhoes)} em ${competencia(i.de)}: abrir o relatório na página ${linha.origem?.pagina}`}>
         {valor(i.valorMilhoes)}</a> : valor(i.valorMilhoes)}</td>
-      <td className="numero">{valor(i.percentualPl)}</td>
-      <td>{i.marco ? <Selo>{situacao}</Selo> : situacao}</td>
-      <td>{i.linhas.map(l => <PainelOrigem key={l.ordem} rotulo={`p. ${l.origem?.pagina}, linha ${l.ordem}`}
+      <td className="numero" {...p('cell')}>{valor(i.percentualPl)}</td>
+      <td {...p('cell')}>{i.marco ? <Selo>{situacao}</Selo> : situacao}</td>
+      <td {...p('cell')}>{i.linhas.map(l => <PainelOrigem key={l.ordem} rotulo={`p. ${l.origem?.pagina}, linha ${l.ordem}`}
         descricao={'ver origem de ' + competencia(i.de)}
         origem={{ documento: 'Relatório Gerencial', competencia: i.de, documentoId: l.origem?.documentoId, pagina: l.origem?.pagina,
           linha: l.ordem, retangulo: l.origem, coletadoEm: i.relatorio?.coletadoEm, sha256: i.relatorio?.arquivoSha256,
           url: linkPagina(l.origem) }} />)}</td>
-      <td>Não extraída</td>
+      <td {...p('cell')}>Não extraída</td>
     </tr>;
   }
-  return <tr className={i.situacao === 'SEM_RELATORIO' ? 'sem-relatorio' : undefined}>
-    <th scope="row" className="fixa">{intervalo(i)}</th>
-    <td className="numero">–</td><td className="numero">–</td>
-    <td><Selo tipo={i.situacao === 'SEM_RELATORIO' ? 'ausente' : 'neutro'}>{situacao}</Selo></td>
-    <td className="quebra">{i.situacao === 'SEM_RELATORIO'
+  return <tr className={i.situacao === 'SEM_RELATORIO' ? 'sem-relatorio' : undefined} {...p('row')}>
+    <th scope="row" className="fixa" {...p('rowheader')}>{intervalo(i)}</th>
+    <td className="numero" {...p('cell')}>–</td><td className="numero" {...p('cell')}>–</td>
+    <td {...p('cell')}><Selo tipo={i.situacao === 'SEM_RELATORIO' ? 'ausente' : 'neutro'}>{situacao}</Selo></td>
+    <td className="quebra" {...p('cell')}>{i.situacao === 'SEM_RELATORIO'
       ? (i.meses > 1 ? i.meses + ' meses: ' : '') + (i.motivo ?? 'motivo não informado') + '. Não quer dizer que o devedor saiu.'
       : i.relatorio ? <a href={i.relatorio.url} target="_blank" rel="noreferrer">Relatório, documento {i.relatorio.documentoId}</a> : '–'}</td>
-    <td>–</td>
+    <td {...p('cell')}>–</td>
   </tr>;
 }
 
@@ -98,11 +102,12 @@ export default async function LinhaDoTempo({ params, searchParams }) {
     Período {n + 1}: {p.entradaObservada ? 'entrada em ' + competencia(p.entrada) + ' (fora do relatório em ' + competencia(p.ausenteAntesEm) + ')'
       : 'já estava no primeiro relatório lido (' + competencia(p.entrada) + ')'}; última presença em {competencia(p.ultimaPresenca)}
     {p.saida ? '; saída em ' + competencia(p.saida) : '; sem saída observada'}.</p>);
-  const tabela = dados && <TabelaDados rotulo="Linha do tempo" densa>
-    <thead><tr><th scope="col" className="fixa">Competência</th>
-      <th scope="col" className="numero">Valor (R$ mi)</th><th scope="col" className="numero">% do PL</th><th scope="col">Situação</th>
-      <th scope="col">Origem</th><th scope="col">Provisão</th></tr></thead>
-    <tbody>{itens.map(i => <Linha key={i.de} i={i} />)}</tbody>
+  const z = direcao === 'z', p = papel(z);
+  const tabela = dados && <TabelaDados rotulo="Linha do tempo" densa papeis={z}>
+    <thead {...p('rowgroup')}><tr {...p('row')}><th scope="col" className="fixa" {...p('columnheader')}>Competência</th>
+      <th scope="col" className="numero" {...p('columnheader')}>Valor (R$ mi)</th><th scope="col" className="numero" {...p('columnheader')}>% do PL</th>
+      <th scope="col" {...p('columnheader')}>Situação</th><th scope="col" {...p('columnheader')}>Origem</th><th scope="col" {...p('columnheader')}>Provisão</th></tr></thead>
+    <tbody {...p('rowgroup')}>{itens.map(i => <Linha key={i.de} i={i} z={z} />)}</tbody>
   </TabelaDados>;
   if (direcao === 'z') {
     // Z numera as seções como um relatório; o número do índice é o mesmo que o CSS põe no título.

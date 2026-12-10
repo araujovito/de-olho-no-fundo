@@ -94,17 +94,19 @@ export function DevedorZ({ chave, nome, outrosNomes, d, avisoDossie, tempo, ulti
       <Ficha chave={chave} d={d} ultimo={ultimo} />
       {exp?.nota && <p className="z-legenda" data-origem="api">{exp.nota}</p>}
       {d?.nomes?.length > 0 && <><h3 className="z-h3">Nome e securitizadora em cada fonte</h3>
-        <TabelaDados rotulo="Nome em cada fonte" legenda="Nome do devedor em cada fonte" densa>
-          <thead><tr><th scope="col" className="fixa">Nome</th><th scope="col">Fonte</th><th scope="col">Documento</th></tr></thead>
-          <tbody>{d.nomes.map((n, i) => <tr key={i}><th scope="row" className="fixa">{n.nome}</th><td>{n.origem}</td>
-            <td><Doc f={n.fonte} /></td></tr>)}</tbody>
-        </TabelaDados></>}
-      {d?.securitizadoras?.length > 0 && <TabelaDados rotulo="Securitizadora em cada fonte" legenda="Securitizadora segundo cada fonte" densa>
-        <thead><tr><th scope="col" className="fixa">Fonte</th><th scope="col">Código</th><th scope="col">Securitizadora</th>
-          <th scope="col">Documento</th></tr></thead>
-        <tbody>{d.securitizadoras.map((s, i) => <tr key={i}><th scope="row" className="fixa">{s.origem}</th><td>{s.codigo ?? '–'}</td>
-          <td>{s.nome ?? 'Não informada'}{s.cnpj ? ' (CNPJ ' + s.cnpj + ')' : ''}</td><td><Doc f={s.fonte} /></td></tr>)}</tbody>
-      </TabelaDados>}
+        <div className="z-nomes"><TabelaDados rotulo="Nome em cada fonte" legenda="Nome do devedor em cada fonte" densa papeis>
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" className="fixa">Nome</th><th scope="col" role="columnheader">Fonte</th>
+            <th scope="col" role="columnheader">Documento</th></tr></thead>
+          <tbody role="rowgroup">{d.nomes.map((n, i) => <tr key={i} role="row"><th scope="row" role="rowheader" className="fixa">{n.nome}</th>
+            <td role="cell">{n.origem}</td><td role="cell"><Doc f={n.fonte} /></td></tr>)}</tbody>
+        </TabelaDados></div></>}
+      {d?.securitizadoras?.length > 0 && <div className="z-securitizadoras"><TabelaDados rotulo="Securitizadora em cada fonte" legenda="Securitizadora segundo cada fonte" densa papeis>
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" className="fixa">Fonte</th><th scope="col" role="columnheader">Código</th>
+          <th scope="col" role="columnheader">Securitizadora</th><th scope="col" role="columnheader">Documento</th></tr></thead>
+        <tbody role="rowgroup">{d.securitizadoras.map((s, i) => <tr key={i} role="row"><th scope="row" role="rowheader" className="fixa">{s.origem}</th>
+          <td role="cell">{s.codigo ?? '–'}</td><td role="cell">{s.nome ?? 'Não informada'}{s.cnpj ? ' (CNPJ ' + s.cnpj + ')' : ''}</td>
+          <td role="cell"><Doc f={s.fonte} /></td></tr>)}</tbody>
+      </TabelaDados></div>}
       <Fonte partes={[rel, { texto: 'situação: cartas dos Relatórios Gerenciais e DF de 30/06/2026, nota 21, um link em cada selo' }]} />
     </Secao>
 
@@ -126,15 +128,15 @@ export function DevedorZ({ chave, nome, outrosNomes, d, avisoDossie, tempo, ulti
         <p className="z-texto">Exposto quer dizer que um documento declara o atributo que a regra liga ao fator; não é impacto
           nem perda. Atributo ausente fica "não dá para saber".</p>
         <p className="z-legenda z-dossie-aviso" data-origem="api">{d.aviso}</p>
-        <div className="z-quebra"><TabelaDados rotulo="Matriz de exposição do devedor" legenda="Estado de cada fator, com a regra e o documento">
-          <thead><tr><th scope="col">Fator</th><th scope="col">Estado</th><th scope="col">Regra</th>
-            <th scope="col">Por quê</th><th scope="col">Valores mais recentes</th></tr></thead>
-          <tbody>{d.fatores.map(c => <tr key={c.fator}>
-            <th scope="row">{c.nome ?? c.fator}</th>
-            <td><span className={ESTADO[c.estado]}>{c.estadoRotulo}</span></td>
-            <td>{c.regra}</td>
-            <td>{motivoDaCelula(c)}{c.fontes?.length > 0 && <> Documento: <Fontes fontes={c.fontes} />.</>}</td>
-            <td><Valores c={c} /></td>
+        <div className="z-matriz"><TabelaDados rotulo="Matriz de exposição do devedor" legenda="Estado de cada fator, com a regra e o documento" papeis>
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Fator</th><th scope="col" role="columnheader">Estado</th>
+            <th scope="col" role="columnheader">Regra</th><th scope="col" role="columnheader">Por quê</th><th scope="col" role="columnheader">Valores mais recentes</th></tr></thead>
+          <tbody role="rowgroup">{d.fatores.map(c => <tr key={c.fator} role="row">
+            <th scope="row" role="rowheader">{c.nome ?? c.fator}</th>
+            <td role="cell"><span className={ESTADO[c.estado]}>{c.estadoRotulo}</span></td>
+            <td role="cell">{c.regra}</td>
+            <td role="cell">{motivoDaCelula(c)}{c.fontes?.length > 0 && <> Documento: <Fontes fontes={c.fontes} />.</>}</td>
+            <td role="cell" className={c.estado === 'exposto' ? undefined : 'z-sem-valor'}><Valores c={c} /></td>
           </tr>)}</tbody>
         </TabelaDados></div>
         {notas.map(n => <p key={n} className="z-legenda" data-origem="api">{n}</p>)}
