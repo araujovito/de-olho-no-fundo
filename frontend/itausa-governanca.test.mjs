@@ -123,6 +123,8 @@ test('CGVN: práticas não adotadas ou em parte, com a explicação em parágraf
   for (const par of textoPrimeira) assert.doesNotMatch(par, /#/);
   assert.deepEqual(paragrafos('a.##b. # #c'), ['a.', 'b.', 'c']);
   assert.deepEqual(paragrafos(null), []);
+  assert.deepEqual(paragrafos('deve estabelecer que: \\n\\n (i) um \\n(ii) dois'), ['deve estabelecer que:', '(i) um', '(ii) dois']);
+  for (const x of p) for (const par of paragrafos(x.praticaRecomendada)) assert.doesNotMatch(par, /\\n/);
   assert.equal(ADOCAO.PARCIAL, 'Adotada em parte');
   assert.equal(governanca.cgvn.documento.idDocumento, '159892');
 });
@@ -139,4 +141,19 @@ test('texto dos números: reais, percentual e quantidade; ausente é null', () =
 
 test('nenhum CPF nas respostas que a página lê', () => {
   for (const d of [governanca, dexco, controle]) assert.doesNotMatch(JSON.stringify(d), CPF);
+});
+
+test('controle na tabela: tesouraria e outros zerados das composições saem, e a repetição de quantidade vira nota', async () => {
+  const { controleParaTabela, quantidadeRepetidaNaComposicao } = await import('./app/itausa/governanca/modelo.mjs');
+  const todas = linhasDoControle(controle.acionistas);
+  const { linhas, omitidas } = controleParaTabela(todas);
+  assert.equal(linhas.length + omitidas, todas.length);
+  assert.ok(omitidas > 0);
+  assert.ok(linhas.every(l => l.nivel === 1 || !['tesouraria', 'outros'].includes(l.tipo)));
+  // no primeiro nível ficam, mesmo zeradas
+  assert.ok(linhas.some(l => l.nivel === 1 && l.tipo === 'outros'));
+  assert.deepEqual(quantidadeRepetidaNaComposicao(controle.acionistas), { acionista: 'Companhia ESA', quantidade: 2415000221 });
+  assert.equal(quantidadeRepetidaNaComposicao([]), null);
+  assert.equal(texto({ valor: 2839788.6, unidade: 'BRL' }), 'R$ 2.839.788,60');
+  assert.equal(texto({ valor: 3643921, unidade: 'BRL' }), 'R$ 3.643.921');
 });

@@ -70,6 +70,32 @@ export function linhasDoControle(acionistas = [], nivel = 1, de = null) {
   return linhas;
 }
 
+const zerada = l => [l.ordinarias, l.preferenciais, l.total].every(n => n?.valor === 0);
+/**
+ * Para a tabela: as linhas de tesouraria e "outros" de uma composição com as três classes em 0% saem (o FRE repete
+ * as duas em toda composição). Saem só as informadas como zero; ausente fica. Devolve as linhas e quantas saíram.
+ */
+export function controleParaTabela(linhas) {
+  const mostradas = linhas.filter(l => !(l.nivel > 1 && ['tesouraria', 'outros'].includes(l.tipo) && zerada(l)));
+  return { linhas: mostradas, omitidas: linhas.length - mostradas.length };
+}
+
+/**
+ * Observação neutra sobre o que o FRE declara: quando a soma das quantidades das pessoas físicas na composição de um
+ * acionista é igual à soma das ações ordinárias das pessoas físicas no primeiro nível. Devolve o nome do acionista e
+ * a quantidade, ou null.
+ */
+export function quantidadeRepetidaNaComposicao(acionistas = []) {
+  const qtd = a => a?.ordinarias?.quantidade?.valor;
+  const topo = acionistas.find(a => a.tipo === 'pessoas-fisicas');
+  if (!Number.isFinite(qtd(topo))) return null;
+  for (const a of acionistas) {
+    const pf = (a.composicao ?? []).find(c => c.tipo === 'pessoas-fisicas');
+    if (a !== topo && pf && qtd(pf) === qtd(topo)) return { acionista: a.nome, quantidade: qtd(topo) };
+  }
+  return null;
+}
+
 const ORDEM_ORGAOS = ['Conselho de Administração', 'Diretoria Estatutária', 'Conselho Fiscal'];
 const posicao = orgao => (ORDEM_ORGAOS.includes(orgao) ? ORDEM_ORGAOS.indexOf(orgao) : ORDEM_ORGAOS.length);
 
@@ -112,9 +138,12 @@ export function vlmoPorCargo(mes) {
   });
 }
 
-/** Texto do CGVN em parágrafos: o arquivo da CVM troca a quebra de linha por "#" ("# #" ou "##" entre parágrafos). */
+/**
+ * Texto do CGVN em parágrafos: o arquivo da CVM troca a quebra de linha por "#" ("# #" ou "##" entre parágrafos), e
+ * o texto da prática recomendada traz "\n" escrito como dois caracteres.
+ */
 export function paragrafos(texto) {
-  return String(texto ?? '').split(/#\s*#|#/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return String(texto ?? '').split(/#\s*#|#|(?:\\n\s*)+/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
 
 export const ADOCAO = Object.freeze({
@@ -127,7 +156,8 @@ export const praticasComExplicacao = praticas => (praticas ?? [])
   .filter(p => p.adocao === 'PARCIAL' || p.adocao === 'NAO_ADOTADA');
 
 const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
-const reais = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const reais = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const reaisInteiros = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const pct = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
 
 /** Número da API ({ valor, unidade, estado }) em texto; ausente é null, nunca "0". */
@@ -135,7 +165,7 @@ export function texto(n, unidade = n?.unidade) {
   const v = n && typeof n === 'object' ? n.valor : n;
   if (!Number.isFinite(v)) return null;
   const sinal = v < 0 ? '−' : '';
-  if (unidade === 'BRL') return `${sinal}R$ ${reais.format(Math.abs(v))}`;
+  if (unidade === 'BRL') return `${sinal}R$ ${(Number.isInteger(v) ? reaisInteiros : reais).format(Math.abs(v))}`;
   if (unidade === '%') return `${sinal}${pct.format(Math.abs(v))}%`;
   if (unidade === 'pessoas (média anual)') return pct.format(v);
   return sinal + inteiro.format(Math.abs(v));
