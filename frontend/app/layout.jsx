@@ -6,6 +6,7 @@ import './ousado/ousado.css';
 import './ousado/relatorio.css';
 import './ousado/relatorio-risco.css';
 import './ousado/relatorio-lookthrough.css';
+import './ousado/relatorio-devedor.css';
 
 // Ícones: app/icon.svg (vetorial) e app/favicon.ico (16, 32 e 48 px), servidos pelo Next a partir dos arquivos.
 // metadataBase lê FUNDO_SITE_URL a cada requisição nas páginas dinâmicas (o valor do servidor em produção, não o do

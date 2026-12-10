@@ -1,0 +1,22 @@
+/* Página do devedor sob Z (ousado/relatorio-devedor.jsx). Eventos em lista sem caixa: data e tipo numa linha, o trecho
+   como citação discreta (filete fino, cinza, corpo menor) e a fonte embaixo. Nada de selo em caixa: o tipo de evento é
+   texto em 500, o estado de fator o quadradinho neutro de .zs, e o ocre fica com a situação de crédito da ficha. */
+.z-eventos{list-style:none;padding:0;margin:0;max-width:72ch;border-top:1px solid var(--cor-filete)}
+.z-eventos>li{padding:var(--esp-3) 0;border-bottom:1px solid var(--cor-filete-leve)}
+.z-evento{margin:0}
+.z-evento-data{font-variant-numeric:tabular-nums;color:var(--cor-texto-2);margin-right:var(--esp-2)}
+.z-evento-tipo{font-weight:500}
+.z-citacao{margin:var(--esp-2) 0 0;padding:0 0 0 var(--esp-3);border-left:1px solid var(--cor-filete);color:var(--cor-texto-2);
+  font-size:var(--tam-15);line-height:1.5;overflow-wrap:anywhere}
+.z-cita-fonte{margin:var(--esp-1) 0 0;font-size:var(--tam-12);line-height:1.45;color:var(--z-fonte,#5f6d70)}
+.z-cita-fonte a{color:inherit}
+.z-regras{margin:0;font-size:var(--tam-13);color:var(--cor-texto-2)}
+.z-regras>div{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:var(--esp-3);padding:var(--esp-2) 0;border-bottom:1px solid var(--cor-filete-leve)}
+.z-regras dd{margin:0;max-width:72ch}
+/* Selos da tabela mês a mês (Selo, da página padrão) viram texto: a palavra fica, a caixa sai. */
+[data-direcao="z"] .z-devedor-meses .selo{border:0;background:none;padding:0;font-size:inherit;font-weight:400}
+[data-direcao="z"] .z-devedor-meses .selo-ausente{color:var(--cor-texto-2)}
+[data-direcao="z"] [data-dossie] .lista-metodo{margin:0;padding-left:1em}
+.z-dossie-aviso{margin:0 0 var(--esp-4)}
+/* O gráfico do mês a mês com a largura máxima que .secao .gf lhe dá na página padrão: mesma geometria nas duas. */
+.z-devedor-tempo .gf{max-width:760px}

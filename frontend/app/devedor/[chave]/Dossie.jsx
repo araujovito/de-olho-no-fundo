@@ -8,12 +8,12 @@ import { data, localizador, motivoDaCelula, periodo, regrasCitadas, seloDoEstado
 // Dossiê do devedor: o que cada documento diz, com o link do documento ao lado. Estado e tipo de evento vão em texto;
 // o Selo só reforça por textura. Nenhum número é calculado aqui.
 
-function Fonte({ f, rotulo }) {
+export function Fonte({ f, rotulo }) {
   if (!f?.url) return <span>documento não informado</span>;
   return <a href={f.url} target="_blank" rel="noreferrer">{rotulo ? rotulo + ', ' : ''}{localizador(f)}</a>;
 }
 
-function Fontes({ fontes }) {
+export function Fontes({ fontes }) {
   if (!fontes?.length) return null;
   return <>{fontes.map((f, i) => <span key={i}>{i ? '; ' : ''}<Fonte f={f} /></span>)}</>;
 }
@@ -37,7 +37,7 @@ function Evento({ e }) {
   </li>;
 }
 
-function Valores({ c }) {
+export function Valores({ c }) {
   if (c.estado !== 'exposto') return '–';
   if (!c.valores.length) return 'Sem valor importado para este recorte.';
   return <ul className="lista-metodo">{c.valores.map((v, i) => <li key={i}>
