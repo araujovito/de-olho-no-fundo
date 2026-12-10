@@ -46,22 +46,25 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
     const alturaPainel = cab + alturaPlot + rodape;
     const conteudo = [];
     const acertos = [];
-    // legenda única para os painéis
+    // legenda única para os painéis; o segundo item cabe nos 340 da versão compacta
     conteudo.push(h('rect', { key: 'l1', x: 0, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-1)' }));
     conteudo.push(h(Texto, { key: 'l1t', x: 18, y: 10, tam: 12 }, 'crédito com devedor'));
-    conteudo.push(h('rect', { key: 'l2', x: 150, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-2)' }));
-    conteudo.push(h(Texto, { key: 'l2t', x: 168, y: 10, tam: 12 }, 'cotas de FIDC/Fiagro com nome'));
+    conteudo.push(h('rect', { key: 'l2', x: 144, y: 4, width: 12, height: 12, rx: 2, fill: 'var(--cor-dado-2)' }));
+    conteudo.push(h(Texto, { key: 'l2t', x: 162, y: 10, tam: 12 }, 'cotas de FIDC/Fiagro com nome'));
     const y0 = 30;
+    // margem do eixo: "100%" mede ~33 px em IBM Plex Sans a 12 px (larguraTexto estima 28, o % é mais largo que a
+    // média), mais o recuo de 4 px. Com 30 o rótulo do primeiro painel passava da borda do desenho.
+    const eixo = 40;
     paineis.forEach((p, k) => {
       const px = (k % porLinha) * (larguraPainel + vao);
       const py = y0 + Math.floor(k / porLinha) * (alturaPainel + 12);
       const base = py + cab + alturaPlot;
       const sy = linear([0, 100], [base, py + cab]);
-      const esquerda = px + 30;
-      const sx = i => esquerda + (i + 0.5) * ((larguraPainel - 30) / comps.length);
-      const larguraColuna = Math.min(24, ((larguraPainel - 30) / comps.length) * 0.55);
+      const esquerda = px + eixo;
+      const sx = i => esquerda + (i + 0.5) * ((larguraPainel - eixo) / comps.length);
+      const larguraColuna = Math.min(24, ((larguraPainel - eixo) / comps.length) * 0.55);
       // com colunas estreitas o rótulo vai sem casa decimal (a tabela tem duas casas)
-      const apertado = (larguraPainel - 30) / comps.length < 46;
+      const apertado = (larguraPainel - eixo) / comps.length < 46;
       conteudo.push(h(Texto, { key: 'tt' + k, x: px, y: py + 10, tam: 15, peso: 600 }, p.ticker));
       if (p.gestora) conteudo.push(h(Texto, { key: 'tg' + k, x: px + 64, y: py + 10, tam: 12, classe: 'gf-t2' }, p.gestora));
       [0, 50, 100].forEach(v => {
@@ -69,7 +72,7 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
           stroke: v === 0 ? 'var(--cor-texto-2)' : 'var(--cor-filete)', strokeWidth: 1 }));
         conteudo.push(h(Texto, { key: `gt${k}-${v}`, x: esquerda - 4, y: sy(v), tam: 12, ancora: 'end', classe: 'gf-t2' }, v + '%'));
       });
-      const passo = (larguraPainel - 30) / comps.length;
+      const passo = (larguraPainel - eixo) / comps.length;
       p.celulas.forEach((c, i) => {
         const x = sx(i) - larguraColuna / 2;
         const grupo = `c${k}-${i}`;
