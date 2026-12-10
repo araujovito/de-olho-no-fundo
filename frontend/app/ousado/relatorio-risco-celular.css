@@ -1,0 +1,77 @@
+/* /risco sob Z: exposição por devedor, fatores, referências, cenários e agenda (risco/blocos.jsx põe a classe e os
+   role). No computador o texto quebra dentro da célula, para as tabelas caberem na coluna sem rolar de lado; o valor
+   fica numa linha só. Abaixo de 560 px cada linha vira um bloco, como em relatorio-tabela-celular.css. */
+.z-blocos :is(td,th){white-space:normal;vertical-align:top}
+:is(.z-exposicao,.z-verificar) td:nth-child(2){white-space:nowrap}
+.z-exposicao th[scope="row"]{min-width:9rem}
+.z-verificar th[scope="row"]{min-width:11rem}
+.z-exposicao td:nth-child(5){min-width:10rem}
+.z-matriz td:nth-child(5) ul{margin:0;padding-left:1.1em}
+.z-agenda td:first-child{white-space:nowrap;width:6.5rem}
+.z-agenda th[scope="row"]{min-width:11rem}
+.z-agenda td:nth-child(3){min-width:16rem}
+.z-agenda td:last-child{min-width:14rem}
+/* Uma fonte por linha, cada uma com 24 px de altura de toque (WCAG 2.5.8). */
+.z-agenda td:last-child a{display:block;line-height:24px}
+.z-agenda td small{margin-top:var(--esp-1);line-height:1.4}
+/* Tabela equivalente do gráfico de concentração: quatro colunas curtas, cabem a 375 px se o nome quebrar. */
+[data-direcao="z"] #cenarios .gf-tab :is(td,th):not(.numero){white-space:normal}
+
+@media(max-width:559px){
+  .z-blocos .table-wrap{overflow:visible}
+  .z-blocos :is(table,thead,tbody){display:block}
+  .z-blocos table{min-width:0}
+  /* Os títulos das colunas seguem para o leitor de tela; na tela, cada valor que precisa leva rótulo próprio. */
+  .z-blocos thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .z-blocos tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--esp-3);padding:var(--esp-2) 0;
+    border-bottom:1px solid var(--cor-filete-leve)}
+  .z-blocos tbody tr:first-child{border-top:1px solid var(--cor-texto)}
+  .z-blocos tbody tr:last-child{border-bottom-color:var(--cor-filete)}
+  /* !important: as regras de Z para a última linha e a linha par são mais específicas e desenham filete por célula. */
+  [data-direcao="z"] .z-blocos :is(th,td){display:block;padding:0;border:0!important;white-space:normal;min-width:0;background:none!important}
+  .z-blocos th[scope="row"]{flex:1 1 10rem}
+  /* Linhas de apoio: texto pequeno, rótulo em 500 e cinza antes do valor. */
+  .z-exposicao td:nth-child(n+3),.z-verificar td:nth-child(3),.z-matriz td,.z-referencias td,.z-series td,
+  .z-agenda td:last-child{flex:1 0 100%;font-size:var(--tam-13)}
+  .z-blocos td::before{color:var(--cor-texto-2);font-weight:500;margin-right:.35em}
+
+  /* Exposição: nome e valor na primeira linha; título (sem rótulo: "CRA · MT · setor" se explica) e emissor embaixo;
+     garantia e fonte, curtas, dividem a última.
+     A ordem visual muda só em células sem link antes da fonte, então o foco segue a mesma sequência. */
+  .z-exposicao td:nth-child(2){flex:0 0 auto;font-variant-numeric:tabular-nums}
+  .z-exposicao td:nth-child(5){order:1}
+  .z-exposicao td:is(:nth-child(4),:nth-child(6)){order:2;flex:0 1 auto}
+  .z-exposicao td:nth-child(4)::before{content:"Garantia" / ""}
+  .z-exposicao td:nth-child(5)::before{content:"Emissor na CDA" / ""}
+  .z-exposicao td:nth-child(6)::before{content:"Fonte" / ""}
+
+  /* Cenários: posição e valor na primeira linha, o canal a verificar embaixo. */
+  .z-verificar td:nth-child(2){flex:0 0 auto;font-variant-numeric:tabular-nums}
+  .z-verificar td:nth-child(3){margin-top:var(--esp-1);font-size:var(--tam-15)}
+
+  /* Fatores: as três contagens na mesma linha, as maiores posições embaixo. */
+  .z-matriz th[scope="row"]{flex-basis:100%}
+  .z-matriz td:nth-child(-n+4){flex:0 0 auto}
+  .z-matriz td:nth-child(2)::before{content:"Com vínculo" / ""}
+  .z-matriz td:nth-child(3)::before{content:"Sem vínculo" / ""}
+  .z-matriz td:nth-child(4)::before{content:"Não dá para saber" / ""}
+  .z-matriz td:nth-child(5)::before{content:"Maiores posições com vínculo" / ""}
+  .z-matriz td:nth-child(5) ul{margin-top:2px}
+
+  /* Referências e séries: nome em cima, cada valor numa linha com rótulo. */
+  :is(.z-referencias,.z-series) th[scope="row"]{flex-basis:100%}
+  .z-referencias td:nth-child(2)::before{content:"Mais recente" / ""}
+  .z-referencias td:nth-child(3)::before{content:"Anterior" / ""}
+  .z-referencias td:nth-child(4)::before{content:"Variação mensal" / ""}
+  .z-referencias td[colspan]::before{content:none}
+  .z-series td:nth-child(2)::before{content:"Último período" / ""}
+  .z-series td:nth-child(3)::before{content:"Fonte" / ""}
+  .z-series td:nth-child(4)::before{content:"Licença" / ""}
+
+  /* Agenda: data e devedor na primeira linha, o evento embaixo e as fontes por último. */
+  .z-agenda td:first-child{flex:0 0 auto;font-weight:500;font-variant-numeric:tabular-nums}
+  .z-agenda th[scope="row"] small{display:inline;margin-left:.35em}
+  .z-agenda td:nth-child(3){flex:1 0 100%;margin-top:var(--esp-1)}
+  .z-agenda td:last-child{margin-top:var(--esp-1)}
+  .z-agenda td:last-child::before{content:"Fonte" / ""}
+}

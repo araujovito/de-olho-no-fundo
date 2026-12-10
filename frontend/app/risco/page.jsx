@@ -1,6 +1,7 @@
 import Moldura from '../moldura';
 import Aviso from '../componentes/Aviso';
 import TabelaDados from '../componentes/TabelaDados';
+import { Blocos, papel } from './blocos';
 import { carregarExposicao } from '../carga.mjs';
 import { carregarFatoresCredito, carregarMatrizCredito } from '../fatores-credito.mjs';
 import { MatrizCredito } from './FatoresCredito.jsx';
@@ -24,7 +25,9 @@ export const metadata = metadados({
   caminho: '/risco',
 });
 
-function Exposicao({ exposicao, linhas, titulo = 'Onde o fundo está exposto', fonte }) {
+// z: sob a direção Z, a tabela vira blocos no celular e o aviso não fala de cartões, que lá não existem.
+function Exposicao({ exposicao, linhas, titulo = 'Onde o fundo está exposto', fonte, z = false }) {
+  const p = papel(z);
   return <section className="secao" id="carteira-credito" aria-labelledby="titulo-exposicao">
     <h2 id="titulo-exposicao">{titulo}</h2>
     {linhas.length ? <>
@@ -33,24 +36,25 @@ function Exposicao({ exposicao, linhas, titulo = 'Onde o fundo está exposto', f
         empresa que emite o título. Competência é o mês a que os números se referem.
         <a href={'/devedores?competencia=' + exposicao.competencia}> Ver a conciliação (ligação de cada linha do relatório a
         uma posição da CDA) e a evolução por devedor.</a></p>
-      <TabelaDados rotulo="Exposição por devedor, maior valor primeiro" densa>
-        <thead><tr><th scope="col">Nome no relatório</th><th scope="col">Exposição · % do PL</th>
-          <th scope="col">Título, região e setor</th><th scope="col">Garantia reportada</th>
-          <th scope="col">Emissor do título na CDA do mês (securitizadora, não o devedor)</th><th scope="col">Fonte</th></tr></thead>
-        <tbody>{linhas.map(d => {
+      <Blocos z={z} classe="z-exposicao"><TabelaDados rotulo="Exposição por devedor, maior valor primeiro" densa papeis={z}>
+        <thead {...p('rowgroup')}><tr {...p('row')}><th scope="col" {...p('columnheader')}>Nome no relatório</th><th scope="col" {...p('columnheader')}>Exposição · % do PL</th>
+          <th scope="col" {...p('columnheader')}>Título, região e setor</th><th scope="col" {...p('columnheader')}>Garantia reportada</th>
+          <th scope="col" {...p('columnheader')}>Emissor do título na CDA do mês (securitizadora, não o devedor)</th><th scope="col" {...p('columnheader')}>Fonte</th></tr></thead>
+        <tbody {...p('rowgroup')}>{linhas.map(d => {
           const nomes = emissores({ ativosNaCda: d.ativosDoMes });
-          return <tr key={d.chave}>
-            <th scope="row"><a href={'/devedor/' + d.chave}>{d.nome}</a></th>
-            <td>{milhoes(d.valorMilhoes)} · {pontos(d.percentualPl)}</td>
-            <td>{[d.instrumentos, d.regioes, d.setores].map(itens => itens?.join(', ')).filter(Boolean).join(' · ') || 'Não informado'}</td>
-            <td>{d.garantias?.join(', ') || 'Não informada'}</td>
-            <td>{nomes.join(', ') || 'Sem emissor ligado na competência'}</td>
-            <td>{d.fontes.length ? d.fontes.map(f => <span key={f.url}><a href={f.url}>{f.pagina ? 'p. ' + f.pagina : 'PDF'}</a>{' '}</span>) : 'Página não disponível'}</td>
+          return <tr key={d.chave} {...p('row')}>
+            <th scope="row" {...p('rowheader')}><a href={'/devedor/' + d.chave}>{d.nome}</a></th>
+            <td {...p('cell')}>{milhoes(d.valorMilhoes)} · {pontos(d.percentualPl)}</td>
+            <td {...p('cell')}>{[d.instrumentos, d.regioes, d.setores].map(itens => itens?.join(', ')).filter(Boolean).join(' · ') || 'Não informado'}</td>
+            <td {...p('cell')}>{d.garantias?.join(', ') || 'Não informada'}</td>
+            <td {...p('cell')}>{nomes.join(', ') || 'Sem emissor ligado na competência'}</td>
+            <td {...p('cell')}>{d.fontes.length ? d.fontes.map(f => <span key={f.url}><a href={f.url}>{f.pagina ? 'p. ' + f.pagina : 'PDF'}</a>{' '}</span>) : 'Página não disponível'}</td>
           </tr>;
         })}</tbody>
-      </TabelaDados>
+      </TabelaDados></Blocos>
       {fonte}
-    </> : <Aviso>O relatório da carteira não está disponível nesta conexão. Os cartões acima continuam com a data e a fonte próprias; eles não substituem a carteira.</Aviso>}
+    </> : <Aviso>{z ? 'O relatório da carteira não está disponível nesta conexão. Os casos das seções acima continuam com a data e a fonte próprias; eles não substituem a carteira.'
+      : 'O relatório da carteira não está disponível nesta conexão. Os cartões acima continuam com a data e a fonte próprias; eles não substituem a carteira.'}</Aviso>}
   </section>;
 }
 
@@ -136,8 +140,8 @@ function PainelZ({ corte, exposicao, linhas, fatores, matriz, piloto }) {
     <CasosZ />
     <Exposicao exposicao={exposicao} linhas={linhas} titulo={Z.exposicao} fonte={exposicao && <Fonte partes={[
       { texto: `Relatório Gerencial ${competencia(exposicao.competencia)} (Fundos.NET, documento ${rel?.documentoId ?? 'não informado'})`, href: rel?.url },
-      cda && { texto: `CDA ${competencia(exposicao.ligacao.competenciaCda)}, emissor de cada título`, href: cda.url }]} />} />
-    <MatrizCredito matriz={matriz} titulo={Z.fatores} fonte={matriz && <Fonte partes={[
+      cda && { texto: `CDA ${competencia(exposicao.ligacao.competenciaCda)}, emissor de cada título`, href: cda.url }]} />} z />
+    <MatrizCredito matriz={matriz} z titulo={Z.fatores} fonte={matriz && <Fonte partes={[
       { texto: `inventário de devedores do Relatório Gerencial ${competencia(matriz.competencia)}; regra e atributo no dossiê de cada posição` }]} />} />
     <Cenarios fatores={fatores} titulo={Z.cenarios} z />
     <Agenda titulo={Z.agenda} z />
