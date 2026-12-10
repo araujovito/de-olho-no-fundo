@@ -20,3 +20,70 @@
 .z-dossie-aviso{margin:0 0 var(--esp-4)}
 /* O gráfico do mês a mês com a largura máxima que .secao .gf lhe dá na página padrão: mesma geometria nas duas. */
 .z-devedor-tempo .gf{max-width:760px}
+/* A largura mínima de .z-sit é da coluna da tabela de devedores; na ficha em duas colunas do celular ela empurrava o
+   selo para fora da tela. */
+.z-pares dd.z-sit{min-width:0}
+
+/* Matriz de fatores: texto corrido em cinco colunas. Abaixo de 760 px as colunas ficariam estreitas demais para o "por
+   quê", então cada fator vira um bloco: fator, estado e regra, o motivo com o documento e os valores. Continua <table>
+   com role explícito no JSX; a faixa de cabeçalho sai porque cada linha traz o próprio rótulo. */
+.z-matriz :is(td,th){white-space:normal}
+@media(max-width:759px){
+  .z-matriz .table-wrap{overflow:visible}
+  .z-matriz :is(table,thead,tbody){display:block}
+  .z-matriz thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .z-matriz tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--esp-1) var(--esp-3);padding:var(--esp-3) 0;
+    border-bottom:1px solid var(--cor-filete-leve)}
+  .z-matriz tbody tr:first-child{border-top:1px solid var(--cor-texto)}
+  .z-matriz tbody tr:last-child{border-bottom-color:var(--cor-filete)}
+  [data-direcao="z"] .z-matriz :is(th,td){display:block;padding:0;border:0!important;min-width:0;background:none!important}
+  [data-direcao="z"] .z-matriz th{flex:1 0 100%;font-weight:500}
+  .z-matriz td:nth-child(3){color:var(--cor-texto-2)}
+  .z-matriz td:nth-child(3)::before{content:"Regra" / "";font-weight:500;margin-right:.35em}
+  .z-matriz td:nth-child(n+4){flex:1 0 100%;max-width:72ch}
+  .z-matriz td:nth-child(5){font-size:var(--tam-13);color:var(--cor-texto-2)}
+  .z-matriz td:nth-child(5)::before{content:"Valores mais recentes" / "";display:block;font-weight:500}
+  /* Fator não exposto não tem valor: o traço fica só para o leitor de tela, sem gastar duas linhas. */
+  .z-matriz .z-sem-valor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+}
+
+/* Celular (até 559 px), no padrão de relatorio-tabela-celular.css: nome e securitizadora em cada fonte e a tabela mês
+   a mês deixam de rolar de lado; cada linha vira um bloco com filete entre eles. Na tabela mês a mês a faixa de
+   cabeçalho fica, com competência, valor, % do PL e situação alinhados como nas linhas; origem e provisão descem para
+   a linha de baixo, recuadas sob os números, e o mês sem relatório deixa de ser uma coluna estreita e alta. */
+@media(max-width:559px){
+  :is(.z-nomes,.z-securitizadoras,.z-devedor-meses) .table-wrap{overflow:visible}
+  :is(.z-nomes,.z-securitizadoras,.z-devedor-meses) :is(table,thead,tbody){display:block}
+  :is(.z-nomes,.z-securitizadoras,.z-devedor-meses) tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--esp-3);
+    padding:var(--esp-2) 0;border-bottom:1px solid var(--cor-filete-leve)}
+  :is(.z-nomes,.z-securitizadoras,.z-devedor-meses) tbody tr:last-child{border-bottom-color:var(--cor-filete)}
+  [data-direcao="z"] :is(.z-nomes,.z-securitizadoras,.z-devedor-meses) :is(th,td){display:block;padding:0;border:0!important;
+    white-space:normal;min-width:0;background:none!important}
+  :is(.z-nomes,.z-securitizadoras,.z-devedor-meses) .fixa{position:static;box-shadow:none}
+
+  :is(.z-nomes,.z-securitizadoras) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  :is(.z-nomes,.z-securitizadoras) tbody tr:first-child{border-top:1px solid var(--cor-texto)}
+  :is(.z-nomes,.z-securitizadoras) td{font-size:var(--tam-13);color:var(--cor-texto-2)}
+  :is(.z-nomes,.z-securitizadoras) td::before{font-weight:500;margin-right:.35em}
+  .z-nomes th{flex:1 0 100%}
+  .z-nomes td:nth-child(2)::before{content:"Fonte" / ""}
+  .z-nomes td:nth-child(3)::before{content:"Documento" / ""}
+  .z-securitizadoras td:nth-child(2){font-variant-numeric:tabular-nums}
+  .z-securitizadoras td:nth-child(3){flex:1 0 100%;font-size:inherit;color:var(--cor-texto)}
+  .z-securitizadoras td:nth-child(4)::before{content:"Documento" / ""}
+
+  /* Mês a mês. Colunas: 1 competência, 2 valor, 3 % do PL, 4 situação, 5 origem, 6 provisão. */
+  .z-devedor-meses thead tr{background:var(--z-faixa);padding-block:3px}
+  .z-devedor-meses :is(th,td):nth-child(1){flex:0 0 4.25rem}
+  .z-devedor-meses :is(th,td):nth-child(2){flex:0 0 3.25rem}
+  .z-devedor-meses :is(th,td):nth-child(3){flex:0 0 2.75rem}
+  .z-devedor-meses :is(th,td):nth-child(4){flex:1 1 5rem}
+  .z-devedor-meses thead th:nth-child(n+5){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .z-devedor-meses td:nth-child(n+5){flex:1 0 100%;padding-left:calc(4.25rem + var(--esp-3))!important;font-size:var(--tam-13);color:var(--cor-texto-2)}
+  .z-devedor-meses td:nth-child(5):empty{display:none}
+  /* Provisão ainda sai "Não extraída" em toda linha (a legenda acima diz isso): fica para o leitor de tela, sem
+     dobrar a altura de cada mês. Quando a provisão for extraída, ela volta como linha com rótulo. */
+  .z-devedor-meses td:nth-child(6){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  /* Tabela do gráfico ("Ver os números em tabela"): o texto quebra linha (a situação é a coluna longa) e a tabela cabe sem rolar. */
+  .z-devedor-tempo .gf-tab :is(td,th){white-space:normal}
+}
