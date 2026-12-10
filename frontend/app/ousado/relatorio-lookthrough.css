@@ -1,0 +1,16 @@
+/* /lookthrough sob Z (ousado/relatorio-lookthrough.jsx). Notas que no site são caixa viram texto pequeno com o rótulo
+   em 500, como as notas de rodapé do relatório; nada de fundo nem borda. */
+.z-nota{font-size:var(--tam-13);line-height:1.5;color:var(--cor-texto-2);margin:var(--esp-3) 0 0;max-width:72ch}
+.z-nota strong{color:var(--cor-texto)}
+.z-nota ul{margin:var(--esp-1) 0 0;padding-left:1.1em;display:grid;gap:var(--esp-1)}
+.z-ligacao{margin-top:var(--esp-6)}
+.z-ligacao+.z-ligacao{border-top:1px solid var(--cor-filete);padding-top:var(--esp-1)}
+.z-ligacao .z-h3{margin-top:var(--esp-4)!important}
+/* A ficha do caso traz frases inteiras (a ligação do CRA ao devedor); no corpo de 17 px ela ocupava a tela. */
+.z-ligacao .z-pares dd{font-size:var(--tam-15)}
+/* No celular, uma coluna: as duas da ficha técnica da home cabem números, não nome de fundo e CNPJ. */
+@media(max-width:759px){.z-ligacao .z-pares{grid-template-columns:1fr}}
+/* O gráfico fica na largura que tem no site (.secao .gf): o SVG escala com a largura e, mais largo, o texto cresceria
+   junto. */
+.z-secao .gf{max-width:760px}
+.z-h4{font-size:var(--tam-13);font-weight:500;color:var(--cor-texto-2);margin:var(--esp-5) 0 var(--esp-2)}
