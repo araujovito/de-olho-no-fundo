@@ -1,0 +1,154 @@
+{
+  "catalogo": "https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp",
+  "identidade": {
+    "cnpj": "08.827.501/0001-58",
+    "codigoCvm": "023396"
+  },
+  "licenca": "ODbL",
+  "series": {
+    "comparativo24": {
+      "atribuidoControladores": {
+        "arquivo": "dfp_cia_aberta_DRE_con_2025.csv",
+        "conta": "3.11.01",
+        "dataBaseDocumento": "2025-12-31",
+        "documento": 156163,
+        "escopo": "consolidado",
+        "fim": "2024-12-31",
+        "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=156163",
+        "inicio": "2024-01-01",
+        "ordemExercicio": "PENÚLTIMO",
+        "recebidoEm": "2026-04-13",
+        "valor": 104.025,
+        "versao": 2
+      },
+      "atribuidoNaoControladores": {
+        "arquivo": "dfp_cia_aberta_DRE_con_2025.csv",
+        "conta": "3.11.02",
+        "dataBaseDocumento": "2025-12-31",
+        "documento": 156163,
+        "escopo": "consolidado",
+        "fim": "2024-12-31",
+        "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=156163",
+        "inicio": "2024-01-01",
+        "ordemExercicio": "PENÚLTIMO",
+        "recebidoEm": "2026-04-13",
+        "valor": 1699.443,
+        "versao": 2
+      },
+      "lucroConsolidado": {
+        "arquivo": "dfp_cia_aberta_DRE_con_2025.csv",
+        "conta": "3.11",
+        "dataBaseDocumento": "2025-12-31",
+        "documento": 156163,
+        "escopo": "consolidado",
+        "fim": "2024-12-31",
+        "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=156163",
+        "inicio": "2024-01-01",
+        "ordemExercicio": "PENÚLTIMO",
+        "recebidoEm": "2026-04-13",
+        "valor": 1803.468,
+        "versao": 2
+      }
+    },
+    "entregaAnterior24": {
+      "atribuidoControladores": {
+        "arquivo": "dfp_cia_aberta_DRE_con_2024.csv",
+        "conta": "3.11.01",
+        "dataBaseDocumento": "2024-12-31",
+        "documento": 151964,
+        "escopo": "consolidado",
+        "fim": "2024-12-31",
+        "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=151964",
+        "inicio": "2024-01-01",
+        "ordemExercicio": "ÚLTIMO",
+        "recebidoEm": "2025-09-19",
+        "valor": 773.875,
+        "versao": 3
+      },
+      "atribuidoNaoControladores": {
+        "arquivo": "dfp_cia_aberta_DRE_con_2024.csv",
+        "conta": "3.11.02",
+        "dataBaseDocumento": "2024-12-31",
+        "documento": 151964,
+        "escopo": "consolidado",
+        "fim": "2024-12-31",
+        "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=151964",
+        "inicio": "2024-01-01",
+        "ordemExercicio": "ÚLTIMO",
+        "recebidoEm": "2025-09-19",
+        "valor": 1622.976,
+        "versao": 3
+      },
+      "lucroConsolidado": {
+        "arquivo": "dfp_cia_aberta_DRE_con_2024.csv",
+        "conta": "3.11",
+        "dataBaseDocumento": "2024-12-31",
+        "documento": 151964,
+        "escopo": "consolidado",
+        "fim": "2024-12-31",
+        "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=151964",
+        "inicio": "2024-01-01",
+        "ordemExercicio": "ÚLTIMO",
+        "recebidoEm": "2025-09-19",
+        "valor": 2396.851,
+        "versao": 3
+      }
+    },
+    "fechamento25": {
+      "atribuidoControladores": {
+        "arquivo": "dfp_cia_aberta_DRE_con_2025.csv",
+        "conta": "3.11.01",
+        "dataBaseDocumento": "2025-12-31",
+        "documento": 156163,
+        "escopo": "consolidado",
+        "fim": "2025-12-31",
+        "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=156163",
+        "inicio": "2025-01-01",
+        "ordemExercicio": "ÚLTIMO",
+        "recebidoEm": "2026-04-13",
+        "valor": 712.952,
+        "versao": 2
+      },
+      "atribuidoNaoControladores": {
+        "arquivo": "dfp_cia_aberta_DRE_con_2025.csv",
+        "conta": "3.11.02",
+        "dataBaseDocumento": "2025-12-31",
+        "documento": 156163,
+        "escopo": "consolidado",
+        "fim": "2025-12-31",
+        "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=156163",
+        "inicio": "2025-01-01",
+        "ordemExercicio": "ÚLTIMO",
+        "recebidoEm": "2026-04-13",
+        "valor": 567.148,
+        "versao": 2
+      },
+      "lucroConsolidado": {
+        "arquivo": "dfp_cia_aberta_DRE_con_2025.csv",
+        "conta": "3.11",
+        "dataBaseDocumento": "2025-12-31",
+        "documento": 156163,
+        "escopo": "consolidado",
+        "fim": "2025-12-31",
+        "href": "https://www.rad.cvm.gov.br/ENETWeb/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=156163",
+        "inicio": "2025-01-01",
+        "ordemExercicio": "ÚLTIMO",
+        "recebidoEm": "2026-04-13",
+        "valor": 1280.1,
+        "versao": 2
+      }
+    }
+  },
+  "unidade": "BRL milhões",
+  "versao": 1,
+  "zips": {
+    "2024": {
+      "href": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2024.zip",
+      "sha256": "ddf81280f2d6e9b1090121ba41b695cd2dd1f87ce5d1a28d58969fd36d2e8c76"
+    },
+    "2025": {
+      "href": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2025.zip",
+      "sha256": "d8624b54b2ab2f4963b3b3f3ddc8b159b4e5c9216d9788f711148c8570da31f8"
+    }
+  }
+}
