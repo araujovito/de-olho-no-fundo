@@ -110,17 +110,22 @@ export function Figura({ id, titulo, mostrarTitulo = true, cabecalho, descricao,
  * gráficos são .mjs, para rodarem em node:test sem transpilar.
  *
  * colunas: [{ titulo, numero?, unidade? }]; linhas: listas de células (a primeira é o cabeçalho da linha).
+ * papeis: role explícito em tabela, grupos, linhas e células e o título da coluna em data-rotulo, para quem a transforma
+ * em blocos no celular (a direção Z): o Safari tira o papel de tabela de quem perde display:table, e o CSS põe o
+ * rótulo na própria célula. Sem papeis, a marcação é a de sempre.
  */
-export function Tabela({ legenda, colunas, linhas }) {
+export function Tabela({ legenda, colunas, linhas, papeis = false }) {
+  const p = papeis ? { tabela: 'table', grupo: 'rowgroup', linha: 'row', col: 'columnheader', lin: 'rowheader', cel: 'cell' } : {};
   return h('div', { className: 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': legenda },
-    h('table', { className: 'densa' },
+    h('table', { className: 'densa', role: p.tabela },
       h('caption', null, legenda),
-      h('thead', null, h('tr', null, colunas.map((c, i) => h('th', { key: i, scope: 'col',
+      h('thead', { role: p.grupo }, h('tr', { role: p.linha }, colunas.map((c, i) => h('th', { key: i, scope: 'col', role: p.col,
         className: [i === 0 ? 'fixa' : null, c.numero ? 'numero' : null].filter(Boolean).join(' ') || undefined },
       c.titulo, c.unidade ? h(Fragment, null, ' ', h('span', { className: 'unidade-inline' }, `(${c.unidade})`)) : null)))),
-      h('tbody', null, linhas.map((l, r) => h('tr', { key: r }, l.map((cel, i) => i === 0
-        ? h('th', { key: i, scope: 'row', className: 'fixa' }, cel)
-        : h('td', { key: i, className: colunas[i]?.numero ? 'numero' : undefined }, cel)))))));
+      h('tbody', { role: p.grupo }, linhas.map((l, r) => h('tr', { key: r, role: p.linha }, l.map((cel, i) => i === 0
+        ? h('th', { key: i, scope: 'row', className: 'fixa', role: p.lin }, cel)
+        : h('td', { key: i, className: colunas[i]?.numero ? 'numero' : undefined, role: p.cel,
+          'data-rotulo': papeis ? colunas[i]?.titulo : undefined }, cel)))))));
 }
 
 /**
