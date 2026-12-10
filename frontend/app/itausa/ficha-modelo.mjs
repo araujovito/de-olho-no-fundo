@@ -127,7 +127,16 @@ export function colunasDasContas(contas) {
   for (const c of contas) if (!vistas.has(chave(c))) vistas.set(chave(c), { chave: chave(c), inicio: c.inicio ?? null, fim: c.fim });
   // o período mais curto primeiro (o trimestre antes do acumulado), e o mais recente antes do anterior
   return [...vistas.values()].sort((a, b) => b.fim.localeCompare(a.fim) || (b.inicio ?? '').localeCompare(a.inicio ?? ''))
-    .map(c => ({ ...c, rotulo: c.inicio ? `${dataBR(c.inicio)} a ${dataBR(c.fim)}` : `Em ${dataBR(c.fim)}` }));
+    .map(c => ({ ...c, rotulo: c.inicio ? `${dataBR(c.inicio)} a ${dataBR(c.fim)}` : `Em ${dataBR(c.fim)}`,
+      curto: c.inicio ? intervaloCurto(c.inicio, c.fim) : dataBR(c.fim) }));
+}
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+/** "jul–set/2026" (mesmo ano) ou "out/2025–set/2026": o rótulo do bloco no celular, onde o intervalo inteiro não cabe. */
+export function intervaloCurto(inicio, fim) {
+  const [ai, mi] = inicio.split('-'), [af, mf] = fim.split('-');
+  const m = x => MESES[Number(x) - 1];
+  return ai === af ? `${m(mi)}–${m(mf)}/${af}` : `${m(mi)}/${ai}–${m(mf)}/${af}`;
 }
 
 /** Linhas da tabela: uma por conta, na ordem do plano de contas, com a célula de cada coluna (null se a conta não veio). */

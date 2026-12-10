@@ -140,7 +140,7 @@ export const EMPRESAS = [
       r('Dividendos e JCP na tabela da holding', 168, 'Gerencial da Itaúsa · não confundir com DFC', fonteItausa(3)),
       r('Variação de valor justo', 45, 'Marcação sem caixa na Itaúsa', fonteItausa(3)),
     ],
-    acompanhar: ['Contratos, indexadores e exposição a CDI', 'Expansão da rede e renovação de contratos', 'Separar proventos do valor justo da participação'],
+    acompanhar: ['Contratos, indexadores e sensibilidade ao CDI', 'Expansão da rede e renovação de contratos', 'Separar proventos do valor justo da participação'],
     separacao: 'No 3T25, a contribuição de R$ 84 mi somava R$ 193 mi de dividendos/JCP e −R$ 109 mi de valor justo. No 3T26, a ponte é R$ 168 mi + R$ 45 mi.',
   },
 ];

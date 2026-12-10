@@ -122,3 +122,11 @@ test('balanço: coluna de saldo na data quando a conta não tem início', () => 
   ];
   assert.deepEqual(colunasDasContas(contas).map(c => c.rotulo), ['Em 30/09/2026', 'Em 31/12/2025']);
 });
+
+test('rótulo curto do período, para o bloco do celular', async () => {
+  const { intervaloCurto } = await import('./app/itausa/ficha-modelo.mjs');
+  assert.equal(intervaloCurto('2026-07-01', '2026-09-30'), 'jul–set/2026');
+  assert.equal(intervaloCurto('2025-10-01', '2026-09-30'), 'out/2025–set/2026');
+  const [c] = colunasDasContas([{ codigo: '3.01', inicio: '2024-01-01', fim: '2024-12-31', valor: 1, origem: {} }]);
+  assert.equal(c.curto, 'jan–dez/2024');
+});

@@ -1,0 +1,44 @@
+/* Fichas e governança da Itaúsa (fase I9). Classes com prefixo ita-ficha / ita-gov: o CSS do Next é global, e o da
+   direção Z (app/ousado) também. Nada aqui troca token, navegação ou tema das outras páginas. */
+.ita-ficha .ita-ficha-como-ler { margin: -.6rem 0 1.4rem; max-width: 75ch; }
+.ita-ficha-filtro { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; margin: .8rem 0 1rem; }
+.ita-ficha-filtro > div { display: grid; gap: .25rem; min-width: 0; }
+.ita-ficha-filtro select, .ita-ficha-filtro input { max-width: 100%; }
+.ita-ficha-filtro .botao { min-height: 44px; }
+.ita-ficha-filtro select, .ita-ficha-filtro input { min-height: 44px; }
+.ita-ficha-filtro > p { flex: 1 0 100%; margin: 0; }
+.ita-piloto .ita-leitura { margin: .3rem 0 .4rem; }
+.ita-piloto .ita-criterio { margin: 0 0 .8rem; }
+.ita-piloto .ita-criterio summary, .ita-gov-explicacao summary { cursor: pointer; color: var(--cor-marca); font-weight: 600; padding: .32rem 0; min-height: 24px; }
+.ita-piloto .ita-criterio p { font-size: .9rem; color: var(--cor-texto-2); max-width: 75ch; }
+.ita-piloto td small.ita-linha { display: block; font-size: .78rem; color: var(--cor-texto-2); font-variant-numeric: tabular-nums; }
+.ita-piloto th small { display: block; font-weight: 400; }
+.ita-piloto .ita-nivel-1 { font-weight: 700; }
+.ita-piloto .ita-nivel-2 { font-weight: 600; }
+.ita-piloto .ita-nivel-3 { padding-left: 1.1rem; font-weight: 400; }
+.ita-piloto .ita-nivel-4 { padding-left: 2rem; font-weight: 400; }
+.ita-piloto .origem > summary { white-space: normal; overflow-wrap: anywhere; }
+.ita-piloto .ita-hash { overflow-wrap: anywhere; word-break: break-all; }
+.ita-piloto .ita-ficha-ponte { margin-top: 1.2rem; }
+.ita-piloto .table-wrap { margin: .5rem 0 .6rem; }
+.ita-piloto table th[scope="row"] code { font-size: .85em; }
+
+/* Governança */
+.ita-piloto .ita-sem-quebra { white-space: nowrap; }
+.ita-gov-lista { list-style: none; padding: 0; margin: .6rem 0 1rem; }
+.ita-gov-lista > li { padding: .7rem 0; border-bottom: 1px solid var(--cor-filete); }
+.ita-gov-lista h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.ita-piloto .ita-gov-qtd { display: block; font-variant-numeric: tabular-nums; }
+.ita-gov-explicacao p { max-width: 75ch; }
+.ita-piloto .ita-gov-resumo { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; padding: 0; margin: .5rem 0 1rem; }
+.ita-gov-resumo strong { font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+.ita-piloto .ita-gov-nivel-2 { padding-left: 1.3rem; font-weight: 400; }
+.ita-piloto .ita-gov-nivel-3 { padding-left: 2.4rem; font-weight: 400; }
+
+/* Direção Z, celular: as tabelas com z-blocos já viram blocos (ousado/relatorio-tabelas-restantes.css); o recuo do
+   nível da conta não cabe no bloco e sai. */
+@media (max-width: 559px) {
+  [data-direcao="z"] .ita-piloto .z-blocos th:is([class*="ita-nivel-"], [class*="ita-gov-nivel-"]) { padding-left: 0; }
+  .ita-ficha-filtro > div { flex: 1 1 100%; }
+  .ita-ficha-filtro select, .ita-ficha-filtro input { width: 100%; }
+}
