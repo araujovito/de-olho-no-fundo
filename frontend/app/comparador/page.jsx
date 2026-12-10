@@ -2,13 +2,14 @@ import Aviso from '../componentes/Aviso';
 import BotaoLista from '../componentes/BotaoLista';
 import LinhaDeFonte from '../componentes/LinhaDeFonte';
 import Selo from '../componentes/Selo';
-import TabelaDados from '../componentes/TabelaDados';
+import TabelaDados, { atributosDeBloco } from '../componentes/TabelaDados';
 import Moldura from '../moldura';
 import { consultar } from '../api.mjs';
 import { competencia } from '../devedores.mjs';
 import { cnpjFormatado } from '../lookthrough.mjs';
 import { ComparadorRastreabilidade } from '../graficos/index.mjs';
 import { metadados } from '../metadados.mjs';
+import { direcaoDaPagina } from '../ousado/direcao.mjs';
 import { FUNDOS_COBERTOS } from '../minha-lista.mjs';
 
 const duas = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -22,8 +23,9 @@ export const metadata = metadados({
   caminho: '/comparador', imagem: 'comparador',
 });
 
-export default async function Comparador() {
-  const { modo, dados } = await consultar('/api/comparador/rastreabilidade');
+export default async function Comparador({ searchParams }) {
+  const [{ modo, dados }, direcao] = await Promise.all([consultar('/api/comparador/rastreabilidade'), direcaoDaPagina(await searchParams)]);
+  const z = direcao === 'z', b = atributosDeBloco(z);
   const fundos = dados?.fundos ?? [];
   const competencias = [...(dados?.competencias ?? [])].sort((a, b) => b.competencia.localeCompare(a.competencia));
   return <Moldura atualizacao={null} pagina="comparador">
@@ -52,18 +54,19 @@ export default async function Comparador() {
         : modo === 'api' ? 'Ainda não há competência calculada para o comparador.' : 'Não foi possível consultar o comparador agora.'}</Aviso> : <>
         <p className="muted">{dados.metodo}</p>
         <ComparadorRastreabilidade titulo={dados?.metrica ? dados.metrica + ', por Fiagro' : '% do PL rastreável até o devedor, por Fiagro'}
-          fundos={fundos} competencias={[...competencias].reverse()}
+          fundos={fundos} competencias={[...competencias].reverse()} papeis={z}
           fonte={<LinhaDeFonte documento="CDA e Relatório Gerencial de cada fundo" origem="Fundos.NET"
             url="https://fnet.bmfbovespa.com.br/fnet/publico/abrirGerenciadorDocumentosCVM"
             competencia={competencias[0]?.competencia?.slice(0, 7)} />} />
         <h3>Os números, com os documentos</h3>
-        <TabelaDados rotulo="Rastreabilidade por fundo e competência">
-            <thead><tr><th scope="col" className="fixa">Competência</th>{fundos.map(f => <th key={f.ticker} scope="col" className="numero">{f.ticker}</th>)}</tr></thead>
-            <tbody>{competencias.map(c => <tr key={c.competencia}>
-              <th scope="row" className="fixa">{competencia(c.competencia.slice(0, 7))}{!c.comparavel && <> <Selo tipo="ausente">Não comparável</Selo></>}</th>
+        <TabelaDados rotulo="Rastreabilidade por fundo e competência" blocos={z}>
+            <thead {...b.grupo}><tr {...b.linha}><th scope="col" className="fixa" {...b.col}>Competência</th>
+              {fundos.map(f => <th key={f.ticker} scope="col" className="numero" {...b.col}>{f.ticker}</th>)}</tr></thead>
+            <tbody {...b.grupo}>{competencias.map(c => <tr key={c.competencia} {...b.linha}>
+              <th scope="row" className="fixa" {...b.cab}>{competencia(c.competencia.slice(0, 7))}{!c.comparavel && <> <Selo tipo="ausente">Não comparável</Selo></>}</th>
               {fundos.map(f => {
                 const cel = c.fundos.find(x => x.ticker === f.ticker);
-                return <td key={f.ticker} className="numero">{cel?.percentualDoPl != null ? <>
+                return <td key={f.ticker} className="numero" {...b.cel(f.ticker)}>{cel?.percentualDoPl != null ? <>
                   {cel.cdaUrl ? <a href={cel.cdaUrl} target="_blank" rel="noreferrer" aria-label={`${f.ticker} ${competencia(c.competencia.slice(0, 7))}: ${pontos(cel.percentualDoPl)}, abrir a CDA`}>{pontos(cel.percentualDoPl)}</a> : pontos(cel.percentualDoPl)}
                   {cel.relatorioUrl && <small><a href={cel.relatorioUrl} target="_blank" rel="noreferrer">relatório</a></small>}
                 </> : <a href={'#nota-' + c.competencia.slice(0, 7) + '-' + f.ticker}>Sem número</a>}</td>;

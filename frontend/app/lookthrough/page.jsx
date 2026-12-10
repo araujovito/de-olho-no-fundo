@@ -1,17 +1,17 @@
 import Aviso from '../componentes/Aviso';
 import LinhaDeFonte from '../componentes/LinhaDeFonte';
-import PainelOrigem from '../componentes/PainelOrigem';
-import Selo from '../componentes/Selo';
-import TabelaDados from '../componentes/TabelaDados';
 import Moldura, { ultimaColeta } from '../moldura';
 import { consultar } from '../api.mjs';
 import { linkDocumento } from '../devedores.mjs';
 import { DecomposicaoPl, decomposicaoDoLookThrough } from '../graficos/index.mjs';
 import { metadados } from '../metadados.mjs';
 import { respostaDoPl } from '../narrativa.mjs';
-import { cnpjFormatado, competencia, descreverCaminho, detalheLegivel, devedoresLookThroughValidos, emMilhoes,
-  escolherCompetencia, evidencias, linhasDeEmissores, linhasNaoDetalhadas, motivoCurto, partesDoResumo, pct, resumoValido, situacaoDoVeiculo,
-  somaConfere } from '../lookthrough.mjs';
+import { competencia, devedoresLookThroughValidos, emMilhoes, escolherCompetencia, linhasDeEmissores, linhasNaoDetalhadas, pct,
+  resumoValido } from '../lookthrough.mjs';
+import { direcaoDaPagina } from '../ousado/direcao.mjs';
+import { LookThroughZ, secoesZ } from '../ousado/relatorio-lookthrough';
+import { FichaDaLigacao, TabelaDevedoresLT, TabelaEmissores, TabelaEvidencias, TabelaMotivos, TabelaNaoDetalhada,
+  TabelaResumo, dataSimples } from './tabelas';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,50 +59,20 @@ function Divisao({ respostas, selecionada }) {
 const BASE = '/api/fundos/rura11/lookthrough';
 const LIMITE_EMISSORES = 20;
 const PARCELAS_VISIVEIS = 12;
-const dataPt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' });
-const data = iso => iso && !Number.isNaN(Date.parse(iso)) ? dataPt.format(new Date(iso)) : 'não informada';
-const dataSimples = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : 'não informada';
-
-function Documentos({ ids }) {
-  if (!ids?.length) return '–';
-  if (ids.length === 1) return <a href={linkDocumento(ids[0])} target="_blank" rel="noreferrer">CDA {ids[0]}</a>;
-  return <details className="docs"><summary>{ids.length} CDAs</summary>
-    {ids.map(id => <a key={id} className="bloco" href={linkDocumento(id)} target="_blank" rel="noreferrer">CDA {id}</a>)}</details>;
-}
 
 function Resumo({ r }) {
-  const partes = partesDoResumo(r);
-  const confere = somaConfere(r);
   return <section id="resumo" className="secao" aria-labelledby="titulo-resumo">
     <div className="secao-cab"><h2 id="titulo-resumo">Resumo: o PL em três parcelas</h2>
       <span className="data-base">CDA <strong>{competencia(r.competencia)}</strong> · R$ milhões</span></div>
     <p className="muted">Cada posição de cada carteira vai para um lugar só. A cota de um fundo investido some em favor
       do conteúdo dele, na proporção do RURA11. O que não pôde ser aberto fica como não detalhado, com o tamanho e o motivo.</p>
-    <TabelaDados rotulo="Resumo do look-through" densa>
-        <thead><tr><th scope="col" className="fixa">Parcela</th><th scope="col" className="numero">Valor (R$ mi)</th>
-          <th scope="col" className="numero">% do PL</th><th scope="col">Fonte</th><th scope="col">Coleta</th></tr></thead>
-        <tbody>{partes.map(p => <tr key={p.campo}>
-          <th scope="row" className="fixa quebra">{p.nome}<small>{p.texto}</small></th>
-          <td className="numero">{emMilhoes(p.valor)}</td><td className="numero">{pct(p.percentualDoPl)}</td>
-          <td><Documentos ids={p.documentos} /></td><td>{data(p.coletadoEm)}</td>
-        </tr>)}</tbody>
-        <tfoot><tr><th scope="row" className="fixa">Soma</th><td className="numero">{emMilhoes(r.soma)}</td>
-          <td className="numero">{confere ? '100,00%' : '–'}</td>
-          <td colSpan={2}>{confere ? 'Igual ao PL da CDA' : 'Diferente do PL da CDA'} ({emMilhoes(r.patrimonioLiquido)})</td></tr></tfoot>
-      </TabelaDados>
+    <TabelaResumo r={r} />
     <p className="legenda">A direta inclui {emMilhoes(r.diretaDiferencaSaldoPl)} de diferença entre o PL declarado e a soma
       das posições da própria CDA do RURA11. Essa diferença é do balanço do fundo; não é exposição a terceiro.
       {Number(r.foraDoPatrimonio) !== 0 && <> Derivativos na proporção do RURA11, fora das somas: {emMilhoes(r.foraDoPatrimonio)}.</>}</p>
     {r.naoDetalhadoPorMotivo?.length > 0 && <>
       <h3>Não detalhado, por motivo</h3>
-      <TabelaDados rotulo="Não detalhado por motivo" densa>
-          <thead><tr><th scope="col" className="fixa">Motivo</th><th scope="col" className="numero">Valor (R$ mi)</th>
-            <th scope="col" className="numero">% do PL</th><th scope="col">Fonte</th></tr></thead>
-          <tbody>{r.naoDetalhadoPorMotivo.map(m => <tr key={m.motivo}>
-            <th scope="row" className="fixa quebra">{m.descricao}</th>
-            <td className="numero">{emMilhoes(m.valor)}</td><td className="numero">{pct(m.percentualDoPl)}</td>
-            <td><Documentos ids={m.fonte?.documentos} /></td></tr>)}</tbody>
-        </TabelaDados>
+      <TabelaMotivos r={r} />
     </>}
   </section>;
 }
@@ -118,46 +88,13 @@ function Emissores({ resposta, estado }) {
         agronegócio), o emissor é a securitizadora, empresa que emite o título. Cada emissor aparece com o CNPJ, o número
         de registro na Receita Federal.</p>
       <Aviso role="note"><strong>Emissor declarado não é devedor.</strong> <span data-origem="api">{resposta.aviso}</span></Aviso>
-      <TabelaDados rotulo="Exposição por emissor declarado" densa>
-          <thead><tr><th scope="col" className="fixa">Emissor declarado na CDA</th>
-            <th scope="col" className="numero">Direta</th><th scope="col" className="numero">Indireta</th>
-            <th scope="col" className="numero">Total</th><th scope="col" className="numero">% do PL</th>
-            <th scope="col">CNPJ</th><th scope="col">Fonte</th></tr></thead>
-          <tbody>{linhas.map(l => l.tipo === 'emissor' ? <tr key={l.chave}>
-            <th scope="row" className="fixa quebra">{l.nome}</th>
-            <td className="numero">{emMilhoes(l.direta)}</td><td className="numero">{emMilhoes(l.indireta)}</td>
-            <td className="numero">{emMilhoes(l.total)}</td><td className="numero">{pct(l.percentualDoPl)}</td>
-            <td>{cnpjFormatado(l.cnpj)}</td><td><Documentos ids={l.documentos} /></td>
-          </tr> : <tr key={l.chave} className="via">
-            <th scope="row" className="fixa quebra"><span className="recuo">via {l.nome}</span></th>
-            <td className="numero"></td><td className="numero">{emMilhoes(l.indireta)}</td>
-            <td className="numero"></td><td className="numero"></td><td>{cnpjFormatado(l.cnpj)}</td><td></td>
-          </tr>)}</tbody>
-        </TabelaDados>
+      <TabelaEmissores linhas={linhas} />
       <p className="legenda">Direta: posições da CDA do RURA11. Indireta: a parte do RURA11 nas posições que os fundos
         investidos declaram; as linhas "via" abrem a indireta por fundo declarante. Entram só posições do ativo, com o
         sinal do documento. Posição sem emissor declarado (títulos públicos, imóveis, depósito com emissor "DEFINIR") não
         aparece aqui; está no resumo.</p>
     </>}
   </section>;
-}
-
-function TabelaNaoDetalhada({ linhas, nomes, rotulo }) {
-  return <TabelaDados rotulo={rotulo} densa>
-      <thead><tr><th scope="col" className="fixa">Fundo</th><th scope="col" className="numero">Valor (R$ mi)</th>
-        <th scope="col" className="numero">% do PL</th><th scope="col">Motivo</th><th scope="col">Detalhe</th>
-        <th scope="col">Origem (documento e nó)</th></tr></thead>
-      <tbody>{linhas.map(p => <tr key={p.ordem}>
-        <th scope="row" className="fixa nome-fundo">{p.fundo}<small>{p.cnpjFundo ? 'CNPJ ' + cnpjFormatado(p.cnpjFundo) + ' · ' : ''}nível {p.nivel}
-          {p.nivel > 1 && <> · via {descreverCaminho(p.caminho.slice(0, -1), nomes)}</>}</small></th>
-        <td className="numero">{emMilhoes(p.valor)}</td><td className="numero">{pct(p.percentualDoPl)}</td>
-        <td className="quebra">{motivoCurto(p.motivo, p.motivoDescricao)}</td>
-        <td className="quebra-larga">{detalheLegivel(p.detalhe)}</td>
-        <td>{p.linkOrigem ? <PainelOrigem rotulo={'CDA ' + p.documentoId} descricao={'ver origem de ' + p.fundo}
-          origem={{ documento: 'CDA', documentoId: p.documentoId, caminhoXml: p.caminhoXml, coletadoEm: p.coletadoEm, url: p.linkOrigem }}
-          extras={[{ rotulo: 'CDA do investido', valor: p.documentoInvestidoId, href: p.linkInvestido, mono: true }]} /> : '–'}</td>
-      </tr>)}</tbody>
-    </TabelaDados>;
 }
 
 function NaoDetalhado({ resposta, estado, nomes }) {
@@ -187,7 +124,8 @@ function Ligacoes({ resposta, estado }) {
   const lista = resposta?.ligacoes ?? [];
   return <section id="recuperacao" className="secao" aria-labelledby="titulo-recuperacao">
     <div className="secao-cab"><h2 id="titulo-recuperacao">Casos de recuperação: do CRA ao fundo veículo</h2></div>
-    {!resposta ? <Aviso>{estado === 'ausente' ? 'Sem ligações de recuperação nesta competência.'
+    {!resposta ? <Aviso>{estado === 'ausente'
+      ? 'CRA (certificado de recebíveis do agronegócio) que virou cota de fundo veículo: sem ligação nesta competência.'
       : 'Não foi possível consultar as ligações de recuperação agora.'}</Aviso>
       : lista.length === 0 ? <Aviso>Nenhuma ligação gravada nesta competência.</Aviso> : <>
       <p className="muted">Quando um crédito em recuperação vira cota de um fundo veículo, a ligação entre o CRA original e
@@ -196,26 +134,9 @@ function Ligacoes({ resposta, estado }) {
         que o fundo separa porque pode não receber tudo.</p>
       {lista.map(l => <div key={l.veiculoCnpj} className="ligacao">
         <h3>{l.devedorNoRelatorio} → {l.veiculoNome}</h3>
-        <dl className="ficha">
-          <div><dt>Fundo veículo</dt><dd>{l.veiculoNome} (CNPJ {cnpjFormatado(l.veiculoCnpj)})</dd></div>
-          <div><dt>No RURA11 em {competencia(resposta.competencia)}</dt><dd>{Number.isFinite(l.valorVeiculoNaCompetencia)
-            ? 'R$ ' + emMilhoes(l.valorVeiculoNaCompetencia) + ' mi' : 'sem valor'}; {situacaoDoVeiculo(l.situacaoVeiculo)}</dd></div>
-          <div><dt>CRA original</dt><dd>Emissor declarado CNPJ {cnpjFormatado(l.craEmissorDeclaradoCnpj)}, vencimento{' '}
-            {dataSimples(l.craVencimento)}{Number.isFinite(l.craSpread) ? ', spread ' + pct(l.craSpread) : ''}</dd></div>
-          <div><dt>CRA na CDA até</dt><dd>{competencia(l.craUltimaCompetencia)}; veículo desde {competencia(l.primeiraCompetenciaVeiculo)}</dd></div>
-          <div><dt>Ligação do CRA ao devedor</dt><dd data-origem="api">{l.craLigacaoAoDevedor}</dd></div>
-          <div><dt>Fonte do valor</dt><dd><Documentos ids={l.fonteValorVeiculo?.documentos} /></dd></div>
-        </dl>
+        <FichaDaLigacao l={l} comp={resposta.competencia} className="ficha" />
         <h3 className="sub">Evidências</h3>
-        <TabelaDados rotulo={'Evidências: ' + l.devedorNoRelatorio} densa>
-            <thead><tr><th scope="col" className="fixa">Fonte</th><th scope="col">Onde</th><th scope="col">Trecho</th>
-              <th scope="col">Tipo</th></tr></thead>
-            <tbody>{evidencias(l).map((e, i) => <tr key={i}>
-              <th scope="row" className="fixa quebra">{e.fonte}</th>
-              <td>{e.link ? <a href={e.link} target="_blank" rel="noreferrer">{e.onde}</a> : e.onde}</td>
-              <td className="quebra-larga" data-origem="api">{e.trecho || '–'}</td>
-              <td>{e.documental ? <Selo tipo="marca">Documental</Selo> : <Selo>De apoio</Selo>}</td></tr>)}</tbody>
-          </TabelaDados>
+        <TabelaEvidencias l={l} />
         {l.lacunas?.length > 0 && <Aviso bloco titulo="Lacunas declaradas">
           <ul data-origem="api">{l.lacunas.map(t => <li key={t}>{t}</li>)}</ul></Aviso>}
       </div>)}
@@ -232,20 +153,13 @@ function DevedoresLookThrough({ resposta }) {
     <p className="muted">Direta mais indireta, por devedor. A ligação ao devedor vem da conciliação, a ligação de cada linha
       do relatório a uma posição da CDA.</p>
     {resposta.aviso && <p className="muted" data-origem="api">{resposta.aviso}</p>}
-    <TabelaDados rotulo="Exposição por devedor no look-through" densa>
-        <thead><tr><th scope="col" className="fixa">Devedor</th><th scope="col" className="numero">Direta</th>
-          <th scope="col" className="numero">Indireta</th><th scope="col" className="numero">Total</th>
-          <th scope="col" className="numero">% do PL</th></tr></thead>
-        <tbody>{resposta.devedores.map((d, i) => <tr key={d.chave ?? d.nome + i}>
-          <th scope="row" className="fixa quebra">{d.nome}</th>
-          <td className="numero">{emMilhoes(d.direta)}</td><td className="numero">{emMilhoes(d.indireta)}</td>
-          <td className="numero">{emMilhoes(d.total ?? d.valor)}</td><td className="numero">{pct(d.percentualDoPl)}</td></tr>)}</tbody>
-      </TabelaDados>
+    <TabelaDevedoresLT resposta={resposta} />
   </section>;
 }
 
 export default async function PaginaLookThrough({ searchParams }) {
-  const pedida = (await searchParams)?.competencia;
+  const parametros = await searchParams;
+  const pedida = parametros?.competencia;
   const lista = await consultar(BASE);
   const { meses, selecionada } = escolherCompetencia(lista.dados, typeof pedida === 'string' ? pedida : null);
   const vigente = (lista.dados ?? []).find(c => c?.competencia === selecionada);
@@ -262,8 +176,18 @@ export default async function PaginaLookThrough({ searchParams }) {
     if (f.cnpjFundo && f.nomeFundo) nomes[f.cnpjFundo] ??= f.nomeFundo;
   const atualizacao = ultimaColeta(vigente?.coletadoEm, r?.indiretaDetalhada?.fonte?.coletadoEmAte,
     r?.indiretaNaoDetalhada?.fonte?.coletadoEmAte);
+  const comDevedores = devedores?.modo === 'api' && devedoresLookThroughValidos(devedores.dados);
+  // Z só com competência publicada; sem ela fica o aviso do site, que já recebe os tokens.
+  if (await direcaoDaPagina(parametros) === 'z' && selecionada) {
+    const manter = parametros?.direcao === 'z' ? { direcao: 'z' } : {};
+    return <Moldura atualizacao={atualizacao} pagina="lookthrough" direcao="z" secoes={secoesZ(comDevedores)}>
+      <LookThroughZ meses={meses} selecionada={selecionada} vigente={vigente} divisoes={divisoes} r={r} estadoResumo={resumo?.modo}
+        devedores={devedores} emissores={emissores} naoDetalhado={naoDetalhado} ligacoes={ligacoes} nomes={nomes} manter={manter}
+        limiteEmissores={LIMITE_EMISSORES} />
+    </Moldura>;
+  }
   const secoes = selecionada ? [['#divisao', 'Divisão do PL'], ['#resumo', 'Resumo'],
-    ...(devedores?.modo === 'api' && devedoresLookThroughValidos(devedores.dados) ? [['#devedores-lookthrough', 'Por devedor']] : []),
+    ...(comDevedores ? [['#devedores-lookthrough', 'Por devedor']] : []),
     ['#emissores', 'Por emissor declarado'], ['#nao-detalhado', 'Não detalhado'], ['#recuperacao', 'Casos de recuperação']] : [];
   return <Moldura atualizacao={atualizacao} pagina="lookthrough" secoes={secoes}
     asOf={[{ rotulo: 'CDA', valor: selecionada && competencia(selecionada) }]}>
@@ -297,7 +221,8 @@ export default async function PaginaLookThrough({ searchParams }) {
       </div>
       <Divisao respostas={divisoes} selecionada={selecionada} />
       {r ? <Resumo r={r} /> : <Aviso>{resumo?.modo === 'ausente'
-        ? 'Não há look-through publicado nesta competência.' : 'Não foi possível consultar o resumo do look-through agora.'}</Aviso>}
+        ? 'Não há look-through (a carteira de cada fundo investido aberta até o devedor) publicado nesta competência.'
+        : 'Não foi possível consultar o resumo do look-through agora.'}</Aviso>}
       {devedores?.modo === 'api' && <DevedoresLookThrough resposta={devedores.dados} />}
       <Emissores resposta={emissores?.modo === 'api' ? emissores.dados : null} estado={emissores?.modo} />
       <NaoDetalhado resposta={naoDetalhado?.modo === 'api' ? naoDetalhado.dados : null} estado={naoDetalhado?.modo} nomes={nomes} />

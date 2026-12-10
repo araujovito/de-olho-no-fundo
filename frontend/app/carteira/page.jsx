@@ -8,6 +8,7 @@ import { consultar } from '../api.mjs';
 import { carregarCarteira, parametro } from '../carga.mjs';
 import { mes } from '../dados.mjs';
 import { metadados } from '../metadados.mjs';
+import { direcaoDaPagina } from '../ousado/direcao.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,7 @@ export const metadata = metadados({
 export default async function PaginaCarteira({ searchParams }) {
   const p = (await searchParams) ?? {};
   const busca = parametro(p.busca).trim(), ordem = parametro(p.ordem, 'maior'), codigo = parametro(p.codigo, '', 32).trim();
-  const [carteira, fichas] = await Promise.all([carregarCarteira(), consultar('/api/credito')]);
+  const [carteira, fichas, direcao] = await Promise.all([carregarCarteira(), consultar('/api/credito'), direcaoDaPagina(p)]);
   return <Moldura pagina="carteira" secoes={[['#carteira', 'Posições na CDA'], ['#credito', 'Consulta de CRA']]}
     asOf={[{ rotulo: 'CDA', valor: carteira.dados && mes(carteira.dados.competencia) }]}>
     <div className="produto">
@@ -34,7 +35,7 @@ export default async function PaginaCarteira({ searchParams }) {
       emite o título; não é o devedor. Há também CRI (certificado de recebíveis imobiliários) e CPR (cédula de produto
       rural).</p>
     <p><a href="/#fontes">Voltar à ficha do RURA11</a></p>
-    <Carteira carteira={carteira} busca={busca} ordem={ordem} codigo={codigo} />
+    <Carteira carteira={carteira} busca={busca} ordem={ordem} codigo={codigo} papeis={direcao === 'z'} />
     <CreditoDocumentado codigo={codigo} busca={busca} ordem={ordem} fichas={fichas} />
   </Moldura>;
 }

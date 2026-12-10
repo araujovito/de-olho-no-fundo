@@ -21,6 +21,11 @@ import { carregarCarteira, carregarDevedores, carregarInformes, parametro } from
 import { metadados } from './metadados.mjs';
 import { Sigla } from './glossario.mjs';
 import { FUNDOS_COBERTOS } from './minha-lista.mjs';
+import { direcaoDaPagina } from './ousado/direcao.mjs';
+import { AberturaX, AberturaY } from './ousado/home';
+import { AberturaZ, TITULOS_Z } from './ousado/relatorio-home';
+import { ListaDeNotas, criarNotas } from './ousado/pecas';
+import { selosPorDevedor } from './ousado/situacao.mjs';
 
 const RURA11 = FUNDOS_COBERTOS.find(f => f.rotulo === 'RURA11');
 
@@ -33,7 +38,9 @@ export const metadata = metadados({
 });
 
 export default async function Fundo({ searchParams }) {
-  const pedida = parametro((await searchParams)?.competencia, null, 7);
+  const parametros = await searchParams;
+  const pedida = parametro(parametros?.competencia, null, 7);
+  const direcao = await direcaoDaPagina(parametros);
   const [{ series, modo }, carteira, devedores, serieLonga] = await Promise.all([
     carregarInformes(), carregarCarteira(), carregarDevedores(pedida),
     consultar('/api/fundos/rura11/serie-longa')]);
@@ -50,7 +57,20 @@ export default async function Fundo({ searchParams }) {
   const estadoLivro = devedores.livro?.modo ?? devedores.estado;
   // Só o que os componentes de cliente usam atravessa para o navegador (payload RSC): Posicao recebe a cota, os cinco
   // maiores (chave, nome, %PL) e a parcela não detalhada, nunca a exposição inteira.
-  return <Moldura atualizacao={atualizacao} pagina="ficha" secoes={secoes}>
+  const item = { tipo: RURA11.tipo, cnpj: RURA11.cnpj, rotulo: RURA11.rotulo };
+  const notas = criarNotas();
+  const Abertura = { x: AberturaX, y: AberturaY, z: AberturaZ }[direcao] ?? null;
+  const ousada = Abertura && exposicao;
+  const z = ousada && direcao === 'z';
+  const t = z ? TITULOS_Z : {};
+  // Z numera as seções como um relatório; o número do índice é o mesmo que o CSS põe no título.
+  const secoesZ = [['#informacoes', 'Informações gerais'], ['#devedores', 'Devedores'], ['#auditoria', 'Auditoria'], ['#uf', 'Exposição por UF'],
+    ...secoes.filter(([h]) => h !== '#devedores' && h !== '#auditoria').map(([h, r]) => [h, TITULOS_Z[h.slice(1)] ?? r])].map(([h, r], i, l) => [h, h === '#auditoria' ? r
+      : (l.slice(0, i + 1).filter(([x]) => x !== '#auditoria').length) + ' ' + r]);
+  return <Moldura atualizacao={atualizacao} pagina="ficha" direcao={ousada ? direcao : null} secoes={!ousada ? secoes
+    : direcao === 'z' ? secoesZ : [['#panorama', 'Quem deve'], ...secoes.filter(([h]) => h !== '#devedores'), ['#notas', 'Notas de fonte']]}>
+    {ousada ? <Abertura exposicao={exposicao} informe={atual} modoInforme={modo} livro={livro} selos={selosPorDevedor()}
+      notas={notas} meses={devedores.meses} selecionada={devedores.selecionada} item={item} /> : <>
     <section id="panorama" className="produto" aria-labelledby="titulo-panorama">
       <p className="tipo"><Sigla s="Fiagro" />: fundo do agronegócio com cotas em bolsa</p>
       <h1 id="titulo-panorama">RURA11<small>Itaú Asset Rural Fiagro</small></h1>
@@ -81,20 +101,21 @@ export default async function Fundo({ searchParams }) {
         documentos oficiais declaram, com a fonte; não dá nota de risco e não mostra preço de bolsa.</p>
     </section>
     <Devedores estado={devedores.estado} exposicao={exposicao} livro={livro}
-      meses={devedores.meses} selecionada={devedores.selecionada} sparklines={null} grafico={false} />
-    <Concentracao estado={devedores.estado} exposicao={exposicao} />
-    <ComoOPlSeDivide estado={devedores.ltDevedores?.modo ?? devedores.estado} lt={lt} />
-    <OQueMudouSecao estado={devedores.estado} antes={devedores.comparar?.antes} depois={devedores.comparar?.depois} />
+      meses={devedores.meses} selecionada={devedores.selecionada} sparklines={null} grafico={false} /></>}
+    <Concentracao estado={devedores.estado} exposicao={exposicao} titulo={t.concentracao} />
+    <ComoOPlSeDivide estado={devedores.ltDevedores?.modo ?? devedores.estado} lt={lt} titulo={t.pl} papeis={z} />
+    <OQueMudouSecao estado={devedores.estado} antes={devedores.comparar?.antes} depois={devedores.comparar?.depois} titulo={t.mudou} papeis={z} />
     <Divergencias estado={estadoLivro} livro={livro} competenciaExposicao={exposicao?.competencia}
-      plMilhoes={Number.isFinite(ltResumo?.patrimonioLiquido) ? ltResumo.patrimonioLiquido / 1e6 : undefined} />
-    <DeOndeVem informe={atual} modoInforme={modo} exposicao={exposicao} carteira={carteira} lt={lt} />
+      plMilhoes={Number.isFinite(ltResumo?.patrimonioLiquido) ? ltResumo.patrimonioLiquido / 1e6 : undefined} titulo={t.divergencias} papeis={z} />
+    <DeOndeVem informe={atual} modoInforme={modo} exposicao={exposicao} carteira={carteira} lt={lt} titulo={t.fontes} papeis={z} />
     <ResumoHistorico estado={serieLonga.modo} serie={serieLonga.modo === 'api' ? serieLonga.dados : null}
-      informe={atual} modoInforme={modo} faixa />
+      informe={atual} modoInforme={modo} faixa={!z} titulo={t.historico} />
     <Posicao cota={atual ? { valor: atual.valorPatrimonialCota, competencia: atual.competencia, fonteUrl: atual.fonteUrl } : null}
       devedores={exposicao ? ordenar(exposicao.devedores).slice(0, 5)
         .map(({ chave, nome, percentualPl }) => ({ chave, nome, percentualPl })) : []}
       relatorio={exposicao ? { competencia: exposicao.competencia, url: exposicao.relatorio?.url } : null}
       naoDetalhado={ltResumo?.indiretaNaoDetalhada
         ? { percentualDoPl: ltResumo.indiretaNaoDetalhada.percentualDoPl, competencia: ltResumo.competencia } : null} />
+    {ousada && direcao !== 'z' && <ListaDeNotas notas={notas} titulo="Notas de fonte" />}
   </Moldura>;
 }

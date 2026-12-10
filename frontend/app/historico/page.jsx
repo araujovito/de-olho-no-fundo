@@ -6,6 +6,7 @@ import { consultar } from '../api.mjs';
 import { carregarInformes } from '../carga.mjs';
 import { mes } from '../dados.mjs';
 import { metadados } from '../metadados.mjs';
+import { direcaoDaPagina } from '../ousado/direcao.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,8 +16,9 @@ export const metadata = metadados({
   caminho: '/historico', imagem: 'ficha',
 });
 
-export default async function PaginaHistorico() {
-  const [{ series }, serieLonga] = await Promise.all([carregarInformes(), consultar('/api/fundos/rura11/serie-longa')]);
+export default async function PaginaHistorico({ searchParams }) {
+  const [{ series }, serieLonga, direcao] = await Promise.all([carregarInformes(), consultar('/api/fundos/rura11/serie-longa'),
+    direcaoDaPagina(await searchParams)]);
   const atual = series[0];
   return <Moldura pagina="historico" atualizacao={ultimaColeta(atual?.coletadoEm)}
     asOf={[{ rotulo: 'Informe', valor: atual && mes(atual.competencia) }]}>
@@ -30,6 +32,6 @@ export default async function PaginaHistorico() {
       que os números se referem. O RURA11 é um Fiagro (fundo do agronegócio). Até 05/2025, entregava o informe de FII (fundo
       de investimento imobiliário), com o mesmo CNPJ, o número de registro na Receita Federal.</p>
     <p><a href="/#historico">Voltar à ficha do RURA11</a></p>
-    <Historico estado={serieLonga.modo} serie={serieLonga.modo === 'api' ? serieLonga.dados : null} series={series} />
+    <Historico estado={serieLonga.modo} serie={serieLonga.modo === 'api' ? serieLonga.dados : null} series={series} papeis={direcao === 'z'} />
   </Moldura>;
 }

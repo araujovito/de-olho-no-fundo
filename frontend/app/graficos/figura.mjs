@@ -110,17 +110,22 @@ export function Figura({ id, titulo, mostrarTitulo = true, cabecalho, descricao,
  * gráficos são .mjs, para rodarem em node:test sem transpilar.
  *
  * colunas: [{ titulo, numero?, unidade? }]; linhas: listas de células (a primeira é o cabeçalho da linha).
+ * papeis: a tabela que a direção Z transforma em blocos no celular (classe z-blocos), com role explícito em cada parte
+ * e o rótulo da coluna em data-rotulo, como o atributosDeBloco do TabelaDados. Sem ela, o HTML de sempre.
  */
-export function Tabela({ legenda, colunas, linhas }) {
+export function Tabela({ legenda, colunas, linhas, papeis = false }) {
+  const p = papeis ? r => ({ role: r }) : () => null;
+  const rotulo = c => typeof c?.titulo === 'string' ? c.titulo + (c.unidade ? ` (${c.unidade})` : '') : undefined;
   return h('div', { className: 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': legenda },
-    h('table', { className: 'densa' },
+    h('table', { className: papeis ? 'densa z-blocos' : 'densa', ...p('table') },
       h('caption', null, legenda),
-      h('thead', null, h('tr', null, colunas.map((c, i) => h('th', { key: i, scope: 'col',
+      h('thead', p('rowgroup'), h('tr', p('row'), colunas.map((c, i) => h('th', { key: i, scope: 'col', ...p('columnheader'),
         className: [i === 0 ? 'fixa' : null, c.numero ? 'numero' : null].filter(Boolean).join(' ') || undefined },
       c.titulo, c.unidade ? h(Fragment, null, ' ', h('span', { className: 'unidade-inline' }, `(${c.unidade})`)) : null)))),
-      h('tbody', null, linhas.map((l, r) => h('tr', { key: r }, l.map((cel, i) => i === 0
-        ? h('th', { key: i, scope: 'row', className: 'fixa' }, cel)
-        : h('td', { key: i, className: colunas[i]?.numero ? 'numero' : undefined }, cel)))))));
+      h('tbody', p('rowgroup'), linhas.map((l, r) => h('tr', { key: r, ...p('row') }, l.map((cel, i) => i === 0
+        ? h('th', { key: i, scope: 'row', className: 'fixa', ...p('rowheader') }, cel)
+        : h('td', { key: i, className: colunas[i]?.numero ? 'numero' : undefined,
+          ...(papeis && { role: 'cell', 'data-rotulo': rotulo(colunas[i]) }) }, cel)))))));
 }
 
 /**
@@ -135,9 +140,13 @@ export function Hachura({ id, angulo = 45, fundo = 'var(--cor-dado-fundo)', trac
   h('line', { x1: 0, y1: 0, x2: 0, y2: passo, stroke: traco, strokeWidth: espessura }));
 }
 
-/** Texto do SVG em variável de tamanho do design system. */
-export function Texto({ x, y, tam = 12, peso, ancora, classe, base = 'middle', halo, fill, children, ...resto }) {
-  const estilo = { fontSize: `var(--tam-${tam})` };
+/**
+ * Texto do SVG em variável de tamanho do design system. --gf-tam-N é o token do gráfico: sem ele, vale o tamanho da
+ * página (--tam-N); a direção Z sobe o gráfico um degrau sem mexer no resto da página. `fixo` ignora o token, para o
+ * rótulo cortado em espaço apertado: ele foi medido no tamanho da página e precisa ficar nele.
+ */
+export function Texto({ x, y, tam = 12, peso, ancora, classe, base = 'middle', halo, fill, fixo = false, children, ...resto }) {
+  const estilo = { fontSize: fixo ? `var(--tam-${tam})` : `var(--gf-tam-${tam}, var(--tam-${tam}))` };
   if (fill) estilo.fill = fill; // no style, porque a regra .gf text da figura venceria o atributo
   if (peso) estilo.fontWeight = peso;
   if (halo) Object.assign(estilo, { paintOrder: 'stroke', stroke: halo, strokeWidth: 3, strokeLinejoin: 'round' });

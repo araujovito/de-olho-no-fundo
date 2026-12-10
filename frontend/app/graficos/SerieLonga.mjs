@@ -45,7 +45,7 @@ export function inicioDoRegime(meses, regime) {
  * @param {object} props
  * @param {object} props.serie resposta de /api/fundos/rura11/serie-longa (serie[].pontos[] com regime, PL, cota)
  */
-export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true }) {
+export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true, papeis }) {
   const id = useIdGrafico('serielonga');
   const meses = mesesDaSerie(serie);
   if (meses.length === 0) return null;
@@ -82,7 +82,8 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
       t.forEach((v, k) => {
         conteudo.push(h('line', { key: `g${chave}${k}`, x1: esquerda, x2: largura - direita, y1: sy(v), y2: sy(v),
           stroke: k === 0 && v === 0 ? 'var(--cor-texto-2)' : 'var(--cor-filete)', strokeWidth: 1 }));
-        conteudo.push(h(Texto, { key: `gt${chave}${k}`, x: esquerda - 6, y: sy(v), tam: 12, ancora: 'end', classe: 'gf-t2' }, formatoTick(v)));
+        conteudo.push(h(Texto, { key: `gt${chave}${k}`, x: esquerda - 6, y: sy(v), tam: 12, ancora: 'end', classe: 'gf-t2', fixo: compacto },
+          formatoTick(v)));
       });
       if (unidade) conteudo.push(h(Texto, { key: 'u' + chave, x: compacto ? 0 : largura - direita, y: compacto ? y + 26 : y + 8, tam: 12,
         ancora: compacto ? 'start' : 'end', classe: 'gf-t2' }, unidade));
@@ -200,7 +201,7 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
     return { altura: Math.ceil(y), conteudo };
   };
 
-  const tabela = h(Tabela, { legenda: `${titulo} (R$)`,
+  const tabela = h(Tabela, { legenda: `${titulo} (R$)`, papeis,
     colunas: [{ titulo: 'Mês' }, { titulo: 'Fonte' }, { titulo: 'PL (R$ mi)', numero: true }, { titulo: 'Cota (R$)', numero: true },
       { titulo: 'Cotistas', numero: true }],
     linhas: meses.flatMap(m => {

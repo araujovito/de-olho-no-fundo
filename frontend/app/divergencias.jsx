@@ -2,7 +2,7 @@
 // sem escolher um). Na home para aí e liga para /divergencias, que acrescenta o livro inteiro, com os dois lados de
 // cada entrada.
 import Aviso from './componentes/Aviso';
-import LinhaDeFonte from './componentes/LinhaDeFonte';
+import { FontesDoBloco } from './componentes/LinhaDeFonte';
 import { Divergencias as GraficoDivergencias, divergenciasDeValor, tipoCurto } from './graficos/index.mjs';
 import { competencia, linkPagina, tipoDivergencia, trecho } from './devedores.mjs';
 import { divergenciasPorTipo } from './narrativa.mjs';
@@ -34,13 +34,14 @@ function fonteDoLado(livro, lado) {
   return (livro?.divergencias ?? []).map(d => d[lado]?.fonte).find(f => f?.documentoId) ?? null;
 }
 
-export default function Divergencias({ estado, livro, competenciaExposicao, plMilhoes, completo = false }) {
+export default function Divergencias({ estado, livro, competenciaExposicao, plMilhoes, completo = false,
+  titulo = 'Onde as fontes divergem?', papeis = false }) {
   const tipos = divergenciasPorTipo(livro);
   const rel = fonteDoLado(livro, 'relatorio'), cda = fonteDoLado(livro, 'cda');
   const itens = divergenciasDeValor(livro);
   return <section id="divergencias" className="secao pergunta" aria-labelledby="titulo-divergencias">
     <div className="secao-cab">
-      <h2 id="titulo-divergencias">Onde as fontes divergem?</h2>
+      <h2 id="titulo-divergencias">{titulo}</h2>
       {livro && <span className="data-base">Relatório Gerencial × CDA · <strong>{competencia(livro.competencia)}</strong>
         {livro.versao?.versao ? ' · conciliação versão ' + livro.versao.versao : ''}</span>}
     </div>
@@ -56,13 +57,12 @@ export default function Divergencias({ estado, livro, competenciaExposicao, plMi
         de {competencia(livro.competencia)}, o último com CDA; as linhas do relatório de {competencia(competenciaExposicao)}{' '}
         não são comparadas com ele.</p>}
       <GraficoDivergencias titulo={`${completo ? 'Maiores' : 'As 3 maiores'} diferenças de valor entre relatório e CDA em ${competencia(livro.competencia)}`}
-        competencia={livro.competencia} itens={itens} plMilhoes={plMilhoes} limite={completo ? 5 : 3}
-        fonte={<>
-          {rel && <LinhaDeFonte documento="Relatório Gerencial" url={rel.url} id={rel.documentoId}
-            competencia={livro.competencia} coletadoEm={rel.coletadoEm} />}
-          {cda && <LinhaDeFonte documento="CDA" url={cda.url} id={cda.documentoId} competencia={livro.competencia}
-            coletadoEm={cda.coletadoEm} />}
-        </>} />
+        competencia={livro.competencia} itens={itens} plMilhoes={plMilhoes} limite={completo ? 5 : 3} papeis={papeis}
+        fonte={<FontesDoBloco linhas={[
+          rel && { documento: 'Relatório Gerencial', url: rel.url, id: rel.documentoId, competencia: livro.competencia,
+            coletadoEm: rel.coletadoEm },
+          cda && { documento: 'CDA', url: cda.url, id: cda.documentoId, competencia: livro.competencia, coletadoEm: cda.coletadoEm },
+        ]} />} />
       {!completo && <p className="mais"><a href={'/divergencias?competencia=' + livro.competencia}>
         O livro inteiro de {competencia(livro.competencia)}</a>: as {livro.divergencias.length} entradas, com o que cada fonte
         informa, a linha do relatório e o nó do XML.</p>}

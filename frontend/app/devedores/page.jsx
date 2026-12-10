@@ -5,6 +5,12 @@ import Moldura, { ultimaColeta } from '../moldura';
 import { competencia } from '../componentes/formato.mjs';
 import { carregarDevedores, montarSparklines } from '../carga.mjs';
 import { metadados } from '../metadados.mjs';
+import { direcaoDaPagina } from '../ousado/direcao.mjs';
+import { DevedoresX, DevedoresY } from '../ousado/devedores';
+import { DevedoresZ } from '../ousado/relatorio-devedores';
+import { ordemValida } from '../ousado/relatorio';
+import { criarNotas } from '../ousado/pecas';
+import { selosPorDevedor } from '../ousado/situacao.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,10 +21,26 @@ export const metadata = metadados({
 });
 
 export default async function TodosOsDevedores({ searchParams }) {
-  const pedida = (await searchParams)?.competencia;
+  const parametros = await searchParams;
+  const pedida = parametros?.competencia;
   const d = await carregarDevedores(typeof pedida === 'string' ? pedida : null);
   const { exposicao } = d;
   const livro = d.livro?.modo === 'api' ? d.livro.dados : null;
+  const direcao = await direcaoDaPagina(parametros);
+  if (direcao === 'z' && exposicao) {
+    const manter = typeof parametros?.direcao === 'string' && parametros.direcao === 'z' ? { direcao: 'z' } : {};
+    return <Moldura pagina="devedores" direcao="z" atualizacao={ultimaColeta(exposicao.relatorio?.coletadoEm, exposicao.ligacao?.cda?.coletadoEm)}
+      secoes={[['#tabela-z', '1 Carteira por devedor'], ['#uf', '2 Exposição por UF']]}>
+      <DevedoresZ d={d} livro={livro} selos={selosPorDevedor()} sparklines={montarSparklines(d.spark ?? [], exposicao)}
+        ordem={ordemValida(parametros?.ordem)} manter={manter} />
+    </Moldura>;
+  }
+  if (direcao && exposicao) {
+    const Variante = direcao === 'x' ? DevedoresX : DevedoresY;
+    return <Moldura pagina="devedores" direcao={direcao} atualizacao={ultimaColeta(exposicao.relatorio?.coletadoEm, exposicao.ligacao?.cda?.coletadoEm)}>
+      <Variante d={d} livro={livro} selos={selosPorDevedor()} notas={criarNotas()} sparklines={montarSparklines(d.spark ?? [], exposicao)} />
+    </Moldura>;
+  }
   return <Moldura pagina="devedores" atualizacao={ultimaColeta(exposicao?.relatorio?.coletadoEm, exposicao?.ligacao?.cda?.coletadoEm)}
     asOf={[{ rotulo: 'Relatório', valor: exposicao && competencia(exposicao.competencia) },
       { rotulo: 'CDA', valor: exposicao?.ligacao && competencia(exposicao.ligacao.competenciaCda) }]}>

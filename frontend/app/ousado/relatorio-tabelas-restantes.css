@@ -1,0 +1,31 @@
+/* Direção Z no celular (até 559 px): as tabelas que ainda rolavam de lado (as dos gráficos, a de fontes da home, a
+   conferência de /devedores, o histórico da ficha de crédito, /historico, /comparador e /carteira) viram um bloco por
+   linha, como em relatorio-tabela-celular.css. O cabeçalho da linha abre o bloco; cada célula vira um par
+   rótulo | valor, como a ficha técnica (dl.z-pares), com o rótulo vindo de data-rotulo. Só as tabelas com a classe
+   z-blocos, que o JSX marca com role explícito apenas em Z; acima de 560 px nada muda. */
+@media(max-width:559px){
+  [data-direcao="z"] .table-wrap:has(>.z-blocos){overflow:visible}
+  [data-direcao="z"] table.z-blocos{display:block;min-width:0;width:auto}
+  [data-direcao="z"] .z-blocos :is(thead,tbody){display:block}
+  [data-direcao="z"] .z-blocos caption{display:block;padding:0 0 var(--esp-2)}
+  [data-direcao="z"] .z-blocos thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  [data-direcao="z"] .z-blocos tr{display:block;padding:var(--esp-2) 0;border-bottom:1px solid var(--cor-filete-leve)}
+  [data-direcao="z"] .z-blocos tbody tr:first-child{border-top:1px solid var(--cor-texto)}
+  [data-direcao="z"] .z-blocos tbody tr:last-child{border-bottom-color:var(--cor-filete)}
+  /* !important: as regras de Z para a última linha e a linha par são mais específicas e desenham filete por célula. */
+  [data-direcao="z"] .z-blocos :is(th,td){display:block;padding:0;border:0!important;background:none!important;
+    white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:left;position:static;box-shadow:none}
+  [data-direcao="z"] .z-blocos tbody th{font-weight:500;margin-bottom:2px}
+
+  /* Rótulo numa coluna fixa à esquerda: o float vai para o recuo da célula e o flow-root o segura, então o valor
+     que quebra linha continua alinhado e o rótulo longo não invade a célula de baixo. */
+  [data-direcao="z"] .z-blocos td[data-rotulo]{display:flow-root;padding-left:calc(7.5rem + var(--esp-3))}
+  [data-direcao="z"] .z-blocos td[data-rotulo]::before{content:attr(data-rotulo) / "";float:left;width:7.5rem;
+    margin-left:calc(-7.5rem - var(--esp-3));font-size:var(--tam-12);line-height:1.6;color:var(--cor-texto-2)}
+  [data-direcao="z"] .z-blocos td:empty{display:none}
+  /* /carteira esconde devedor e vencimento no celular para a tabela caber; em bloco eles cabem. */
+  [data-direcao="z"] #carteira .z-blocos .detail-col{display:block}
+  /* Origem da linha (conferência de /devedores): o painel aberto cabe na coluna do valor, não na largura da tela. */
+  [data-direcao="z"] .z-blocos .origem>summary{white-space:normal}
+  [data-direcao="z"] .z-blocos .origem-corpo{width:auto;max-width:none}
+}

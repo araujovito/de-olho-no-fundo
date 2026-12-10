@@ -4,8 +4,8 @@
 import Aviso from './componentes/Aviso';
 import FichaChaveValor from './componentes/FichaChaveValor';
 import FaixaIndicadores from './componentes/Indicadores';
-import LinhaDeFonte from './componentes/LinhaDeFonte';
-import TabelaDados, { ColunaNumero } from './componentes/TabelaDados';
+import LinhaDeFonte, { FontesDoBloco } from './componentes/LinhaDeFonte';
+import TabelaDados, { ColunaNumero, atributosDeBloco } from './componentes/TabelaDados';
 import { casasDaColuna, numeroFixo } from './componentes/formato.mjs';
 import { DecomposicaoPl, OQueMudou, SerieLonga, decomposicaoDoLookThrough, devedoresDaExposicao } from './graficos/index.mjs';
 import { mesesDaSerie } from './graficos/SerieLonga.mjs';
@@ -22,10 +22,10 @@ function SemDado({ estado, sem, ausente, erro }) {
 }
 
 /** "Quanto está com os maiores?": a concentração que a API soma (top 5 e top 10) e a tabela. */
-export function Concentracao({ estado, exposicao }) {
+export function Concentracao({ estado, exposicao, titulo = 'Quanto está com os maiores?' }) {
   const r = respostaConcentracao(exposicao);
   return <section id="concentracao" className="secao pergunta" aria-labelledby="titulo-concentracao">
-    <div className="secao-cab"><h2 id="titulo-concentracao">Quanto está com os maiores?</h2>
+    <div className="secao-cab"><h2 id="titulo-concentracao">{titulo}</h2>
       {exposicao && <span className="data-base">Relatório Gerencial <strong>{competencia(exposicao.competencia)}</strong></span>}</div>
     {!r ? <SemDado estado={estado} sem="A concentração vem da API do projeto, que não está configurada aqui."
       ausente="Não há Relatório Gerencial aceito para somar os maiores devedores. Nenhum valor foi estimado."
@@ -64,11 +64,11 @@ export function Concentracao({ estado, exposicao }) {
 }
 
 /** "Como o PL se divide?": a decomposição da última CDA, com a indireta que para no emissor explicada. */
-export function ComoOPlSeDivide({ estado, lt }) {
+export function ComoOPlSeDivide({ estado, lt, titulo = 'Como o PL se divide?', papeis = false }) {
   const item = lt ? decomposicaoDoLookThrough(lt) : null;
   const r = item ? respostaDoPl(lt) : null;
   return <section id="pl" className="secao pergunta" aria-labelledby="titulo-pl">
-    <div className="secao-cab"><h2 id="titulo-pl">Como o PL se divide?</h2>
+    <div className="secao-cab"><h2 id="titulo-pl">{titulo}</h2>
       {item && <span className="data-base">CDA <strong>{competencia(item.competencia)}</strong>
         {item.versao ? ' · versão ' + item.versao + ' do cálculo' : ''}</span>}</div>
     {!item || !r ? <SemDado estado={estado} sem="A divisão do PL vem da API do projeto, que não está configurada aqui."
@@ -80,13 +80,13 @@ export function ComoOPlSeDivide({ estado, lt }) {
         sem devedor, ou não pôde ser aberto.{r.indiretaParaNoEmissor && <> A parte indireta
         {r.percentualAteEmissor !== null ? ' (' + pct1.format(r.percentualAteEmissor) + '% do PL)' : ''} para no emissor porque
         os documentos analisados não identificam o devedor final das posições indiretas.</>}</p>
-      <DecomposicaoPl competencias={[item]} painelB={false} titulo={`Como o PL se divide em ${competencia(item.competencia)}`}
-        fonte={<>
-          <LinhaDeFonte documento="CDA do RURA11" url={linkDocumento(lt.documentoCdaRaiz)} id={lt.documentoCdaRaiz}
-            competencia={lt.competencia} coletadoEm={lt.coletadoEmCdaRaiz} />
-          <LinhaDeFonte documento="Relatório Gerencial" url={linkDocumento(lt.documentoRelatorioRaiz)} id={lt.documentoRelatorioRaiz}
-            competencia={lt.competencia} />
-        </>} />
+      <DecomposicaoPl competencias={[item]} painelB={false} papeis={papeis} titulo={`Como o PL se divide em ${competencia(item.competencia)}`}
+        fonte={<FontesDoBloco linhas={[
+          { documento: 'CDA do RURA11', url: linkDocumento(lt.documentoCdaRaiz), id: lt.documentoCdaRaiz,
+            competencia: lt.competencia, coletadoEm: lt.coletadoEmCdaRaiz },
+          { documento: 'Relatório Gerencial', url: linkDocumento(lt.documentoRelatorioRaiz), id: lt.documentoRelatorioRaiz,
+            competencia: lt.competencia },
+        ]} />} />
       <p className="mais"><a href={'/lookthrough?competencia=' + item.competencia}>Look-through de {competencia(item.competencia)}</a>:
         abre a carteira de cada fundo investido até o devedor. Traz as competências anteriores, os maiores emissores
         declarados, cada parcela não detalhada com o nó do XML e os casos de recuperação.</p>
@@ -95,7 +95,7 @@ export function ComoOPlSeDivide({ estado, lt }) {
 }
 
 /** "O que mudou desde o trimestre anterior?": slope entre os dois últimos trimestres com CDA. */
-export function OQueMudouSecao({ estado, antes, depois }) {
+export function OQueMudouSecao({ estado, antes, depois, titulo = 'O que mudou desde o trimestre anterior?', papeis = false }) {
   const itensA = antes ? devedoresDaExposicao(antes) : [];
   const itensD = depois ? devedoresDaExposicao(depois) : [];
   const linhas = antes && depois ? compararTrimestres(itensA, itensD) : [];
@@ -104,7 +104,7 @@ export function OQueMudouSecao({ estado, antes, depois }) {
   const renomes = nomesQueMudaram(itensA, itensD).filter(p => naTela.has(p.chaveAntes) || naTela.has(p.chaveDepois));
   const ca = antes && competencia(antes.competencia), cd = depois && competencia(depois.competencia);
   return <section id="mudou" className="secao pergunta" aria-labelledby="titulo-mudou">
-    <div className="secao-cab"><h2 id="titulo-mudou">O que mudou desde o trimestre anterior?</h2>
+    <div className="secao-cab"><h2 id="titulo-mudou">{titulo}</h2>
       {linhas.length > 0 && <span className="data-base">Relatórios Gerenciais de <strong>{ca}</strong> e <strong>{cd}</strong>,
         os dois últimos trimestres com CDA</span>}</div>
     {linhas.length === 0 ? <SemDado estado={estado} sem="A comparação vem da API do projeto, que não está configurada aqui."
@@ -113,14 +113,14 @@ export function OQueMudouSecao({ estado, antes, depois }) {
       <p className="resposta"><strong className="num-resposta">{plural(conta.entrou, 'entrada', 'entradas')} e{' '}
         {plural(conta.saiu, 'saída', 'saídas')}</strong> entre os 10 maiores devedores, de {ca} para {cd}.{' '}
         {frasesDoSlope(conta)}</p>
-      <OQueMudou titulo={`Maiores devedores em ${ca} e ${cd}, em % do PL`} antes={{ competencia: antes.competencia, itens: itensA }}
+      <OQueMudou titulo={`Maiores devedores em ${ca} e ${cd}, em % do PL`} papeis={papeis} antes={{ competencia: antes.competencia, itens: itensA }}
         depois={{ competencia: depois.competencia, itens: itensD }}
-        fonte={<>
-          <LinhaDeFonte documento="Relatório Gerencial" url={antes.relatorio?.url} id={antes.relatorio?.documentoId}
-            competencia={antes.competencia} coletadoEm={antes.relatorio?.coletadoEm} />
-          <LinhaDeFonte documento="Relatório Gerencial" url={depois.relatorio?.url} id={depois.relatorio?.documentoId}
-            competencia={depois.competencia} coletadoEm={depois.relatorio?.coletadoEm} />
-        </>} />
+        fonte={<FontesDoBloco linhas={[
+          { documento: 'Relatório Gerencial', url: antes.relatorio?.url, id: antes.relatorio?.documentoId,
+            competencia: antes.competencia, coletadoEm: antes.relatorio?.coletadoEm },
+          { documento: 'Relatório Gerencial', url: depois.relatorio?.url, id: depois.relatorio?.documentoId,
+            competencia: depois.competencia, coletadoEm: depois.relatorio?.coletadoEm },
+        ]} />} />
       {renomes.length > 0 && <p className="legenda"><strong>Nomes parecidos entre os dois relatórios:</strong>{' '}
         {renomes.map((p, i) => <span key={p.chaveAntes + p.chaveDepois}>{i > 0 && '; '}&quot;{p.antes}&quot; em {ca} e
           &quot;{p.depois}&quot; em {cd}</span>)}. O gráfico mostra cada nome como o relatório o escreve, sem juntar os dois.
@@ -131,7 +131,8 @@ export function OQueMudouSecao({ estado, antes, depois }) {
 }
 
 /** "De onde vem cada número?": os documentos desta página, a licença, a metodologia e a ficha técnica. */
-export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
+export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt, titulo = 'De onde vem cada número?', papeis = false }) {
+  const b = atributosDeBloco(papeis);
   const docs = [
     informe && { nome: 'Informe Mensal FIAGRO', href: informe.fonteUrl, quem: 'CVM, dados abertos',
       comp: mes(informe.competencia), detalhe: 'patrimônio, cota patrimonial (patrimônio dividido pelo número de cotas) e cotistas' + (informe.dataEntrega ? '; entregue em ' + dia(informe.dataEntrega) : '') },
@@ -144,16 +145,18 @@ export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
       comp: competencia(lt.competencia), detalhe: 'look-through: a parte do RURA11 na carteira de cada fundo investido' },
   ].filter(Boolean);
   return <section id="fontes" className="secao pergunta" aria-labelledby="titulo-fontes">
-    <div className="secao-cab"><h2 id="titulo-fontes">De onde vem cada número?</h2>
+    <div className="secao-cab"><h2 id="titulo-fontes">{titulo}</h2>
       <span className="data-base">Documentos oficiais, com a competência de cada um</span></div>
     <p className="resposta">Todo número desta página sai de um documento público e leva o link, a competência e a data de
       coleta. A carteira (CDA) é trimestral e chega até 45 dias depois do fim do mês: ela nunca é a carteira de hoje.</p>
     <p className="legenda">O Informe Mensal é o formulário que o fundo entrega todo mês à CVM. O Relatório Gerencial e as
       CDAs ficam no Fundos.NET, sistema em que os fundos publicam os documentos.</p>
-    {docs.length === 0 ? <Aviso>Nenhum documento importado nesta base.</Aviso> : <TabelaDados rotulo="Documentos usados nesta página">
-      <thead><tr><th scope="col">Documento</th><th scope="col">Onde</th><th scope="col">Competência</th><th scope="col">O que dá</th></tr></thead>
-      <tbody>{docs.map(d => <tr key={d.nome}><th scope="row">{d.href ? <a href={d.href} target={d.href.startsWith('/') ? undefined : '_blank'}
-        rel="noreferrer">{d.nome}</a> : d.nome}</th><td>{d.quem}</td><td>{d.comp}</td><td>{d.detalhe}</td></tr>)}</tbody>
+    {docs.length === 0 ? <Aviso>Nenhum documento importado nesta base.</Aviso> : <TabelaDados rotulo="Documentos usados nesta página" blocos={papeis}>
+      <thead {...b.grupo}><tr {...b.linha}><th scope="col" {...b.col}>Documento</th><th scope="col" {...b.col}>Onde</th>
+        <th scope="col" {...b.col}>Competência</th><th scope="col" {...b.col}>O que dá</th></tr></thead>
+      <tbody {...b.grupo}>{docs.map(d => <tr key={d.nome} {...b.linha}><th scope="row" {...b.cab}>{d.href ? <a href={d.href} target={d.href.startsWith('/') ? undefined : '_blank'}
+        rel="noreferrer">{d.nome}</a> : d.nome}</th><td {...b.cel('Onde')}>{d.quem}</td><td {...b.cel('Competência')}>{d.comp}</td>
+        <td {...b.cel('O que dá')}>{d.detalhe}</td></tr>)}</tbody>
     </TabelaDados>}
     <p className="legenda">O método tem leitura com autoverificação, conciliação em cinco etapas, look-through e versões.
       Conciliação é a ligação de cada linha do relatório a uma posição da CDA. Detalhes e números conferidos:{' '}
@@ -175,7 +178,8 @@ export function DeOndeVem({ informe, modoInforme, exposicao, carteira, lt }) {
 }
 
 /** Histórico: série longa do PL e da cota patrimonial, com a tabela mensal do Informe Mensal. */
-export function Historico({ estado, serie, series }) {
+export function Historico({ estado, serie, series, papeis = false }) {
+  const b = atributosDeBloco(papeis);
   const pontos = serie?.serie?.flatMap(m => m.pontos ?? []) ?? [];
   const ultimo = [...pontos].reverse().find(p => p?.fonteUrl);
   const coletas = pontos.map(p => p.coletadoEm).filter(Boolean).sort();
@@ -185,17 +189,19 @@ export function Historico({ estado, serie, series }) {
     {!serie ? <SemDado estado={estado} sem="A série longa vem da API do projeto, que não está configurada aqui."
       ausente="A série longa ainda não foi importada. Nenhum valor foi estimado."
       erro="Não foi possível consultar a série longa agora." />
-      : <SerieLonga serie={serie} titulo={`PL e cota patrimonial, ${competencia(serie.inicio)} a ${competencia(serie.fim)}`}
+      : <SerieLonga serie={serie} papeis={papeis} titulo={`PL e cota patrimonial, ${competencia(serie.inicio)} a ${competencia(serie.fim)}`}
         nota="Cota patrimonial é o patrimônio dividido pelo número de cotas, informada à CVM; não é o preço de bolsa. Até 05/2025 o RURA11 entregava o informe como FII (fundo de investimento imobiliário); desde 06/2025, como Fiagro."
         fonte={<LinhaDeFonte documento="Informe Mensal FII (até 05/2025) e FIAGRO (desde 06/2025)" url={ultimo?.fonteUrl}
           origem="CVM" competencia={serie.fim} coletadoEm={coletas.at(-1)} />} />}
     {series?.length > 0 && <details className="historico"><summary>Informe Mensal FIAGRO mês a mês ({plural(series.length, 'mês', 'meses')})</summary>
-      <TabelaDados rotulo="Histórico patrimonial" legenda="Histórico patrimonial por competência do Informe Mensal">
-        <thead><tr><th scope="col">Competência</th><ColunaNumero titulo="Patrimônio líquido" unidade="R$" />
-          <ColunaNumero titulo="Cota patrimonial" unidade="R$" /><th scope="col" className="numero">Cotistas</th></tr></thead>
-        <tbody>{series.map(row => <tr key={row.competencia}><th scope="row"><a href={row.fonteUrl} target="_blank" rel="noreferrer">{mes(row.competencia)}</a></th>
-          <td className="numero">{numeroFixo(row.patrimonioLiquido, 2)}</td><td className="numero">{numeroFixo(row.valorPatrimonialCota, 2)}</td>
-          <td className="numero">{ptInt.format(row.numeroCotistas)}</td></tr>)}</tbody>
+      <TabelaDados rotulo="Histórico patrimonial" legenda="Histórico patrimonial por competência do Informe Mensal"
+        blocos={papeis}>
+        <thead {...b.grupo}><tr {...b.linha}><th scope="col" {...b.col}>Competência</th><ColunaNumero titulo="Patrimônio líquido" unidade="R$" {...b.col} />
+          <ColunaNumero titulo="Cota patrimonial" unidade="R$" {...b.col} /><th scope="col" className="numero" {...b.col}>Cotistas</th></tr></thead>
+        <tbody {...b.grupo}>{series.map(row => <tr key={row.competencia} {...b.linha}><th scope="row" {...b.cab}><a href={row.fonteUrl} target="_blank" rel="noreferrer">{mes(row.competencia)}</a></th>
+          <td className="numero" {...b.cel('Patrimônio líquido (R$)')}>{numeroFixo(row.patrimonioLiquido, 2)}</td>
+          <td className="numero" {...b.cel('Cota patrimonial (R$)')}>{numeroFixo(row.valorPatrimonialCota, 2)}</td>
+          <td className="numero" {...b.cel('Cotistas')}>{ptInt.format(row.numeroCotistas)}</td></tr>)}</tbody>
       </TabelaDados>
     </details>}
   </section>;
@@ -227,14 +233,14 @@ export function FaixaDoInforme({ informe, modo }) {
 }
 
 /** Resumo da série longa na home: o primeiro e o último mês com PL, quantos meses e o link para /historico. */
-export function ResumoHistorico({ estado, serie, informe, modoInforme, faixa = false }) {
+export function ResumoHistorico({ estado, serie, informe, modoInforme, faixa = false, titulo = 'Como o patrimônio evoluiu?' }) {
   const meses = serie ? mesesDaSerie(serie) : [];
   const comPl = meses.map(m => ({ competencia: m.competencia, pl: m.regimes.FIAGRO?.pl ?? m.regimes.FII?.pl ?? null }))
     .filter(m => m.pl !== null);
   const [primeiro, ultimo] = [comPl[0], comPl.at(-1)];
   const semInforme = meses.length - comPl.length;
   return <section id="historico" className="secao" aria-labelledby="titulo-historico">
-    <div className="secao-cab"><h2 id="titulo-historico">Como o patrimônio evoluiu?</h2>
+    <div className="secao-cab"><h2 id="titulo-historico">{titulo}</h2>
       {primeiro && <span className="data-base">Informes mensais da CVM · <strong>{competencia(primeiro.competencia.slice(0, 7))}</strong> a <strong>{competencia(ultimo.competencia.slice(0, 7))}</strong></span>}</div>
     {!primeiro ? <SemDado estado={estado} sem="A série longa vem da API do projeto, que não está configurada aqui."
       ausente="A série longa ainda não foi importada. Nenhum valor foi estimado."
