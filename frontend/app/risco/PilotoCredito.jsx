@@ -25,7 +25,8 @@ export default function PilotoCredito({ casos, corte }) {
     <div className="secao-cab"><h2 id="titulo-piloto-credito">Três casos para acompanhar</h2>
       <span className="data-base">Piloto · consulta de <time dateTime={corte}>{data(corte)}</time></span></div>
     <p>Exposição é o valor aplicado pelo fundo, não a dívida total. O mês da posição, a situação informada e a data do
-      evento são referências diferentes. Os três casos não são um ranking de risco.</p>
+      evento são referências diferentes. A situação vem do Informe Mensal, formulário que o fundo entrega todo mês. Quem
+      confirma o pagamento é a securitizadora, empresa que emite o título. Os três casos não são um ranking de risco.</p>
     <div className={estilos.casosPiloto}>{casos.map(c => <article key={c.chave} data-caso-piloto={c.chave} data-estado={c.estado} className={estilos.caso}
       aria-labelledby={'piloto-' + c.chave}>
       <h3 id={'piloto-' + c.chave}><a href={c.href}>{c.nome}</a></h3>

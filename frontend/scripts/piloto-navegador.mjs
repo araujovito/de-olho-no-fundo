@@ -16,10 +16,10 @@ async function abrir(pagina, caminho) {
   assert(r?.ok(), `${caminho}: HTTP ${r?.status() ?? 'ausente'}`);
 }
 async function clicar(pagina, seletor, destino) {
-  const esperar = pagina.waitForNavigation({ waitUntil: 'domcontentloaded' });
+  // O Next troca de página pelo history do navegador: esperar o endereço mudar, não um evento de carregamento.
   await pagina.click(seletor);
-  await esperar;
-  assert.equal(new URL(pagina.url()).pathname, destino);
+  await pagina.waitForFunction(d => location.pathname === d, { timeout: 15000 }, destino)
+    .catch(() => assert.equal(new URL(pagina.url()).pathname, destino));
 }
 try {
   for (const [width, height] of [[390, 844], [1366, 900]]) {

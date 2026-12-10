@@ -162,7 +162,7 @@ test('cada número do topo tem link para o documento, com id e data-base no nome
     assert.match(tag, /aria-label="[^"]+(Relatório Gerencial 10\/2026 \(Fundos\.NET, documento 1385016\)|Informe Mensal 10\/2026 \(Fundos\.NET, documento 1379676\))/, tag);
   }
   const t = texto(html);
-  assert.match(t, /lista 57 nomes no quadro de exposição, incluindo devedores e fundos investidos/);
+  assert.match(t, /lista 57 nomes, entre devedores e fundos investidos, no quadro de exposição \(quanto o fundo tem aplicado\)/);
   assert.match(t, /somam 33,8% do patrimônio líquido \( PL \)/);
   assert.match(t, /Fiagro Quatro Gerações , tem 5,1%/);
   assert.match(t, /Caixa Fiagro Itaúba, com 15,45% do PL/);

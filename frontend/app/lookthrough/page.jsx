@@ -48,9 +48,10 @@ function Divisao({ respostas, selecionada }) {
             id={escolhida.documentoRelatorioRaiz} competencia={escolhida.competencia} />
         </>} />
       {r?.indiretaParaNoEmissor && <Aviso role="note" titulo="Por que &quot;Indireta, com devedor&quot; é R$ 0,00.">
-        A CDA dos fundos investidos pode identificar o emissor do título, não o devedor final. Nos documentos
-        analisados para esta competência, a exposição indireta detalhada chegou apenas ao emissor declarado.
-        R$ 0,00 de devedor identificado não significa que não exista exposição indireta.</Aviso>}
+        A CDA dos fundos investidos pode identificar o emissor do título, não o devedor final. O devedor aparece no
+        Relatório Gerencial, relatório mensal da gestora, e nenhum fundo investido o publica no Fundos.NET, sistema em
+        que os fundos publicam os documentos. Nesta competência, a parte indireta chegou só ao emissor declarado (quem
+        a CDA aponta como emissor). R$ 0,00 de devedor identificado não significa que não exista exposição indireta.</Aviso>}
     </>}
   </section>;
 }
