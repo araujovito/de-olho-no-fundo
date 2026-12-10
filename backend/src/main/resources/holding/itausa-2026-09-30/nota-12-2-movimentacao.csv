@@ -1,0 +1,23 @@
+# Transcrição da tabela "12.2. Movimentação dos investimentos" (Controladora, R$ milhões), nove meses de 2026.
+# Documento: ITR de 30/09/2026 da Itaúsa, ID 162174, versão 1, entregue à CVM em 09/11/2026; página 60 do PDF
+# gerado pela CVM (impressa como "PÁGINA: 59 de 90").
+# Por que transcrição: os números e os nomes das investidas da tabela são desenho vetorial e logotipos, sem camada de
+# texto (pdftotext e PDFBox não devolvem nenhum número da tabela); a leitura por posição das palavras não é possível
+# neste documento. A transcrição é conferida pelo código (VerificacoesNota): cada coluna fecha do saldo inicial ao
+# final, cada linha soma ao Total e o total do resultado bate com a conta 3.04.06 do CSV individual do ITR.
+# Valores como impressos: "(46)" é negativo; "-" é o traço da tabela (movimento nulo declarado); célula vazia é
+# ausente (a coluna Total não tem valor de mercado).
+#! pagina=60
+#! unidade=R$ milhões
+linha;rotulo;dexco;itautec;ith-zux-cayman;itau-unibanco;iupar;alpargatas;motiva;aegea;aguas-do-rio;copa-energia;total
+saldo-inicial;Saldo em 31/12/2025;2.583;247;3;41.305;35.180;2.059;2.880;2.302;70;1.859;88.488
+resultado;Resultado de participação societária;(46);871;-;7.163;6.131;143;271;190;-;316;15.039
+dividendos;Dividendos e Juros sobre capital próprio;-;(917);-;(2.020);(1.618);-;(151);-;21;(182);(4.867)
+aquisicao;Aquisição de ações;-;-;-;-;-;58;-;-;-;-;58
+capital;Aumento (Redução) de capital;-;(61);-;-;-;-;-;1.150;-;-;1.089
+ora;Outros resultados abrangentes;(15);-;-;(364);(320);(7);(100);(67);-;-;(873)
+ajustes;Ajustes de exercícios anteriores;-;-;-;-;-;-;-;(565);(91);-;(656)
+outros;Outros;46;-;-;189;165;-;1;-;-;-;401
+saldo-final;Saldo em 30/09/2026;2.568;140;3;46.273;39.538;2.253;2.901;3.010;-;1.993;98.679
+mercado-2025-12-31;Valor de mercado em 31/12/2025;1.713;-;-;86.409;-;2.424;3.143;-;-;-;
+mercado-2026-09-30;Valor de mercado em 30/09/2026;1.991;-;-;97.533;-;2.949;3.495;-;-;-;

@@ -1,0 +1,35 @@
+# Soma das partes publicada pela Itaúsa (R$ milhões; participação em % do capital total), rótulo "gerencial, RI".
+# fonte=ra: Relatório da Administração do 3T26 anexado ao ITR de 30/09/2026 (ID 162174, versão 1, entregue em
+# 09/11/2026); a página é a do PDF do ITR gerado pela CVM (o relatório começa na página 22; a 31 é a "5. Valor de
+# Mercado do Portfólio", impressa como p. 10 do relatório). Os valores por investida de 30/09 estão no gráfico dessa
+# página, sem camada de texto: são transcrição, conferida pelo código contra o valor líquido (texto da p. 22) e contra
+# as notas explicativas (valor de mercado das listadas na p. 60, Itaú com IUPAR no texto da p. 61, Copa pelo saldo
+# contábil, Aegea pelos R$ 5.411 mi + R$ 822 mi do texto da p. 31).
+# fonte=quadro: página "Valor do portfólio e desconto" do RI, recorte de 30/10/2026, consultada em 10/12/2026 e
+# registrada em docs/itausa-e-investidas.md. A página é atualizável e não foi guardada: sem SHA-256.
+# data_base é a data do valor de cada linha: num mesmo quadro, as listadas usam a cotação do dia e Aegea, Copa, NTS
+# e os demais ativos e passivos usam o balanço de setembro (notas D a G do quadro). O desconto só é calculado com
+# entradas do mesmo quadro (mesma "data").
+data;ordem;tipo;investida;rotulo;metodo;data_base;participacao;valor;fonte;pagina;nota
+2026-09-30;1;investida;itau-unibanco;Itaú Unibanco;valor de mercado (cotação de fechamento da ITUB4), participação direta e indireta;2026-09-30;;183.118;ra;31;
+2026-09-30;2;investida;aegea;Aegea;ordinárias pelo preço de R$ 55,29 por ação dos aumentos de capital de 2026 (R$ 5.411 mi) e preferenciais pelo valor contábil (R$ 822 mi);2026-09-30;;6.233;ra;31;valor estimado pela Itaúsa, não é cotação
+2026-09-30;3;investida;motiva;Motiva;valor de mercado (cotação de fechamento da MOTV3);2026-09-30;;3.495;ra;31;
+2026-09-30;4;investida;alpargatas;Alpargatas;valor de mercado (cotação de fechamento da ALPA4);2026-09-30;;2.949;ra;31;
+2026-09-30;5;investida;copa-energia;Copa Energia;valor contábil do investimento;2026-09-30;;1.993;ra;31;sem cotação, a Itaúsa usa o valor contábil
+2026-09-30;6;investida;dexco;Dexco;valor de mercado (cotação de fechamento da DXCO3);2026-09-30;;1.991;ra;31;
+2026-09-30;7;investida;nts;NTS;valor justo contabilizado;2026-09-30;;1.550;ra;31;
+2026-09-30;8;ajuste;;Outros ativos e passivos;balanço individual da Itaúsa;2026-09-30;;(2.104);ra;31;não é uma investida nem sinônimo de dívida financeira líquida
+2026-09-30;9;valor-liquido-publicado;;Valor de mercado do portfólio (NAV);publicado;2026-09-30;;199.225;ra;22;
+2026-09-30;10;valor-mercado-holding;;Valor de mercado da Itaúsa;cotação de fechamento da ITSA4;2026-09-30;;163.627;ra;22;
+2026-09-30;11;desconto-publicado;;Desconto de holding;publicado;2026-09-30;;17,9;ra;22;percentual com uma casa, como impresso
+2026-10-30;1;investida;itau-unibanco;Itaú Unibanco;valor de mercado (cotação de 30/10);2026-10-30;37,5;160.001;quadro;;
+2026-10-30;2;investida;aegea;Aegea;ordinárias estimadas pelo aumento de capital de 2026 (R$ 5.411 mi) e preferenciais pelo valor contábil de setembro (R$ 822 mi);2026-09-30;14,0;6.233;quadro;;valor estimado pela Itaúsa, não é cotação
+2026-10-30;3;investida;motiva;Motiva;valor de mercado (cotação de 30/10);2026-10-30;10,4;2.921;quadro;;
+2026-10-30;4;investida;alpargatas;Alpargatas;valor de mercado (cotação de 30/10);2026-10-30;30,6;2.574;quadro;;
+2026-10-30;5;investida;copa-energia;Copa Energia;valor contábil de setembro;2026-09-30;48,9;1.993;quadro;;sem cotação, a Itaúsa usa o valor contábil
+2026-10-30;6;investida;dexco;Dexco;valor de mercado (cotação de 30/10);2026-10-30;37,7;1.566;quadro;;
+2026-10-30;7;investida;nts;NTS;valor justo contabilizado em setembro;2026-09-30;8,5;1.550;quadro;;
+2026-10-30;8;ajuste;;Demais ativos e passivos líquidos;balanço individual de setembro;2026-09-30;;(2.104);quadro;;não é uma investida nem sinônimo de dívida financeira líquida
+2026-10-30;9;valor-liquido-publicado;;Valor líquido do portfólio;publicado;2026-10-30;;174.734;quadro;;
+2026-10-30;10;valor-mercado-holding;;Valor de mercado da Itaúsa;cotação de 30/10;2026-10-30;;139.532;quadro;;
+2026-10-30;11;desconto-publicado;;Diferença percentual de preço;publicado;2026-10-30;;(20,1);quadro;;a fonte imprime −20,1% como diferença de preço, e aqui o desconto é positivo por convenção
