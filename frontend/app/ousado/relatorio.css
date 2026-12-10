@@ -140,8 +140,8 @@
 [data-direcao="z"] tfoot :is(td,th){background:none;border-top:1px solid var(--cor-texto)}
 .z-quebra :is(td,th){white-space:normal}
 /* Tabela de devedores: 13 px como a tabela de carteira do relatório; só situação, setor, garantia e taxa quebram linha, para a
-   tabela caber na coluna de texto a 1366 px sem esconder colunas. No celular a tabela rola de lado e nada quebra,
-   para as linhas terem a mesma altura. */
+   tabela caber na coluna de texto a 1366 px sem esconder colunas. Entre 560 e 759 px a tabela rola de lado e nada
+   quebra, para as linhas terem a mesma altura; abaixo disso vira blocos (relatorio-tabela-celular.css). */
 .z-tabela-devedores table{font-size:var(--tam-13)}
 .z-tabela-devedores :is(td,th){white-space:nowrap}
 @media(min-width:760px){.z-tabela-devedores td.z-setor{white-space:normal;min-width:7rem}}
@@ -232,7 +232,8 @@ a.zs:hover,a.zs:focus-visible{text-decoration:underline}
   .z-pares dd small{font-size:11px}
   #informacoes .z-canto{display:none}
   .z-corrido span:first-child{white-space:nowrap}
-  /* Situação de crédito da ficha: no celular a tabela rola de lado em vez de espremer quatro colunas em 343 px. */
+  /* Situação de crédito da ficha: até 759 px a tabela rola de lado em vez de espremer quatro colunas; abaixo de 560 px
+     vira blocos (relatorio-tabela-celular.css). */
   .z-quebra table{min-width:48rem}
   .z-quebra td:last-child{min-width:15rem}
   .z-numeros>div{padding:0 var(--esp-3)}

@@ -1,0 +1,53 @@
+/* Direção Z no celular (até 559 px): a tabela de devedores e a de situação de crédito deixam de rolar de lado. Cada
+   linha vira um bloco impresso: devedor na primeira linha; % do PL, barra e valor na segunda, com largura fixa para os
+   números ficarem um embaixo do outro; situação; e o resto em texto corrido com rótulo pequeno. Continua <table> (com
+   role explícito no JSX), sem caixa: só o filete entre os blocos. Acima de 560 px nada muda. */
+@media(max-width:559px){
+  :is(.z-tabela-devedores,.z-quebra) .table-wrap{overflow:visible}
+  :is(.z-tabela-devedores,.z-quebra) :is(table,thead,tbody){display:block}
+  .z-quebra table{min-width:0}
+  :is(.z-tabela-devedores,.z-quebra) tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--esp-3);position:relative;
+    padding:var(--esp-2) 0;border-bottom:1px solid var(--cor-filete-leve)}
+  :is(.z-tabela-devedores,.z-quebra) tbody tr:last-child{border-bottom-color:var(--cor-filete)}
+  /* !important: as regras de Z para a última linha e a linha par são mais específicas e desenham filete por célula. */
+  [data-direcao="z"] :is(.z-tabela-devedores,.z-quebra) :is(th,td){display:block;padding:0;border:0!important;white-space:normal;min-width:0;background:none!important}
+
+  /* Devedores. Colunas: 1 Nº, 2 devedor, 3 % do PL, 4 barra, 5 valor, 6 situação, 7 setor, 8 UF, 9 garantia,
+     10 tipo, 11 taxa (as duas últimas só fora da home). */
+  .z-tabela-devedores tr{padding-left:2rem;row-gap:var(--esp-1)}
+  /* Nome e % do PL são links um sobre o outro: com 6 px entre eles, os círculos de 24 px de toque não se tocam
+     (WCAG 2.5.8) sem esticar a linha a 24 px, e a primeira barra fica na primeira tela do celular. */
+  .z-tabela-devedores tbody tr{padding-top:var(--esp-1);row-gap:6px}
+  .z-tabela-devedores td.numero a{min-height:0;line-height:inherit}
+  .z-tabela-devedores thead tr{background:var(--z-faixa);padding-block:3px}
+  .z-tabela-devedores .fixa-n{position:absolute;left:0;top:var(--esp-1);width:1.5rem}
+  .z-tabela-devedores .fixa{position:static;box-shadow:none;flex:1 0 100%}
+  .z-tabela-devedores :is(th,td):nth-child(3){flex:0 0 3.5rem}
+  /* A barra ocupa o resto da linha já na base do flex: setor e UF nunca sobem para a linha dos números. */
+  .z-tabela-devedores .z-col-barra{flex:1 1 calc(100% - 8.75rem - 2 * var(--esp-3));width:auto;min-width:3rem;align-self:center}
+  .z-tabela-devedores :is(th,td):nth-child(5){flex:0 0 5.25rem}
+  .z-tabela-devedores .zb{margin-top:0}
+  .z-tabela-devedores .z-sit{flex:1 0 100%;min-width:0}
+  /* Sem selo, o traço só gastaria uma linha: fica para o leitor de tela. */
+  .z-tabela-devedores .z-sit:has(>.z-traco){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .z-tabela-devedores td:nth-child(n+7){font-size:var(--tam-12);color:var(--cor-texto-2)}
+  .z-tabela-devedores td:nth-child(n+7)::before{color:var(--cor-texto-2);font-weight:500;margin-right:.35em}
+  .z-tabela-devedores td:nth-child(7)::before{content:"Setor" / ""}
+  .z-tabela-devedores td:nth-child(8)::before{content:"UF" / ""}
+  .z-tabela-devedores td:nth-child(9)::before{content:"Garantia" / ""}
+  .z-tabela-devedores td:nth-child(10)::before{content:"Tipo" / ""}
+  .z-tabela-devedores td:nth-child(11)::before{content:"Taxa" / ""}
+  /* Na faixa do cabeçalho ficam as colunas alinhadas e, em /devedores, os títulos que ordenam (no mesmo lugar do
+     bloco: devedor em cima, setor e UF embaixo). Os outros têm rótulo na própria linha e seguem lidos. */
+  .z-tabela-devedores thead th:is(:nth-child(-n+2),:nth-child(n+6)):not(:has(a),[aria-sort]){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+  /* Situação de crédito: registro e situação na primeira linha, o texto do documento embaixo e o documento por último. */
+  .z-quebra thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .z-quebra tbody tr:first-child{border-top:1px solid var(--cor-texto)}
+  .z-quebra th{flex:0 0 6.5rem}
+  .z-quebra td:nth-child(2){flex:1 1 10rem}
+  .z-quebra td:nth-child(n+3){flex:1 0 100%;margin-top:var(--esp-1)}
+  .z-quebra td:last-child{min-width:0;font-size:var(--tam-13);color:var(--cor-texto-2)}
+  .z-quebra td:last-child::before{content:"Documento" / "";font-weight:500;margin-right:.35em}
+  .z-quebra td:nth-child(3):empty{display:none}
+}

@@ -94,26 +94,26 @@ export function TabelaZ({ exposicao, livro, selos, limite, rotulo, ordenacao, re
   const escala = Math.max(1, Math.ceil(Math.max(0, ...porValor.map(d => d.percentualPl).filter(Number.isFinite))));
   const comp = competencia(exposicao.competencia);
   const Cab = ({ o, children, className }) => {
-    if (!ordenacao || !ORDENS[o]) return <th scope="col" className={className}>{children}</th>;
+    if (!ordenacao || !ORDENS[o]) return <th scope="col" role="columnheader" className={className}>{children}</th>;
     const ativa = ordem === o;
-    return <th scope="col" className={className} aria-sort={ativa ? (o === 'pl' ? 'descending' : 'ascending') : undefined}>
+    return <th scope="col" role="columnheader" className={className} aria-sort={ativa ? (o === 'pl' ? 'descending' : 'ascending') : undefined}>
       {ativa ? <>{children} <span aria-hidden="true">▾</span></> : <a href={ordenacao.href(o)}>{children}<span className="so-leitor">: ordenar por esta coluna</span></a>}</th>;
   };
-  return <div className="z-tabela-devedores"><TabelaDados rotulo={rotulo}>
+  return <div className="z-tabela-devedores"><TabelaDados rotulo={rotulo} papeis>
     <caption className="so-leitor">{rotulo}, Relatório Gerencial {comp}{ordem !== 'pl' ? ', em ordem de ' + ORDENS[ordem].rotulo : ''}</caption>
-    <thead><tr>
-      <th scope="col" className="numero fixa-n">Nº</th>
+    <thead role="rowgroup"><tr role="row">
+      <th scope="col" role="columnheader" className="numero fixa-n">Nº</th>
       <Cab o="nome" className="fixa">Devedor</Cab>
       <Cab o="pl" className="numero">% do PL</Cab>
-      <th scope="col" className="z-col-barra"><span className="so-leitor">Barra de </span>0 a {escala}%</th>
-      <ColunaNumero titulo="Valor" unidade="R$ mi" />
-      <th scope="col">Situação</th>
+      <th scope="col" role="columnheader" className="z-col-barra"><span className="so-leitor">Barra de </span>0 a {escala}%</th>
+      <ColunaNumero titulo="Valor" unidade="R$ mi" role="columnheader" />
+      <th scope="col" role="columnheader">Situação</th>
       <Cab o="setor">Setor</Cab>
       <Cab o="uf">UF</Cab>
-      <th scope="col">Garantia</th>
-      {!resumida && <><th scope="col">Tipo</th><th scope="col">Taxa</th></>}
+      <th scope="col" role="columnheader">Garantia</th>
+      {!resumida && <><th scope="col" role="columnheader">Tipo</th><th scope="col" role="columnheader">Taxa</th></>}
     </tr></thead>
-    <tbody>{lista.map(d => {
+    <tbody role="rowgroup">{lista.map(d => {
       const origem = d.linhas?.[0]?.origem;
       const href = linkPagina(origem);
       const e = extras.get(d.chave);
@@ -121,23 +121,23 @@ export function TabelaZ({ exposicao, livro, selos, limite, rotulo, ordenacao, re
       const meus = selos?.get(d.chave) ?? [];
       const temPl = Number.isFinite(d.percentualPl);
       const w = temPl ? Math.min(100, (d.percentualPl / escala) * 100) : 0;
-      return <tr key={d.chave} className={meus.some(s => s.nivel !== 'registro') ? 'z-atencao' : undefined}>
-        <td className="numero fixa-n">{posicao.get(d.chave)}</td>
-        <th scope="row" className="fixa"><a href={'/devedor/' + d.chave}>{d.nome}</a></th>
-        <td className="numero">{temPl ? <Q href={href} rotulo={`${pontos(d.percentualPl)} do PL: abrir o Relatório Gerencial ${comp} na página ${origem?.pagina}`}>{pontos(d.percentualPl)}</Q>
+      return <tr key={d.chave} role="row" className={meus.some(s => s.nivel !== 'registro') ? 'z-atencao' : undefined}>
+        <td role="cell" className="numero fixa-n">{posicao.get(d.chave)}</td>
+        <th scope="row" role="rowheader" className="fixa"><a href={'/devedor/' + d.chave}>{d.nome}</a></th>
+        <td role="cell" className="numero">{temPl ? <Q href={href} rotulo={`${pontos(d.percentualPl)} do PL: abrir o Relatório Gerencial ${comp} na página ${origem?.pagina}`}>{pontos(d.percentualPl)}</Q>
           : <span className="num-ausente">Não informado</span>}</td>
-        <td className="z-col-barra">{temPl && <svg className="zb" role="img" viewBox="0 0 100 8" preserveAspectRatio="none"
+        <td role="cell" className="z-col-barra">{temPl && <svg className="zb" role="img" viewBox="0 0 100 8" preserveAspectRatio="none"
           aria-label={`Barra: ${pontos(d.percentualPl)} do PL${fraca ? ', ligação à CDA de confiança ' + (e.confianca === 'MEDIA' ? 'média' : 'baixa') : ''}`}>
           <rect width="100" height="8" className="zb-trilho" />
           <rect width={w.toFixed(2)} height="8" className={fraca ? 'zb-fraca' : 'zb-barra'} />
         </svg>}</td>
-        <td className="numero">{Number.isFinite(d.valorMilhoes) ? d.valorMilhoes.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : 'Não informado'}</td>
-        <td className="z-sit">{meus.length ? meus.map(s => <SeloZ key={s.texto + s.quando} s={s} />)
+        <td role="cell" className="numero">{Number.isFinite(d.valorMilhoes) ? d.valorMilhoes.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : 'Não informado'}</td>
+        <td role="cell" className="z-sit">{meus.length ? meus.map(s => <SeloZ key={s.texto + s.quando} s={s} />)
           : e?.divergencia ? <span className="zs zs-registro">Divergência: {e.divergencia}</span> : <span className="z-traco">–</span>}</td>
-        <td className="z-setor">{d.setores?.join(' · ') || 'Não informado'}</td>
-        <td className={d.regioes?.length ? undefined : 'num-ausente'}>{ufDe(d)}</td>
-        <td className="z-setor">{d.garantias?.join(' · ') || 'Não informada'}</td>
-        {!resumida && <><td>{d.instrumentos?.join(' · ') || 'Não informado'}</td><td className="z-setor">{taxaDe(d)}</td></>}
+        <td role="cell" className="z-setor">{d.setores?.join(' · ') || 'Não informado'}</td>
+        <td role="cell" className={d.regioes?.length ? undefined : 'num-ausente'}>{ufDe(d)}</td>
+        <td role="cell" className="z-setor">{d.garantias?.join(' · ') || 'Não informada'}</td>
+        {!resumida && <><td role="cell">{d.instrumentos?.join(' · ') || 'Não informado'}</td><td role="cell" className="z-setor">{taxaDe(d)}</td></>}
       </tr>;
     })}</tbody>
   </TabelaDados></div>;
