@@ -1,0 +1,129 @@
+{
+  "descricao": "Camada funda Itaúsa: a holding e cada sociedade em que ela declara participação no FRE mais recente. Só as que têm registro ativo de companhia aberta na CVM têm demonstrações nos dados abertos; as outras ficam como lacuna declarada, com o motivo. Ver docs/itausa-demonstracoes.md.",
+  "fre": {
+    "formulario": "FRE",
+    "documento": 159348,
+    "versao": 2,
+    "dataReferencia": "2026-12-31",
+    "entregaEm": "2026-07-03",
+    "arquivo": "fre_cia_aberta_participacao_sociedade_2026.csv",
+    "fonteUrl": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_2026.zip",
+    "sha256": "7341c6db7d973fe4fc626f4695351d2487001a0961869f44bf17a26ffb1a8431",
+    "url": "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
+  },
+  "cadastro": {
+    "arquivo": "cad_cia_aberta.csv",
+    "fonteUrl": "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv",
+    "sha256": "0aa3e3ee51068406686160681762de63421d304ae53bfb7e985ac0044f14de80"
+  },
+  "entidades": [
+    {
+      "cnpj": "61532644000115",
+      "nome": "Itaúsa S.A.",
+      "papel": "HOLDING",
+      "participacaoFre": null,
+      "codigoCvm": "7617",
+      "registroCvm": "Categoria A, ativo; bolsa e balcão organizado",
+      "lacuna": null
+    },
+    {
+      "cnpj": "60872504000123",
+      "nome": "Itaú Unibanco Holding S.A.",
+      "papel": "INVESTIDA",
+      "participacaoFre": "37.52",
+      "codigoCvm": "19348",
+      "registroCvm": "Categoria A, ativo; bolsa",
+      "lacuna": null
+    },
+    {
+      "cnpj": "08827501000158",
+      "nome": "Aegea Saneamento e Participações S.A.",
+      "papel": "INVESTIDA",
+      "participacaoFre": "13.27",
+      "codigoCvm": "23396",
+      "registroCvm": "Categoria A, ativo; balcão organizado (fora do universo de bolsa)",
+      "lacuna": null
+    },
+    {
+      "cnpj": "02846056000197",
+      "nome": "Motiva Infraestrutura de Mobilidade S.A.",
+      "papel": "INVESTIDA",
+      "participacaoFre": "10.38",
+      "codigoCvm": "18821",
+      "registroCvm": "Categoria A, ativo; bolsa",
+      "lacuna": null
+    },
+    {
+      "cnpj": "61079117000105",
+      "nome": "Alpargatas S.A.",
+      "papel": "INVESTIDA",
+      "participacaoFre": "30.16",
+      "codigoCvm": "10456",
+      "registroCvm": "Categoria A, ativo; bolsa e balcão organizado",
+      "lacuna": null
+    },
+    {
+      "cnpj": "97837181000147",
+      "nome": "Dexco S.A.",
+      "papel": "INVESTIDA",
+      "participacaoFre": "37.75",
+      "codigoCvm": "21091",
+      "registroCvm": "Categoria A, ativo; bolsa e balcão organizado",
+      "lacuna": null
+    },
+    {
+      "cnpj": "04992714000184",
+      "nome": "Nova Transportadora do Sudeste S.A. - NTS",
+      "papel": "INVESTIDA",
+      "participacaoFre": "8.50",
+      "codigoCvm": "24708",
+      "registroCvm": "Categoria B, ativo; balcão organizado (fora do universo de bolsa)",
+      "lacuna": null
+    },
+    {
+      "cnpj": "03237583000167",
+      "nome": "Copa Energia S.A.",
+      "papel": "INVESTIDA",
+      "participacaoFre": "48.93",
+      "codigoCvm": null,
+      "registroCvm": null,
+      "lacuna": "Sem registro de companhia aberta na CVM: o CNPJ não está no cadastro de companhias abertas nem nos índices da DFP (2021 a 2025) e do ITR (2021 a 2026). O balanço anual que a empresa publica entra como fonte de empresa, com página, em fase própria (I8 do roteiro)."
+    },
+    {
+      "cnpj": "04676564000108",
+      "nome": "IUPAR - Itaú Unibanco Participações S.A.",
+      "papel": "INVESTIDA",
+      "participacaoFre": "66.53",
+      "codigoCvm": null,
+      "registroCvm": null,
+      "lacuna": "O CNPJ não está no cadastro de companhias abertas da CVM nem nos índices da DFP (2021 a 2025) e do ITR (2021 a 2026): não há demonstrações da IUPAR nos dados abertos. É o veículo de controle do Itaú Unibanco, cujas demonstrações estão nesta camada."
+    },
+    {
+      "cnpj": "50875903000194",
+      "nome": "Águas do Rio Investimentos S.A.",
+      "papel": "INVESTIDA",
+      "participacaoFre": "2.56",
+      "codigoCvm": null,
+      "registroCvm": null,
+      "lacuna": "O CNPJ não está no cadastro de companhias abertas da CVM nem nos índices da DFP (2021 a 2025) e do ITR (2021 a 2026): não há demonstrações nos dados abertos."
+    },
+    {
+      "cnpj": "54526082000131",
+      "nome": "Itautec S.A. - Grupo Itautec",
+      "papel": "INVESTIDA",
+      "participacaoFre": "100.00",
+      "codigoCvm": "12530",
+      "registroCvm": "Registro cancelado em 15/08/2019 (cancelamento voluntário)",
+      "lacuna": "Registro de companhia aberta cancelado em 15/08/2019: o CNPJ não está nos índices da DFP (2021 a 2025) e do ITR (2021 a 2026)."
+    },
+    {
+      "cnpj": null,
+      "nome": "ITH Zux Cayman Company Limited",
+      "papel": "INVESTIDA",
+      "participacaoFre": "100.00",
+      "codigoCvm": null,
+      "registroCvm": null,
+      "lacuna": "Sociedade no exterior, sem CNPJ (o FRE informa 00000000000000) e sem registro na CVM."
+    }
+  ]
+}
