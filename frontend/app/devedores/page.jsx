@@ -1,6 +1,6 @@
 // Todos os devedores de um Relatório Gerencial, com a origem de cada linha. A home mostra os 10 maiores e liga para
 // cá: assim o HTML da home fica leve no celular e a lista inteira continua a um clique.
-import Devedores from '../devedores';
+import Devedores from '../devedores.jsx';
 import Moldura, { ultimaColeta } from '../moldura';
 import { competencia } from '../componentes/formato.mjs';
 import { carregarDevedores, montarSparklines } from '../carga.mjs';

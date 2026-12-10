@@ -2,12 +2,17 @@ import Moldura from '../moldura';
 import Aviso from '../componentes/Aviso';
 import TabelaDados from '../componentes/TabelaDados';
 import { carregarExposicao } from '../carga.mjs';
+import { carregarFatoresCredito, carregarMatrizCredito } from '../fatores-credito.mjs';
+import { MatrizCredito } from './FatoresCredito.jsx';
 import { competencia, emissores, linkPagina, milhoes, pontos } from '../devedores.mjs';
 import { metadados } from '../metadados.mjs';
 import { baseDosCasos, casos, fonteDaPosicao, linhasDoPainel, relatorios, situacoes } from '../risco.mjs';
 import estilos from './painel.module.css';
 import Cenarios from './Cenarios';
 import Agenda from './Agenda';
+import PilotoCredito from './PilotoCredito';
+import { carregarPilotoCredito } from '../piloto-credito.mjs';
+import { hojeEmBrasilia } from '../risco-agenda.mjs';
 
 export const dynamic = 'force-dynamic';
 export const metadata = metadados({
@@ -17,11 +22,14 @@ export const metadata = metadados({
 });
 
 export default async function PainelDeCredito() {
-  const { exposicao } = await carregarExposicao();
+  const corte = hojeEmBrasilia();
+  const [{ exposicao }, fatores, matriz, piloto] = await Promise.all([
+    carregarExposicao(), carregarFatoresCredito(), carregarMatrizCredito(), carregarPilotoCredito(corte),
+  ]);
   const linhas = linhasDoPainel(exposicao);
   const fonteOutubro = linkPagina({ documentoId: relatorios[baseDosCasos], pagina: 4 });
   const fonteSetembro = linkPagina({ documentoId: relatorios['2026-09'], pagina: 4 });
-  return <Moldura secoes={[['#casos-credito', 'Casos em acompanhamento'], ['#carteira-credito', 'Exposição'], ['#cenarios', 'Choques externos'], ['#agenda-credito', 'Agenda de crédito'], ['#proximos-sinais', 'Próximos sinais']]}>
+  return <Moldura pagina="risco" secoes={[['#piloto-credito', 'Três casos'], ['#casos-credito', 'Casos em acompanhamento'], ['#carteira-credito', 'Exposição'], ['#fatores-devedores', 'Fatores e devedores'], ['#cenarios', 'Choques externos'], ['#agenda-credito', 'Agenda de crédito'], ['#proximos-sinais', 'Próximos sinais']]}>
     <div className="produto">
       <p className="tipo">RURA11 · monitoramento de crédito</p>
       <h1>Painel de crédito</h1>
@@ -33,6 +41,7 @@ export default async function PainelDeCredito() {
         CRI (certificado de recebíveis imobiliários) e CPR (cédula de produto rural). Há também um CDCA (certificado de
         direitos creditórios do agronegócio).</p>
     </div>
+    <PilotoCredito casos={piloto} corte={corte} />
     <section className="secao" id="casos-credito" aria-labelledby="titulo-casos">
       <h2 id="titulo-casos">Casos em acompanhamento</h2>
       <p>Última carta analisada neste painel: <a href={fonteOutubro}>outubro de 2026, p. 4</a>. Provisão é uma estimativa
@@ -83,7 +92,8 @@ export default async function PainelDeCredito() {
         </TabelaDados>
       </> : <Aviso>O relatório da carteira não está disponível nesta conexão. Os cartões acima continuam com a data e a fonte próprias; eles não substituem a carteira.</Aviso>}
     </section>
-    <Cenarios />
+    <MatrizCredito matriz={matriz} />
+    <Cenarios fatores={fatores} />
     <Agenda />
     <section className="secao" id="proximos-sinais" aria-labelledby="titulo-sinais">
       <h2 id="titulo-sinais">O que observar nos próximos meses</h2>

@@ -4,14 +4,14 @@
 // DF de junho, com as duas fontes e as duas datas separadas (app/abertura.mjs). Depois, as perguntas do briefing: quem deve, quanto está
 // com os maiores, como o PL se divide, o que mudou, onde as fontes divergem e de onde vem cada número; a faixa do
 // Informe Mensal fica no bloco do patrimônio. Por fim, "Sua posição".
-import Devedores, { GraficoDosMaiores } from './devedores';
+import Devedores, { GraficoDosMaiores } from './devedores.jsx';
 import Divergencias from './divergencias';
 import Moldura, { ultimaColeta } from './moldura';
 import Aviso from './componentes/Aviso';
 import BotaoLista from './componentes/BotaoLista';
 import LinhaDeFonte from './componentes/LinhaDeFonte';
 import { competencia } from './componentes/formato.mjs';
-import Posicao from './posicao';
+import Posicao from './posicao.jsx';
 import { ComoOPlSeDivide, Concentracao, DeOndeVem, OQueMudouSecao, ResumoHistorico } from './perguntas';
 import { consultar } from './api.mjs';
 import { mes } from './dados.mjs';
@@ -94,6 +94,7 @@ export default async function Fundo({ searchParams }) {
         ? 'A análise do topo vem da exposição por devedor, servida pela API do projeto, que não está configurada aqui. Nenhum número foi estimado.'
         : devedores.estado === 'ausente' ? 'Não há Relatório Gerencial aceito para analisar. Nenhum valor foi estimado.'
           : 'Não foi possível consultar a exposição por devedor agora. Nenhuma amostra foi usada no lugar.'}</Aviso>}
+      <p className="mais"><a href="/risco#piloto-credito">Painel de crédito: o que acompanhar</a></p>
       <p className="legenda aviso-legal">Não é recomendação de investimento nem avaliação de crédito. O site mostra o que os
         documentos oficiais declaram, com a fonte; não dá nota de risco e não mostra preço de bolsa.</p>
     </section>

@@ -79,7 +79,7 @@ export function ComoOPlSeDivide({ estado, lt }) {
         {r.indiretaParaNoEmissor ? ', tudo pela carteira direta' : ''}. O resto fica no emissor declarado (quem a CDA aponta como emissor), em caixa e títulos
         sem devedor, ou não pôde ser aberto.{r.indiretaParaNoEmissor && <> A parte indireta
         {r.percentualAteEmissor !== null ? ' (' + pct1.format(r.percentualAteEmissor) + '% do PL)' : ''} para no emissor porque
-        nenhum Fiagro investido publica Relatório Gerencial, o único documento que nomeia o devedor.</>}</p>
+        os documentos analisados não identificam o devedor final das posições indiretas.</>}</p>
       <DecomposicaoPl competencias={[item]} painelB={false} titulo={`Como o PL se divide em ${competencia(item.competencia)}`}
         fonte={<>
           <LinhaDeFonte documento="CDA do RURA11" url={linkDocumento(lt.documentoCdaRaiz)} id={lt.documentoCdaRaiz}

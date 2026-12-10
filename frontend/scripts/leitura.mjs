@@ -127,7 +127,7 @@ async function home(pagina, tela, largura, altura, movel) {
   if (m.largura > largura) falhar(`/ (${tela}): a página rola na horizontal (${m.largura} px)`);
   if (movel && m.cabecalho > 64) falhar(`/ (${tela}): cabeçalho de ${m.cabecalho} px, acima de 64 px`);
   if (!movel && m.cabecalho > 48) falhar(`/ (${tela}): cabeçalho de ${m.cabecalho} px: a navegação não está numa linha só`);
-  const paineis = movel ? [['.menu-celular', 9], ['.nesta-pagina-celular', secoes]] : [['.menu-mais', 4]];
+  const paineis = movel ? [['.menu-celular', 10], ['.nesta-pagina-celular', secoes]] : [['.menu-mais', 5]];
   for (const [seletor, links] of paineis) for (const p of await conferirPainel(pagina, seletor, links)) falhar(`/ (${tela}): ${p}`);
   if (!movel) {
     // índice lateral: à vista, logo abaixo da faixa, com a seção em leitura marcada depois de rolar até ela

@@ -19,7 +19,7 @@ export const PAGINAS = Object.freeze({
   pt: {
     principais: [['ficha', '/', 'Ficha', ' do RURA11'], ['devedores', '/devedores', 'Devedores'],
       ['carteira', '/carteira', 'Carteira'], ['companhias', '/companhias', 'Companhias']],
-    mais: [['divergencias', '/divergencias', 'Divergências'], ['lookthrough', '/lookthrough', 'Look-through'],
+    mais: [['risco', '/risco', 'Painel de crédito'], ['divergencias', '/divergencias', 'Divergências'], ['lookthrough', '/lookthrough', 'Look-through'],
       ['comparador', '/comparador', 'Comparador'], ['sobre', '/sobre', 'Sobre']],
     lista: ['minha-lista', '/minha-lista', 'Minha lista'],
   },

@@ -1,12 +1,11 @@
 import TabelaDados from '../componentes/TabelaDados';
 import { competencia, milhoes, pontos } from '../devedores.mjs';
 import { baseDosCasos } from '../risco.mjs';
-import { cenarios, mercado, posicoesDoCenario, variacao } from '../risco-cenarios.mjs';
+import { cenarios, posicoesDoCenario } from '../risco-cenarios.mjs';
+import { Referencias } from './FatoresCredito.jsx';
 import { ConcentracaoCenario } from './ConcentracaoCenario.mjs';
 
-const numero = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-export default function Cenarios() {
+export default function Cenarios({ fatores }) {
   const porCenario = cenarios.map(c => [c, posicoesDoCenario(c)]);
   // Uma escala para todos os quadros: a mesma barra vale o mesmo % do PL em qualquer cenário.
   const maximo = Math.max(...porCenario.flatMap(([, ps]) => ps.map(p => p.pl)));
@@ -16,21 +15,7 @@ export default function Cenarios() {
       valor no fundo. A concentração (% do PL) mede o impacto potencial no fundo, não a chance de atraso. É um
       cruzamento qualitativo, não uma correlação estatística, previsão de perda ou probabilidade de inadimplência.
       Uma posição pode estar em mais de um cenário; não some os quadros.</p>
-    <details>
-      <summary>Referências de mercado mais recentes neste recorte</summary>
-      <p><a href={mercado.fonte}>Pink Sheet publicada em {mercado.publicacao}</a> (Banco Mundial,
-        licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>). Médias internacionais,
-        não preços pagos pelos devedores.</p>
-      <TabelaDados rotulo="Preços internacionais" densa>
-        <thead><tr><th scope="col">Referência</th><th scope="col">{mercado.anterior}</th>
-          <th scope="col">{mercado.recente}</th><th scope="col">Variação mensal</th></tr></thead>
-        <tbody>{mercado.series.map(s => <tr key={s.nome}>
-          <th scope="row"><a href={mercado.fonte + '#page=' + s.pagina}>{s.nome}</a> ({s.unidade})<small>{s.especificacao} · p. {s.pagina}</small></th>
-          <td>{numero.format(s.anterior)}</td>
-          <td>{numero.format(s.recente)}</td><td>{numero.format(variacao(s.anterior, s.recente))}%</td>
-        </tr>)}</tbody>
-      </TabelaDados>
-    </details>
+    <Referencias fatores={fatores} />
     {porCenario.map(([c, posicoes]) => <section key={c.id} aria-labelledby={'cenario-' + c.id}>
       <h3 id={'cenario-' + c.id}>{c.titulo}</h3>
       <p>{c.tese} {c.fontes.map(([titulo, url], i) => <span key={url}>{i > 0 ? ' · ' : ''}<a href={url}>{titulo}</a></span>)}</p>

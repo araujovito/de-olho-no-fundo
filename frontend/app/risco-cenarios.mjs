@@ -11,25 +11,6 @@ const fontes = {
   fertz: 'https://fertz.com.br/',
 };
 
-// TODO (docs/matriz-exposicao.md, Lacunas): os valores abaixo foram digitados da Pink Sheet em PDF. /api/fatores já
-// serve pink-ureia e pink-dap (e o Brent em pink-brent) com o documento e a licença; trocar pede uma amostra de
-// /api/fatores em scripts/amostras, carregar em /risco e refazer risco-cenarios.test.mjs, que hoje confere estes números.
-export const mercado = {
-  publicacao: '02/12/2026',
-  anterior: '10/2026',
-  recente: '11/2026',
-  fonte: fontes.insumos,
-  series: [
-    // Especificação e página como na Pink Sheet: o petróleo está na p. 1, os fertilizantes na p. 2.
-    { nome: 'Ureia', especificacao: 'Europa Oriental, spot f.o.b. Oriente Médio', unidade: 'US$/t', anterior: 420.0, recente: 414.4, pagina: 2 },
-    { nome: 'DAP (fosfato diamônico)', especificacao: 'spot f.o.b. Golfo dos EUA', unidade: 'US$/t', anterior: 803.1, recente: 779.8, pagina: 2 },
-    { nome: 'Brent', especificacao: 'petróleo do Reino Unido, 38° API', unidade: 'US$/barril', anterior: 125.0, recente: 95.3, pagina: 1 },
-  ],
-};
-
-export const variacao = (anterior, atual) =>
-  Number.isFinite(anterior) && anterior > 0 && Number.isFinite(atual) ? (atual / anterior - 1) * 100 : null;
-
 // Posições do fundo, não dívida total. Nomes/atividade/UF/valor da carta, não sede ou localização do lastro.
 const posicoes = {
   lermen: ['Lermen', 'Algodão e grãos', 'MT', 47.1, 2.9],
