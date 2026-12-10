@@ -66,7 +66,7 @@ export function MatrizCredito({ matriz, titulo = 'Fatores externos e devedores',
     {matriz ? <>
       <p>{matriz.total} posições no inventário de {competencia(matriz.competencia)}. As maiores estão ordenadas pelo valor
         aplicado pelo fundo, não pelo risco. Uma posição pode aparecer em vários fatores.</p>
-      <Blocos z={z} classe="z-matriz"><TabelaDados rotulo="Vínculos documentados por fator" densa papeis={z}>
+      <Blocos z={z} classe="z-risco-matriz"><TabelaDados rotulo="Vínculos documentados por fator" densa papeis={z}>
         <thead {...p('rowgroup')}><tr {...p('row')}><th scope="col" {...p('columnheader')}>Fator</th><th scope="col" {...p('columnheader')}>Com vínculo</th>
           <th scope="col" {...p('columnheader')}>Sem vínculo pela regra</th><th scope="col" {...p('columnheader')}>Não dá para saber</th>
           <th scope="col" {...p('columnheader')}>Até três maiores posições com vínculo</th></tr></thead>

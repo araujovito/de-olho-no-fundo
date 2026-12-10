@@ -87,3 +87,13 @@
   /* Tabela do gráfico ("Ver os números em tabela"): o texto quebra linha (a situação é a coluna longa) e a tabela cabe sem rolar. */
   .z-devedor-tempo .gf-tab :is(td,th){white-space:normal}
 }
+
+/* Origem preenchida (a amostra do Hohl passou a ter página e posição de cada mês): o recuo à esquerda entra nos 100%
+   da célula, e o hash e o link do painel quebram em vez de alargar a linha. */
+@media(max-width:559px){
+  .z-devedor-meses td:nth-child(5){box-sizing:border-box;min-width:0}
+  .z-devedor-meses td:nth-child(5) .origem{max-width:100%;overflow-wrap:anywhere}
+  /* "No primeiro relatório lido" não cabia ao lado dos números e passava da borda: a situação quebra. */
+  .z-devedor-meses td:nth-child(4),.z-devedor-meses td:nth-child(4) .selo{white-space:normal;min-width:0}
+  .z-devedor-meses td:nth-child(4) .selo{display:inline} /* em inline-block a linha alinhava pela última linha do selo */
+}

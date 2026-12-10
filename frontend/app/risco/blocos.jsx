@@ -5,4 +5,4 @@
 export const papel = z => nome => (z ? { role: nome } : {});
 
 /** Envolve a tabela na classe que o CSS do celular procura; fora de Z devolve a tabela como está. */
-export const Blocos = ({ z, classe, children }) => (z ? <div className={'z-blocos ' + classe}>{children}</div> : children);
+export const Blocos = ({ z, classe, children }) => (z ? <div className={'z-risco-blocos ' + classe}>{children}</div> : children);
