@@ -315,6 +315,24 @@ Feita pelo Run Command do SSM, nesta ordem, com o site no ar:
    Resultado igual ao uso local: 307 companhias, ITR 903/918/918/889 trimestres (2023 a 2026), IPE 6.662/6.398/5.843.
 5. Invalidação `/*` no CloudFront: a `/sobre` e as imagens de `/og/` estavam em cache com o nome antigo.
 
+### Atualização de 09/12/2026 (migrações V15 a V20, commit 6e051dc)
+
+Feita pelo Run Command do SSM, com o site no ar, seguindo as duas seções abaixo numa subida só (a instância estava em
+65590c7, schema V14):
+
+1. Backup antes das migrações (`/root/fundos-2026-12-09-antes-v15-v20.dump`, 197 MB, 44 tabelas com dados).
+2. `git pull --ff-only` e `docker compose up -d --build --wait`: o Flyway aplicou V15 a V20, todas com sucesso.
+3. DF 1329258 baixada e importada: `NOVO, 69 títulos, 2 itens de provisão; divergências informativas [tabela-sem-total]`.
+4. Conciliação (versão 3 de jun e set/2026: 94,54% e 99,99%, os mesmos números de antes), look-through (exposição
+   por devedor versão 3) e comparador.
+5. Alertas: 540 documentos listados, 6 baixados, 1 alerta novo, 0 falhas.
+6. Dossiê enviado em 3 partes (SHA-256 `a3f06b02…8446` igual nos dois lados); fatores importados com o limite de
+   1536m; dossiê: 57 devedores, 75 eventos novos, 14 trechos, e as três linhas "Fora do inventário" previstas.
+7. Invalidação `/*` no CloudFront. Conferido no ar: `/devedor/dacalda`, `/devedor/copagri` e `/devedor/agronorte` com
+   o dossiê disponível, os três casos do piloto em `/risco` e a DF na ficha `/credito/CRA022007KK`.
+
+As duas seções seguintes ficam como referência da ordem; a base no ar já está na V20.
+
 ### Próxima atualização: V15 a V18 numa sequência só
 
 Esta atualização traz quatro migrações, que o Flyway aplica nesta ordem na mesma subida:
@@ -387,7 +405,7 @@ O resultado aparece em `/api/alertas` e na seção "Documentos novos" da ficha p
 
 ### Próxima atualização: V19 e V20 (fatores externos e dossiê de devedores)
 
-Não executado. Vem depois da V15 a V18 (acima). O Flyway aplica a V19 (fatores externos,
+Executado em 09/12/2026 (acima). Vem depois da V15 a V18. O Flyway aplica a V19 (fatores externos,
 [fatores-externos.md](fatores-externos.md)) e a V20 (dossiê de devedores, [matriz-exposicao.md](matriz-exposicao.md))
 na mesma subida; as duas só criam tabelas novas.
 
