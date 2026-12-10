@@ -18,6 +18,7 @@
 // Uso (da pasta frontend/): CHROME_PATH=/usr/bin/google-chrome node scripts/leitura.mjs http://127.0.0.1:3000 [rotas]
 //   rotas: separadas por vírgula; padrão, todas as abaixo. Sem Chromium: NAVEGADOR=firefox CHROME_PATH=/usr/bin/firefox.
 import puppeteer from 'puppeteer-core';
+import { ROTAS_ITAUSA, ROTAS_ITAUSA_Z } from './rotas-itausa.mjs';
 import { CONFERIDOS, siglasSemExplicacao } from '../app/glossario.mjs';
 import { LIMITE_PALAVRAS, frases, palavras } from '../app/frases.mjs';
 
@@ -26,7 +27,7 @@ const TELAS = [['computador', 1366, 900, false], ['celular', 375, 812, true]];
 // As rotas do axe com texto em português; /en/about só entra na regra das frases.
 const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/divergencias', '/carteira', '/historico',
   '/lookthrough', '/comparador', '/risco', '/credito', '/credito/CRA022007KK', '/minha-lista', '/sobre', '/en/about',
-  '/companhias', '/companhias/33000167000101', '/companhias/60746948000112'];
+  '/companhias', '/companhias/33000167000101', '/companhias/60746948000112', ...ROTAS_ITAUSA, ...ROTAS_ITAUSA_Z];
 const firefox = process.env.NAVEGADOR === 'firefox';
 const navegador = await puppeteer.launch({ browser: firefox ? 'firefox' : 'chrome',
   executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium-browser', args: firefox ? [] : ['--no-sandbox', '--disable-gpu'] });
@@ -38,13 +39,17 @@ const navegador = await puppeteer.launch({ browser: firefox ? 'firefox' : 'chrom
 // (.datas-pagina, da Moldura) entra pela mesma razão: é a data das bases, igual em várias páginas, com a sigla em
 // <abbr> que leva o nome oficial; a explicação de leigo vem na legenda logo abaixo do título.
 export const METADADO = '.linha-fonte, .data-base, .gf-cab, .datas-pagina';
+// Texto livre escrito pela companhia e copiado do formulário (explicação do CGVN, natureza de uma transação): usa as
+// palavras no sentido dela ("avaliação de competências"), não no do glossário do site, e o site não o reescreve. Fica
+// fora da regra dos termos, como já fica fora da regra das frases (data-origem="api").
+export const TEXTO_DA_COMPANHIA = '[data-texto-da-companhia]';
 const textoDaPagina = pagina => pagina.evaluate(seletor => {
   const fora = [...document.querySelectorAll(`main :is(${seletor})`)].filter(e => e.style.display !== 'none');
   fora.forEach(e => { e.dataset.leituraDisplay = e.style.display; e.style.display = 'none'; });
   const texto = document.querySelector('main').innerText;
   fora.forEach(e => { e.style.display = e.dataset.leituraDisplay; delete e.dataset.leituraDisplay; });
   return texto;
-}, METADADO);
+}, METADADO + ', ' + TEXTO_DA_COMPANHIA);
 const abrirTudo = pagina => pagina.evaluate(() => document.querySelectorAll('main details').forEach(d => { d.open = true; }));
 // Blocos de texto corrido: os mais internos (um <li> com <p> dentro conta pelo <p>), sem o texto da API (o bloco que
 // tem um trecho da API dentro conta pelo resto).

@@ -65,14 +65,14 @@ export default async function PaginaGovernanca({ searchParams }) {
   const nome = filtros.companhia.nome;
   return <Moldura atualizacao={COLETA} pagina="itausa" secoes={SECOES} direcao={direcao}>
     <article className="ita-piloto ita-gov">
-      <Abertura titulo={'Governança: ' + nome} linha="Itaúsa e investidas · formulários entregues à CVM"
+      <Abertura titulo={'Governança: ' + nome} linha="Itaúsa e investidas · formulários oficiais"
         resumo="Quem controla, com quem a companhia contrata, quanto paga aos órgãos de administração e o que diz das práticas de governança."
         filhos={<p className="ita-voltar"><a href={ROTA}>← Itaúsa e investidas</a></p>} />
       <p className="ita-nota ita-ficha-como-ler">Fonte: os formulários que a companhia entrega à <Explica t="CVM" />. O
         FRE (Formulário de Referência) traz controle, partes relacionadas, remuneração e auditor. O CGVN (Informe do
         Código de Governança) diz que práticas a companhia adota e por quê. O VLMO (Valores Mobiliários Negociados e
         Detidos) traz as ações de controladores e administradores, somadas por cargo. Pessoas físicas aparecem só
-        somadas, sem nome nem CPF.</p>
+        somadas, sem nome nem CPF. Pessoas jurídicas aparecem pelo nome e pelo <Explica t="CNPJ" />.</p>
       <Seletor filtros={filtros} direcaoNaUrl={direcaoNaUrl} />
       {filtros.ignorados.length > 0 && <Aviso>Parâmetros fora do formato ({filtros.ignorados.join(', ')}): a página usou
         o padrão.</Aviso>}

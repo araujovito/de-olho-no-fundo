@@ -1,7 +1,7 @@
 // Seções de /itausa/governanca. Cada tabela leva a linha do arquivo da CVM em cada número (ou na linha da tabela) e,
 // embaixo, a origem do arquivo: nome, documento, versão, data de entrega, SHA-256 e link. Sob a direção Z, as tabelas
 // viram um bloco por linha no celular (z-blocos). Texto livre que vem da companhia (explicação do CGVN, natureza da
-// transação, honorários do auditor) vai marcado com data-origem="api": é do documento, não da página.
+// transação, honorários do auditor) vai marcado com data-origem="api" data-texto-da-companhia="": é do documento, não da página.
 import Aviso from '../../componentes/Aviso';
 import PainelOrigem from '../../componentes/PainelOrigem';
 import TabelaDados, { atributosDeBloco } from '../../componentes/TabelaDados';
@@ -59,7 +59,7 @@ export function Controle({ resposta, z }) {
     <p>Acionistas como o FRE os declara. A linha recuada é a composição do acionista de cima, com o percentual do capital
       dele, como a CVM pede.</p>
     <div className="ita-gov-composicao">
-      <TabelaDados rotulo="Posição acionária" legenda="Posição acionária declarada no FRE, em % de cada classe" blocos={z}>
+      <TabelaDados rotulo="Tabela da posição acionária" legenda="Posição acionária declarada no FRE, em % de cada classe" blocos={z}>
         <thead {...b.grupo}><tr {...b.linha}><th scope="col" className="fixa" {...b.col}>Acionista</th>
           <th scope="col" className="numero" {...b.col}>Ordinárias</th><th scope="col" className="numero" {...b.col}>Preferenciais</th>
           <th scope="col" className="numero" {...b.col}>Total</th><th scope="col" {...b.col}>Controle e acordo</th></tr></thead>
@@ -92,7 +92,7 @@ export function ClassesDeAcao({ classes, z }) {
   return <Secao id="classes" titulo="Classes de ação">
     {classes.length === 0 ? <Aviso>Nenhuma classe com código de negociação no FCA importado.</Aviso> : <>
       <p>Cada classe com o próprio código de negociação, pelo FCA (Formulário Cadastral).</p>
-      <TabelaDados rotulo="Classes de ação" legenda="Classes de ação no FCA" blocos={z}>
+      <TabelaDados rotulo="Tabela das classes de ação" legenda="Classes de ação no FCA" blocos={z}>
         <thead {...b.grupo}><tr {...b.linha}><th scope="col" {...b.col}>Código</th><th scope="col" {...b.col}>Classe</th>
           <th scope="col" {...b.col}>Mercado e segmento</th><th scope="col" {...b.col}>Origem</th></tr></thead>
         <tbody {...b.grupo}>{classes.map(c => <tr key={c.codigoNegociacao ?? c.classe} {...b.linha}>
@@ -116,15 +116,15 @@ export function PartesRelacionadas({ partes, z }) {
       ? `${partes.nomesOmitidos} sem nome: a parte não tem marca de pessoa jurídica.` : 'Todas as partes são pessoas jurídicas ou entidades.'}</p>
     <p className="ita-nota">Alguns textos de objeto vêm cortados no próprio arquivo da CVM, como &quot;Contrato de
       alugue&quot;. A página mostra como estão.</p>
-    <TabelaDados rotulo="Partes relacionadas" legenda="Transações com partes relacionadas no FRE" blocos={z}>
+    <TabelaDados rotulo="Tabela das partes relacionadas" legenda="Transações com partes relacionadas no FRE" blocos={z}>
       <thead {...b.grupo}><tr {...b.linha}><th scope="col" className="fixa" {...b.col}>Parte</th>
         <th scope="col" {...b.col}>Relação</th><th scope="col" {...b.col}>Objeto</th><th scope="col" {...b.col}>Data</th>
         <th scope="col" className="numero" {...b.col}>Montante</th><th scope="col" className="numero" {...b.col}>Saldo</th></tr></thead>
       <tbody {...b.grupo}>{t.map((x, i) => <tr key={i} {...b.linha}>
         <th scope="row" className="fixa quebra" {...b.cab}>{x.parteOmitida || !x.parte ? <span className="muted">Nome omitido</span> : x.parte}
           <small className="ita-linha">linha {x.montante?.origem?.linha ?? x.saldo?.origem?.linha ?? 'não informada'}</small></th>
-        <td className="quebra" {...b.cel('Relação')} data-origem="api">{x.relacao}</td>
-        <td className="quebra" {...b.cel('Objeto')} data-origem="api">{x.objeto}</td>
+        <td className="quebra" {...b.cel('Relação')} data-origem="api" data-texto-da-companhia="">{x.relacao}</td>
+        <td className="quebra" {...b.cel('Objeto')} data-origem="api" data-texto-da-companhia="">{x.objeto}</td>
         <td className="ita-sem-quebra" {...b.cel('Data')}>{dataBR(x.dataTransacao) ?? 'não informada'}</td>
         <td className="numero" {...b.cel('Montante')}>{valor(x.montante)}</td>
         <td className="numero" {...b.cel('Saldo')}>{valor(x.saldo)}</td>
@@ -146,7 +146,7 @@ export function Remuneracao({ remuneracao, z }) {
     chapeu={remuneracao.documento ? `FRE versão ${remuneracao.documento.versao}, entregue em ${dataBR(remuneracao.documento.dataEntrega)}` : null}>
     {r.exercicios.length === 0 ? <Aviso>Sem remuneração no FRE importado.</Aviso> : <>
       <p>Remuneração total de cada órgão por exercício, em reais. O ano corrente é previsão da companhia.</p>
-      <TabelaDados rotulo="Remuneração por órgão" legenda="Remuneração total por órgão e exercício, em reais" blocos={z}>
+      <TabelaDados rotulo="Tabela da remuneração por órgão" legenda="Remuneração total por órgão e exercício, em reais" blocos={z}>
         <thead {...b.grupo}><tr {...b.linha}><th scope="col" className="fixa" {...b.col}>Órgão</th>
           {r.exercicios.map(e => <th key={e.fim} scope="col" className="numero" {...b.col}>{col(e)}</th>)}</tr></thead>
         <tbody {...b.grupo}>
@@ -174,14 +174,14 @@ export function Auditores({ auditores, z }) {
   const b = atributosDeBloco(z);
   return <Secao id="auditor" titulo="Auditor independente">
     {lista.length === 0 ? <Aviso>Sem auditor no FRE importado.</Aviso> : <>
-      <TabelaDados rotulo="Auditor" legenda="Auditor independente no FRE" blocos={z}>
+      <TabelaDados rotulo="Tabela do auditor" legenda="Auditor independente no FRE" blocos={z}>
         <thead {...b.grupo}><tr {...b.linha}><th scope="col" {...b.col}>Auditor</th><th scope="col" {...b.col}>Contratado em</th>
           <th scope="col" {...b.col}>Honorários, como a companhia descreve</th></tr></thead>
         <tbody {...b.grupo}>{lista.map(a => <tr key={a.cnpj ?? a.nome} {...b.linha}>
           <th scope="row" className="quebra" {...b.cab}>{a.nomeOmitido ? <span className="muted">Nome omitido</span> : a.nome}
             {a.cnpj && <small>CNPJ {cnpjFormatado(a.cnpj)}</small>}</th>
           <td {...b.cel('Contratado em')}>{dataBR(a.inicioContratacao) ?? 'não informado'}</td>
-          <td className="quebra-larga" {...b.cel('Honorários')} data-origem="api">{a.remuneracao ?? 'não informado'}</td>
+          <td className="quebra-larga" {...b.cel('Honorários')} data-origem="api" data-texto-da-companhia="">{a.remuneracao ?? 'não informado'}</td>
         </tr>)}</tbody>
       </TabelaDados>
       <OrigemDoDocumento documento={auditores.documento} descricao="auditor" />
@@ -201,9 +201,9 @@ export function Cgvn({ cgvn, z }) {
       <p>Abaixo, as práticas que a companhia não adota ou adota em parte, com a explicação dela.</p>
       <ul className="ita-gov-lista">{destaques.map(p => <li key={p.item} id={'pratica-' + p.item}>
         <h3><code>{p.item}</code> {ADOCAO[p.adocao]}</h3>
-        {paragrafos(p.praticaRecomendada).map((par, i) => <p key={i} data-origem="api">{par}</p>)}
+        {paragrafos(p.praticaRecomendada).map((par, i) => <p key={i} data-origem="api" data-texto-da-companhia="">{par}</p>)}
         <details className="ita-gov-explicacao"><summary>Explicação da companhia, item {p.item}</summary>
-          {paragrafos(p.explicacao).map((par, i) => <p key={i} data-origem="api">{par}</p>)}
+          {paragrafos(p.explicacao).map((par, i) => <p key={i} data-origem="api" data-texto-da-companhia="">{par}</p>)}
           <p className="ita-nota">{p.origem?.arquivo}, linha {p.origem?.linha}, documento {p.origem?.documento}.</p>
         </details>
       </li>)}</ul>
@@ -213,7 +213,7 @@ export function Cgvn({ cgvn, z }) {
             <th scope="col" {...b.col}>Adoção</th><th scope="col" {...b.col}>Linha</th></tr></thead>
           <tbody {...b.grupo}>{cgvn.praticas.map(p => <tr key={p.item} {...b.linha}>
             <th scope="row" {...b.cab}><code>{p.item}</code></th>
-            <td className="quebra" {...b.cel('Princípio')} data-origem="api">{p.capitulo}: {p.principio}</td>
+            <td className="quebra" {...b.cel('Princípio')} data-origem="api" data-texto-da-companhia="">{p.capitulo}: {p.principio}</td>
             <td {...b.cel('Adoção')}>{ADOCAO[p.adocao] ?? p.adocao}</td>
             <td className="numero" {...b.cel('Linha')}>{p.origem?.linha}</td>
           </tr>)}</tbody>
@@ -273,7 +273,7 @@ export function Recompras({ recompras, z }) {
   return <Secao id="recompras" titulo="Programas de recompra">
     {programas.length === 0 ? <Aviso>Nenhum programa de recompra da companhia no arquivo da CVM.</Aviso> : <>
       <p>{programas.length} programas na lista da CVM, do mais recente ao mais antigo, com a quantidade aprovada por classe.</p>
-      <TabelaDados rotulo="Programas de recompra" legenda="Programas de recompra de ações na CVM" blocos={z}>
+      <TabelaDados rotulo="Tabela dos programas de recompra" legenda="Programas de recompra de ações na CVM" blocos={z}>
         <thead {...b.grupo}><tr {...b.linha}><th scope="col" className="fixa" {...b.col}>Programa</th>
           <th scope="col" {...b.col}>Prazo</th><th scope="col" {...b.col}>Situação</th>
           <th scope="col" {...b.col}>Quantidade aprovada</th><th scope="col" {...b.col}>Motivo declarado</th></tr></thead>
@@ -285,7 +285,7 @@ export function Recompras({ recompras, z }) {
             ? p.quantidades.map(q => <span key={q.classe + q.codigoNegociacao} className="ita-gov-qtd">
               {q.codigoNegociacao ?? q.classe}: {valor(q.programa)}</span>)
             : <>ON: {valor(p.quantidadeOrdinarias)}; PN: {valor(p.quantidadePreferenciais)}</>}</td>
-          <td className="quebra" {...b.cel('Motivo')} data-origem="api">{p.motivo ?? 'não informado'}</td>
+          <td className="quebra" {...b.cel('Motivo')} data-origem="api" data-texto-da-companhia="">{p.motivo ?? 'não informado'}</td>
         </tr>)}</tbody>
       </TabelaDados>
       <p className="legenda">Quantidade em ações. Quantidade vazia no arquivo da CVM aparece como não informada, e não
