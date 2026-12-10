@@ -168,5 +168,6 @@ class LeitorContasTest {
     void separarMantemCamposVazios() {
         assertThat(LeitorContas.separar("a;;b;")).containsExactly("a", "", "b", "");
         assertThat(LeitorContas.separar("")).containsExactly("");
+        assertThat(LeitorContas.separar(";a")).containsExactly("", "a");
     }
 }

@@ -100,6 +100,55 @@ class MontagemTest {
     }
 
     @Test
+    void saidaOrdenadaPorCompanhiaDataEVersao() {
+        var itausa = "61532644000115";
+        var r = Montagem.montar(
+                List.of(
+                        entrega(itausa, 2, 20, 9),
+                        entrega(itausa, 1, 10, 8),
+                        entrega(AEGEA, 2, 2, 7),
+                        entrega(AEGEA, 1, 1, 6),
+                        entrega("60872504000123", 1, 30, 5),
+                        entrega("60872504000123", 1, 31, 4)),
+                List.of(
+                        conta(itausa, 2, 10, "3", "1"),
+                        conta(AEGEA, 2, 11, "3", "2"),
+                        conta(itausa, 9, 12, "3", "3"),
+                        conta(AEGEA, 9, 13, "3", "4")));
+        assertThat(r.entregas())
+                .extracting(e -> e.cnpj() + " v" + e.versao())
+                .containsExactly(AEGEA + " v1", AEGEA + " v2", itausa + " v1", itausa + " v2");
+        assertThat(r.documentos()).extracting(d -> d.entrega().cnpj()).containsExactly(AEGEA, itausa);
+        assertThat(r.recusas())
+                .extracting(x -> x.chave().cnpj() + " v" + x.chave().versao())
+                .containsExactly(AEGEA + " v9", "60872504000123 v1", itausa + " v9");
+    }
+
+    @Test
+    void contaFixaFazParteDoConteudo() {
+        var fixa = conta(AEGEA, 2, 10, "3.11", "1");
+        var naoFixa = new ContaLida(
+                fixa.arquivo(),
+                fixa.linha(),
+                fixa.formulario(),
+                fixa.quadro(),
+                fixa.base(),
+                fixa.cnpj(),
+                fixa.dataReferencia(),
+                fixa.versao(),
+                fixa.coluna(),
+                fixa.inicio(),
+                fixa.fim(),
+                fixa.colunaDf(),
+                fixa.codigo(),
+                fixa.descricao(),
+                fixa.valor(),
+                fixa.escala(),
+                false);
+        assertThat(Montagem.conteudoSha256(List.of(naoFixa))).isNotEqualTo(Montagem.conteudoSha256(List.of(fixa)));
+    }
+
+    @Test
     void documentoSemContasNaoExiste() {
         assertThatThrownBy(() -> new DocumentoLido(entrega(AEGEA, 1, 1, 2), List.of(), "x"))
                 .hasMessage("documento sem contas");

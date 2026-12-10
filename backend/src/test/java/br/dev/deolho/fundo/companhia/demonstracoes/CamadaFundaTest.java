@@ -160,6 +160,10 @@ class CamadaFundaTest {
                                         HOLDING + ","
                                                 + "{\"cnpj\":\"60872504000123\",\"nome\":\"I\",\"papel\":\"INVESTIDA\",\"participacaoFre\":\"1\"}")))
                 .hasMessage("sociedade com demonstrações precisa de CNPJ e registro: I");
+        assertThatThrownBy(() -> CamadaFunda.ler(json(HOLDING.replace(",\"registroCvm\":\"A\"", ""))))
+                .hasMessage("sociedade com demonstrações precisa de CNPJ e registro: H");
+        assertThatThrownBy(() -> CamadaFunda.ler(json(HOLDING.replace("\"codigoCvm\":\"7617\",", ""))))
+                .hasMessage("sociedade com demonstrações precisa de CNPJ e registro: H");
         assertThatThrownBy(() -> CamadaFunda.ler(json(HOLDING + ","
                         + "{\"cnpj\":null,\"nome\":\"I\",\"papel\":\"INVESTIDA\",\"participacaoFre\":\"1\","
                         + "\"codigoCvm\":\"1\",\"registroCvm\":\"A\"}")))
@@ -184,6 +188,12 @@ class CamadaFundaTest {
         assertThatThrownBy(() -> CamadaFunda.ler(json(HOLDING.replace("61532644000115", "61.532.644/0001-15"))))
                 .hasMessage("CNPJ inválido ou com pontuação: 61.532.644/0001-15");
         assertThatThrownBy(() -> CamadaFunda.ler("{\"entidades\":[]}")).hasMessage("campo obrigatório ausente: fre");
+        assertThatThrownBy(() -> CamadaFunda.ler("{\"fre\":null,\"entidades\":[]}"))
+                .hasMessage("campo obrigatório ausente: fre");
+        // a holding não precisa ser a primeira da lista
+        var investidaPrimeiro = CamadaFunda.ler(json("{\"cnpj\":\"60872504000123\",\"nome\":\"I\",\"papel\":"
+                + "\"INVESTIDA\",\"participacaoFre\":\"1\",\"lacuna\":\"x\"}," + HOLDING));
+        assertThat(investidaPrimeiro.holding().nome()).isEqualTo("H");
         assertThatThrownBy(() -> CamadaFunda.ler("{" + FRE + "}")).hasMessage("campo obrigatório ausente: entidades");
         assertThatThrownBy(() -> CamadaFunda.ler("{")).hasMessageStartingWith("camada funda ilegível");
     }
