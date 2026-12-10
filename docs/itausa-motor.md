@@ -189,6 +189,12 @@ regerar, use `./ferramentas/testar.sh verify -Dit.test=HoldingsApiIT -Damostras.
 - `SomaDasPartesTest`: aceite de 30/10 e de 30/09, a recusa de datas diferentes e um teste de propriedade da
   sensibilidade.
 - `VerificacoesNotaTest` e `NumeroImpressoTest`.
+- `ImportacaoRegrasTest`: regras auxiliares da importação e a fotografia do lote inteiro montado sobre o recorte
+  (`src/test/resources/holding/lote-recorte-itausa-2026-09-30.txt`; para regerar, `-Dlote.atualizar=true`).
+- `PaginasPdfTest`: remontagem do texto pela geometria e identificação das páginas pelo rodapé, com palavras
+  sintéticas.
+- Mutação (PITest, pacote `holding`): 356 de 419 mutantes mortos (85%). O limiar do build (92%) vale para o conjunto
+  dos pacotes puros, que ficou em 3.000 de 3.249 (92%).
 - `HoldingsApiIT`: V23 e API. Cobre o 422, as respostas sem CPF e as amostras.
 - `HoldingsDocumentosCompletosTest`: roda sobre os ZIPs completos e o PDF inteiro quando `HOLDING_DADOS` está definido.
 

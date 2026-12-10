@@ -35,7 +35,11 @@ public final class PaginasPdf {
     }
 
     public static PaginasPdf ler(byte[] pdf) throws IOException {
-        var porPagina = LeitorPalavrasPdf.porPagina(pdf);
+        return de(LeitorPalavrasPdf.porPagina(pdf));
+    }
+
+    /** As páginas a partir das palavras de cada página do arquivo, na ordem do arquivo. */
+    static PaginasPdf de(List<List<PalavraPdf>> porPagina) {
         var mapa = new TreeMap<Integer, Pagina>();
         for (int i = 0; i < porPagina.size(); i++) {
             var palavras = porPagina.get(i);
