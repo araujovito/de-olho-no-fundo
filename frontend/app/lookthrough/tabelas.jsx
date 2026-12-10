@@ -21,6 +21,11 @@ export function Documentos({ ids }) {
 // Sob Z, abaixo de 560 px, cada linha vira um bloco (ousado/relatorio-lookthrough.css) e o Safari tira o papel de tabela
 // de quem perde display:table: as tabelas levam role explícito, como TabelaZ. No site, nenhum atributo a mais.
 const PAPEIS = { grupo: 'rowgroup', linha: 'row', col: 'columnheader', lin: 'rowheader', cel: 'cell' };
+
+/** Célula numérica. Sob Z (com role) a que só tem "–" leva data-vazio: o CSS do celular não põe "R$", "mi" nem "do PL"
+ * em volta do traço. No padrão sai o td de sempre. */
+const Num = ({ p, children }) => <td role={p.cel} className="numero"
+  data-vazio={p.cel && children === '–' ? '' : undefined}>{children}</td>;
 function Tabela({ z, classe, rotulo, children }) {
   return z ? <div className={'z-lt-blocos ' + classe}><TabelaDados rotulo={rotulo} densa papeis>{children}</TabelaDados></div>
     : <TabelaDados rotulo={rotulo} densa>{children}</TabelaDados>;
@@ -35,11 +40,11 @@ export function TabelaResumo({ r, z = false }) {
         <th scope="col" role={p.col} className="numero">% do PL</th><th scope="col" role={p.col}>Fonte</th><th scope="col" role={p.col}>Coleta</th></tr></thead>
       <tbody role={p.grupo}>{partes.map(x => <tr key={x.campo} role={p.linha}>
         <th scope="row" role={p.lin} className="fixa quebra">{x.nome}<small>{x.texto}</small></th>
-        <td role={p.cel} className="numero">{emMilhoes(x.valor)}</td><td role={p.cel} className="numero">{pct(x.percentualDoPl)}</td>
+        <Num p={p}>{emMilhoes(x.valor)}</Num><Num p={p}>{pct(x.percentualDoPl)}</Num>
         <td role={p.cel}><Documentos ids={x.documentos} /></td><td role={p.cel}>{data(x.coletadoEm)}</td>
       </tr>)}</tbody>
-      <tfoot role={p.grupo}><tr role={p.linha}><th scope="row" role={p.lin} className="fixa">Soma</th><td role={p.cel} className="numero">{emMilhoes(r.soma)}</td>
-        <td role={p.cel} className="numero">{confere ? '100,00%' : '–'}</td>
+      <tfoot role={p.grupo}><tr role={p.linha}><th scope="row" role={p.lin} className="fixa">Soma</th><Num p={p}>{emMilhoes(r.soma)}</Num>
+        <Num p={p}>{confere ? '100,00%' : '–'}</Num>
         <td role={p.cel} colSpan={2}>{confere ? 'Igual ao PL da CDA' : 'Diferente do PL da CDA'} ({emMilhoes(r.patrimonioLiquido)})</td></tr></tfoot>
     </Tabela>;
 }
@@ -51,7 +56,7 @@ export function TabelaMotivos({ r, z = false }) {
         <th scope="col" role={p.col} className="numero">% do PL</th><th scope="col" role={p.col}>Fonte</th></tr></thead>
       <tbody role={p.grupo}>{r.naoDetalhadoPorMotivo.map(m => <tr key={m.motivo} role={p.linha}>
         <th scope="row" role={p.lin} className="fixa quebra">{m.descricao}</th>
-        <td role={p.cel} className="numero">{emMilhoes(m.valor)}</td><td role={p.cel} className="numero">{pct(m.percentualDoPl)}</td>
+        <Num p={p}>{emMilhoes(m.valor)}</Num><Num p={p}>{pct(m.percentualDoPl)}</Num>
         <td role={p.cel}><Documentos ids={m.fonte?.documentos} /></td></tr>)}</tbody>
     </Tabela>;
 }
@@ -65,12 +70,12 @@ export function TabelaEmissores({ linhas, z = false }) {
         <th scope="col" role={p.col}>CNPJ</th><th scope="col" role={p.col}>Fonte</th></tr></thead>
       <tbody role={p.grupo}>{linhas.map(l => l.tipo === 'emissor' ? <tr key={l.chave} role={p.linha}>
         <th scope="row" role={p.lin} className="fixa quebra">{l.nome}</th>
-        <td role={p.cel} className="numero">{emMilhoes(l.direta)}</td><td role={p.cel} className="numero">{emMilhoes(l.indireta)}</td>
-        <td role={p.cel} className="numero">{emMilhoes(l.total)}</td><td role={p.cel} className="numero">{pct(l.percentualDoPl)}</td>
+        <Num p={p}>{emMilhoes(l.direta)}</Num><Num p={p}>{emMilhoes(l.indireta)}</Num>
+        <Num p={p}>{emMilhoes(l.total)}</Num><Num p={p}>{pct(l.percentualDoPl)}</Num>
         <td role={p.cel}>{cnpjFormatado(l.cnpj)}</td><td role={p.cel}><Documentos ids={l.documentos} /></td>
       </tr> : <tr key={l.chave} role={p.linha} className="via">
         <th scope="row" role={p.lin} className="fixa quebra"><span className="recuo">via {l.nome}</span></th>
-        <td role={p.cel} className="numero"></td><td role={p.cel} className="numero">{emMilhoes(l.indireta)}</td>
+        <td role={p.cel} className="numero"></td><Num p={p}>{emMilhoes(l.indireta)}</Num>
         <td role={p.cel} className="numero"></td><td role={p.cel} className="numero"></td><td role={p.cel}>{cnpjFormatado(l.cnpj)}</td><td role={p.cel}></td>
       </tr>)}</tbody>
     </Tabela>;
@@ -85,7 +90,7 @@ export function TabelaNaoDetalhada({ linhas, nomes, rotulo, z = false }) {
       <tbody role={p.grupo}>{linhas.map(x => <tr key={x.ordem} role={p.linha}>
         <th scope="row" role={p.lin} className="fixa nome-fundo">{x.fundo}<small>{x.cnpjFundo ? 'CNPJ ' + cnpjFormatado(x.cnpjFundo) + ' · ' : ''}nível {x.nivel}
           {x.nivel > 1 && <> · via {descreverCaminho(x.caminho.slice(0, -1), nomes)}</>}</small></th>
-        <td role={p.cel} className="numero">{emMilhoes(x.valor)}</td><td role={p.cel} className="numero">{pct(x.percentualDoPl)}</td>
+        <Num p={p}>{emMilhoes(x.valor)}</Num><Num p={p}>{pct(x.percentualDoPl)}</Num>
         <td role={p.cel} className="quebra">{motivoCurto(x.motivo, x.motivoDescricao)}</td>
         <td role={p.cel} className="quebra-larga">{detalheLegivel(x.detalhe)}</td>
         <td role={p.cel}>{x.linkOrigem ? <PainelOrigem rotulo={'CDA ' + x.documentoId} descricao={'ver origem de ' + x.fundo}
@@ -132,7 +137,7 @@ export function TabelaDevedoresLT({ resposta, z = false }) {
         <th scope="col" role={p.col} className="numero">% do PL</th></tr></thead>
       <tbody role={p.grupo}>{resposta.devedores.map((d, i) => <tr key={d.chave ?? d.nome + i} role={p.linha}>
         <th scope="row" role={p.lin} className="fixa quebra">{d.nome}</th>
-        <td role={p.cel} className="numero">{emMilhoes(d.direta)}</td><td role={p.cel} className="numero">{emMilhoes(d.indireta)}</td>
-        <td role={p.cel} className="numero">{emMilhoes(d.total ?? d.valor)}</td><td role={p.cel} className="numero">{pct(d.percentualDoPl)}</td></tr>)}</tbody>
+        <Num p={p}>{emMilhoes(d.direta)}</Num><Num p={p}>{emMilhoes(d.indireta)}</Num>
+        <Num p={p}>{emMilhoes(d.total ?? d.valor)}</Num><Num p={p}>{pct(d.percentualDoPl)}</Num></tr>)}</tbody>
     </Tabela>;
 }

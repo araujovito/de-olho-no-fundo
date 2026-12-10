@@ -17,8 +17,11 @@ const ESTADO = { exposto: 'zs zs-registro', nao_exposto: 'zs zs-vazio', nao_da_p
 
 /** Ficha técnica: o que a carta mais recente imprime na linha do devedor, e a situação que as cartas e a DF dão. */
 function Ficha({ chave, d, ultimo }) {
+  // sem dossiê e sem linha do tempo nada foi consultado: a ficha não pode dizer "não informado" como se a carta calasse
+  if (!d && !ultimo) return <Aviso>Os dados deste devedor não puderam ser consultados agora. Nenhum valor foi estimado.</Aviso>;
   const exp = d?.exposicao;
-  const linhas = d?.linhas ?? [];
+  // sem dossiê, as linhas do último relatório da linha do tempo trazem os mesmos campos da carta
+  const linhas = d?.linhas ?? ultimo?.linhas ?? [];
   const pl = exp ? exp.percentualPlSoma : ultimo?.percentualPl;
   const valor = exp ? exp.valorMilhoesSoma : ultimo?.valorMilhoes;
   const comp = competencia(exp ? exp.competencia : ultimo?.de);
@@ -30,7 +33,7 @@ function Ficha({ chave, d, ultimo }) {
     <div><dt>% do PL</dt><dd>{Number.isFinite(pl) ? <Q href={href} rotulo={`${pontos(pl)} do PL em ${comp}: abrir o Relatório Gerencial`}>{pontos(pl)}</Q> : 'Não informado'}
       <small>{Number.isFinite(valor) ? milhoes(valor) : 'valor não informado'}{exp?.linhas > 1 ? `, soma de ${exp.linhas} linhas` : ''}</small></dd></div>
     <div><dt>Competência</dt><dd>{comp}<small>Relatório Gerencial, carta da gestora</small></dd></div>
-    <div><dt>UF</dt><dd>{unicos(linhas.map(l => l.regiao)).join(' / ') || 'Não informada'}<small>como impressa na carta</small></dd></div>
+    {linhas.length > 0 && <div><dt>UF</dt><dd>{unicos(linhas.map(l => l.regiao)).join(' / ') || 'Não informada'}<small>como impressa na carta</small></dd></div>}
     <div><dt>Situação de crédito</dt><dd className="z-sit">{selos.length ? selos.map(s => <SeloZ key={s.texto + s.quando} s={s} />)
       : <span className="zs zs-vazio">Sem caso nas cartas nem provisão na DF</span>}</dd></div>
     {linhas.length > 0 && <div><dt>Setor</dt><dd>{unicos(linhas.map(l => l.setor)).join(' · ') || 'Não informado'}</dd></div>}
@@ -73,7 +76,7 @@ export function DevedorZ({ chave, nome, outrosNomes, d, avisoDossie, tempo, ulti
     ? 'documento ' + exp.fontes[0].documentoId + ', p. ' + exp.fontes[0].pagina : 'documento ' + exp.fontes[0].documentoId})`, href: exp.fontes[0].url }
     : ultimo?.relatorio ? { texto: `Relatório Gerencial ${competencia(ultimo.de)} (Fundos.NET, documento ${ultimo.relatorio.documentoId})`, href: ultimo.relatorio.url } : null;
   return <>
-    <Corrido dados={'dados de ' + competencia(exp?.competencia ?? ultimo?.de)} />
+    <Corrido dados={exp || ultimo ? 'dados de ' + competencia(exp?.competencia ?? ultimo.de) : 'dados indisponíveis'} />
     <header className="z-titulo">
       <h1>{nome} <span>devedor do RURA11{outrosNomes?.length > 1 && <> · no relatório também como {outrosNomes.join(', ')}</>}</span></h1>
       <p className="z-lede">Quanto o RURA11 tem aplicado neste devedor, mês a mês, e o que os documentos oficiais dizem dele,

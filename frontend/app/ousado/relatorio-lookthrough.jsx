@@ -147,7 +147,8 @@ function NaoDetalhado({ resposta, estado, nomes }) {
 function Ligacoes({ resposta, estado }) {
   const lista = resposta?.ligacoes ?? [];
   return <Secao id="recuperacao" titulo="Casos de recuperação" canto="do título original ao fundo veículo">
-    {!resposta ? <Aviso>{estado === 'ausente' ? 'Sem ligações de recuperação nesta competência.'
+    {!resposta ? <Aviso>{estado === 'ausente'
+      ? 'CRA (certificado de recebíveis do agronegócio) que virou cota de fundo veículo: sem ligação nesta competência.'
       : 'Não foi possível consultar as ligações de recuperação agora.'}</Aviso>
       : lista.length === 0 ? <Aviso>Nenhuma ligação gravada nesta competência.</Aviso> : <>
       <p className="z-legenda">Quando um crédito em recuperação vira cota de um fundo veículo, a ligação entre o CRA original e
@@ -193,8 +194,10 @@ export function LookThroughZ({ meses, selecionada, vigente, divisoes, r, estadoR
 
     {vigente && <Informacoes vigente={vigente} r={r} meses={meses} nd={nd} />}
     <Divisao respostas={divisoes} selecionada={selecionada} />
-    {r ? <Resumo r={r} fonte={fonte} /> : <Aviso>{estadoResumo === 'ausente'
-      ? 'Não há carteira aberta publicada nesta competência; nenhum valor foi estimado.' : 'Não foi possível consultar o resumo agora.'}</Aviso>}
+    {/* sem resumo a seção fica, com o aviso: o índice e a numeração do CSS contam com ela em todas as competências */}
+    {r ? <Resumo r={r} fonte={fonte} /> : <Secao id="resumo" titulo="Resumo em três parcelas">
+      <Aviso>{estadoResumo === 'ausente' ? 'Não há carteira aberta publicada nesta competência; nenhum valor foi estimado.'
+        : 'Não foi possível consultar o resumo agora.'}</Aviso></Secao>}
     {devedores?.modo === 'api' && devedoresLookThroughValidos(devedores.dados) && <Devedores resposta={devedores.dados} fonte={fonte} />}
     <Emissores resposta={emissores?.modo === 'api' ? emissores.dados : null} estado={emissores?.modo} fonte={fonte} limite={limiteEmissores} />
     <NaoDetalhado resposta={nd} estado={naoDetalhado?.modo} nomes={nomes} />

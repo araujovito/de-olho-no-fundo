@@ -39,9 +39,10 @@
   .z-lt-blocos td :is(.docs,.origem){display:inline-block;vertical-align:top}
 
   /* Valor em R$ milhões e % do PL: resumo, motivos e parcelas não detalhadas. */
-  :is(.z-lt-resumo,.z-lt-motivos,.z-lt-nao-detalhada) td:nth-child(2)::before{content:"R$" / ""}
-  :is(.z-lt-resumo,.z-lt-motivos,.z-lt-nao-detalhada) td:nth-child(2)::after{content:" mi" / ""}
-  :is(.z-lt-resumo,.z-lt-motivos,.z-lt-nao-detalhada) td:nth-child(3)::after{content:" do PL" / ""}
+  /* data-vazio: célula com "–" (lookthrough/tabelas.jsx, Num), que não ganha unidade. */
+  :is(.z-lt-resumo,.z-lt-motivos,.z-lt-nao-detalhada) td:nth-child(2):not([data-vazio])::before{content:"R$" / ""}
+  :is(.z-lt-resumo,.z-lt-motivos,.z-lt-nao-detalhada) td:nth-child(2):not([data-vazio])::after{content:" mi" / ""}
+  :is(.z-lt-resumo,.z-lt-motivos,.z-lt-nao-detalhada) td:nth-child(3):not([data-vazio])::after{content:" do PL" / ""}
   .z-lt-resumo tbody td:nth-child(4)::before,.z-lt-motivos td:nth-child(4)::before{content:"Fonte" / ""}
   .z-lt-resumo tbody td:nth-child(5)::before{content:"Coleta" / ""}
   /* Na soma, o texto "Igual ao PL da CDA" vem sem rótulo, na linha de baixo. */
@@ -63,18 +64,12 @@
   :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(2)::before{content:"Direta" / ""}
   :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(3)::before{content:"Indireta" / ""}
   :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(4)::before{content:"Total" / ""}
-  :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(5)::after{content:" do PL" / ""}
+  :is(.z-lt-devedores,.z-lt-emissores) td:nth-child(5):not([data-vazio])::after{content:" do PL" / ""}
   .z-lt-emissores td:nth-child(6)::before{content:"CNPJ" / ""}
   .z-lt-emissores td:nth-child(7)::before{content:"Fonte" / ""}
 
-  /* Tabela do gráfico do PL: uma parte por bloco, uma competência por linha (R$ com o mês, % ao lado). O rótulo é o
-     título da coluna, que vem em data-rotulo porque o número de competências varia. */
-  .z-lt-divisao tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px var(--esp-3)}
-  .z-lt-divisao th.fixa{grid-column:1/-1}
-  .z-lt-divisao caption{display:block;text-align:left;padding:0 0 var(--esp-2)}
-  .z-lt-divisao td{text-align:left}
-  .z-lt-divisao td:nth-child(even)::before{content:attr(data-rotulo) / ""}
-  .z-lt-divisao td:nth-child(odd)::after{content:" do PL" / ""}
+  /* A tabela do gráfico do PL fica com o padrão genérico (table.z-blocos, relatorio-tabelas-restantes.css): as regras
+     próprias que havia aqui perdiam na especificidade e só repetiam o " do PL" que o rótulo da coluna já traz. */
 
   /* Evidências: fonte e tipo na primeira linha, onde e o trecho embaixo. */
   .z-lt-evidencias th.fixa{flex:1 1 10rem}

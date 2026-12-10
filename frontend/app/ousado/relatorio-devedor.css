@@ -78,22 +78,19 @@
   .z-devedor-meses :is(th,td):nth-child(2){flex:0 0 3.25rem}
   .z-devedor-meses :is(th,td):nth-child(3){flex:0 0 2.75rem}
   .z-devedor-meses :is(th,td):nth-child(4){flex:1 1 5rem}
+  /* A situação quebra ("No primeiro relatório lido" não cabe ao lado dos números); o selo em linha, porque em
+     inline-block a linha alinhava pela última linha dele. */
+  .z-devedor-meses td:nth-child(4),.z-devedor-meses td:nth-child(4) .selo{white-space:normal;min-width:0}
+  .z-devedor-meses td:nth-child(4) .selo{display:inline}
   .z-devedor-meses thead th:nth-child(n+5){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
   .z-devedor-meses td:nth-child(n+5){flex:1 0 100%;padding-left:calc(4.25rem + var(--esp-3))!important;font-size:var(--tam-13);color:var(--cor-texto-2)}
   .z-devedor-meses td:nth-child(5):empty{display:none}
+  /* Origem: o recuo entra nos 100% da célula, e o hash e o link do painel quebram em vez de alargar a linha. */
+  .z-devedor-meses td:nth-child(5){box-sizing:border-box;min-width:0}
+  .z-devedor-meses td:nth-child(5) .origem{max-width:100%;overflow-wrap:anywhere}
   /* Provisão ainda sai "Não extraída" em toda linha (a legenda acima diz isso): fica para o leitor de tela, sem
      dobrar a altura de cada mês. Quando a provisão for extraída, ela volta como linha com rótulo. */
   .z-devedor-meses td:nth-child(6){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
   /* Tabela do gráfico ("Ver os números em tabela"): o texto quebra linha (a situação é a coluna longa) e a tabela cabe sem rolar. */
   .z-devedor-tempo .gf-tab :is(td,th){white-space:normal}
-}
-
-/* Origem preenchida (a amostra do Hohl passou a ter página e posição de cada mês): o recuo à esquerda entra nos 100%
-   da célula, e o hash e o link do painel quebram em vez de alargar a linha. */
-@media(max-width:559px){
-  .z-devedor-meses td:nth-child(5){box-sizing:border-box;min-width:0}
-  .z-devedor-meses td:nth-child(5) .origem{max-width:100%;overflow-wrap:anywhere}
-  /* "No primeiro relatório lido" não cabia ao lado dos números e passava da borda: a situação quebra. */
-  .z-devedor-meses td:nth-child(4),.z-devedor-meses td:nth-child(4) .selo{white-space:normal;min-width:0}
-  .z-devedor-meses td:nth-child(4) .selo{display:inline} /* em inline-block a linha alinhava pela última linha do selo */
 }
