@@ -41,7 +41,7 @@ const PALAVRA = { entrou: 'entrou', saiu: 'saiu', subiu: 'subiu', caiu: 'caiu', 
  * @param {{competencia: string, itens: Array<{chave, nome, percentualPl, valorMilhoes}>}} props.depois
  * @param {number} [props.limite=10] quantos maiores de cada lado entram
  */
-export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mostrarTitulo = true }) {
+export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mostrarTitulo = true, papeis }) {
   const id = useIdGrafico('mudou');
   const linhas = compararTrimestres(antes?.itens, depois?.itens, limite);
   if (linhas.length === 0) return null;
@@ -153,7 +153,7 @@ export function OQueMudou({ antes, depois, limite = 10, titulo, fonte, nota, mos
     return { altura: Math.max(fim + (compacto ? 4 : 0), topo + alturaPlot + (compacto ? 26 : 12)), conteudo };
   };
 
-  const tabela = h(Tabela, { legenda: `${titulo} (% do PL)`,
+  const tabela = h(Tabela, { legenda: `${titulo} (% do PL)`, papeis,
     colunas: [{ titulo: 'Devedor' }, { titulo: ca, numero: true }, { titulo: cd, numero: true },
       { titulo: 'Diferença', numero: true }, { titulo: 'Mudança' }],
     linhas: linhas.map(l => [l.nome, l.antes === null ? 'não consta' : pct(l.antes, 1),

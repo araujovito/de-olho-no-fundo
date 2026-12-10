@@ -5,7 +5,7 @@ import Aviso from './componentes/Aviso';
 import LinhaDeFonte from './componentes/LinhaDeFonte';
 import PainelOrigem from './componentes/PainelOrigem';
 import Selo from './componentes/Selo';
-import TabelaDados from './componentes/TabelaDados';
+import TabelaDados, { atributosDeBloco } from './componentes/TabelaDados';
 import { casasDaColuna, numeroFixo } from './componentes/formato.mjs';
 import { DevedoresMaiores, EscalaDaSparkline, Sparkline, devedoresDaExposicao } from './graficos/index.mjs';
 import { competencia, divergenciasDoDevedor, linkPagina, milhoes, ordenar, pontos, reaisCda } from './devedores.mjs';
@@ -40,64 +40,65 @@ function ativosComoCampos(d) {
   });
 }
 
-function Linha({ d, posicao, ligacao, livro, competenciaExposicao, relatorio, casas, sparklines, ancora }) {
+function Linha({ d, posicao, ligacao, livro, competenciaExposicao, relatorio, casas, sparklines, ancora, b }) {
   const divergencias = divergenciasDoDevedor(livro, d, competenciaExposicao);
   const [primeira] = d.linhas;
   const href = linkPagina(primeira.origem);
   const pagina = primeira.origem?.pagina;
-  return <tr>
-    <th scope="row" className="fixa quebra"><span className="muted">{posicao}.</span> <a href={'/devedor/' + d.chave}>{d.nome}</a>
+  return <tr {...b.linha}>
+    <th scope="row" className="fixa quebra" {...b.cab}><span className="muted">{posicao}.</span> <a href={'/devedor/' + d.chave}>{d.nome}</a>
       <small>{d.instrumentos.join(', ')}</small></th>
-    <td className="numero"><a href={href} target="_blank" rel="noreferrer"
+    <td className="numero" {...b.cel('Valor (R$ mi)')}><a href={href} target="_blank" rel="noreferrer"
       aria-label={`${milhoes(d.valorMilhoes)}: abrir o Relatório Gerencial na página ${pagina}`}>{numeroFixo(d.valorMilhoes, casas.valor)}</a></td>
-    <td className="numero"><a href={href} target="_blank" rel="noreferrer"
+    <td className="numero" {...b.cel('% do PL')}><a href={href} target="_blank" rel="noreferrer"
       aria-label={`${pontos(d.percentualPl)} do PL: abrir o Relatório Gerencial na página ${pagina}`}>{numeroFixo(d.percentualPl, casas.pl)}</a></td>
-    {sparklines && <td className="spark"><Sparkline pontos={sparklines.series.get(d.chave)
+    {sparklines && <td className="spark" {...b.cel('Por trimestre')}><Sparkline pontos={sparklines.series.get(d.chave)
       ?? sparklines.meses.map(m => ({ competencia: m, valor: null }))} escala={sparklines.escala} rotulo={d.nome} /></td>}
-    <td>{d.linhas.map(l => <PainelOrigem key={l.ordem} rotulo={`p. ${l.origem?.pagina}, linha ${l.ordem}`}
+    <td {...b.cel('Origem')}>{d.linhas.map(l => <PainelOrigem key={l.ordem} rotulo={`p. ${l.origem?.pagina}, linha ${l.ordem}`}
       descricao={'ver origem de ' + d.nome} origem={origemDaLinha(l, relatorio, competenciaExposicao)}
       extras={ativosComoCampos(d)} />)}</td>
-    {ligacao?.mesmoMes && <td>{divergencias.length > 0
+    {ligacao?.mesmoMes && <td {...b.cel('Divergência')}>{divergencias.length > 0
       ? <a href={ancora + '#divergencia-' + divergencias[0].ordem}><Selo tipo="divergencia">Sim{divergencias.length > 1 ? ' (' + divergencias.length + ')' : ''}</Selo></a>
       : <Selo>Não</Selo>}</td>}
-    <td className="quebra-larga">{d.ativosNaCda.length === 0 ? <span className="muted">Sem ativo ligado</span>
+    <td className="quebra-larga" {...b.cel('Na CDA')}>{d.ativosNaCda.length === 0 ? <span className="muted">Sem ativo ligado</span>
       : d.ativosNaCda.map(a => <span key={a.par + a.posicao?.caminhoXml} className="bloco">{descreverAtivo(a)}
         <small><a href={a.posicao?.url} target="_blank" rel="noreferrer"><code>{a.posicao?.caminhoXml}</code></a>
           {' · '}{reaisCda(a.posicao?.valor)} · etapa {a.etapa}, confiança {String(a.confianca).toLowerCase()}
           {a.concordanciaHistorico === 'ATRIBUTOS_MUDARAM' && ' (o título mudou de quantidade ou taxa desde o trimestre anterior)'}</small></span>)}</td>
-    <td>{d.setores.join(', ')}</td>
-    <td>{d.regioes.join(', ')}</td>
-    <td>{d.garantias.join(', ') || 'Não informada'}</td>
+    <td {...b.cel('Setor')}>{d.setores.join(', ')}</td>
+    <td {...b.cel('Região')}>{d.regioes.join(', ')}</td>
+    <td {...b.cel('Garantia')}>{d.garantias.join(', ') || 'Não informada'}</td>
   </tr>;
 }
 
-function Tabela({ lista, inicio, rotulo, ligacao, sparklines, ...comum }) {
-  return <TabelaDados rotulo={rotulo} densa>
-      <thead><tr>
-        <th scope="col" className="fixa">Devedor (relatório)</th>
-        <th scope="col" className="numero">Valor (R$ mi)</th>
-        <th scope="col" className="numero">% do PL</th>
-        {sparklines && <th scope="col">% do PL por trimestre</th>}
-        <th scope="col">Origem no relatório</th>
-        {ligacao?.mesmoMes && <th scope="col">Divergência</th>}
-        <th scope="col">Securitizadora/emissor na CDA</th>
-        <th scope="col">Setor</th>
-        <th scope="col">Região</th>
-        <th scope="col">Garantia</th>
+function Tabela({ lista, inicio, rotulo, ligacao, sparklines, papeis = false, ...comum }) {
+  const b = atributosDeBloco(papeis);
+  return <TabelaDados rotulo={rotulo} densa blocos={papeis}>
+      <thead {...b.grupo}><tr {...b.linha}>
+        <th scope="col" className="fixa" {...b.col}>Devedor (relatório)</th>
+        <th scope="col" className="numero" {...b.col}>Valor (R$ mi)</th>
+        <th scope="col" className="numero" {...b.col}>% do PL</th>
+        {sparklines && <th scope="col" {...b.col}>% do PL por trimestre</th>}
+        <th scope="col" {...b.col}>Origem no relatório</th>
+        {ligacao?.mesmoMes && <th scope="col" {...b.col}>Divergência</th>}
+        <th scope="col" {...b.col}>Securitizadora/emissor na CDA</th>
+        <th scope="col" {...b.col}>Setor</th>
+        <th scope="col" {...b.col}>Região</th>
+        <th scope="col" {...b.col}>Garantia</th>
       </tr></thead>
-      <tbody>{lista.map((d, i) => <Linha key={d.chave} d={d} posicao={inicio + i + 1} ligacao={ligacao}
-        sparklines={sparklines} {...comum} />)}</tbody>
+      <tbody {...b.grupo}>{lista.map((d, i) => <Linha key={d.chave} d={d} posicao={inicio + i + 1} ligacao={ligacao}
+        sparklines={sparklines} b={b} {...comum} />)}</tbody>
     </TabelaDados>;
 }
 
 /** A tabela de todos os devedores, sem a seção em volta: a alternativa em tabela da lista visual (app/ousado). */
-export function TabelaDeDevedores({ exposicao, livro, sparklines = null, rotulo = 'Todos os devedores' }) {
+export function TabelaDeDevedores({ exposicao, livro, sparklines = null, rotulo = 'Todos os devedores', papeis = false }) {
   const lista = ordenar(exposicao.devedores);
   const casas = { valor: casasDaColuna(lista.map(d => d.valorMilhoes), { minimo: 1 }),
     pl: casasDaColuna(lista.map(d => d.percentualPl), { minimo: 1 }) };
   return <Tabela lista={lista} inicio={0} rotulo={rotulo} ligacao={exposicao.ligacao} livro={livro}
     competenciaExposicao={exposicao.competencia} relatorio={exposicao.relatorio} casas={casas} sparklines={sparklines}
-    ancora={'/divergencias?competencia=' + exposicao.competencia} />;
+    ancora={'/divergencias?competencia=' + exposicao.competencia} papeis={papeis} />;
 }
 
 /** Barras dos maiores devedores do relatório, com a fonte. Na home fica no topo da página (abertura). */

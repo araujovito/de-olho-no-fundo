@@ -45,7 +45,7 @@ export function inicioDoRegime(meses, regime) {
  * @param {object} props
  * @param {object} props.serie resposta de /api/fundos/rura11/serie-longa (serie[].pontos[] com regime, PL, cota)
  */
-export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true }) {
+export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true, papeis }) {
   const id = useIdGrafico('serielonga');
   const meses = mesesDaSerie(serie);
   if (meses.length === 0) return null;
@@ -201,7 +201,7 @@ export function SerieLonga({ serie, titulo, fonte, nota, mostrarTitulo = true })
     return { altura: Math.ceil(y), conteudo };
   };
 
-  const tabela = h(Tabela, { legenda: `${titulo} (R$)`,
+  const tabela = h(Tabela, { legenda: `${titulo} (R$)`, papeis,
     colunas: [{ titulo: 'Mês' }, { titulo: 'Fonte' }, { titulo: 'PL (R$ mi)', numero: true }, { titulo: 'Cota (R$)', numero: true },
       { titulo: 'Cotistas', numero: true }],
     linhas: meses.flatMap(m => {

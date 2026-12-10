@@ -20,7 +20,7 @@ export function diferenca(relatorio, cda, plMilhoes) {
  * @param {number} [props.plMilhoes] PL para escrever a diferença em pontos do PL
  * @param {number} [props.limite=5]
  */
-export function Divergencias({ itens, competencia: comp, plMilhoes, limite = 5, titulo, fonte, nota, mostrarTitulo = true }) {
+export function Divergencias({ itens, competencia: comp, plMilhoes, limite = 5, titulo, fonte, nota, mostrarTitulo = true, papeis }) {
   const id = useIdGrafico('divergencias');
   const lista = (itens ?? []).filter(d => d && Number.isFinite(d.relatorio?.valorMilhoes) && Number.isFinite(d.cda?.valorMilhoes))
     .map(d => ({ ...d, dif: diferenca(d.relatorio.valorMilhoes, d.cda.valorMilhoes, plMilhoes) }))
@@ -89,7 +89,7 @@ export function Divergencias({ itens, competencia: comp, plMilhoes, limite = 5, 
     return { altura: base + 38, conteudo };
   };
 
-  const tabela = h(Tabela, { legenda: `${titulo} (R$ milhões)`,
+  const tabela = h(Tabela, { legenda: `${titulo} (R$ milhões)`, papeis,
     colunas: [{ titulo: 'Devedor' }, { titulo: 'Relatório Gerencial', numero: true }, { titulo: 'Fonte do relatório' },
       { titulo: 'CDA', numero: true }, { titulo: 'Fonte da CDA' }, { titulo: 'Diferença', numero: true }],
     linhas: lista.map(d => [d.nome, numero(d.relatorio.valorMilhoes, 2), d.relatorio.fonte, numero(d.cda.valorMilhoes, 2),

@@ -61,7 +61,7 @@ export function DevedoresZ({ d, livro, selos, sparklines, ordem, manter }) {
       <Fonte partes={[rel, { texto: 'situação: cartas dos Relatórios Gerenciais e DF de 30/06/2026, nota 21, um link em cada selo' }]} />
       <details className="z-conferencia" id="tabela">
         <summary>Tabela de conferência: origem de cada linha no PDF, ativo na CDA e trimestres</summary>
-        <TabelaDeDevedores exposicao={e} livro={livro} sparklines={sparklines} />
+        <TabelaDeDevedores exposicao={e} livro={livro} sparklines={sparklines} papeis />
       </details>
     </Secao>
 

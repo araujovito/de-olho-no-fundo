@@ -110,22 +110,22 @@ export function Figura({ id, titulo, mostrarTitulo = true, cabecalho, descricao,
  * gráficos são .mjs, para rodarem em node:test sem transpilar.
  *
  * colunas: [{ titulo, numero?, unidade? }]; linhas: listas de células (a primeira é o cabeçalho da linha).
- * papeis: role explícito em tabela, grupos, linhas e células e o título da coluna em data-rotulo, para quem a transforma
- * em blocos no celular (a direção Z): o Safari tira o papel de tabela de quem perde display:table, e o CSS põe o
- * rótulo na própria célula. Sem papeis, a marcação é a de sempre.
+ * papeis: a tabela que a direção Z transforma em blocos no celular (classe z-blocos), com role explícito em cada parte
+ * e o rótulo da coluna em data-rotulo, como o atributosDeBloco do TabelaDados. Sem ela, o HTML de sempre.
  */
 export function Tabela({ legenda, colunas, linhas, papeis = false }) {
-  const p = papeis ? { tabela: 'table', grupo: 'rowgroup', linha: 'row', col: 'columnheader', lin: 'rowheader', cel: 'cell' } : {};
+  const p = papeis ? r => ({ role: r }) : () => null;
+  const rotulo = c => typeof c?.titulo === 'string' ? c.titulo + (c.unidade ? ` (${c.unidade})` : '') : undefined;
   return h('div', { className: 'table-wrap', tabIndex: 0, role: 'region', 'aria-label': legenda },
-    h('table', { className: 'densa', role: p.tabela },
+    h('table', { className: papeis ? 'densa z-blocos' : 'densa', ...p('table') },
       h('caption', null, legenda),
-      h('thead', { role: p.grupo }, h('tr', { role: p.linha }, colunas.map((c, i) => h('th', { key: i, scope: 'col', role: p.col,
+      h('thead', p('rowgroup'), h('tr', p('row'), colunas.map((c, i) => h('th', { key: i, scope: 'col', ...p('columnheader'),
         className: [i === 0 ? 'fixa' : null, c.numero ? 'numero' : null].filter(Boolean).join(' ') || undefined },
       c.titulo, c.unidade ? h(Fragment, null, ' ', h('span', { className: 'unidade-inline' }, `(${c.unidade})`)) : null)))),
-      h('tbody', { role: p.grupo }, linhas.map((l, r) => h('tr', { key: r, role: p.linha }, l.map((cel, i) => i === 0
-        ? h('th', { key: i, scope: 'row', className: 'fixa', role: p.lin }, cel)
-        : h('td', { key: i, className: colunas[i]?.numero ? 'numero' : undefined, role: p.cel,
-          'data-rotulo': papeis ? colunas[i]?.titulo : undefined }, cel)))))));
+      h('tbody', p('rowgroup'), linhas.map((l, r) => h('tr', { key: r, ...p('row') }, l.map((cel, i) => i === 0
+        ? h('th', { key: i, scope: 'row', className: 'fixa', ...p('rowheader') }, cel)
+        : h('td', { key: i, className: colunas[i]?.numero ? 'numero' : undefined,
+          ...(papeis && { role: 'cell', 'data-rotulo': rotulo(colunas[i]) }) }, cel)))))));
 }
 
 /**

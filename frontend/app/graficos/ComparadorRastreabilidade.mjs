@@ -26,7 +26,7 @@ export function porFundo(fundos, competencias) {
  * @param {Array<{competencia: string, comparavel: boolean, fundos: Array<{ticker, percentualDoPl, percentualCreditoDoPl,
  *   situacao, motivo}>}>} props.competencias idem
  */
-export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte, nota, mostrarTitulo = true }) {
+export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte, nota, mostrarTitulo = true, papeis }) {
   const id = useIdGrafico('comparador');
   const comps = [...(competencias ?? [])].sort((a, b) => a.competencia.localeCompare(b.competencia));
   const paineis = porFundo(fundos, comps);
@@ -132,7 +132,7 @@ export function ComparadorRastreabilidade({ fundos, competencias, titulo, fonte,
     nota: [nota, 'Cotas = rastreável total menos crédito. Sem preço de bolsa, rentabilidade ou retorno.',
       semDivisao ? 'Coluna só com contorno tracejado: total rastreável sem a divisão entre crédito e cotas (crédito não informado).' : null]
       .filter(Boolean).join(' '),
-    tabela: h(Tabela, { legenda: `${titulo} (% do PL)`, linhas,
+    tabela: h(Tabela, { legenda: `${titulo} (% do PL)`, linhas, papeis,
       colunas: [{ titulo: 'Fundo e competência' }, { titulo: 'Rastreável', numero: true }, { titulo: 'Crédito', numero: true },
         { titulo: 'Cotas', numero: true }, { titulo: 'Comparável' }, { titulo: 'Motivo sem número' }] }) });
 }

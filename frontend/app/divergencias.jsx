@@ -35,7 +35,7 @@ function fonteDoLado(livro, lado) {
 }
 
 export default function Divergencias({ estado, livro, competenciaExposicao, plMilhoes, completo = false,
-  titulo = 'Onde as fontes divergem?' }) {
+  titulo = 'Onde as fontes divergem?', papeis = false }) {
   const tipos = divergenciasPorTipo(livro);
   const rel = fonteDoLado(livro, 'relatorio'), cda = fonteDoLado(livro, 'cda');
   const itens = divergenciasDeValor(livro);
@@ -57,7 +57,7 @@ export default function Divergencias({ estado, livro, competenciaExposicao, plMi
         de {competencia(livro.competencia)}, o último com CDA; as linhas do relatório de {competencia(competenciaExposicao)}{' '}
         não são comparadas com ele.</p>}
       <GraficoDivergencias titulo={`${completo ? 'Maiores' : 'As 3 maiores'} diferenças de valor entre relatório e CDA em ${competencia(livro.competencia)}`}
-        competencia={livro.competencia} itens={itens} plMilhoes={plMilhoes} limite={completo ? 5 : 3}
+        competencia={livro.competencia} itens={itens} plMilhoes={plMilhoes} limite={completo ? 5 : 3} papeis={papeis}
         fonte={<FontesDoBloco linhas={[
           rel && { documento: 'Relatório Gerencial', url: rel.url, id: rel.documentoId, competencia: livro.competencia,
             coletadoEm: rel.coletadoEm },
