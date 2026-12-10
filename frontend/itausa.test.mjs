@@ -81,3 +81,72 @@ test('cenários mantêm o valor de mercado fixo e variam apenas a participação
   assert.equal(Number(cenario(0, -20).valor.toFixed(1)), 173487.4);
   assert.equal(cenario(-101), null);
 });
+
+test('3T25 e 3T26 preservam os documentos próprios e não escondem a reapresentação Aegea', async () => {
+  const { historicoDaEmpresa } = await import('./app/itausa/historico.mjs');
+  const [resultado, caixa] = historicoDaEmpresa('aegea');
+  assert.deepEqual(resultado.pontos.map(x => x.valor), [244.403, -140.405, -246.441]);
+  assert.deepEqual(caixa.pontos.map(x => x.valor), [876.138, 1116.433, 1233.548]);
+  assert.ok(resultado.pontos[0].fonte.href.endsWith('152721'));
+  assert.ok(resultado.pontos[1].fonte.href.endsWith('161978'));
+  assert.deepEqual(resultado.pontos.map(x => x.data), ['05/11/2025', '04/11/2026', '04/11/2026']);
+  assert.match(caixa.pontos[2].rotulo, /^9M26/);
+});
+
+test('gerencial ajustado da Itaúsa em 2025 não substitui base contábil', async () => {
+  const { historicoDaEmpresa } = await import('./app/itausa/historico.mjs');
+  const [cvm, gerencial] = historicoDaEmpresa('itausa');
+  assert.deepEqual(cvm.pontos.map(p => p.valor), [4207, 4207, 4955]);
+  assert.deepEqual(gerencial.pontos.map(p => p.valor), [4120, 4057, 5062]);
+  assert.match(gerencial.nota, /4\.145/);
+  assert.equal(cvm.pontos[2].valor, ITAUSA.resultado.contabil);
+  assert.equal(gerencial.pontos[2].valor, ITAUSA.resultado.recorrente);
+});
+
+test('todas as fichas têm comparação com fonte e as bases gerenciais são identificadas', async () => {
+  const { historicoDaEmpresa } = await import('./app/itausa/historico.mjs');
+  const ids = ['itausa', ...EMPRESAS.map(e => e.id)];
+  for (const id of ids) {
+    const linhas = historicoDaEmpresa(id);
+    assert.ok(linhas.length > 0, id);
+    for (const l of linhas) {
+      for (const p of l.pontos) {
+        assert.ok(p.rotulo && Number.isFinite(p.valor) && p.fonte.nome);
+        assert.equal(new URL(p.fonte.href).protocol, 'https:');
+      }
+    }
+  }
+  assert.deepEqual(historicoDaEmpresa('copa-energia').map(x => x.pontos.length), [2, 2]);
+  assert.match(historicoDaEmpresa('copa-energia')[0].base, /não auditado/);
+  assert.match(historicoDaEmpresa('itau-unibanco')[0].base, /BRGAAP/);
+  assert.match(historicoDaEmpresa('nts')[0].base, /individual/);
+  assert.deepEqual(historicoDaEmpresa('__proto__'), []);
+});
+
+test('a janela anual de DFC segue datas corretas e chaves de versão em ambas as bases', async () => {
+  const { default: itr } = await import('./app/itausa/itr.json', { with: { type: 'json' } });
+  assert.match(itr.zips['2025'].sha256, /^[a-f0-9]{64}$/);
+  assert.match(itr.zips['2026'].sha256, /^[a-f0-9]{64}$/);
+  assert.deepEqual(itr.identidades.aegea, { codigoCvm: '023396', cnpj: '08.827.501/0001-58' });
+  assert.deepEqual(Object.keys(itr.identidades), Object.keys(itr.empresas));
+  for (const empresa of Object.values(itr.empresas)) {
+    for (const [metrica, pontos] of Object.entries(empresa)) {
+      for (const [papel, p] of Object.entries(pontos)) {
+        const ano = papel === 'publicado26' ? 2026 : 2025;
+        assert.equal(p.inicio, ano + (metrica === 'resultado' ? '-07-01' : '-01-01'));
+        assert.equal(p.fim, ano + '-09-30');
+        assert.equal(p.dataBaseDocumento, (papel === 'publicado25' ? 2025 : 2026) + '-09-30');
+        assert.equal(p.versao, 1);
+        assert.ok(p.recebidoEm >= p.dataBaseDocumento);
+      }
+    }
+  }
+});
+
+test('a linha do tempo distingue compra de CCR de quitação com XP', async () => {
+  const { MARCOS } = await import('./app/itausa/historico.mjs');
+  assert.match(MARCOS.find(x => x.data === '2021–22').texto, /R\$ 2,9 bi/);
+  const quitacao = MARCOS.find(x => x.data === '2022–23');
+  assert.match(quitacao.texto, /não troca de ações nem conversão/);
+  assert.ok(quitacao.fontes.length > 1);
+});

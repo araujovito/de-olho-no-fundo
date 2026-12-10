@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation';
 import Moldura from '../../moldura.jsx';
 import { COLETA, EMPRESAS, fonteItausa, fonteNav } from '../dados.mjs';
 import { ROTA, procurarEmpresa, urlDaEmpresa } from '../modelo.mjs';
-import { Abertura, Dados, Referencia, dinheiro, porcentagem } from '../blocos.jsx';
+import { Abertura, Dados, HistoricoEmpresa, Referencia, dinheiro, porcentagem } from '../blocos.jsx';
+import { historicoDaEmpresa } from '../historico.mjs';
 import '../itausa.css';
 
 export const dynamicParams = false;
@@ -19,7 +20,7 @@ export default async function FichaInvestida({ params }) {
   const e = procurarEmpresa((await params).empresa);
   if (!e) notFound();
   return <Moldura atualizacao={COLETA} pagina="itausa"
-    secoes={[['#balanco', 'Balanço'], ['#vinculo', 'Vínculo com a Itaúsa'], ['#acompanhamento', 'O que acompanhar']]}>
+    secoes={[['#balanco', 'Balanço'], ['#historico', '3T25 × 3T26'], ['#vinculo', 'Vínculo com a Itaúsa'], ['#acompanhamento', 'O que acompanhar']]}>
     <article className="ita-piloto">
       <Abertura titulo={e.nome} linha={e.setor + ' · ' + e.codigo} resumo={e.tese}
         filhos={<p className="ita-voltar"><a href={ROTA + '#portfolio'}>← Itaúsa e investidas</a></p>} />
@@ -28,6 +29,7 @@ export default async function FichaInvestida({ params }) {
         <Dados numeros={e.numeros} />
         <p className="ita-destaque">{e.separacao}</p>
       </section>
+      <HistoricoEmpresa linhas={historicoDaEmpresa(e.id)} />
       <section className="ita-secao" id="vinculo" aria-labelledby="titulo-vinculo">
         <h2 id="titulo-vinculo">Vínculo com a Itaúsa</h2>
         <dl className="ita-resumo">
@@ -42,7 +44,7 @@ export default async function FichaInvestida({ params }) {
       <section className="ita-secao" id="acompanhamento" aria-labelledby="titulo-acompanhamento">
         <h2 id="titulo-acompanhamento">O que acompanhar</h2>
         <ul className="ita-acompanhar">{e.acompanhar.map(p => <li key={p}>{p}</li>)}</ul>
-        <p className="ita-nota">O histórico de ITR e DFP ainda não foi integrado a esta ficha. Os números acima mostram apenas as bases e períodos indicados.</p>
+        <p className="ita-nota">O comparativo cobre apenas os períodos documentados. Uma série anual completa de DFP ainda não está disponível.</p>
       </section>
     </article>
   </Moldura>;

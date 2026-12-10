@@ -39,8 +39,25 @@ try {
         id: v.id, seletores: v.nodes.map(n => n.target.join(' ')),
       })));
       assert.deepEqual(violacoes, [], `${url} (${width}): ${JSON.stringify(violacoes)}`);
+      const historico = await pag.$eval('#historico', e => e.innerText);
+      assert.ok(historico.includes('3T25') && historico.includes('3T26'), url);
+      assert.ok((await pag.$$('#historico a[href^="https://"]')).length >= 2, url);
+      const menu = width === 375 ? '.nesta-pagina-celular' : '.nesta-pagina-lateral';
+      if (width === 375) {
+        await pag.waitForSelector(`${menu} button[aria-controls="indice-painel"]`, { visible: true });
+        await pag.focus(`${menu} button`);
+        await pag.keyboard.press('Enter');
+      }
+      const salto = await pag.waitForSelector(`${menu} a[href="#historico"]`, { visible: true });
+      await salto.focus();
+      await pag.keyboard.press('Enter');
+      await pag.waitForFunction(() => location.hash === '#historico');
       if (url === ROTA) {
         const corpo = await pag.$eval('main', e => e.innerText);
+        assert.match(historico, /4\.207/);
+        assert.match(historico, /4\.145/);
+        const estrategia = await pag.$eval('#estrategia', e => e.innerText);
+        assert.match(estrategia, /Vendas da XP quitaram a 5ª emissão/);
         for (const num of ['5.062', '4.955', '4.835', '17,87%', '20,15%']) assert.ok(corpo.includes(num), num);
         assert.equal((await pag.$$('.ita-investidas a')).length, 7);
         await pag.focus('.ita-ponte summary');
@@ -48,7 +65,18 @@ try {
         assert.ok(await pag.$eval('.ita-ponte', d => d.open));
         await pag.keyboard.press('Enter');
       }
-      if (url.endsWith('/copa-energia')) assert.ok((await pag.$eval('#balanco', e => e.innerText)).includes('Não localizado'));
+      if (url.endsWith('/copa-energia')) {
+        assert.ok((await pag.$eval('#balanco', e => e.innerText)).includes('Não localizado'));
+        assert.match(historico, /Gerencial não auditado, divulgado pela Itaúsa/);
+      }
+      if (url.endsWith('/aegea')) {
+        for (const n of ['R$ 244,403 mi', '−R$ 140,405 mi', '−R$ 246,441 mi']) assert.ok(historico.includes(n), n);
+        assert.equal((await pag.$$('#historico a[href$="152721"]')).length, 2);
+        if (capturas) {
+          await pag.$eval('#historico', e => e.scrollIntoView({ behavior: 'instant', block: 'start' }));
+          await pag.screenshot({ path: join(capturas, `aegea-historico-${width}.png`) });
+        }
+      }
       if (capturas && (url === ROTA || url.endsWith('/aegea'))) {
         await pag.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         const nome = url === ROTA ? 'itausa' : 'aegea';

@@ -134,3 +134,7 @@ privacidade com `fetch`, `XMLHttpRequest`, `sendBeacon`, cookie, histórico e `c
 
 Referências de interface: páginas de fundos de bancos e gestoras, informes de investimento e as fichas da ANBIMA/CVM
 (faixa de indicadores, ficha técnica, tabelas densas).
+
+### Prévia de pesquisa: Itaúsa
+
+Na branch de pesquisa, `/itausa` e `/itausa/{empresa}` mostram a holding e sete investidas, com [comparação 3T25–3T26 e fontes](../docs/itausa-historico-3t25-3t26.md). Não está publicada na AWS. O smoke test da área é `node scripts/verificar-itausa.mjs http://127.0.0.1:3000`, com o frontend e a API de amostras iniciados.

@@ -1,7 +1,8 @@
 import Moldura from '../moldura.jsx';
-import { Abertura, Dados, Referencia, dinheiro, porcentagem } from './blocos.jsx';
+import { Abertura, Dados, HistoricoEmpresa, MarcosPortfolio, Referencia, dinheiro, porcentagem } from './blocos.jsx';
 import { COLETA, ITAUSA, fonteNav } from './dados.mjs';
 import { ROTA, carteira, cenario, desconto, ponte, proventosComESemPontual, urlDaEmpresa } from './modelo.mjs';
+import { historicoDaEmpresa, MARCOS } from './historico.mjs';
 import './itausa.css';
 
 export const metadata = {
@@ -14,6 +15,7 @@ export const metadata = {
 const secoes = [
   ['#portfolio', 'Investidas'], ['#recorrencia', 'Lucro e ajustes'],
   ['#caixa', 'Caixa e proventos'], ['#desconto', 'Valor e desconto'],
+  ['#historico', '3T25 × 3T26'], ['#estrategia', 'Estratégia'],
 ];
 
 export default function PaginaItausa() {
@@ -91,6 +93,8 @@ export default function PaginaItausa() {
         })}</ul>
         <p className="ita-nota">Cada cenário altera só a participação indicada e mantém o valor de mercado da holding constante. Não é previsão ou preço-alvo.</p>
       </section>
+      <HistoricoEmpresa linhas={historicoDaEmpresa('itausa')} />
+      <MarcosPortfolio marcos={MARCOS} />
     </article>
   </Moldura>;
 }

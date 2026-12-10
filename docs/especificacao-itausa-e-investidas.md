@@ -98,3 +98,7 @@ Uma página transversal mostra, para cada elo societário, **participação no c
 - `/itausa/[empresa]` abre cada uma das sete fichas com números próprios, vínculo com a holding, fonte e risco setorial. A primeira amostra usa documentos conferidos e versões explícitas, não consulta preços externos nem depende de um servidor de dados.
 - Modelo provisório: `frontend/app/itausa/dados.mjs` guarda o recorte, `modelo.mjs` concentra as contas. O [estudo 3T26](estudo-itausa-investidas-3t26.md) liga fontes da amostra a páginas, linhas e versão do ITR. A próxima entrega é passar do recorte estático à série por competência, sem sobrescrever o recorte.
 - Testes: `npm test`, `npm run build` e `CHROME_PATH=/usr/bin/chromium node scripts/verificar-itausa.mjs http://127.0.0.1:3000` na pasta frontend, com o site em execução. O último percorre as fichas em celular e desktop, verifica a conciliação na tela, fontes, a lacuna da Copa Energia, acesso pelo projeto e acessibilidade automatizada.
+
+## Recorte histórico implementado
+
+A prévia compara o 3T25 com o 3T26 nas oito fichas e separa versões, fontes e bases. Veja [metodologia, achados e reprodução](itausa-historico-3t25-3t26.md). A série anual e a atualização da API ainda não foram implementadas.

@@ -39,3 +39,9 @@
 .ita-piloto .ita-destaque { border-inline-start: 3px solid var(--cor-marca); padding: .6rem .85rem; margin-top: .75rem; background: var(--cor-superficie-2); }
 .ita-acompanhar { padding-inline-start: 1.25rem; }
 @media(max-width:420px) { .ita-investidas li { grid-template-columns: minmax(8rem,1fr) minmax(1.75rem,.65fr) 7ch; gap: .45rem; } }
+.ita-historico { padding-bottom: .6rem; }
+.ita-piloto .ita-marcos { list-style: none; padding: 0; }
+.ita-marcos li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .8rem; padding: .85rem 0; border-bottom: 1px solid var(--cor-filete); }
+.ita-marcos li > small { font-variant-numeric: tabular-nums; color: var(--cor-marca); font-weight: 700; padding-top: .1rem; }
+.ita-marcos h3 { margin-top: 0; }
+@media (max-width: 420px) { .ita-marcos li { grid-template-columns: 1fr; gap: .24rem; } }
