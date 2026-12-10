@@ -124,7 +124,8 @@ function Ligacoes({ resposta, estado }) {
   const lista = resposta?.ligacoes ?? [];
   return <section id="recuperacao" className="secao" aria-labelledby="titulo-recuperacao">
     <div className="secao-cab"><h2 id="titulo-recuperacao">Casos de recuperação: do CRA ao fundo veículo</h2></div>
-    {!resposta ? <Aviso>{estado === 'ausente' ? 'Sem ligações de recuperação nesta competência.'
+    {!resposta ? <Aviso>{estado === 'ausente'
+      ? 'CRA (certificado de recebíveis do agronegócio) que virou cota de fundo veículo: sem ligação nesta competência.'
       : 'Não foi possível consultar as ligações de recuperação agora.'}</Aviso>
       : lista.length === 0 ? <Aviso>Nenhuma ligação gravada nesta competência.</Aviso> : <>
       <p className="muted">Quando um crédito em recuperação vira cota de um fundo veículo, a ligação entre o CRA original e
@@ -220,7 +221,8 @@ export default async function PaginaLookThrough({ searchParams }) {
       </div>
       <Divisao respostas={divisoes} selecionada={selecionada} />
       {r ? <Resumo r={r} /> : <Aviso>{resumo?.modo === 'ausente'
-        ? 'Não há look-through publicado nesta competência.' : 'Não foi possível consultar o resumo do look-through agora.'}</Aviso>}
+        ? 'Não há look-through (a carteira de cada fundo investido aberta até o devedor) publicado nesta competência.'
+        : 'Não foi possível consultar o resumo do look-through agora.'}</Aviso>}
       {devedores?.modo === 'api' && <DevedoresLookThrough resposta={devedores.dados} />}
       <Emissores resposta={emissores?.modo === 'api' ? emissores.dados : null} estado={emissores?.modo} />
       <NaoDetalhado resposta={naoDetalhado?.modo === 'api' ? naoDetalhado.dados : null} estado={naoDetalhado?.modo} nomes={nomes} />
