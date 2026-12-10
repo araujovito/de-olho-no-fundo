@@ -40,3 +40,5 @@ diff -u frontend/app/itausa/itr.json /tmp/itausa-itr-recalculado.json
 ```
 
 A coleta é manual; não há atualização da API, rotina agendada, DFP completa, série de cotações, backtest ou importação de outros trimestres. A data de recebimento do ITR não é uma série de preços nem comprova quando o mercado incorporou o fato. O próximo passo é estender por período/versão/publicação, com lacunas explícitas e sem forçar uma métrica comum entre setores.
+
+O [piloto separado de DFP da Aegea](itausa-dfp-piloto-aegea.md) cobre 2024 e 2025 inteiros e não altera estes recortes trimestrais.

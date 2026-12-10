@@ -1,4 +1,5 @@
 import { COLETA } from './dados.mjs';
+import { notaAegea } from './anual.mjs';
 
 const nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
 const percentual = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
@@ -38,7 +39,7 @@ export function Abertura({ titulo, linha, resumo, filhos }) {
 
 export function HistoricoEmpresa({ linhas }) {
   return <section className="ita-secao" id="historico" aria-labelledby="titulo-historico">
-    <p className="ita-chapeu">Comparação anual · mesmo período</p>
+    <p className="ita-chapeu">Comparação entre anos · recortes equivalentes</p>
     <h2 id="titulo-historico">O que mudou de 2025 para 2026</h2>
     <p>O valor divulgado em 2025 e o comparativo publicado em 2026 ficam lado a lado quando ambos foram conferidos. Nove meses de caixa não são um trimestre.</p>
     {linhas.map(l => <div className="ita-historico" key={l.rotulo}>
@@ -55,6 +56,34 @@ export function HistoricoEmpresa({ linhas }) {
       </dl>
       {l.nota && <div className="ita-nota"><p>{l.nota}</p><Referencia fonte={l.fonteNota} /></div>}
     </div>)}
+  </section>;
+}
+
+export function HistoricoAnual({ linhas }) {
+  if (!linhas.length) return null;
+  const variacao = v => (v > 0 ? '+' : v < 0 ? '−' : '') + porcentagem(Math.abs(v));
+  return <section className="ita-secao" id="exercicios" aria-labelledby="titulo-exercicios">
+    <p className="ita-chapeu">Balanços anuais · 2024 e 2025</p>
+    <h2 id="titulo-exercicios">O que mudou após a reapresentação</h2>
+    <p>A variação usa o comparativo de 2024 do balanço de 2025. A entrega anterior fica visível, mas não entra no cálculo.</p>
+    {linhas.map(l => <div className="ita-historico" key={l.rotulo}>
+      <h3>{l.rotulo}</h3>
+      {l.variacao !== null && <small>Variação comparável: <strong>{variacao(l.variacao)}</strong></small>}
+      <dl className="ita-resumo">
+        {l.pontos.map(p => <div key={p.rotulo}>
+          <dt>{p.rotulo}</dt>
+          <dd>{dinheiro(p.valor)}
+            <small>Enviado à CVM em {p.recebidoEm}</small>
+            <Referencia fonte={p.fonte} />
+          </dd>
+        </div>)}
+      </dl>
+    </div>)}
+    <div className="ita-nota">
+      <p>A coluna anterior usa o DFP 2024 v3, já reapresentado em setembro de 2025. Ela não é o primeiro balanço publicado. As demonstrações auditadas de 2025 foram divulgadas em 10/04/2026; o DFP v2, usado aqui, foi enviado em 13/04/2026.</p>
+      <p>A primeira linha inclui não controladores; a segunda mostra só a parcela dos acionistas da Aegea. Nenhum dos dois valores é o lucro pro forma do ecossistema, o caixa recebido ou a contribuição à Itaúsa.</p>
+      <Referencia fonte={notaAegea} />
+    </div>
   </section>;
 }
 

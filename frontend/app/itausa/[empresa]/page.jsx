@@ -2,8 +2,9 @@ import { notFound } from 'next/navigation';
 import Moldura from '../../moldura.jsx';
 import { COLETA, EMPRESAS, fonteItausa, fonteNav } from '../dados.mjs';
 import { ROTA, procurarEmpresa, urlDaEmpresa } from '../modelo.mjs';
-import { Abertura, Dados, HistoricoEmpresa, Referencia, dinheiro, porcentagem } from '../blocos.jsx';
+import { Abertura, Dados, HistoricoAnual, HistoricoEmpresa, Referencia, dinheiro, porcentagem } from '../blocos.jsx';
 import { historicoDaEmpresa } from '../historico.mjs';
+import { anualDaEmpresa } from '../anual.mjs';
 import '../itausa.css';
 
 export const dynamicParams = false;
@@ -19,8 +20,10 @@ export async function generateMetadata({ params }) {
 export default async function FichaInvestida({ params }) {
   const e = procurarEmpresa((await params).empresa);
   if (!e) notFound();
+  const anual = anualDaEmpresa(e.id);
   return <Moldura atualizacao={COLETA} pagina="itausa"
-    secoes={[['#balanco', 'Balanço'], ['#historico', '3T25 × 3T26'], ['#vinculo', 'Vínculo com a Itaúsa'], ['#acompanhamento', 'O que acompanhar']]}>
+    secoes={[['#balanco', 'Balanço'], ['#historico', '3T25 × 3T26'],
+      ...(anual.length ? [['#exercicios', 'Balanços anuais']] : []), ['#vinculo', 'Vínculo com a Itaúsa'], ['#acompanhamento', 'O que acompanhar']]}>
     <article className="ita-piloto">
       <Abertura titulo={e.nome} linha={e.setor + ' · ' + e.codigo} resumo={e.tese}
         filhos={<p className="ita-voltar"><a href={ROTA + '#portfolio'}>← Itaúsa e investidas</a></p>} />
@@ -30,6 +33,7 @@ export default async function FichaInvestida({ params }) {
         <p className="ita-destaque">{e.separacao}</p>
       </section>
       <HistoricoEmpresa linhas={historicoDaEmpresa(e.id)} />
+      <HistoricoAnual linhas={anual} />
       <section className="ita-secao" id="vinculo" aria-labelledby="titulo-vinculo">
         <h2 id="titulo-vinculo">Vínculo com a Itaúsa</h2>
         <dl className="ita-resumo">
@@ -44,7 +48,7 @@ export default async function FichaInvestida({ params }) {
       <section className="ita-secao" id="acompanhamento" aria-labelledby="titulo-acompanhamento">
         <h2 id="titulo-acompanhamento">O que acompanhar</h2>
         <ul className="ita-acompanhar">{e.acompanhar.map(p => <li key={p}>{p}</li>)}</ul>
-        <p className="ita-nota">O comparativo cobre apenas os períodos documentados. Uma série anual completa de DFP ainda não está disponível.</p>
+        <p className="ita-nota">O comparativo cobre apenas os períodos documentados. {anual.length ? 'O histórico anual é um piloto de dois exercícios.' : 'O histórico anual ainda não está disponível nesta ficha.'}</p>
       </section>
     </article>
   </Moldura>;

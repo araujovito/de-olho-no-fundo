@@ -72,6 +72,21 @@ try {
       if (url.endsWith('/aegea')) {
         for (const n of ['R$ 244,403 mi', '−R$ 140,405 mi', '−R$ 246,441 mi']) assert.ok(historico.includes(n), n);
         assert.equal((await pag.$$('#historico a[href$="152721"]')).length, 2);
+        const anual = await pag.$eval('#exercicios', e => e.innerText);
+        for (const parte of ['1.803,468', '1.280,1', '2.396,851', '104,025', '712,952', '773,875',
+          '−29,02%', '+585,37%', 'DFP 2024 v3', 'DFP 2025 v2', 'Enviado à CVM em 13/04/2026']) {
+          assert.ok(anual.includes(parte), parte);
+        }
+        assert.equal((await pag.$$('#exercicios a[href$="156163"]')).length, 4);
+        if (width === 375) await pag.click(`${menu} button`);
+        const irAnual = await pag.waitForSelector(`${menu} a[href="#exercicios"]`, { visible: true });
+        await irAnual.focus();
+        await pag.keyboard.press('Enter');
+        await pag.waitForFunction(() => location.hash === '#exercicios');
+        if (capturas) {
+          await pag.$eval('#exercicios', e => e.scrollIntoView({ behavior: 'instant', block: 'start' }));
+          await pag.screenshot({ path: join(capturas, `aegea-anual-${width}.png`) });
+        }
         if (capturas) {
           await pag.$eval('#historico', e => e.scrollIntoView({ behavior: 'instant', block: 'start' }));
           await pag.screenshot({ path: join(capturas, `aegea-historico-${width}.png`) });

@@ -150,3 +150,29 @@ test('a linha do tempo distingue compra de CCR de quitação com XP', async () =
   assert.match(quitacao.texto, /não troca de ações nem conversão/);
   assert.ok(quitacao.fontes.length > 1);
 });
+
+test('Aegea anual separa o total da parcela dos controladores e usa a base reapresentada', async () => {
+  const { anualDaEmpresa } = await import('./app/itausa/anual.mjs');
+  const [total, atribuivel] = anualDaEmpresa('aegea');
+  assert.deepEqual(total.pontos.map(p => p.valor), [1803.468, 1280.100, 2396.851]);
+  assert.deepEqual(atribuivel.pontos.map(p => p.valor), [104.025, 712.952, 773.875]);
+  assert.equal(total.variacao.toFixed(1), '-29.0');
+  assert.equal(atribuivel.variacao.toFixed(1), '585.4');
+  assert.deepEqual(total.pontos.map(p => p.recebidoEm), ['13/04/2026', '13/04/2026', '19/09/2025']);
+  assert.ok(total.pontos[0].fonte.href.endsWith('156163'));
+  assert.ok(total.pontos[2].fonte.href.endsWith('151964'));
+  for (const e of EMPRESAS.filter(x => x.id !== 'aegea')) assert.deepEqual(anualDaEmpresa(e.id), []);
+});
+
+test('a variação não mistura arquivos, períodos de coluna, escopos, contas ou bases não positivas', async () => {
+  const { variacaoAnual } = await import('./app/itausa/anual.mjs');
+  const base = { documento: 156163, conta: '3.11', escopo: 'consolidado', ordemExercicio: 'PENÚLTIMO', valor: 100 };
+  const atual = { ...base, ordemExercicio: 'ÚLTIMO', valor: 125 };
+  assert.equal(variacaoAnual(base, atual), 25);
+  for (const diferente of [
+    { ...base, documento: 151964 }, { ...base, conta: '3.11.01' },
+    { ...base, escopo: 'individual' }, { ...base, valor: 0 },
+    { ...base, valor: -100 }, { ...base, ordemExercicio: 'ÚLTIMO' },
+  ]) assert.equal(variacaoAnual(diferente, atual), null);
+  assert.equal(variacaoAnual(base, { ...atual, valor: -50 }), null);
+});
