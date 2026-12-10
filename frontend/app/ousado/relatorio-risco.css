@@ -1,0 +1,27 @@
+/* /risco sob Z (ousado/relatorio-risco.jsx): os três casos do piloto um abaixo do outro, cada um com o nome em linha
+   própria e a ficha rótulo | valor, separados por filete, sem cartão; os casos das cartas em tabela densa. */
+.z-caso{padding:var(--esp-4) 0 var(--esp-3);border-top:1px solid var(--cor-filete);overflow-wrap:anywhere}
+.z-caso:first-of-type{border-top:0;padding-top:0}
+[data-direcao="z"] .z-caso h3{margin:0 0 var(--esp-2);font-size:var(--tam-17);font-weight:500}
+[data-direcao="z"] .z-caso h3 a{color:var(--cor-texto);text-decoration-color:rgb(13 59 68 / .35);text-underline-offset:3px}
+[data-direcao="z"] .z-caso h3 small{font-size:var(--tam-13);font-weight:400;color:var(--cor-texto-2)}
+.z-caso .z-mais{margin-top:var(--esp-2)}
+.z-informe{display:block}
+.z-informe+.z-informe{margin-top:var(--esp-2)}
+.z-trecho{margin:var(--esp-2) 0;padding-left:var(--esp-3);border-left:2px solid var(--cor-filete);font-size:var(--tam-15);color:var(--cor-texto)}
+
+/* Casos das cartas: nome com título e UF embaixo, fatos em lista curta. */
+.z-tabela-casos th[scope="row"] small{display:block;font-size:var(--tam-12);color:var(--cor-texto-2);margin-top:2px}
+.z-tabela-casos td small{display:block;font-size:var(--tam-12);color:var(--cor-texto-2);margin-top:var(--esp-1);line-height:1.4}
+.z-tabela-casos :is(td,th){vertical-align:top}
+.z-tabela-casos th[scope="row"]{min-width:8rem}
+.z-tabela-casos td:nth-child(2){min-width:8.5rem}
+.z-tabela-casos td:nth-child(5){min-width:16rem}
+.z-fatos-carta{margin:0;padding-left:1.1em}
+.z-fatos-carta li+li{margin-top:var(--esp-1)}
+
+/* No celular, a tabela de seis colunas de texto dá lugar à mesma informação em ficha, um caso abaixo do outro; as duas
+   formas vão no HTML e display: none tira a escondida também da árvore de acessibilidade. */
+.z-so-estreito{display:none}
+@media(max-width:759px){.z-so-largo{display:none}.z-so-estreito{display:block}}
+.z-nota-caso{font-size:var(--tam-12);color:var(--cor-texto-2);line-height:1.4;margin:var(--esp-1) 0 0}
