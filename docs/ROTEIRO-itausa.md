@@ -281,3 +281,11 @@ simulado, build de produção Next e 42 verificações HTTP com API de amostras,
 
 **Ainda não validado nesta revisão:** Maven com PostgreSQL, importação integral dos arquivos oficiais, navegador com
 axe e CI no novo commit. A fase I10 não está encerrada; I6–I8 seguem fora desta entrega. Sem push, merge ou deploy.
+
+### Piloto posterior à revisão: caixa por investida
+
+O [piloto de caixa por investida](itausa-caixa-investidas.md) acrescenta à tela de proventos o recorte da
+controladora de janeiro a setembro de 2026. Separa dinheiro recebido, resultado da participação e efeitos
+extraordinários descritos pela administração. É uma primeira entrega documental, não encerra I6–I8 e não substitui
+o teste da importação com o acervo completo. O próximo recorte deve conferir notas e versões da mesma base antes
+de abrir a leitura por trimestre.
