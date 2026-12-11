@@ -118,8 +118,9 @@ jobs:
           # Teclado e árvore de acessibilidade: "pular para o conteúdo", foco visível e na ordem da tela, details por
           # Enter e Espaço, um h1 sem salto de nível, e tabelas que viram blocos no celular ainda lidas como tabela
           node scripts/teclado.mjs http://127.0.0.1:3000
-          # Itaúsa e investidas (docs/ROTEIRO-itausa.md, fase I9): páginas da holding e das oito fichas, demonstrações
-          # da holding e da Aegea com a ponte entre versões, lacuna da Copa Energia, governança sem CPF, axe a 375 e
+          # Itaúsa e investidas (docs/ROTEIRO-itausa.md, fase I9): páginas da holding e das oito fichas, cadeia,
+          # conciliações, soma das partes nas duas datas e proventos com os números do roteiro, demonstrações da
+          # holding e da Aegea com a ponte entre versões, lacuna da Copa Energia, governança sem CPF, axe a 375 e
           # 1366 px e, na direção Z a 375 px, nenhuma tabela rolando de lado
           node scripts/verificar-itausa.mjs http://127.0.0.1:3000
 

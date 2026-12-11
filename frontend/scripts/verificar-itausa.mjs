@@ -1,5 +1,5 @@
-// Smoke test em um Next já iniciado, com FUNDO_API_URL apontando para scripts/api-amostras.mjs (fichas e governança,
-// fase I9). Não precisa do GitHub.
+// Smoke test em um Next já iniciado, com FUNDO_API_URL apontando para scripts/api-amostras.mjs (telas da holding,
+// fichas e governança, fase I9). Não precisa do GitHub.
 // CHROME_PATH=/usr/bin/chromium node scripts/verificar-itausa.mjs http://127.0.0.1:3000
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -22,6 +22,48 @@ const semAxe = async (pag, rotulo) => {
   })));
   assert.deepEqual(violacoes, [], `${rotulo}: ${JSON.stringify(violacoes)}`);
 };
+
+// Percorre cada rota a 375 e 1366 px, nos visuais atual e Z: status 200, um h1, nenhum estouro horizontal, nenhuma
+// tabela rolando de lado na direção Z a 375 px, a conferência própria da rota e o axe sem violações.
+async function percorrer(pag, rotas, prefixo) {
+  for (const width of [375, 1366]) {
+    await pag.setViewport({ width, height: width === 375 ? 812 : 900, isMobile: width === 375 });
+    for (const [url, conferir] of rotas) for (const z of [false, true]) {
+      const destino = url + (url.includes('?') ? '&' : '?') + 'direcao=' + (z ? 'z' : 'atual');
+      const resposta = await pag.goto(base + destino, { waitUntil: 'networkidle0' });
+      assert.equal(resposta.status(), 200, destino);
+      assert.equal(await pag.$$eval('h1', h => h.length), 1, destino);
+      assert.ok(await pag.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Estouro horizontal: ${destino} (${width})`);
+      if (z && width === 375) {
+        const rolam = await pag.$$eval('main .table-wrap', ts => ts.filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.getAttribute('aria-label')));
+        assert.deepEqual(rolam, [], `Tabela rolando de lado na direção Z: ${destino}`);
+      }
+      await conferir();
+      await semAxe(pag, `${destino} (${width})`);
+      if (capturas) await pag.screenshot({ path: join(capturas, `${prefixo}${destino.replace(/[^a-z0-9]+/gi, '-')}-${width}.png`), fullPage: true });
+      console.log(`OK ${width}px ${destino}`);
+    }
+  }
+}
+
+// Confere que o texto de main traz cada parte e nenhum CPF.
+const traz = (pag, partes) => async () => {
+  const t = await pag.$eval('main', e => e.innerText);
+  for (const parte of partes) assert.ok(t.includes(parte), parte);
+  assert.doesNotMatch(await pag.content(), CPF);
+};
+
+// Telas da holding (fase I9, parte da página da Itaúsa), com a API de amostras: os números que o roteiro fixa para a
+// cadeia (I1), as conciliações de proventos (I3) e a soma das partes nas duas datas (I4).
+async function telasDaHolding(pag) {
+  await percorrer(pag, [
+    ['/itausa/cadeia', traz(pag, ['IUPAR', 'Águas do Rio', '13,27%', '17,53%'])],
+    ['/itausa/conciliacoes', traz(pag, ['5.503', '5.564', '3.330'])],
+    ['/itausa/soma-das-partes?data=2026-10-30', traz(pag, ['174.734', '20,15%'])],
+    ['/itausa/soma-das-partes?data=2026-09-30', traz(pag, ['199.225', '17,87%'])],
+    ['/itausa/proventos', traz(pag, ['5.503', '5.564', '3.330', '4.345', '3.469'])],
+  ], 'holding');
+}
 
 // Fase I9 (fichas e governança), com a API de amostras: as demonstrações da holding e da Aegea, a lacuna da Copa, a
 // governança da Itaúsa e, na direção Z a 375 px, nenhuma tabela rolando de lado. Precisa de FUNDO_API_URL no Next.
@@ -51,24 +93,7 @@ async function fichasEGovernanca(pag) {
       assert.doesNotMatch(await pag.content(), CPF);
     }],
   ];
-  for (const width of [375, 1366]) {
-    await pag.setViewport({ width, height: width === 375 ? 812 : 900, isMobile: width === 375 });
-    for (const [url, conferir] of rotas) for (const z of [false, true]) {
-      const destino = url + (url.includes('?') ? '&' : '?') + 'direcao=' + (z ? 'z' : 'atual');
-      const resposta = await pag.goto(base + destino, { waitUntil: 'networkidle0' });
-      assert.equal(resposta.status(), 200, destino);
-      assert.equal(await pag.$$eval('h1', h => h.length), 1, destino);
-      assert.ok(await pag.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Estouro horizontal: ${destino} (${width})`);
-      if (z && width === 375) {
-        const rolam = await pag.$$eval('main .table-wrap', ts => ts.filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.getAttribute('aria-label')));
-        assert.deepEqual(rolam, [], `Tabela rolando de lado na direção Z: ${destino}`);
-      }
-      await conferir();
-      await semAxe(pag, `${destino} (${width})`);
-      if (capturas) await pag.screenshot({ path: join(capturas, `i9${destino.replace(/[^a-z0-9]+/gi, '-')}-${width}.png`), fullPage: true });
-      console.log(`OK ${width}px ${destino}`);
-    }
-  }
+  await percorrer(pag, rotas, 'i9');
   await pag.goto(base + '/itausa/governanca?direcao=atual', { waitUntil: 'networkidle0' });
 }
 
@@ -159,6 +184,7 @@ try {
       console.log(`OK ${width}px ${url}`);
     }
   }
+  await telasDaHolding(pag);
   await fichasEGovernanca(pag);
   await pag.setViewport({ width: 1366, height: 900 });
   await pag.goto(base + '/companhias', { waitUntil: 'networkidle0' });
