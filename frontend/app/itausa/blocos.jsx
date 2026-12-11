@@ -1,5 +1,5 @@
 import { COLETA } from './dados.mjs';
-import { notaAegea } from './anual.mjs';
+import { notaAegea, notaAegeaSetembro } from './anual.mjs';
 
 const nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
 const percentual = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
@@ -66,13 +66,13 @@ export function HistoricoEmpresa({ linhas }) {
 export function HistoricoAnual({ linhas }) {
   if (!linhas.length) return null;
   const variacao = v => (v > 0 ? '+' : v < 0 ? '−' : '') + porcentagem(Math.abs(v));
+  const ajuste = v => (v > 0 ? '+' : '') + dinheiro(v);
   return <section className="ita-secao" id="exercicios" aria-labelledby="titulo-exercicios">
     <p className="ita-chapeu">Balanços anuais · 2024 e 2025</p>
     <h2 id="titulo-exercicios">O que mudou após a reapresentação</h2>
-    <p>A variação usa o comparativo de 2024 do balanço de 2025. A entrega anterior fica visível, mas não entra no cálculo.</p>
+    <p>O lucro consolidado caiu em 2025, mas a parcela dos acionistas da Aegea cresceu sobre uma base baixa. A mudança no número de 2024 não é desempenho de 2025.</p>
     {linhas.map(l => <div className="ita-historico" key={l.rotulo}>
       <h3>{l.rotulo}</h3>
-      {l.variacao !== null && <small>Variação comparável: <strong>{variacao(l.variacao)}</strong></small>}
       <dl className="ita-resumo">
         {l.pontos.map(p => <div key={p.rotulo}>
           <dt>{p.rotulo}</dt>
@@ -82,11 +82,16 @@ export function HistoricoAnual({ linhas }) {
           </dd>
         </div>)}
       </dl>
+      <div className="ita-nota">
+        {l.ajusteSetembro !== null && <p>Primeira revisão de 2024: <strong>{ajuste(l.ajusteSetembro)}</strong> (setembro menos março). <Referencia fonte={notaAegeaSetembro} /></p>}
+        {l.ajusteComparativo !== null && <p>Nova revisão de 2024: <strong>{ajuste(l.ajusteComparativo)}</strong> (comparativo novo menos setembro). <Referencia fonte={notaAegea} /></p>}
+        {l.variacao !== null && <p>Variação comparável de 2025: <strong>{ajuste(l.variacaoEmReais)} ({variacao(l.variacao)})</strong> sobre 2024 reapresentado no mesmo balanço. <Referencia fonte={l.pontos.at(-1).fonte} /></p>}
+      </div>
     </div>)}
     <div className="ita-nota">
-      <p>A coluna anterior usa o DFP 2024 v3, já reapresentado em setembro de 2025. Ela não é o primeiro balanço publicado. As demonstrações auditadas de 2025 foram divulgadas em 10/04/2026; o DFP v2, usado aqui, foi enviado em 13/04/2026.</p>
+      <p>A revisão de setembro tratou de operações com partes relacionadas e tributos diferidos. A publicação seguinte trouxe outros critérios de receita, perdas de crédito e equivalência patrimonial, entre outros ajustes. <Referencia fonte={notaAegeaSetembro} /> · <Referencia fonte={notaAegea} /></p>
+      <p>O comparativo de 2024 vem da coluna do ano anterior na DFP de 2025, não de uma nova versão da DFP de 2024. O quadro mostra publicações selecionadas, não todas as versões.</p>
       <p>A primeira linha inclui não controladores; a segunda mostra só a parcela dos acionistas da Aegea. Nenhum dos dois valores é o lucro pro forma do ecossistema, o caixa recebido ou a contribuição à Itaúsa.</p>
-      <Referencia fonte={notaAegea} />
     </div>
   </section>;
 }

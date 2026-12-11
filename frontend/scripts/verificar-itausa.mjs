@@ -193,11 +193,13 @@ try {
         for (const n of ['R$ 244,403 mi', '−R$ 140,405 mi', '−R$ 246,441 mi']) assert.ok(historico.includes(n), n);
         assert.equal((await pag.$$('#historico a[href$="152721"]')).length, 2);
         const anual = await pag.$eval('#exercicios', e => e.innerText);
-        for (const parte of ['1.803,468', '1.280,1', '2.396,851', '104,025', '712,952', '773,875',
-          '−29,02%', '+585,37%', 'DFP 2024 v3', 'DFP 2025 v2', 'Enviado à CVM em 13/04/2026']) {
+        for (const parte of ['2.048,87', '483,199', '1.803,468', '1.280,1', '2.396,851', '104,025', '712,952', '773,875',
+          '+R$ 347,981 mi', '+R$ 290,676 mi', '−R$ 593,383 mi', '−R$ 669,85 mi',
+          '−29,02%', '+585,37%', 'DFP 2024 v1', 'DFP 2024 v3', 'DFP 2025 v2', 'Enviado à CVM em 13/04/2026']) {
           assert.ok(anual.includes(parte), parte);
         }
-        assert.equal((await pag.$$('#exercicios a[href$="156163"]')).length, 4);
+        assert.equal((await pag.$$('#exercicios a[href$="156163"]')).length, 6);
+        assert.equal((await pag.$$('#exercicios a[href$="145563"]')).length, 2);
         if (width === 375) await pag.click(`${menu} button`);
         const irAnual = await pag.waitForSelector(`${menu} a[href="#exercicios"]`, { visible: true });
         await irAnual.focus();
