@@ -142,40 +142,69 @@ export function cadeiaValida(d) {
     && !!d.vigente && typeof d.vigente.documento !== 'undefined';
 }
 
-/** Todas as sociedades abaixo de um nó, em profundidade, com o caminho de nomes até cada uma. */
-export function achatar(lista, caminho = []) {
+/** Todas as sociedades abaixo de um nó, com os nomes e os números de cada elo. */
+export function achatar(lista, caminho = [], elos = []) {
   const saida = [];
   for (const p of lista ?? []) {
     const aqui = [...caminho, nomeCurto(p.sociedade)];
-    saida.push({ ...p, caminho: aqui });
-    saida.push(...achatar(p.participacoes, aqui));
+    const elosAqui = [...elos, { sociedade: p.sociedade, numero: p.percentual }];
+    saida.push({ ...p, caminho: aqui, elos: elosAqui });
+    saida.push(...achatar(p.participacoes, aqui, elosAqui));
   }
   return saida;
 }
 
+/** O dia de entrega identifica a fonte. Não é a data-base acionária, mesmo quando coincide entre documentos. */
+function fontesDoCaminho(elos = []) {
+  const origens = elos.map(e => e.numero?.origem ?? null);
+  const entregas = [...new Set(origens.map(o => dataValida(o?.entregaEm)).filter(Boolean))].sort();
+  return { entregas, entregasDistintas: entregas.length > 1 };
+}
+
+const chaveDoCaminho = caminho => JSON.stringify(caminho.map(s => s?.cnpj ? ['cnpj', s.cnpj] : ['nome', s?.nome]));
+
 /**
- * Uma linha por sociedade de nível 1 (a participação que a holding declara no FRE dela), juntando o que /cadeia diz por
- * sociedade: a posição direta que a investida informa no FRE dela, as indiretas calculadas e a conferência. A ordem é
- * a do percentual declarado, do maior para o menor; sem percentual, no fim.
+ * Uma linha por sociedade de nível 1. O cálculo por caminho conserva a fonte de cada elo, sem inferir uma data-base
+ * comum nem somar o percentual indireto ao declarado. A ordem é a do percentual declarado, do maior para o menor.
  */
 export function linhasDaCadeia(cadeia) {
   if (!cadeiaValida(cadeia)) return [];
-  return cadeia.participacoes.filter(p => p.nivel === 1).map(p => {
+  const porCaminho = new Map(cadeia.porSociedade.flatMap(s => (s.indiretas ?? []).map(i =>
+    [chaveDoCaminho((i.caminho ?? []).slice(1)), i])));
+  const abaixoPorCaminho = new Map();
+  const linhas = cadeia.participacoes.filter(p => p.nivel === 1).map(p => {
     const s = cadeia.porSociedade.find(x => mesma(x.sociedade, p.sociedade)) ?? null;
+    const primeiro = { sociedade: p.sociedade, numero: p.percentual };
+    const abaixo = achatar(p.participacoes, [], [primeiro]).map(n => {
+      const caminho = chaveDoCaminho(n.elos.map(e => e.sociedade));
+      const indireta = porCaminho.get(caminho);
+      const elos = indireta?.primeiroElo === 'posicao-direta-na-investida'
+        ? [{ ...primeiro, numero: s?.diretaNaPosicaoDaInvestida }, ...n.elos.slice(1)]
+        : n.elos;
+      const leitura = { ...n, elos, primeiroElo: indireta?.primeiroElo, ...fontesDoCaminho(elos) };
+      abaixoPorCaminho.set(caminho, leitura);
+      return leitura;
+    });
     return {
       sociedade: p.sociedade, nome: nomeCurto(p.sociedade), relacao: p.relacao, fonte: p.fonte,
       direta: p.percentual, naInvestida: s?.diretaNaPosicaoDaInvestida ?? null,
-      indiretas: (s?.indiretas ?? []).map(i => ({ ...i, via: (i.caminho ?? []).slice(1, -1).map(nomeCurto) })),
+      indiretas: s?.indiretas ?? [],
       conferencia: s?.conferencia ?? null, observacao: s?.observacao ?? null,
-      abaixo: achatar(p.participacoes), temMais: !!p.temMais,
+      abaixo, temMais: !!p.temMais,
     };
-  }).sort((a, b) => (Number.isFinite(b.direta?.valor) ? b.direta.valor : -1) - (Number.isFinite(a.direta?.valor) ? a.direta.valor : -1));
+  });
+  for (const l of linhas) l.indiretas = l.indiretas.map(i => {
+    const caminho = (i.caminho ?? []).slice(1);
+    const no = abaixoPorCaminho.get(chaveDoCaminho(caminho));
+    const elos = no?.elos ?? [];
+    return { ...i, via: caminho.slice(0, -1).map(nomeCurto), elos, ...fontesDoCaminho(elos) };
+  });
+  return linhas.sort((a, b) => (Number.isFinite(b.direta?.valor) ? b.direta.valor : -1) - (Number.isFinite(a.direta?.valor) ? a.direta.valor : -1));
 }
 
 /**
- * Linhas do diagrama: cada sociedade de nível 1 com o percentual declarado e, logo abaixo da intermediária, as
- * sociedades de nível 1 que também são alcançadas por um caminho indireto (Itaúsa → IUPAR → Itaú Unibanco), com o
- * percentual do elo e a participação efetiva (cálculo). Direta e indireta ficam em linhas separadas: não se somam.
+ * O diagrama mostra o declarado e os caminhos indiretos de dois elos também presentes na tabela, com a indicação de
+ * entregas distintas quando identificadas. Não trata o declarado como uma parcela a somar.
  */
 export function linhasDoDiagrama(cadeia) {
   const linhas = linhasDaCadeia(cadeia);
@@ -185,9 +214,8 @@ export function linhasDoDiagrama(cadeia) {
     for (const alvo of linhas) for (const ind of alvo.indiretas) {
       const caminho = ind.caminho ?? [];
       if (caminho.length !== 3 || !mesma(caminho[1], l.sociedade)) continue;
-      const elo = l.abaixo.find(x => x.nivel === 2 && mesma(x.sociedade, alvo.sociedade));
-      saida.push({ tipo: 'indireta', nome: alvo.nome, via: l.nome, percentual: elo?.percentual ?? null, efetiva: ind.efetiva,
-        sociedade: alvo.sociedade });
+      saida.push({ tipo: 'indireta', nome: alvo.nome, via: l.nome, percentual: ind.elos.at(-1)?.numero ?? null,
+        efetiva: ind.efetiva, entregasDistintas: ind.entregasDistintas, sociedade: alvo.sociedade });
     }
   }
   return saida;

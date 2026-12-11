@@ -64,7 +64,24 @@ const traz = (pag, partes) => async () => {
 // cadeia (I1), as conciliações de proventos (I3) e a soma das partes nas duas datas (I4).
 async function telasDaHolding(pag) {
   await percorrer(pag, [
-    ['/itausa/cadeia', traz(pag, ['IUPAR', 'Águas do Rio', '13,27%', '17,53%'])],
+    ['/itausa/cadeia', async () => {
+      await traz(pag, ['IUPAR', 'Águas do Rio', '13,27%', '17,53%', '6,61%', 'Entregas distintas'])();
+      const linha = await pag.$$eval('#tabela tbody tr', rows => {
+        const r = rows.find(x => x.textContent.includes('Águas do Rio Investimentos'));
+        return r ? { texto: r.textContent, fontes: [...r.querySelectorAll('a')].map(a => a.href) } : null;
+      });
+      assert.ok(linha, 'linha da Águas do Rio');
+      for (const texto of ['2,56%', '13,27% × 49,81%', '03/07/2026', '17/11/2026',
+        'Data-base comum não confirmada']) assert.ok(linha.texto.includes(texto), texto);
+      for (const doc of ['159348', '162748'])
+        assert.ok(linha.fontes.some(a => new URL(a).searchParams.get('NumeroSequencialDocumento') === doc), doc);
+      const semEstouro = await pag.$eval('#diagrama svg', svg =>
+        [...svg.querySelectorAll('.z-itausa-dg-detalhe')].every(t =>
+          Number(t.getAttribute('x')) + t.getComputedTextLength() <= svg.viewBox.baseVal.width));
+      assert.ok(semEstouro, 'os rótulos do diagrama cabem na largura da imagem');
+      const detalhes = await pag.$eval('#abaixo', e => e.textContent);
+      assert.match(detalhes, /6,61%.*Entregas distintas/s);
+    }],
     ['/itausa/conciliacoes', traz(pag, ['5.503', '5.564', '3.330'])],
     ['/itausa/soma-das-partes?data=2026-10-30', traz(pag, ['174.734', '20,15%'])],
     ['/itausa/soma-das-partes?data=2026-09-30', traz(pag, ['199.225', '17,87%'])],

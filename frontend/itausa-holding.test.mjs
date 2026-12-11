@@ -116,11 +116,55 @@ test('diagrama: uma linha por sociedade e os dois caminhos indiretos logo abaixo
   for (const l of ind) assert.equal(linhas[linhas.indexOf(l) - 1].nome, l.via);
   const g = geometriaDoDiagrama(fre.cadeia);
   assert.equal(g.itens.length, 13);
-  assert.match(g.descricao, /IUPAR tem 26,346% · efetiva 17,53% \(cálculo\)/);
+  assert.match(g.descricao, /por meio de IUPAR: 26,346% no elo · 17,53% indireta \(cálculo\)/);
   assert.ok(g.itens.every((it, i) => i === 0 || it.y > g.itens[i - 1].y), 'linhas em ordem, sem sobrepor');
   assert.ok(g.itens.filter(i => i.barra !== undefined && i.barra !== null).every(i => i.barra > 0 && i.barra <= g.larguraBarra));
   // texto mais longo cabe na largura do desenho (13 px por caractere × 0,6 de largura média)
   for (const i of g.itens) assert.ok(i.xNome + i.texto.length * 13 * 0.6 < g.largura, i.texto);
+});
+
+test('Águas do Rio: o cálculo mantém as duas fontes, alerta sobre entregas distintas e não soma o declarado', () => {
+  const linhas = linhasDaCadeia(fre.cadeia);
+  const aguas = linhas.find(l => l.sociedade.cnpj === '50875903000194');
+  const [ind] = aguas.indiretas;
+  assert.equal(aguas.direta.valor, 2.56);
+  assert.equal(aguas.conferencia, null, 'não há posição direta independente para somar');
+  assert.equal(ind.efetiva.valor, 6.609787);
+  assert.match(ind.efetiva.formula, /13,27% × 49,81%/);
+  assert.equal(ind.entregasDistintas, true);
+  assert.deepEqual(ind.entregas, ['2026-07-03', '2026-11-17']);
+  assert.deepEqual(ind.elos.map(e => [e.numero.valor, e.numero.origem.documento, e.numero.origem.entregaEm]), [
+    [13.27, 159348, '2026-07-03'], [49.81, 162748, '2026-11-17'],
+  ]);
+  const aegea = linhas.find(l => l.sociedade.cnpj === '08827501000158');
+  const abaixo = aegea.abaixo.find(x => x.sociedade.cnpj === aguas.sociedade.cnpj);
+  assert.deepEqual(abaixo.entregas, ind.entregas);
+  assert.equal(abaixo.efetiva.valor, ind.efetiva.valor);
+  const itau = linhas.find(l => l.sociedade.cnpj === '60872504000123');
+  assert.equal(itau.indiretas[0].efetiva.valor, 17.5279938, 'preserva o cálculo pela IUPAR');
+  assert.equal(itau.abaixo[0].elos[0].numero.valor, 19.975, 'preserva a posição direta na fonte da investida');
+  assert.equal(itau.abaixo[0].elos[0].numero.origem.documento, 161946);
+  const g = geometriaDoDiagrama(fre.cadeia);
+  const linha = g.itens.find(x => x.tipo === 'indireta' && x.sociedade.cnpj === aguas.sociedade.cnpj);
+  assert.equal(linha.ressalva, 'Entregas distintas');
+  assert.match(g.descricao, /Águas do Rio Investimentos também por meio de Aegea: .*6,61% indireta .*Entregas distintas; data-base comum não confirmada/);
+});
+
+test('uma única data de entrega conhecida não confirma uma data-base comum', () => {
+  const c = structuredClone(fre.cadeia);
+  const aegea = c.participacoes.find(l => l.sociedade.cnpj === '08827501000158');
+  const elo = aegea.participacoes.find(l => l.sociedade.cnpj === '50875903000194');
+  for (const entregaEm of ['2026-07-03', null]) {
+    elo.percentual.origem.entregaEm = entregaEm;
+    const aguas = linhasDaCadeia(c).find(l => l.sociedade.cnpj === '50875903000194');
+    const [ind] = aguas.indiretas;
+    assert.deepEqual(ind.entregas, ['2026-07-03']);
+    assert.equal(ind.entregasDistintas, false);
+    assert.equal(ind.efetiva.valor, 6.609787);
+    assert.equal(aguas.conferencia, null);
+    const g = geometriaDoDiagrama(c);
+    assert.doesNotMatch(g.itens.find(x => x.via === 'Aegea').ressalva ?? '', /data-base comum/);
+  }
 });
 
 test('histórico: a Aegea muda entre as versões do FRE, cada versão guardada', () => {

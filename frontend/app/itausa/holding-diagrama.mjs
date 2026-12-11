@@ -16,12 +16,13 @@ export function geometriaDoDiagrama(cadeia) {
   const linhas = linhasDoDiagrama(cadeia);
   let y = TOPO;
   const itens = linhas.map(l => {
-    const alto = l.tipo === 'direta' ? DIRETA : INDIRETA;
+    const alto = l.tipo === 'direta' ? DIRETA : INDIRETA + (l.entregasDistintas ? 16 : 0);
     const item = l.tipo === 'direta'
       ? { ...l, y: y + 18, xNome: X_NOME, texto: l.nome, direita: pct(l.percentual),
         barra: Number.isFinite(l.percentual?.valor) ? Math.max(1, Math.min(100, l.percentual.valor)) / 100 * BARRA : null }
       : { ...l, y: y + 16, xNome: X_INDIRETA, texto: `${l.nome}, via ${l.via}`,
-        detalhe: `${l.via} tem ${pct(l.percentual)} · efetiva ${pct2(l.efetiva)} (cálculo)` };
+        detalhe: `${pct(l.percentual)} no elo · ${pct2(l.efetiva)} indireta`,
+        ressalva: l.entregasDistintas ? 'Entregas distintas' : null };
     y += alto;
     return item;
   });
@@ -30,6 +31,6 @@ export function geometriaDoDiagrama(cadeia) {
     largura: LARGURA, altura: y + 8, xTronco: X_TRONCO, xBarra: X_NOME, larguraBarra: BARRA,
     troncoAte: diretas.length ? diretas.at(-1).y - 5 : TOPO, itens,
     descricao: itens.map(i => (i.tipo === 'direta' ? `${i.nome}: ${i.direita} declarado pela Itaúsa`
-      : `${i.nome} também por meio de ${i.via}: ${i.detalhe}`)).join('; ') + '.',
+      : `${i.nome} também por meio de ${i.via}: ${i.detalhe} (cálculo)${i.ressalva ? `. ${i.ressalva}; data-base comum não confirmada` : ''}`)).join('; ') + '.',
   };
 }

@@ -43,11 +43,19 @@ function Diagrama({ cadeia }) {
         <path d={`M ${i.xNome - 22} ${i.y - 26} V ${i.y - 5} H ${i.xNome - 6}`} className="z-itausa-dg-linha z-itausa-dg-indireta" />
         <text x={i.xNome} y={i.y} className="z-itausa-dg-nome">{i.texto}</text>
         <text x={i.xNome} y={i.y + 16} className="z-itausa-dg-detalhe">{i.detalhe}</text>
+        {i.ressalva && <text x={i.xNome} y={i.y + 32} className="z-itausa-dg-detalhe">{i.ressalva}</text>}
       </g>)}
     </svg>
     <figcaption>Linha cheia: participação que a Itaúsa declara no FRE dela. Linha tracejada: caminho indireto, com o
-      percentual do elo e a participação efetiva, que é cálculo. A tabela a seguir traz os mesmos números, com a origem.</figcaption>
+      percentual do elo e o cálculo. A data de entrega identifica a fonte, não a data-base acionária. A tabela explica
+      a origem dos percentuais. O cálculo indireto não se soma ao percentual declarado.</figcaption>
   </figure>;
+}
+
+function EntregasDoCaminho({ caminho }) {
+  if (!caminho.entregasDistintas) return null;
+  return <small className="z-itausa-origem">Entregas distintas ({caminho.entregas.map(data).join(' e ')}).
+    Data-base comum não confirmada.</small>;
 }
 
 function Tabela({ linhas, z }) {
@@ -59,7 +67,7 @@ function Tabela({ linhas, z }) {
       <th scope="col" {...b.col}>Sociedade</th>
       <th scope="col" className="numero" {...b.col}>Declarada pela Itaúsa</th>
       <th scope="col" className="numero" {...b.col}>Informada pela investida</th>
-      <th scope="col" {...b.col}>Indireta (efetiva, cálculo)</th>
+      <th scope="col" {...b.col}>Indireta (cálculo por caminho)</th>
       <th scope="col" {...b.col}>Observação</th>
     </tr></thead>
     <tbody {...b.grupo}>{linhas.map(l => <tr key={l.sociedade.cnpj ?? l.sociedade.nome} {...b.linha}>
@@ -71,7 +79,10 @@ function Tabela({ linhas, z }) {
         : <span className="z-itausa-ausente">Não localizado<small>sem a Itaúsa como acionista direta no FRE da investida, ou a investida não entrega FRE</small></span>}</td>
       <td {...b.cel('Indireta')}>{l.indiretas.length ? <ul className="z-itausa-lista">{l.indiretas.map((i, k) => <li key={k}>
         Via {i.via.join(' → ')}: <Num n={i.efetiva} casas={2} />
-        <small className="z-itausa-formula" data-origem="api">{i.efetiva?.formula}</small></li>)}</ul>
+        <small className="z-itausa-formula" data-origem="api">{i.efetiva?.formula}</small>
+        <EntregasDoCaminho caminho={i} />
+        {i.elos.map(({ sociedade, numero }, k) => <Origem key={k} origem={numero?.origem}
+          prefixo={`Elo até ${nomeCurto(sociedade)}`} />)}</li>)}</ul>
         : <span className="z-itausa-traco">Sem caminho indireto</span>}</td>
       <td {...b.cel('Observação')}>{l.observacao ? <span data-origem="api">{l.observacao}</span> : <span className="z-itausa-traco">Sem observação</span>}</td>
     </tr>)}</tbody>
@@ -81,28 +92,28 @@ function Tabela({ linhas, z }) {
 /** Sociedades abaixo de uma investida (nível 2 em diante), num bloco que abre. */
 function Abaixo({ linha, z }) {
   const b = atributosDeBloco(z);
-  const docs = [...new Map(linha.abaixo.map(x => x.percentual?.origem).filter(Boolean)
+  const docs = [...new Map(linha.abaixo.flatMap(x => x.elos.map(e => e.numero?.origem)).filter(Boolean)
     .map(o => [o.documento, o])).values()];
   // sociedade de nível 1 também alcançada por outro caminho: a API usa a posição direta como primeiro elo abaixo dela
-  const sobreposta = linha.naInvestida && linha.indiretas.length > 0;
+  const sobreposta = linha.abaixo.some(x => x.primeiroElo === 'posicao-direta-na-investida');
   return <details className="z-itausa-details">
     <summary>{linha.nome}: {linha.abaixo.length} sociedades declaradas abaixo</summary>
     {sobreposta && <p data-origem="api">Nos caminhos que descem por {linha.nome}, o primeiro elo é a posição direta que {linha.nome} informa
-      no FRE dela (<Num n={linha.naInvestida} />), e não o percentual declarado pela Itaúsa (<Num n={linha.direta} />). O declarado já
-      inclui a parte que passa por {linha.indiretas.map(i => i.via.join(' → ')).join(' e ')}, e essa parte tem caminho próprio. Assim a
-      mesma fatia não é contada duas vezes nas sociedades de baixo.</p>}
+      no FRE dela (<Num n={linha.naInvestida} />), e não o percentual declarado pela Itaúsa (<Num n={linha.direta} />).
+      O declarado pode incluir a parte indireta. Usar a posição direta como primeiro elo evita que essa fatia entre duas vezes no cálculo.</p>}
     <TabelaDados rotulo={`Sociedades abaixo de ${linha.nome}`} blocos={z}>
       <thead {...b.grupo}><tr {...b.linha}>
         <th scope="col" {...b.col}>Sociedade</th><th scope="col" className="numero" {...b.col}>Nível</th>
-        <th scope="col" className="numero" {...b.col}>% declarado</th><th scope="col" className="numero" {...b.col}>Efetiva (cálculo)</th>
+        <th scope="col" className="numero" {...b.col}>% declarado</th><th scope="col" className="numero" {...b.col}>Indireta (cálculo)</th>
         <th scope="col" className="numero" {...b.col}>Linha no arquivo</th>
       </tr></thead>
       <tbody {...b.grupo}>{linha.abaixo.map((x, k) => <tr key={k} {...b.linha}>
         <th scope="row" {...b.cab}>{x.sociedade?.nome ?? 'Sem nome'}{x.caminho.length > 2 && <small>Via {x.caminho.slice(0, -1).join(' → ')}</small>}</th>
         <td className="numero" {...b.cel('Nível')}>{x.nivel}</td>
         <td className="numero" {...b.cel('% declarado')}><Num n={x.percentual} /></td>
-        <td className="numero" {...b.cel('Efetiva (cálculo)')}><Num n={x.efetiva} casas={2} />
-          {x.efetiva?.formula && <small className="z-itausa-formula" data-origem="api">{x.efetiva.formula}</small>}</td>
+        <td className="numero" {...b.cel('Indireta (cálculo)')}><Num n={x.efetiva} casas={2} />
+          {x.efetiva?.formula && <small className="z-itausa-formula" data-origem="api">{x.efetiva.formula}</small>}
+          <EntregasDoCaminho caminho={x} /></td>
         <td className="numero" {...b.cel('Linha no arquivo')}>{x.percentual?.origem?.linha ?? 'Não informada'}</td>
       </tr>)}</tbody>
     </TabelaDados>
@@ -145,8 +156,8 @@ export default async function PaginaCadeia({ searchParams }) {
         datas={v ? `FRE ${v.dataReferencia?.slice(0, 4)}, versão ${v.versao}, entregue em ${data(v.entregaEm)}` : null} />
       <p className="z-itausa-legenda">O FRE (Formulário de Referência) é o cadastro anual que a companhia entrega à CVM
         (Comissão de Valores Mobiliários) e atualiza em novas versões. Cada sociedade aparece com o CNPJ, o número de
-        registro na Receita Federal. A participação efetiva multiplica os percentuais de um caminho: é cálculo, não
-        número declarado.</p>
+        registro na Receita Federal. O percentual indireto multiplica os elos de um caminho. O resultado é um cálculo,
+        não uma posição declarada em data única.</p>
       {!c ? <AvisoDaApi modo={cadeia.modo === 'api' ? 'erro' : cadeia.modo} oque="A cadeia societária" /> : <>
         <section id="documento" className="z-itausa-secao" aria-labelledby="titulo-documento">
           <h2 id="titulo-documento">Documento usado</h2>
@@ -173,8 +184,9 @@ export default async function PaginaCadeia({ searchParams }) {
         <section id="tabela" className="z-itausa-secao" aria-labelledby="titulo-tabela">
           <h2 id="titulo-tabela">Direta e indireta, lado a lado</h2>
           <p>A coluna da Itaúsa traz o que ela declara. A da investida traz a posição direta que a própria investida
-            informa no FRE dela, que pode ter outra data. A indireta segue o caminho por outra sociedade. As colunas não
-            se somam: o percentual declarado pode já incluir a parte indireta.</p>
+            informa no seu FRE. O cálculo indireto pode combinar formulários entregues em dias diferentes.
+            Isso não confirma uma data-base acionária comum. As colunas não se somam: o percentual declarado pode
+            já incluir a parte indireta.</p>
           <Tabela linhas={linhas} z={z} />
           <Origem origem={linhas.find(l => l.direta?.origem)?.direta.origem} prefixo="Linhas da coluna da Itaúsa" />
         </section>
