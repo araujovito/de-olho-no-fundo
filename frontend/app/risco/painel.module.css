@@ -60,3 +60,21 @@
 @media (max-width: 850px) {
   .linhaRadar { grid-template-columns: minmax(0, 1fr); gap: var(--esp-2); }
 }
+
+.historicoDesfechos { border-block-start: 1px solid var(--cor-filete); padding-block-start: var(--esp-3); overflow-wrap: anywhere; }
+.grupoDesfecho { margin-block: var(--esp-4); }
+.grupoDesfecho h3 { margin-block: var(--esp-3) var(--esp-1); }
+.grupoDesfecho p { margin-block: 0 var(--esp-2); }
+.datasDesfecho {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--esp-1) var(--esp-3);
+  margin-block: 0 var(--esp-2);
+  font-size: var(--tam-13);
+}
+.datasDesfecho dt { font-weight: var(--peso-forte); }
+.datasDesfecho dd { margin: 0; }
+@media (max-width: 580px) {
+  .datasDesfecho { grid-template-columns: minmax(0, 1fr); }
+  .datasDesfecho dd { margin-block-end: var(--esp-2); }
+}

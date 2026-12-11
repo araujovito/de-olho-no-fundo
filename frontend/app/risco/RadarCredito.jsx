@@ -1,5 +1,6 @@
 import { comPrazosNoRadar, CORTE_RADAR } from '../risco-radar.mjs';
 import estilos from './painel.module.css';
+import HistoricoDesfechos from './HistoricoDesfechos';
 
 const dia = data => data.split('-').reverse().join('/');
 
@@ -30,5 +31,6 @@ export default function RadarCredito({ corte }) {
         </div>
       </li>)}
     </ul>
+    <HistoricoDesfechos />
   </section>;
 }

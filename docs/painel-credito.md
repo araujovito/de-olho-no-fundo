@@ -81,6 +81,8 @@ A agenda de 90 dias continua para os eventos já documentados, incluindo o venci
 - **Agrivale, CRA02200BKP:** a amortização de 29/12 vem do Anexo II do termo e não substitui o vencimento final de 29/06/2027.
 - **Dacalda, CRA02200AYH:** o recebimento integral foi confirmado pela gestora, não inferido da ausência da posição. A carta não deu a data exata, o montante nem a reversão individual.
 
+O [histórico de desfechos](risco-historico-desfechos.md) do próprio radar separa data do fato, divulgação e registro no projeto.
+
 Na mesma página, [Carteira mês a mês](risco-comparativo-mensal.md) compara um recorte de outubro e novembro.
 [Qualidade do dividendo](risco-qualidade-dividendo.md) usa os doze meses da carta de novembro e separa a cobertura
 contábil da composição do resultado. Essas duas seções preservam a competência de cada fonte.
