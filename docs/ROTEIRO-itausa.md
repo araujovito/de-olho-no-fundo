@@ -300,7 +300,7 @@ Preparadas na branch `itausa/tres-melhorias`, depois do piloto e sem alteraçõe
 2. [Reapresentações da Aegea](itausa-dfp-piloto-aegea.md): primeira publicação de 2024, revisão de setembro e
    comparativo de 2024 dentro da DFP de 2025 são bases distintas. Só a última serve à comparação anual disponível.
    A ficha separa lucro consolidado da parte atribuível aos controladores.
-3. [Risco setorial](itausa-risco-setorial.md): painel com séries comparáveis do Itaú, caixa após obras e juros
+3. [Risco setorial](itausa-risco-setorial.md): painel com séries comparáveis do Itaú, caixa após imobilizado, intangível e juros pagos
    da Motiva e endividamento/fluxo de investimento da Aegea. O piloto cobre três investidas; diferenças
    de fonte ficam visíveis e ausência de análise não significa baixo risco.
 

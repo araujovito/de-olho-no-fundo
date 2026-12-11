@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FONTES_RISCO_SETORIAL, RISCO_BANCO, RISCO_MOTIVA, RISCO_AEGEA_DFC, RISCO_AEGEA_DIVIDA,
-  AEGEA_COMPARATIVO_ITAUSA, ponteMotiva, ponteAegea } from './app/itausa/risco-setorial/modelo.mjs';
+  AEGEA_COMPARATIVO_ITAUSA, MOTIVA_CAPEX_GERENCIAL, ponteMotiva, ponteAegea } from './app/itausa/risco-setorial/modelo.mjs';
 
 test('Itaú: estoques no fechamento, variação em pontos percentuais comparáveis', () => {
   const serie = RISCO_BANCO.inadimplencia90;
@@ -12,14 +12,24 @@ test('Itaú: estoques no fechamento, variação em pontos percentuais comparáve
 
 test('Motiva: deduz investimento e juros pagos em financiamento, nunca soma venda de aeroportos', () => {
   assert.deepEqual(RISCO_MOTIVA.map(ponteMotiva), [
-    { investimento: -7471000, depoisObras: -1587000, depoisObrasJuros: -3708000 },
-    { investimento: -5310000, depoisObras: -121000, depoisObrasJuros: -2645000 },
+    { desembolsos: -7471000, aposDesembolsos: -1587000, aposDesembolsosEJuros: -3708000 },
+    { desembolsos: -5310000, aposDesembolsos: -121000, aposDesembolsosEJuros: -2645000 },
   ]);
   const atual = RISCO_MOTIVA.at(-1);
   assert.equal(atual.vendaAeroportos, 5187000);
   assert.deepEqual(ponteMotiva({ ...atual, vendaAeroportos: 0 }), ponteMotiva(atual));
   assert.equal(ponteMotiva({ ...atual, juros: null }), null);
   assert.equal(ponteMotiva({ ...atual, fim: '2026-06-30' }), null);
+});
+
+test('Motiva: investimentos gerenciais sobem, mas as duas saídas da DFC caem', () => {
+  const { anterior, atual, variacaoPct } = MOTIVA_CAPEX_GERENCIAL;
+  assert.deepEqual([anterior, atual, variacaoPct], [5036, 5579, 10.8]);
+  assert.equal(Number(((atual / anterior - 1) * 100).toFixed(1)), variacaoPct);
+  const [p0, p1] = RISCO_MOTIVA.map(ponteMotiva);
+  assert.ok(Math.abs(p1.desembolsos) < Math.abs(p0.desembolsos));
+  assert.equal(p1.aposDesembolsosEJuros - p0.aposDesembolsosEJuros, 1063000);
+  assert.notEqual(FONTES_RISCO_SETORIAL.motivaCapex.url, FONTES_RISCO_SETORIAL.motiva.url);
 });
 
 test('Aegea: não debita juros já no caixa operacional nem confunde investimento direto e líquido', () => {

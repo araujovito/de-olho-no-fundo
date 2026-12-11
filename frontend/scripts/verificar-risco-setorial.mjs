@@ -24,6 +24,11 @@ try {
       assert.deepEqual(el.sections, ['itau', 'motiva', 'aegea', 'cobertura']);
       for (const t of ['2,0%', '0,1 ponto percentual', 'R$ -2.645 mi', 'R$ -3.708 mi', 'R$ 5.187 mi', 'R$ 33.458 mi',
         '3,83×', '3,35×', '3,55×', 'R$ -2.538,0 mi', 'não têm fichas setoriais']) assert.ok(el.text.includes(t), t);
+      const motiva = await p.$eval('#motiva', e => e.innerText);
+      for (const t of ['caixa após imobilizado, intangível e juros pagos', '10,8%', 'R$ 5.036 mi', 'R$ 5.579 mi',
+        'R$ -7.471 mi', 'R$ -5.310 mi', 'As duas séries não se somam', 'venda dos aeroportos fica fora da conta'])
+        assert.ok(motiva.includes(t), t);
+      assert.doesNotMatch(motiva, /após obras e juros|caixa sem aeroportos/i);
       for (const fonte of Object.values(FONTES_RISCO_SETORIAL)) assert.ok(el.links.includes(fonte.url), fonte.url);
       assert.deepEqual(await p.evaluate(procurarNoNavegador), []);
       await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });

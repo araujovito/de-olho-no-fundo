@@ -17,6 +17,11 @@ export const FONTES_RISCO_SETORIAL = Object.freeze({
     url: itr(161880),
     publicadoEm: '2026-10-28',
   },
+  motivaCapex: {
+    nome: 'Motiva · Apresentação de resultados 3T26',
+    local: 'slide 11 · investimentos e manutenção',
+    url: 'https://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&Tela=99&descTipo=IPE&numProtocolo=1581267&numSequencia=1105973&numVersao=1#page=11',
+  },
   aegeaDfc: {
     nome: 'Aegea · ITR 30/09/2026 v1',
     local: 'DFC consolidada · 6.01, 6.02, 6.02.14, 6.02.15 e 6.02.16',
@@ -57,6 +62,8 @@ export const RISCO_MOTIVA = Object.freeze([
   { inicio: '2025-01-01', fim: '2025-09-30', periodo: '9M25', operacional: 5884000, imobilizado: -441000, intangivel: -7030000, juros: -2121000, vendaAeroportos: 0 },
   { inicio: '2026-01-01', fim: '2026-09-30', periodo: '9M26', operacional: 5189000, imobilizado: -481000, intangivel: -4829000, juros: -2524000, vendaAeroportos: 5187000 },
 ]);
+// Comparação gerencial em R$ milhões, não é uma conta da DFC. Não entra na ponte.
+export const MOTIVA_CAPEX_GERENCIAL = Object.freeze({ anterior: 5036, atual: 5579, variacaoPct: 10.8 });
 export const RISCO_AEGEA_DFC = Object.freeze([
   { inicio: '2025-01-01', fim: '2025-09-30', periodo: '9M25', operacional: 1116433, concessao: -3806795, intangivel: -911930, imobilizado: -105738, investimentoLiquido: -4109297 },
   { inicio: '2026-01-01', fim: '2026-09-30', periodo: '9M26', operacional: 1233548, concessao: -4458567, intangivel: -407800, imobilizado: -446684, investimentoLiquido: -3771595 },
@@ -76,8 +83,9 @@ function validaLinhasDFC(linha, campos) {
 
 export function ponteMotiva(linha) {
   if (!validaLinhasDFC(linha, ['imobilizado', 'intangivel', 'juros'])) return null;
-  const investimento = linha.imobilizado + linha.intangivel;
-  return { investimento, depoisObras: linha.operacional + investimento, depoisObrasJuros: linha.operacional + investimento + linha.juros };
+  const desembolsos = linha.imobilizado + linha.intangivel;
+  const aposDesembolsos = linha.operacional + desembolsos;
+  return { desembolsos, aposDesembolsos, aposDesembolsosEJuros: aposDesembolsos + linha.juros };
 }
 
 export function ponteAegea(linha) {

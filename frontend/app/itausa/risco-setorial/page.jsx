@@ -1,7 +1,7 @@
 import Moldura from '../../moldura';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { AberturaHolding, TermosDaPagina } from '../holding-blocos';
-import { AEGEA_COMPARATIVO_ITAUSA, FONTES_RISCO_SETORIAL as fontes, RISCO_AEGEA_DFC, RISCO_AEGEA_DIVIDA,
+import { AEGEA_COMPARATIVO_ITAUSA, FONTES_RISCO_SETORIAL as fontes, MOTIVA_CAPEX_GERENCIAL, RISCO_AEGEA_DFC, RISCO_AEGEA_DIVIDA,
   RISCO_BANCO, RISCO_MOTIVA, ROTA_RISCO_SETORIAL, ponteAegea, ponteMotiva } from './modelo.mjs';
 import '../holding.css';
 import './risco-setorial.css';
@@ -64,21 +64,27 @@ function Motiva() {
   const ca = ponteMotiva(a), cb = ponteMotiva(b);
   return <section id="motiva" className="z-itausa-secao" aria-labelledby="titulo-risco-motiva">
     <p className="z-itausa-chapeu">Mobilidade · fluxo de caixa consolidado de janeiro a setembro</p>
-    <h2 id="titulo-risco-motiva">Motiva: caixa depois de obras e juros</h2>
+    <h2 id="titulo-risco-motiva">Motiva: caixa após imobilizado, intangível e juros pagos</h2>
     <p>No acumulado de 2026, o caixa operacional ficou abaixo das compras de imobilizado e adições ao intangível.
-      Depois de deduzir também os juros pagos das dívidas, a diferença foi de <strong>{milhoes(ca.depoisObrasJuros / 1000)}</strong>,
-      ante {milhoes(cb.depoisObrasJuros / 1000)} no mesmo recorte de 2025.</p>
+      Depois de deduzir também os juros pagos das dívidas, a diferença foi de <strong>{milhoes(ca.aposDesembolsosEJuros / 1000)}</strong>,
+      ante {milhoes(cb.aposDesembolsosEJuros / 1000)} no mesmo recorte de 2025.</p>
     <Quadro titulo="Ponte de caixa da Motiva" atual={a.periodo} comparativo={b.periodo} linhas={[
       { rotulo: 'Caixa operacional', a: milhoes(a.operacional / 1000), b: milhoes(b.operacional / 1000) },
-      { rotulo: 'Imobilizado e intangível', a: milhoes(ca.investimento / 1000), b: milhoes(cb.investimento / 1000), metodo: 'Soma dos desembolsos das contas 6.02.02 e 6.02.03.' },
+      { rotulo: 'Imobilizado e intangível', a: milhoes(ca.desembolsos / 1000), b: milhoes(cb.desembolsos / 1000), metodo: 'Soma dos desembolsos das contas 6.02.02 e 6.02.03.' },
       { rotulo: 'Juros pagos de dívidas', a: milhoes(a.juros / 1000), b: milhoes(b.juros / 1000), metodo: 'Classificados em financiamento (6.03.06), não no caixa operacional.' },
-      { rotulo: 'Após obras e juros · cálculo', a: milhoes(ca.depoisObrasJuros / 1000), b: milhoes(cb.depoisObrasJuros / 1000), metodo: 'Caixa operacional menos imobilizado, intangível e juros pagos de dívidas.' },
+      { rotulo: 'Após esses desembolsos e juros · cálculo', a: milhoes(ca.aposDesembolsosEJuros / 1000), b: milhoes(cb.aposDesembolsosEJuros / 1000), metodo: 'Caixa operacional menos imobilizado, intangível e juros pagos de dívidas.' },
     ]} />
-    <p className="z-itausa-nota">A venda dos aeroportos trouxe {milhoes(a.vendaAeroportos / 1000)} em caixa de investimento
-      e não entra na ponte. A ponte é um recorte analítico, não o fluxo de caixa livre divulgado:
-      exclui principal, arrendamentos, dividendos e demais investimentos. A venda também muda o perímetro da comparação anual.</p>
+    <p className="z-itausa-nota">O recebimento de {milhoes(a.vendaAeroportos / 1000)} pela venda dos aeroportos fica fora da conta.
+      Isso não retira a operação de aeroportos das demais linhas. O cálculo não inclui amortização do principal,
+      arrendamentos, dividendos ou outros investimentos. Não é o fluxo de caixa livre divulgado.</p>
     <Fonte id="motiva" />
-    <p className="z-itausa-nota"><strong>O que acompanhar:</strong> se o caixa operacional passa a cobrir obras e juros sem novas vendas de ativos.</p>
+    <h3>Investimento divulgado é outra medida</h3>
+    <p>Os dois desembolsos da tabela caíram, mas o indicador da Motiva para investimentos e manutenção subiu
+      <strong> {decimal(MOTIVA_CAPEX_GERENCIAL.variacaoPct, 1)}%</strong>, de {milhoes(MOTIVA_CAPEX_GERENCIAL.anterior)} para{' '}
+      {milhoes(MOTIVA_CAPEX_GERENCIAL.atual)}. Ele também inclui investimentos a receber dos concedentes.</p>
+    <Fonte id="motivaCapex" />
+    <p className="z-itausa-nota">A linha de intangível inclui direitos de concessão, não apenas obras. As duas séries não se somam.</p>
+    <p className="z-itausa-nota"><strong>O que acompanhar:</strong> se o caixa operacional passa a cobrir os desembolsos da tabela e os juros pagos da dívida.</p>
     <a href="/itausa/motiva">Ficha da Motiva</a>
   </section>;
 }
