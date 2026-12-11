@@ -154,20 +154,22 @@ test('a linha do tempo distingue compra de CCR de quitação com XP', async () =
 test('Aegea anual separa o total da parcela dos controladores e usa a base reapresentada', async () => {
   const { anualDaEmpresa } = await import('./app/itausa/anual.mjs');
   const [total, atribuivel] = anualDaEmpresa('aegea');
-  assert.deepEqual(total.pontos.map(p => p.valor), [1803.468, 1280.100, 2396.851]);
-  assert.deepEqual(atribuivel.pontos.map(p => p.valor), [104.025, 712.952, 773.875]);
+  assert.deepEqual(total.pontos.map(p => p.valor), [2048.870, 2396.851, 1803.468, 1280.100]);
+  assert.deepEqual(atribuivel.pontos.map(p => p.valor), [483.199, 773.875, 104.025, 712.952]);
   assert.equal(total.variacao.toFixed(1), '-29.0');
   assert.equal(atribuivel.variacao.toFixed(1), '585.4');
-  assert.deepEqual(total.pontos.map(p => p.recebidoEm), ['13/04/2026', '13/04/2026', '19/09/2025']);
-  assert.ok(total.pontos[0].fonte.href.endsWith('156163'));
-  assert.ok(total.pontos[2].fonte.href.endsWith('151964'));
+  assert.deepEqual(total.pontos.map(p => p.recebidoEm), ['19/03/2025', '19/09/2025', '13/04/2026', '13/04/2026']);
+  assert.deepEqual(total.pontos.map(p => p.fonte.href.split('=').at(-1)), ['145563', '151964', '156163', '156163']);
+  assert.deepEqual([total.ajusteSetembro, total.ajusteComparativo, total.variacaoEmReais], [347.981, -593.383, -523.368]);
+  assert.deepEqual([atribuivel.ajusteSetembro, atribuivel.ajusteComparativo, atribuivel.variacaoEmReais], [290.676, -669.850, 608.927]);
   for (const e of EMPRESAS.filter(x => x.id !== 'aegea')) assert.deepEqual(anualDaEmpresa(e.id), []);
 });
 
 test('a variação não mistura arquivos, períodos de coluna, escopos, contas ou bases não positivas', async () => {
   const { variacaoAnual } = await import('./app/itausa/anual.mjs');
-  const base = { documento: 156163, conta: '3.11', escopo: 'consolidado', ordemExercicio: 'PENÚLTIMO', valor: 100 };
-  const atual = { ...base, ordemExercicio: 'ÚLTIMO', valor: 125 };
+  const base = { documento: 156163, versao: 2, dataBaseDocumento: '2025-12-31', conta: '3.11',
+    inicio: '2024-01-01', fim: '2024-12-31', escopo: 'consolidado', ordemExercicio: 'PENÚLTIMO', valor: 100 };
+  const atual = { ...base, inicio: '2025-01-01', fim: '2025-12-31', ordemExercicio: 'ÚLTIMO', valor: 125 };
   assert.equal(variacaoAnual(base, atual), 25);
   for (const diferente of [
     { ...base, documento: 151964 }, { ...base, conta: '3.11.01' },
@@ -175,4 +177,20 @@ test('a variação não mistura arquivos, períodos de coluna, escopos, contas o
     { ...base, valor: -100 }, { ...base, ordemExercicio: 'ÚLTIMO' },
   ]) assert.equal(variacaoAnual(diferente, atual), null);
   assert.equal(variacaoAnual(base, { ...atual, valor: -50 }), null);
+});
+
+
+test('ajuste contábil compara somente a mesma rubrica, escopo, exercício e entregas sucessivas', async () => {
+  const { ajusteContabil } = await import('./app/itausa/anual.mjs');
+  const { primeiraDfpAegea: primeira } = await import('./app/itausa/aegea-primeira-dfp.mjs');
+  const base = primeira.lucroConsolidado;
+  const revisto = { ...base, documento: 151964, recebidoEm: '2025-09-19', valor: 2396.851 };
+  assert.equal(ajusteContabil(base, revisto), 347.981);
+  for (const fora of [
+    { ...revisto, conta: '3.11.01' }, { ...revisto, escopo: 'individual' },
+    { ...revisto, inicio: '2025-01-01', fim: '2025-12-31' }, { ...revisto, inicio: '2024-07-01' },
+    { ...revisto, recebidoEm: '2025-03-18' }, { ...revisto, documento: 145563 }, { ...revisto, valor: null },
+  ]) assert.equal(ajusteContabil(base, fora), null);
+  const miEmMil = x => Math.round(x.valor * 1000);
+  assert.equal(miEmMil(primeira.atribuidoControladores) + miEmMil(primeira.atribuidoNaoControladores), miEmMil(base));
 });
