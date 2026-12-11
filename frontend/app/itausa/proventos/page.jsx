@@ -102,7 +102,7 @@ export default async function PaginaProventos({ searchParams }) {
           </div>
         </>}
       </section>
-      <CaixaPorInvestida z={z} />
+      <CaixaPorInvestida z={z} periodo={parametros?.periodoCaixa} />
       <section id="competencia" className="z-itausa-secao" aria-labelledby="titulo-competencia">
         <h2 id="titulo-competencia">Competência em {COMPETENCIA.periodo}</h2>
         <p>O quadro &quot;{COMPETENCIA.quadro}&quot; do Relatório da Administração, transcrito como impresso. Traço no

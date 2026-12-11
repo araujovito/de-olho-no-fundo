@@ -1,6 +1,8 @@
 import TabelaDados, { atributosDeBloco } from '../../componentes/TabelaDados';
 import { CAIXA_INVESTIDAS_9M26 as dados, FONTES_CAIXA_INVESTIDAS as fontes, conferirCaixaInvestidas } from '../caixa-investidas.mjs';
 import { NumComOrigem, Origem } from '../holding-blocos';
+import { PERIODOS_POR_INVESTIDA, resolverPeriodoInvestidas } from '../caixa-trimestral.mjs';
+import CaixaTrimestre from './caixa-trimestre';
 
 const numero = (valor, origem, motivo) => ({
   valor, origem, unidade: 'R$ milhões', estado: valor === null ? 'nao-localizado' : 'informado', motivo,
@@ -76,12 +78,19 @@ function EfeitosNoResultado() {
   </div>;
 }
 
-export default function CaixaPorInvestida({ z }) {
+export default function CaixaPorInvestida({ z, periodo }) {
+  const selecionado = resolverPeriodoInvestidas(periodo);
   const confere = conferirCaixaInvestidas();
   return <section id="caixa-investidas" className="z-itausa-secao" aria-labelledby="titulo-caixa-investidas">
     <h2 id="titulo-caixa-investidas">Caixa por investida</h2>
-    <p>O que entrou de fato na Itaúsa nos nove meses de 2026 e o que a holding reconheceu no resultado. São medidas diferentes: não some as colunas.</p>
-    {!confere ? <p>Os totais não fecharam com os documentos. Nenhum valor foi exibido.</p> : <>
+    <p>Veja quanto cada investida pagou à Itaúsa e quanto a holding reconheceu no resultado. Não some as colunas.</p>
+    <nav className="z-itausa-nav" aria-label="Período do caixa por investida">
+      <ul>{PERIODOS_POR_INVESTIDA.map(p => <li key={p}>
+        <a href={`?periodoCaixa=${p}&direcao=${z ? 'z' : 'atual'}#caixa-investidas`}
+          aria-current={p === selecionado ? 'true' : undefined}>{p}</a>
+      </li>)}</ul>
+    </nav>
+    {selecionado !== '9M26' ? <CaixaTrimestre periodo={selecionado} z={z} /> : !confere ? <p>Os totais não fecharam com os documentos. Nenhum valor foi exibido.</p> : <>
       <Recebimentos z={z} confere={confere} />
       <p className="z-itausa-nota">O quadro de caixa inclui pagamentos de exercícios anteriores. A DFC usada aqui é a da controladora, não a consolidada.</p>
       <div className="z-itausa-lados">
