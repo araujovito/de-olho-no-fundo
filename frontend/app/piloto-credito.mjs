@@ -1,4 +1,5 @@
 import { consultar } from './api.mjs';
+import { DACALDA_CARTA_NOVEMBRO } from './rura-cartas.mjs';
 import { dossieValido, fonteValida } from './dossie.mjs';
 
 export const CASOS_PILOTO = Object.freeze([
@@ -27,7 +28,10 @@ function exposicaoPublicavel(exp) {
 export function resumirCasoPiloto(caso, resposta, corte) {
   if (!diaValido(corte)) throw new TypeError('Data de revisão inválida');
   const d = resposta?.dados;
-  const base = { ...caso, href: '/devedor/' + caso.chave };
+  const atualizacaoGestora = caso.chave === 'dacalda' && corte >= DACALDA_CARTA_NOVEMBRO.conferidoEm
+    ? DACALDA_CARTA_NOVEMBRO : null;
+  const base = { ...caso, href: '/devedor/' + caso.chave, atualizacaoGestora,
+    verificar: atualizacaoGestora ? 'Se necessário, conferir na securitizadora a data e os valores da liquidação.' : caso.verificar };
   if (resposta?.modo !== 'api' || !dossieValido(d) || d.chave !== caso.chave) {
     return { ...base, estado: resposta?.modo === 'ausente' ? 'ausente' : 'indisponivel' };
   }

@@ -81,7 +81,7 @@ export default async function PainelDeCredito({ searchParams }) {
   const fonteOutubro = linkPagina({ documentoId: relatorios[baseDosCasos], pagina: 4 });
   const fonteSetembro = linkPagina({ documentoId: relatorios['2026-09'], pagina: 4 });
   if (direcao === 'z') return <PainelZ corte={corte} exposicao={exposicao} linhas={linhas} fatores={fatores} matriz={matriz} piloto={piloto} />;
-  return <Moldura pagina="risco" secoes={[['#piloto-credito', 'Três casos'], ['#casos-credito', 'Casos em acompanhamento'], ['#carteira-credito', 'Exposição'], ['#fatores-devedores', 'Fatores e devedores'], ['#cenarios', 'Choques externos'], ['#agenda-credito', 'Agenda de crédito'], ['#proximos-sinais', 'Próximos sinais']]}>
+  return <Moldura pagina="risco" secoes={[['#piloto-credito', 'Três casos'], ['#casos-credito', 'Casos nas cartas'], ['#carteira-credito', 'Exposição'], ['#fatores-devedores', 'Fatores e devedores'], ['#cenarios', 'Choques externos'], ['#agenda-credito', 'Agenda de crédito'], ['#proximos-sinais', 'Próximos sinais']]}>
     <div className="produto">
       <p className="tipo">RURA11 · monitoramento de crédito</p>
       <h1>Painel de crédito</h1>
@@ -95,9 +95,9 @@ export default async function PainelDeCredito({ searchParams }) {
     </div>
     <PilotoCredito casos={piloto} corte={corte} />
     <section className="secao" id="casos-credito" aria-labelledby="titulo-casos">
-      <h2 id="titulo-casos">Casos em acompanhamento</h2>
-      <p>Última carta analisada neste painel: <a href={fonteOutubro}>outubro de 2026, p. 4</a>. Provisão é uma estimativa
-        contábil do que o fundo pode não receber, não uma perda já realizada. A gestora informou que os casos marcados com
+      <h2 id="titulo-casos">Casos nas cartas da gestora</h2>
+      <p>As posições dos cartões são de outubro de 2026. O histórico inclui a atualização da Dacalda em novembro.
+        Provisão é uma estimativa contábil do que o fundo pode não receber, não uma perda já realizada. Na <a href={fonteOutubro}>carta de outubro, p. 4</a>, a gestora informou que os casos marcados com
         provisão somam 9,3% de valor bruto e que a provisão marcada é de 3,0%. A <a href={fonteSetembro}>carta de setembro (p. 4)</a> contava
         seis casos com provisão e nomeava quatro (Leal, Dacalda, Lot e Portal Agro); a Consentini aparece na mesma
         página, pela recuperação da garantia. Os casos abaixo são os que a carta detalha, não a relação completa.</p>
@@ -113,7 +113,7 @@ export default async function PainelDeCredito({ searchParams }) {
           <a href={f.fonte} aria-label={c.nome + ': carta de ' + competencia(f.mes) + ', página 4'}>{competencia(f.mes)}</a>{' '}
           {f.texto}
         </li>)}</ol>
-        <p><strong>Próximo ponto de controle:</strong> {c.acompanhar}</p>
+        <p><strong>{c.situacao === 'encerrado' ? 'Limite da fonte:' : 'Próximo ponto de controle:'}</strong> {c.acompanhar}</p>
       </article>)}</div>
       <p className="legenda">O andamento aqui vem das cartas da gestora. Não é consulta judicial em tempo real.
         A localização é a região indicada para a exposição, não o foro da ação nem o endereço da garantia.</p>

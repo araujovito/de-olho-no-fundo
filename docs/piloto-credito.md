@@ -7,7 +7,7 @@ Cada cartão mostra a exposição e a competência da carta, os códigos que con
 Mensal e, em bloco separado, o último evento fora do Informe. Se o trecho não vincula um código, o cartão não o
 atribui. A pergunta de acompanhamento não é prognóstico nem confirmação de pagamento.
 
-- **Dacalda:** anúncio de resgate versus liquidação comprovada. Não substituir o anúncio pelo estado atual do título.
+- **Dacalda:** o anúncio da Opea permanece no dossiê. A carta de novembro do RURA11 confirma o recebimento integral no fundo em um registro separado, sem reescrever o Informe Mensal ou a posição de outubro.
 - **Copagri:** separar andamento da recuperação judicial de pagamentos comprovados do CRA do fundo.
 - **Agro Norte:** não imputar à série do fundo o montante reportado no nível da emissão.
 - **Tempo:** data-base do evento e data de entrega quando conhecida são confrontadas com a data de revisão em Brasília.

@@ -16,7 +16,7 @@ import { competencia } from '../componentes/formato.mjs';
 
 export const NIVEIS = Object.freeze({ alerta: 'alerta', acompanhar: 'acompanhar', registro: 'registro' });
 
-export const NIVEL_DO_CASO = Object.freeze({ execucao: 'alerta', pagamentos: 'acompanhar', reestruturacao: 'acompanhar', garantia: 'acompanhar' });
+export const NIVEL_DO_CASO = Object.freeze({ execucao: 'alerta', pagamentos: 'acompanhar', encerrado: 'registro', reestruturacao: 'acompanhar', garantia: 'acompanhar' });
 
 /**
  * Caso das cartas (risco.mjs) → chave do devedor no Relatório Gerencial de 10/2026. Tabela explícita, conferida pelos

@@ -1,3 +1,5 @@
+import { DACALDA_CARTA_NOVEMBRO } from './rura-cartas.mjs';
+
 // Transcrição revisada de um recorte da DF. Valores originais em milhares de reais.
 const df = 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258';
 const dataBase = '2026-06-30';
@@ -64,6 +66,11 @@ const cartasPorPosicao = Object.freeze([
     codigo: 'CRA02200AYH', documento: df, dataBase, nota: 31, competenciaCarta: '2026-10',
     texto: 'A gestora registrou pagamento de juros e amortização. A operação seguia em acompanhamento.',
     fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1385016#page=4',
+  }),
+  Object.freeze({
+    codigo: 'CRA02200AYH', documento: df, dataBase, nota: 31, competenciaCarta: DACALDA_CARTA_NOVEMBRO.mes,
+    texto: DACALDA_CARTA_NOVEMBRO.texto + ' ' + DACALDA_CARTA_NOVEMBRO.limite,
+    fonte: DACALDA_CARTA_NOVEMBRO.fonte,
   }),
 ]);
 
