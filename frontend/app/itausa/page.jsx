@@ -104,8 +104,8 @@ function Conciliacoes({ conc, modo }) {
 function Proventos({ conc, modo }) {
   const caixa = conc ? proventosEmCaixa(conc) : null;
   const lado = (rotulo, c) => <div><dt>{rotulo}</dt><dd>{c ? <>
-    <Num n={etapa(c, 1)?.valor} /><small>DFC individual, CVM</small>
-    <Num n={etapa(c, 2)?.valor} /><small>Fluxo de caixa do RI · gerencial, RI</small>
+    <NumComOrigem n={etapa(c, 1)?.valor} /><small>DFC (demonstração dos fluxos de caixa) individual, CVM</small>
+    <NumComOrigem n={etapa(c, 2)?.valor} /><small>Fluxo de caixa do RI · gerencial, RI</small>
   </> : <span className="z-itausa-ausente">Sem resposta da API</span>}</dd></div>;
   return <section className="ita-secao" id="caixa" aria-labelledby="titulo-caixa">
     <p className="ita-chapeu">Holding · {COMPETENCIA.periodo}</p><h2 id="titulo-caixa">Proventos: caixa e competência</h2>
