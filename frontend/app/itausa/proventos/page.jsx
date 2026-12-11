@@ -9,6 +9,7 @@ import { ROTAS_HOLDING, data, etapa, textoDoEstado, valorEmTexto } from '../hold
 import { COMPETENCIA, ORIGEM_COMPETENCIA, conferirCompetencia } from '../holding-competencia.mjs';
 import { consultarCaixaDeProventos, linkDeConciliacaoDeCaixa } from '../proventos-periodo.mjs';
 import { AberturaHolding, AvisoDaApi, Num, NumComOrigem, Origem, SeloEstado } from '../holding-blocos';
+import CaixaPorInvestida from './caixa-por-investida';
 import '../holding.css';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-const SECOES = [['#caixa', 'Caixa'], ['#competencia', 'Competência'], ['#lado-a-lado', 'Lado a lado']];
+const SECOES = [['#caixa', 'Caixa'], ['#caixa-investidas', 'Por investida'], ['#competencia', 'Competência'], ['#lado-a-lado', 'Lado a lado']];
 
 function LadoCaixa({ titulo, c }) {
   if (!c) return <div className="z-itausa-lado"><h3>{titulo}</h3><p>Sem dado de caixa para este lado em {COMPETENCIA.periodo}.</p></div>;
@@ -83,7 +84,7 @@ export default async function PaginaProventos({ searchParams }) {
   const [{ modo, caixa }, direcao] = await Promise.all([consultarCaixaDeProventos(), direcaoDaPagina(parametros)]);
   const z = direcao === 'z';
   const conferida = conferirCompetencia().every(x => x.total && x.naoFinanceiro);
-  return <Moldura atualizacao={null} pagina="itausa" secoes={caixa ? SECOES : SECOES.slice(0, 2)} direcao={z ? 'z' : null}>
+  return <Moldura atualizacao={null} pagina="itausa" secoes={caixa ? SECOES : SECOES.slice(0, -1)} direcao={z ? 'z' : null}>
     <div className={'z-itausa' + (z ? ' z-itausa-z' : '')}>
       <AberturaHolding atual={ROTAS_HOLDING.proventos} chapeu="Itaúsa · proventos pelo caixa e pelos meses a que se referem" titulo="Proventos: caixa e competência"
         resumo="Dividendos e juros sobre capital próprio que a Itaúsa recebe das investidas e paga aos acionistas, contados de duas formas que não se somam."
@@ -101,6 +102,7 @@ export default async function PaginaProventos({ searchParams }) {
           </div>
         </>}
       </section>
+      <CaixaPorInvestida z={z} />
       <section id="competencia" className="z-itausa-secao" aria-labelledby="titulo-competencia">
         <h2 id="titulo-competencia">Competência em {COMPETENCIA.periodo}</h2>
         <p>O quadro &quot;{COMPETENCIA.quadro}&quot; do Relatório da Administração, transcrito como impresso. Traço no

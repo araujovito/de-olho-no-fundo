@@ -85,7 +85,16 @@ async function telasDaHolding(pag) {
     ['/itausa/conciliacoes', traz(pag, ['5.503', '5.564', '3.330'])],
     ['/itausa/soma-das-partes?data=2026-10-30', traz(pag, ['174.734', '20,15%'])],
     ['/itausa/soma-das-partes?data=2026-09-30', traz(pag, ['199.225', '17,87%'])],
-    ['/itausa/proventos', traz(pag, ['5.503', '5.564', '3.330', '4.345', '3.469'])],
+    ['/itausa/proventos', async () => {
+      await traz(pag, ['5.503', '5.564', '3.330', '4.345', '3.469'])();
+      const quadro = await pag.$eval('#caixa-investidas', e => ({
+        texto: e.innerText, links: [...e.querySelectorAll('a')].map(a => a.href),
+      }));
+      for (const termo of ['2.260', '1.809', '4.069', '15.039', 'Diferença não atribuída', 'Itautec', 'não calcula caixa recorrente'])
+        assert.ok(quadro.texto.includes(termo), termo);
+      for (const pagina of [15, 31, 35, 36, 61, 67])
+        assert.ok(quadro.links.some(url => url.endsWith('#page=' + pagina)), 'Página de origem ' + pagina);
+    }],
   ], 'holding');
 }
 
