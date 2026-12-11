@@ -7,7 +7,7 @@ import TabelaDados, { atributosDeBloco } from '../../componentes/TabelaDados';
 import { consultar } from '../../api.mjs';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { API, ROTAS_HOLDING, data, dataValida, datasBaseDasLinhas, partesDaSoma, pesoNoValorLiquido, somaConfere,
-  somaValida, valorEmTexto } from '../holding-dados.mjs';
+  quadroNaData, valorEmTexto } from '../holding-dados.mjs';
 import { AberturaHolding, AvisoDaApi, Num, NumComOrigem, Origem } from '../holding-blocos';
 import '../holding.css';
 
@@ -58,10 +58,13 @@ function Sensibilidade({ s, z }) {
 
 export default async function PaginaSomaDasPartes({ searchParams }) {
   const parametros = await searchParams;
-  const pedida = dataValida(parametros?.data);
-  const [resposta, direcao] = await Promise.all([consultar(API.somaDasPartes(pedida)), direcaoDaPagina(parametros)]);
+  const solicitada = parametros?.data;
+  const pedida = dataValida(solicitada);
+  const consulta = solicitada && !pedida ? { modo: 'data-invalida' } : consultar(API.somaDasPartes(pedida));
+  const [r, direcao] = await Promise.all([consulta, direcaoDaPagina(parametros)]);
+  const resposta = quadroNaData(r, pedida);
   const z = direcao === 'z';
-  const s = resposta.modo === 'api' && somaValida(resposta.dados) ? resposta.dados : null;
+  const s = resposta.modo === 'api' ? resposta.dados : null;
   const confere = s ? somaConfere(s) : null;
   const datasBase = s ? datasBaseDasLinhas(s) : [];
   const desconto = s && valorEmTexto(s.desconto, { casas: 2 });
@@ -75,7 +78,8 @@ export default async function PaginaSomaDasPartes({ searchParams }) {
         o rótulo &quot;gerencial, RI&quot;: não são demonstração contábil. O site não usa preço da bolsa. Desconto é
         1 menos o valor de mercado da Itaúsa dividido pelo valor líquido do portfólio. Data-base é o dia a que os
         números de cada linha se referem. Valor justo é o valor de mercado estimado na data do balanço, e p.p. são pontos percentuais.</p>
-      {!s ? <AvisoDaApi modo={resposta.modo === 'api' ? 'erro' : resposta.modo} oque="A soma das partes" /> : <>
+      {!s ? <><AvisoDaApi modo={resposta.modo} oque="A soma das partes" />
+        {solicitada && <p><a href={ROTAS_HOLDING.somaDasPartes + (z ? '?direcao=z' : '')}>Ver o último período disponível</a></p>}</> : <>
         {s.datasDisponiveis?.length > 1 && <form className="z-itausa-form" method="get" action={ROTAS_HOLDING.somaDasPartes}>
           <div><label htmlFor="data">Data do quadro</label>
             <select id="data" name="data" defaultValue={s.data}>{s.datasDisponiveis.map(x =>

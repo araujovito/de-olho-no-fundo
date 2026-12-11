@@ -14,7 +14,7 @@ import { Abertura, Dados, HistoricoAnual, HistoricoEmpresa, Referencia, dinheiro
 import { historicoDaEmpresa } from '../historico.mjs';
 import { anualDaEmpresa } from '../anual.mjs';
 import Demonstracoes from '../ficha-demonstracoes.jsx';
-import { caminhoDemonstracoes, lerFiltros, procurarFicha } from '../ficha-modelo.mjs';
+import { caminhoDemonstracoes, lerFiltros, procurarFicha, respostaDasDemonstracoes } from '../ficha-modelo.mjs';
 import '../itausa.css';
 import '../ficha.css';
 
@@ -85,7 +85,7 @@ export default async function FichaEmpresa({ params, searchParams }) {
         <HistoricoEmpresa linhas={historico} />
         <HistoricoAnual linhas={anual} />
       </>}
-      <Demonstracoes ficha={f} filtros={filtros} resposta={resposta} z={z} direcaoNaUrl={direcaoNaUrl} />
+      <Demonstracoes ficha={f} filtros={filtros} resposta={respostaDasDemonstracoes(resposta, f, filtros)} z={z} direcaoNaUrl={direcaoNaUrl} />
       {!holding && <section className="ita-secao" id="vinculo" aria-labelledby="titulo-vinculo">
         <h2 id="titulo-vinculo">Vínculo com a Itaúsa</h2>
         <dl className="ita-resumo">

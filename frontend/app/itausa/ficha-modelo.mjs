@@ -3,6 +3,8 @@
 // entre a última versão e as outras publicações do mesmo período. Sem React, sem fetch: o teste importa direto.
 // Ausente nunca vira zero: valor null continua null até a tela, que escreve "não informado".
 import { EMPRESAS } from './dados.mjs';
+import { dataBR, dataValida } from './datas.mjs';
+export { dataBR, dataValida } from './datas.mjs';
 
 export const CNPJ_ITAUSA = '61532644000115';
 
@@ -57,14 +59,6 @@ export const FICHAS = Object.freeze([HOLDING, ...EMPRESAS].map(e => Object.freez
 export const procurarFicha = id => (typeof id === 'string' && Object.hasOwn(CADASTRO, id)
   ? FICHAS.find(f => f.id === id) ?? null : null);
 
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
-/** AAAA-MM-DD que existe no calendário, ou null. */
-export function dataValida(texto) {
-  if (typeof texto !== 'string' || !DATA.test(texto)) return null;
-  const d = new Date(texto + 'T00:00:00Z');
-  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== texto ? null : texto;
-}
-
 const um = v => (Array.isArray(v) ? v[0] : v);
 
 /**
@@ -101,14 +95,22 @@ export function linkDaFicha(id, filtros, ancora = '#demonstracoes') {
   return `/itausa/${id}?${q}${ancora}`;
 }
 
-export const dataBR = iso => (typeof iso === 'string' && DATA.test(iso.slice(0, 10))
-  ? iso.slice(0, 10).split('-').reverse().join('/') : null);
-
 /** Resposta da rota de demonstrações no formato que a ficha lê; o resto vira aviso, não tela quebrada. */
 export function validarDemonstracoes(d) {
   return !!d && typeof d === 'object' && typeof d.estado === 'string' && Array.isArray(d.contas)
     && Array.isArray(d.versoes) && Array.isArray(d.periodosDisponiveis) && !!d.companhia
-    && d.contas.every(c => typeof c.codigo === 'string' && (c.valor === null || Number.isFinite(c.valor)) && !!c.origem);
+    && d.contas.every(c => c && typeof c.codigo === 'string' && !!dataValida(c.fim)
+      && (c.inicio == null || !!dataValida(c.inicio)) && (c.valor === null || Number.isFinite(c.valor)) && !!c.origem);
+}
+
+/** A ficha só mostra dados da empresa, demonstração, escopo e recorte escolhidos. */
+export function respostaDasDemonstracoes(resposta, ficha, filtros) {
+  if (resposta.modo !== 'api') return resposta;
+  const d = resposta.dados;
+  if (!validarDemonstracoes(d)) return { modo: 'erro' };
+  if (d.companhia.cnpj !== ficha.cnpj || d.demonstracao !== filtros.demonstracao || d.escopo !== filtros.escopo
+    || (filtros.periodo && d.periodo !== filtros.periodo) || (d.corte ?? null) !== filtros.corte) return { modo: 'ausente' };
+  return resposta;
 }
 
 const chave = c => (c.inicio ?? '') + '|' + c.fim;

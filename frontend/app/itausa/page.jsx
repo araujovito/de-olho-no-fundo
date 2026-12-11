@@ -11,7 +11,7 @@ import { COLETA, EMPRESAS, ITAUSA } from './dados.mjs';
 import { ROTA, ponte, urlDaEmpresa } from './modelo.mjs';
 import { historicoDaEmpresa, MARCOS } from './historico.mjs';
 import { API, ROTAS_HOLDING, cadeiaValida, conciliacoesValidas, data, etapa, linhasDaCadeia, partesDaSoma, pesoNoValorLiquido,
-  resumoDosEstados, somaValida, valorEmTexto, ancoraDe, tituloDe, textoDoEstado } from './holding-dados.mjs';
+  resumoDosEstados, quadroNaData, valorEmTexto, ancoraDe, tituloDe, textoDoEstado } from './holding-dados.mjs';
 import { COMPETENCIA, ORIGEM_COMPETENCIA } from './holding-competencia.mjs';
 import { consultarCaixaDeProventos } from './proventos-periodo.mjs';
 import { AvisoDaApi, NavHolding, Num, NumComOrigem, Origem, SeloEstado, TermosDaPagina } from './holding-blocos';
@@ -151,7 +151,8 @@ export default async function PaginaItausa({ searchParams }) {
   const z = direcao === 'z';
   const ok = (r, valida) => (r.modo === 'api' && valida(r.dados) ? r.dados : null);
   const modo = r => (r.modo === 'api' ? 'erro' : r.modo);
-  const [set, out, cc, cd] = [ok(somaSet, somaValida), ok(somaOut, somaValida), ok(conc, conciliacoesValidas), ok(cadeia, cadeiaValida)];
+  const [quadroSet, quadroOut] = [somaSet, somaOut].map((r, i) => quadroNaData(r, DATAS_DO_QUADRO[i]));
+  const [set, out, cc, cd] = [quadroSet.dados, quadroOut.dados, ok(conc, conciliacoesValidas), ok(cadeia, cadeiaValida)];
   // Participação declarada no FRE da Itaúsa, por investida (chave das fichas), para mostrar ao lado do RI.
   const fre = new Map();
   for (const l of cd ? linhasDaCadeia(cd) : []) {
@@ -165,7 +166,7 @@ export default async function PaginaItausa({ searchParams }) {
         resumo="O que cada negócio vale, como a holding se liga a ele e o que os documentos dizem sobre lucro e caixa." />
       <NavHolding atual={ROTAS_HOLDING.inicio} />
       <TermosDaPagina termos={['RI', 'ITR', '3T26', '9M26', 'p.p.', 'equivalência', 'valor justo']} />
-      <Investidas soma={out} modo={modo(somaOut)} fre={fre} />
+      <Investidas soma={out} modo={modo(quadroOut)} fre={fre} />
       <Cadeia cadeia={cd} modo={modo(cadeia)} />
       <Conciliacoes conc={cc} modo={modo(conc)} />
       <section className="ita-secao" id="governanca" aria-labelledby="titulo-governanca">
@@ -201,7 +202,7 @@ export default async function PaginaItausa({ searchParams }) {
       </section>
 
       <Proventos caixa={proventos.caixa} modo={proventos.modo} />
-      <Desconto somas={[set, out]} modo={modo(somaOut)} />
+      <Desconto somas={[set, out]} modo={modo(quadroOut)} />
       <HistoricoEmpresa linhas={historicoDaEmpresa('itausa')} />
       <MarcosPortfolio marcos={MARCOS} />
     </article>

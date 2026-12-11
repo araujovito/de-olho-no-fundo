@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   CNPJ_ITAUSA, DEMONSTRACOES, FICHAS, LACUNA_COPA, caminhoDemonstracoes, colunasDasContas, dataValida, emMil, lerFiltros,
-  linhasDasContas, linkDaFicha, ponteDasVersoes, primeiraEntrega, procurarFicha, validarDemonstracoes,
+  linhasDasContas, linkDaFicha, ponteDasVersoes, primeiraEntrega, procurarFicha, respostaDasDemonstracoes, validarDemonstracoes,
 } from './app/itausa/ficha-modelo.mjs';
 import { responder } from './scripts/api-amostras.mjs';
 
@@ -157,4 +157,19 @@ test('DMPL: a ponte distingue componentes, exercícios e versões do mesmo docum
   assert.equal(ponte.length, 6);
   assert.equal(new Set(ponte.map(p => p.chave)).size, ponte.length);
   assert.equal(ponte.filter(p => p.colunaDf === 'Reservas').length, 2);
+});
+
+test('a ficha não exibe demonstração de outra empresa, escopo, período ou data de corte', () => {
+  const ficha = procurarFicha('holding');
+  const d = amostra(ficha.cnpj);
+  const f = lerFiltros({ periodo: d.periodo }, ficha);
+  const resolver = dados => respostaDasDemonstracoes({ modo: 'api', dados }, ficha, f);
+  assert.equal(resolver(d).dados, d);
+  for (const dados of [
+    { ...d, companhia: { ...d.companhia, cnpj: '08827501000158' } },
+    { ...d, demonstracao: 'BPA' }, { ...d, escopo: 'con' },
+    { ...d, periodo: '2025-09-30' }, { ...d, corte: '2026-12-01' },
+  ]) assert.deepEqual(resolver(dados), { modo: 'ausente' });
+  assert.deepEqual(resolver({ ...d, contas: [null] }), { modo: 'erro' });
+  assert.deepEqual(resolver({ ...d, contas: [{ ...d.contas[0], fim: '2026-02-30' }] }), { modo: 'erro' });
 });

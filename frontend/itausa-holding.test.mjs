@@ -7,7 +7,7 @@ import {
   achatar, ancoraDe, cadeiaValida, cnpjFormatado, conciliacoesValidas, dataValida, datasBaseDasLinhas, descreverOrigem,
   efetivaNoIntervalo, gruposDeConciliacao, historicoQueMudou, linhasDaCadeia, linhasDoDiagrama, linkComPagina, mesmaFonte,
   partesDaSoma, pesoNoValorLiquido, proventosEmCaixa, resumoDosEstados, rotuloDaComparacao, rotuloPeloArquivo, somaConfere,
-  somaValida, textoDoEstado, tituloDe, valorEmTexto,
+  quadroNaData, conciliacaoNoPeriodo, somaValida, textoDoEstado, tituloDe, valorEmTexto,
 } from './app/itausa/holding-dados.mjs';
 import { geometriaDoDiagrama } from './app/itausa/holding-diagrama.mjs';
 import { COMPETENCIA, ORIGEM_COMPETENCIA, conferirCompetencia } from './app/itausa/holding-competencia.mjs';
@@ -247,5 +247,13 @@ test('soma das partes: linhas do mesmo quadro, soma refeita igual à da API, pes
 
 test('datas vindas da URL: só AAAA-MM-DD passa', () => {
   assert.equal(dataValida('2026-09-30'), '2026-09-30');
-  for (const x of ['2026-9-30', '30/09/2026', "2026-09-30'", null, ['2026-09-30']]) assert.equal(dataValida(x), null);
+  for (const x of ['2026-9-30', '2026-02-30', '2026-13-01', '30/09/2026', "2026-09-30'", null, ['2026-09-30']]) assert.equal(dataValida(x), null);
+});
+
+test('consultas com data explícita não reaproveitam uma resposta de outro período', () => {
+  assert.equal(quadroNaData({ modo: 'api', dados: { data: '2026-10-30', entradas: [], valorLiquido: {} } },
+    '2026-09-30').modo, 'ausente');
+  assert.equal(conciliacaoNoPeriodo({ modo: 'api', dados: CONC }, '2026-12-31').modo, 'ausente');
+  assert.equal(conciliacaoNoPeriodo({ modo: 'api', dados: {} }, null).modo, 'erro');
+  assert.equal(conciliacaoNoPeriodo({ modo: 'api', dados: CONC }, null).dados, CONC);
 });

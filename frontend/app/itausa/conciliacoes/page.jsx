@@ -6,7 +6,7 @@ import Moldura from '../../moldura';
 import { consultar } from '../../api.mjs';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { ultimaColeta } from '../../componentes/coleta.mjs';
-import { API, ROTAS_HOLDING, ancoraDe, conciliacoesValidas, data, dataValida, gruposDeConciliacao, resumoDosEstados,
+import { API, ROTAS_HOLDING, ancoraDe, conciliacaoNoPeriodo, data, dataValida, gruposDeConciliacao, resumoDosEstados,
   textoDoEstado, tituloDe, valorEmTexto } from '../holding-dados.mjs';
 import { AberturaHolding, AvisoDaApi, Num, Origem, SeloEstado, TermosDaPagina } from '../holding-blocos';
 import '../holding.css';
@@ -52,10 +52,13 @@ function Bloco({ c }) {
 
 export default async function PaginaConciliacoes({ searchParams }) {
   const parametros = await searchParams;
-  const periodo = dataValida(parametros?.periodo);
-  const [resposta, direcao] = await Promise.all([consultar(API.conciliacoes(periodo)), direcaoDaPagina(parametros)]);
+  const solicitada = parametros?.periodo;
+  const periodo = dataValida(solicitada);
+  const consulta = solicitada && !periodo ? { modo: 'data-invalida' } : consultar(API.conciliacoes(periodo));
+  const [r, direcao] = await Promise.all([consulta, direcaoDaPagina(parametros)]);
+  const resposta = conciliacaoNoPeriodo(r, periodo);
   const z = direcao === 'z';
-  const d = resposta.modo === 'api' && conciliacoesValidas(resposta.dados) ? resposta.dados : null;
+  const d = resposta.modo === 'api' ? resposta.dados : null;
   const grupos = d ? gruposDeConciliacao(d) : [];
   const secoes = d ? [['#resumo', 'Resumo'], ...grupos.filter(g => g.itens.length).map(g => ['#' + g.tipo, g.titulo]),
     ['#verificacoes', 'Verificações']] : [];
@@ -70,7 +73,8 @@ export default async function PaginaConciliacoes({ searchParams }) {
         &quot;gerencial, RI&quot;. A tolerância é o arredondamento de quem imprime o número. PL é o patrimônio líquido da investida; CNPJ, o número de
         registro na Receita Federal.</p>
       <TermosDaPagina termos={['DFC', 'p.p.', 'equivalência', 'valor justo']} />
-      {!d ? <AvisoDaApi modo={resposta.modo === 'api' ? 'erro' : resposta.modo} oque="As conciliações" /> : <>
+      {!d ? <><AvisoDaApi modo={resposta.modo} oque="As conciliações" />
+        {solicitada && <p><a href={ROTAS_HOLDING.conciliacoes + (z ? '?direcao=z' : '')}>Ver o último período disponível</a></p>}</> : <>
         {d.periodosDisponiveis?.length > 1 && <form className="z-itausa-form" method="get" action={ROTAS_HOLDING.conciliacoes}>
           <div><label htmlFor="periodo">Período</label>
             <select id="periodo" name="periodo" defaultValue={d.periodo}>{d.periodosDisponiveis.map(p =>

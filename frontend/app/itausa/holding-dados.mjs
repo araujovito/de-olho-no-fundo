@@ -1,7 +1,8 @@
 // Leitura das respostas da API da holding (docs/ROTEIRO-itausa.md, seção 3) para as páginas de /itausa. Só apresenta e
 // confere: nenhum número é estimado aqui. Ausente continua ausente ("Não localizado", com o motivo), nunca zero. O que
 // a página calcula (peso no valor líquido, por exemplo) sai com estado "calculado" e a fórmula escrita.
-import { dataCurta } from '../componentes/formato.mjs';
+import { dataBR, dataValida } from './datas.mjs';
+export { dataValida } from './datas.mjs';
 
 export const CNPJ_ITAUSA = '61532644000115';
 export const ROTAS_HOLDING = Object.freeze({
@@ -20,10 +21,7 @@ export const API = Object.freeze({
     + (data ? '?data=' + encodeURIComponent(data) : ''),
 });
 
-const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
-/** Só aceita data AAAA-MM-DD vinda da URL; o resto vira null (a API usa a data padrão). */
-export const dataValida = v => (typeof v === 'string' && DATA_ISO.test(v) ? v : null);
-export const data = v => (DATA_ISO.test(v ?? '') ? dataCurta(v) : 'data não informada');
+export const data = v => dataValida(v) ? dataBR(v) : 'data não informada';
 
 const formatos = new Map();
 const formato = (min, max) => {
@@ -242,7 +240,7 @@ const ESTADO = Object.fromEntries(ESTADOS_CONCILIACAO.map(([k, t, d]) => [k, { t
 export const textoDoEstado = e => ESTADO[e]?.texto ?? 'Estado não informado';
 
 export function conciliacoesValidas(d) {
-  return !!d && typeof d === 'object' && Array.isArray(d.conciliacoes) && !!d.resumo && typeof d.periodo === 'string';
+  return !!d && typeof d === 'object' && Array.isArray(d.conciliacoes) && !!d.resumo && !!dataValida(d.periodo);
 }
 
 /** Resumo na ordem fixa dos estados, com a contagem da API e a conferida nas próprias conciliações. */
@@ -292,8 +290,17 @@ export function tituloDe(c) {
 // ——— Soma das partes (I4) ———
 
 export function somaValida(d) {
-  return !!d && typeof d === 'object' && Array.isArray(d.entradas) && typeof d.data === 'string' && !!d.valorLiquido;
+  return !!d && typeof d === 'object' && Array.isArray(d.entradas) && !!dataValida(d.data) && !!d.valorLiquido;
 }
+
+function recorteDaApi(resposta, valida, campo, pedida) {
+  if (resposta.modo !== 'api') return resposta;
+  if (!valida(resposta.dados)) return { modo: 'erro' };
+  return pedida && resposta.dados[campo] !== pedida ? { modo: 'ausente' } : resposta;
+}
+
+export const quadroNaData = (r, pedida) => recorteDaApi(r, somaValida, 'data', pedida);
+export const conciliacaoNoPeriodo = (r, pedido) => recorteDaApi(r, conciliacoesValidas, 'periodo', pedido);
 
 /** Linhas que compõem o valor líquido (investidas e o ajuste), na ordem do quadro. */
 export const partesDaSoma = s => (s?.entradas ?? []).filter(e => e.tipo === 'investida' || e.tipo === 'ajuste')

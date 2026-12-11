@@ -68,7 +68,8 @@ export function TermosDaPagina({ termos }) {
 /** Aviso neutro quando a API não responde: diz o que falta e não põe número no lugar. */
 export function AvisoDaApi({ modo, oque }) {
   const plural = /^(As|Os) /.test(oque);
-  const texto = modo === 'sem-api' ? `${oque} ${plural ? 'vêm' : 'vem'} do servidor de dados do projeto, que não está configurado aqui.`
+  const texto = modo === 'data-invalida' ? 'A data informada não existe ou está fora do formato. Nenhum outro período foi usado.'
+    : modo === 'sem-api' ? `${oque} ${plural ? 'vêm' : 'vem'} do servidor de dados do projeto, que não está configurado aqui.`
     : modo === 'ausente' ? `${oque} não ${plural ? 'têm' : 'tem'} dado publicado para esta consulta. Nenhum valor foi estimado.`
       : `Não foi possível consultar ${oque.toLowerCase()} agora. Nenhum valor foi estimado.`;
   return <Aviso>{texto}</Aviso>;
