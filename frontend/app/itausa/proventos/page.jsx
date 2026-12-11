@@ -64,7 +64,8 @@ function LadoALado({ caixa, z }) {
     ['Das investidas para a Itaúsa', caixa.recebidos, COMPETENCIA.recebidos.total[0]],
     ['Da Itaúsa para os acionistas', caixa.pagos, COMPETENCIA.pagos.total[0]],
   ];
-  return <TabelaDados rotulo="Caixa e competência lado a lado, sem soma" blocos={z}>
+  // resumo: os mesmos números dos blocos de caixa e de competência acima, cada um lá com a fonte completa
+  return <div data-sem-fonte="resumo dos números acima, cada um com a fonte no próprio bloco"><TabelaDados rotulo="Caixa e competência lado a lado, sem soma" blocos={z}>
     <caption className="so-leitor">Caixa e competência em {COMPETENCIA.periodo}, R$ milhões; as colunas não se somam</caption>
     <thead {...b.grupo}><tr {...b.linha}><th scope="col" {...b.col}>Sentido</th>
       <th scope="col" className="numero" {...b.col}>Caixa, CVM</th><th scope="col" className="numero" {...b.col}>Caixa, RI</th>
@@ -75,7 +76,7 @@ function LadoALado({ caixa, z }) {
       <td className="numero" {...b.cel('Caixa, RI')}><Num n={etapa(c, 2)?.valor} /></td>
       <td className="numero" {...b.cel('Competência, RI')}><Num n={comp} /></td>
     </tr>)}</tbody>
-  </TabelaDados>;
+  </TabelaDados></div>;
 }
 
 export default async function PaginaProventos({ searchParams }) {

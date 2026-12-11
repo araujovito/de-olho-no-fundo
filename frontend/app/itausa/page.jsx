@@ -196,6 +196,7 @@ export default async function PaginaItausa({ searchParams }) {
         <p className="ita-destaque"><strong>{dinheiro(p.sensibilidade)}</strong> na sensibilidade que retira só esses dois
           efeitos. O valor oficial continua {dinheiro(ITAUSA.resultado.recorrente)}. A sensibilidade não é lucro normalizado
           completo nem caixa.</p>
+        <Referencia fonte={ITAUSA.resultado.fonte} />
       </section>
 
       <Proventos conc={cc} modo={modo(conc)} />

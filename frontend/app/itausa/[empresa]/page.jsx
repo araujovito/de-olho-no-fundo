@@ -73,6 +73,7 @@ export default async function FichaEmpresa({ params, searchParams }) {
   return <Moldura atualizacao={COLETA} pagina="itausa" secoes={secoes} direcao={direcao}>
     <article className="ita-piloto ita-ficha">
       <Abertura titulo={f.nome} linha={f.setor + ' · ' + f.codigo} resumo={f.tese}
+        semFonte="tese: resume a lista de números abaixo, cada um com a fonte; número de comparação sem fonte própria fica como pendência em docs/ROTEIRO-itausa.md"
         filhos={<p className="ita-voltar"><a href={ROTA + (holding ? '' : '#portfolio')}>← Itaúsa e investidas</a></p>} />
       <ComoLer f={f} />
       {!holding && <>

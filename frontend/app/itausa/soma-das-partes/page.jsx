@@ -118,7 +118,13 @@ export default async function PaginaSomaDasPartes({ searchParams }) {
           <h2 id="titulo-sensibilidade">Sensibilidade ({s.rotuloSensibilidade})</h2>
           <p>Quanto o valor líquido mudaria se só uma linha variasse, com o valor de mercado da Itaúsa parado. É uma conta
             sobre o quadro publicado. Não prevê preço nem recomenda nada.</p>
-          {s.sensibilidade?.length ? <Sensibilidade s={s} z={z} /> : <p>Sem sensibilidade calculada para esta data.</p>}
+          {s.sensibilidade?.length ? <>
+            <Sensibilidade s={s} z={z} />
+            <p className="z-itausa-nota">Cálculo: efeito = <span className="z-itausa-formula" data-origem="api">{s.sensibilidade[0].efeito?.motivo}</span>;
+              efeito em % = <span className="z-itausa-formula" data-origem="api">{s.sensibilidade[0].efeitoPercentual?.motivo}</span>.
+              O valor de cada linha é o do quadro publicado.</p>
+            <Origem origem={s.valorLiquidoPublicado?.valor?.origem} prefixo="Quadro" />
+          </> : <p>Sem sensibilidade calculada para esta data.</p>}
         </section>
       </>}
     </div>

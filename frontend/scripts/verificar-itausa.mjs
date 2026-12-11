@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import puppeteer from 'puppeteer-core';
 import { EMPRESAS } from '../app/itausa/dados.mjs';
 import { ROTA, urlDaEmpresa } from '../app/itausa/modelo.mjs';
+import { procurarNoNavegador } from './numeros-sem-fonte.mjs';
 
 const require = createRequire(import.meta.url);
 const base = process.argv[2] ?? 'http://127.0.0.1:3000';
@@ -15,6 +16,11 @@ const capturas = process.env.ITAUSA_CAPTURAS;
 if (capturas) await mkdir(capturas, { recursive: true });
 
 const CPF = /(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)/;
+// Fase I10: nenhum valor em R$ ou % sem fonte, link ou fórmula por perto (scripts/numeros-sem-fonte.mjs).
+const comFonte = async (pag, rotulo) => {
+  const sem = await pag.evaluate(procurarNoNavegador);
+  assert.deepEqual(sem, [], `${rotulo}: número sem fonte por perto: ${JSON.stringify(sem.slice(0, 5))}`);
+};
 const semAxe = async (pag, rotulo) => {
   await pag.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const violacoes = await pag.evaluate(async () => (await window.axe.run()).violations.map(v => ({
@@ -40,6 +46,7 @@ async function percorrer(pag, rotas, prefixo) {
       }
       await conferir();
       await semAxe(pag, `${destino} (${width})`);
+      await comFonte(pag, `${destino} (${width})`);
       if (capturas) await pag.screenshot({ path: join(capturas, `${prefixo}${destino.replace(/[^a-z0-9]+/gi, '-')}-${width}.png`), fullPage: true });
       console.log(`OK ${width}px ${destino}`);
     }
@@ -109,9 +116,11 @@ try {
   pag.on('pageerror', erro => erros.push(erro.message));
   const rotas = [{ url: ROTA, titulo: 'Itaúsa e investidas' },
     ...EMPRESAS.map(e => ({ url: urlDaEmpresa(e.id), titulo: e.nome }))];
-  for (const width of [375, 1366]) {
+  // nos dois visuais: o atual e a direção Z (antes este laço só rodava no visual padrão)
+  for (const width of [375, 1366]) for (const direcao of ['atual', 'z']) {
     await pag.setViewport({ width, height: width === 375 ? 812 : 900, isMobile: width === 375 });
-    for (const { url, titulo } of rotas) {
+    for (const { url: caminho, titulo } of rotas) {
+      const url = caminho + '?direcao=' + direcao;
       const resposta = await pag.goto(base + url, { waitUntil: 'networkidle0' });
       assert.equal(resposta.status(), 200, url);
       await pag.waitForSelector('.ita-piloto h1');
@@ -123,6 +132,7 @@ try {
         id: v.id, seletores: v.nodes.map(n => n.target.join(' ')),
       })));
       assert.deepEqual(violacoes, [], `${url} (${width}): ${JSON.stringify(violacoes)}`);
+      await comFonte(pag, `${url} (${width})`);
       const historico = await pag.$eval('#historico', e => e.innerText);
       assert.ok(historico.includes('3T25') && historico.includes('3T26'), url);
       assert.ok((await pag.$$('#historico a[href^="https://"]')).length >= 2, url);
@@ -136,7 +146,7 @@ try {
       await salto.focus();
       await pag.keyboard.press('Enter');
       await pag.waitForFunction(() => location.hash === '#historico');
-      if (url === ROTA) {
+      if (caminho === ROTA) {
         const corpo = await pag.$eval('main', e => e.innerText);
         assert.match(historico, /4\.207/);
         assert.match(historico, /4\.145/);
@@ -149,11 +159,11 @@ try {
         assert.ok(await pag.$eval('.ita-ponte', d => d.open));
         await pag.keyboard.press('Enter');
       }
-      if (url.endsWith('/copa-energia')) {
+      if (caminho.endsWith('/copa-energia')) {
         assert.ok((await pag.$eval('#balanco', e => e.innerText)).includes('Não localizado'));
         assert.match(historico, /Gerencial não auditado, divulgado pela Itaúsa/);
       }
-      if (url.endsWith('/aegea')) {
+      if (caminho.endsWith('/aegea')) {
         for (const n of ['R$ 244,403 mi', '−R$ 140,405 mi', '−R$ 246,441 mi']) assert.ok(historico.includes(n), n);
         assert.equal((await pag.$$('#historico a[href$="152721"]')).length, 2);
         const anual = await pag.$eval('#exercicios', e => e.innerText);
@@ -176,10 +186,10 @@ try {
           await pag.screenshot({ path: join(capturas, `aegea-historico-${width}.png`) });
         }
       }
-      if (capturas && (url === ROTA || url.endsWith('/aegea'))) {
+      if (capturas && (caminho === ROTA || caminho.endsWith('/aegea'))) {
         await pag.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-        const nome = url === ROTA ? 'itausa' : 'aegea';
-        await pag.screenshot({ path: join(capturas, `${nome}-${width}.png`) });
+        const nome = caminho === ROTA ? 'itausa' : 'aegea';
+        await pag.screenshot({ path: join(capturas, `${nome}-${direcao}-${width}.png`) });
       }
       console.log(`OK ${width}px ${url}`);
     }

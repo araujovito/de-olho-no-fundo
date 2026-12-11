@@ -54,7 +54,7 @@ export function Controle({ resposta, z }) {
     dataReferencia: d.vigente.dataReferencia, link: d.vigente.url, fonteUrl: d.vigente.fonte, coletadoEm: d.vigente.coletadoEm,
     origem: { sha256: o.sha256, arquivo: o.arquivo } };
   return <Secao id="controle" titulo="Quem controla" chapeu={`FRE versão ${d.vigente.versao}, entregue em ${dataBR(d.vigente.entregaEm)}`}>
-    {pf && <p className="ita-destaque">{pf.pessoas} pessoas físicas, somadas, detêm {valor(pf.ordinarias)} das ações
+    {pf && <p className="ita-destaque" data-sem-fonte="resume a linha de pessoas físicas da tabela abaixo, com a origem no fim da seção">{pf.pessoas} pessoas físicas, somadas, detêm {valor(pf.ordinarias)} das ações
       ordinárias e {valor(pf.preferenciais)} das preferenciais. {pf.controladores} delas são declaradas controladoras.</p>}
     <p>Acionistas como o FRE os declara. A linha recuada é a composição do acionista de cima, com o percentual do capital
       dele, como a CVM pede.</p>
