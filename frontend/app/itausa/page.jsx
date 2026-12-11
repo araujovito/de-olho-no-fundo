@@ -11,8 +11,9 @@ import { COLETA, EMPRESAS, ITAUSA } from './dados.mjs';
 import { ROTA, ponte, urlDaEmpresa } from './modelo.mjs';
 import { historicoDaEmpresa, MARCOS } from './historico.mjs';
 import { API, ROTAS_HOLDING, cadeiaValida, conciliacoesValidas, data, etapa, linhasDaCadeia, partesDaSoma, pesoNoValorLiquido,
-  proventosEmCaixa, resumoDosEstados, somaValida, valorEmTexto, ancoraDe, tituloDe, textoDoEstado } from './holding-dados.mjs';
+  resumoDosEstados, somaValida, valorEmTexto, ancoraDe, tituloDe, textoDoEstado } from './holding-dados.mjs';
 import { COMPETENCIA, ORIGEM_COMPETENCIA } from './holding-competencia.mjs';
+import { consultarCaixaDeProventos } from './proventos-periodo.mjs';
 import { AvisoDaApi, NavHolding, Num, NumComOrigem, Origem, SeloEstado, TermosDaPagina } from './holding-blocos';
 import './itausa.css';
 import './holding.css';
@@ -101,18 +102,17 @@ function Conciliacoes({ conc, modo }) {
   </section>;
 }
 
-function Proventos({ conc, modo }) {
-  const caixa = conc ? proventosEmCaixa(conc) : null;
+function Proventos({ caixa, modo }) {
   const lado = (rotulo, c) => <div><dt>{rotulo}</dt><dd>{c ? <>
     <NumComOrigem n={etapa(c, 1)?.valor} /><small>DFC (demonstração dos fluxos de caixa) individual, CVM</small>
     <NumComOrigem n={etapa(c, 2)?.valor} /><small>Fluxo de caixa do RI · gerencial, RI</small>
-  </> : <span className="z-itausa-ausente">Sem resposta do servidor de dados do projeto</span>}</dd></div>;
+  </> : <span className="z-itausa-ausente">{`Sem dado de caixa para ${COMPETENCIA.periodo}`}</span>}</dd></div>;
   return <section className="ita-secao" id="caixa" aria-labelledby="titulo-caixa">
     <p className="ita-chapeu">Holding · {COMPETENCIA.periodo}</p><h2 id="titulo-caixa">Proventos: caixa e competência</h2>
     <p>Caixa conta o provento quando o dinheiro entra ou sai. Competência conta pelos meses a que ele se refere. As duas
       medidas ficam separadas e não se somam.</p>
     <h3>Caixa</h3>
-    {!conc ? <AvisoDaApi modo={modo} oque="O caixa de proventos" />
+    {!caixa ? <AvisoDaApi modo={modo} oque={`O caixa de proventos em ${COMPETENCIA.periodo}`} />
       : <dl className="ita-resumo">{lado('Recebido das investidas', caixa.recebidos)}{lado('Pago aos acionistas', caixa.pagos)}</dl>}
     <h3>Competência · gerencial, RI</h3>
     <dl className="ita-resumo">
@@ -145,9 +145,9 @@ function Desconto({ somas, modo }) {
 
 export default async function PaginaItausa({ searchParams }) {
   const parametros = await searchParams;
-  const [somaSet, somaOut, conc, cadeia, direcao] = await Promise.all([
+  const [somaSet, somaOut, conc, cadeia, proventos, direcao] = await Promise.all([
     ...DATAS_DO_QUADRO.map(d => consultar(API.somaDasPartes(d))), consultar(API.conciliacoes()), consultar(API.cadeia()),
-    direcaoDaPagina(parametros)]);
+    consultarCaixaDeProventos(), direcaoDaPagina(parametros)]);
   const z = direcao === 'z';
   const ok = (r, valida) => (r.modo === 'api' && valida(r.dados) ? r.dados : null);
   const modo = r => (r.modo === 'api' ? 'erro' : r.modo);
@@ -200,7 +200,7 @@ export default async function PaginaItausa({ searchParams }) {
         <Referencia fonte={ITAUSA.resultado.fonte} />
       </section>
 
-      <Proventos conc={cc} modo={modo(conc)} />
+      <Proventos caixa={proventos.caixa} modo={proventos.modo} />
       <Desconto somas={[set, out]} modo={modo(somaOut)} />
       <HistoricoEmpresa linhas={historicoDaEmpresa('itausa')} />
       <MarcosPortfolio marcos={MARCOS} />

@@ -4,11 +4,10 @@
 // (transcrição com página em holding-competencia.mjs, porque a API ainda não serve esse lado).
 import Moldura from '../../moldura';
 import TabelaDados, { atributosDeBloco } from '../../componentes/TabelaDados';
-import { consultar } from '../../api.mjs';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
-import { API, ROTAS_HOLDING, ancoraDe, conciliacoesValidas, data, etapa, proventosEmCaixa, textoDoEstado,
-  valorEmTexto } from '../holding-dados.mjs';
+import { ROTAS_HOLDING, data, etapa, textoDoEstado, valorEmTexto } from '../holding-dados.mjs';
 import { COMPETENCIA, ORIGEM_COMPETENCIA, conferirCompetencia } from '../holding-competencia.mjs';
+import { consultarCaixaDeProventos, linkDeConciliacaoDeCaixa } from '../proventos-periodo.mjs';
 import { AberturaHolding, AvisoDaApi, Num, NumComOrigem, Origem, SeloEstado } from '../holding-blocos';
 import '../holding.css';
 
@@ -23,7 +22,7 @@ export const metadata = {
 const SECOES = [['#caixa', 'Caixa'], ['#competencia', 'Competência'], ['#lado-a-lado', 'Lado a lado']];
 
 function LadoCaixa({ titulo, c }) {
-  if (!c) return <div className="z-itausa-lado"><h3>{titulo}</h3><p>Sem comparação publicada para este lado.</p></div>;
+  if (!c) return <div className="z-itausa-lado"><h3>{titulo}</h3><p>Sem dado de caixa para este lado em {COMPETENCIA.periodo}.</p></div>;
   const cvm = etapa(c, 1), ri = etapa(c, 2);
   return <div className="z-itausa-lado">
     <h3>{titulo}</h3>
@@ -33,7 +32,7 @@ function LadoCaixa({ titulo, c }) {
       <div><dt>Diferença (cálculo)</dt><dd><Num n={c.diferenca} />
         <small><SeloEstado estado={c.estado}>{textoDoEstado(c.estado)}</SeloEstado> Tolerância: {valorEmTexto(c.tolerancia).texto}.</small></dd></div>
     </dl>
-    <p className="z-itausa-nota z-itausa-mais"><a href={ROTAS_HOLDING.conciliacoes + '#' + ancoraDe(c)}>Ver as etapas desta comparação</a></p>
+    <p className="z-itausa-nota z-itausa-mais"><a href={linkDeConciliacaoDeCaixa(c)}>Ver as etapas desta comparação</a></p>
   </div>;
 }
 
@@ -81,12 +80,10 @@ function LadoALado({ caixa, z }) {
 
 export default async function PaginaProventos({ searchParams }) {
   const parametros = await searchParams;
-  const [resposta, direcao] = await Promise.all([consultar(API.conciliacoes()), direcaoDaPagina(parametros)]);
+  const [{ modo, caixa }, direcao] = await Promise.all([consultarCaixaDeProventos(), direcaoDaPagina(parametros)]);
   const z = direcao === 'z';
-  const d = resposta.modo === 'api' && conciliacoesValidas(resposta.dados) ? resposta.dados : null;
-  const caixa = d ? proventosEmCaixa(d) : null;
   const conferida = conferirCompetencia().every(x => x.total && x.naoFinanceiro);
-  return <Moldura atualizacao={null} pagina="itausa" secoes={d ? SECOES : SECOES.slice(0, 2)} direcao={z ? 'z' : null}>
+  return <Moldura atualizacao={null} pagina="itausa" secoes={caixa ? SECOES : SECOES.slice(0, 2)} direcao={z ? 'z' : null}>
     <div className={'z-itausa' + (z ? ' z-itausa-z' : '')}>
       <AberturaHolding atual={ROTAS_HOLDING.proventos} chapeu="Itaúsa · proventos pelo caixa e pelos meses a que se referem" titulo="Proventos: caixa e competência"
         resumo="Dividendos e juros sobre capital próprio que a Itaúsa recebe das investidas e paga aos acionistas, contados de duas formas que não se somam."
@@ -96,7 +93,7 @@ export default async function PaginaProventos({ searchParams }) {
         DFC (demonstração dos fluxos de caixa) do ITR (Informações Trimestrais). Os do RI (relações com investidores) levam o rótulo &quot;gerencial, RI&quot;.</p>
       <section id="caixa" className="z-itausa-secao" aria-labelledby="titulo-caixa">
         <h2 id="titulo-caixa">Caixa em {COMPETENCIA.periodo}</h2>
-        {!d ? <AvisoDaApi modo={resposta.modo === 'api' ? 'erro' : resposta.modo} oque="O lado de caixa" /> : <>
+        {!caixa ? <AvisoDaApi modo={modo} oque={`O caixa de proventos em ${COMPETENCIA.periodo}`} /> : <>
           <p>Cada lado compara a DFC individual da Itaúsa, entregue à CVM, com o fluxo de caixa do relatório do RI.</p>
           <div className="z-itausa-lados">
             <LadoCaixa titulo="Recebidos das investidas" c={caixa.recebidos} />
@@ -114,13 +111,12 @@ export default async function PaginaProventos({ searchParams }) {
           : 'As parcelas não somam os totais impressos: a transcrição precisa ser revista.'}{' '}
           Notas do quadro: {COMPETENCIA.notas.join(' ')}</p>
       </section>
-      {d && <section id="lado-a-lado" className="z-itausa-secao" aria-labelledby="titulo-lado">
+      {caixa && <section id="lado-a-lado" className="z-itausa-secao" aria-labelledby="titulo-lado">
         <h2 id="titulo-lado">Lado a lado, sem soma</h2>
         <p>As colunas medem coisas diferentes e não se somam. Caixa de um período pode pagar provento declarado em outro.</p>
         <LadoALado caixa={caixa} z={z} />
         <p className="z-itausa-nota">No caixa, a saída vem com sinal negativo, como na DFC; na competência, o quadro imprime
-          o valor sem sinal. Caixa do RI: página {etapa(caixa.recebidos, 2)?.valor?.origem?.pagina ?? 'não informada'}.
-          Competência: página {ORIGEM_COMPETENCIA.pagina}. As duas estão no documento {ORIGEM_COMPETENCIA.documento}, versão {ORIGEM_COMPETENCIA.versao}.</p>
+          o valor sem sinal. As fontes aparecem nos blocos de caixa e competência acima.</p>
       </section>}
     </div>
   </Moldura>;
