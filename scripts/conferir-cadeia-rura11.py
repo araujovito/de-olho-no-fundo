@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Confere as linhas do recorte de setembro/2026 sem gravar o acervo no Git.
+
+Uso: python3 scripts/conferir-cadeia-rura11.py cda_fi_202609.zip inf_mensal_cra_2026.zip
+O termo do título e o emissor no espelho do Fundos.NET exigem leitura separada.
+"""
+
+import argparse
+import csv
+import hashlib
+import io
+from decimal import Decimal
+from zipfile import ZipFile
+
+
+def linha_unica(rows, predicado, contexto):
+    linhas = [(i, r) for i, r in rows if predicado(r)]
+    if len(linhas) != 1:
+        raise ValueError(f"{contexto}: esperava 1 linha, encontrei {len(linhas)}")
+    return linhas[0]
+
+
+def exigir(campos, esperado, contexto):
+    divergencias = {chave: campos.get(chave) for chave, valor in esperado.items()
+                   if campos.get(chave) != valor}
+    if divergencias:
+        raise ValueError(f"{contexto}: fonte mudou ou não é o recorte testado: {divergencias}")
+
+
+def ler(zip_caminho, nome):
+    with ZipFile(zip_caminho) as z, io.TextIOWrapper(z.open(nome), encoding="latin1") as f:
+        return list(enumerate(csv.DictReader(f, delimiter=";"), start=2))
+
+
+def sha256(caminho):
+    with open(caminho, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cda_setembro")
+    parser.add_argument("cra_2026")
+    args = parser.parse_args()
+    mes = "2026-09-30"
+    posicoes = ler(args.cda_setembro, "cda_fie_202609.csv")
+    linhas_raiz = [(i, r) for i, r in posicoes
+                   if r["ID_DOC"] == "1348746" and r["DT_COMPTC"] == mes
+                   and r["TP_APLIC"] == "Cotas de Fundos"]
+    index_agr, agr = linha_unica(linhas_raiz, lambda r: r["CPF_CNPJ_EMISSOR"] == "64289974000110",
+                                 "Cota Agrosepac")
+    exigir(agr, {"CNPJ_FUNDO_CLASSE": "42.479.593/0001-60", "VL_MERC_POS_FINAL": "38899066.51"},
+           "Cota Agrosepac")
+    index_rec, recebivel = linha_unica(posicoes, lambda r: r["ID_DOC"] == "1371584"
+                                       and r["DT_COMPTC"] == mes
+                                       and r["DS_ATIVO"] == "CRA02300F4I 21092026",
+                                       "Valor a receber Agrosepac")
+    exigir(recebivel, {"CNPJ_FUNDO_CLASSE": "64.289.974/0001-10", "TP_APLIC": "Valores a receber",
+                       "CPF_CNPJ_EMISSOR": "41811375000119", "VL_MERC_POS_FINAL": "2395745.16"},
+           "Valor a receber Agrosepac")
+    index_itb, itb = linha_unica(linhas_raiz, lambda r: r["CPF_CNPJ_EMISSOR"] == "68164780000149",
+                                 "Cota Itaúba")
+    exigir(itb, {"VL_MERC_POS_FINAL": "254008918.75"}, "Cota Itaúba")
+    index_cra, suspeita = linha_unica(posicoes, lambda r: r["ID_DOC"] == "1348748"
+                                      and r["DT_COMPTC"] == mes and r["TP_ATIVO"] == "CRA"
+                                      and r["DT_VENC"] == "2028-07-24", "CRA candidato no Itaúba")
+    exigir(suspeita, {"CNPJ_FUNDO_CLASSE": "68.164.780/0001-49", "VL_MERC_POS_FINAL": "41896023.52",
+                      "CD_ATIVO": "", "DS_ATIVO": ""}, "CRA candidato no Itaúba")
+
+    series = ler(args.cra_2026, "inf_mensal_cra_classe_2026.csv")
+    index_informe, serie = linha_unica(series, lambda r: r["Data_Referencia"] == "2026-09-01"
+                                      and r["CNPJ_Emissora"] == "41.534.746/0001-62"
+                                      and r["Data_Vencimento"] == suspeita["DT_VENC"],
+                                      "CRA Ceres candidato")
+    exigir(serie, {"Codigo_CETIP": "CRA02300GIH", "Codigo_ISIN": "BRCESCCRA132", "Numero_Serie": "1",
+                   "Quantidade_Certificados": "70000", "Valor_Certificados": "39999990.66"},
+           "CRA Ceres candidato")
+    if Decimal(suspeita["QT_POS_FINAL"]) != Decimal(serie["Quantidade_Certificados"]):
+        raise ValueError("A quantidade do CRA no Itaúba não coincide com a série candidata")
+
+    print(f"CDA SHA-256 {sha256(args.cda_setembro)}; Informe CRA SHA-256 {sha256(args.cra_2026)}")
+    print(f"RURA11 → Agrosepac: cota na linha {index_agr}; valor a receber com código na linha {index_rec}.")
+    print(f"RURA11 → Itaúba: cota na linha {index_itb}; CRA sem código na linha {index_cra}.")
+    print(f"Linha {index_informe} do informe: série Ceres compatível, mas o elo com a carteira não está confirmado.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, OSError) as err:
+        raise SystemExit(str(err)) from err

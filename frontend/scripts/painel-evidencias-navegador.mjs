@@ -1,0 +1,87 @@
+// Aceite do recorte de dezembro: use a API de amostras e o build Next local.
+// CHROME_PATH=/usr/bin/chromium node scripts/painel-evidencias-navegador.mjs http://127.0.0.1:3000
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import puppeteer from 'puppeteer-core';
+
+const base = new URL(process.argv[2] ?? 'http://127.0.0.1:3000');
+const require = createRequire(import.meta.url);
+const axe = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium-browser',
+  args: ['--no-sandbox', '--disable-gpu'],
+});
+
+async function abrir(p, rota) {
+  const r = await p.goto(new URL(rota, base).href, { waitUntil: 'networkidle0' });
+  assert(r?.ok(), rota + ': status ' + r?.status());
+}
+
+async function abrirDetalhe(p, seletor) {
+  assert.equal(await p.$eval(seletor, e => e.open), false);
+  await p.focus(seletor + ' > summary');
+  await p.keyboard.press('Enter');
+  assert.equal(await p.$eval(seletor, e => e.open), true);
+}
+
+async function conferirLayout(p, contexto) {
+  const larguras = await p.evaluate(() => ({
+    tela: document.documentElement.clientWidth, pagina: document.documentElement.scrollWidth,
+  }));
+  assert(larguras.pagina <= larguras.tela, contexto + ': rolagem horizontal da página');
+  await p.addScriptTag({ content: axe });
+  const violacoes = await p.evaluate(async () =>
+    (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }))
+      .violations.map(v => v.id));
+  assert.deepEqual(violacoes, [], contexto);
+}
+
+try {
+  for (const width of [375, 1366]) for (const z of [false, true]) {
+    const p = await browser.newPage();
+    const contexto = (z ? 'Z' : 'atual') + ', ' + width + ' px';
+    await p.setViewport({ width, height: 900, isMobile: width === 375 });
+    await abrir(p, '/risco' + (z ? '?direcao=z' : ''));
+    const historico = '#historico-desfechos';
+    assert.equal(await p.$$eval(historico, els => els.length), 1);
+    const detalhe = await p.$eval(historico, e => e.matches('details') ? '' : ' details');
+    await abrirDetalhe(p, historico + detalhe);
+    assert.equal(await p.$$eval(historico + ' [data-historico-caso]', els => els.length), 3);
+    assert.equal(await p.$$eval(historico + ' [data-historico-evento]', els => els.length), 10);
+    const radar = await p.$eval(historico, e => e.innerText);
+    for (const codigo of ['CRA023006BT', 'CRA02200AYH', 'CRA02200BKP']) assert(radar.includes(codigo), codigo);
+    assert.match(radar, /Ainda não há uma comparação válida/);
+    const lot = await p.$eval("#comparativo-mensal [data-posicao-mensal='lot']", e => e.innerText);
+    assert.match(lot, /Motivo não informado/i);
+    assert.match(lot, /\+R\$\s*0,3 mi/);
+    for (const [chave, documento] of [['integrada', '1407698'], ['dacalda', '1407698']]) {
+      const id = "#comparativo-mensal [data-posicao-mensal='" + chave + "']";
+      assert(await p.$(id + ' a[href*="id=' + documento + '#page=4"]'));
+    }
+    await abrirDetalhe(p, '#qualidade-dividendo > details:last-child');
+    const caixa = await p.$eval('#qualidade-dividendo > details:last-child', e => e.innerText);
+    assert.match(caixa, /214,713/);
+    assert.match(caixa, /não mostra o caixa operacional do mês/);
+    await conferirLayout(p, 'risco ' + contexto);
+    await abrir(p, '/lookthrough?competencia=2026-09' + (z ? '&direcao=z' : ''));
+    const cadeia = await p.$eval('#cadeia-indireta', e => e.textContent);
+    assert.match(cadeia, /CRA02300F4I/);
+    assert.match(cadeia, /Agrosepac Serrados/i);
+    assert.match(cadeia, /valor(?:es)? a receber/i);
+    assert.match(cadeia, /CRA02300GIH/);
+    assert.match(cadeia, /Nooa/i);
+    assert.match(cadeia, /candidat[oa]|não confirmad[oa]/i);
+    assert(await p.$('#cadeia-indireta a[href*="id=1348746"]'));
+    assert(await p.$('#cadeia-indireta a[href*="canalsecuritizadora.com.br"]'));
+    for (const seletor of ['#cadeia-indireta details:first-of-type', '#cadeia-indireta details:last-of-type'])
+      await abrirDetalhe(p, seletor);
+    await conferirLayout(p, 'look-through ' + contexto);
+    await abrir(p, '/lookthrough?competencia=2026-06' + (z ? '&direcao=z' : ''));
+    assert.equal(await p.$$eval('#cadeia-indireta', els => els.length), 0, 'recorte não pode aparecer em junho');
+    console.log(contexto + ': painel de crédito e exposição indireta passaram.');
+    await p.close();
+  }
+} finally {
+  await browser.close();
+}

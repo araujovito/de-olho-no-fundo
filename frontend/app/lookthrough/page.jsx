@@ -50,8 +50,9 @@ function Divisao({ respostas, selecionada }) {
             id={escolhida.documentoRelatorioRaiz} competencia={escolhida.competencia} />
         </>} />
       {r?.indiretaParaNoEmissor && <Aviso role="note" titulo="Por que &quot;Indireta, com devedor&quot; é R$ 0,00.">
-        A carteira declarada (CDA) pode identificar o emissor, mas não o devedor final. O cálculo desta competência
-        não conciliou posições indiretas com devedores. R$ 0,00 no cálculo não significa ausência de exposição indireta.</Aviso>}
+        O emissor declarado é quem a CDA aponta como emissor do título. Num CRA (certificado de recebíveis do agronegócio), o emissor é a securitizadora, empresa que emite o título.
+        {' '}O cálculo usa o Relatório Gerencial, relatório mensal da gestora, publicado no Fundos.NET, sistema da B3.
+        {' '}Neste mês, o cálculo não ligou títulos indiretos a devedores. R$ 0,00 no cálculo não significa ausência de exposição indireta.</Aviso>}
     </>}
   </section>;
 }

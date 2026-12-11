@@ -23,6 +23,14 @@ O elo só sai do estado “candidato” se surgir CDA, posição de custódia ou
 ## Reprodução e limites
 
 - Fonte das posições: [CDA CVM, setembro de 2026](https://dados.cvm.gov.br/dataset/fi-doc-cda/resource/f32b2e2e-a637-4884-80cd-0b4fcbd93e3c), licença ODbL. ZIP conferido em 11/12/2026, SHA-256 `53e8659e1787b96c5acffe836676fa8d23e931a8c031a07cf7e51ff3ff27dfb3`. No arquivo `cda_fie_202609.csv`, filtre `DT_COMPTC=2026-09-30`: cotas nos registros 632/634; Agrosepac 3521; Itaúba 4003 (numeração inclui cabeçalho).
-- No ZIP do Informe Mensal CRA 2026 (CVM, ODbL), compare os registros `Data_Referencia=2026-09-01`, `CNPJ_Emissora=41.534.746/0001-62` em `inf_mensal_cra_classe_2026.csv`. Confira o candidato com emissão 23 em `inf_mensal_cra_geral_2026.csv` pelo mesmo ISIN. A linha de classe identificada é a 11252, incluindo cabeçalho.
+- No ZIP do Informe Mensal CRA 2026 (CVM, ODbL; SHA-256 `50e81c84ed8f6421f13310bda4312cf0622f2bc3c0e9c015b64211f7bd28ddc5`), compare os registros `Data_Referencia=2026-09-01`, `CNPJ_Emissora=41.534.746/0001-62` em `inf_mensal_cra_classe_2026.csv`. Confira o candidato com emissão 23 em `inf_mensal_cra_geral_2026.csv` pelo mesmo ISIN. A linha de classe identificada é a 11252, incluindo cabeçalho.
 - Usamos somente as linhas públicas sem confidencialidade. Os PDFs e documentos dos emissores e agentes são citados, não redistribuídos.
 - Os estudos não alimentam a API de devedores, os totais de exposição ou a carteira. O zero no cálculo de exposição indireta confirmada não muda. O exemplo Agrosepac não comprova uma posição de título na carteira do investido e o candidato Nooa não equivale a exposição confirmada.
+
+O cruzamento dessas linhas é reproduzível na raiz, com os dois ZIPs oficiais já baixados e Python 3.11 ou posterior:
+
+```sh
+python3 scripts/conferir-cadeia-rura11.py cda_fi_202609.zip inf_mensal_cra_2026.zip
+```
+
+O script recusa uma rubrica sem o código esperado e não promove o candidato a exposição. A leitura do espelho do Fundos.NET e do PDF da emissão continua necessária.
