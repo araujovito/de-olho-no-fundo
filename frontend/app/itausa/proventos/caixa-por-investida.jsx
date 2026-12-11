@@ -84,6 +84,7 @@ export default function CaixaPorInvestida({ z, periodo }) {
   return <section id="caixa-investidas" className="z-itausa-secao" aria-labelledby="titulo-caixa-investidas">
     <h2 id="titulo-caixa-investidas">Caixa por investida</h2>
     <p>Veja quanto cada investida pagou à Itaúsa e quanto a holding reconheceu no resultado. Não some as colunas.</p>
+    <p className="z-itausa-nota">9M26 reúne os nove primeiros meses. 3T26 é o terceiro trimestre de 2026, de julho a setembro.</p>
     <nav className="z-itausa-nav" aria-label="Período do caixa por investida">
       <ul>{PERIODOS_POR_INVESTIDA.map(p => <li key={p}>
         <a href={`?periodoCaixa=${p}&direcao=${z ? 'z' : 'atual'}#caixa-investidas`}

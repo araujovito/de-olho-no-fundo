@@ -63,7 +63,7 @@ const efeitos = {
   '3T26': { fonte: FONTES_CAIXA_INVESTIDAS.naoRecorrentes, itens: [
     ['Motiva', 278, 'Ganho na venda dos aeroportos.'],
     ['Motiva', -224, 'Baixa contábil ligada à venda dos aeroportos.'],
-    ['Itaú Unibanco', -120, 'Provisões extraordinárias.'],
+    ['Itaú Unibanco', -120, 'Provisões extraordinárias: valores registrados por perdas esperadas.'],
     ['Dexco', -52, 'Efeitos do fechamento de plantas.'],
   ], eventoCaixa: { nome: 'Itautec', valor: 911, fonte: fatoItautec } },
 };

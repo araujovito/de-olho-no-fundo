@@ -45,11 +45,11 @@ export default function CaixaTrimestre({ periodo, z }) {
       {t.anterior && <>{' '}<Origem origem={t.anterior.caixaFonte} prefixo="Caixa, base anterior" />{' '}
         <Origem origem={t.anterior.resultadoFonte} prefixo="Resultado, base anterior" /></>}
     </p>
-    <p className="z-itausa-nota">Traço é como o documento apresenta a célula. “Sem incremento” vale na precisão publicada. A NTS não entra na equivalência patrimonial.</p>
+    <p className="z-itausa-nota">Traço é como o documento apresenta a célula. “Sem incremento” vale na precisão publicada. A NTS não entra no resultado da participação.</p>
     <div className="z-itausa-lados">
       <div className="z-itausa-lado">
         <h3>Eventos não recorrentes no resultado</h3>
-        <p>São destaques do relatório gerencial, não recebimentos nem uma lista completa de ajustes.</p>
+        <p>São destaques do relatório da administração, não recebimentos nem uma lista completa de ajustes.</p>
         <dl className="z-itausa-pares">{t.efeitos.itens.map(([nome, valor, detalhe], i) => <div key={nome + i}>
           <dt>{nome}</dt><dd><NumComOrigem n={numero(valor, t.efeitos.fonte)} comum={t.efeitos.fonte} casas={0} /><small>{detalhe}</small></dd>
         </div>)}</dl>

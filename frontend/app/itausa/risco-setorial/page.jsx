@@ -1,6 +1,6 @@
 import Moldura from '../../moldura';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
-import { AberturaHolding } from '../holding-blocos';
+import { AberturaHolding, TermosDaPagina } from '../holding-blocos';
 import { AEGEA_COMPARATIVO_ITAUSA, FONTES_RISCO_SETORIAL as fontes, RISCO_AEGEA_DFC, RISCO_AEGEA_DIVIDA,
   RISCO_BANCO, RISCO_MOTIVA, ROTA_RISCO_SETORIAL, ponteAegea, ponteMotiva } from './modelo.mjs';
 import '../holding.css';
@@ -48,7 +48,7 @@ function Banco() {
     <p>A inadimplência acima de 90 dias subiu <strong>{decimal(delta / 10, 1)} ponto percentual</strong> de junho a setembro
       de 2026. O indicador mede o saldo das operações com parcela vencida há mais de 90 dias em relação à carteira;
       a série abaixo inclui títulos e valores mobiliários. Não é a probabilidade de inadimplência futura do banco.</p>
-    <dl className="z-itausa-pares z-itausa-risco-serie" aria-label="Inadimplência acima de 90 dias por data-base">
+    <dl className="z-itausa-pares z-itausa-risco-serie" aria-label="Inadimplência acima de 90 dias por trimestre">
       {serie.map(p => <div key={p.data}><dt><time dateTime={p.data}>{data(p.data)}</time></dt>
         <dd><strong>{porcento(p.decimos)}</strong></dd></div>)}
     </dl>
@@ -122,7 +122,8 @@ export default async function RiscoSetorial({ searchParams }) {
     <div className={'z-itausa z-itausa-risco' + (z ? ' z-itausa-z' : '')}>
       <AberturaHolding atual={ROTA_RISCO_SETORIAL} chapeu="Itaúsa · investidas" titulo="Riscos por setor"
         resumo="O que merece acompanhamento no banco, nas concessões de mobilidade e no saneamento. Sem nota única: os indicadores respondem a perguntas diferentes."
-        datas="Data-base: 30/09/2026 · fluxos de janeiro a setembro, quando indicado · conferência: 11/12/2026" />
+        datas="Posições em 30/09/2026 · fluxos de janeiro a setembro, quando indicado · conferência: 11/12/2026" />
+      <TermosDaPagina termos={['3T26', '9M26', 'CVM', 'BRGAAP', 'DFC', 'EBITDA', 'ITR', 'covenant']} />
       <Banco /><Motiva /><Aegea />
       <section id="cobertura" className="z-itausa-secao" aria-labelledby="titulo-risco-cobertura">
         <h2 id="titulo-risco-cobertura">Cobertura e limites</h2>
