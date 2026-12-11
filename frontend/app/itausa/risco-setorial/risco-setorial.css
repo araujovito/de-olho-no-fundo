@@ -1,0 +1,6 @@
+/* Usar os mesmos tokens e pares da holding, com as colunas mais compactas no histórico de NPL. */
+.z-itausa-risco-serie{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}
+.z-itausa-risco-quadro{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.z-itausa-risco-quadro dd span{font-size:var(--tam-12);color:var(--cor-texto-2)}
+.z-itausa-risco-quadro dd small{display:block;font-size:var(--tam-13);color:var(--cor-texto-2);margin-top:2px}
+.z-itausa-risco .z-itausa-secao>.z-itausa-origem{margin:var(--esp-2) 0}

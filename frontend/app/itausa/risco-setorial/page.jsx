@@ -1,0 +1,135 @@
+import Moldura from '../../moldura';
+import { direcaoDaPagina } from '../../ousado/direcao.mjs';
+import { AberturaHolding } from '../holding-blocos';
+import { AEGEA_COMPARATIVO_ITAUSA, FONTES_RISCO_SETORIAL as fontes, RISCO_AEGEA_DFC, RISCO_AEGEA_DIVIDA,
+  RISCO_BANCO, RISCO_MOTIVA, ROTA_RISCO_SETORIAL, ponteAegea, ponteMotiva } from './modelo.mjs';
+import '../holding.css';
+import './risco-setorial.css';
+
+export const metadata = {
+  title: 'Risco setorial das investidas da Itaúsa',
+  description: 'Inadimplência no Itaú, caixa depois de investimentos e juros na Motiva e endividamento na Aegea.',
+  alternates: { canonical: ROTA_RISCO_SETORIAL },
+  robots: { index: false, follow: false },
+};
+
+const secoes = [['#itau', 'Itaú Unibanco'], ['#motiva', 'Motiva'], ['#aegea', 'Aegea'], ['#cobertura', 'Cobertura']];
+const data = d => d.split('-').reverse().join('/');
+const decimal = (x, casas) => x.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const porcento = x => decimal(x / 10, 1) + '%';
+const vezes = x => decimal(x / 100, 2) + '×';
+const milhoes = (x, casas = 0) => 'R$ ' + decimal(x, casas) + ' mi';
+
+function Fonte({ id }) {
+  const f = fontes[id];
+  return <p className="z-itausa-origem">
+    Fonte: <a href={f.url}>{f.nome}</a> · {f.local}{f.publicadoEm ? ' · publicação: ' + data(f.publicadoEm) : ''}.
+  </p>;
+}
+
+function Quadro({ titulo, atual, comparativo, linhas }) {
+  return <dl className="z-itausa-pares z-itausa-risco-quadro" aria-label={titulo}>
+    {linhas.map(({ rotulo, a, b, unidade, metodo }) => <div key={rotulo}>
+      <dt>{rotulo}</dt>
+      <dd><strong>{a}</strong>{' '}<span>{atual}{unidade && ' · ' + unidade}</span>
+        <small>{comparativo}: {b}</small>
+        {metodo && <small>{metodo}</small>}
+      </dd>
+    </div>)}
+  </dl>;
+}
+
+function Banco() {
+  const serie = RISCO_BANCO.inadimplencia90;
+  const delta = serie.at(-1).decimos - serie.at(-2).decimos;
+  return <section id="itau" className="z-itausa-secao" aria-labelledby="titulo-risco-itau">
+    <p className="z-itausa-chapeu">Banco · consolidado gerencial (BRGAAP)</p>
+    <h2 id="titulo-risco-itau">Itaú Unibanco: qualidade do crédito</h2>
+    <p>A inadimplência acima de 90 dias subiu <strong>{decimal(delta / 10, 1)} ponto percentual</strong> de junho a setembro
+      de 2026. O indicador mede o saldo das operações com parcela vencida há mais de 90 dias em relação à carteira;
+      a série abaixo inclui títulos e valores mobiliários. Não é a probabilidade de inadimplência futura do banco.</p>
+    <dl className="z-itausa-pares z-itausa-risco-serie" aria-label="Inadimplência acima de 90 dias por data-base">
+      {serie.map(p => <div key={p.data}><dt><time dateTime={p.data}>{data(p.data)}</time></dt>
+        <dd><strong>{porcento(p.decimos)}</strong></dd></div>)}
+    </dl>
+    <Fonte id="itau" />
+    <p className="z-itausa-nota"><strong>O que acompanhar:</strong> confirmar se a próxima alta vem de vários segmentos e
+      confrontar com custo do crédito e mudanças no perímetro da carteira.</p>
+    <a href="/itausa/itau-unibanco">Ficha do Itaú Unibanco</a>
+  </section>;
+}
+
+function Motiva() {
+  const [b, a] = RISCO_MOTIVA;
+  const ca = ponteMotiva(a), cb = ponteMotiva(b);
+  return <section id="motiva" className="z-itausa-secao" aria-labelledby="titulo-risco-motiva">
+    <p className="z-itausa-chapeu">Mobilidade · fluxo de caixa consolidado de janeiro a setembro</p>
+    <h2 id="titulo-risco-motiva">Motiva: caixa depois de obras e juros</h2>
+    <p>No acumulado de 2026, o caixa operacional ficou abaixo das compras de imobilizado e adições ao intangível.
+      Depois de deduzir também os juros pagos das dívidas, a diferença foi de <strong>{milhoes(ca.depoisObrasJuros / 1000)}</strong>,
+      ante {milhoes(cb.depoisObrasJuros / 1000)} no mesmo recorte de 2025.</p>
+    <Quadro titulo="Ponte de caixa da Motiva" atual={a.periodo} comparativo={b.periodo} linhas={[
+      { rotulo: 'Caixa operacional', a: milhoes(a.operacional / 1000), b: milhoes(b.operacional / 1000) },
+      { rotulo: 'Imobilizado e intangível', a: milhoes(ca.investimento / 1000), b: milhoes(cb.investimento / 1000), metodo: 'Soma dos desembolsos das contas 6.02.02 e 6.02.03.' },
+      { rotulo: 'Juros pagos de dívidas', a: milhoes(a.juros / 1000), b: milhoes(b.juros / 1000), metodo: 'Classificados em financiamento (6.03.06), não no caixa operacional.' },
+      { rotulo: 'Após obras e juros · cálculo', a: milhoes(ca.depoisObrasJuros / 1000), b: milhoes(cb.depoisObrasJuros / 1000), metodo: 'Caixa operacional menos imobilizado, intangível e juros pagos de dívidas.' },
+    ]} />
+    <p className="z-itausa-nota">A venda dos aeroportos trouxe {milhoes(a.vendaAeroportos / 1000)} em caixa de investimento
+      e não entra na ponte. A ponte é um recorte analítico, não o fluxo de caixa livre divulgado:
+      exclui principal, arrendamentos, dividendos e demais investimentos. A venda também muda o perímetro da comparação anual.</p>
+    <Fonte id="motiva" />
+    <p className="z-itausa-nota"><strong>O que acompanhar:</strong> se o caixa operacional passa a cobrir obras e juros sem novas vendas de ativos.</p>
+    <a href="/itausa/motiva">Ficha da Motiva</a>
+  </section>;
+}
+
+function Aegea() {
+  const [b, a] = RISCO_AEGEA_DIVIDA;
+  const [bf, af] = RISCO_AEGEA_DFC;
+  const ca = ponteAegea(af), cb = ponteAegea(bf);
+  const mi = x => milhoes(x / 1000, 1);
+  return <section id="aegea" className="z-itausa-secao" aria-labelledby="titulo-risco-aegea">
+    <p className="z-itausa-chapeu">Saneamento · endividamento societário e fluxo de caixa consolidado</p>
+    <h2 id="titulo-risco-aegea">Aegea: dívida e desembolsos em expansão</h2>
+    <p>A dívida líquida societária chegou a <strong>{milhoes(a.liquida)}</strong> em setembro de 2026.
+      A relação entre dívida líquida e EBITDA ajustado de 12 meses foi de <strong>{vezes(a.alavancagemCentesimos)}</strong>.</p>
+    <Quadro titulo="Dívida e fôlego financeiro da Aegea" atual={a.periodo} comparativo={b.periodo} linhas={[
+      { rotulo: 'Dívida líquida societária · fim do período', a: milhoes(a.liquida), b: milhoes(b.liquida) },
+      { rotulo: 'Dívida líquida / EBITDA ajustado de 12 meses', a: vezes(a.alavancagemCentesimos), b: vezes(b.alavancagemCentesimos) },
+    ]} />
+    <Fonte id="aegeaRI" />
+    <p className="z-itausa-nota">Para o 3T25, o relatório da Itaúsa informa {vezes(AEGEA_COMPARATIVO_ITAUSA.alavancagemCentesimos)},
+      enquanto a Aegea informa {vezes(b.alavancagemCentesimos)} no comparativo reapresentado. Não conciliamos essa diferença.
+      Usamos a mesma fonte para comparar os dois anos; não inferimos margem contratual ou quebra de obrigação financeira.</p>
+    <Fonte id="itausaRI" />
+    <h3>Investimentos · janeiro a setembro</h3>
+    <Quadro titulo="Caixa e investimentos da Aegea" atual={af.periodo} comparativo={bf.periodo} linhas={[
+      { rotulo: 'Caixa operacional', a: mi(af.operacional), b: mi(bf.operacional), metodo: 'Já inclui os juros pagos classificados na operação.' },
+      { rotulo: 'Desembolsos em concessões, intangível e imobilizado', a: mi(ca.investimentoDireto), b: mi(cb.investimentoDireto), metodo: 'Soma das contas 6.02.14 a 6.02.16 da DFC.' },
+      { rotulo: 'Fluxo líquido de investimento', a: mi(af.investimentoLiquido), b: mi(bf.investimentoLiquido), metodo: 'Inclui entradas e outras saídas, e não apenas os desembolsos mostrados acima.' },
+      { rotulo: 'Operação mais investimento líquido · cálculo', a: mi(ca.depoisInvestimentoLiquido), b: mi(cb.depoisInvestimentoLiquido), metodo: 'Antes de financiamento; não é caixa livre normalizado.' },
+    ]} />
+    <Fonte id="aegeaDfc" />
+    <p className="z-itausa-nota"><strong>O que acompanhar:</strong> vencimentos próximos, custo de financiamento e transformação
+      dos investimentos em caixa nas concessões.</p>
+    <a href="/itausa/aegea">Ficha da Aegea</a>
+  </section>;
+}
+
+export default async function RiscoSetorial({ searchParams }) {
+  const z = await direcaoDaPagina(await searchParams) === 'z';
+  return <Moldura atualizacao="11/12/2026" pagina="itausa" secoes={secoes} direcao={z ? 'z' : null}>
+    <div className={'z-itausa z-itausa-risco' + (z ? ' z-itausa-z' : '')}>
+      <AberturaHolding atual={ROTA_RISCO_SETORIAL} chapeu="Itaúsa · investidas" titulo="Riscos por setor"
+        resumo="O que merece acompanhamento no banco, nas concessões de mobilidade e no saneamento. Sem nota única: os indicadores respondem a perguntas diferentes."
+        datas="Data-base: 30/09/2026 · fluxos de janeiro a setembro, quando indicado · conferência: 11/12/2026" />
+      <Banco /><Motiva /><Aegea />
+      <section id="cobertura" className="z-itausa-secao" aria-labelledby="titulo-risco-cobertura">
+        <h2 id="titulo-risco-cobertura">Cobertura e limites</h2>
+        <p>Este recorte não atribui risco às outras investidas: Dexco, Alpargatas, NTS e Copa Energia ainda não têm
+          fichas setoriais neste painel. Os números são de documentos datados, não uma atualização automática nem uma recomendação.</p>
+        <Fonte id="aberto" />
+      </section>
+    </div>
+  </Moldura>;
+}
