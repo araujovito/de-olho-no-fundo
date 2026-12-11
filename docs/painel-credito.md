@@ -80,3 +80,7 @@ A agenda de 90 dias continua para os eventos já documentados, incluindo o venci
 - **Lot, CRA023006BT:** a [ata da Opea de 09/12, pp. 1–2](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1406158#page=2) distingue a obrigação da CPR-F (original de 25/11), o CRA (previsto para 27/11) e as datas reprogramadas. Mostramos 11/12 para o devedor e 15/12 para o repasse previsto. O documento não prova a liquidação. O histórico das cartas continua separado.
 - **Agrivale, CRA02200BKP:** a amortização de 29/12 vem do Anexo II do termo e não substitui o vencimento final de 29/06/2027.
 - **Dacalda, CRA02200AYH:** o recebimento integral foi confirmado pela gestora, não inferido da ausência da posição. A carta não deu a data exata, o montante nem a reversão individual.
+
+Na mesma página, [Carteira mês a mês](risco-comparativo-mensal.md) compara um recorte de outubro e novembro.
+[Qualidade do dividendo](risco-qualidade-dividendo.md) usa os doze meses da carta de novembro e separa a cobertura
+contábil da composição do resultado. Essas duas seções preservam a competência de cada fonte.

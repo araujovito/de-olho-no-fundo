@@ -26,7 +26,7 @@ export default function ComparativoMensal({ titulo = 'Carteira mês a mês', z =
       É um recorte de duas cartas da gestora, não uma lista completa de operações.</p>
 
     <h3>Carteira em números</h3>
-    <TabelaDados rotulo="Indicadores da carteira em outubro e novembro de 2026" densa blocos={z}>
+    <TabelaDados rotulo="Indicadores da carteira em outubro e novembro de 2026" blocos={z}>
       <thead {...b.grupo}><tr {...b.linha}>
         <th scope="col" {...b.col}>Indicador</th>
         <th scope="col" {...b.col}>{anterior.rotulo}</th>
@@ -42,7 +42,7 @@ export default function ComparativoMensal({ titulo = 'Carteira mês a mês', z =
 
     <h3>Posições selecionadas</h3>
     <p>Os valores são posições reportadas em cada mês. A variação não indica, sozinha, compra, venda ou perda.</p>
-    <TabelaDados rotulo="Posições selecionadas em outubro e novembro de 2026" densa blocos={z}>
+    <TabelaDados rotulo="Posições selecionadas em outubro e novembro de 2026" blocos={z}>
       <thead {...b.grupo}><tr {...b.linha}>
         <th scope="col" {...b.col}>Posição</th>
         <th scope="col" {...b.col}>{anterior.rotulo}</th>

@@ -7,6 +7,7 @@ export default function RadarCredito({ corte }) {
   return <section className="secao" id="radar-credito" aria-labelledby="titulo-radar-credito">
     <h2 id="titulo-radar-credito">Radar de crédito</h2>
     <p>Três títulos em acompanhamento. Fontes conferidas até <time dateTime={CORTE_RADAR}>{dia(CORTE_RADAR)}</time>. A passagem de um prazo não confirma atraso ou pagamento.</p>
+    <p className="legenda">Provisão é uma estimativa do que o fundo pode não receber, não uma perda realizada.</p>
     <ul className={estilos.radar}>
       {comPrazosNoRadar(corte).map(c => <li key={c.id} className={estilos.linhaRadar} data-radar-caso={c.id} data-estado={c.estado}>
         <div>

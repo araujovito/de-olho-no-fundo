@@ -38,7 +38,7 @@ export default function QualidadeDividendo({ z = false }) {
       {' '}O resultado de novembro, sozinho, não compensou a diferença dos dois meses anteriores.</p>}
 
     <h3>O que mexeu com o resultado de novembro</h3>
-    <TabelaDados rotulo="Composição do resultado em outubro e novembro de 2026" densa blocos={z}>
+    <TabelaDados rotulo="Composição do resultado em outubro e novembro de 2026" blocos={z}>
       <thead {...p.grupo}><tr {...p.linha}>
         <th scope="col" {...p.col}>Linha contábil</th>
         <th scope="col" className="numero" {...p.col}>Outubro (R$ mi)</th>
