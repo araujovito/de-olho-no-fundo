@@ -21,13 +21,12 @@ for arg in "$@"; do
     *) echo "Uso: $0 [AAAA ...]" >&2; exit 2 ;;
   esac
 done
-volume=""
+# A lista contém apenas opções construídas de anos já validados.
+# shellcheck disable=SC2086
+set -- backend --spring.main.web-application-type=none --fundo.importar-fre=true $argumentos
 if [ -n "${FUNDO_CVM_CIA_DADOS:-}" ]; then
   dados=$(cd "$FUNDO_CVM_CIA_DADOS" && pwd)
-  volume="-v $dados:/dados/cvm-cia:ro"
-  argumentos="$argumentos --fre.dir=/dados/cvm-cia"
+  set -- -v "$dados:/dados/cvm-cia:ro" "$@" --fre.dir=/dados/cvm-cia
 fi
 docker compose up -d --wait postgres
-# shellcheck disable=SC2086
-exec docker compose run --rm --no-deps $volume backend \
-  --spring.main.web-application-type=none --fundo.importar-fre=true $argumentos
+exec docker compose run --rm --no-deps "$@"

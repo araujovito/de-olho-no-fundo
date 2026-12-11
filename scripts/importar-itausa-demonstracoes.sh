@@ -22,12 +22,12 @@ for arg in "$@"; do
   esac
 done
 if [ -n "$conjuntos" ]; then argumentos="$argumentos --demonstracoes.conjuntos=$conjuntos"; fi
-volume=""
+# A lista contém apenas opções construídas de anos e conjuntos já validados.
+# shellcheck disable=SC2086
+set -- backend --spring.main.web-application-type=none --fundo.importar-itausa-demonstracoes=true $argumentos
 if [ -n "${CVM_CIA_DADOS:-}" ]; then
-  volume="-v $(cd "$CVM_CIA_DADOS" && pwd):/dados:ro"
-  argumentos="$argumentos --demonstracoes.dir=/dados"
+  dados=$(cd "$CVM_CIA_DADOS" && pwd)
+  set -- -v "$dados:/dados:ro" "$@" --demonstracoes.dir=/dados
 fi
 docker compose up -d --wait postgres
-# shellcheck disable=SC2086
-exec docker compose run --rm --no-deps $volume backend \
-  --spring.main.web-application-type=none --fundo.importar-itausa-demonstracoes=true $argumentos
+exec docker compose run --rm --no-deps "$@"

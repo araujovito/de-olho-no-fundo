@@ -143,9 +143,10 @@ As amostras estão em `frontend/scripts/amostras/itausa-i5-governanca-6153264400
 ```
 scripts/importar-itausa-governanca.sh            # 2023 a 2026
 scripts/importar-itausa-governanca.sh 2025 2026
+GOVERNANCA_DADOS=/caminho scripts/importar-itausa-governanca.sh 2026
 ```
 
-O script baixa os ZIPs para a pasta de dados, fora do Git, e roda o importador (`fundo.importar-itausa-governanca=true`).
+O importador lê os ZIPs baixados pela própria execução ou, com `GOVERNANCA_DADOS`, os ZIPs já existentes, sem baixar da CVM. O diretório local é montado apenas para leitura. Inclua também o ZIP de recompras, mesmo ao selecionar um único ano.
 As recusas ficam no log e não interrompem a importação.
 
 ## Lacunas
