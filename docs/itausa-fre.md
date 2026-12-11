@@ -101,6 +101,12 @@ funda não encontrou nenhum CPF formatado nem nenhum dos 3.554 CPFs distintos do
 - **Direta e indiretas não se somam.** Uma sociedade alcançada por mais de um caminho aparece em cada um, e o resumo
   por sociedade (`porSociedade`) lista a direta e as indiretas separadas. Motivo: o percentual declarado pode já
   incluir a parte indireta (ver Itaú Unibanco abaixo).
+- **Primeiro elo de uma sociedade sobreposta.** Quando uma sociedade de nível 1 também aparece mais abaixo (o Itaú
+  Unibanco, direto e pela IUPAR), os caminhos que descem por ela usam como primeiro elo a posição direta que ela
+  informa no FRE dela (19,975%), e não o declarado pela Itaúsa (37,52%, que já é o total). Antes da revisão de
+  10/12/2026 o declarado entrava nos dois lugares, e um neto do Itaú somava cerca de 55% pelos dois caminhos, contra
+  37,52% na nota 12.4 do ITR 3T26. Sem posição direta conhecida, o caminho fica com o declarado e com
+  `primeiroElo = declarado-sobreposto`. Cada indireta traz `primeiroElo` e, quando não é `declarado`, uma `observacao`.
 - **Recusas, listadas e não seguidas:** participação da sociedade nela mesma (`AUTO_PARTICIPACAO`), sociedade que já
   está no caminho (`CICLO`) e percentual fora de 0 a 100 (`PERCENTUAL_FORA_DO_INTERVALO`). Percentual ausente não vira
   zero: o nó entra com a efetiva nula.
@@ -170,7 +176,7 @@ FRE importado: 404.
 | Rota | Conteúdo |
 |---|---|
 | `GET /api/companhias/{cnpj}/participacoes` | `vigente`, `participacoes` (da vigente), `versoes` (todas, com `comConteudo`) e `historico` por sociedade (`pontos` por versão e `mudou`) |
-| `GET /api/companhias/{cnpj}/cadeia?profundidade=3` | `metodo`, árvore `participacoes` (`relacao` direta ou indireta, `fonte`, `percentual`, `efetiva` calculada na indireta), `porSociedade` (`direta`, `diretaNaPosicaoDaInvestida`, `indiretas` com o caminho, `conferencia` e `observacao`), `recusas`, `truncada` |
+| `GET /api/companhias/{cnpj}/cadeia?profundidade=3` | `metodo`, árvore `participacoes` (`relacao` direta ou indireta, `fonte`, `percentual`, `efetiva` calculada na indireta), `porSociedade` (`direta`, `diretaNaPosicaoDaInvestida`, `indiretas` com o caminho, `primeiroElo` e `observacao`, `conferencia` e `observacao`), `recusas`, `truncada` |
 | `GET /api/companhias/{cnpj}/controle` | `acionistas` (árvore: `pj` pelo nome e CNPJ, `pessoas-fisicas` somadas, `outros`, `tesouraria`; ações e percentual de ordinárias, preferenciais e total), `capitalSocial` com classes preferenciais, `distribuicao`, `versoes` e `historico` dos acionistas diretos |
 
 Amostras geradas pela API sobre o recorte (`FreSocietarioApiIT`): `frontend/scripts/amostras/itausa-i1-fre-61532644000115.json`
