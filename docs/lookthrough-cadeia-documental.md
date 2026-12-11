@@ -20,6 +20,14 @@ Isso confirma o vínculo documental da **rubrica**, não a titularidade ou o sal
 
 O elo só sai do estado “candidato” se surgir CDA, posição de custódia ou outro documento primário que atrele o CRA/ISIN ao Itaúba nessa competência. Nenhum valor é atribuído à Nooa.
 
+### Por que a carta chama o Itaúba de caixa
+
+A [carta do RURA11 de novembro, p. 12](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1407698#page=12) chama a linha de “Caixa Fiagro Itaúba” e a classifica como FIAGRO: R$ 251,8 milhões, 15,3% do patrimônio do RURA11 em 30/11/2026. Esse rótulo da gestora não muda a natureza do instrumento, nem atualiza os R$ 254.008.918,75 da CDA de setembro. Os 7,35% calculados para setembro nos [resultados do look-through](lookthrough.md) são a proporção sobre o patrimônio do **Itaúba**, não sobre o do RURA11.
+
+- O [regulamento do Itaúba, itens 4.1–4.2, p. 11](https://ww69.itau.com.br/fileserver/Prospectos/Fiagro-Itauba-Regulamento.pdf#page=11) define uma classe fechada, com cotas seniores e subordinadas. Não é saldo bancário nem indicação de resgate a pedido. Cada série tem regras próprias.
+- Os [itens 8.7–8.9.2, pp. 21–22](https://ww69.itau.com.br/fileserver/Prospectos/Fiagro-Itauba-Regulamento.pdf#page=21) preveem absorção prioritária de perdas pelas cotas subordinadas até o valor delas. O mínimo previsto é 4,5% do patrimônio da classe; quando o índice fica em 3% ou menos, o Itaú Unibanco deve integralizar cotas subordinadas em até três dias úteis da comunicação, nos termos do regulamento. Não é garantia de rentabilidade nem a proporção de subordinação efetivamente observada naquela data. O [item 12.8, p. 29](https://ww69.itau.com.br/fileserver/Prospectos/Fiagro-Itauba-Regulamento.pdf#page=29) prevê a ordem de pagamentos, começando pelos encargos e priorizando as seniores em relação às subordinadas.
+- A referência de 91% do CDI na carta não identifica a série do RURA11: os suplementos da [3ª série, p. 51](https://ww69.itau.com.br/fileserver/Prospectos/Fiagro-Itauba-Regulamento.pdf#page=51) e da [4ª série, p. 56](https://ww69.itau.com.br/fileserver/Prospectos/Fiagro-Itauba-Regulamento.pdf#page=56) têm a mesma meta. Nem a CDA de setembro nem a carta de novembro identificam a série do RURA11. A abertura proporcional da carteira não mede perda efetiva, ordem de absorção para a cota detida ou titularidade direta de um título.
+
 ## Reprodução e limites
 
 - Fonte das posições: [CDA CVM, setembro de 2026](https://dados.cvm.gov.br/dataset/fi-doc-cda/resource/f32b2e2e-a637-4884-80cd-0b4fcbd93e3c), licença ODbL. ZIP conferido em 11/12/2026, SHA-256 `53e8659e1787b96c5acffe836676fa8d23e931a8c031a07cf7e51ff3ff27dfb3`. No arquivo `cda_fie_202609.csv`, filtre `DT_COMPTC=2026-09-30`: cotas nos registros 632/634; Agrosepac 3521; Itaúba 4003 (numeração inclui cabeçalho).

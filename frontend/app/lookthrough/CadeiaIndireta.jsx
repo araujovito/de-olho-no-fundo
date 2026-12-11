@@ -1,9 +1,21 @@
 import { linkDocumento } from '../devedores.mjs';
 import { Secao } from '../ousado/relatorio';
-import { agroSepac, itauBa, mostrarCadeia, tituloCadeia } from '../lookthrough-cadeia.mjs';
+import { agroSepac, contextoCotaItauba, itauBa, mostrarCadeia, tituloCadeia } from '../lookthrough-cadeia.mjs';
 
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const inteiro = new Intl.NumberFormat('pt-BR');
+
+function ContextoCotaItauba() {
+  const c = contextoCotaItauba;
+  return <div id="contexto-cota-itauba">
+    <p><strong>{c.rotuloNaCarta}</strong> é o nome que a gestora usa na <a href={c.fonte}>carta de novembro, p. 12</a>.
+      {' '}Em <time dateTime={c.data}>30/11/2026</time>, eram R$ {inteiro.format(c.valorMilhoesNaCarta)} mi, ou {inteiro.format(c.percentualPlRuraNaCarta)}% do patrimônio do RURA11.</p>
+    <p>O ativo é uma <strong>{c.instrumento}</strong>, não saldo bancário.
+      {' '}O <a href={c.regrasCotas}>regulamento</a> prevê que as cotas subordinadas absorvam perdas primeiro, até o valor dessas cotas.</p>
+    <p>A carta não identifica a série do RURA11. A referência de {c.percentualCdiNaCarta}% do CDI (taxa de juros de referência entre bancos) aparece em mais de uma série.
+      {' '}Veja a <a href={c.exemplosDeSeries[0].fonte}>3ª série</a> e a <a href={c.exemplosDeSeries[1].fonte}>4ª série</a>.</p>
+  </div>;
+}
 
 function ConteudoCadeia() {
   const aga = agroSepac;
@@ -33,6 +45,7 @@ function ConteudoCadeia() {
           {' '}O <a href={itb.termo}>termo do candidato, anexo I, p. 105</a> identifica {itb.devedorDoCandidato} como devedora do lastro.</li>
       </ol>
       <p>Sem o código do título na carteira do Itaúba, o vínculo não está confirmado. A posição não é atribuída à Nooa.</p>
+      <ContextoCotaItauba />
     </details>
   </>;
 }

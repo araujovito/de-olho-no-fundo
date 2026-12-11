@@ -39,6 +39,25 @@ export const itauBa = Object.freeze({
   termo: 'https://www.guide.com.br/wp-content/uploads/2023/11/CRA20Nooa20-20Termo20de20SecuritizaC3A7C3A3o202824.07292028v.20assinaturas29.pdf#page=105',
 });
 
+const regulamentoItauba = 'https://ww69.itau.com.br/fileserver/Prospectos/Fiagro-Itauba-Regulamento.pdf';
+
+// Uma carta posterior contextualiza o rótulo, sem atualizar os números da carteira de setembro.
+export const contextoCotaItauba = Object.freeze({
+  data: '2026-11-30',
+  rotuloNaCarta: 'Caixa Fiagro Itaúba',
+  instrumento: 'cota de Fiagro fechado',
+  valorMilhoesNaCarta: 251.8,
+  percentualPlRuraNaCarta: 15.3,
+  percentualCdiNaCarta: 91,
+  serieRura11: null,
+  fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1407698#page=12',
+  regrasCotas: regulamentoItauba + '#page=21',
+  exemplosDeSeries: Object.freeze([
+    { numero: 3, percentualCdi: 91, fonte: regulamentoItauba + '#page=51' },
+    { numero: 4, percentualCdi: 91, fonte: regulamentoItauba + '#page=56' },
+  ]),
+});
+
 export function mostrarCadeia(competencia) {
   return competencia === competenciaCadeia;
 }

@@ -76,6 +76,13 @@ try {
     assert(await p.$('#cadeia-indireta a[href*="canalsecuritizadora.com.br"]'));
     for (const seletor of ['#cadeia-indireta details:first-of-type', '#cadeia-indireta details:last-of-type'])
       await abrirDetalhe(p, seletor);
+    const cota = await p.$eval('#contexto-cota-itauba', e => e.innerText);
+    assert.match(cota, /30\/11\/2026/);
+    assert.match(cota, /Caixa Fiagro Itaúba/);
+    assert.match(cota, /cota de Fiagro fechado/);
+    assert.match(cota, /não saldo bancário/);
+    assert.match(cota, /não identifica a série/);
+    assert(await p.$('#contexto-cota-itauba a[href*="id=1407698#page=12"]'));
     await conferirLayout(p, 'look-through ' + contexto);
     await abrir(p, '/lookthrough?competencia=2026-06' + (z ? '&direcao=z' : ''));
     assert.equal(await p.$$eval('#cadeia-indireta', els => els.length), 0, 'recorte não pode aparecer em junho');
