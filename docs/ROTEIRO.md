@@ -17,6 +17,20 @@ Este roteiro substitui o v2 (commit `0eaefb3`, de 04/12/2026) e **preserva tudo 
 - A posição, a situação no Informe e o evento têm cada um sua data. Um fato novo não vira atributo da carteira de um mês anterior.
 - Conferir o [roteiro de homologação](piloto-credito.md) com os dados autorizados antes de promover a versão. O piloto com amostras não significa deploy.
 
+## Revisão de dezembro de 2026: o que o painel acrescenta à carta
+
+O radar, o comparativo da carteira e a qualidade do dividendo ficam no painel de risco. A comparação de dividendos mede cobertura contábil no mês; as demonstrações de junho de 2026 dão um recorte anual separado de base distribuível e de caixa. Essas duas bases não se completam nem se substituem.
+
+As três próximas frentes podem usar branches separadas. A integração deve preservar as rotas e os resultados anteriores.
+
+| Ordem | Frente | Critério de aceite |
+|---|---|---|
+| 1 | Histórico de desfechos no radar | Lot, Dacalda e Agrivale: registrar por código do título a data do fato, a divulgação e a observação do projeto quando verificável. Distinguir pagamento do devedor, repasse aos titulares e recebimento pelo fundo. Contar antecedência apenas quando houver duas datas comparáveis; prazo passado ou silêncio não confirmam atraso. |
+| 2 | Motivos da mudança mensal de posição | Separar o evento documentado da variação líquida. Compra, venda, amortização ou ajuste só explicam um valor se a fonte fizer essa ligação. Ausência no quadro não vira zero, saída nem quitação. |
+| 3 | Cadeia de exposição indireta | Conferir cota, título e devedor com a mesma data-base de carteira; rótulo de emissor e coincidência de taxa não são prova do ativo. Mostrar o elo sem fonte como lacuna. Não somar o recorte ao total da carteira nem alterar exposição confirmada por coincidência. |
+
+Antes de publicar, verificar o painel em celular e desktop, com a direção padrão e a prévia Z. Homologar as rotas com o acervo autorizado antes de tratar a demonstração local como resultado de produção.
+
 ## 1. A empresa: orquestração de agentes
 
 O projeto é tocado como uma empresa enxuta. Cada agente tem cargo, responsabilidade e critério de entrega. **Thoth é o P.O.**: mantém o backlog, define o aceite de cada fase e revisa cada entrega antes de ela chegar ao Vitor. **Vitor é o dono do produto**: aprova a direção, testa e dá o veredito final.
