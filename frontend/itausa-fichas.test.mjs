@@ -130,3 +130,31 @@ test('rótulo curto do período, para o bloco do celular', async () => {
   const [c] = colunasDasContas([{ codigo: '3.01', inicio: '2024-01-01', fim: '2024-12-31', valor: 1, origem: {} }]);
   assert.equal(c.curto, 'jan–dez/2024');
 });
+
+test('DMPL: a mesma conta e período preservam cada componente do patrimônio do CSV da CVM', () => {
+  const recorte = new URL('../backend/src/test/resources/itausa/i2/itr_cia_aberta_DMPL_ind_2026.csv', import.meta.url);
+  const contas = readFileSync(recorte, 'latin1').trim().split(/\r?\n/).slice(1).flatMap((linha, i) => {
+    const [cnpj, , , , , , , , ordem, inicio, fim, colunaDf, codigo, descricao, valor] = linha.split(';');
+    if (cnpj !== '61.532.644/0001-15' || ordem !== 'ÚLTIMO' || codigo !== '5.01') return [];
+    return [{ codigo, descricao, colunaDf, inicio, fim, valor: Number(valor) * 1000, origem: { linha: i + 2 } }];
+  });
+  assert.ok(contas.length > 2);
+  const linhas = linhasDasContas(contas);
+  assert.deepEqual(new Set(linhas.map(l => l.colunaDf)), new Set(contas.map(c => c.colunaDf)));
+  for (const c of contas) assert.deepEqual(linhas.find(l => l.colunaDf === c.colunaDf)?.celulas, [c]);
+  assert.equal(new Set(linhas.map(l => l.chave)).size, linhas.length);
+});
+
+test('DMPL: a ponte distingue componentes, exercícios e versões do mesmo documento', () => {
+  const origem = { documento: 162174, versao: 2 };
+  const contas = [
+    { inicio: '2026-01-01', colunaDf: 'Capital' },
+    { inicio: '2026-01-01', colunaDf: 'Reservas' },
+    { inicio: '2026-07-01', colunaDf: 'Capital' },
+  ].map(c => ({ ...c, codigo: '5.01', fim: '2026-09-30', valor: 2, origem,
+    outrasVersoes: [1, 3].map(versao => ({ valor: 1, origem: { ...origem, versao } })) }));
+  const ponte = ponteDasVersoes(contas);
+  assert.equal(ponte.length, 6);
+  assert.equal(new Set(ponte.map(p => p.chave)).size, ponte.length);
+  assert.equal(ponte.filter(p => p.colunaDf === 'Reservas').length, 2);
+});

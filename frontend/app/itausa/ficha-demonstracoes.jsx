@@ -83,9 +83,10 @@ function Contas({ dados, z }) {
       <thead {...b.grupo}><tr {...b.linha}><th scope="col" className="fixa" {...b.col}>Conta</th>
         {colunas.map(c => <th key={c.chave} scope="col" className="numero" {...b.col}>{c.rotulo}
           <span className="unidade-inline"> (R$ mil)</span></th>)}</tr></thead>
-      <tbody {...b.grupo}>{linhas.map(l => <tr key={l.codigo} {...b.linha}>
+      <tbody {...b.grupo}>{linhas.map(l => <tr key={l.chave} {...b.linha}>
         <th scope="row" className={`fixa quebra ita-nivel-${Math.min(l.nivel, 4)}`} {...b.cab}>
-          <code>{l.codigo}</code> {l.descricao}</th>
+          <code>{l.codigo}</code> {l.descricao}
+          {l.colunaDf && <small className="ita-linha">{l.colunaDf}</small>}</th>
         {l.celulas.map((c, i) => <td key={colunas[i].chave} className="numero" {...b.cel(colunas[i].curto + ', R$ mil')}>
           {c ? <>{emMil(c.valor) ?? <span className="muted">não informado</span>}
             <small className="ita-linha">linha {c.origem?.linha ?? 'não informada'}</small></>
@@ -112,8 +113,9 @@ function Ponte({ dados, z }) {
         <th scope="col" className="numero" {...b.col}>Nesta tabela (R$ mil)</th>
         <th scope="col" className="numero" {...b.col}>Outra publicação (R$ mil)</th>
         <th scope="col" className="numero" {...b.col}>Diferença, cálculo (R$ mil)</th></tr></thead>
-      <tbody {...b.grupo}>{itens.map(p => <tr key={p.codigo + p.fim + p.outra.origem?.documento} {...b.linha}>
+      <tbody {...b.grupo}>{itens.map(p => <tr key={p.chave} {...b.linha}>
         <th scope="row" className="fixa quebra" {...b.cab}><code>{p.codigo}</code> {p.descricao}
+          {p.colunaDf && <small className="ita-linha">{p.colunaDf}</small>}
           <small>{p.inicio ? `${dataBR(p.inicio)} a ` : 'Em '}{dataBR(p.fim)}</small></th>
         <td className="numero" {...b.cel('Nesta tabela (R$ mil)')}>{emMil(p.leitura.valor) ?? 'não informado'}
           <small className="ita-linha">{pub(p.leitura.origem)}, entregue em {dataBR(p.leitura.origem?.entregaEm)}, linha {p.leitura.origem?.linha}</small></td>

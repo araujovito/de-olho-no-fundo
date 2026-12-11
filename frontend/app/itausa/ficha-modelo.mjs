@@ -112,6 +112,7 @@ export function validarDemonstracoes(d) {
 }
 
 const chave = c => (c.inicio ?? '') + '|' + c.fim;
+const chaveDaLinha = c => JSON.stringify([c.codigo, c.colunaDf ?? null]);
 const nivel = codigo => codigo.split('.').length;
 const compararCodigo = (a, b) => {
   const x = a.split('.').map(Number), y = b.split('.').map(Number);
@@ -139,15 +140,17 @@ export function intervaloCurto(inicio, fim) {
   return ai === af ? `${m(mi)}–${m(mf)}/${af}` : `${m(mi)}/${ai}–${m(mf)}/${af}`;
 }
 
-/** Linhas da tabela: uma por conta, na ordem do plano de contas, com a célula de cada coluna (null se a conta não veio). */
+/** Uma linha por conta e componente da DMPL; a mesma conta pode ter vários componentes no mesmo período. */
 export function linhasDasContas(contas, colunas = colunasDasContas(contas)) {
-  const porCodigo = new Map();
+  const porConta = new Map();
   for (const c of contas) {
-    const l = porCodigo.get(c.codigo) ?? { codigo: c.codigo, descricao: c.descricao, nivel: nivel(c.codigo), celulas: {} };
+    const id = chaveDaLinha(c);
+    const l = porConta.get(id) ?? { chave: id, codigo: c.codigo, colunaDf: c.colunaDf ?? null,
+      descricao: c.descricao, nivel: nivel(c.codigo), celulas: {} };
     l.celulas[chave(c)] = c;
-    porCodigo.set(c.codigo, l);
+    porConta.set(id, l);
   }
-  return [...porCodigo.values()].sort((a, b) => compararCodigo(a.codigo, b.codigo))
+  return [...porConta.values()].sort((a, b) => compararCodigo(a.codigo, b.codigo))
     .map(l => ({ ...l, celulas: colunas.map(col => l.celulas[col.chave] ?? null) }));
 }
 
@@ -161,7 +164,8 @@ export function ponteDasVersoes(contas) {
     for (const o of c.outrasVersoes ?? []) {
       if (o.valor === c.valor) continue;
       const diferenca = Number.isFinite(c.valor) && Number.isFinite(o.valor) ? c.valor - o.valor : null;
-      itens.push({ codigo: c.codigo, descricao: c.descricao, inicio: c.inicio ?? null, fim: c.fim,
+      itens.push({ chave: JSON.stringify([chaveDaLinha(c), chave(c), o.origem?.documento, o.origem?.versao, o.origem?.coluna]),
+        codigo: c.codigo, colunaDf: c.colunaDf ?? null, descricao: c.descricao, inicio: c.inicio ?? null, fim: c.fim,
         leitura: { valor: c.valor, origem: c.origem }, outra: { valor: o.valor, origem: o.origem, descricao: o.descricao },
         diferenca: { valor: diferenca, estado: diferenca === null ? 'nao-localizado' : 'calculado',
           formula: 'valor da leitura escolhida − valor da outra publicação' } });
