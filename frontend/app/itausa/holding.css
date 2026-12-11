@@ -123,3 +123,4 @@
 .z-itausa-investidas li{grid-template-columns:minmax(0,1.2fr) minmax(3rem,1.6fr) 6.5rem}
 .z-itausa-resumo-estados small{display:block}
 .z-itausa-conc{max-width:60rem}
+.z-itausa-pares dd .z-itausa-estado{display:inline;margin-left:.4em}
