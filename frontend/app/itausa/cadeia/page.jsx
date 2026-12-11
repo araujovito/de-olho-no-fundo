@@ -81,8 +81,10 @@ function Tabela({ linhas, z }) {
         Via {i.via.join(' → ')}: <Num n={i.efetiva} casas={2} />
         <small className="z-itausa-formula" data-origem="api">{i.efetiva?.formula}</small>
         <EntregasDoCaminho caminho={i} />
-        {i.elos.map(({ sociedade, numero }, k) => <Origem key={k} origem={numero?.origem}
-          prefixo={`Elo até ${nomeCurto(sociedade)}`} />)}</li>)}</ul>
+        <span data-origem="api">
+          {i.elos.map(({ sociedade, numero }, k) => <Origem key={k} origem={numero?.origem}
+            prefixo={`Elo até ${nomeCurto(sociedade)}`} />)}
+        </span></li>)}</ul>
         : <span className="z-itausa-traco">Sem caminho indireto</span>}</td>
       <td {...b.cel('Observação')}>{l.observacao ? <span data-origem="api">{l.observacao}</span> : <span className="z-itausa-traco">Sem observação</span>}</td>
     </tr>)}</tbody>
@@ -157,7 +159,8 @@ export default async function PaginaCadeia({ searchParams }) {
       <p className="z-itausa-legenda">O FRE (Formulário de Referência) é o cadastro anual que a companhia entrega à CVM
         (Comissão de Valores Mobiliários) e atualiza em novas versões. Cada sociedade aparece com o CNPJ, o número de
         registro na Receita Federal. O percentual indireto multiplica os elos de um caminho. O resultado é um cálculo,
-        não uma posição declarada em data única.</p>
+        não uma posição declarada em data única. A data-base (dia a que os números se referem) pode ser diferente
+        da data de entrega do formulário.</p>
       {!c ? <AvisoDaApi modo={cadeia.modo === 'api' ? 'erro' : cadeia.modo} oque="A cadeia societária" /> : <>
         <section id="documento" className="z-itausa-secao" aria-labelledby="titulo-documento">
           <h2 id="titulo-documento">Documento usado</h2>
