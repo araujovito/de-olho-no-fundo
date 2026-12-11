@@ -234,6 +234,36 @@ class FreSocietarioApiIT {
         assertThat(r.get("recusas")).isEmpty();
     }
 
+    /**
+     * Um neto do Itaú (Banco Itaú Veículos, 100% do Itaú) é alcançado por dois caminhos. O direto usa como primeiro elo
+     * os 19,975% que o Itaú informa (e não os 37,52% declarados, que já incluem a parte pela IUPAR); a soma dos dois
+     * caminhos fica nos 37,50%, perto dos 37,52% da nota 12.4 do ITR 3T26, e não nos 55%.
+     */
+    @Test
+    void netoDoItauNaoContaAParteDaIuparDuasVezes() throws Exception {
+        var r = getJson("/api/companhias/61532644000115/cadeia?profundidade=3");
+        var veiculos = porCnpj(r.get("porSociedade"), "sociedade", "61190658000106");
+        var indiretas = veiculos.get("indiretas");
+        assertThat(indiretas).hasSize(2);
+        var soma = java.math.BigDecimal.ZERO;
+        var elos = new java.util.ArrayList<String>();
+        for (var i : indiretas) {
+            soma = soma.add(i.at("/efetiva/valor").decimalValue());
+            elos.add(i.get("primeiroElo").asText());
+        }
+        assertThat(soma).isEqualByComparingTo("37.5029938").isLessThanOrEqualTo(new java.math.BigDecimal("37.52"));
+        assertThat(elos).containsExactlyInAnyOrder("posicao-direta-na-investida", "declarado");
+        for (var i : indiretas)
+            if (i.get("primeiroElo").asText().equals("posicao-direta-na-investida")) {
+                assertThat(i.at("/efetiva/valor").decimalValue()).isEqualByComparingTo("19.975");
+                assertThat(i.at("/efetiva/formula").asText()).startsWith("19,975% × 100%");
+                assertThat(i.get("observacao").asText()).contains("19,975%", "posição direta");
+            } else assertThat(i.get("observacao").isNull()).isTrue();
+        // no Itaú em si nada muda: a direta declarada continua 37,52%
+        var porItau = porCnpj(r.get("porSociedade"), "sociedade", FreAmostra.ITAU);
+        assertThat(porItau.at("/direta/valor").decimalValue()).isEqualByComparingTo("37.52");
+    }
+
     @Test
     void autoParticipacaoDeclaradaApareceComoRecusa() throws Exception {
         var r = getJson("/api/companhias/" + FreAmostra.BEMOBI + "/cadeia?profundidade=1");

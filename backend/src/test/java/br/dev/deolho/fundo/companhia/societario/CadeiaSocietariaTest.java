@@ -56,6 +56,87 @@ class CadeiaSocietariaTest {
         assertThat(cadeia.filhos().get(3).filhos()).isEmpty();
     }
 
+    /**
+     * A revisão de 10/12/2026: o FRE da Itaúsa declara 37,52% no Itaú Unibanco, que já é o total (19,975% direto, mais
+     * a parte pela IUPAR). Um neto do Itaú (100% dele) não pode receber 37,52% pelo caminho direto e mais 17,53% pela
+     * IUPAR: a soma das efetivas dos caminhos tem de ficar perto dos 37,52% da nota explicativa.
+     */
+    @Test
+    void netoDeSociedadeSobrepostaUsaAPosicaoDiretaNoPrimeiroElo() {
+        var fonte = grafo(
+                "itausa",
+                "iupar",
+                "66.53",
+                "itausa",
+                "itau",
+                "37.52",
+                "iupar",
+                "itau",
+                "26.346",
+                "itau",
+                "veiculos",
+                "100",
+                "itausa",
+                "dexco",
+                "37.75",
+                "dexco",
+                "filha",
+                "50");
+        var cadeia = CadeiaSocietaria.montar(
+                "itausa", fonte, 3, s -> s.equals("itau") ? bd("19.975") : s.equals("dexco") ? bd("37.70") : null);
+        var itau = cadeia.filhos().get(1);
+        assertThat(itau.efetiva()).isEqualByComparingTo("37.52");
+        assertThat(itau.primeiroElo()).isEqualTo(CadeiaSocietaria.Elo.DECLARADO);
+        var direto = itau.filhos().getFirst();
+        assertThat(direto.percentuais()).containsExactly(bd("19.975"), bd("100"));
+        assertThat(direto.efetiva()).isEqualByComparingTo("19.975");
+        assertThat(direto.primeiroElo()).isEqualTo(CadeiaSocietaria.Elo.POSICAO_DIRETA_NA_INVESTIDA);
+        var pelaIupar = cadeia.filhos().getFirst().filhos().getFirst().filhos().getFirst();
+        assertThat(pelaIupar.caminho()).containsExactly("itausa", "iupar", "itau", "veiculos");
+        assertThat(pelaIupar.efetiva()).isEqualTo(bd("17.5279938"));
+        assertThat(pelaIupar.primeiroElo()).isEqualTo(CadeiaSocietaria.Elo.DECLARADO);
+        // 19,975 + 17,5279938 = 37,5029938, e não 55,05 como antes
+        assertThat(direto.efetiva().add(pelaIupar.efetiva())).isEqualByComparingTo("37.5029938");
+        assertThat(direto.efetiva().add(pelaIupar.efetiva()))
+                .isLessThan(bd("37.52").add(bd("0.05")));
+        // a Dexco não é alcançada por outro caminho: o declarado continua sendo o elo
+        var filha = cadeia.filhos().get(2).filhos().getFirst();
+        assertThat(filha.percentuais()).containsExactly(bd("37.75"), bd("50"));
+        assertThat(filha.primeiroElo()).isEqualTo(CadeiaSocietaria.Elo.DECLARADO);
+    }
+
+    @Test
+    void semPosicaoDiretaOCaminhoSobrepostoFicaMarcado() {
+        var fonte = grafo(
+                "itausa",
+                "iupar",
+                "66.53",
+                "itausa",
+                "itau",
+                "37.52",
+                "iupar",
+                "itau",
+                "26.346",
+                "itau",
+                "veiculos",
+                "100");
+        for (var cadeia : List.of(
+                CadeiaSocietaria.montar("itausa", fonte, 3),
+                CadeiaSocietaria.montar("itausa", fonte, 3, s -> bd("101")))) {
+            var direto = cadeia.filhos().get(1).filhos().getFirst();
+            assertThat(direto.percentuais()).containsExactly(bd("37.52"), bd("100"));
+            assertThat(direto.primeiroElo()).isEqualTo(CadeiaSocietaria.Elo.DECLARADO_SOBREPOSTO);
+            assertThat(cadeia.filhos().getFirst().filhos().getFirst().primeiroElo())
+                    .isEqualTo(CadeiaSocietaria.Elo.DECLARADO);
+        }
+        // sem sobreposição, nada muda e a posição direta nem é pedida
+        var simples = CadeiaSocietaria.montar("a", grafo("a", "b", "40", "b", "c", "50"), 3, s -> {
+            throw new AssertionError("não devia perguntar");
+        });
+        assertThat(simples.filhos().getFirst().filhos().getFirst().primeiroElo())
+                .isEqualTo(CadeiaSocietaria.Elo.DECLARADO);
+    }
+
     @Test
     void cicloEAutoParticipacaoSaoRecusadosEListados() {
         var fonte = grafo("a", "a", "100", "a", "b", "50", "b", "c", "50", "c", "a", "10", "c", "b", "5");

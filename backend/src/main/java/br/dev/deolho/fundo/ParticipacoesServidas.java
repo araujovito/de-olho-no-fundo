@@ -30,7 +30,10 @@ class ParticipacoesServidas {
                     + " dos percentuais ao longo do caminho (cálculo, exato, sem arredondar). Cada sociedade é seguida"
                     + " pelo FRE vigente dela; uma sociedade sem FRE é seguida pela posição acionária que as investidas"
                     + " informam no FRE delas (acionista direto, percentual do total de ações). Direta e indiretas não"
-                    + " são somadas: o percentual declarado pode já incluir a parte indireta. Ciclos, participação da"
+                    + " são somadas: o percentual declarado pode já incluir a parte indireta. Quando uma sociedade de"
+                    + " nível 1 também é alcançada por outro caminho (o Itaú Unibanco, direto e pela IUPAR), os caminhos"
+                    + " que descem por ela usam como primeiro elo a posição direta que ela informa no FRE dela, e não o"
+                    + " total declarado, para não contar a parte indireta duas vezes. Ciclos, participação da"
                     + " sociedade nela mesma e percentuais fora de 0 a 100 são recusados e listados.";
     static final String FONTE_DECLARADA = "participacao-declarada";
     static final String FONTE_POSICAO = "posicao-acionaria-da-investida";
@@ -164,7 +167,11 @@ class ParticipacoesServidas {
             boolean temMais,
             List<No> participacoes) {}
 
-    public record Indireta(List<Sociedade> caminho, Numero efetiva) {}
+    /**
+     * Um caminho indireto até a sociedade. {@code primeiroElo}: {@code declarado}, {@code posicao-direta-na-investida}
+     * ou {@code declarado-sobreposto} (ver {@link CadeiaSocietaria.Elo}); {@code observacao} explica os dois últimos.
+     */
+    public record Indireta(List<Sociedade> caminho, Numero efetiva, String primeiroElo, String observacao) {}
 
     /**
      * Uma sociedade alcançada pela cadeia: a participação direta declarada pela companhia (se houver), a posição
@@ -196,7 +203,12 @@ class ParticipacoesServidas {
         var companhia = fre.companhia(cnpj);
         if (companhia.isEmpty()) return Optional.empty();
         var fonte = new FonteBanco();
-        var regra = CadeiaSocietaria.montar(cnpj, fonte, profundidade);
+        var posicoes = new HashMap<String, Numero>();
+        var regra = CadeiaSocietaria.montar(cnpj, fonte, profundidade, investida -> {
+            var p = posicoes.computeIfAbsent(
+                    investida, k -> posicaoDiretaNaInvestida(cnpj, List.of(k)).get(k));
+            return p == null ? null : p.valor();
+        });
         var raiz = new Sociedade(companhia.get().nome(), cnpj, null);
         fonte.nomes.put(cnpj, raiz);
         var nos = regra.filhos().stream().map(n -> no(n, fonte)).toList();
@@ -226,12 +238,7 @@ class ParticipacoesServidas {
         var a = n.aresta();
         var percentual = FreServido.informado(a.percentual(), "%", a.origem().origem());
         Numero efetiva = null;
-        if (n.nivel() > 1)
-            efetiva = FreServido.calculado(
-                    n.efetiva(),
-                    "%",
-                    n.percentuais().stream().map(FreServido::texto).collect(Collectors.joining(" × "))
-                            + " (produto dos percentuais do caminho)");
+        if (n.nivel() > 1) efetiva = FreServido.calculado(n.efetiva(), "%", formula(n));
         return new No(
                 a.origem().destino(),
                 n.nivel(),
@@ -267,13 +274,9 @@ class ParticipacoesServidas {
             var lista = indiretas.getOrDefault(k, List.of()).stream()
                     .map(n -> new Indireta(
                             n.caminho().stream().map(fonte::sociedade).toList(),
-                            FreServido.calculado(
-                                    n.efetiva(),
-                                    "%",
-                                    n.percentuais().stream()
-                                                    .map(FreServido::texto)
-                                                    .collect(Collectors.joining(" × "))
-                                            + " (produto dos percentuais do caminho)")))
+                            FreServido.calculado(n.efetiva(), "%", formula(n)),
+                            elo(n.primeiroElo()),
+                            observacaoDoElo(n, fonte)))
                     .toList();
             var posicao = naInvestida.get(k);
             Numero conferencia = null;
@@ -310,6 +313,36 @@ class ParticipacoesServidas {
             resultado.add(new PorSociedade(s, direta, posicao, lista, conferencia, observacao));
         }
         return resultado;
+    }
+
+    private static String formula(CadeiaSocietaria.No<Ligacao> n) {
+        return n.percentuais().stream().map(FreServido::texto).collect(Collectors.joining(" × "))
+                + " (produto dos percentuais do caminho)";
+    }
+
+    private static String elo(CadeiaSocietaria.Elo e) {
+        return switch (e) {
+            case DECLARADO -> "declarado";
+            case POSICAO_DIRETA_NA_INVESTIDA -> "posicao-direta-na-investida";
+            case DECLARADO_SOBREPOSTO -> "declarado-sobreposto";
+        };
+    }
+
+    private static String observacaoDoElo(CadeiaSocietaria.No<Ligacao> n, FonteBanco fonte) {
+        var primeira = fonte.sociedade(n.caminho().get(1)).nome();
+        return switch (n.primeiroElo()) {
+            case DECLARADO -> null;
+            case POSICAO_DIRETA_NA_INVESTIDA ->
+                "O primeiro elo (" + FreServido.texto(n.percentuais().getFirst())
+                        + ") é a posição direta que " + primeira
+                        + " informa no FRE dela. O percentual declarado pela companhia para " + primeira
+                        + " já inclui a parte que passa por outro caminho, que aparece separado.";
+            case DECLARADO_SOBREPOSTO ->
+                "O primeiro elo é o percentual declarado pela companhia para " + primeira
+                        + ", que também é alcançada por outro caminho; a posição direta não foi informada. Esta"
+                        + " participação efetiva pode incluir a mesma parte que a dos outros caminhos: as duas não são"
+                        + " independentes.";
+        };
     }
 
     private static String data(LocalDate d) {

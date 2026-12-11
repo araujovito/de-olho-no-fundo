@@ -2142,7 +2142,7 @@
       "noUniverso" : false,
       "camadaFundaItausa" : true
     },
-    "metodo" : "Participação direta: o percentual que a companhia declara no FRE dela. Participação indireta: o produto dos percentuais ao longo do caminho (cálculo, exato, sem arredondar). Cada sociedade é seguida pelo FRE vigente dela; uma sociedade sem FRE é seguida pela posição acionária que as investidas informam no FRE delas (acionista direto, percentual do total de ações). Direta e indiretas não são somadas: o percentual declarado pode já incluir a parte indireta. Ciclos, participação da sociedade nela mesma e percentuais fora de 0 a 100 são recusados e listados.",
+    "metodo" : "Participação direta: o percentual que a companhia declara no FRE dela. Participação indireta: o produto dos percentuais ao longo do caminho (cálculo, exato, sem arredondar). Cada sociedade é seguida pelo FRE vigente dela; uma sociedade sem FRE é seguida pela posição acionária que as investidas informam no FRE delas (acionista direto, percentual do total de ações). Direta e indiretas não são somadas: o percentual declarado pode já incluir a parte indireta. Quando uma sociedade de nível 1 também é alcançada por outro caminho (o Itaú Unibanco, direto e pela IUPAR), os caminhos que descem por ela usam como primeiro elo a posição direta que ela informa no FRE dela, e não o total declarado, para não contar a parte indireta duas vezes. Ciclos, participação da sociedade nela mesma e percentuais fora de 0 a 100 são recusados e listados.",
     "vigente" : {
       "dataReferencia" : "2026-12-31",
       "versao" : 2,
@@ -6240,11 +6240,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 0.657234088,
+          "valor" : 0.3499000775,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 1,75169% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 1,75169% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6273,11 +6273,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 9.86762868,
+          "valor" : 5.2533550875,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 26,29965% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 26,29965% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6306,11 +6306,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6339,11 +6339,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6372,11 +6372,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 20.2142752,
+          "valor" : 10.761731,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 53,876% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 53,876% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6405,11 +6405,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6438,11 +6438,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.501551416,
+          "valor" : 19.9651782925,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 99,95083% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 99,95083% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6471,11 +6471,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6504,11 +6504,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 9.91374076,
+          "valor" : 5.2779043625,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 26,42255% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 26,42255% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6537,11 +6537,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 20.155267496,
+          "valor" : 10.7303163175,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 53,71873% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 53,71873% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6570,11 +6570,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 3.752E-4,
+          "valor" : 1.9975E-4,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 0,001% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 0,001% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6603,11 +6603,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.519801144,
+          "valor" : 19.9748941325,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 99,99947% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 99,99947% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6636,11 +6636,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6669,11 +6669,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.519996248,
+          "valor" : 19.9749980025,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 99,99999% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 99,99999% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6702,11 +6702,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 5.248481448,
+          "valor" : 2.7942008775,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 13,98849% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 13,98849% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6735,11 +6735,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 8.2544E-5,
+          "valor" : 4.3945E-5,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 0,00022% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 0,00022% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6768,11 +6768,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6801,11 +6801,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.519996248,
+          "valor" : 19.9749980025,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 99,99999% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 99,99999% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6834,11 +6834,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 0.308943432,
+          "valor" : 0.1644761475,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 0,82341% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 0,82341% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6867,11 +6867,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 18.76,
+          "valor" : 9.9875,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 50% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 50% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6900,11 +6900,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6933,11 +6933,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -6966,11 +6966,11 @@
           "formula" : null
         },
         "efetiva" : {
-          "valor" : 7.270828208,
+          "valor" : 3.870863365,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 19,37854% (produto dos percentuais do caminho)"
+          "formula" : "19,975% × 19,37854% (produto dos percentuais do caminho)"
         },
         "temMais" : false,
         "participacoes" : [ ]
@@ -8887,7 +8887,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : {
         "valor" : 37.5029938,
@@ -9092,7 +9094,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 49,81% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9124,7 +9128,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9156,7 +9162,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9188,7 +9196,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9220,7 +9230,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9252,7 +9264,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9284,7 +9298,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9316,7 +9332,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9348,7 +9366,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9380,7 +9400,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9412,7 +9434,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9444,7 +9468,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 75% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9476,7 +9502,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 75% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9508,7 +9536,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9540,7 +9570,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 99,99% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9572,7 +9604,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9604,7 +9638,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 67,92% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9636,7 +9672,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 75% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9668,7 +9706,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 51% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9700,7 +9740,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9732,7 +9774,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9764,7 +9808,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9796,7 +9842,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9828,7 +9876,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 99,92% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9860,7 +9910,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9892,7 +9944,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9924,7 +9978,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9956,7 +10012,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -9988,7 +10046,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10020,7 +10080,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 75% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10052,7 +10114,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 57% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10084,7 +10148,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10116,7 +10182,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 51% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10148,7 +10216,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10180,7 +10250,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10212,7 +10284,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10244,7 +10318,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10276,7 +10352,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10308,7 +10386,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10340,7 +10420,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 75% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10372,7 +10454,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 57% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10404,7 +10488,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10436,7 +10522,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10468,7 +10556,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10500,7 +10590,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10532,7 +10624,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10564,7 +10658,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10596,7 +10692,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10628,7 +10726,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10660,7 +10760,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10692,7 +10794,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10724,7 +10828,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10756,7 +10862,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10788,7 +10896,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10820,7 +10930,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10852,7 +10964,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10884,7 +10998,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10916,7 +11032,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10948,7 +11066,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -10980,7 +11100,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11012,7 +11134,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11044,7 +11168,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11076,7 +11202,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11108,7 +11236,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 99,95% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11140,7 +11270,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11172,7 +11304,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11204,7 +11338,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 99,99% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11236,7 +11372,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11268,7 +11406,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11300,7 +11440,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11332,7 +11474,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11364,7 +11508,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11396,7 +11542,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11428,7 +11576,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11460,7 +11610,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11492,7 +11644,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11524,7 +11678,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11556,7 +11712,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11588,7 +11746,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11620,7 +11780,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 99,99% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11652,7 +11814,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11684,7 +11848,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11716,7 +11882,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11748,7 +11916,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11780,7 +11950,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11812,7 +11984,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 49,81% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11844,7 +12018,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 49,81% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11876,7 +12052,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "13,27% × 67,92% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11908,7 +12086,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11940,7 +12120,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -11972,7 +12154,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12004,7 +12188,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12036,7 +12222,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12068,7 +12256,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 51% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12100,7 +12290,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12132,7 +12324,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12164,7 +12358,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12196,7 +12392,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "30,16% × 49,9% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12228,7 +12426,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 10% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12260,7 +12460,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 60% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12292,7 +12494,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12324,7 +12528,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12356,7 +12562,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 99,9991% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12388,7 +12596,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 99,9997% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12420,7 +12630,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 99,999999% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12452,7 +12664,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12484,7 +12698,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12516,7 +12732,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12548,7 +12766,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 99,9979% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12580,7 +12800,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12612,7 +12834,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12644,7 +12868,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 49,9999% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12676,7 +12902,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12708,7 +12936,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12740,7 +12970,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 99,9916% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12772,7 +13004,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12804,7 +13038,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 14,47% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12836,7 +13072,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 49% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12868,7 +13106,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "37,75% × 50% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12895,12 +13135,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 0.657234088,
+          "valor" : 0.3499000775,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 1,75169% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 1,75169% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -12925,7 +13167,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 1,75169% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -12952,12 +13196,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 9.86762868,
+          "valor" : 5.2533550875,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 26,29965% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 26,29965% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -12982,7 +13228,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 26,29965% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13009,12 +13257,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13039,7 +13289,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13066,12 +13318,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13096,7 +13350,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13123,12 +13379,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 20.2142752,
+          "valor" : 10.761731,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 53,876% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 53,876% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13153,7 +13411,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 53,876% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13180,12 +13440,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13210,7 +13472,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13237,12 +13501,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.501551416,
+          "valor" : 19.9651782925,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 99,95083% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 99,95083% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13267,7 +13533,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 99,95083% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13294,12 +13562,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13324,7 +13594,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13351,12 +13623,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 9.91374076,
+          "valor" : 5.2779043625,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 26,42255% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 26,42255% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13381,7 +13655,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 26,42255% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13408,12 +13684,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 20.155267496,
+          "valor" : 10.7303163175,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 53,71873% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 53,71873% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13438,7 +13716,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 53,71873% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13465,12 +13745,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 3.752E-4,
+          "valor" : 1.9975E-4,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 0,001% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 0,001% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13495,7 +13777,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 0,001% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13522,12 +13806,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.519801144,
+          "valor" : 19.9748941325,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 99,99947% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 99,99947% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13552,7 +13838,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 99,99947% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13579,12 +13867,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13609,7 +13899,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13636,12 +13928,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.519996248,
+          "valor" : 19.9749980025,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 99,99999% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 99,99999% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13666,7 +13960,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 99,99999% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13693,12 +13989,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 5.248481448,
+          "valor" : 2.7942008775,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 13,98849% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 13,98849% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13723,7 +14021,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 13,98849% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13750,12 +14050,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 8.2544E-5,
+          "valor" : 4.3945E-5,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 0,00022% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 0,00022% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13780,7 +14082,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 0,00022% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13807,12 +14111,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13837,7 +14143,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13864,12 +14172,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.519996248,
+          "valor" : 19.9749980025,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 99,99999% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 99,99999% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13894,7 +14204,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 99,99999% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13921,12 +14233,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 0.308943432,
+          "valor" : 0.1644761475,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 0,82341% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 0,82341% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -13951,7 +14265,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 0,82341% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -13978,12 +14294,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 18.76,
+          "valor" : 9.9875,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 50% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 50% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -14008,7 +14326,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 50% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14035,12 +14355,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -14065,7 +14387,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14092,12 +14416,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 37.52,
+          "valor" : 19.975,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 100% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 100% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -14122,7 +14448,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14149,12 +14477,14 @@
           "documentoInformado" : null
         } ],
         "efetiva" : {
-          "valor" : 7.270828208,
+          "valor" : 3.870863365,
           "unidade" : "%",
           "estado" : "calculado",
           "origem" : null,
-          "formula" : "37,52% × 19,37854% (produto dos percentuais do caminho)"
-        }
+          "formula" : "19,975% × 19,37854% (produto dos percentuais do caminho)"
+        },
+        "primeiroElo" : "posicao-direta-na-investida",
+        "observacao" : "O primeiro elo (19,975%) é a posição direta que ITAU UNIBANCO HOLDING S.A. informa no FRE dela. O percentual declarado pela companhia para ITAU UNIBANCO HOLDING S.A. já inclui a parte que passa por outro caminho, que aparece separado."
       }, {
         "caminho" : [ {
           "nome" : "ITAÚSA S.A.",
@@ -14179,7 +14509,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "66,53% × 26,346% × 19,37854% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14211,7 +14543,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14243,7 +14577,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14275,7 +14611,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14307,7 +14645,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14339,7 +14679,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14371,7 +14713,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 75% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14403,7 +14747,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14435,7 +14781,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 83,34% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14467,7 +14815,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 80% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14499,7 +14849,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14531,7 +14883,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14563,7 +14917,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14595,7 +14951,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 99,59% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14627,7 +14985,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14659,7 +15019,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14691,7 +15053,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 99,95% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14723,7 +15087,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14755,7 +15121,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 66,66% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14787,7 +15155,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 40% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14819,7 +15189,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14851,7 +15223,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14883,7 +15257,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null
@@ -14915,7 +15291,9 @@
           "estado" : "calculado",
           "origem" : null,
           "formula" : "10,38% × 100% (produto dos percentuais do caminho)"
-        }
+        },
+        "primeiroElo" : "declarado",
+        "observacao" : null
       } ],
       "conferencia" : null,
       "observacao" : null

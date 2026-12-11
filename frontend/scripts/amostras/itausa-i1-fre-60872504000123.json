@@ -2214,7 +2214,7 @@
       "noUniverso" : false,
       "camadaFundaItausa" : true
     },
-    "metodo" : "Participação direta: o percentual que a companhia declara no FRE dela. Participação indireta: o produto dos percentuais ao longo do caminho (cálculo, exato, sem arredondar). Cada sociedade é seguida pelo FRE vigente dela; uma sociedade sem FRE é seguida pela posição acionária que as investidas informam no FRE delas (acionista direto, percentual do total de ações). Direta e indiretas não são somadas: o percentual declarado pode já incluir a parte indireta. Ciclos, participação da sociedade nela mesma e percentuais fora de 0 a 100 são recusados e listados.",
+    "metodo" : "Participação direta: o percentual que a companhia declara no FRE dela. Participação indireta: o produto dos percentuais ao longo do caminho (cálculo, exato, sem arredondar). Cada sociedade é seguida pelo FRE vigente dela; uma sociedade sem FRE é seguida pela posição acionária que as investidas informam no FRE delas (acionista direto, percentual do total de ações). Direta e indiretas não são somadas: o percentual declarado pode já incluir a parte indireta. Quando uma sociedade de nível 1 também é alcançada por outro caminho (o Itaú Unibanco, direto e pela IUPAR), os caminhos que descem por ela usam como primeiro elo a posição direta que ela informa no FRE dela, e não o total declarado, para não contar a parte indireta duas vezes. Ciclos, participação da sociedade nela mesma e percentuais fora de 0 a 100 são recusados e listados.",
     "vigente" : {
       "dataReferencia" : "2026-12-31",
       "versao" : 5,

@@ -83,8 +83,14 @@ function Abaixo({ linha, z }) {
   const b = atributosDeBloco(z);
   const docs = [...new Map(linha.abaixo.map(x => x.percentual?.origem).filter(Boolean)
     .map(o => [o.documento, o])).values()];
+  // sociedade de nível 1 também alcançada por outro caminho: a API usa a posição direta como primeiro elo abaixo dela
+  const sobreposta = linha.naInvestida && linha.indiretas.length > 0;
   return <details className="z-itausa-details">
     <summary>{linha.nome}: {linha.abaixo.length} sociedades declaradas abaixo</summary>
+    {sobreposta && <p data-origem="api">Nos caminhos que descem por {linha.nome}, o primeiro elo é a posição direta que {linha.nome} informa
+      no FRE dela (<Num n={linha.naInvestida} />), e não o percentual declarado pela Itaúsa (<Num n={linha.direta} />). O declarado já
+      inclui a parte que passa por {linha.indiretas.map(i => i.via.join(' → ')).join(' e ')}, e essa parte tem caminho próprio. Assim a
+      mesma fatia não é contada duas vezes nas sociedades de baixo.</p>}
     <TabelaDados rotulo={`Sociedades abaixo de ${linha.nome}`} blocos={z}>
       <thead {...b.grupo}><tr {...b.linha}>
         <th scope="col" {...b.col}>Sociedade</th><th scope="col" className="numero" {...b.col}>Nível</th>
@@ -95,7 +101,8 @@ function Abaixo({ linha, z }) {
         <th scope="row" {...b.cab}>{x.sociedade?.nome ?? 'Sem nome'}{x.caminho.length > 2 && <small>Via {x.caminho.slice(0, -1).join(' → ')}</small>}</th>
         <td className="numero" {...b.cel('Nível')}>{x.nivel}</td>
         <td className="numero" {...b.cel('% declarado')}><Num n={x.percentual} /></td>
-        <td className="numero" {...b.cel('Efetiva (cálculo)')}><Num n={x.efetiva} casas={2} /></td>
+        <td className="numero" {...b.cel('Efetiva (cálculo)')}><Num n={x.efetiva} casas={2} />
+          {x.efetiva?.formula && <small className="z-itausa-formula" data-origem="api">{x.efetiva.formula}</small>}</td>
         <td className="numero" {...b.cel('Linha no arquivo')}>{x.percentual?.origem?.linha ?? 'Não informada'}</td>
       </tr>)}</tbody>
     </TabelaDados>
