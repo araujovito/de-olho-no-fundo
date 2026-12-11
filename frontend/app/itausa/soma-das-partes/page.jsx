@@ -70,11 +70,11 @@ export default async function PaginaSomaDasPartes({ searchParams }) {
     <div className={'z-itausa' + (z ? ' z-itausa-z' : '')}>
       <AberturaHolding atual={ROTAS_HOLDING.somaDasPartes} chapeu="Itaúsa · valor do portfólio" titulo="Soma das partes"
         resumo="Quanto valem as participações da Itaúsa somadas, pelo quadro que ela mesma publica, e a distância entre esse valor e o valor de mercado da holding."
-        datas={s ? `Quadro de ${data(s.data)} · ${s.rotulo}` : null} />
+        datas={s ? `Quadro de ${data(s.data)} · ${s.rotulo} (relações com investidores)` : null} />
       <p className="z-itausa-legenda">Todos os números de entrada vêm do RI (relações com investidores) da Itaúsa e levam
         o rótulo &quot;gerencial, RI&quot;: não são demonstração contábil. O site não usa preço da bolsa. Desconto é
         1 menos o valor de mercado da Itaúsa dividido pelo valor líquido do portfólio. Data-base é o dia a que os
-        números de cada linha se referem.</p>
+        números de cada linha se referem. Valor justo é o valor de mercado estimado na data do balanço, e p.p. são pontos percentuais.</p>
       {!s ? <AvisoDaApi modo={resposta.modo === 'api' ? 'erro' : resposta.modo} oque="A soma das partes" /> : <>
         {s.datasDisponiveis?.length > 1 && <form className="z-itausa-form" method="get" action={ROTAS_HOLDING.somaDasPartes}>
           <div><label htmlFor="data">Data do quadro</label>
@@ -103,8 +103,8 @@ export default async function PaginaSomaDasPartes({ searchParams }) {
             {datasBase.length > 1 ? <>As linhas do quadro têm datas-base diferentes ({datasBase.map(data).join(' e ')}),
               como a Itaúsa declara: o quadro é uma fotografia mista, não uma carteira marcada no mesmo dia.</> : null}</p>
           <p>{confere === null ? 'A soma das linhas não pôde ser refeita: falta valor em alguma linha.'
-            : confere ? 'A soma das linhas, refeita aqui, é igual ao valor líquido calculado pela API.'
-              : 'A soma das linhas, refeita aqui, é diferente do valor líquido calculado pela API.'}</p>
+            : confere ? 'A soma das linhas, refeita aqui, é igual ao valor líquido calculado pelo servidor de dados do projeto.'
+              : 'A soma das linhas, refeita aqui, é diferente do valor líquido calculado pelo servidor de dados do projeto.'}</p>
           <ul className="z-itausa-nota">{s.avisos?.map(a => <li key={a} data-origem="api">{a}</li>)}</ul>
         </section>
         <section id="linhas" className="z-itausa-secao" aria-labelledby="titulo-linhas">

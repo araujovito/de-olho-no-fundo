@@ -48,7 +48,7 @@ export const LACUNA_COPA = Object.freeze({
 
 const HOLDING = Object.freeze({
   id: 'holding', nome: 'Itaúsa', setor: 'Holding', codigo: 'ITSA3 / ITSA4',
-  tese: 'As demonstrações da própria holding: no individual, o resultado vem quase todo da equivalência patrimonial das investidas.',
+  tese: 'As demonstrações da própria holding: no individual, o resultado vem quase todo da equivalência patrimonial, a parte do lucro das investidas que entra no resultado da holding.',
 });
 
 /** As oito fichas: a holding e as sete investidas da análise, na ordem da página da Itaúsa. */

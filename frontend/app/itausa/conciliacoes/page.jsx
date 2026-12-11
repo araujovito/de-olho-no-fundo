@@ -8,7 +8,7 @@ import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { ultimaColeta } from '../../componentes/coleta.mjs';
 import { API, ROTAS_HOLDING, ancoraDe, conciliacoesValidas, data, dataValida, gruposDeConciliacao, resumoDosEstados,
   textoDoEstado, tituloDe, valorEmTexto } from '../holding-dados.mjs';
-import { AberturaHolding, AvisoDaApi, Num, Origem, SeloEstado } from '../holding-blocos';
+import { AberturaHolding, AvisoDaApi, Num, Origem, SeloEstado, TermosDaPagina } from '../holding-blocos';
 import '../holding.css';
 
 export const dynamic = 'force-dynamic';
@@ -69,6 +69,7 @@ export default async function PaginaConciliacoes({ searchParams }) {
         Mobiliários). Do outro lado, o relatório do RI (relações com investidores), sempre rotulado
         &quot;gerencial, RI&quot;. A tolerância é o arredondamento de quem imprime o número. PL é o patrimônio líquido da investida; CNPJ, o número de
         registro na Receita Federal.</p>
+      <TermosDaPagina termos={['DFC', 'p.p.', 'equivalência', 'valor justo']} />
       {!d ? <AvisoDaApi modo={resposta.modo === 'api' ? 'erro' : resposta.modo} oque="As conciliações" /> : <>
         {d.periodosDisponiveis?.length > 1 && <form className="z-itausa-form" method="get" action={ROTAS_HOLDING.conciliacoes}>
           <div><label htmlFor="periodo">Período</label>

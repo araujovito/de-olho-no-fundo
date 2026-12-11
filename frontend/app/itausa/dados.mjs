@@ -93,7 +93,7 @@ export const EMPRESAS = [
   {
     id: 'alpargatas', nome: 'Alpargatas', setor: 'Calçados', codigo: 'ALPA3 / ALPA4',
     participacao: 30.6, valor: 2574, metodo: 'Cotação ALPA4 conforme RI', rep: 55,
-    tese: 'A operação internacional virou a margem EBITDA de −2,5% para +7,1%. A contrapartida a acompanhar é o prazo dos recebíveis.',
+    tese: 'A operação internacional virou a margem EBITDA (lucro antes de juros, impostos, depreciação e amortização) de −2,5% para +7,1%. A contrapartida a acompanhar é o prazo dos recebíveis.',
     numeros: [
       r('Lucro contábil atribuível', 175.511, 'ITR consolidado', dre(117923, 162098)),
       pct('Margem EBITDA internacional', 7.1, 'Gerencial, divulgado pela Alpargatas (release)', fonteAlpa(12)),
@@ -106,7 +106,7 @@ export const EMPRESAS = [
   {
     id: 'dexco', nome: 'Dexco', setor: 'Madeira e construção', codigo: 'DXCO3',
     participacao: 37.7, valor: 1566, metodo: 'Cotação DXCO3 conforme RI', rep: -10,
-    tese: 'O avanço do EBITDA não evitou prejuízo. Custo financeiro, despesas de fechamento industrial e caixa operacional têm pesos diferentes nesse resultado.',
+    tese: 'O avanço do EBITDA (lucro antes de juros, impostos, depreciação e amortização) não evitou prejuízo. Custo financeiro, despesas de fechamento industrial e caixa operacional têm pesos diferentes nesse resultado.',
     numeros: [
       r('Prejuízo contábil atribuível', -161.939, 'ITR consolidado', dre(146051, 161991)),
       r('Prejuízo recorrente da investida', -25, 'Gerencial, divulgado pela Itaúsa', fonteItausa(13)),
@@ -119,7 +119,7 @@ export const EMPRESAS = [
   {
     id: 'copa-energia', nome: 'Copa Energia', setor: 'Distribuição de GLP', codigo: 'Capital fechado',
     participacao: 48.9, valor: 1993, metodo: 'Valor contábil do investimento em setembro', rep: 96,
-    tese: 'O trimestre reportado pela Itaúsa traz crescimento no EBITDA e aumento do gasto com vasilhames. O dado próprio da Copa é o balanço de 2025; o do trimestre vem da Itaúsa.',
+    tese: 'O trimestre reportado pela Itaúsa traz crescimento no EBITDA (lucro antes de juros, impostos, depreciação e amortização) e aumento do gasto com vasilhames. O dado próprio da Copa é o balanço de 2025; o do trimestre vem da Itaúsa.',
     numeros: [
       r('EBITDA recorrente', 356, 'Gerencial, divulgado pela Itaúsa', fonteItausa(16)),
       r('Capex', 202, 'Gerencial, divulgado pela Itaúsa', fonteItausa(16)),
@@ -132,7 +132,7 @@ export const EMPRESAS = [
   {
     id: 'nts', nome: 'NTS', setor: 'Transporte de gás natural', codigo: 'Capital fechado',
     participacao: 8.5, valor: 1550, metodo: 'Valor justo contabilizado em setembro', rep: 213,
-    tese: 'A receita e o lucro próprios caíram no trimestre, apesar da alta da contribuição contábil na Itaúsa, que incluiu marcação a valor justo.',
+    tese: 'A receita e o lucro próprios caíram no trimestre. A contribuição contábil na Itaúsa subiu, e incluiu marcação a valor justo (valor de mercado estimado na data do balanço).',
     numeros: [
       r('Receita', 1804.406, 'ITR individual', dre(42159, 162383, true)),
       r('Lucro da companhia', 745.279, 'ITR individual', dre(42255, 162383, true)),

@@ -93,7 +93,7 @@ export default async function PaginaProventos({ searchParams }) {
         datas={`Nove meses até ${data(COMPETENCIA.dataBase)} (${COMPETENCIA.periodo})`} />
       <p className="z-itausa-legenda">Caixa conta o provento quando o dinheiro entra ou sai. Competência conta o provento
         pelos meses a que ele se refere, pago ou ainda a pagar. Os números da CVM (Comissão de Valores Mobiliários) vêm da
-        DFC (demonstração dos fluxos de caixa). Os do RI (relações com investidores) levam o rótulo &quot;gerencial, RI&quot;.</p>
+        DFC (demonstração dos fluxos de caixa) do ITR (Informações Trimestrais). Os do RI (relações com investidores) levam o rótulo &quot;gerencial, RI&quot;.</p>
       <section id="caixa" className="z-itausa-secao" aria-labelledby="titulo-caixa">
         <h2 id="titulo-caixa">Caixa em {COMPETENCIA.periodo}</h2>
         {!d ? <AvisoDaApi modo={resposta.modo === 'api' ? 'erro' : resposta.modo} oque="O lado de caixa" /> : <>

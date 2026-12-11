@@ -35,12 +35,12 @@ const SECOES = [['#controle', 'Controle'], ['#classes', 'Classes de ação'], ['
   ['#vlmo', 'Ações da administração'], ['#recompras', 'Recompras']];
 
 const AVISO = {
-  ausente: 'A API não tem este bloco para a companhia escolhida.',
+  ausente: 'O servidor de dados do projeto não tem este bloco para a companhia escolhida.',
   erro: 'Não foi possível consultar a governança agora.',
-  'sem-api': 'A governança vem da API do projeto, que não está configurada aqui.',
+  'sem-api': 'A governança vem do servidor de dados do projeto, que não está configurado aqui.',
 };
 const resolver = (r, validar) => (r.modo === 'api' && validar(r.dados) ? { dados: r.dados }
-  : { aviso: r.modo === 'api' ? 'A resposta da API veio fora do formato que a página lê.' : AVISO[r.modo] ?? AVISO.erro });
+  : { aviso: r.modo === 'api' ? 'A resposta do servidor de dados veio fora do formato que a página lê.' : AVISO[r.modo] ?? AVISO.erro });
 
 function Seletor({ filtros, direcaoNaUrl }) {
   return <form className="ita-ficha-filtro" method="get" action={ROTA + '/governanca'}>

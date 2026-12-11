@@ -13,7 +13,7 @@ import { historicoDaEmpresa, MARCOS } from './historico.mjs';
 import { API, ROTAS_HOLDING, cadeiaValida, conciliacoesValidas, data, etapa, linhasDaCadeia, partesDaSoma, pesoNoValorLiquido,
   proventosEmCaixa, resumoDosEstados, somaValida, valorEmTexto, ancoraDe, tituloDe, textoDoEstado } from './holding-dados.mjs';
 import { COMPETENCIA, ORIGEM_COMPETENCIA } from './holding-competencia.mjs';
-import { AvisoDaApi, NavHolding, Num, NumComOrigem, Origem, SeloEstado } from './holding-blocos';
+import { AvisoDaApi, NavHolding, Num, NumComOrigem, Origem, SeloEstado, TermosDaPagina } from './holding-blocos';
 import './itausa.css';
 import './holding.css';
 
@@ -52,7 +52,7 @@ function Investidas({ soma, modo, fre }) {
           && <span style={{ width: Math.max(0, Math.min(100, peso.valor)) + '%' }} />}</div>
         <span className="z-itausa-peso">{peso ? <Num n={peso} casas={2} /> : <span className="z-itausa-ausente">Sem dado</span>}</span>
         <p className="z-itausa-sub">{e ? <>Valor <Num n={e.valor} />, participação <Num n={e.participacao} /> no RI (data-base{' '}
-          {data(e.dataBase)})</> : 'Valor e participação no RI: sem resposta da API'}
+          {data(e.dataBase)})</> : 'Valor e participação no RI: sem resposta do servidor de dados do projeto'}
           {naFre ? <> · FRE: <Num n={naFre} /> (entregue em {data(naFre.origem?.entregaEm)})</> : null}</p>
       </li>;
     })}</ul>
@@ -106,7 +106,7 @@ function Proventos({ conc, modo }) {
   const lado = (rotulo, c) => <div><dt>{rotulo}</dt><dd>{c ? <>
     <NumComOrigem n={etapa(c, 1)?.valor} /><small>DFC (demonstração dos fluxos de caixa) individual, CVM</small>
     <NumComOrigem n={etapa(c, 2)?.valor} /><small>Fluxo de caixa do RI · gerencial, RI</small>
-  </> : <span className="z-itausa-ausente">Sem resposta da API</span>}</dd></div>;
+  </> : <span className="z-itausa-ausente">Sem resposta do servidor de dados do projeto</span>}</dd></div>;
   return <section className="ita-secao" id="caixa" aria-labelledby="titulo-caixa">
     <p className="ita-chapeu">Holding · {COMPETENCIA.periodo}</p><h2 id="titulo-caixa">Proventos: caixa e competência</h2>
     <p>Caixa conta o provento quando o dinheiro entra ou sai. Competência conta pelos meses a que ele se refere. As duas
@@ -164,6 +164,7 @@ export default async function PaginaItausa({ searchParams }) {
       <Abertura titulo="Itaúsa e investidas" linha="Pesquisa de companhias · ITSA3 / ITSA4"
         resumo="O que cada negócio vale, como a holding se liga a ele e o que os documentos dizem sobre lucro e caixa." />
       <NavHolding atual={ROTAS_HOLDING.inicio} />
+      <TermosDaPagina termos={['RI', 'ITR', '3T26', '9M26', 'p.p.', 'equivalência', 'valor justo']} />
       <Investidas soma={out} modo={modo(somaOut)} fre={fre} />
       <Cadeia cadeia={cd} modo={modo(cadeia)} />
       <Conciliacoes conc={cc} modo={modo(conc)} />

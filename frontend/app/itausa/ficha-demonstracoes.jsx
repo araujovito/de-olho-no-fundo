@@ -136,9 +136,9 @@ function Lacuna({ motivo, daApi }) {
 }
 
 const AVISO = {
-  ausente: 'A API não tem esta combinação de demonstração, escopo e período para a companhia. Troque o filtro acima.',
+  ausente: 'O servidor de dados do projeto não tem esta combinação de demonstração, escopo e período para a companhia. Outra escolha no filtro acima pode ter.',
   erro: 'Não foi possível consultar as demonstrações agora.',
-  'sem-api': 'As demonstrações vêm da API do projeto, que não está configurada aqui.',
+  'sem-api': 'As demonstrações vêm do servidor de dados do projeto, que não está configurado aqui.',
 };
 
 /** Seção inteira. resposta: { modo, dados } de consultar(); filtros: de lerFiltros(). */
