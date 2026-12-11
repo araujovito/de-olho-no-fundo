@@ -287,5 +287,22 @@ axe e CI no novo commit. A fase I10 não está encerrada; I6–I8 seguem fora de
 O [piloto de caixa por investida](itausa-caixa-investidas.md) acrescenta à tela de proventos o recorte da
 controladora de janeiro a setembro de 2026. Separa dinheiro recebido, resultado da participação e efeitos
 extraordinários descritos pela administração. É uma primeira entrega documental, não encerra I6–I8 e não substitui
-o teste da importação com o acervo completo. O próximo recorte deve conferir notas e versões da mesma base antes
-de abrir a leitura por trimestre.
+o teste da importação com o acervo completo.
+
+### Três melhorias da Itaúsa e investidas
+
+Preparadas na branch `itausa/tres-melhorias`, depois do piloto e sem alterações na `main`:
+
+1. [Caixa por investida](itausa-caixa-investidas.md): seletor no quadro de proventos para 9M26, 1T26, 2T26 e 3T26.
+   Recebimentos da controladora e resultado das participações saem em colunas distintas, com evidência de cada corte.
+   O caso da Itautec separa o efeito no resultado do 2T26 do dinheiro recebido no 3T26. Os demais quadros
+   de proventos mantêm o recorte 9M26.
+2. [Reapresentações da Aegea](itausa-dfp-piloto-aegea.md): primeira publicação de 2024, revisão de setembro e
+   comparativo de 2024 dentro da DFP de 2025 são bases distintas. Só a última serve à comparação anual disponível.
+   A ficha separa lucro consolidado da parte atribuível aos controladores.
+3. [Risco setorial](itausa-risco-setorial.md): painel com séries comparáveis do Itaú, caixa após obras e juros
+   da Motiva e endividamento/fluxo de investimento da Aegea. O piloto cobre três investidas; diferenças
+   de fonte ficam visíveis e ausência de análise não significa baixo risco.
+
+A cobertura documental acima não valida a base inteira. Antes de integrar, rodar Maven/PostgreSQL e
+os testes com o acervo oficial completo; publicar somente pela linhagem sem o histórico da branch original.
