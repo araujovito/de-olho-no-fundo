@@ -29,6 +29,32 @@ export const linhasContabeis = [
 
 export const lucroContabilAcumuladoEmCentimosDeMilhao = 1764;
 
+const dfAnual = 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1329258';
+
+// Exercício de 01/07/2025 a 30/06/2026. Todos os valores em R$ mil, não por cota.
+export const dividendoExercicioJunho26 = {
+  inicio: '2025-07-01',
+  fim: '2026-06-30',
+  nota: {
+    lucroContabil: 220235,
+    ajustesLiquidos: -2999,
+    baseDistribuicao: 217236,
+    rendimentosDoExercicio: 215013,
+    pagosDoExercicio: 197402,
+    aPagarDoExercicio: 17611,
+    fonte: dfAnual + '#page=52',
+  },
+  dfc: {
+    caixaOperacionalLiquido: 214713,
+    rendimentosPagos: 214212,
+    pagamentosDoExercicioAnterior: 16810,
+    rendimentoCRARecebido: 153164,
+    amortizacaoCRAEmInvestimentos: 186364,
+    fonte: dfAnual + '#page=10',
+  },
+  ressalva: dfAnual + '#page=2',
+};
+
 function indiceMensal(mes) {
   if (typeof mes !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) return null;
   const [ano, num] = mes.split('-').map(Number);

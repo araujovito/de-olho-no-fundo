@@ -1,6 +1,7 @@
 import TabelaDados, { atributosDeBloco } from '../componentes/TabelaDados';
 import { competencia } from '../devedores.mjs';
 import {
+  dividendoExercicioJunho26,
   fonteDividendo, linhasContabeis, lucroContabilAcumuladoEmCentimosDeMilhao,
   resumirCobertura, serieDividendo,
 } from '../risco-dividendo.mjs';
@@ -9,6 +10,7 @@ const formato = (casas, estilo = 'decimal') => new Intl.NumberFormat('pt-BR', {
   style: estilo, minimumFractionDigits: casas, maximumFractionDigits: casas,
 });
 const porCota = valor => 'R$ ' + formato(3).format(valor / 1000);
+const emMilhoes = valor => 'R$ ' + formato(3).format(valor / 1000) + ' mi';
 const cobertura = valor => valor === null ? 'Não se aplica' : formato(1, 'percent').format(valor);
 
 function ResumoPeriodo({ linha }) {
@@ -17,11 +19,33 @@ function ResumoPeriodo({ linha }) {
     {' '}Cobertura contábil: <strong>{cobertura(linha.cobertura)}</strong>.</dd>;
 }
 
+function CaixaExercicio() {
+  const { inicio, fim, nota, dfc, ressalva } = dividendoExercicioJunho26;
+  return <details>
+    <summary>Ver o caixa do exercício encerrado em junho de 2026</summary>
+    <p>Este exercício vai de <time dateTime={inicio}>1º de julho de 2025</time> a <time dateTime={fim}>30 de junho de 2026</time>.
+      {' '}A carta de novembro não mostra o caixa operacional do mês.</p>
+    <dl>
+      <dt><a href={nota.fonte}>Base de distribuição (nota 8)</a></dt>
+      <dd>Após os ajustes, o lucro contábil de {emMilhoes(nota.lucroContabil)} virou uma base distribuível de <strong>{emMilhoes(nota.baseDistribuicao)}</strong>.
+        {' '}O fundo destinou {emMilhoes(nota.rendimentosDoExercicio)} aos cotistas pelo resultado do exercício.</dd>
+      <dt><a href={dfc.fonte}>Caixa operacional e pagamentos (DFC)</a></dt>
+      <dd>O fundo gerou <strong>{emMilhoes(dfc.caixaOperacionalLiquido)}</strong> nas operações e pagou {emMilhoes(dfc.rendimentosPagos)} em rendimentos no período.
+        {' '}Esses pagamentos incluem {emMilhoes(dfc.pagamentosDoExercicioAnterior)} do exercício anterior.</dd>
+    </dl>
+    <p>A diferença de {emMilhoes(nota.baseDistribuicao - nota.rendimentosDoExercicio)} na nota 8 não mede o dinheiro disponível no banco.</p>
+    <p>O caixa operacional inclui vendas de títulos e derivativos, por isso não mede só a renda recorrente.
+      {' '}A devolução do principal dos CRAs está no fluxo de investimentos, separada dos rendimentos recebidos.</p>
+    <p>O <a href={ressalva}>parecer do auditor</a> tem ressalva sobre o valor de parte dos fundos investidos.</p>
+  </details>;
+}
+
 export default function QualidadeDividendo({ z = false }) {
   const ultimo = serieDividendo.at(-1).mes;
   const mes = resumirCobertura(serieDividendo, ultimo, ultimo);
   const inicio = serieDividendo.at(-3).mes;
   const trimestre = resumirCobertura(serieDividendo, inicio, ultimo);
+  const dozeMeses = resumirCobertura(serieDividendo, serieDividendo[0].mes, ultimo);
   const p = atributosDeBloco(z);
 
   return <section className="secao" id="qualidade-dividendo" aria-labelledby="titulo-qualidade-dividendo">
@@ -59,6 +83,10 @@ export default function QualidadeDividendo({ z = false }) {
 
     <details>
       <summary>Ver os 12 meses por cota</summary>
+      <dl>
+        <dt><strong>Dezembro de 2025 a novembro de 2026</strong></dt>
+        <ResumoPeriodo linha={dozeMeses} />
+      </dl>
       <TabelaDados rotulo="Histórico mensal do resultado contábil e do rendimento por cota" densa blocos={z}>
         <thead {...p.grupo}><tr {...p.linha}>
           <th scope="col" {...p.col}>Mês</th>
@@ -77,5 +105,6 @@ export default function QualidadeDividendo({ z = false }) {
         })}</tbody>
       </TabelaDados>
     </details>
+    <CaixaExercicio />
   </section>;
 }
