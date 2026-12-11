@@ -2,7 +2,7 @@ import Moldura from '../../moldura';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { AberturaHolding, TermosDaPagina } from '../holding-blocos';
 import { AEGEA_COMPARATIVO_ITAUSA, FONTES_RISCO_SETORIAL as fontes, MOTIVA_CAPEX_GERENCIAL, RISCO_AEGEA_DFC, RISCO_AEGEA_DIVIDA,
-  RISCO_BANCO, RISCO_MOTIVA, ROTA_RISCO_SETORIAL, ponteAegea, ponteMotiva } from './modelo.mjs';
+  RISCO_BANCO, RISCO_MOTIVA, ROTA_RISCO_SETORIAL, clausulasDividaAegea, ponteAegea, ponteMotiva } from './modelo.mjs';
 import '../holding.css';
 import './risco-setorial.css';
 
@@ -93,6 +93,7 @@ function Aegea() {
   const [b, a] = RISCO_AEGEA_DIVIDA;
   const [bf, af] = RISCO_AEGEA_DFC;
   const ca = ponteAegea(af), cb = ponteAegea(bf);
+  const clausulas = clausulasDividaAegea(a.data);
   const mi = x => milhoes(x / 1000, 1);
   return <section id="aegea" className="z-itausa-secao" aria-labelledby="titulo-risco-aegea">
     <p className="z-itausa-chapeu">Saneamento · endividamento societário e fluxo de caixa consolidado</p>
@@ -101,13 +102,23 @@ function Aegea() {
       A relação entre dívida líquida e EBITDA ajustado de 12 meses foi de <strong>{vezes(a.alavancagemCentesimos)}</strong>.</p>
     <Quadro titulo="Dívida e fôlego financeiro da Aegea" atual={a.periodo} comparativo={b.periodo} linhas={[
       { rotulo: 'Dívida líquida societária · fim do período', a: milhoes(a.liquida), b: milhoes(b.liquida) },
-      { rotulo: 'Dívida líquida / EBITDA ajustado de 12 meses', a: vezes(a.alavancagemCentesimos), b: vezes(b.alavancagemCentesimos) },
+      { rotulo: 'Dívida líquida / EBITDA ajustado de 12 meses', a: vezes(a.alavancagemCentesimos), b: vezes(b.alavancagemCentesimos),
+        metodo: 'O cálculo das cláusulas financeiras inclui 12 meses de resultados da Regenera Rio.' },
     ]} />
     <Fonte id="aegeaRI" />
     <p className="z-itausa-nota">Para o 3T25, o relatório da Itaúsa informa {vezes(AEGEA_COMPARATIVO_ITAUSA.alavancagemCentesimos)},
       enquanto a Aegea informa {vezes(b.alavancagemCentesimos)} no comparativo reapresentado. Não conciliamos essa diferença.
-      Usamos a mesma fonte para comparar os dois anos; não inferimos margem contratual ou quebra de obrigação financeira.</p>
+      A série acima usa apenas números da própria Aegea.</p>
     <Fonte id="itausaRI" />
+    {clausulas?.cumprimentoReportado && <>
+      <h3>Cláusulas da dívida e dividendos</h3>
+      <p>Na posição de <time dateTime={clausulas.dataBase}>{data(clausulas.dataBase)}</time>, a Aegea informou o cumprimento das cláusulas
+        monitoradas e citou o limite de <strong>{vezes(clausulas.limiteCentesimos)}</strong> para dívida líquida sobre EBITDA.</p>
+      <Fonte id={clausulas.fonte} />
+      <p className="z-itausa-nota">O limite divulgado não substitui a análise de cada contrato. Segundo o{' '}
+        <a href={fontes.itausaRI.url}>relatório da Itaúsa</a>, o plano da Aegea condiciona dividendos às cláusulas aplicáveis
+        e a um caixa mínimo. Cumprir o limite não garante pagamento.</p>
+    </>}
     <h3>Investimentos · janeiro a setembro</h3>
     <Quadro titulo="Caixa e investimentos da Aegea" atual={af.periodo} comparativo={bf.periodo} linhas={[
       { rotulo: 'Caixa operacional', a: mi(af.operacional), b: mi(bf.operacional), metodo: 'Já inclui os juros pagos classificados na operação.' },

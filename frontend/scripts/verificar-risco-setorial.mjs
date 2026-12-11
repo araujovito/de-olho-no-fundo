@@ -29,6 +29,15 @@ try {
         'R$ -7.471 mi', 'R$ -5.310 mi', 'As duas séries não se somam', 'venda dos aeroportos fica fora da conta'])
         assert.ok(motiva.includes(t), t);
       assert.doesNotMatch(motiva, /após obras e juros|caixa sem aeroportos/i);
+      const aegea = await p.$eval('#aegea', e => ({
+        text: e.innerText, links: [...e.querySelectorAll('a')].map(a => a.href),
+      }));
+      for (const t of ['4,00×', 'informou o cumprimento', 'Regenera Rio', 'e a um caixa mínimo',
+        'não garante pagamento', 'não substitui a análise de cada contrato']) assert.ok(aegea.text.includes(t), t);
+      assert.equal(await p.$eval('#aegea time', e => e.dateTime), '2026-09-30');
+      assert.ok(aegea.links.includes(FONTES_RISCO_SETORIAL.aegeaCovenants.url));
+      assert.ok(aegea.links.includes(FONTES_RISCO_SETORIAL.itausaRI.url));
+      assert.doesNotMatch(aegea.text, /0,17×/);
       for (const fonte of Object.values(FONTES_RISCO_SETORIAL)) assert.ok(el.links.includes(fonte.url), fonte.url);
       assert.deepEqual(await p.evaluate(procurarNoNavegador), []);
       await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });

@@ -34,6 +34,12 @@ export const FONTES_RISCO_SETORIAL = Object.freeze({
     url: 'https://filemanager-cdn.mziq.com/published/9aa4d8c5-604a-4097-acc9-2d8be8f71593/d8020ff4-b4b4-45d4-ad15-0a57ec57cb4d#page=11',
     publicadoEm: '2026-11-04',
   },
+  aegeaCovenants: {
+    nome: 'Aegea · Cláusulas financeiras no ITR 3T26',
+    local: 'nota 15, p. 86 do PDF da Aegea (p. 49 impressa)',
+    url: 'https://filemanager-cdn.mziq.com/published/9aa4d8c5-604a-4097-acc9-2d8be8f71593/d8020ff4-b4b4-45d4-ad15-0a57ec57cb4d#page=86',
+    publicadoEm: '2026-11-04',
+  },
   itausaRI: {
     nome: 'Itaúsa · Relatório da Administração 3T26',
     local: 'p. 16 · Dívida Líquida/EBITDA da Aegea para covenant',
@@ -73,6 +79,19 @@ export const RISCO_AEGEA_DIVIDA = Object.freeze([
   { data: '2026-09-30', periodo: '3T26', bruta: 42908, caixa: 9450, liquida: 33458, ebitdaUdm: 8742, alavancagemCentesimos: 383 },
 ]);
 export const AEGEA_COMPARATIVO_ITAUSA = Object.freeze({ data: '2025-09-30', alavancagemCentesimos: 355 });
+
+// Transcrição datada do ITR. Não calcula cumprimento a partir do release
+// nem presume que o limite vale para todas as emissões ou para outro trimestre.
+const AEGEA_CLAUSULAS_DIVIDA = Object.freeze({
+  dataBase: '2026-09-30',
+  limiteCentesimos: 400,
+  cumprimentoReportado: true,
+  fonte: 'aegeaCovenants',
+});
+
+export function clausulasDividaAegea(dataBase) {
+  return dataBase === AEGEA_CLAUSULAS_DIVIDA.dataBase ? AEGEA_CLAUSULAS_DIVIDA : null;
+}
 
 function validaLinhasDFC(linha, campos) {
   return linha?.inicio === `${linha?.fim?.slice(0, 4)}-01-01` &&

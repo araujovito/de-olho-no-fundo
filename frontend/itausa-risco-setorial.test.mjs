@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FONTES_RISCO_SETORIAL, RISCO_BANCO, RISCO_MOTIVA, RISCO_AEGEA_DFC, RISCO_AEGEA_DIVIDA,
-  AEGEA_COMPARATIVO_ITAUSA, MOTIVA_CAPEX_GERENCIAL, ponteMotiva, ponteAegea } from './app/itausa/risco-setorial/modelo.mjs';
+  AEGEA_COMPARATIVO_ITAUSA, MOTIVA_CAPEX_GERENCIAL, clausulasDividaAegea, ponteMotiva, ponteAegea } from './app/itausa/risco-setorial/modelo.mjs';
 
 test('Itaú: estoques no fechamento, variação em pontos percentuais comparáveis', () => {
   const serie = RISCO_BANCO.inadimplencia90;
@@ -53,5 +53,16 @@ test('alavancagem da Aegea usa comparativo reapresentado do próprio emissor', (
   for (const fonte of Object.values(FONTES_RISCO_SETORIAL)) {
     assert.equal(new URL(fonte.url).protocol, 'https:');
     assert.ok(fonte.local);
+  }
+});
+
+test('Aegea: limite e cumprimento reportados têm a data-base e a nota do ITR', () => {
+  const { data } = RISCO_AEGEA_DIVIDA.at(-1);
+  assert.deepEqual(clausulasDividaAegea(data), {
+    dataBase: '2026-09-30', limiteCentesimos: 400, cumprimentoReportado: true, fonte: 'aegeaCovenants',
+  });
+  assert.equal(new URL(FONTES_RISCO_SETORIAL.aegeaCovenants.url).hash, '#page=86');
+  for (const dataAlheia of ['2025-09-30', '2026-06-30', '2026-12-31', null]) {
+    assert.equal(clausulasDividaAegea(dataAlheia), null);
   }
 });
