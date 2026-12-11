@@ -241,8 +241,7 @@ Divergências entre o roteiro e os documentos, registradas pelas fases:
   documento e link, sem contas.
 
 Pendências conhecidas: os testes com os arquivos oficiais completos (`*DocumentosOficiaisIT`,
-`HoldingsDocumentosCompletosTest`) só rodam com `CVM_CIA_DADOS` ou `HOLDING_DADOS`, que `ferramentas/testar.sh` não
-repassa; a importação completa da governança (I5) para as 7 companhias não foi conferida pela API; o motor (I3) lê o
+`HoldingsDocumentosCompletosTest`) só rodam com `CVM_CIA_DADOS` ou `HOLDING_DADOS`, que `ferramentas/testar.sh` monta só para leitura quando indicados; a importação completa da governança (I5) para as 7 companhias não foi conferida pela API; o motor (I3) lê o
 FRE direto do CSV, e não da V21.
 
 ### Correções antes do merge
