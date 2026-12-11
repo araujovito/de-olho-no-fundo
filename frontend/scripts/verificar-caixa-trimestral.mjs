@@ -19,7 +19,6 @@ const expected = {
 
 try {
   const page = await browser.newPage();
-  await page.setJavaScriptEnabled(false); // links e conteúdo visíveis sem hidratação do Next
   for (const width of [375, 1366]) for (const modo of ['atual', 'z']) {
     await page.setViewport({ width, height: 880, isMobile: width === 375 });
     for (const [periodo, numeros] of Object.entries(expected)) {
@@ -46,6 +45,16 @@ try {
     await page.goto(`${base}/itausa/proventos?direcao=${modo}&periodoCaixa=4T26`, {waitUntil: 'domcontentloaded'});
     assert.equal(await page.$eval('#caixa-investidas nav a[aria-current="true"]', a => a.textContent), '9M26');
   }
+  // Confere a navegação real separadamente, sem executar scripts da página.
+  await page.setJavaScriptEnabled(false);
+  await page.goto(`${base}/itausa/proventos?direcao=z`, {waitUntil: 'domcontentloaded'});
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+    page.click('#caixa-investidas nav a[href*="periodoCaixa=3T26"]'),
+  ]);
+  assert.equal(await page.$eval('#caixa-investidas nav a[aria-current="true"]', a => a.textContent), '3T26');
+  assert.equal(new URL(page.url()).hash, '#caixa-investidas');
+  console.log('OK navegação por clique sem JavaScript');
 } finally {
   await browser.close();
 }
