@@ -76,8 +76,8 @@ Os dados são da CVM, sob a licença ODbL 1.0. O recorte de teste e os SHA-256 d
   pode ser "PF". Um "sa" solto não conta, porque Sá é sobrenome.
 - Quando o nome é omitido, também saem os textos livres da linha (objeto, natureza, garantia, duração e outros). Ficam
   a relação, a data e os valores.
-- O campo `Tipo_Pessoa` não basta para a regra. Ele está vazio em 2024–2026, e no FRE 2023 da Dexco a linha "Salo Davi
-  Seibel e Hélio Seibel" está marcada como PJ.
+- O campo `Tipo_Pessoa` não basta para a regra. Ele está vazio em 2024–2026, e no FRE 2023 da Dexco uma linha com
+  dois nomes de pessoas físicas está marcada como PJ.
 - A regra tem um custo: partes de empresas sem sufixo societário no nome também são omitidas. Isso acontece muito na
   Motiva, em nomes como "VLT x Invepar".
 - `GovernancaApiIT` varre a resposta das 7 companhias atrás de CPF formatado, de texto com 11 dígitos e dos nomes de

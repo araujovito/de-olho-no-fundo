@@ -47,7 +47,7 @@ class PessoaJuridicaTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "Salo Davi Seibel e Hélio Seibel",
+                "PESSOA FISICA 001 e PESSOA FISICA 002",
                 "Maria de Sá",
                 "João da Silva",
                 "VLT x Invepar",

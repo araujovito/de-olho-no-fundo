@@ -74,8 +74,8 @@ class LeitorFreTest {
         assertThat(t.rescisao()).isNull();
         assertThat(t.taxaJuros()).isNull();
         assertThat(t.especificacaoPosicao()).isNull();
-        assertThat(t.toString()).doesNotContain("Seibel");
-        assertThat(dexco.stream().map(Object::toString)).noneMatch(s -> s.contains("Seibel"));
+        assertThat(t.toString()).doesNotContain("PESSOA FISICA");
+        assertThat(dexco.stream().map(Object::toString)).noneMatch(s -> s.contains("PESSOA FISICA"));
     }
 
     @Test
@@ -84,7 +84,7 @@ class LeitorFreTest {
         var lidas = LeitorFre.transacoes(nome, texto(nome), Set.of(DEXCO));
         assertThat(lidas).hasSize(1);
         assertThat(lidas.getFirst().parteOmitida()).isTrue();
-        assertThat(lidas.getFirst().toString()).doesNotContain("Seibel");
+        assertThat(lidas.getFirst().toString()).doesNotContain("PESSOA FISICA");
     }
 
     @Test

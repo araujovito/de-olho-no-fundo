@@ -71,8 +71,11 @@ class GovernancaApiIT {
     private static final Instant COLETA = Instant.parse("2026-12-10T22:01:43Z");
     private static final LocalDateTime DATA_FIXA = LocalDateTime.of(2026, 12, 10, 12, 0);
 
-    /** Nomes de pessoas físicas que estão no recorte (parte relacionada da Dexco). Nenhum pode sair na API. */
-    static final List<String> PESSOAS_DO_RECORTE = List.of("Seibel", "Salo Davi", "Hélio");
+    /**
+     * Pseudônimos das pessoas físicas do recorte (parte relacionada da Dexco; README da fase I5). Nenhum pode sair na
+     * API.
+     */
+    static final List<String> PESSOAS_DO_RECORTE = List.of("PESSOA FISICA 001", "PESSOA FISICA 002");
 
     private static final Pattern CPF_FORMATADO = Pattern.compile("\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}");
     private static final Pattern ONZE_DIGITOS = Pattern.compile("\\d{11}");
@@ -466,7 +469,7 @@ class GovernancaApiIT {
         assertThat(new String(
                         recorte("fre_cia_aberta_transacao_parte_relacionada_2026.csv"), StandardCharsets.ISO_8859_1))
                 .as("o recorte tem os nomes que a API não pode mostrar")
-                .contains("Salo Davi Seibel e Hélio Seibel");
+                .contains("PESSOA FISICA 001 e PESSOA FISICA 002");
         for (var cnpj : governanca.escopo().cnpjs()) {
             var corpo = mvc.perform(get("/api/companhias/" + cnpj + "/governanca"))
                     .andExpect(status().isOk())

@@ -10,6 +10,12 @@ copiadas byte a byte (latin-1, `;`, CRLF), cabeçalho incluído. As linhas escol
 (61.532.644/0001-15) e da Dexco (97.837.181/0001-47), mais uma linha de outra companhia por arquivo, para conferir o
 filtro. Nenhuma linha escolhida tem CPF; as colunas de CPF do auditor vêm vazias.
 
+**Única alteração em relação ao arquivo da CVM (revisão de 10/12/2026):** na linha da Dexco em que a parte relacionada
+são duas pessoas físicas (linha 50 do recorte de 2026 e linha 2 do de 2023), os dois nomes foram trocados por
+`PESSOA FISICA 001 e PESSOA FISICA 002`, no mesmo padrão do recorte da fase I1. O projeto não guarda nome de pessoa
+física (docs/ROTEIRO-itausa.md, seção 1). O pseudônimo não tem marca de pessoa jurídica, então o teste de omissão
+continua valendo. Todas as outras linhas seguem byte a byte.
+
 | Arquivo | ZIP de origem | SHA-256 do ZIP | O que ficou |
 |---|---|---|---|
 | `fre_cia_aberta_2026.csv` | `fre_cia_aberta_2026.zip` | `7341c6db7d973fe4fc626f4695351d2487001a0961869f44bf17a26ffb1a8431` | Índice: as 2 versões da Itaúsa e as 3 da Dexco, mais 1 linha de outra companhia. |
