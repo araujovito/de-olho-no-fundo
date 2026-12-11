@@ -34,3 +34,29 @@
   padding-inline-start: var(--esp-3);
   border-inline-start: 2px solid var(--cor-filete);
 }
+
+.radar {
+  list-style: none;
+  margin: var(--esp-4) 0 0;
+  padding: 0;
+}
+.linhaRadar {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1.25fr);
+  gap: var(--esp-4);
+  padding-block: var(--esp-4);
+  border-block-start: 1px solid var(--cor-filete);
+  overflow-wrap: anywhere;
+}
+.linhaRadar h3,
+.linhaRadar p { margin-block: 0 var(--esp-1); }
+.prazos {
+  list-style: none;
+  margin: 0 0 var(--esp-2);
+  padding: 0;
+}
+.prazos li + li { margin-block-start: var(--esp-1); }
+.prazos time { font-weight: var(--peso-forte); font-variant-numeric: tabular-nums; }
+@media (max-width: 850px) {
+  .linhaRadar { grid-template-columns: minmax(0, 1fr); gap: var(--esp-2); }
+}

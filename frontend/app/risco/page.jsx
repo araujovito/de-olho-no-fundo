@@ -11,6 +11,7 @@ import { baseDosCasos, casos, fonteDaPosicao, linhasDoPainel, relatorios, situac
 import estilos from './painel.module.css';
 import Cenarios from './Cenarios';
 import Agenda from './Agenda';
+import RadarCredito from './RadarCredito';
 import PilotoCredito from './PilotoCredito';
 import { carregarPilotoCredito } from '../piloto-credito.mjs';
 import { hojeEmBrasilia } from '../risco-agenda.mjs';
@@ -81,7 +82,7 @@ export default async function PainelDeCredito({ searchParams }) {
   const fonteOutubro = linkPagina({ documentoId: relatorios[baseDosCasos], pagina: 4 });
   const fonteSetembro = linkPagina({ documentoId: relatorios['2026-09'], pagina: 4 });
   if (direcao === 'z') return <PainelZ corte={corte} exposicao={exposicao} linhas={linhas} fatores={fatores} matriz={matriz} piloto={piloto} />;
-  return <Moldura pagina="risco" secoes={[['#piloto-credito', 'Três casos'], ['#casos-credito', 'Casos nas cartas'], ['#carteira-credito', 'Exposição'], ['#fatores-devedores', 'Fatores e devedores'], ['#cenarios', 'Choques externos'], ['#agenda-credito', 'Agenda de crédito'], ['#proximos-sinais', 'Próximos sinais']]}>
+  return <Moldura pagina="risco" secoes={[['#radar-credito', 'Radar de crédito'], ['#piloto-credito', 'Três casos'], ['#casos-credito', 'Casos nas cartas'], ['#carteira-credito', 'Exposição'], ['#fatores-devedores', 'Fatores e devedores'], ['#cenarios', 'Choques externos'], ['#agenda-credito', 'Agenda de crédito'], ['#proximos-sinais', 'Próximos sinais']]}>
     <div className="produto">
       <p className="tipo">RURA11 · monitoramento de crédito</p>
       <h1>Painel de crédito</h1>
@@ -93,6 +94,7 @@ export default async function PainelDeCredito({ searchParams }) {
         CRI (certificado de recebíveis imobiliários) e CPR (cédula de produto rural). Há também um CDCA (certificado de
         direitos creditórios do agronegócio).</p>
     </div>
+    <RadarCredito corte={corte} />
     <PilotoCredito casos={piloto} corte={corte} />
     <section className="secao" id="casos-credito" aria-labelledby="titulo-casos">
       <h2 id="titulo-casos">Casos nas cartas da gestora</h2>
@@ -127,7 +129,7 @@ export default async function PainelDeCredito({ searchParams }) {
 }
 
 // Z numera as seções como um relatório; o número do índice é o mesmo que o CSS põe no título.
-const SECOES_Z = [['#piloto-credito', Z.piloto], ['#casos-credito', Z.casos], ['#carteira-credito', Z.exposicao],
+const SECOES_Z = [['#radar-credito', 'Radar de crédito'], ['#piloto-credito', Z.piloto], ['#casos-credito', Z.casos], ['#carteira-credito', Z.exposicao],
   ['#fatores-devedores', Z.fatores], ['#cenarios', Z.cenarios], ['#agenda-credito', Z.agenda], ['#proximos-sinais', Z.sinais]]
   .map(([h, r], i) => [h, i + 1 + ' ' + r]);
 
@@ -136,6 +138,7 @@ function PainelZ({ corte, exposicao, linhas, fatores, matriz, piloto }) {
   const cda = exposicao?.ligacao?.cda;
   return <Moldura pagina="risco" direcao="z" secoes={SECOES_Z}>
     <CabecalhoRiscoZ />
+    <RadarCredito corte={corte} />
     <PilotoZ casos={piloto} corte={corte} />
     <CasosZ />
     <Exposicao exposicao={exposicao} linhas={linhas} titulo={Z.exposicao} fonte={exposicao && <Fonte partes={[

@@ -11,7 +11,7 @@ export const baseDosCasos = '2026-10';
 
 export const situacoes = Object.freeze({
   execucao: 'Execução informada',
-  pagamentos: 'Pagamentos retomados',
+  pagamentos: 'Retomada informada em setembro',
   encerrado: 'Encerrado no fundo, segundo a gestora',
   reestruturacao: 'Reestruturação',
   garantia: 'Recuperação pela garantia',
@@ -71,7 +71,7 @@ export const casos = [
     garantia: 'Alienação fiduciária de terras, como descrito no relatório',
     posicoes: [{ valor: 40.4, pl: 2.5 }],
     fatos: [fato('2026-09', 'A carta informou que o fluxo de pagamentos havia sido retomado.')],
-    acompanhar: 'Checar se os pagamentos continuaram e se houve atualização da provisão. A carta de outubro não individualiza o caso.',
+    acompanhar: 'A carta de outubro não individualiza o caso. A ata posterior sobre o atraso de novembro está no Radar de crédito.',
   },
 ];
 
