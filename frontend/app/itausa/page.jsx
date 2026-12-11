@@ -1,48 +1,184 @@
+// /itausa: visão geral da holding. Os números da carteira, do desconto, das conciliações e do caixa de proventos vêm
+// da API (soma das partes, conciliações e cadeia, docs/ROTEIRO-itausa.md, seção 3); sem resposta da API, cada bloco
+// mostra o aviso neutro e nenhum número no lugar. A ponte do recorrente ao contábil, o comparativo 3T25 × 3T26 e os
+// marcos do portfólio continuam no recorte documental conferido (dados.mjs), com a página de cada fonte. Números do
+// RI levam o rótulo "gerencial, RI".
 import Moldura from '../moldura.jsx';
-import { Abertura, Dados, HistoricoEmpresa, MarcosPortfolio, Referencia, dinheiro, porcentagem } from './blocos.jsx';
-import { COLETA, ITAUSA, fonteNav } from './dados.mjs';
-import { ROTA, carteira, cenario, desconto, ponte, proventosComESemPontual, urlDaEmpresa } from './modelo.mjs';
+import { consultar } from '../api.mjs';
+import { direcaoDaPagina } from '../ousado/direcao.mjs';
+import { Abertura, HistoricoEmpresa, MarcosPortfolio, Referencia, dinheiro } from './blocos.jsx';
+import { COLETA, EMPRESAS, ITAUSA } from './dados.mjs';
+import { ROTA, ponte, urlDaEmpresa } from './modelo.mjs';
 import { historicoDaEmpresa, MARCOS } from './historico.mjs';
+import { API, ROTAS_HOLDING, cadeiaValida, conciliacoesValidas, data, etapa, linhasDaCadeia, partesDaSoma, pesoNoValorLiquido,
+  proventosEmCaixa, resumoDosEstados, somaValida, valorEmTexto, ancoraDe, tituloDe, textoDoEstado } from './holding-dados.mjs';
+import { COMPETENCIA, ORIGEM_COMPETENCIA } from './holding-competencia.mjs';
+import { AvisoDaApi, NavHolding, Num, NumComOrigem, Origem, SeloEstado, TermosDaPagina } from './holding-blocos';
 import './itausa.css';
+import './holding.css';
 
+export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Itaúsa e investidas',
-  description: 'Valor das participações, análise das sete investidas e conciliação entre lucro e caixa da Itaúsa.',
+  description: 'Valor das participações, cadeia societária, conciliações entre documentos e proventos da Itaúsa, com a fonte de cada número.',
   alternates: { canonical: ROTA },
   robots: { index: false, follow: false },
 };
 
-const secoes = [
-  ['#portfolio', 'Investidas'], ['#recorrencia', 'Lucro e ajustes'],
-  ['#caixa', 'Caixa e proventos'], ['#desconto', 'Valor e desconto'],
+const SECOES = [
+  ['#portfolio', 'Investidas'], ['#cadeia', 'Cadeia societária'], ['#conciliacoes', 'Conciliações'], ['#governanca', 'Governança'],
+  ['#recorrencia', 'Lucro e ajustes'], ['#caixa', 'Proventos'], ['#desconto', 'Valor e desconto'],
   ['#historico', '3T25 × 3T26'], ['#estrategia', 'Estratégia'],
 ];
+const DATAS_DO_QUADRO = ['2026-09-30', '2026-10-30'];
 
-export default function PaginaItausa() {
-  const { linhas, fotografia, confere } = carteira();
+function Investidas({ soma, modo, fre }) {
+  const porChave = new Map((soma ? partesDaSoma(soma) : []).filter(e => e.tipo === 'investida').map(e => [e.investida?.chave, e]));
+  const linhas = EMPRESAS.map(emp => ({ emp, e: porChave.get(emp.id) ?? null }))
+    .sort((a, b) => (b.e?.valor?.valor ?? -Infinity) - (a.e?.valor?.valor ?? -Infinity));
+  return <section className="ita-secao" id="portfolio" aria-labelledby="titulo-portfolio">
+    <header className="ita-cab"><div><p className="ita-chapeu">{soma ? 'Quadro de ' + data(soma.data) + ' · gerencial, RI' : 'Quadro do RI'}</p>
+      <h2 id="titulo-portfolio">Sete investidas, sete análises</h2></div>
+      {soma && <div><strong><Num n={soma.valorLiquido} /></strong><small>Valor líquido do portfólio (soma refeita)</small></div>}</header>
+    {!soma && <AvisoDaApi modo={modo} oque="O valor das participações" />}
+    <p>As barras mostram quanto cada participação pesa no valor líquido do portfólio, um cálculo desta página. O
+      percentual de capital detido é outra medida e tem a própria data-base (dia a que o número se refere).</p>
+    <ul className="ita-investidas z-itausa-investidas">{linhas.map(({ emp, e }) => {
+      const peso = e ? pesoNoValorLiquido(e, soma) : null;
+      const naFre = fre.get(emp.id);
+      return <li key={emp.id}>
+        <div><a href={urlDaEmpresa(emp.id)}>{emp.nome}</a><small>{emp.setor}</small></div>
+        <div className="z-itausa-barra" aria-hidden="true">{Number.isFinite(peso?.valor)
+          && <span style={{ width: Math.max(0, Math.min(100, peso.valor)) + '%' }} />}</div>
+        <span className="z-itausa-peso">{peso ? <Num n={peso} casas={2} /> : <span className="z-itausa-ausente">Sem dado</span>}</span>
+        <p className="z-itausa-sub">{e ? <>Valor <Num n={e.valor} />, participação <Num n={e.participacao} /> no RI (data-base{' '}
+          {data(e.dataBase)})</> : 'Valor e participação no RI: sem resposta do servidor de dados do projeto'}
+          {naFre ? <> · FRE: <Num n={naFre} /> (entregue em {data(naFre.origem?.entregaEm)})</> : null}</p>
+      </li>;
+    })}</ul>
+    {soma && <>
+      {partesDaSoma(soma).filter(x => x.tipo === 'ajuste').map(x => <p key={x.ordem} className="ita-nota">{x.rotulo}: <Num n={x.valor} />
+        {x.nota && <> (<span data-origem="api">{x.nota}</span>)</>}.</p>)}
+      <Origem origem={soma.valorLiquidoPublicado?.valor?.origem} prefixo="Quadro" />
+      <p className="ita-nota z-itausa-mais"><a href={ROTAS_HOLDING.somaDasPartes}>Abrir a soma das partes, linha a linha</a></p>
+    </>}
+  </section>;
+}
+
+function Cadeia({ cadeia, modo }) {
+  const v = cadeia?.vigente;
+  const linhas = cadeia ? linhasDaCadeia(cadeia) : [];
+  const indiretas = linhas.filter(l => l.indiretas.length);
+  return <section className="ita-secao" id="cadeia" aria-labelledby="titulo-cadeia">
+    <p className="ita-chapeu">FRE (Formulário de Referência), cadastro anual entregue à CVM (Comissão de Valores Mobiliários)</p>
+    <h2 id="titulo-cadeia">Cadeia societária</h2>
+    {!cadeia ? <AvisoDaApi modo={modo} oque="A cadeia societária" /> : <>
+      <p>A Itaúsa declara {linhas.length} sociedades no FRE {v.dataReferencia?.slice(0, 4)}, versão {v.versao}, entregue em{' '}
+        {data(v.entregaEm)}. {indiretas.length ? <>{indiretas.map(l => l.nome).join(' e ')} também são alcançadas por um caminho
+          indireto; a participação efetiva desse caminho é cálculo e não se soma à direta.</> : null}</p>
+      <p className="ita-nota z-itausa-mais"><a href={ROTAS_HOLDING.cadeia}>Abrir a cadeia societária, com diagrama e tabela</a></p>
+    </>}
+  </section>;
+}
+
+function Conciliacoes({ conc, modo }) {
+  const diferentes = conc ? conc.conciliacoes.filter(c => /^divergente/.test(c.estado)) : [];
+  return <section className="ita-secao" id="conciliacoes" aria-labelledby="titulo-conciliacoes">
+    <p className="ita-chapeu">{conc ? 'Período ' + data(conc.periodo) : 'Motor da holding'}</p>
+    <h2 id="titulo-conciliacoes">Conciliações entre documentos</h2>
+    {!conc ? <AvisoDaApi modo={modo} oque="As conciliações" /> : <>
+      <p>Participação, equivalência e proventos em caixa, comparados entre o FRE, a nota explicativa, os dados abertos e o
+        relatório do RI (relações com investidores). São {conc.conciliacoes.length} comparações.</p>
+      <ul className="z-itausa-resumo-estados">{resumoDosEstados(conc).map(e => <li key={e.estado}>
+        <strong>{e.n ?? e.contadas}</strong>{e.texto}</li>)}</ul>
+      {diferentes.length > 0 && <>
+        <h3>Onde as fontes diferem</h3>
+        <ul>{diferentes.map(c => <li key={ancoraDe(c)}><a href={ROTAS_HOLDING.conciliacoes + '#' + ancoraDe(c)}>{tituloDe(c)}</a>:{' '}
+          <Num n={c.diferenca} /> <SeloEstado estado={c.estado}>{textoDoEstado(c.estado)}</SeloEstado></li>)}</ul>
+      </>}
+      <p className="ita-nota z-itausa-mais"><a href={ROTAS_HOLDING.conciliacoes}>Abrir as conciliações, com etapas e evidência</a></p>
+    </>}
+  </section>;
+}
+
+function Proventos({ conc, modo }) {
+  const caixa = conc ? proventosEmCaixa(conc) : null;
+  const lado = (rotulo, c) => <div><dt>{rotulo}</dt><dd>{c ? <>
+    <NumComOrigem n={etapa(c, 1)?.valor} /><small>DFC (demonstração dos fluxos de caixa) individual, CVM</small>
+    <NumComOrigem n={etapa(c, 2)?.valor} /><small>Fluxo de caixa do RI · gerencial, RI</small>
+  </> : <span className="z-itausa-ausente">Sem resposta do servidor de dados do projeto</span>}</dd></div>;
+  return <section className="ita-secao" id="caixa" aria-labelledby="titulo-caixa">
+    <p className="ita-chapeu">Holding · {COMPETENCIA.periodo}</p><h2 id="titulo-caixa">Proventos: caixa e competência</h2>
+    <p>Caixa conta o provento quando o dinheiro entra ou sai. Competência conta pelos meses a que ele se refere. As duas
+      medidas ficam separadas e não se somam.</p>
+    <h3>Caixa</h3>
+    {!conc ? <AvisoDaApi modo={modo} oque="O caixa de proventos" />
+      : <dl className="ita-resumo">{lado('Recebido das investidas', caixa.recebidos)}{lado('Pago aos acionistas', caixa.pagos)}</dl>}
+    <h3>Competência · gerencial, RI</h3>
+    <dl className="ita-resumo">
+      <div><dt>{COMPETENCIA.recebidos.rotulo}</dt><dd><Num n={COMPETENCIA.recebidos.total[0]} /></dd></div>
+      <div><dt>{COMPETENCIA.pagos.rotulo}</dt><dd><Num n={COMPETENCIA.pagos.total[0]} /></dd></div>
+    </dl>
+    <Origem origem={ORIGEM_COMPETENCIA} />
+    <p className="ita-nota z-itausa-mais"><a href={ROTAS_HOLDING.proventos}>Abrir proventos, investida por investida</a></p>
+  </section>;
+}
+
+function Desconto({ somas, modo }) {
+  const validas = somas.filter(Boolean);
+  return <section className="ita-secao" id="desconto" aria-labelledby="titulo-desconto">
+    <p className="ita-chapeu">Quadros do RI · gerencial, RI</p>
+    <h2 id="titulo-desconto">Desconto da holding por data</h2>
+    <p>Desconto é 1 menos o valor de mercado da Itaúsa dividido pelo valor líquido do portfólio. Cada data usa só
+      números do mesmo quadro. O site não usa preço da bolsa.</p>
+    {!validas.length ? <AvisoDaApi modo={modo} oque="O desconto" /> : <dl className="ita-resumo">{validas.map(s => <div key={s.data}>
+      <dt>{data(s.data)}</dt>
+      <dd><Num n={s.desconto} casas={2} />
+        <small>Mercado: {valorEmTexto(s.valorMercadoHolding?.valor).texto} · Portfólio: {valorEmTexto(s.valorLiquido).texto}</small>
+        <Origem origem={s.valorMercadoHolding?.valor?.origem} prefixo="Quadro" />
+      </dd>
+    </div>)}</dl>}
+    {validas.length > 0 && <p className="ita-nota">A sensibilidade de cada linha, rotulada como cálculo e não como projeção, está na{' '}
+      <a href={ROTAS_HOLDING.somaDasPartes}>soma das partes</a>.</p>}
+  </section>;
+}
+
+export default async function PaginaItausa({ searchParams }) {
+  const parametros = await searchParams;
+  const [somaSet, somaOut, conc, cadeia, direcao] = await Promise.all([
+    ...DATAS_DO_QUADRO.map(d => consultar(API.somaDasPartes(d))), consultar(API.conciliacoes()), consultar(API.cadeia()),
+    direcaoDaPagina(parametros)]);
+  const z = direcao === 'z';
+  const ok = (r, valida) => (r.modo === 'api' && valida(r.dados) ? r.dados : null);
+  const modo = r => (r.modo === 'api' ? 'erro' : r.modo);
+  const [set, out, cc, cd] = [ok(somaSet, somaValida), ok(somaOut, somaValida), ok(conc, conciliacoesValidas), ok(cadeia, cadeiaValida)];
+  // Participação declarada no FRE da Itaúsa, por investida (chave das fichas), para mostrar ao lado do RI.
+  const fre = new Map();
+  for (const l of cd ? linhasDaCadeia(cd) : []) {
+    const emp = EMPRESAS.find(e => e.nome && l.nome.startsWith(e.nome));
+    if (emp) fre.set(emp.id, l.direta);
+  }
   const p = ponte();
-  const pr = proventosComESemPontual();
-  return <Moldura atualizacao={COLETA} pagina="itausa" secoes={secoes}>
-    <article className="ita-piloto">
+  return <Moldura atualizacao={COLETA} pagina="itausa" secoes={SECOES} direcao={z ? 'z' : null}>
+    <article className={'ita-piloto z-itausa' + (z ? ' z-itausa-z' : '')}>
       <Abertura titulo="Itaúsa e investidas" linha="Pesquisa de companhias · ITSA3 / ITSA4"
-        resumo="O que cada negócio vale, como opera e quanto contribui para o lucro e o caixa da holding." />
-      <section className="ita-secao" id="portfolio" aria-labelledby="titulo-portfolio">
-        <header className="ita-cab"><div><p className="ita-chapeu">Portfólio em {fotografia.data}</p><h2 id="titulo-portfolio">Sete investidas, sete análises</h2></div>
-          <div><strong>{dinheiro(fotografia.patrimonio)}</strong><small>Valor líquido do portfólio</small></div></header>
-        <p>As barras mostram quanto cada participação representa no valor líquido do portfólio. O percentual de capital detido é outra medida.</p>
-        <ul className="ita-investidas">
-          {linhas.map(e => <li key={e.id}>
-            <div><a href={urlDaEmpresa(e.id)}>{e.nome}</a><small>{e.setor}</small></div>
-            <div className="ita-barra" aria-hidden="true"><span style={{ width: Math.max(0, Math.min(100, e.peso)) + '%' }} /></div>
-            <strong>{porcentagem(e.peso)}</strong>
-          </li>)}
-        </ul>
-        <p className="ita-nota">Demais ativos e passivos líquidos: {dinheiro(ITAUSA.demais)}. {confere ? 'A soma das participações e desse ajuste confere com o total.' : 'A soma não confere com o total divulgado.'}</p>
-        <Referencia fonte={fonteNav} />
+        resumo="O que cada negócio vale, como a holding se liga a ele e o que os documentos dizem sobre lucro e caixa." />
+      <NavHolding atual={ROTAS_HOLDING.inicio} />
+      <TermosDaPagina termos={['RI', 'ITR', '3T26', '9M26', 'p.p.', 'equivalência', 'valor justo']} />
+      <Investidas soma={out} modo={modo(somaOut)} fre={fre} />
+      <Cadeia cadeia={cd} modo={modo(cadeia)} />
+      <Conciliacoes conc={cc} modo={modo(conc)} />
+      <section className="ita-secao" id="governanca" aria-labelledby="titulo-governanca">
+        <p className="ita-chapeu">FRE, CGVN, VLMO e recompras, formulários entregues à CVM</p>
+        <h2 id="titulo-governanca">Governança</h2>
+        <p>Quem controla a Itaúsa e cada investida com registro na CVM, com quem elas contratam e quanto pagam aos órgãos
+          de administração. A tela traz ainda o auditor, as práticas do código de governança, as ações de controladores e
+          administradores somadas por cargo e os programas de recompra. Pessoas físicas aparecem só somadas.</p>
+        <p className="ita-nota z-itausa-mais"><a href={ROTAS_HOLDING.governanca}>Abrir a governança da Itaúsa e das investidas</a></p>
       </section>
 
       <section className="ita-secao" id="recorrencia" aria-labelledby="titulo-recorrencia">
-        <p className="ita-chapeu">Resultado do 3T26 · divulgado em {ITAUSA.publicado}</p>
+        <p className="ita-chapeu">Resultado do 3T26 · gerencial, RI · divulgado em {ITAUSA.publicado}</p>
         <h2 id="titulo-recorrencia">Do recorrente ao contábil</h2>
         <dl className="ita-resumo">
           <div><dt>Recorrente divulgado</dt><dd>{dinheiro(ITAUSA.resultado.recorrente)}</dd></div>
@@ -58,41 +194,14 @@ export default function PaginaItausa() {
         <ul className="ita-ajustes">{ITAUSA.ajustesDentro.map(({ nome, classe, valor, fonte }) => <li key={nome}>
           <strong>{nome}</strong> · {dinheiro(valor)} <small>{classe}</small><Referencia fonte={fonte} />
         </li>)}</ul>
-        <p className="ita-destaque"><strong>{dinheiro(p.sensibilidade)}</strong> na sensibilidade que retira só esses dois efeitos. O valor oficial continua {dinheiro(ITAUSA.resultado.recorrente)}. A sensibilidade não é lucro normalizado completo nem caixa.</p>
+        <p className="ita-destaque"><strong>{dinheiro(p.sensibilidade)}</strong> na sensibilidade que retira só esses dois
+          efeitos. O valor oficial continua {dinheiro(ITAUSA.resultado.recorrente)}. A sensibilidade não é lucro normalizado
+          completo nem caixa.</p>
+        <Referencia fonte={ITAUSA.resultado.fonte} />
       </section>
 
-      <section className="ita-secao" id="caixa" aria-labelledby="titulo-caixa">
-        <p className="ita-chapeu">Holding · 9M26</p><h2 id="titulo-caixa">O que entrou e saiu do caixa</h2>
-        <dl className="ita-resumo">
-          <div><dt>Recebido das investidas</dt><dd>{dinheiro(ITAUSA.caixa.recebido)}</dd></div>
-          <div><dt>Pago aos acionistas</dt><dd>{dinheiro(ITAUSA.caixa.pago)}</dd></div>
-        </dl>
-        <Referencia fonte={ITAUSA.caixa.fonte} />
-        <h3>Proventos por competência</h3>
-        <p>{dinheiro(ITAUSA.proventos.declaradoPelasInvestidas)} líquidos recebidos e a receber, para {dinheiro(ITAUSA.proventos.declaradoPelaHolding)} pagos e a pagar.
-          O quociente ilustrativo passa de {porcentagem(pr?.com)} para {porcentagem(pr?.sem)} sem os {dinheiro(ITAUSA.proventos.itautec)} da Itautec. Não equivale a caixa livre.</p>
-        <Referencia fonte={ITAUSA.proventos.fonte} />
-        <h3>Indicadores da holding</h3>
-        <Dados numeros={ITAUSA.financeiro} />
-      </section>
-
-      <section className="ita-secao" id="desconto" aria-labelledby="titulo-desconto">
-        <h2 id="titulo-desconto">Desconto da holding por data</h2>
-        <p>Calculado como 1 menos valor de mercado da Itaúsa dividido pelo valor líquido do portfólio. Os valores privados usam a base informada em cada documento.</p>
-        <dl className="ita-resumo">{ITAUSA.valores.map(v => <div key={v.data}>
-          <dt>{v.data}</dt><dd>{porcentagem(desconto(v.mercado, v.patrimonio))}
-          <small>Mercado: {dinheiro(v.mercado)} · Portfólio: {dinheiro(v.patrimonio)}</small>
-          <Referencia fonte={v.fonte} /></dd>
-        </div>)}</dl>
-        <h3>Sensibilidades independentes na fotografia de outubro</h3>
-        <ul className="ita-cenarios">{[
-          ['Itaú Unibanco −10%', -10, 0], ['Aegea −20%', 0, -20],
-        ].map(([rotulo, banco, aegea]) => {
-          const s = cenario(banco, aegea);
-          return <li key={rotulo}><strong>{rotulo}</strong><small>Portfólio {dinheiro(s.valor)} · desconto {porcentagem(s.desconto)}</small></li>;
-        })}</ul>
-        <p className="ita-nota">Cada cenário altera só a participação indicada e mantém o valor de mercado da holding constante. Não é previsão ou preço-alvo.</p>
-      </section>
+      <Proventos conc={cc} modo={modo(conc)} />
+      <Desconto somas={[set, out]} modo={modo(somaOut)} />
       <HistoricoEmpresa linhas={historicoDaEmpresa('itausa')} />
       <MarcosPortfolio marcos={MARCOS} />
     </article>

@@ -1,0 +1,13 @@
+# Camada funda da Itaúsa para a governança (fase I5 de docs/ROTEIRO-itausa.md).
+# Fonte da lista: FRE da Itaúsa, versão 2, documento 159348, entregue em 03/07/2026 (sociedades em que ela declara
+# participação), cruzado com o cadastro da CVM (cad_cia_aberta.csv de 06/12/2026).
+# Ficam de fora, por não terem formulário na CVM: IUPAR e Águas do Rio Investimentos (sem linha no cadastro),
+# Itautec (registro cancelado em 15/08/2019), Copa Energia (sem registro) e ITH Zux Cayman (exterior, sem CNPJ).
+cnpj;nome;papel;motivo
+61532644000115;Itaúsa S.A.;holding;A holding, ações ON (ITSA3) e PN (ITSA4) na bolsa.
+60872504000123;Itaú Unibanco Holding S.A.;investida;Participação declarada no FRE da Itaúsa, categoria A, bolsa.
+08827501000158;Aegea Saneamento e Participações S.A.;investida;Participação declarada no FRE da Itaúsa, categoria A, balcão (fora do universo de bolsa).
+02846056000197;Motiva Infraestrutura de Mobilidade S.A.;investida;Participação declarada no FRE da Itaúsa, categoria A, bolsa.
+61079117000105;Alpargatas S.A.;investida;Participação declarada no FRE da Itaúsa, categoria A, bolsa.
+97837181000147;Dexco S.A.;investida;Participação declarada no FRE da Itaúsa, categoria A, bolsa.
+04992714000184;Nova Transportadora do Sudeste S.A. - NTS;investida;Participação declarada no FRE da Itaúsa, categoria B, balcão (fora do universo de bolsa).

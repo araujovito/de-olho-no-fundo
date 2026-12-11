@@ -22,10 +22,11 @@
 // Uso (da pasta frontend/): CHROME_PATH=/usr/bin/google-chrome node scripts/teclado.mjs http://127.0.0.1:3000 [rotas]
 //   rotas: separadas por vírgula; padrão, as abaixo. Só Chromium (a árvore vem do CDP).
 import puppeteer from 'puppeteer-core';
+import { ROTAS_ITAUSA, ROTAS_ITAUSA_Z } from './rotas-itausa.mjs';
 
 const [base = 'http://127.0.0.1:3000', lista] = process.argv.slice(2);
 const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/risco', '/lookthrough', '/devedor/hohl', '/devedor/dacalda',
-  '/credito/CRA022007KK', '/historico', '/divergencias', '/comparador', '/carteira'];
+  '/credito/CRA022007KK', '/historico', '/divergencias', '/comparador', '/carteira', ...ROTAS_ITAUSA, ...ROTAS_ITAUSA_Z];
 const TELAS = [['computador', 1366, 900, false], ['celular', 375, 812, true]];
 const TABELAS_EM_BLOCOS = ['.z-blocos', '.z-tabela-devedores', '.z-quebra', '.z-matriz', '[class*="z-risco-"]', '[class*="z-lt-"]',
   '.z-devedor-meses'].map(c => `table${c}, ${c} table`).join(', ');

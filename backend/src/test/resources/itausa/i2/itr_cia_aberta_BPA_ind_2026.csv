@@ -1,0 +1,137 @@
+CNPJ_CIA;DT_REFER;VERSAO;DENOM_CIA;CD_CVM;GRUPO_DFP;MOEDA;ESCALA_MOEDA;ORDEM_EXERC;DT_FIM_EXERC;CD_CONTA;DS_CONTA;VL_CONTA;ST_CONTA_FIXA
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1;Ativo Total;94773000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1;Ativo Total;104233000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01;Ativo Circulante;5201000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01;Ativo Circulante;4503000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.01;Caixa e Equivalentes de Caixa;1836000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.01;Caixa e Equivalentes de Caixa;2178000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.02;Aplicações Financeiras;1529000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.02;Aplicações Financeiras;1550000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.02.01;Aplicações Financeiras Avaliadas a Valor Justo através do Resultado;1529000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.02.01;Aplicações Financeiras Avaliadas a Valor Justo através do Resultado;1550000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.02.01.01;Títulos para Negociação;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.02.01.01;Títulos para Negociação;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.02.01.02;Títulos Designados a Valor Justo;1529000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.02.01.02;Títulos Designados a Valor Justo;1550000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.02.01.03;Ativos Financeiros ao Valor Justo por meio do Resultado;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.02.01.03;Ativos Financeiros ao Valor Justo por meio do Resultado;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.02.02;Aplicações Financeiras Avaliadas a Valor Justo através de Outros Resultados Abrangentes;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.02.02;Aplicações Financeiras Avaliadas a Valor Justo através de Outros Resultados Abrangentes;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.02.03;Aplicações Financeiras Avaliadas ao Custo Amortizado;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.02.03;Aplicações Financeiras Avaliadas ao Custo Amortizado;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.03;Contas a Receber;1407000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.03;Contas a Receber;407000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.03.01;Clientes;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.03.01;Clientes;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.03.02;Outras Contas a Receber;1407000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.03.02;Outras Contas a Receber;407000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.03.02.01;Dividendos e Juros sobre o Capital Próprio;1407000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.03.02.01;Dividendos e Juros sobre o Capital Próprio;407000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.04;Estoques;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.04;Estoques;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.05;Ativos Biológicos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.05;Ativos Biológicos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.06;Tributos a Recuperar;412000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.06;Tributos a Recuperar;349000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.06.01;Tributos Correntes a Recuperar;412000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.06.01;Tributos Correntes a Recuperar;349000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.06.01.01;Imposto de renda e Contribuição social a compensar;410000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.06.01.01;Imposto de renda e Contribuição social a compensar;347000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.06.01.02;Outros tributos a compensar;2000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.06.01.02;Outros tributos a compensar;2000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.07;Despesas Antecipadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.07;Despesas Antecipadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.08;Outros Ativos Circulantes;17000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.08;Outros Ativos Circulantes;19000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.08.01;Ativos Não-Correntes a Venda;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.08.01;Ativos Não-Correntes a Venda;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.08.02;Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.08.02;Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.01.08.03;Outros;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.01.08.03;Outros;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02;Ativo Não Circulante;89572000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02;Ativo Não Circulante;99730000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01;Ativo Realizável a Longo Prazo;964000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01;Ativo Realizável a Longo Prazo;934000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.01;Aplicações Financeiras Avaliadas a Valor Justo através do Resultado;27000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.01;Aplicações Financeiras Avaliadas a Valor Justo através do Resultado;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.01.01;Títulos Designados a Valor Justo;27000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.01.01;Títulos Designados a Valor Justo;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.02;Aplicações Financeiras Avaliadas a Valor Justo através de Outros Resultados Abrangentes;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.02;Aplicações Financeiras Avaliadas a Valor Justo através de Outros Resultados Abrangentes;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.03;Aplicações Financeiras Avaliadas ao Custo Amortizado;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.03;Aplicações Financeiras Avaliadas ao Custo Amortizado;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.03.01;Debêntures;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.03.01;Debêntures;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.04;Contas a Receber;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.04;Contas a Receber;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.04.01;Clientes;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.04.01;Clientes;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.04.02;Outras Contas a Receber;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.04.02;Outras Contas a Receber;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.05;Estoques;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.05;Estoques;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.06;Ativos Biológicos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.06;Ativos Biológicos;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.07;Tributos Diferidos;855000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.07;Tributos Diferidos;856000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.07.01;Imposto de Renda e Contribuição Social Diferidos;855000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.07.01;Imposto de Renda e Contribuição Social Diferidos;856000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.08;Despesas Antecipadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.08;Despesas Antecipadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.09;Créditos com Partes Relacionadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.09;Créditos com Partes Relacionadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.09.01;Créditos com Coligadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.09.01;Créditos com Coligadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.09.02;Créditos com Controladas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.09.02;Créditos com Controladas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.09.03;Créditos com Controladores;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.09.03;Créditos com Controladores;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.09.04;Créditos com Outras Partes Relacionadas;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.09.04;Créditos com Outras Partes Relacionadas;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.10;Outros Ativos Não Circulantes;82000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.10;Outros Ativos Não Circulantes;78000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.10.01;Ativos Não-Correntes a Venda;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.10.01;Ativos Não-Correntes a Venda;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.10.02;Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.10.02;Ativos de Operações Descontinuadas;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.10.03;Depósitos Judiciais em Garantia de Contingências;31000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.10.03;Depósitos Judiciais em Garantia de Contingências;32000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.10.04;Ativos de Direito de Uso;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.10.04;Ativos de Direito de Uso;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.10.06;Benefícios a empregados;15000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.10.06;Benefícios a empregados;14000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.10.07;Outros tributos a compensar;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.10.07;Outros tributos a compensar;0.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.10.08;Imposto de renda e Contribuição social a compensar;8000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.10.08;Imposto de renda e Contribuição social a compensar;9000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.01.10.09;Outros Ativos;28000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.01.10.09;Outros Ativos;23000.0000000000;N
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.02;Investimentos;88495000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.02;Investimentos;98686000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.02.01;Participações Societárias;88495000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.02.01;Participações Societárias;98686000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.02.01.01;Participações em Coligadas;7111000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.02.01.01;Participações em Coligadas;7904000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.02.01.02;Participações em Controladas;2833000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.02.01.02;Participações em Controladas;2711000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.02.01.03;Participações em Controladas em Conjunto;78544000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.02.01.03;Participações em Controladas em Conjunto;88064000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.02.01.04;Outros Investimentos;7000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.02.01.04;Outros Investimentos;7000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.02.02;Propriedades para Investimento;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.02.02;Propriedades para Investimento;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.03;Imobilizado;113000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.03;Imobilizado;109000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.03.01;Imobilizado em Operação;111000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.03.01;Imobilizado em Operação;106000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.03.02;Direito de Uso em Arrendamento;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.03.02;Direito de Uso em Arrendamento;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.03.03;Imobilizado em Andamento;2000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.03.03;Imobilizado em Andamento;3000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.04;Intangível;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.04;Intangível;1000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.04.01;Intangíveis;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.04.01;Intangíveis;1000.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;PENÚLTIMO;2025-12-31;1.02.04.01.01;Contrato de Concessão;0.0000000000;S
+61.532.644/0001-15;2026-09-30;1;ITAÚSA S.A.;007617;DF Individual - Balanço Patrimonial Ativo;REAL;MIL;ÚLTIMO;2026-09-30;1.02.04.01.01;Contrato de Concessão;0.0000000000;S

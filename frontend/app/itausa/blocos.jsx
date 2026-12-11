@@ -27,12 +27,16 @@ export function Dados({ numeros }) {
   </dl>;
 }
 
-export function Abertura({ titulo, linha, resumo, filhos }) {
+/**
+ * semFonte: motivo, declarado, para o resumo ficar fora da regra "nenhum número sem fonte" (scripts/numeros-sem-fonte.mjs).
+ * A tese das fichas resume a lista de números que vem logo abaixo, cada um com a fonte.
+ */
+export function Abertura({ titulo, linha, resumo, filhos, semFonte }) {
   return <div className="ita-abertura">
     {filhos}
     <p className="ita-chapeu">{linha}</p>
     <h1>{titulo}</h1>
-    <p>{resumo}</p>
+    <p data-sem-fonte={semFonte}>{resumo}</p>
     <p className="ita-coleta">Documentos consultados em {COLETA}. Recorte documental, sem cotação ao vivo.</p>
   </div>;
 }

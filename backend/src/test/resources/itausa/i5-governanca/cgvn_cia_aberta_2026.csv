@@ -1,0 +1,4 @@
+CNPJ_Companhia;Data_Referencia;Versao;Nome_Empresarial;ID_Documento;Codigo_CVM;Categoria;Data_Entrega;Link_Download;Data_Inicio_Exercicio_Social;Data_Fim_Exercicio_Social;Motivo_Reapresentacao
+00.000.000/0001-91;2026-12-31;1;BCO BRASIL S.A.;160005;001023;Código de Governança;2026-07-31;http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=160005;2025-01-01;2025-12-31;
+61.532.644/0001-15;2026-12-31;1;ITAÚSA S.A.;159892;007617;Código de Governança;2026-07-31;http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159892;2025-01-01;2025-12-31;
+97.837.181/0001-47;2026-12-31;1;DEXCO S.A.;159930;021091;Código de Governança;2026-07-31;http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159930;2025-01-01;2025-12-31;

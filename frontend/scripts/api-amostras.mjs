@@ -20,8 +20,10 @@ import { amostraFatores } from './amostras-fatores.mjs';
 const aqui = dirname(fileURLToPath(import.meta.url));
 const arquivo = nome => join(aqui, 'amostras', nome + '.json');
 
-/** Nome da amostra (ou o objeto pronto) que responde a cada caminho da API; null é 404. Exportada para o teste. */
-export function responder(caminho) {
+/** Nome da amostra (ou o objeto pronto) que responde a cada caminho da API; null é 404. Exportada para o teste.
+ * Algumas amostras guardam várias respostas num arquivo só; nesse caso o nome vem como 'arquivo#chave'. A consulta
+ * (busca, o '?...' da URL) só pesa nas rotas da Itaúsa, cujas amostras valem para uma combinação de parâmetros. */
+export function responder(caminho, busca = '') {
   if (caminho === '/api/fatores' || caminho.startsWith('/api/fatores/')) return amostraFatores(caminho);
   const p = caminho.replace(/^\/api\/fundos\/rura11\//, '');
   if (p === 'informes-mensais') return informes.map(i => ({ ...i, coletadoEm: '2026-12-05T12:00:00Z' }));
@@ -47,21 +49,65 @@ export function responder(caminho) {
     return 'lookthrough-' + m[2] + '-' + m[1];
   if ((m = /^devedores\/([a-z0-9-]+)\/linha-do-tempo$/.exec(p))) return 'linha-do-tempo-' + m[1];
   if (p === 'serie-longa') return 'serie-longa';
+  return itausa(caminho, new URLSearchParams(busca));
+}
+
+// Itaúsa e investidas (docs/ROTEIRO-itausa.md, seção 3): respostas da API sobre os documentos oficiais completos.
+// Cada fase gravou as amostras pelo próprio teste de integração (FreSocietarioApiIT, DemonstracoesDocumentosOficiaisIT,
+// HoldingsApiIT, GovernancaApiIT). Fora da combinação gravada, 404, como a API daria sem dado; nunca outra resposta.
+const SOMA_PADRAO = '2026-10-30';
+const PERIODO_CONCILIACOES = '2026-09-30';
+function itausa(caminho, q) {
+  let m;
+  // I1: participacoes, cadeia (profundidade padrão, 3) e controle, num arquivo por companhia
+  if ((m = /^\/api\/companhias\/(\d{14})\/(participacoes|cadeia|controle)$/.exec(caminho))) {
+    if (m[2] === 'cadeia' && (q.get('profundidade') ?? '3') !== '3') return null;
+    return 'itausa-i1-fre-' + m[1] + '#' + m[2];
+  }
+  // I2: uma demonstração por amostra; só responde se os parâmetros forem os da própria amostra
+  if ((m = /^\/api\/companhias\/(\d{14})\/demonstracoes$/.exec(caminho))) {
+    const nome = 'itausa-i2-demonstracoes-' + m[1];
+    if (!existsSync(arquivo(nome))) return null;
+    const a = JSON.parse(readFileSync(arquivo(nome), 'utf8'));
+    const ok = (q.get('demonstracao') ?? '').toUpperCase() === a.demonstracao
+      && (q.get('escopo') ?? '').toLowerCase() === a.escopo
+      && (q.get('periodo') ?? a.periodosDisponiveis.at(-1)) === a.periodo
+      && (q.get('corte') ?? null) === a.corte;
+    return ok ? nome : null;
+  }
+  // I3/I4: o arquivo é indexado pelo caminho com a consulta; sem parâmetro, a data padrão da API (a mais recente)
+  if ((m = /^\/api\/holdings\/(\d{14})\/conciliacoes$/.exec(caminho)))
+    return 'itausa-i3-motor-' + m[1] + '#' + caminho + '?periodo=' + (q.get('periodo') ?? PERIODO_CONCILIACOES);
+  if ((m = /^\/api\/holdings\/(\d{14})\/soma-das-partes$/.exec(caminho))) {
+    const data = q.get('data') ?? SOMA_PADRAO;
+    // datas diferentes dão 422 na API; a amostra não reproduz o erro, só não responde
+    if ((q.get('dataValorDeMercado') ?? data) !== data) return null;
+    return 'itausa-i3-motor-' + m[1] + '#' + caminho + '?data=' + data;
+  }
+  // I5: governança com a janela padrão do VLMO (3 meses)
+  if ((m = /^\/api\/companhias\/(\d{14})\/governanca$/.exec(caminho)))
+    return (q.get('meses') ?? '3') === '3' ? 'itausa-i5-governanca-' + m[1] : null;
   return null;
 }
 
 /** Corpo da resposta (texto JSON) ou null para 404. */
-export function corpo(caminho) {
-  const r = responder(caminho);
+export function corpo(caminho, busca = '') {
+  const r = responder(caminho, busca);
   if (typeof r !== 'string') return r ? JSON.stringify(r) : null;
-  return existsSync(arquivo(r)) ? readFileSync(arquivo(r), 'utf8') : null;
+  const [nome, chave] = r.split('#');
+  if (!existsSync(arquivo(nome))) return null;
+  const texto = readFileSync(arquivo(nome), 'utf8');
+  if (chave === undefined) return texto;
+  const parte = JSON.parse(texto)[chave];
+  return parte === undefined ? null : JSON.stringify(parte);
 }
 
 // Só sobe o servidor quando rodado como script; o teste importa as funções acima.
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const porta = Number(process.argv[2] ?? 8797);
   createServer((req, res) => {
-    const texto = corpo(new URL(req.url, 'http://x').pathname);
+    const url = new URL(req.url, 'http://x');
+    const texto = corpo(url.pathname, url.search);
     res.writeHead(texto ? 200 : 404, { 'content-type': 'application/json' });
     res.end(texto ?? '{}');
   }).listen(porta, '127.0.0.1', () => console.log('API de amostras em http://127.0.0.1:' + porta));

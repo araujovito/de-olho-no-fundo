@@ -11,12 +11,14 @@ import java.util.Map;
  * (DFP 2025, BRF, conta 1.01.02.01.03: {@code Títulos - valor justo ... ("VJORA")}; cadastro: {@code sala "I"}).
  * Por isso o separador é só o ponto e vírgula e cada linha física é um registro; uma linha com outro número de
  * colunas recusa o arquivo, em vez de deslocar campos.
+ *
+ * <p>Público para os leitores dos subpacotes (o FRE, em {@code companhia.societario}).
  */
-final class LinhasCsv {
+public final class LinhasCsv {
     private LinhasCsv() {}
 
     /** Campos de um registro, lidos pelo nome da coluna. */
-    static final class Campos {
+    public static final class Campos {
         private final Map<String, Integer> indice;
         private String[] valores;
 
@@ -24,16 +26,16 @@ final class LinhasCsv {
             this.indice = indice;
         }
 
-        String get(String coluna) {
+        public String get(String coluna) {
             return valores[indice.get(coluna)].strip();
         }
     }
 
-    interface Visitante {
+    public interface Visitante {
         void linha(int numero, Campos campos);
     }
 
-    static void percorrer(String texto, String arquivo, List<String> obrigatorias, Visitante visitante) {
+    public static void percorrer(String texto, String arquivo, List<String> obrigatorias, Visitante visitante) {
         var linhas = texto.split("\r?\n", -1);
         if (linhas.length == 0 || linhas[0].isBlank()) throw new IllegalArgumentException("CSV vazio: " + arquivo);
         var cabecalho = linhas[0].split(";", -1);

@@ -1,0 +1,12 @@
+# Causas que os próprios documentos declaram para uma diferença. Uma causa só entra se o trecho for encontrado, como
+# está aqui (espaços normalizados), na página indicada do PDF do ITR de 30/09/2026 (ID 162174). A conferência é
+# bloqueante: trecho não encontrado recusa a importação, em vez de deixar uma causa sem documento.
+# tipo: participacao | equivalencia | metodo (a investida não é avaliada por equivalência) | proventos
+# rotulo: "CVM, nota explicativa" ou "gerencial, RI" (Relatório da Administração anexado ao ITR).
+tipo;investida;pagina;rotulo;trecho
+participacao;aegea;62;CVM, nota explicativa;No mês de agosto de 2026, os acionistas da Aegea realizaram aumento de Capital social no montante de R$2.100
+participacao;aegea;62;CVM, nota explicativa;Os aportes elevaram a participação da ITAÚSA no Capital social total da Aegea de 12,82% para 13,98%
+equivalencia;motiva;61;CVM, nota explicativa;O Resultado de participação societária, no valor de R$271, inclui o efeito líquido positivo de R$54, decorrente do ganho de R$278 com a venda da plataforma de aeroportos, parcialmente compensado pela baixa das mais-valias vinculadas, no valor de R$224.
+equivalencia;aegea;63;CVM, nota explicativa;possuem características específicas previstas no acordo de acionistas e, desta forma, a equivalência patrimonial não reflete o percentual de participação total em relação a sua remuneração.
+equivalencia;aegea;40;gerencial, RI;Nos nove meses de 2026 houve efeito positivo de R$ 275 milhões na equivalência patrimonial da Aegea como reflexo da capitalização ocorrida por Itaúsa e GIC.
+metodo;nts;40;gerencial, RI;O investimento na NTS é reconhecido como ativo financeiro, não sendo avaliado pelo Método de Equivalência Patrimonial.

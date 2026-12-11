@@ -1,0 +1,1061 @@
+{
+  "/api/holdings/08827501000158/conciliacoes?periodo=2026-09-30" : {
+    "holding" : {
+      "cnpj" : "61532644000115",
+      "nome" : "Itaúsa S.A."
+    },
+    "papel" : "investida",
+    "investida" : {
+      "chave" : "aegea",
+      "nome" : "Aegea Saneamento e Participações",
+      "cnpj" : "08827501000158"
+    },
+    "periodo" : "2026-09-30",
+    "periodosDisponiveis" : [ "2026-09-30" ],
+    "importadoEm" : "2026-12-10T22:00:00Z",
+    "resumo" : {
+      "conciliado" : 2,
+      "divergente-com-causa-declarada" : 2,
+      "divergente-sem-causa" : 0,
+      "sem-fonte-para-comparar" : 0,
+      "nao-se-aplica" : 0
+    },
+    "conciliacoes" : [ {
+      "tipo" : "participacao",
+      "investida" : {
+        "chave" : "aegea",
+        "nome" : "Aegea Saneamento e Participações",
+        "cnpj" : "08827501000158"
+      },
+      "comparacao" : "fre-x-nota",
+      "estado" : "divergente-com-causa-declarada",
+      "etapas" : [ {
+        "ordem" : 1,
+        "descricao" : "Participação no capital total (FRE)",
+        "data" : "2026-07-03",
+        "valor" : {
+          "valor" : 13.27,
+          "unidade" : "%",
+          "estado" : "informado",
+          "motivo" : null,
+          "origem" : {
+            "arquivo" : "fre_cia_aberta_2026.zip/fre_cia_aberta_participacao_sociedade_2026.csv",
+            "linha" : 2,
+            "pagina" : null,
+            "versao" : 2,
+            "documento" : "159348",
+            "entregaEm" : "2026-07-03",
+            "sha256" : "796f7657264427bef4fc4fc7f6c8a8669a7b13bb2575a6061557b147db357dbe",
+            "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348",
+            "rotulo" : "CVM, FRE"
+          }
+        }
+      }, {
+        "ordem" : 2,
+        "descricao" : "Participação no capital total (nota explicativa)",
+        "data" : "2026-09-30",
+        "valor" : {
+          "valor" : 13.98,
+          "unidade" : "%",
+          "estado" : "informado",
+          "motivo" : null,
+          "origem" : {
+            "arquivo" : "162174_007617_paginas.pdf",
+            "linha" : null,
+            "pagina" : 62,
+            "versao" : 1,
+            "documento" : "162174",
+            "entregaEm" : "2026-11-09",
+            "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+            "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+            "rotulo" : "CVM, nota explicativa"
+          }
+        }
+      }, {
+        "ordem" : 3,
+        "descricao" : "Diferença",
+        "data" : null,
+        "valor" : {
+          "valor" : 0.71,
+          "unidade" : "p.p.",
+          "estado" : "calculado",
+          "motivo" : "nota explicativa − FRE",
+          "origem" : null
+        }
+      } ],
+      "diferenca" : {
+        "valor" : 0.71,
+        "unidade" : "p.p.",
+        "estado" : "calculado",
+        "motivo" : "nota explicativa − FRE",
+        "origem" : null
+      },
+      "tolerancia" : {
+        "valor" : 0.005,
+        "unidade" : "p.p.",
+        "estado" : "calculado",
+        "motivo" : "meia unidade da última casa impressa",
+        "origem" : null
+      },
+      "causas" : [ {
+        "texto" : "No mês de agosto de 2026, os acionistas da Aegea realizaram aumento de Capital social no montante de R$2.100",
+        "origem" : {
+          "arquivo" : "162174_007617_paginas.pdf",
+          "linha" : null,
+          "pagina" : 62,
+          "versao" : 1,
+          "documento" : "162174",
+          "entregaEm" : "2026-11-09",
+          "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+          "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+          "rotulo" : "CVM, nota explicativa"
+        }
+      }, {
+        "texto" : "Os aportes elevaram a participação da ITAÚSA no Capital social total da Aegea de 12,82% para 13,98%",
+        "origem" : {
+          "arquivo" : "162174_007617_paginas.pdf",
+          "linha" : null,
+          "pagina" : 62,
+          "versao" : 1,
+          "documento" : "162174",
+          "entregaEm" : "2026-11-09",
+          "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+          "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+          "rotulo" : "CVM, nota explicativa"
+        }
+      } ],
+      "observacao" : "As duas fontes têm datas diferentes (03/07/2026 e 30/09/2026): os dois números são mostrados, cada um com a sua data."
+    }, {
+      "tipo" : "participacao",
+      "investida" : {
+        "chave" : "aegea",
+        "nome" : "Aegea Saneamento e Participações",
+        "cnpj" : "08827501000158"
+      },
+      "comparacao" : "nota-x-ri-2026-09-30",
+      "estado" : "conciliado",
+      "etapas" : [ {
+        "ordem" : 1,
+        "descricao" : "Participação no capital total (nota explicativa)",
+        "data" : "2026-09-30",
+        "valor" : {
+          "valor" : 13.98,
+          "unidade" : "%",
+          "estado" : "informado",
+          "motivo" : null,
+          "origem" : {
+            "arquivo" : "162174_007617_paginas.pdf",
+            "linha" : null,
+            "pagina" : 62,
+            "versao" : 1,
+            "documento" : "162174",
+            "entregaEm" : "2026-11-09",
+            "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+            "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+            "rotulo" : "CVM, nota explicativa"
+          }
+        }
+      }, {
+        "ordem" : 2,
+        "descricao" : "Participação no capital total (relatório do RI)",
+        "data" : "2026-09-30",
+        "valor" : {
+          "valor" : 14.0,
+          "unidade" : "%",
+          "estado" : "informado",
+          "motivo" : null,
+          "origem" : {
+            "arquivo" : "162174_007617_paginas.pdf",
+            "linha" : null,
+            "pagina" : 22,
+            "versao" : 1,
+            "documento" : "162174",
+            "entregaEm" : "2026-11-09",
+            "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+            "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+            "rotulo" : "gerencial, RI"
+          }
+        }
+      }, {
+        "ordem" : 3,
+        "descricao" : "Diferença",
+        "data" : null,
+        "valor" : {
+          "valor" : 0.02,
+          "unidade" : "p.p.",
+          "estado" : "calculado",
+          "motivo" : "relatório do RI − nota explicativa",
+          "origem" : null
+        }
+      } ],
+      "diferenca" : {
+        "valor" : 0.02,
+        "unidade" : "p.p.",
+        "estado" : "calculado",
+        "motivo" : "relatório do RI − nota explicativa",
+        "origem" : null
+      },
+      "tolerancia" : {
+        "valor" : 0.05,
+        "unidade" : "p.p.",
+        "estado" : "calculado",
+        "motivo" : "meia unidade da última casa impressa",
+        "origem" : null
+      },
+      "causas" : [ ],
+      "observacao" : null
+    }, {
+      "tipo" : "participacao",
+      "investida" : {
+        "chave" : "aegea",
+        "nome" : "Aegea Saneamento e Participações",
+        "cnpj" : "08827501000158"
+      },
+      "comparacao" : "nota-x-ri-2026-10-30",
+      "estado" : "conciliado",
+      "etapas" : [ {
+        "ordem" : 1,
+        "descricao" : "Participação no capital total (nota explicativa)",
+        "data" : "2026-09-30",
+        "valor" : {
+          "valor" : 13.98,
+          "unidade" : "%",
+          "estado" : "informado",
+          "motivo" : null,
+          "origem" : {
+            "arquivo" : "162174_007617_paginas.pdf",
+            "linha" : null,
+            "pagina" : 62,
+            "versao" : 1,
+            "documento" : "162174",
+            "entregaEm" : "2026-11-09",
+            "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+            "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+            "rotulo" : "CVM, nota explicativa"
+          }
+        }
+      }, {
+        "ordem" : 2,
+        "descricao" : "Participação no capital total (relatório do RI)",
+        "data" : "2026-10-30",
+        "valor" : {
+          "valor" : 14.0,
+          "unidade" : "%",
+          "estado" : "informado",
+          "motivo" : null,
+          "origem" : {
+            "arquivo" : null,
+            "linha" : null,
+            "pagina" : null,
+            "versao" : null,
+            "documento" : "Valor do portfólio e desconto (quadro mensal do RI)",
+            "entregaEm" : null,
+            "sha256" : null,
+            "url" : "https://ri.itausa.com.br/informacoes-financeiras/valor-do-portfolio-e-desconto/",
+            "rotulo" : "gerencial, RI"
+          }
+        }
+      }, {
+        "ordem" : 3,
+        "descricao" : "Diferença",
+        "data" : null,
+        "valor" : {
+          "valor" : 0.02,
+          "unidade" : "p.p.",
+          "estado" : "calculado",
+          "motivo" : "relatório do RI − nota explicativa",
+          "origem" : null
+        }
+      } ],
+      "diferenca" : {
+        "valor" : 0.02,
+        "unidade" : "p.p.",
+        "estado" : "calculado",
+        "motivo" : "relatório do RI − nota explicativa",
+        "origem" : null
+      },
+      "tolerancia" : {
+        "valor" : 0.05,
+        "unidade" : "p.p.",
+        "estado" : "calculado",
+        "motivo" : "meia unidade da última casa impressa",
+        "origem" : null
+      },
+      "causas" : [ ],
+      "observacao" : "As duas fontes têm datas diferentes (30/09/2026 e 30/10/2026): os dois números são mostrados, cada um com a sua data."
+    }, {
+      "tipo" : "equivalencia",
+      "investida" : {
+        "chave" : "aegea",
+        "nome" : "Aegea Saneamento e Participações",
+        "cnpj" : "08827501000158"
+      },
+      "comparacao" : "nota-x-cvm",
+      "estado" : "divergente-com-causa-declarada",
+      "etapas" : [ {
+        "ordem" : 1,
+        "descricao" : "Resultado de participação societária na nota explicativa (acumulado)",
+        "data" : "2026-09-30",
+        "valor" : {
+          "valor" : 190,
+          "unidade" : "R$ milhões",
+          "estado" : "informado",
+          "motivo" : null,
+          "origem" : {
+            "arquivo" : "162174_007617_paginas.pdf",
+            "linha" : null,
+            "pagina" : 60,
+            "versao" : 1,
+            "documento" : "162174",
+            "entregaEm" : "2026-11-09",
+            "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+            "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+            "rotulo" : "CVM, nota explicativa (transcrição conferida)"
+          }
+        }
+      }, {
+        "ordem" : 2,
+        "descricao" : "Lucro da investida atribuído aos controladores (CSV da CVM, acumulado)",
+        "data" : "2026-09-30",
+        "valor" : {
+          "valor" : -520.853,
+          "unidade" : "R$ milhões",
+          "estado" : "informado",
+          "motivo" : null,
+          "origem" : {
+            "arquivo" : "itr_cia_aberta_2026.zip/itr_cia_aberta_DRE_con_2026.csv",
+            "linha" : 24,
+            "pagina" : null,
+            "versao" : 1,
+            "documento" : "161978",
+            "entregaEm" : "2026-11-04",
+            "sha256" : "45d950b03cf46af8057a6060b9856423ffdfc40cdbc06fa8ab88683b20bd5771",
+            "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=161978",
+            "rotulo" : "CVM, ITR consolidado"
+          }
+        }
+      }, {
+        "ordem" : 3,
+        "descricao" : "Participação direta na nota explicativa",
+        "data" : "2026-09-30",
+        "valor" : {
+          "valor" : 13.98,
+          "unidade" : "%",
+          "estado" : "informado",
+          "motivo" : null,
+          "origem" : {
+            "arquivo" : "162174_007617_paginas.pdf",
+            "linha" : null,
+            "pagina" : 62,
+            "versao" : 1,
+            "documento" : "162174",
+            "entregaEm" : "2026-11-09",
+            "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+            "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+            "rotulo" : "CVM, nota explicativa"
+          }
+        }
+      }, {
+        "ordem" : 4,
+        "descricao" : "Lucro × participação",
+        "data" : "2026-09-30",
+        "valor" : {
+          "valor" : -72.82,
+          "unidade" : "R$ milhões",
+          "estado" : "calculado",
+          "motivo" : "lucro da investida × participação ÷ 100",
+          "origem" : null
+        }
+      }, {
+        "ordem" : 5,
+        "descricao" : "Diferença",
+        "data" : "2026-09-30",
+        "valor" : {
+          "valor" : 262.82,
+          "unidade" : "R$ milhões",
+          "estado" : "calculado",
+          "motivo" : "nota − lucro × participação",
+          "origem" : null
+        }
+      } ],
+      "diferenca" : {
+        "valor" : 262.82,
+        "unidade" : "R$ milhões",
+        "estado" : "calculado",
+        "motivo" : "nota − lucro × participação",
+        "origem" : null
+      },
+      "tolerancia" : {
+        "valor" : 0.53,
+        "unidade" : "R$ milhões",
+        "estado" : "calculado",
+        "motivo" : "R$ 0,5 mi (arredondamento da nota) + |lucro| × 0,005 p.p. (segunda casa do %)",
+        "origem" : null
+      },
+      "causas" : [ {
+        "texto" : "possuem características específicas previstas no acordo de acionistas e, desta forma, a equivalência patrimonial não reflete o percentual de participação total em relação a sua remuneração.",
+        "origem" : {
+          "arquivo" : "162174_007617_paginas.pdf",
+          "linha" : null,
+          "pagina" : 63,
+          "versao" : 1,
+          "documento" : "162174",
+          "entregaEm" : "2026-11-09",
+          "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+          "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+          "rotulo" : "CVM, nota explicativa"
+        }
+      }, {
+        "texto" : "Nos nove meses de 2026 houve efeito positivo de R$ 275 milhões na equivalência patrimonial da Aegea como reflexo da capitalização ocorrida por Itaúsa e GIC.",
+        "origem" : {
+          "arquivo" : "162174_007617_paginas.pdf",
+          "linha" : null,
+          "pagina" : 40,
+          "versao" : 1,
+          "documento" : "162174",
+          "entregaEm" : "2026-11-09",
+          "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+          "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+          "rotulo" : "gerencial, RI"
+        }
+      } ],
+      "observacao" : "O cálculo aplica a participação de 30/09/2026 ao período todo; se a participação mudou no período, o produto não é o que a holding reconheceu mês a mês."
+    } ],
+    "verificacoes" : [ {
+      "regra" : "fre-sociedades",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "11 sociedades no FRE da Itaúsa; o catálogo tem 11"
+    }, {
+      "regra" : "ancora-p60",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 60 do PDF traz \"12.2. Movimentação dos investimentos\""
+    }, {
+      "regra" : "ancora-p63",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 63 do PDF traz \"12.3. Reconciliação dos investimentos\""
+    }, {
+      "regra" : "ancora-p31",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 31 do PDF traz \"Valor de Mercado do Portfólio\""
+    }, {
+      "regra" : "tabela-12.2-sem-camada-de-texto",
+      "gravidade" : "informativa",
+      "aprovada" : true,
+      "detalhe" : "a tabela da página 60 é desenho vetorial, sem números no texto: entra pela transcrição conferida"
+    }, {
+      "regra" : "trecho-nota-aegea-percentual",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 62: /participação da ITAÚSA no Capital social total da Aegea de ([\\d,]+)% para ([\\d,]+)%/"
+    }, {
+      "regra" : "trecho-nota-alpargatas-percentual",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 62: /passando a ITAÚSA a deter uma participação total de ([\\d,]+)%/"
+    }, {
+      "regra" : "trecho-nota-itau-percentual-total",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 65: /totalizando ([\\d,]+)% \\(([\\d,]+)% em 31 de dezembro de 2025\\) de participação no capital social/"
+    }, {
+      "regra" : "trecho-ri-aegea-percentual",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 22: /participação no capital total da investida de ([\\d,]+)% para ([\\d,]+)%/"
+    }, {
+      "regra" : "trecho-ri-proventos-recebidos",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 29: /recebimento de proventos das investidas \\(\\+R\\$ ([\\d.]+) milhões\\)/"
+    }, {
+      "regra" : "trecho-ri-proventos-pagos",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 29: /pagamento de proventos aos acionistas \\(-R\\$ ([\\d.]+) milhões\\)/"
+    }, {
+      "regra" : "trecho-ri-valor-liquido-2026-09-30",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 22: /Valor de Mercado do Portfólio \\(NAV\\) ?4? ([\\d.]{5,})/"
+    }, {
+      "regra" : "trecho-ri-valor-mercado-itausa-2026-09-30",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 22: /Valor de Mercado da Itaúsa (?:3 )?([\\d.]{5,})/"
+    }, {
+      "regra" : "trecho-ri-aegea-ordinarias",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 31: /totalizando R\\$ ([\\d.]+) milhões\\)/"
+    }, {
+      "regra" : "trecho-ri-aegea-preferenciais",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 31: /\\(R\\$ ([\\d.]+) milhões\\), para Copa/"
+    }, {
+      "regra" : "trecho-nota-itau-valor-mercado-total",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 61: /corresponde a R\\$ ?([\\d.]+) \\(R\\$ ?[\\d.]+ em 31 de dezembro de 2025\\)/"
+    }, {
+      "regra" : "trecho-desconto-publicado-2026-09-30",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "página 22 traz o desconto de holding de 17,9%"
+    }, {
+      "regra" : "colunas-fecham",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "10 investidas: saldo em 31/12/2025 + movimentos = saldo em 30/09/2026"
+    }, {
+      "regra" : "total-por-linha",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "9 linhas: soma das investidas = coluna Total"
+    }, {
+      "regra" : "soma-contra-3.04.06",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "soma das 8 investidas na nota = 15039; conta 3.04.06 = 15039 (R$ milhões); diferença 0, tolerância 4.0"
+    }, {
+      "regra" : "reconciliacao-percentual",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "8 investidas: PL × % = participação, dentro do arredondamento impresso"
+    }, {
+      "regra" : "reconciliacao-componentes",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "8 investidas: participação + ajustes = saldo contábil"
+    }, {
+      "regra" : "reconciliacao-contra-movimentacao",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "8 investidas: saldo contábil da 12.3 = saldo final da 12.2"
+    }, {
+      "regra" : "alpargatas-texto-contra-tabela",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "texto da nota 12.2.3 (30.61%) × tabela 12.3 (30.61%)"
+    }, {
+      "regra" : "causa-participacao-aegea-p62",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "trecho da causa encontrado na página 62"
+    }, {
+      "regra" : "causa-participacao-aegea-p62",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "trecho da causa encontrado na página 62"
+    }, {
+      "regra" : "causa-equivalencia-motiva-p61",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "trecho da causa encontrado na página 61"
+    }, {
+      "regra" : "causa-equivalencia-aegea-p63",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "trecho da causa encontrado na página 63"
+    }, {
+      "regra" : "causa-equivalencia-aegea-p40",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "trecho da causa encontrado na página 40"
+    }, {
+      "regra" : "causa-metodo-nts-p40",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "trecho da causa encontrado na página 40"
+    }, {
+      "regra" : "soma-das-partes-2026-09-30",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "soma das linhas = 199225; valor líquido publicado = 199225"
+    }, {
+      "regra" : "soma-das-partes-2026-10-30",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "soma das linhas = 174734; valor líquido publicado = 174734"
+    }, {
+      "regra" : "quadro-valor-liquido-contra-texto-p22",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "quadro 199225 × documento 199225"
+    }, {
+      "regra" : "quadro-valor-itausa-contra-texto-p22",
+      "gravidade" : "bloqueante",
+      "aprovada" : true,
+      "detalhe" : "quadro 163627 × documento 163627"
+    }, {
+      "regra" : "quadro-itau-contra-nota-p61",
+      "gravidade" : "informativa",
+      "aprovada" : true,
+      "detalhe" : "quadro 183118 × documento 183118"
+    }, {
+      "regra" : "quadro-motiva-contra-nota-p60",
+      "gravidade" : "informativa",
+      "aprovada" : true,
+      "detalhe" : "quadro 3495 × documento 3495"
+    }, {
+      "regra" : "quadro-alpargatas-contra-nota-p60",
+      "gravidade" : "informativa",
+      "aprovada" : true,
+      "detalhe" : "quadro 2949 × documento 2949"
+    }, {
+      "regra" : "quadro-dexco-contra-nota-p60",
+      "gravidade" : "informativa",
+      "aprovada" : true,
+      "detalhe" : "quadro 1991 × documento 1991"
+    }, {
+      "regra" : "quadro-copa-contra-saldo-contabil-p60",
+      "gravidade" : "informativa",
+      "aprovada" : true,
+      "detalhe" : "quadro 1993 × documento 1993"
+    }, {
+      "regra" : "quadro-aegea-contra-texto-p31",
+      "gravidade" : "informativa",
+      "aprovada" : true,
+      "detalhe" : "quadro 6233 × documento 6233"
+    } ],
+    "avisos" : [ "A diferença é mostrada, não corrigida; a causa só aparece quando um documento a declara, com o trecho e a página.", "Números com rótulo \"gerencial, RI\" são do relatório da holding, não das demonstrações contábeis.", "Resultado da investida, equivalência, provento e valor justo são medidas diferentes e nunca se somam." ]
+  },
+  "/api/holdings/08827501000158/soma-das-partes?data=2026-10-30" : {
+    "holding" : {
+      "cnpj" : "61532644000115",
+      "nome" : "Itaúsa S.A."
+    },
+    "papel" : "investida",
+    "investida" : {
+      "chave" : "aegea",
+      "nome" : "Aegea Saneamento e Participações",
+      "cnpj" : "08827501000158"
+    },
+    "data" : "2026-10-30",
+    "datasDisponiveis" : [ "2026-09-30", "2026-10-30" ],
+    "rotulo" : "gerencial, RI",
+    "entradas" : [ {
+      "ordem" : 2,
+      "tipo" : "investida",
+      "investida" : {
+        "chave" : "aegea",
+        "nome" : "Aegea Saneamento e Participações",
+        "cnpj" : "08827501000158"
+      },
+      "rotulo" : "Aegea",
+      "metodo" : "ordinárias estimadas pelo aumento de capital de 2026 (R$ 5.411 mi) e preferenciais pelo valor contábil de setembro (R$ 822 mi)",
+      "dataBase" : "2026-09-30",
+      "participacao" : {
+        "valor" : 14.0,
+        "unidade" : "%",
+        "estado" : "informado",
+        "motivo" : null,
+        "origem" : {
+          "arquivo" : null,
+          "linha" : null,
+          "pagina" : null,
+          "versao" : null,
+          "documento" : "Valor do portfólio e desconto (quadro mensal do RI)",
+          "entregaEm" : null,
+          "sha256" : null,
+          "url" : "https://ri.itausa.com.br/informacoes-financeiras/valor-do-portfolio-e-desconto/",
+          "rotulo" : "gerencial, RI"
+        }
+      },
+      "valor" : {
+        "valor" : 6233,
+        "unidade" : "R$ milhões",
+        "estado" : "informado",
+        "motivo" : null,
+        "origem" : {
+          "arquivo" : null,
+          "linha" : null,
+          "pagina" : null,
+          "versao" : null,
+          "documento" : "Valor do portfólio e desconto (quadro mensal do RI)",
+          "entregaEm" : null,
+          "sha256" : null,
+          "url" : "https://ri.itausa.com.br/informacoes-financeiras/valor-do-portfolio-e-desconto/",
+          "rotulo" : "gerencial, RI"
+        }
+      },
+      "nota" : "valor estimado pela Itaúsa, não é cotação"
+    } ],
+    "pesoNoValorLiquido" : {
+      "valor" : 3.57,
+      "unidade" : "%",
+      "estado" : "calculado",
+      "motivo" : "valor da linha ÷ valor líquido calculado × 100",
+      "origem" : null
+    },
+    "valorLiquido" : {
+      "valor" : 174734,
+      "unidade" : "R$ milhões",
+      "estado" : "calculado",
+      "motivo" : "soma das investidas e dos demais ativos e passivos",
+      "origem" : null
+    },
+    "valorLiquidoPublicado" : {
+      "ordem" : 9,
+      "tipo" : "valor-liquido-publicado",
+      "investida" : null,
+      "rotulo" : "Valor líquido do portfólio",
+      "metodo" : "publicado",
+      "dataBase" : "2026-10-30",
+      "participacao" : {
+        "valor" : null,
+        "unidade" : "%",
+        "estado" : "nao-se-aplica",
+        "motivo" : "linha sem participação",
+        "origem" : null
+      },
+      "valor" : {
+        "valor" : 174734,
+        "unidade" : "R$ milhões",
+        "estado" : "informado",
+        "motivo" : null,
+        "origem" : {
+          "arquivo" : null,
+          "linha" : null,
+          "pagina" : null,
+          "versao" : null,
+          "documento" : "Valor do portfólio e desconto (quadro mensal do RI)",
+          "entregaEm" : null,
+          "sha256" : null,
+          "url" : "https://ri.itausa.com.br/informacoes-financeiras/valor-do-portfolio-e-desconto/",
+          "rotulo" : "gerencial, RI"
+        }
+      },
+      "nota" : null
+    },
+    "valorLiquidoConfere" : true,
+    "valorMercadoHolding" : {
+      "ordem" : 10,
+      "tipo" : "valor-mercado-holding",
+      "investida" : null,
+      "rotulo" : "Valor de mercado da Itaúsa",
+      "metodo" : "cotação de 30/10",
+      "dataBase" : "2026-10-30",
+      "participacao" : {
+        "valor" : null,
+        "unidade" : "%",
+        "estado" : "nao-se-aplica",
+        "motivo" : "linha sem participação",
+        "origem" : null
+      },
+      "valor" : {
+        "valor" : 139532,
+        "unidade" : "R$ milhões",
+        "estado" : "informado",
+        "motivo" : null,
+        "origem" : {
+          "arquivo" : null,
+          "linha" : null,
+          "pagina" : null,
+          "versao" : null,
+          "documento" : "Valor do portfólio e desconto (quadro mensal do RI)",
+          "entregaEm" : null,
+          "sha256" : null,
+          "url" : "https://ri.itausa.com.br/informacoes-financeiras/valor-do-portfolio-e-desconto/",
+          "rotulo" : "gerencial, RI"
+        }
+      },
+      "nota" : null
+    },
+    "desconto" : {
+      "valor" : 20.15,
+      "unidade" : "%",
+      "estado" : "calculado",
+      "motivo" : "(1 − valor de mercado da holding ÷ valor líquido calculado) × 100",
+      "origem" : null
+    },
+    "descontoPublicado" : {
+      "ordem" : 11,
+      "tipo" : "desconto-publicado",
+      "investida" : null,
+      "rotulo" : "Diferença percentual de preço",
+      "metodo" : "publicado",
+      "dataBase" : "2026-10-30",
+      "participacao" : {
+        "valor" : null,
+        "unidade" : "%",
+        "estado" : "nao-se-aplica",
+        "motivo" : "linha sem participação",
+        "origem" : null
+      },
+      "valor" : {
+        "valor" : -20.1,
+        "unidade" : "%",
+        "estado" : "informado",
+        "motivo" : null,
+        "origem" : {
+          "arquivo" : null,
+          "linha" : null,
+          "pagina" : null,
+          "versao" : null,
+          "documento" : "Valor do portfólio e desconto (quadro mensal do RI)",
+          "entregaEm" : null,
+          "sha256" : null,
+          "url" : "https://ri.itausa.com.br/informacoes-financeiras/valor-do-portfolio-e-desconto/",
+          "rotulo" : "gerencial, RI"
+        }
+      },
+      "nota" : "a fonte imprime −20,1% como diferença de preço, e aqui o desconto é positivo por convenção"
+    },
+    "diferencaDescontoPublicado" : {
+      "valor" : 0.05,
+      "unidade" : "p.p.",
+      "estado" : "calculado",
+      "motivo" : "desconto calculado − |desconto publicado| (a fonte pode imprimir o desconto como diferença negativa de preço)",
+      "origem" : null
+    },
+    "rotuloSensibilidade" : "cálculo, não projeção",
+    "sensibilidade" : [ {
+      "investida" : {
+        "chave" : "aegea",
+        "nome" : "Aegea Saneamento e Participações",
+        "cnpj" : "08827501000158"
+      },
+      "rotulo" : "Aegea",
+      "variacao" : {
+        "valor" : -10,
+        "unidade" : "%",
+        "estado" : "calculado",
+        "motivo" : "variação hipotética só desta linha; não é projeção",
+        "origem" : null
+      },
+      "efeito" : {
+        "valor" : -623.3,
+        "unidade" : "R$ milhões",
+        "estado" : "calculado",
+        "motivo" : "valor da linha × variação ÷ 100",
+        "origem" : null
+      },
+      "efeitoPercentual" : {
+        "valor" : -0.36,
+        "unidade" : "%",
+        "estado" : "calculado",
+        "motivo" : "efeito ÷ valor líquido calculado × 100",
+        "origem" : null
+      }
+    } ],
+    "datasBase" : [ "2026-09-30", "2026-10-30" ],
+    "avisos" : [ "Só o que a holding publica, rótulo \"gerencial, RI\". Sem preço da B3: o valor de mercado vem do quadro publicado, com a data.", "Fotografia híbrida declarada pela holding: as linhas têm datas-base diferentes (30/09/2026, 30/10/2026). O desconto usa só linhas do mesmo quadro.", "Sensibilidade: cálculo, não projeção; mostra o efeito de uma variação hipotética de uma linha só." ]
+  },
+  "/api/holdings/08827501000158/soma-das-partes?data=2026-09-30" : {
+    "holding" : {
+      "cnpj" : "61532644000115",
+      "nome" : "Itaúsa S.A."
+    },
+    "papel" : "investida",
+    "investida" : {
+      "chave" : "aegea",
+      "nome" : "Aegea Saneamento e Participações",
+      "cnpj" : "08827501000158"
+    },
+    "data" : "2026-09-30",
+    "datasDisponiveis" : [ "2026-09-30", "2026-10-30" ],
+    "rotulo" : "gerencial, RI",
+    "entradas" : [ {
+      "ordem" : 2,
+      "tipo" : "investida",
+      "investida" : {
+        "chave" : "aegea",
+        "nome" : "Aegea Saneamento e Participações",
+        "cnpj" : "08827501000158"
+      },
+      "rotulo" : "Aegea",
+      "metodo" : "ordinárias pelo preço de R$ 55,29 por ação dos aumentos de capital de 2026 (R$ 5.411 mi) e preferenciais pelo valor contábil (R$ 822 mi)",
+      "dataBase" : "2026-09-30",
+      "participacao" : {
+        "valor" : null,
+        "unidade" : "%",
+        "estado" : "nao-localizado",
+        "motivo" : "o quadro não traz a participação nesta linha",
+        "origem" : null
+      },
+      "valor" : {
+        "valor" : 6233,
+        "unidade" : "R$ milhões",
+        "estado" : "informado",
+        "motivo" : null,
+        "origem" : {
+          "arquivo" : "162174_007617_paginas.pdf",
+          "linha" : null,
+          "pagina" : 31,
+          "versao" : 1,
+          "documento" : "162174",
+          "entregaEm" : "2026-11-09",
+          "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+          "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+          "rotulo" : "gerencial, RI"
+        }
+      },
+      "nota" : "valor estimado pela Itaúsa, não é cotação"
+    } ],
+    "pesoNoValorLiquido" : {
+      "valor" : 3.13,
+      "unidade" : "%",
+      "estado" : "calculado",
+      "motivo" : "valor da linha ÷ valor líquido calculado × 100",
+      "origem" : null
+    },
+    "valorLiquido" : {
+      "valor" : 199225,
+      "unidade" : "R$ milhões",
+      "estado" : "calculado",
+      "motivo" : "soma das investidas e dos demais ativos e passivos",
+      "origem" : null
+    },
+    "valorLiquidoPublicado" : {
+      "ordem" : 9,
+      "tipo" : "valor-liquido-publicado",
+      "investida" : null,
+      "rotulo" : "Valor de mercado do portfólio (NAV)",
+      "metodo" : "publicado",
+      "dataBase" : "2026-09-30",
+      "participacao" : {
+        "valor" : null,
+        "unidade" : "%",
+        "estado" : "nao-se-aplica",
+        "motivo" : "linha sem participação",
+        "origem" : null
+      },
+      "valor" : {
+        "valor" : 199225,
+        "unidade" : "R$ milhões",
+        "estado" : "informado",
+        "motivo" : null,
+        "origem" : {
+          "arquivo" : "162174_007617_paginas.pdf",
+          "linha" : null,
+          "pagina" : 22,
+          "versao" : 1,
+          "documento" : "162174",
+          "entregaEm" : "2026-11-09",
+          "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+          "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+          "rotulo" : "gerencial, RI"
+        }
+      },
+      "nota" : null
+    },
+    "valorLiquidoConfere" : true,
+    "valorMercadoHolding" : {
+      "ordem" : 10,
+      "tipo" : "valor-mercado-holding",
+      "investida" : null,
+      "rotulo" : "Valor de mercado da Itaúsa",
+      "metodo" : "cotação de fechamento da ITSA4",
+      "dataBase" : "2026-09-30",
+      "participacao" : {
+        "valor" : null,
+        "unidade" : "%",
+        "estado" : "nao-se-aplica",
+        "motivo" : "linha sem participação",
+        "origem" : null
+      },
+      "valor" : {
+        "valor" : 163627,
+        "unidade" : "R$ milhões",
+        "estado" : "informado",
+        "motivo" : null,
+        "origem" : {
+          "arquivo" : "162174_007617_paginas.pdf",
+          "linha" : null,
+          "pagina" : 22,
+          "versao" : 1,
+          "documento" : "162174",
+          "entregaEm" : "2026-11-09",
+          "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+          "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+          "rotulo" : "gerencial, RI"
+        }
+      },
+      "nota" : null
+    },
+    "desconto" : {
+      "valor" : 17.87,
+      "unidade" : "%",
+      "estado" : "calculado",
+      "motivo" : "(1 − valor de mercado da holding ÷ valor líquido calculado) × 100",
+      "origem" : null
+    },
+    "descontoPublicado" : {
+      "ordem" : 11,
+      "tipo" : "desconto-publicado",
+      "investida" : null,
+      "rotulo" : "Desconto de holding",
+      "metodo" : "publicado",
+      "dataBase" : "2026-09-30",
+      "participacao" : {
+        "valor" : null,
+        "unidade" : "%",
+        "estado" : "nao-se-aplica",
+        "motivo" : "linha sem participação",
+        "origem" : null
+      },
+      "valor" : {
+        "valor" : 17.9,
+        "unidade" : "%",
+        "estado" : "informado",
+        "motivo" : null,
+        "origem" : {
+          "arquivo" : "162174_007617_paginas.pdf",
+          "linha" : null,
+          "pagina" : 22,
+          "versao" : 1,
+          "documento" : "162174",
+          "entregaEm" : "2026-11-09",
+          "sha256" : "0d2988fa0dff590ea75b35a2e692badce73cebb4d1f56063c782e804b1098949",
+          "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=162174",
+          "rotulo" : "gerencial, RI"
+        }
+      },
+      "nota" : "percentual com uma casa, como impresso"
+    },
+    "diferencaDescontoPublicado" : {
+      "valor" : -0.03,
+      "unidade" : "p.p.",
+      "estado" : "calculado",
+      "motivo" : "desconto calculado − |desconto publicado| (a fonte pode imprimir o desconto como diferença negativa de preço)",
+      "origem" : null
+    },
+    "rotuloSensibilidade" : "cálculo, não projeção",
+    "sensibilidade" : [ {
+      "investida" : {
+        "chave" : "aegea",
+        "nome" : "Aegea Saneamento e Participações",
+        "cnpj" : "08827501000158"
+      },
+      "rotulo" : "Aegea",
+      "variacao" : {
+        "valor" : -10,
+        "unidade" : "%",
+        "estado" : "calculado",
+        "motivo" : "variação hipotética só desta linha; não é projeção",
+        "origem" : null
+      },
+      "efeito" : {
+        "valor" : -623.3,
+        "unidade" : "R$ milhões",
+        "estado" : "calculado",
+        "motivo" : "valor da linha × variação ÷ 100",
+        "origem" : null
+      },
+      "efeitoPercentual" : {
+        "valor" : -0.31,
+        "unidade" : "%",
+        "estado" : "calculado",
+        "motivo" : "efeito ÷ valor líquido calculado × 100",
+        "origem" : null
+      }
+    } ],
+    "datasBase" : [ "2026-09-30" ],
+    "avisos" : [ "Só o que a holding publica, rótulo \"gerencial, RI\". Sem preço da B3: o valor de mercado vem do quadro publicado, com a data.", "Sensibilidade: cálculo, não projeção; mostra o efeito de uma variação hipotética de uma linha só." ]
+  }
+}

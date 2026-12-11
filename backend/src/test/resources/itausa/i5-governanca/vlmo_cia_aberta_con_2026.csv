@@ -1,0 +1,613 @@
+CNPJ_Companhia;Nome_Companhia;Data_Referencia;Versao;Tipo_Empresa;Empresa;Tipo_Cargo;Tipo_Movimentacao;Descricao_Movimentacao;Tipo_Operacao;Tipo_Ativo;Caracteristica_Valor_Mobiliario;Intermediario;Data_Movimentacao;Quantidade;Preco_Unitario;Volume
+07.857.093/0001-14;AURA MINERALS INC;2026-01-01;1;Companhia;AURA MINERALS INC.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;239034660;;
+07.857.093/0001-14;AURA MINERALS INC;2026-01-01;1;Companhia;AURA MINERALS INC.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;12624138;;
+07.857.093/0001-14;AURA MINERALS INC;2026-01-01;1;Companhia;AURA MINERALS INC.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;BDR Patrocinados;;;;3654;;
+07.857.093/0001-14;AURA MINERALS INC;2026-01-01;1;Companhia;AURA MINERALS INC.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;8266620;;
+07.857.093/0001-14;AURA MINERALS INC;2026-01-01;1;Companhia;AURA MINERALS INC.;Diretor ou Vinculado;Saldo Inicial;;Crédito;BDR Patrocinados;;;;0;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1317119832;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;750905;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;128;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25377865;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;68835786;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Outras Entradas;Transferência por incorporação de ativos;Crédito;Ações;ON;Itaú Corretora;2026-01-27;15188050;13.9800008467;212328951.8597219350
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Outras Entradas;CONFERÊNCIA DE AÇÕES PARA INTEGRALIZAÇÃO DE CAPITAL SOCIAL DE COMPANHIA;Crédito;Ações;PN;Itaú Corretora;2026-01-26;7005806;10.6223075546;74417825.9998620076
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Outras Entradas;Transferência de bonificação;Crédito;Ações;PN;Itaú Corretora;2026-01-26;140116;0.0000000000;0.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Outras Saídas;Transferência por incorporação de ativos;Débito;Ações;ON;Itaú Corretora;2026-01-27;15188050;13.9800008467;212328951.8597219350
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Outras Saídas;Conferência de ações para integralização de capital social de Companhia;Débito;Ações;PN;Itaú Corretora;2026-01-26;7005806;10.6223075546;74417825.9998620076
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Outras Saídas;Transferência de bonificação;Débito;Ações;PN;Itaú Corretora;2026-01-26;140116;0.0000000000;0.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;2993170;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1472;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2719199;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24963736;;
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;ON;Itaú Corretora;2026-01-14;801;36.6120224719;29326.2299999919
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-01-14;16150;39.5600000000;638894.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Outras Entradas;Transferência por incorporação de ativos;Crédito;Ações;PN;Itaú Corretora;2026-01-27;1030000;45.3200000000;46679600.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-01-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Outras Saídas;TRANSFERÊNCIA POR INCORPORAÇÃO DE ATIVOS;Débito;Ações;PN;Itaú Corretora;2026-01-27;1030000;45.3200000000;46679600.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1317119832;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-02-24;1500000;14.8451636667;22267745.5000500000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-02-25;1897000;14.6197999473;27733760.5000281000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-02-24;1500000;14.8451636667;22267745.5000500000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-02-25;1897000;14.6197999473;27733760.5000281000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-02-12;47000;14.7031702128;691049.0000016000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-02-23;350000;14.7821914286;5173767.0000100000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;750905;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-02-10;34355;14.6658693058;503845.9400007590
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-02-11;20000;14.8600000000;297200.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-02-10;20000;14.7000000000;294000.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú corretora;2026-02-11;31000;15.0000000000;465000.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;128;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25377865;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;68835786;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-02-13;200000;14.4897793000;2897955.8600000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-02-18;400000;14.5285734750;5811429.3900000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-02-19;200000;14.8094556000;2961891.1200000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-02-20;200000;14.9358668500;2987173.3700000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;2993170;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Outras Entradas;Plano para Outorga de Ações e/ou Plano para Outorga de Opções de Ações;Crédito;Ações;PN;Itaú Corretora;2026-02-27;311594;45.3000000000;14115208.2000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Outras Entradas;Plano para Outorga de Ações e/ou Plano para Outorga de Opções de Ações;Crédito;Ações;PN;Itaú Corretora;2026-02-27;129896;45.3000000000;5884288.8000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1472;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2720000;;
+61.532.644/0001-15;ITAUSA S.A.;2026-02-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24979886;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1309928832;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;645550;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-03-26;20000;13.4700000000;269400.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Companhia;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;128;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25377865;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;69835786;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-03-27;1500;13.2500000000;19875.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;3434660;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1472;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2720000;;
+61.532.644/0001-15;ITAUSA S.A.;2026-03-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24979886;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1309928832;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-04-08;350000;14.4805485714;5068191.9999900000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-04-17;350000;14.8360428571;5192614.9999850000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;665550;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-04-06;25000;13.8900000000;347250.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-04-09;15000;14.5400000000;218100.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-04-02;19600;13.8900000000;272244.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-04-02;21733;13.9199696314;302522.6999992162
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Outras Entradas;Ações recebidas de Plano de Remuneração;Crédito;Ações;PN;Itaú Corretora;2026-04-22;224811;14.4800000000;3255263.2800000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Outras Entradas;Ações recebidas de Plano de Remuneração;Crédito;Ações;PN;Itaú Corretora;2026-04-15;69018;14.4800000000;999380.6400000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Outras Entradas;Ações recebidas de Plano de Remuneração;Crédito;Ações;PN;Itaú Corretora;2026-04-15;76373;14.4800000000;1105881.0400000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;128;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Desligamento/saída;;Débito;Ações;PN;;2026-04-30;128;0.0000000000;0.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25377865;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;69837286;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-04-15;1471;14.9500000000;21991.4500000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-04-08;1400;14.4800000000;20272.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-04-01;1600;14.2393750000;22783.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;3434660;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1472;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho Fiscal ou Vinculado;Desligamento/saída;;Débito;Ações;PN;;2026-04-30;1472;0.0000000000;0.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2720000;;
+61.532.644/0001-15;ITAUSA S.A.;2026-04-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24979886;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Companhia;ITAÚSA S.A.;;Saldo Inicial;;Crédito;Ações;ON;;;0;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Companhia;ITAÚSA S.A.;;Saldo Inicial;;Crédito;Ações;PN;;;0;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1309228832;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1117085;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25377865;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;69841757;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Desligamento/saída;;Débito;Ações;PN;;2026-05-11;3287;0.0000000000;0.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;;Saldo Inicial;;Crédito;Ações;PN;;;0;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;3434660;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Outras Entradas;Plano para Outorga de Ações e/ou Plano para Outorga de Opções de Ações;Crédito;Ações;PN;Itaú Corretora;2026-05-08;10169;44.8800000000;456384.7200000000
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Outras Entradas;Plano para Outorga de Ações e/ou Plano para Outorga de Opções de Ações;Crédito;Ações;PN;Itaú Corretora;2026-05-08;36766;44.8800000000;1650058.0800000000
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Outras Entradas;Plano para Outorga de Ações e/ou Plano para Outorga de Opções de Ações;Crédito;Ações;PN;Itaú Corretora;2026-05-08;23468;44.8800000000;1053243.8400000000
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Outras Entradas;Plano para Outorga de Ações e/ou Plano para Outorga de Opções de Ações;Crédito;Ações;PN;Itaú Corretora;2026-05-08;10169;44.8800000000;456384.7200000000
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2720000;;
+61.532.644/0001-15;ITAUSA S.A.;2026-05-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24979886;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1309228832;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-06-09;39600;12.6153535354;499568.0000018400
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-06-22;38500;12.9843116883;499895.9999995500
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1117085;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Outras Entradas;AÇÕES RECEBIDAS DE PLANO DE REMUNERAÇÃO;Crédito;Ações;PN;Itaú Corretora;2026-06-10;121265;12.7600000000;1547341.4000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Outras Entradas;AÇÕES RECEBIDAS DE PLANO DE REMUNERAÇÃO;Crédito;Ações;PN;Itaú Corretora;2026-06-10;35439;12.7600000000;452201.6400000000
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Outras Entradas;AÇÕES RECEBIDAS DE PLANO DE REMUNERAÇÃO;Crédito;Ações;PN;Itaú Corretora;2026-06-10;42435;12.7600000000;541470.6000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-06-16;10000;12.8000000000;128000.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-06-17;35000;13.0200000000;455700.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25377865;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;69838470;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;3515232;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2720000;;
+61.532.644/0001-15;ITAUSA S.A.;2026-06-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24979886;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1309306932;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1271224;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25377865;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;69838470;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;3515232;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2720000;;
+61.532.644/0001-15;ITAUSA S.A.;2026-07-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24979886;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1309306932;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-08-14;40600;12.3100000000;499786.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1271224;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-08-18;56076;12.3500271061;692540.1200016636
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-08-31;1500;13.1000000000;19650.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25377865;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;69838470;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-08-24;300000;12.6785866667;3803576.0000100000
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;ON;Itaú Corretora;2026-08-13;35202;12.6609323334;445690.1400003468
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-08-13;35001;12.4168003771;434600.4299988771
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-08-19;63291;12.4463977501;787744.9600015791
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;ON;Itaú Corretora;2026-08-19;11950;12.6913104603;151661.1600005850
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;3515232;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2720000;;
+61.532.644/0001-15;ITAUSA S.A.;2026-08-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24979886;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1309347532;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-09-03;54100;13.8467467652;749108.9999973200
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-09-10;35100;14.2300000000;499473.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1213648;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-09-02;50000;13.6136000000;680680.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-09-08;20000;14.3200000000;286400.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-09-14;20000;14.0200000000;280400.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-09-29;20000;14.1600000000;283200.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-09-02;3000;13.6900000000;41070.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-09-18;1200;14.0600000000;16872.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25425017;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;70236762;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;3515232;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2720000;;
+61.532.644/0001-15;ITAUSA S.A.;2026-09-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24979886;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2453270164;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1309436732;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-10-09;37000;16.1537027027;597686.9999999000
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú Corretora;2026-10-15;32100;15.5717757009;499853.9999988900
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-10-09;123800;16.1537479806;1999833.9999982800
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204346;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1099448;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-10-05;30000;16.1742000000;485226.0000000000
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Diretor ou Vinculado;Venda à vista;;Débito;Ações;PN;Itaú Corretora;2026-10-09;3000;16.0553333333;48165.9999999000
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;25425017;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Companhia;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;70236762;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;30797894;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;785;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511672;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;DEXCO S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;744;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;26706077;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;3515232;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;6927;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;4055;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2720000;;
+61.532.644/0001-15;ITAUSA S.A.;2026-10-01;1;Controlada;ITAU UNIBANCO HOLDING S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24979886;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1163688;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;606707913;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-01-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;570272;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1163688;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;606707913;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;;2026-02-24;3397000;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;;2026-02-23;397000;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;570272;;
+97.837.181/0001-47;DEXCO S.A.;2026-02-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Venda à vista;;Débito;Ações;PN;;2026-02-28;54355;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1163688;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Compra à vista;;Crédito;Ações;ON;Itaú;2026-03-31;40000;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;602913913;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;515917;;
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú;2026-03-30;20000;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-03-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;Itaú;2026-03-31;1500;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1203688;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Desdobramento/bonificação;;Crédito;Ações;ON;Itaú;2026-04-30;9929;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Desdobramento/bonificação;;Crédito;Ações;ON;Itaú;2026-04-30;9738;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Desdobramento/bonificação;;Crédito;Ações;ON;Itaú;2026-04-30;2158;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Desdobramento/bonificação;;Crédito;Ações;ON;Itaú;2026-04-30;30192;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Desdobramento/bonificação;;Crédito;Ações;ON;Itaú;2026-04-30;11679;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;602913913;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Venda à vista;;Débito;Ações;PN;;2026-04-30;700000;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;537417;;
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;;2026-04-30;4471;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;;2026-04-06;25000;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Compra à vista;;Crédito;Ações;PN;;2026-04-09;15000;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-04-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Desdobramento/bonificação;;Crédito;Ações;PN;;2026-04-22;224811;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Desligamento/saída;;Débito;Ações;ON;;2026-05-30;0;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1267384;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;602213913;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-05-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;806699;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1267384;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;602213913;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;806699;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1267384;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;602213913;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;806699;;
+97.837.181/0001-47;DEXCO S.A.;2026-06-01;2;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Ações de plano de remuneração;;Crédito;Ações;ON;;2026-06-10;121265;0.0000000000;0.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1049288770;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;13264290;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;517838;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;1082250;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2534768;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;431536;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;1189938;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1023356;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;73415360;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;2072820884;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1204427826;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;65708322;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;24547554;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;34116;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;289430;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;121265;;
+97.837.181/0001-47;DEXCO S.A.;2026-07-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;1613398;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1267384;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;602213913;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;121265;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;806699;;
+97.837.181/0001-47;DEXCO S.A.;2026-08-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Venda à vista;;Débito;Ações;ON;;2026-08-18;56076;12.3500271061;692540.1200016636
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1267384;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;602213913;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;65189;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;806699;;
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Venda à vista;;Débito;Ações;PN;;2026-09-02;50000;13.6136000000;680680.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Venda à vista;;Débito;Ações;PN;;2026-09-08;20000;14.3200000000;286400.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Venda à vista;;Débito;Ações;PN;;2026-09-14;20000;14.0200000000;280400.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-09-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Venda à vista;;Débito;Ações;PN;;2026-09-29;20000;14.1600000000;283200.0000000000
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;524644385;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;6632145;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;258919;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;541125;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Venda à vista;;Débito;Ações;ON;Itau Corretora;2026-10-14;176600;7.5045186863;1325298.0000005800
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Venda à vista;;Débito;Ações;ON;Itau Corretora;2026-10-15;634000;7.5056135647;4758559.0000198000
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Venda à vista;;Débito;Ações;ON;Itau Corretora;2026-10-16;24400;7.5409016393;183997.9999989200
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho de Administração ou Vinculado;Venda à vista;;Débito;Ações;ON;Itau Corretora;2026-10-19;65000;7.6761538462;498950.0000030000
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1267384;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO0810918;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO101318;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO111419;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO121520;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO131621;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO141722;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO161924;;;0;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO182126;;;215768;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Opções de Plano de Remuneração;PO192327;;;594969;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Companhia;DEXCO S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;511678;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Controlada;DEXCO S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;36707680;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;1036410442;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Controladora;ITAÚSA S.A.;Controlador ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;602213913;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;32854161;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Controladora;ITAÚSA S.A.;Conselho de Administração ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;12273777;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Controladora;ITAÚSA S.A.;Diretor ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;17058;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Controladora;ITAÚSA S.A.;Conselho Fiscal ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;144715;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;ON;;;65189;;
+97.837.181/0001-47;DEXCO S.A.;2026-10-01;1;Controladora;ITAÚSA S.A.;Órgão Estatutário ou Vinculado;Saldo Inicial;;Crédito;Ações;PN;;;696699;;
