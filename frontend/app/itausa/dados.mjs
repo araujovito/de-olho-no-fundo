@@ -61,7 +61,7 @@ export const EMPRESAS = [
       r('Lucro recorrente IFRS', 12546, 'Gerencial, divulgado pela Itaúsa · IFRS', fonteItausa(12)),
     ],
     acompanhar: ['Custo de crédito e provisões por carteira', 'Margem com clientes e com mercado', 'Capital, liquidez e proventos efetivamente distribuídos'],
-    separacao: 'Não comparar R$ 12.617 mi em BRGAAP com R$ 12.546 mi em IFRS como se fossem revisão da mesma métrica.',
+    separacao: 'Os R$ 12.617 mi (BRGAAP) e os R$ 12.546 mi (IFRS) são métricas de bases contábeis diferentes, e não revisão uma da outra.',
   },
   {
     id: 'aegea', nome: 'Aegea', setor: 'Saneamento', codigo: 'Capital fechado',
@@ -80,7 +80,7 @@ export const EMPRESAS = [
   {
     id: 'motiva', nome: 'Motiva', setor: 'Concessões de mobilidade', codigo: 'MOTV3',
     participacao: 10.4, valor: 2921, metodo: 'Cotação MOTV3 conforme RI', rep: 78,
-    tese: 'A venda dos aeroportos alterou lucro e dívida. Para avaliar a operação que sobrou, é preciso separar esse negócio do caixa das concessões.',
+    tese: 'A venda dos aeroportos alterou lucro e dívida. O resultado dessa venda não é da operação de concessões que ficou.',
     numeros: [
       r('Lucro contábil atribuível', 3424, 'ITR consolidado', dre(17231, 161880)),
       r('Lucro recorrente da investida', 750, 'Gerencial, divulgado pela Itaúsa', fonteItausa(15)),
@@ -101,12 +101,12 @@ export const EMPRESAS = [
       m('Prazo dos recebíveis', 97, 'dias', '3T26', 'Gerencial, divulgado pela Alpargatas (release) · capital de giro', fonteAlpa(14)),
     ],
     acompanhar: ['Volume, preço e mix no Brasil e no exterior', 'Estoques e conversão de recebíveis em caixa', 'Efeito de câmbio e de maior prazo comercial'],
-    separacao: 'Melhora de margem e recebíveis devem aparecer juntas. O prazo não é perda confirmada.',
+    separacao: 'A melhora de margem veio junto com um prazo de recebíveis maior. O prazo maior não é perda confirmada.',
   },
   {
     id: 'dexco', nome: 'Dexco', setor: 'Madeira e construção', codigo: 'DXCO3',
     participacao: 37.7, valor: 1566, metodo: 'Cotação DXCO3 conforme RI', rep: -10,
-    tese: 'O avanço do EBITDA não evitou prejuízo. A análise precisa distinguir custo financeiro, despesas de fechamento industrial e caixa operacional.',
+    tese: 'O avanço do EBITDA não evitou prejuízo. Custo financeiro, despesas de fechamento industrial e caixa operacional têm pesos diferentes nesse resultado.',
     numeros: [
       r('Prejuízo contábil atribuível', -161.939, 'ITR consolidado', dre(146051, 161991)),
       r('Prejuízo recorrente da investida', -25, 'Gerencial, divulgado pela Itaúsa', fonteItausa(13)),
@@ -114,12 +114,12 @@ export const EMPRESAS = [
       vezes('Dívida líquida / EBITDA ajustado recorrente', 2.36, 'Gerencial, divulgado pela Itaúsa · exclui LD Celulose', fonteItausa(13)),
     ],
     acompanhar: ['Margens por divisão e efeito do ativo biológico', 'Contribuição de LD Celulose em separado', 'Dívida, capital de giro e monetização de ativos'],
-    separacao: 'A alavancagem de 2,36× não inclui LD Celulose. Não usar esse número como se cobrisse todo o grupo.',
+    separacao: 'A alavancagem de 2,36× exclui LD Celulose e não cobre o grupo inteiro.',
   },
   {
     id: 'copa-energia', nome: 'Copa Energia', setor: 'Distribuição de GLP', codigo: 'Capital fechado',
     participacao: 48.9, valor: 1993, metodo: 'Valor contábil do investimento em setembro', rep: 96,
-    tese: 'O trimestre reportado pela Itaúsa traz crescimento no EBITDA e aumento do gasto com vasilhames. A comparação com dados próprios exige separar 2025 de 3T26.',
+    tese: 'O trimestre reportado pela Itaúsa traz crescimento no EBITDA e aumento do gasto com vasilhames. O dado próprio da Copa é o balanço de 2025; o do trimestre vem da Itaúsa.',
     numeros: [
       r('EBITDA recorrente', 356, 'Gerencial, divulgado pela Itaúsa', fonteItausa(16)),
       r('Capex', 202, 'Gerencial, divulgado pela Itaúsa', fonteItausa(16)),
@@ -137,10 +137,10 @@ export const EMPRESAS = [
       r('Receita', 1804.406, 'ITR individual', dre(42159, 162383, true)),
       r('Lucro da companhia', 745.279, 'ITR individual', dre(42255, 162383, true)),
       r('Caixa operacional', 3872.012, 'ITR individual', dfc(35743, 162383, true), '9M26'),
-      r('Dividendos e JCP na tabela da holding', 168, 'Gerencial da Itaúsa · não confundir com DFC', fonteItausa(3)),
+      r('Dividendos e JCP na tabela da holding', 168, 'Gerencial, divulgado pela Itaúsa · medida diferente da DFC', fonteItausa(3)),
       r('Variação de valor justo', 45, 'Marcação sem caixa na Itaúsa', fonteItausa(3)),
     ],
-    acompanhar: ['Contratos, indexadores e sensibilidade ao CDI', 'Expansão da rede e renovação de contratos', 'Separar proventos do valor justo da participação'],
+    acompanhar: ['Contratos, indexadores e sensibilidade ao CDI', 'Expansão da rede e renovação de contratos', 'Proventos e valor justo da participação, em separado'],
     separacao: 'No 3T25, a contribuição de R$ 84 mi somava R$ 193 mi de dividendos/JCP e −R$ 109 mi de valor justo. No 3T26, a ponte é R$ 168 mi + R$ 45 mi.',
   },
 ];
