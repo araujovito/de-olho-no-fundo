@@ -2,6 +2,7 @@
 // JavaScript. O mesmo HTML serve ao visual atual e ao Z (?direcao=z); o Z muda só o CSS (holding.css) e as tabelas,
 // que viram blocos no celular (TabelaDados com blocos).
 import Aviso from '../componentes/Aviso';
+import { ExplicaLista } from '../glossario.mjs';
 import { ROTAS_HOLDING, descreverOrigem, rotuloDoEstado, valorEmTexto } from './holding-dados.mjs';
 
 export const PAGINAS_HOLDING = Object.freeze([
@@ -56,10 +57,18 @@ export function NumComOrigem({ n, casas, comEstado, comum }) {
     {n?.formula && <small className="z-itausa-formula" data-origem="api">{n.formula}</small>}</>;
 }
 
+/**
+ * Siglas e termos da página, explicados no alto, antes da primeira vez em que aparecem (docs/ROTEIRO-leitura.md,
+ * princípio 3): uma frase por termo, com a explicação do glossário no contexto de companhia.
+ */
+export function TermosDaPagina({ termos }) {
+  return <p className="z-itausa-legenda">Siglas e termos desta página. <ExplicaLista termos={termos} contexto="companhia" emFrases /></p>;
+}
+
 /** Aviso neutro quando a API não responde: diz o que falta e não põe número no lugar. */
 export function AvisoDaApi({ modo, oque }) {
   const plural = /^(As|Os) /.test(oque);
-  const texto = modo === 'sem-api' ? `${oque} ${plural ? 'vêm' : 'vem'} da API do projeto, que não está configurada aqui.`
+  const texto = modo === 'sem-api' ? `${oque} ${plural ? 'vêm' : 'vem'} do servidor de dados do projeto, que não está configurado aqui.`
     : modo === 'ausente' ? `${oque} não ${plural ? 'têm' : 'tem'} dado publicado para esta consulta. Nenhum valor foi estimado.`
       : `Não foi possível consultar ${oque.toLowerCase()} agora. Nenhum valor foi estimado.`;
   return <Aviso>{texto}</Aviso>;

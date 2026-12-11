@@ -108,6 +108,57 @@ export const GLOSSARIO = Object.freeze({
     porContexto: { companhia: 'valor que a empresa reserva no balanço para perdas esperadas, como crédito que pode não ser pago' },
     definicao: 'Valor que se separa na contabilidade para uma perda que pode acontecer: no fundo, o que ele pode não receber; numa companhia, perdas esperadas com crédito e outros riscos. É estimativa contábil.',
     explica: ['pode não receber', 'separa na contabilidade', 'perdas esperadas'], variantes: ['provisões'], semCaixa: true },
+  // Siglas e termos das páginas da Itaúsa e das investidas (escopo 'companhias'): o CI só os cobra nas rotas /itausa,
+  // porque nas páginas do fundo eles não aparecem ou têm o próprio tratamento ("p.p." nos gráficos do RURA11).
+  RI: { tipo: 'sigla', escopo: 'companhias', extenso: 'relações com investidores',
+    curta: 'relações com investidores, a área da empresa que publica informações aos acionistas',
+    definicao: 'Relações com investidores: a área da companhia que publica relatórios, apresentações e números gerenciais aos acionistas. O que ela publica não é auditado como as demonstrações.',
+    explica: ['relações com investidores'] },
+  ITR: { tipo: 'sigla', escopo: 'companhias', extenso: 'Informações Trimestrais', curta: 'Informações Trimestrais, o formulário de cada trimestre',
+    definicao: 'Informações Trimestrais: o formulário que a companhia aberta entrega à CVM a cada trimestre, com as demonstrações revisadas pelo auditor.',
+    explica: ['Informações Trimestrais'] },
+  DFC: { tipo: 'sigla', escopo: 'companhias', extenso: 'demonstração dos fluxos de caixa', curta: 'demonstração dos fluxos de caixa',
+    definicao: 'Demonstração dos fluxos de caixa: quanto dinheiro entrou e saiu no período, separado em operação, investimento e financiamento.',
+    explica: ['demonstração dos fluxos de caixa', 'demonstrações dos fluxos de caixa'] },
+  'p.p.': { tipo: 'sigla', escopo: 'companhias', extenso: 'pontos percentuais', curta: 'pontos percentuais',
+    definicao: 'Pontos percentuais: a diferença entre dois percentuais. De 13,27% para 14,0% são 0,73 p.p.',
+    explica: ['pontos percentuais', 'ponto percentual'] },
+  EBITDA: { tipo: 'sigla', escopo: 'companhias', extenso: 'lucro antes de juros, impostos, depreciação e amortização',
+    curta: 'lucro antes de juros, impostos, depreciação e amortização',
+    definicao: 'Lucro antes de juros, impostos, depreciação e amortização. É medida gerencial: cada empresa define o que exclui, e ela não é caixa.',
+    explica: ['antes de juros, impostos'] },
+  JCP: { tipo: 'sigla', escopo: 'companhias', extenso: 'juros sobre capital próprio', curta: 'juros sobre capital próprio, um tipo de provento',
+    definicao: 'Juros sobre capital próprio: provento que a companhia paga ao acionista e deduz como despesa no imposto de renda.',
+    explica: ['juros sobre capital próprio', 'juros sobre o capital próprio'] },
+  capex: { tipo: 'termo', escopo: 'companhias', curta: 'investimento em ativos fixos, como obras e equipamentos',
+    definicao: 'Investimento em ativos fixos, como obras, redes e equipamentos. O número divulgado é gerencial.',
+    explica: ['investimento em ativos fixos', 'investimentos em ativos fixos'], semCaixa: true },
+  BRGAAP: { tipo: 'sigla', escopo: 'companhias', extenso: 'práticas contábeis adotadas no Brasil',
+    curta: 'práticas contábeis adotadas no Brasil (no banco, as do Banco Central)',
+    definicao: 'Práticas contábeis adotadas no Brasil. No Itaú Unibanco, são as regras do Banco Central, diferentes do IFRS.',
+    explica: ['práticas contábeis adotadas no Brasil'] },
+  IFRS: { tipo: 'sigla', escopo: 'companhias', extenso: 'International Financial Reporting Standards', curta: 'padrão contábil internacional',
+    definicao: 'Padrão contábil internacional, usado nas demonstrações consolidadas das companhias abertas.',
+    explica: ['padrão contábil internacional'] },
+  ROE: { tipo: 'sigla', escopo: 'companhias', extenso: 'retorno sobre o patrimônio líquido', curta: 'retorno sobre o patrimônio líquido',
+    definicao: 'Retorno sobre o patrimônio líquido: o lucro do período dividido pelo patrimônio dos acionistas.',
+    explica: ['retorno sobre o patrimônio'] },
+  equivalência: { tipo: 'termo', escopo: 'companhias', curta: 'parte do lucro da investida que entra no resultado da holding',
+    definicao: 'Equivalência patrimonial: a parte do lucro ou prejuízo da investida que entra no resultado da holding, pelo percentual que ela tem. Não é caixa.',
+    explica: ['parte do lucro da investida', 'parte do lucro ou prejuízo da investida', 'parte do lucro das investidas'],
+    semCaixa: true },
+  '3T26': { tipo: 'sigla', escopo: 'companhias', extenso: 'terceiro trimestre de 2026', curta: 'terceiro trimestre de 2026',
+    definicao: 'Terceiro trimestre de 2026 (julho a setembro). 3T25 é o mesmo trimestre de 2025.',
+    explica: ['terceiro trimestre'], variantes: ['3T25'] },
+  '9M26': { tipo: 'sigla', escopo: 'companhias', extenso: 'nove primeiros meses de 2026', curta: 'nove primeiros meses de 2026',
+    definicao: 'Nove primeiros meses de 2026 (janeiro a setembro). 9M25 é o mesmo período de 2025.',
+    explica: ['nove primeiros meses', 'nove meses'], variantes: ['9M25'] },
+  'valor justo': { tipo: 'termo', escopo: 'companhias', curta: 'valor de mercado estimado na data do balanço',
+    definicao: 'Valor de mercado estimado de um ativo na data do balanço. A variação entra no resultado sem passar pelo caixa.',
+    explica: ['valor de mercado estimado'], semCaixa: true },
+  covenant: { tipo: 'termo', escopo: 'companhias', curta: 'limite de endividamento previsto no contrato de dívida',
+    definicao: 'Limite previsto no contrato de dívida, como dívida líquida até certo múltiplo do EBITDA. A definição é a do contrato.',
+    explica: ['limite de endividamento', 'previsto no contrato'], variantes: ['covenants'], semCaixa: true },
 });
 
 /** Só as siglas (compatibilidade com a Etapa 1; look-through entra por ter extenso). */
@@ -117,8 +168,14 @@ export const SIGLAS = Object.freeze(Object.fromEntries(Object.entries(GLOSSARIO)
 /** Siglas que a home explica desde a Etapa 1. */
 export const SIGLAS_DA_HOME = Object.freeze(['Fiagro', 'PL', 'CVM', 'CDA', 'DF', 'CRA', 'CDI', 'look-through']);
 
-/** Tudo o que o CI confere em todas as rotas (Etapas 2 e 8). */
-export const CONFERIDOS = Object.freeze(Object.keys(GLOSSARIO));
+/** O que o CI confere em todas as rotas (Etapas 2 e 8): o glossário sem os termos de escopo restrito. */
+export const CONFERIDOS = Object.freeze(Object.keys(GLOSSARIO).filter(t => !GLOSSARIO[t].escopo));
+
+/** Nas rotas da Itaúsa e das investidas, o CI confere também os termos de escopo 'companhias'. */
+export const CONFERIDOS_COMPANHIAS = Object.freeze(Object.keys(GLOSSARIO));
+
+/** Os termos conferidos numa rota (caminho com ou sem consulta). */
+export const conferidosDaRota = rota => (/^\/itausa(\/|\?|$)/.test(rota) ? CONFERIDOS_COMPANHIAS : CONFERIDOS);
 
 /** Âncora do termo no glossário de /sobre: "glossario-cota-patrimonial". */
 export function ancora(termo) {
@@ -189,9 +246,17 @@ export function curtaNoContexto(t, contexto) {
 }
 
 /** Lista curta de siglas e termos com a explicação de cada um, para uma legenda: "CRA: …; CRI: …". */
-export function ExplicaLista({ termos, contexto }) {
+export function ExplicaLista({ termos, contexto, emFrases = false }) {
+  const nome = t => (GLOSSARIO[t].tipo === 'sigla' && t !== 'look-through' ? h(Sigla, { s: t }) : t);
+  // em frases: "RI: relações com investidores. ITR: …." — uma frase por termo, para a lista longa não virar uma frase só
+  // A frase começa com maiúscula: "Equivalência: …"; sigla em minúscula (p.p.) vai depois do nome por extenso.
+  const maiuscula = x => x.charAt(0).toUpperCase() + x.slice(1);
+  if (emFrases) return h(Fragment, null, termos.map((t, i) => h(Fragment, { key: t }, i > 0 ? ' ' : null,
+    /^\p{Ll}/u.test(t) && GLOSSARIO[t].tipo === 'sigla'
+      ? h(Fragment, null, maiuscula(curtaNoContexto(t, contexto)), ' (', nome(t), ').')
+      : h(Fragment, null, GLOSSARIO[t].tipo === 'termo' ? maiuscula(t) : nome(t), ': ', curtaNoContexto(t, contexto), '.'))));
   return h(Fragment, null, termos.map((t, i) => h(Fragment, { key: t }, i > 0 ? '; ' : null,
-    GLOSSARIO[t].tipo === 'sigla' && t !== 'look-through' ? h(Sigla, { s: t }) : t, ', ', curtaNoContexto(t, contexto))));
+    nome(t), ', ', curtaNoContexto(t, contexto))));
 }
 
 /** O glossário de /sobre#glossario, gerado daqui: um termo por linha, com âncora própria. */

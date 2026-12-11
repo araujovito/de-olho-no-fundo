@@ -19,7 +19,7 @@
 //   rotas: separadas por vírgula; padrão, todas as abaixo. Sem Chromium: NAVEGADOR=firefox CHROME_PATH=/usr/bin/firefox.
 import puppeteer from 'puppeteer-core';
 import { ROTAS_ITAUSA, ROTAS_ITAUSA_Z } from './rotas-itausa.mjs';
-import { CONFERIDOS, siglasSemExplicacao } from '../app/glossario.mjs';
+import { conferidosDaRota, siglasSemExplicacao } from '../app/glossario.mjs';
 import { LIMITE_PALAVRAS, frases, palavras } from '../app/frases.mjs';
 
 const [base = 'http://127.0.0.1:3000', lista] = process.argv.slice(2);
@@ -167,7 +167,7 @@ try {
       for (const estado of ['fechados', 'abertos']) {
         if (estado === 'abertos') await abrirTudo(pagina);
         if (ingles) continue;
-        for (const f of siglasSemExplicacao(await textoDaPagina(pagina), CONFERIDOS))
+        for (const f of siglasSemExplicacao(await textoDaPagina(pagina), conferidosDaRota(rota)))
           falhar(`${rota} (${tela}, <details> ${estado}): ${f.sigla} sem explicação na primeira vez: "…${f.trecho}…"`);
       }
       // Frases: com tudo aberto, uma vez por rota (o texto é o mesmo nas duas telas, só muda o que fica escondido).

@@ -6,7 +6,7 @@
 import { notFound } from 'next/navigation';
 import Moldura from '../../moldura.jsx';
 import { consultar } from '../../api.mjs';
-import { CONFERIDOS, ExplicaLista, Explica, primeiraOcorrencia } from '../../glossario.mjs';
+import { CONFERIDOS_COMPANHIAS, ExplicaLista, Explica, primeiraOcorrencia } from '../../glossario.mjs';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { COLETA, fonteItausa, fonteNav } from '../dados.mjs';
 import { ROTA } from '../modelo.mjs';
@@ -33,14 +33,14 @@ const JA_EXPLICADOS = ['CVM', 'DFP', 'CNPJ'];
 /** Termos do glossário que o texto fixo da ficha usa, além dos explicados na linha de leitura (CDI na NTS, por exemplo). */
 function termosDoTexto(f) {
   const texto = JSON.stringify([f.tese, f.numeros, f.separacao, f.acompanhar, f.metodo]);
-  return CONFERIDOS.filter(t => !JA_EXPLICADOS.includes(t) && primeiraOcorrencia(texto, t) >= 0);
+  return CONFERIDOS_COMPANHIAS.filter(t => !JA_EXPLICADOS.includes(t) && primeiraOcorrencia(texto, t) >= 0);
 }
 
 function ComoLer({ f }) {
   const extras = termosDoTexto(f);
   return <p className="ita-nota ita-ficha-como-ler">Os documentos oficiais vêm da <Explica t="CVM" />. A <Explica t="DFP" /> é
     o balanço anual; o ITR (Informações Trimestrais) é o formulário de cada trimestre. <Explica t="CNPJ" />:{' '}
-    {cnpjFormatado(f.cnpj)}.{extras.length > 0 && <> Termos desta ficha: <ExplicaLista termos={extras} contexto="companhia" />.</>}</p>;
+    {cnpjFormatado(f.cnpj)}.{extras.length > 0 && <> Termos desta ficha. <ExplicaLista termos={extras} contexto="companhia" emFrases /></>}</p>;
 }
 
 function Governanca({ f }) {

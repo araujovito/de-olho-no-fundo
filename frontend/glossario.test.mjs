@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createElement as h, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CONFERIDOS, Explica, ExplicaLista, curtaNoContexto, GLOSSARIO, Glossario, SIGLAS, SIGLAS_DA_HOME, Sigla, ancora, primeiraOcorrencia,
+import { CONFERIDOS, CONFERIDOS_COMPANHIAS, conferidosDaRota, Explica, ExplicaLista, curtaNoContexto, GLOSSARIO, Glossario, SIGLAS, SIGLAS_DA_HOME, Sigla, ancora, primeiraOcorrencia,
   siglasSemExplicacao } from './app/glossario.mjs';
 import { Analise, NotaAuditoria } from './app/abertura.mjs';
 import { normalizarExposicao } from './app/devedores.mjs';
@@ -60,7 +60,7 @@ test('cada termo do glossário tem definição, explicação curta que a regra a
     assert.deepEqual(siglasSemExplicacao(`${t} ${g.definicao}`, [t]), [], t + ' (definição)');
     ancoras.add(ancora(t));
   }
-  assert.equal(ancoras.size, CONFERIDOS.length);
+  assert.equal(ancoras.size, CONFERIDOS_COMPANHIAS.length);
   assert.equal(ancora('cota patrimonial'), 'glossario-cota-patrimonial');
   assert.equal(ancora('Fundos.NET'), 'glossario-fundos-net');
 });
@@ -76,6 +76,24 @@ test('explicação por contexto: na ficha de companhia, provisão não fala de f
   assert.match(naFicha, /perdas esperadas/);
   assert.match(renderToStaticMarkup(h(ExplicaLista, { termos: ['provisão'] })), /fundo/);
   assert.equal(curtaNoContexto('CVM', 'companhia'), GLOSSARIO.CVM.curta);
+});
+
+test('termos das companhias: cobrados só nas rotas /itausa, e cada um com a explicação que a regra aceita', () => {
+  for (const t of ['RI', 'ITR', 'DFC', 'p.p.', 'EBITDA', 'JCP', 'capex', 'BRGAAP', 'IFRS', 'ROE', 'equivalência', '3T26', '9M26',
+    'valor justo', 'covenant']) {
+    assert.ok(CONFERIDOS_COMPANHIAS.includes(t), t);
+    assert.ok(!CONFERIDOS.includes(t), t);
+  }
+  assert.equal(conferidosDaRota('/itausa'), CONFERIDOS_COMPANHIAS);
+  assert.equal(conferidosDaRota('/itausa/aegea?periodo=2024-12-31&direcao=z'), CONFERIDOS_COMPANHIAS);
+  assert.equal(conferidosDaRota('/itausa?direcao=z'), CONFERIDOS_COMPANHIAS);
+  assert.equal(conferidosDaRota('/itausaxyz'), CONFERIDOS);
+  assert.equal(conferidosDaRota('/divergencias'), CONFERIDOS);
+  // "p.p." como palavra: "0,73 p.p." conta, "app.pages" não
+  assert.equal(primeiraOcorrencia('diferença de 0,73 p.p. no período', 'p.p.'), 18);
+  assert.equal(primeiraOcorrencia('app.p.paginas', 'p.p.'), -1);
+  assert.deepEqual(siglasSemExplicacao('Margem do 3T25 e do 3T26.', ['3T26']).map(f => f.sigla), ['3T26']);
+  assert.deepEqual(siglasSemExplicacao('No terceiro trimestre (3T26), a margem subiu.', ['3T26']), []);
 });
 
 test('termos comuns: plural e maiúscula de início de frase contam', () => {
@@ -95,9 +113,9 @@ test('usos que não são a sigla ficam de fora: DF numa lista de estados, FII no
 
 test('glossário de /sobre: todos os termos, em ordem alfabética, com âncora e definição', () => {
   const html = renderToStaticMarkup(h(Glossario));
-  for (const t of CONFERIDOS) assert.ok(html.includes(`id="${ancora(t)}"`), t);
+  for (const t of CONFERIDOS_COMPANHIAS) assert.ok(html.includes(`id="${ancora(t)}"`), t);
   const ids = [...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]);
-  assert.equal(ids.length, CONFERIDOS.length);
+  assert.equal(ids.length, CONFERIDOS_COMPANHIAS.length);
   assert.ok(ids.indexOf(ancora('CDA')) < ids.indexOf(ancora('competência')), 'ordem sem diferenciar caixa');
   assert.ok(html.includes('<abbr title="patrimônio líquido">PL</abbr>'));
 });
