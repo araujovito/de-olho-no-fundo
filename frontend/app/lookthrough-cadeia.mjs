@@ -1,0 +1,44 @@
+// Dois estudos de 30/09/2026 separados dos totais da API; não reclassificam o patrimônio.
+export const competenciaCadeia = '2026-09';
+export const tituloCadeia = 'Do fundo investido ao crédito';
+
+export const agroSepac = Object.freeze({
+  fundo: 'Agrosepac Fiagro',
+  cotaReais: 38899066.51,
+  classe: 'Valores a receber',
+  rubricaReais: 2395745.16,
+  codigo: 'CRA02300F4I',
+  isin: 'BRCASCCRI0R2',
+  emissor: 'Canal Companhia de Securitização',
+  devedor: 'Agrosepac Serrados',
+  situacao: 'rubrica-confirmada',
+  documentoRaiz: 1348746,
+  documentoInvestido: 1371584,
+  notaDevedora: 'https://www.canalsecuritizadora.com.br/uploads/emissoes_documentos/3067/R-913-24_PS%20Canal%20Agrosepac%202024%20%5Bcompleto%5D.pdf#page=13',
+  agenteFiduciario: 'https://www.oliveiratrust.com.br/investidor/ativo?id=66131&tipo=cra&typo=cra',
+});
+
+export const itauBa = Object.freeze({
+  fundo: 'Itaúba Fiagro',
+  cotaReais: 254008918.75,
+  posicaoReais: 41896023.52,
+  quantidade: 70000,
+  vencimento: '2028-07-24',
+  saldoInformeReais: 39999990.66,
+  seriesVerificadas: 21,
+  seriesMesmoVencimento: 1,
+  codigoNaCda: null,
+  codigoCandidato: 'CRA02300GIH',
+  isinCandidato: 'BRCESCCRA132',
+  emissor: 'Ceres Securitizadora',
+  devedorDoCandidato: 'Nooa Ciência e Tecnologia Agrícola',
+  situacao: 'candidato',
+  documentoRaiz: 1348746,
+  documentoInvestido: 1348748,
+  informe: 'https://dados.cvm.gov.br/dataset/securit-doc-inf_mensal_cra/resource/81591e13-aa53-43d4-a83a-1480a5f06666',
+  termo: 'https://www.guide.com.br/wp-content/uploads/2023/11/CRA20Nooa20-20Termo20de20SecuritizaC3A7C3A3o202824.07292028v.20assinaturas29.pdf#page=105',
+});
+
+export function mostrarCadeia(competencia) {
+  return competencia === competenciaCadeia;
+}

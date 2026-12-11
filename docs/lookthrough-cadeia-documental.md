@@ -1,0 +1,28 @@
+# Cadeias documentais da exposição indireta em setembro de 2026
+
+Recorte de 30/09/2026, mostrado exclusivamente na competência setembro de 2026 de /lookthrough, nos dois layouts.
+Não são exposições atuais nem valores a somar de novo ao patrimônio do RURA11.
+
+## Agrosepac: cadeia documentada para a rubrica a receber
+
+1. A [carteira do RURA11, doc. 1348746](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1348746) informa R$ 38.899.066,51 em cotas do Agrosepac Fiagro (64.289.974/0001-10).
+2. A [carteira do Agrosepac, doc. 1371584](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1371584) traz a rubrica Valores a receber de R$ 2.395.745,16, com a descrição “CRA02300F4I 21092026” e Canal (41.811.375/0001-19). A data na descrição não foi interpretada como vencimento ou pagamento.
+3. O [agente fiduciário](https://www.oliveiratrust.com.br/investidor/ativo?id=66131&tipo=cra&typo=cra) identifica o CRA02300F4I (ISIN BRCASCCRI0R2) como 53ª emissão, 1ª série, da Canal. A [nota 5(a) do patrimônio separado, PDF p. 13](https://www.canalsecuritizadora.com.br/uploads/emissoes_documentos/3067/R-913-24_PS%20Canal%20Agrosepac%202024%20%5Bcompleto%5D.pdf#page=13) associa o código à devedora do lastro, Agrosepac Serrados. Canal é a securitizadora, não a devedora.
+
+Isso confirma o vínculo documental da **rubrica**, não a titularidade ou o saldo do CRA no Agrosepac, nem a natureza (juros, principal etc.) ou o recebimento da linha. Outra posição de CRA do investido aparece sem código e com vencimento em 2032; não a tratamos como o CRA02300F4I.
+
+## Itaúba: posição observada, identificação do título não confirmada
+
+1. A [carteira do RURA11, doc. 1348746](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1348746) informa R$ 254.008.918,75 em cotas do Itaúba Fiagro (68.164.780/0001-49).
+2. A [carteira do Itaúba, doc. 1348748](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1348748) informa um CRA de R$ 41.896.023,52 em 70.000 certificados, vencimento 24/07/2028. O espelho identifica Ceres Securitizadora (41.534.746/0001-62), mas não traz código nem ISIN. No CSV da CVM, CD_ATIVO e DS_ATIVO ficam vazios nessa linha.
+3. No [informe mensal de CRA, setembro de 2026](https://dados.cvm.gov.br/dataset/securit-doc-inf_mensal_cra/resource/81591e13-aa53-43d4-a83a-1480a5f06666), 1 de 21 linhas de série da Ceres tem exatamente esse vencimento: 23ª emissão/1ª série, CRA02300GIH (ISIN BRCESCCRA132), 70.000 certificados, CDI + 5% a.a. A quantidade de certificados da emissão não é prova de posição de um cotista. Seu saldo reportado, R$ 39.999.990,66, tem escopo diferente do valor a mercado na carteira do Itaúba; não é confirmação pelo preço.
+4. No [termo de securitização original, anexo I, PDF p. 105](https://www.guide.com.br/wp-content/uploads/2023/11/CRA20Nooa20-20Termo20de20SecuritizaC3A7C3A3o202824.07292028v.20assinaturas29.pdf#page=105), Nooa Ciência e Tecnologia Agrícola Ltda. é devedora do CDCA nº 01 (certificado de direitos creditórios do agronegócio) que lastreia o candidato. Essa evidência comprova a devedora do **título candidato**, não a ligação do ativo do Itaúba ao título.
+
+O elo só sai do estado “candidato” se surgir CDA, posição de custódia ou outro documento primário que atrele o CRA/ISIN ao Itaúba nessa competência. Nenhum valor é atribuído à Nooa.
+
+## Reprodução e limites
+
+- Fonte das posições: [CDA CVM, setembro de 2026](https://dados.cvm.gov.br/dataset/fi-doc-cda/resource/f32b2e2e-a637-4884-80cd-0b4fcbd93e3c), licença ODbL. ZIP conferido em 11/12/2026, SHA-256 `53e8659e1787b96c5acffe836676fa8d23e931a8c031a07cf7e51ff3ff27dfb3`. No arquivo `cda_fie_202609.csv`, filtre `DT_COMPTC=2026-09-30`: cotas nos registros 632/634; Agrosepac 3521; Itaúba 4003 (numeração inclui cabeçalho).
+- No ZIP do Informe Mensal CRA 2026 (CVM, ODbL), compare os registros `Data_Referencia=2026-09-01`, `CNPJ_Emissora=41.534.746/0001-62` em `inf_mensal_cra_classe_2026.csv`. Confira o candidato com emissão 23 em `inf_mensal_cra_geral_2026.csv` pelo mesmo ISIN. A linha de classe identificada é a 11252, incluindo cabeçalho.
+- Usamos somente as linhas públicas sem confidencialidade. Os PDFs e documentos dos emissores e agentes são citados, não redistribuídos.
+- Os estudos não alimentam a API de devedores, os totais de exposição ou a carteira. O zero no cálculo de exposição indireta confirmada não muda. O exemplo Agrosepac não comprova uma posição de título na carteira do investido e o candidato Nooa não equivale a exposição confirmada.
