@@ -51,11 +51,13 @@ export function valorEmTexto(n, { casas = 3, comUnidade = true } = {}) {
   }
   const corpo = numero(n.valor, casas);
   const u = n.unidade;
+  // dinheiro leva o sinal antes do símbolo (−R$ 3.330 mi), como no resto do site; o corpo já vem com o sinal
+  const emReais = (sufixo) => (n.valor < 0 ? '−R$ ' + corpo.slice(1) : 'R$ ' + corpo) + sufixo;
   const texto = !comUnidade || !u ? corpo
     : u === '%' ? corpo + '%'
       : u === 'p.p.' ? corpo + ' p.p.'
-        : u === 'R$ milhões' ? 'R$ ' + corpo + ' mi'
-          : u === 'BRL' ? 'R$ ' + corpo
+        : u === 'R$ milhões' ? emReais(' mi')
+          : u === 'BRL' ? emReais('')
             : corpo + ' ' + u;
   return { texto, ausente: false, motivo: n.motivo ?? null, calculado: n.estado === 'calculado' };
 }
