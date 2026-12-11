@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compararPosicao, indicadoresMensais, mesesComparados, posicoesComparadas } from './app/risco-comparativo.mjs';
+import { classificarMovimentacao, compararPosicao, indicadoresMensais, mesesComparados, posicoesComparadas } from './app/risco-comparativo.mjs';
 
 test('comparativo fixa as datas da carteira e os documentos de cada mês', () => {
   const { anterior, atual } = mesesComparados;
@@ -14,6 +14,9 @@ test('somar as duas linhas da Integrada não confunde nova posição com variaç
   const integrada = posicoesComparadas.find(i => i.id === 'integrada');
   assert.deepEqual(integrada.atual, [23.3, 20.1]);
   assert.deepEqual(compararPosicao(integrada), { anterior: 24.9, atual: 43.4, variacao: 18.5 });
+  const evento = classificarMovimentacao(integrada.evento);
+  assert.equal(evento.tipo, 'compra');
+  assert.match(evento.detalhe, /R\$ 20,1 mi são saldo da nova posição, não o valor pago/);
 });
 
 test('não localizada não vira zero e não gera variação; zero publicado continua zero', () => {
@@ -23,6 +26,7 @@ test('não localizada não vira zero e não gera variação; zero publicado cont
     assert.equal(id === 'bortolozzo' ? valores.anterior : valores.atual, null);
     assert.equal(valores.variacao, null);
     assert.equal(item.evento.pagina, 4);
+    assert.match(classificarMovimentacao(item.evento).fonte.href, /id=1407698#page=4$/);
   }
   assert.deepEqual(compararPosicao({ anterior: [1], atual: [0] }), { anterior: 1, atual: 0, variacao: -1 });
   assert.equal(compararPosicao({ anterior: [1], atual: [undefined] }).variacao, null);
@@ -31,15 +35,33 @@ test('não localizada não vira zero e não gera variação; zero publicado cont
 
 test('fonte da quitação é a carta, não a ausência; a venda não é atribuída a um código', () => {
   const dacalda = posicoesComparadas.find(i => i.id === 'dacalda');
-  assert.match(dacalda.evento.rotulo, /Quitação confirmada pela gestão/);
+  assert.equal(classificarMovimentacao(dacalda.evento).tipo, 'quitacao');
   assert.match(dacalda.evento.detalhe, /Não detalhou o valor recuperado/);
   const terra = posicoesComparadas.find(i => i.id === 'terra-forte');
-  assert.match(terra.evento.detalhe, /Não divulgou nessa carta a série, o código/);
+  assert.equal(classificarMovimentacao(terra.evento).tipo, 'venda');
+  assert.match(terra.evento.detalhe, /sem divulgar a série, o código/);
   assert.equal(terra.codigo, undefined);
 });
 
-test('a posição do Lot não é a parcela em atraso nem a perda', () => {
+test('a posição do Lot mudou sem causa comprovada na carta', () => {
   const lot = posicoesComparadas.find(i => i.id === 'lot');
   assert.deepEqual(compararPosicao(lot), { anterior: 40.4, atual: 40.7, variacao: 0.3 });
-  assert.match(lot.evento.detalhe, /não mede parcela em atraso, caixa recebido ou perda/);
+  assert.deepEqual(classificarMovimentacao(lot.evento), {
+    tipo: null, rotulo: 'Motivo não informado', detalhe: null, fonte: null,
+  });
+});
+
+test('rejeita categoria sem evidência completa da mesma competência', () => {
+  const testemunho = { tipo: 'amortizacao', competencia: '2026-11', pagina: 4, detalhe: 'Confirmação de teste' };
+  assert.equal(classificarMovimentacao(testemunho).rotulo, 'Amortização de principal');
+  assert.equal(classificarMovimentacao({ ...testemunho, tipo: 'mudanca_de_valor' }).rotulo, 'Mudança no valor da posição');
+  for (const lacuna of [
+    null, {}, { ...testemunho, tipo: 'constructor' }, { ...testemunho, pagina: 0 },
+    { ...testemunho, pagina: 1.5 }, { ...testemunho, competencia: '2026-10' }, { ...testemunho, detalhe: '  ' },
+  ]) assert.equal(classificarMovimentacao(lacuna).tipo, null);
+  assert.equal(classificarMovimentacao(testemunho, null).tipo, null);
+  assert.equal(classificarMovimentacao(testemunho, { ...mesesComparados.atual, fonte: 'http://inválido' }).tipo, null);
+  // A existência da categoria não significa que ela aconteceu no piloto.
+  const tipos = posicoesComparadas.map(item => classificarMovimentacao(item.evento).tipo);
+  assert.deepEqual(tipos, ['compra', 'compra', 'venda', 'quitacao', null]);
 });

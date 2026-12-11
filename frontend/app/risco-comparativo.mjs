@@ -14,33 +14,62 @@ export const indicadoresMensais = [
   { id: 'top5', nome: 'Patrimônio nos cinco maiores devedores', anterior: 20, atual: 20, unidade: '%' },
 ];
 
+const rotulosMovimentacao = Object.freeze({
+  compra: 'Compra ou nova aplicação',
+  venda: 'Venda',
+  amortizacao: 'Amortização de principal',
+  mudanca_de_valor: 'Mudança no valor da posição',
+  quitacao: 'Quitação informada pela gestão',
+});
+
+const naoInformado = Object.freeze({ tipo: null, rotulo: 'Motivo não informado', detalhe: null, fonte: null });
+
+/**
+ * A categoria descreve um evento documentado, não a causa presumida da variação líquida.
+ * Uma carta sem página citável, fora do mês, ou sem descrição não sustenta a classificação.
+ */
+export function classificarMovimentacao(evento, carta = mesesComparados.atual) {
+  if (!evento || !Object.hasOwn(rotulosMovimentacao, evento.tipo) ||
+      !carta || typeof carta.mes !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(carta.mes) ||
+      evento.competencia !== carta.mes || !Number.isInteger(evento.pagina) || evento.pagina < 1 ||
+      typeof evento.detalhe !== 'string' || !evento.detalhe.trim() ||
+      typeof carta.fonte !== 'string' || !carta.fonte.startsWith('https://') ||
+      typeof carta.rotulo !== 'string' || !carta.rotulo.trim()) return naoInformado;
+
+  return {
+    tipo: evento.tipo,
+    rotulo: rotulosMovimentacao[evento.tipo],
+    detalhe: evento.detalhe,
+    fonte: { href: carta.fonte + '#page=' + evento.pagina, rotulo: 'Carta de ' + carta.rotulo + ', p. ' + evento.pagina },
+  };
+}
+
 // `null` significa não localizado no quadro daquele mês. Evidência de evento vem separadamente da p. 4.
 // Os valores por nome estão em milhões de reais, na precisão publicada.
 export const posicoesComparadas = [
   {
     id: 'integrada', nome: 'Cooperativa Integrada', anterior: [24.9], atual: [23.3, 20.1],
-    evento: { rotulo: 'Nova posição informada', pagina: 4,
-      detalhe: 'Entrou um novo CRA com imóvel em garantia. O total de novembro soma R$ 23,3 mi e R$ 20,1 mi.' },
+    evento: { tipo: 'compra', competencia: '2026-11', pagina: 4,
+      detalhe: 'A gestora informou um novo CRA com imóvel em garantia. O quadro mostra R$ 20,1 mi nessa linha e R$ 23,3 mi na outra. Os R$ 20,1 mi são saldo da nova posição, não o valor pago nem a variação líquida de R$ 18,5 mi.' },
   },
   {
     id: 'bortolozzo', nome: 'Fiagro Bortolozzo', anterior: null, atual: [8.4],
-    evento: { rotulo: 'Primeira parcela informada', pagina: 4,
-      detalhe: 'A gestão informou a primeira aplicação na cota sênior. O valor na tabela é a posição em novembro.' },
+    evento: { tipo: 'compra', competencia: '2026-11', pagina: 4,
+      detalhe: 'A gestora informou a primeira aplicação na cota sênior. Os R$ 8,4 mi são o saldo no quadro de novembro, não o valor da compra.' },
   },
   {
     id: 'terra-forte', nome: 'Terra Forte (CMAA)', anterior: [15.1], atual: null,
-    evento: { rotulo: 'Venda comunicada', pagina: 4,
-      detalhe: 'A gestão informou venda de um CRA com ganho. Não divulgou nessa carta a série, o código ou o valor do ganho.' },
+    evento: { tipo: 'venda', competencia: '2026-11', pagina: 4,
+      detalhe: 'A gestora informou a venda de um CRA com ganho, sem divulgar a série, o código ou o valor do ganho. O saldo de outubro não é o dinheiro da venda.' },
   },
   {
     id: 'dacalda', nome: 'Dacalda', anterior: [8.3], atual: null,
-    evento: { rotulo: 'Quitação confirmada pela gestão', pagina: 4,
-      detalhe: 'A gestão confirmou o recebimento integral atualizado. Reverteu a provisão, a estimativa do que o fundo pode não receber. Não detalhou o valor recuperado.' },
+    evento: { tipo: 'quitacao', competencia: '2026-11', pagina: 4,
+      detalhe: 'A gestora confirmou o recebimento integral atualizado e a reversão da provisão. Não detalhou o valor recuperado nem separou principal e juros.' },
   },
   {
     id: 'lot', nome: 'José Domingos Lot', anterior: [40.4], atual: [40.7],
-    evento: { rotulo: 'Variação de posição',
-      detalhe: 'A diferença não mede parcela em atraso, caixa recebido ou perda.' },
+    evento: null,
   },
 ];
 

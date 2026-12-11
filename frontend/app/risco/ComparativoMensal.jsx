@@ -1,6 +1,6 @@
 import TabelaDados, { atributosDeBloco } from '../componentes/TabelaDados';
 import { milhoes } from '../devedores.mjs';
-import { compararPosicao, indicadoresMensais, mesesComparados, posicoesComparadas } from '../risco-comparativo.mjs';
+import { classificarMovimentacao, compararPosicao, indicadoresMensais, mesesComparados, posicoesComparadas } from '../risco-comparativo.mjs';
 
 const { anterior, atual } = mesesComparados;
 
@@ -41,30 +41,32 @@ export default function ComparativoMensal({ titulo = 'Carteira mês a mês', z =
     <p className="legenda">Indicadores reportados nas cartas: <PaginaFonte mes={anterior} pagina={10} /> e <PaginaFonte mes={atual} pagina={10} />.</p>
 
     <h3>Posições selecionadas</h3>
-    <p>Os valores são posições reportadas em cada mês. A variação não indica, sozinha, compra, venda ou perda.</p>
+    <p>A diferença compara dois saldos. Compra, venda, amortização, quitação e mudança de valor só aparecem como eventos quando a carta os documenta.</p>
     <TabelaDados rotulo="Posições selecionadas em outubro e novembro de 2026" blocos={z}>
       <thead {...b.grupo}><tr {...b.linha}>
         <th scope="col" {...b.col}>Posição</th>
         <th scope="col" {...b.col}>{anterior.rotulo}</th>
         <th scope="col" {...b.col}>{atual.rotulo}</th>
-        <th scope="col" {...b.col}>Variação</th>
-        <th scope="col" {...b.col}>O que a carta informa</th>
+        <th scope="col" {...b.col}>Diferença de posição</th>
+        <th scope="col" {...b.col}>Evento documentado</th>
       </tr></thead>
       <tbody {...b.grupo}>{posicoesComparadas.map(item => {
         const valores = compararPosicao(item);
+        const evento = classificarMovimentacao(item.evento);
         return <tr key={item.id} data-posicao-mensal={item.id} {...b.linha}>
           <th scope="row" {...b.cab}>{item.nome}</th>
           <td {...b.cel(anterior.rotulo)}><NumeroPosicao valor={valores.anterior} /></td>
           <td {...b.cel(atual.rotulo)}><NumeroPosicao valor={valores.atual} /></td>
-          <td {...b.cel('Variação')}><Diferenca valor={valores.variacao} /></td>
-          <td {...b.cel('O que a carta informa')}>
-            <strong>{item.evento.rotulo}.</strong> {item.evento.detalhe}
-            {item.evento.pagina && <> <PaginaFonte mes={atual} pagina={item.evento.pagina}>Carta de novembro, p. {item.evento.pagina}</PaginaFonte>.</>}
+          <td {...b.cel('Diferença de posição')}><Diferenca valor={valores.variacao} /></td>
+          <td {...b.cel('Evento documentado')}>
+            <strong>{evento.rotulo}.</strong>
+            {evento.detalhe && <> {evento.detalhe}</>}
+            {evento.fonte && <> <a href={evento.fonte.href}>{evento.fonte.rotulo}</a>.</>}
           </td>
         </tr>;
       })}</tbody>
     </TabelaDados>
     <p className="legenda">Posições: <PaginaFonte mes={anterior} pagina={11}>Outubro, pp. 11–12</PaginaFonte> e <PaginaFonte mes={atual} pagina={11}>novembro, pp. 11–12</PaginaFonte>.
-      “Não localizada” significa que não encontramos a posição no quadro. Não equivale a zero, venda ou quitação.</p>
+      “Não localizada” significa que a posição não foi encontrada no quadro. Não equivale a zero, venda ou quitação.</p>
   </section>;
 }
