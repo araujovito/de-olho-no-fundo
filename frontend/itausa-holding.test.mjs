@@ -28,7 +28,8 @@ test('ausente nunca vira zero: o texto diz o estado e guarda o motivo', () => {
   for (const n of [null, undefined, { valor: NaN }, { valor: 'x' }]) assert.doesNotMatch(valorEmTexto(n).texto, /\d/);
   // zero informado é zero, não ausência
   assert.equal(valorEmTexto({ valor: 0, unidade: 'R$ milhões', estado: 'calculado' }).texto, 'R$ 0 mi');
-  assert.equal(valorEmTexto({ valor: -16000.1, unidade: 'R$ milhões', estado: 'calculado' }).texto, 'R$ −16.000,1 mi');
+  assert.equal(valorEmTexto({ valor: -16000.1, unidade: 'R$ milhões', estado: 'calculado' }).texto, '−R$ 16.000,1 mi');
+  assert.equal(valorEmTexto({ valor: -5, unidade: 'BRL', estado: 'informado' }).texto, '−R$ 5');
   assert.equal(valorEmTexto({ valor: 13.981, unidade: '%', estado: 'informado' }).texto, '13,981%');
   assert.equal(valorEmTexto({ valor: 0.71, unidade: 'p.p.', estado: 'calculado' }).texto, '0,71 p.p.');
 });
