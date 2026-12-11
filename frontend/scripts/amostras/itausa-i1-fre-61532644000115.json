@@ -15329,7 +15329,7 @@
         "quantidade" : {
           "valor" : 2415000221,
           "unidade" : "ações",
-          "estado" : "informado",
+          "estado" : "calculado",
           "origem" : {
             "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
             "linha" : 784,
@@ -15340,12 +15340,12 @@
             "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
             "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
           },
-          "formula" : null
+          "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
         },
         "percentual" : {
           "valor" : 62.669,
           "unidade" : "%",
-          "estado" : "informado",
+          "estado" : "calculado",
           "origem" : {
             "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
             "linha" : 784,
@@ -15356,14 +15356,14 @@
             "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
             "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
           },
-          "formula" : null
+          "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
         }
       },
       "preferenciais" : {
         "quantidade" : {
           "valor" : 1305644144,
           "unidade" : "ações",
-          "estado" : "informado",
+          "estado" : "calculado",
           "origem" : {
             "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
             "linha" : 784,
@@ -15374,12 +15374,12 @@
             "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
             "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
           },
-          "formula" : null
+          "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
         },
         "percentual" : {
           "valor" : 17.74,
           "unidade" : "%",
-          "estado" : "informado",
+          "estado" : "calculado",
           "origem" : {
             "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
             "linha" : 784,
@@ -15390,14 +15390,14 @@
             "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
             "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
           },
-          "formula" : null
+          "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
         }
       },
       "total" : {
         "quantidade" : {
           "valor" : 3720644365,
           "unidade" : "ações",
-          "estado" : "informado",
+          "estado" : "calculado",
           "origem" : {
             "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
             "linha" : 784,
@@ -15408,12 +15408,12 @@
             "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
             "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
           },
-          "formula" : null
+          "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
         },
         "percentual" : {
           "valor" : 33.174,
           "unidade" : "%",
-          "estado" : "informado",
+          "estado" : "calculado",
           "origem" : {
             "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
             "linha" : 784,
@@ -15424,7 +15424,7 @@
             "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
             "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
           },
-          "formula" : null
+          "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
         }
       },
       "controladores" : 29,
@@ -15905,7 +15905,7 @@
           "quantidade" : {
             "valor" : 2415000221,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 796,
@@ -15916,12 +15916,12 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 99.871,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 796,
@@ -15932,14 +15932,14 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "preferenciais" : {
           "quantidade" : {
             "valor" : 0,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 796,
@@ -15950,12 +15950,12 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
-            "valor" : 0.0,
+            "valor" : 0,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 796,
@@ -15966,14 +15966,14 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "total" : {
           "quantidade" : {
             "valor" : 2415000221,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 796,
@@ -15984,12 +15984,12 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 99.871,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 796,
@@ -16000,7 +16000,7 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "controladores" : 29,
@@ -16139,7 +16139,7 @@
             "quantidade" : {
               "valor" : 75015448,
               "unidade" : "ações",
-              "estado" : "informado",
+              "estado" : "calculado",
               "origem" : {
                 "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
                 "linha" : 825,
@@ -16150,12 +16150,12 @@
                 "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
                 "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
               },
-              "formula" : null
+              "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
             },
             "percentual" : {
-              "valor" : 100.0,
+              "valor" : 100,
               "unidade" : "%",
-              "estado" : "informado",
+              "estado" : "calculado",
               "origem" : {
                 "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
                 "linha" : 825,
@@ -16166,14 +16166,14 @@
                 "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
                 "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
               },
-              "formula" : null
+              "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
             }
           },
           "preferenciais" : {
             "quantidade" : {
               "valor" : 0,
               "unidade" : "ações",
-              "estado" : "informado",
+              "estado" : "calculado",
               "origem" : {
                 "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
                 "linha" : 825,
@@ -16184,12 +16184,12 @@
                 "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
                 "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
               },
-              "formula" : null
+              "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
             },
             "percentual" : {
-              "valor" : 0.0,
+              "valor" : 0,
               "unidade" : "%",
-              "estado" : "informado",
+              "estado" : "calculado",
               "origem" : {
                 "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
                 "linha" : 825,
@@ -16200,14 +16200,14 @@
                 "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
                 "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
               },
-              "formula" : null
+              "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
             }
           },
           "total" : {
             "quantidade" : {
               "valor" : 75015448,
               "unidade" : "ações",
-              "estado" : "informado",
+              "estado" : "calculado",
               "origem" : {
                 "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
                 "linha" : 825,
@@ -16218,12 +16218,12 @@
                 "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
                 "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
               },
-              "formula" : null
+              "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
             },
             "percentual" : {
-              "valor" : 100.0,
+              "valor" : 100,
               "unidade" : "%",
-              "estado" : "informado",
+              "estado" : "calculado",
               "origem" : {
                 "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
                 "linha" : 825,
@@ -16234,7 +16234,7 @@
                 "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
                 "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
               },
-              "formula" : null
+              "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
             }
           },
           "controladores" : 2,
@@ -17515,7 +17515,7 @@
           "quantidade" : {
             "valor" : 75015448,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 859,
@@ -17526,12 +17526,12 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
-            "valor" : 100.0,
+            "valor" : 100,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 859,
@@ -17542,14 +17542,14 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "preferenciais" : {
           "quantidade" : {
             "valor" : 0,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 859,
@@ -17560,12 +17560,12 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
-            "valor" : 0.0,
+            "valor" : 0,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 859,
@@ -17576,14 +17576,14 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "total" : {
           "quantidade" : {
             "valor" : 75015448,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 859,
@@ -17594,12 +17594,12 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
-            "valor" : 100.0,
+            "valor" : 100,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 859,
@@ -17610,7 +17610,7 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 2 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "controladores" : 2,
@@ -18710,7 +18710,7 @@
           "quantidade" : {
             "valor" : 2223663823,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2023.csv",
               "linha" : 2,
@@ -18721,12 +18721,12 @@
               "sha256" : "bcdf5a67da62bb5830fe05b85ef347cc7bed1bc03204f7693f6d0de6907afb9f",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=137667"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 62.652,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2023.csv",
               "linha" : 2,
@@ -18737,14 +18737,14 @@
               "sha256" : "bcdf5a67da62bb5830fe05b85ef347cc7bed1bc03204f7693f6d0de6907afb9f",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=137667"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "preferenciais" : {
           "quantidade" : {
             "valor" : 1208776016,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2023.csv",
               "linha" : 2,
@@ -18755,12 +18755,12 @@
               "sha256" : "bcdf5a67da62bb5830fe05b85ef347cc7bed1bc03204f7693f6d0de6907afb9f",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=137667"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 17.831,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2023.csv",
               "linha" : 2,
@@ -18771,14 +18771,14 @@
               "sha256" : "bcdf5a67da62bb5830fe05b85ef347cc7bed1bc03204f7693f6d0de6907afb9f",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=137667"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "total" : {
           "quantidade" : {
             "valor" : 3432439839,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2023.csv",
               "linha" : 2,
@@ -18789,12 +18789,12 @@
               "sha256" : "bcdf5a67da62bb5830fe05b85ef347cc7bed1bc03204f7693f6d0de6907afb9f",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=137667"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 33.233,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2023.csv",
               "linha" : 2,
@@ -18805,7 +18805,7 @@
               "sha256" : "bcdf5a67da62bb5830fe05b85ef347cc7bed1bc03204f7693f6d0de6907afb9f",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=137667"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "controladores" : 29,
@@ -19641,7 +19641,7 @@
           "quantidade" : {
             "valor" : 2334847000,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2024.csv",
               "linha" : 2,
@@ -19652,12 +19652,12 @@
               "sha256" : "3b89cfe7edc30d7d28ed7a638716699febf33a47073912ccde188702ae69a628",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=147440"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 62.654,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2024.csv",
               "linha" : 2,
@@ -19668,14 +19668,14 @@
               "sha256" : "3b89cfe7edc30d7d28ed7a638716699febf33a47073912ccde188702ae69a628",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=147440"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "preferenciais" : {
           "quantidade" : {
             "valor" : 1267331942,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2024.csv",
               "linha" : 2,
@@ -19686,12 +19686,12 @@
               "sha256" : "3b89cfe7edc30d7d28ed7a638716699febf33a47073912ccde188702ae69a628",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=147440"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 17.802,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2024.csv",
               "linha" : 2,
@@ -19702,14 +19702,14 @@
               "sha256" : "3b89cfe7edc30d7d28ed7a638716699febf33a47073912ccde188702ae69a628",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=147440"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "total" : {
           "quantidade" : {
             "valor" : 3602178942,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2024.csv",
               "linha" : 2,
@@ -19720,12 +19720,12 @@
               "sha256" : "3b89cfe7edc30d7d28ed7a638716699febf33a47073912ccde188702ae69a628",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=147440"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 33.216,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2024.csv",
               "linha" : 2,
@@ -19736,7 +19736,7 @@
               "sha256" : "3b89cfe7edc30d7d28ed7a638716699febf33a47073912ccde188702ae69a628",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=147440"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "controladores" : 29,
@@ -20572,7 +20572,7 @@
           "quantidade" : {
             "valor" : 2415000221,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2025.csv",
               "linha" : 2,
@@ -20583,12 +20583,12 @@
               "sha256" : "f7760a187a670e77c78814e6d52c20432a5d5a747c6c62e7bbe1a070d34448b9",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=157244"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 62.669,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2025.csv",
               "linha" : 2,
@@ -20599,14 +20599,14 @@
               "sha256" : "f7760a187a670e77c78814e6d52c20432a5d5a747c6c62e7bbe1a070d34448b9",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=157244"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "preferenciais" : {
           "quantidade" : {
             "valor" : 1313495544,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2025.csv",
               "linha" : 2,
@@ -20617,12 +20617,12 @@
               "sha256" : "f7760a187a670e77c78814e6d52c20432a5d5a747c6c62e7bbe1a070d34448b9",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=157244"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 17.846,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2025.csv",
               "linha" : 2,
@@ -20633,14 +20633,14 @@
               "sha256" : "f7760a187a670e77c78814e6d52c20432a5d5a747c6c62e7bbe1a070d34448b9",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=157244"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "total" : {
           "quantidade" : {
             "valor" : 3728495765,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2025.csv",
               "linha" : 2,
@@ -20651,12 +20651,12 @@
               "sha256" : "f7760a187a670e77c78814e6d52c20432a5d5a747c6c62e7bbe1a070d34448b9",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=157244"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 33.243,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2025.csv",
               "linha" : 2,
@@ -20667,7 +20667,7 @@
               "sha256" : "f7760a187a670e77c78814e6d52c20432a5d5a747c6c62e7bbe1a070d34448b9",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=157244"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "controladores" : 29,
@@ -21503,7 +21503,7 @@
           "quantidade" : {
             "valor" : 2415000221,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 784,
@@ -21514,12 +21514,12 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 62.669,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 784,
@@ -21530,14 +21530,14 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "preferenciais" : {
           "quantidade" : {
             "valor" : 1305644144,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 784,
@@ -21548,12 +21548,12 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 17.74,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 784,
@@ -21564,14 +21564,14 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "total" : {
           "quantidade" : {
             "valor" : 3720644365,
             "unidade" : "ações",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 784,
@@ -21582,12 +21582,12 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           },
           "percentual" : {
             "valor" : 33.174,
             "unidade" : "%",
-            "estado" : "informado",
+            "estado" : "calculado",
             "origem" : {
               "arquivo" : "fre_cia_aberta_posicao_acionaria_2026.csv",
               "linha" : 784,
@@ -21598,7 +21598,7 @@
               "sha256" : "53fdc27aa0eed9c8c3fbd9fbb372a3720d777b7eff67b9d013151919c282c883",
               "url" : "http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=159348"
             },
-            "formula" : null
+            "formula" : "soma de 29 linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
           }
         },
         "controladores" : 29,

@@ -301,8 +301,20 @@ class FreSocietarioApiIT {
             assertThat(pf.get("pessoas").asInt()).isPositive();
             assertThat(pf.get("composicao")).isEmpty();
             var pessoas = pf.get("pessoas").asInt();
-            if (pessoas > 1) assertThat(pf.at("/origem/linhas")).hasSize(pessoas);
-            else assertThat(pf.path("origem").has("linhas")).isFalse();
+            if (pessoas > 1) {
+                assertThat(pf.at("/origem/linhas")).hasSize(pessoas);
+                // soma de linhas do FRE: cálculo com fórmula, mantendo as linhas na origem
+                for (var campo : List.of("/total/quantidade", "/total/percentual", "/ordinarias/percentual"))
+                    if (!pf.at(campo + "/valor").isNull()) {
+                        assertThat(pf.at(campo + "/estado").asText()).isEqualTo("calculado");
+                        assertThat(pf.at(campo + "/formula").asText())
+                                .startsWith("soma de " + pessoas + " linhas de pessoas físicas");
+                        assertThat(pf.at(campo + "/origem/linhas")).hasSize(pessoas);
+                    }
+            } else {
+                assertThat(pf.path("origem").has("linhas")).isFalse();
+                assertThat(pf.at("/total/percentual/estado").asText()).isIn("informado", "nao-localizado");
+            }
         }
         assertThat(r.get("capitalSocial")).isNotEmpty();
         assertThat(r.at("/distribuicao/acionistasPessoaFisica/valor").asLong()).isPositive();

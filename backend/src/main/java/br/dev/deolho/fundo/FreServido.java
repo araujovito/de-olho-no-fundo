@@ -103,11 +103,16 @@ class FreServido {
     }
 
     static Numero calculado(BigDecimal valor, String unidade, String formula) {
+        return calculado(valor, unidade, formula, null);
+    }
+
+    /** Valor derivado que ainda aponta para as linhas de onde saiu (uma soma de linhas do mesmo arquivo, por exemplo). */
+    static Numero calculado(BigDecimal valor, String unidade, String formula, Origem origem) {
         return new Numero(
                 valor == null ? null : limpo(valor),
                 unidade,
                 valor == null ? ESTADO_NAO_LOCALIZADO : ESTADO_CALCULADO,
-                null,
+                origem,
                 formula);
     }
 

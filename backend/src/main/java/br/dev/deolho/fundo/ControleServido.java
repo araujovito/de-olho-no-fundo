@@ -150,6 +150,12 @@ class ControleServido {
                     var linhasCsv = List.of((Integer[]) rs.getArray("linhas").getArray());
                     var origem = d.origem(rs.getString("arquivo_csv"), linhasCsv);
                     var pf = tipo.equals("PESSOAS_FISICAS");
+                    // a linha de pessoas físicas soma várias linhas do FRE: é cálculo, com as linhas na origem
+                    var pessoas = rs.getInt("pessoas");
+                    var soma = pf && linhasCsv.size() > 1
+                            ? "soma de " + linhasCsv.size()
+                                    + " linhas de pessoas físicas do FRE (os números das linhas estão na origem)"
+                            : null;
                     return new Linha(
                             (Long) rs.getObject("id_acionista"),
                             (Long) rs.getObject("id_acionista_pai"),
@@ -157,19 +163,22 @@ class ControleServido {
                                     tipo.toLowerCase().replace('_', '-'),
                                     pf ? PESSOAS_FISICAS : rs.getString("nome"),
                                     rs.getString("cnpj"),
-                                    rs.getInt("pessoas"),
+                                    pessoas,
                                     acoes(
                                             rs.getBigDecimal("quantidade_ordinarias"),
                                             rs.getBigDecimal("percentual_ordinarias"),
-                                            origem),
+                                            origem,
+                                            soma),
                                     acoes(
                                             rs.getBigDecimal("quantidade_preferenciais"),
                                             rs.getBigDecimal("percentual_preferenciais"),
-                                            origem),
+                                            origem,
+                                            soma),
                                     acoes(
                                             rs.getBigDecimal("quantidade_total"),
                                             rs.getBigDecimal("percentual_total"),
-                                            origem),
+                                            origem,
+                                            soma),
                                     rs.getInt("controladores"),
                                     rs.getInt("participantes_acordo"),
                                     rs.getObject("data_ultima_alteracao", LocalDate.class),
@@ -210,7 +219,16 @@ class ControleServido {
     }
 
     private static Acoes acoes(java.math.BigDecimal quantidade, java.math.BigDecimal percentual, FreServido.Origem o) {
-        return new Acoes(FreServido.informado(quantidade, "ações", o), FreServido.informado(percentual, "%", o));
+        return acoes(quantidade, percentual, o, null);
+    }
+
+    /** Com {@code soma} (fórmula), os dois números são cálculo e mantêm as linhas somadas na origem. */
+    private static Acoes acoes(
+            java.math.BigDecimal quantidade, java.math.BigDecimal percentual, FreServido.Origem o, String soma) {
+        if (soma == null)
+            return new Acoes(FreServido.informado(quantidade, "ações", o), FreServido.informado(percentual, "%", o));
+        return new Acoes(
+                FreServido.calculado(quantidade, "ações", soma, o), FreServido.calculado(percentual, "%", soma, o));
     }
 
     private List<Capital> capital(Documento d) {
