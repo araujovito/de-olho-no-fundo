@@ -133,7 +133,7 @@ function Desconto({ somas, modo }) {
       números do mesmo quadro. O site não usa preço da bolsa.</p>
     {!validas.length ? <AvisoDaApi modo={modo} oque="O desconto" /> : <dl className="ita-resumo">{validas.map(s => <div key={s.data}>
       <dt>{data(s.data)}</dt>
-      <dd><Num n={s.desconto} casas={2} /> <small>cálculo</small>
+      <dd><Num n={s.desconto} casas={2} />
         <small>Mercado: {valorEmTexto(s.valorMercadoHolding?.valor).texto} · Portfólio: {valorEmTexto(s.valorLiquido).texto}</small>
         <Origem origem={s.valorMercadoHolding?.valor?.origem} prefixo="Quadro" />
       </dd>
