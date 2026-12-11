@@ -51,7 +51,7 @@ export default function CaixaTrimestre({ periodo, z }) {
         <h3>Eventos não recorrentes no resultado</h3>
         <p>São destaques do relatório da administração, não recebimentos nem uma lista completa de ajustes.</p>
         <dl className="z-itausa-pares">{t.efeitos.itens.map(([nome, valor, detalhe], i) => <div key={nome + i}>
-          <dt>{nome}</dt><dd><NumComOrigem n={numero(valor, t.efeitos.fonte)} comum={t.efeitos.fonte} casas={0} /><small>{detalhe}</small></dd>
+          <dt>{nome}</dt><dd><Num n={numero(valor)} casas={0} /><small>{detalhe}</small></dd>
         </div>)}</dl>
         <Origem origem={t.efeitos.fonte} />
       </div>

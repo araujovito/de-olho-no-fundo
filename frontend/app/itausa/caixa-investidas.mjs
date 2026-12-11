@@ -28,7 +28,7 @@ export const CAIXA_INVESTIDAS_9M26 = Object.freeze({
     linha('itau-unibanco', 'Itaú Unibanco (direto)', 'financeiro', 2260, 7163),
     linha('iupar', 'IUPAR', 'financeiro', 1809, 6131, 'Participação indireta no Itaú Unibanco.'),
     linha('itautec', 'Itautec', 'naoFinanceiro', 911, 871, 'Linha separada da carteira operacional.'),
-    linha('nts', 'NTS', 'naoFinanceiro', 280, null, 'É ativo financeiro, fora da equivalência patrimonial.'),
+    linha('nts', 'NTS', 'naoFinanceiro', 280, null, 'É um ativo financeiro. Não entra no resultado da participação.'),
     linha('motiva', 'Motiva', 'naoFinanceiro', 138, 271),
     linha('copa-energia', 'Copa Energia', 'naoFinanceiro', 78, 316),
     linha('alpargatas', 'Alpargatas', 'naoFinanceiro', 26, 143),

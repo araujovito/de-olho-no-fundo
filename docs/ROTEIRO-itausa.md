@@ -306,3 +306,11 @@ Preparadas na branch `itausa/tres-melhorias`, depois do piloto e sem alteraçõe
 
 A cobertura documental acima não valida a base inteira. Antes de integrar, rodar Maven/PostgreSQL e
 os testes com o acervo oficial completo; publicar somente pela linhagem sem o histórico da branch original.
+
+### Regressões de leitura e dos novos fluxos
+
+O job de acessibilidade inclui o painel setorial na lista compartilhada de páginas e roda as verificações
+específicas de caixa trimestral e risco. A checagem de leitura percorre os três recortes trimestrais. O teste
+do seletor também abre um trimestre com o teclado e JavaScript desativado. A fonte comum dos efeitos gerenciais
+fica junto à lista, com siglas e períodos explicados antes dos números. Esses testes usam um servidor local com
+respostas de amostra e não substituem o teste do backend com os arquivos oficiais.
