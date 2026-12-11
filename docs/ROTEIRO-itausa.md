@@ -216,7 +216,7 @@ fim da rodada.
 
 Preenchido ao fim de cada rodada.
 
-**Rodada 1, junção de 10/12/2026** (I1, I2, I3 com I4, I5 juntas em `itausa/analise-ampla`; I9 ainda não):
+**Rodada 1, junção de 10/12/2026** (I1–I5 e I9 implementadas em `itausa/analise-ampla`):
 
 | Fase | Documentação | Importador | Migração | Rotas |
 |---|---|---|---|---|
@@ -244,3 +244,18 @@ Pendências conhecidas: os testes com os arquivos oficiais completos (`*Document
 `HoldingsDocumentosCompletosTest`) só rodam com `CVM_CIA_DADOS` ou `HOLDING_DADOS`, que `ferramentas/testar.sh` não
 repassa; a importação completa da governança (I5) para as 7 companhias não foi conferida pela API; o motor (I3) lê o
 FRE direto do CSV, e não da V21.
+
+### Correções antes do merge
+
+- **Histórico de publicação:** integrar pela branch `itausa/analise-ampla-limpa`, derivada de
+  `pesquisa/itausa-e-investidas`. Ela consolida o trabalho da rodada já pseudonimizado, sem incluir os
+  commits anteriores à troca dos nomes no recorte. Não mesclar a branch original na limpa, nem na
+  `main`. Isso não remove o histórico já publicado: qualquer ação sobre a branch original ou cópias
+  exige uma decisão separada do responsável pelo repositório.
+- **Proventos:** a visão geral e a página de proventos consultam o caixa com o mesmo período da
+  transcrição por competência (30/09/2026, 9M26). Se o período não estiver disponível ou a resposta trouxer
+  outra data, o caixa fica como lacuna. A seção geral de conciliações continua mostrando o último período.
+- **Cadeia societária:** não tratar um caminho calculado com documentos de datas diferentes como
+  participação comprovada em uma data-base única. Em Águas do Rio, o produto de 13,27% e 49,81% é
+  indicativo; o percentual de 2,56% declarado no FRE da Itaúsa fica separado, sem somá-lo ao caminho.
+  Data de entrega do formulário não é data-base da posição acionária.
