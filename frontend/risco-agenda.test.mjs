@@ -16,13 +16,37 @@ test('janela de 90 dias usa Brasília, inclui o último dia e separa pendências
 test('o vencimento documentado pode passar sem mudar a situação nem atribuir o evento a Nativa MT', () => {
   const antes = agenda90(eventosPiloto, '2026-12-06');
   const depois = agenda90(eventosPiloto, '2026-12-31');
-  assert.equal(antes.naJanela[0].codigo, 'CRA022008C4');
-  assert.equal(antes.naJanela[0].data, '2026-12-30');
-  assert.equal(antes.naJanela[0], depois.datasPassadas[0]);
+  const nativa = antes.naJanela.find(e => e.codigo === 'CRA022008C4');
+  assert.equal(nativa.data, '2026-12-30');
+  assert.ok(depois.datasPassadas.includes(nativa));
   assert.equal(depois.naJanela.length, 0);
-  assert.match(depois.datasPassadas[0].rotulo, /cronograma vigente não confirmado/);
-  for (const e of eventosPiloto) {
+  assert.match(nativa.rotulo, /cronograma vigente não confirmado/);
+  for (const e of eventosPiloto.filter(e => e.codigo === 'CRA022008C4')) {
     assert.equal(e.nome, 'Nativa Agrícola (GO)');
     assert.ok(e.fontes.length > 0 && e.fontes.every(f => f.url.startsWith('https://')));
   }
+});
+
+test('Agrivale: separa amortização de dezembro, vencimento final e repasse histórico', () => {
+  const itens = eventosPiloto.filter(e => e.codigo === 'CRA02200BKP');
+  assert.equal(itens.length, 3);
+  assert.equal(new Set(itens.map(e => e.id)).size, 3);
+  assert.ok(itens.every(e => e.fontes.length && e.fontes.every(f => f.url.startsWith('https://'))));
+
+  const [dez, fim, jul] = itens;
+  const emDezembro = agenda90(itens, '2026-12-11');
+  assert.deepEqual(emDezembro.naJanela, [dez]);
+  assert.deepEqual(emDezembro.datasPassadas, [jul]);
+  assert.equal(dez.data, '2026-12-29');
+  assert.match(dez.rotulo, /50% do saldo nominal/);
+  assert.match(dez.contexto, /Os 50% não se aplicam a esse valor/);
+  assert.match(dez.contexto, /Não há confirmação de pagamento/);
+  assert.ok(agenda90(itens, '2026-12-30').datasPassadas.includes(dez));
+
+  assert.equal(fim.data, '2027-06-29');
+  assert.match(fim.rotulo, /Vencimento final/);
+  assert.deepEqual(agenda90(itens, '2027-04-01').naJanela, [fim]);
+  assert.equal(jul.data, '2026-07-14');
+  assert.match(jul.contexto, /principal pagos em julho, somando toda a série/);
+  assert.match(jul.contexto, /não identificam quanto o RURA11 recebeu/);
 });
