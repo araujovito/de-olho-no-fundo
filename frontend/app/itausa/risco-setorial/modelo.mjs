@@ -11,6 +11,12 @@ export const FONTES_RISCO_SETORIAL = Object.freeze({
     url: 'https://filemanager-cdn.mziq.com/published/42787847-4cf6-4461-94a5-40ed237dca33/204f63e4-ab81-4618-9707-de0a1be27314#page=14',
     publicadoEm: '2026-11-03',
   },
+  itauFormacao: {
+    nome: 'Itaú Unibanco · Formação de novos atrasos no 3T26',
+    local: 'p. 15 (formação) e p. 31 (glossário)',
+    url: 'https://filemanager-cdn.mziq.com/published/42787847-4cf6-4461-94a5-40ed237dca33/204f63e4-ab81-4618-9707-de0a1be27314#page=15',
+    publicadoEm: '2026-11-03',
+  },
   motiva: {
     nome: 'Motiva · ITR 30/09/2026 v1',
     local: 'DFC consolidada · 6.01, 6.02.02, 6.02.03, 6.03.06 e 6.02.06',
@@ -64,6 +70,18 @@ export const RISCO_BANCO = Object.freeze({
     { data: '2026-09-30', decimos: 20 },
   ]),
 });
+// Todos os indicadores são do RI; não misturar estoque, formação e segmentos
+// ou aplicar a esses números arredondados os ajustes de cessões do relatório.
+const ITAU_COMPARATIVO_CREDITO = Object.freeze({
+  anterior: Object.freeze({ data: '2026-06-30', atraso15a90: 18, formacaoAcima90: 8, empresasBrasilAcima90: 20 }),
+  atual: Object.freeze({ data: '2026-09-30', atraso15a90: 17, formacaoAcima90: 8, empresasBrasilAcima90: 21 }),
+});
+
+export function comparativoCreditoItau(dataAnterior, dataAtual) {
+  const { anterior, atual } = ITAU_COMPARATIVO_CREDITO;
+  return dataAnterior === anterior.data && dataAtual === atual.data ? ITAU_COMPARATIVO_CREDITO : null;
+}
+
 export const RISCO_MOTIVA = Object.freeze([
   { inicio: '2025-01-01', fim: '2025-09-30', periodo: '9M25', operacional: 5884000, imobilizado: -441000, intangivel: -7030000, juros: -2121000, vendaAeroportos: 0 },
   { inicio: '2026-01-01', fim: '2026-09-30', periodo: '9M26', operacional: 5189000, imobilizado: -481000, intangivel: -4829000, juros: -2524000, vendaAeroportos: 5187000 },

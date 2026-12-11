@@ -2,7 +2,7 @@ import Moldura from '../../moldura';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { AberturaHolding, TermosDaPagina } from '../holding-blocos';
 import { AEGEA_COMPARATIVO_ITAUSA, FONTES_RISCO_SETORIAL as fontes, MOTIVA_CAPEX_GERENCIAL, RISCO_AEGEA_DFC, RISCO_AEGEA_DIVIDA,
-  RISCO_BANCO, RISCO_MOTIVA, ROTA_RISCO_SETORIAL, clausulasDividaAegea, ponteAegea, ponteMotiva } from './modelo.mjs';
+  RISCO_BANCO, RISCO_MOTIVA, ROTA_RISCO_SETORIAL, clausulasDividaAegea, comparativoCreditoItau, ponteAegea, ponteMotiva } from './modelo.mjs';
 import '../holding.css';
 import './risco-setorial.css';
 
@@ -41,20 +41,34 @@ function Quadro({ titulo, atual, comparativo, linhas }) {
 
 function Banco() {
   const serie = RISCO_BANCO.inadimplencia90;
-  const delta = serie.at(-1).decimos - serie.at(-2).decimos;
+  const b = serie.at(-2), a = serie.at(-1);
+  const delta = a.decimos - b.decimos;
+  const comparativo = comparativoCreditoItau(b.data, a.data);
   return <section id="itau" className="z-itausa-secao" aria-labelledby="titulo-risco-itau">
     <p className="z-itausa-chapeu">Banco · consolidado gerencial (BRGAAP)</p>
     <h2 id="titulo-risco-itau">Itaú Unibanco: qualidade do crédito</h2>
-    <p>A inadimplência acima de 90 dias subiu <strong>{decimal(delta / 10, 1)} ponto percentual</strong> de junho a setembro
-      de 2026. O indicador mede o saldo das operações com parcela vencida há mais de 90 dias em relação à carteira;
-      a série abaixo inclui títulos e valores mobiliários. Não é a probabilidade de inadimplência futura do banco.</p>
+    <p>De junho a setembro de 2026, os atrasos acima de 90 dias subiram <strong>{decimal(delta / 10, 1)} ponto percentual</strong>,
+      de {porcento(b.decimos)} para {porcento(a.decimos)}. O indicador considera o saldo total das operações com pelo menos
+      uma parcela vencida há mais de 90 dias. A carteira inclui títulos e valores mobiliários.</p>
     <dl className="z-itausa-pares z-itausa-risco-serie" aria-label="Inadimplência acima de 90 dias por trimestre">
       {serie.map(p => <div key={p.data}><dt><time dateTime={p.data}>{data(p.data)}</time></dt>
         <dd><strong>{porcento(p.decimos)}</strong></dd></div>)}
     </dl>
     <Fonte id="itau" />
-    <p className="z-itausa-nota"><strong>O que acompanhar:</strong> confirmar se a próxima alta vem de vários segmentos e
-      confrontar com custo do crédito e mudanças no perímetro da carteira.</p>
+    {comparativo && <>
+      <h3>No trimestre, as faixas seguiram em direções diferentes</h3>
+      <Quadro titulo="Atrasos e novos atrasos no Itaú" atual="3T26" comparativo="2T26" linhas={[
+        { rotulo: 'Atrasos de 15 a 90 dias · carteira total', a: porcento(comparativo.atual.atraso15a90),
+          b: porcento(comparativo.anterior.atraso15a90), metodo: 'Queda puxada pela América Latina fora do Brasil; Brasil estável.' },
+        { rotulo: 'Atrasos acima de 90 dias · pequenas e médias empresas no Brasil', a: porcento(comparativo.atual.empresasBrasilAcima90),
+          b: porcento(comparativo.anterior.empresasBrasilAcima90), metodo: 'Inclui microempresas. O banco associa a alta ao fim das carências de programas públicos.' },
+        { rotulo: 'Novos atrasos acima de 90 dias · formação no trimestre', a: porcento(comparativo.atual.formacaoAcima90),
+          b: porcento(comparativo.anterior.formacaoAcima90), metodo: 'Sobre a carteira de referência do trimestre anterior, sem garantias financeiras prestadas.' },
+      ]} />
+      <Fonte id="itauFormacao" />
+    </>}
+    <p className="z-itausa-nota">Os dados agregados não mostram migração de contratos entre faixas nem projetam inadimplência futura.
+      Acompanhe os segmentos, o custo do crédito e o efeito das vendas de carteiras.</p>
     <a href="/itausa/itau-unibanco">Ficha do Itaú Unibanco</a>
   </section>;
 }

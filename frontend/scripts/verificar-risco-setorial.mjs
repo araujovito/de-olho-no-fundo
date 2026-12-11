@@ -24,6 +24,15 @@ try {
       assert.deepEqual(el.sections, ['itau', 'motiva', 'aegea', 'cobertura']);
       for (const t of ['2,0%', '0,1 ponto percentual', 'R$ -2.645 mi', 'R$ -3.708 mi', 'R$ 5.187 mi', 'R$ 33.458 mi',
         '3,83×', '3,35×', '3,55×', 'R$ -2.538,0 mi', 'não têm fichas setoriais']) assert.ok(el.text.includes(t), t);
+      const itau = await p.$eval('#itau', e => ({
+        text: e.innerText, rows: [...e.querySelectorAll('dl[aria-label="Atrasos e novos atrasos no Itaú"] > div')].map(x => x.innerText),
+        links: [...e.querySelectorAll('a')].map(a => a.href),
+      }));
+      assert.match(itau.text, /de 1,9% para 2,0%/);
+      assert.match(itau.rows[0], /15 a 90 dias[\s\S]*1,7%[\s\S]*2T26: 1,8%/);
+      assert.match(itau.rows[1], /empresas no Brasil[\s\S]*2,1%[\s\S]*2T26: 2,0%/);
+      assert.match(itau.rows[2], /formação no trimestre[\s\S]*0,8%[\s\S]*2T26: 0,8%/);
+      assert.ok(itau.links.includes(FONTES_RISCO_SETORIAL.itauFormacao.url));
       const motiva = await p.$eval('#motiva', e => e.innerText);
       for (const t of ['caixa após imobilizado, intangível e juros pagos', '10,8%', 'R$ 5.036 mi', 'R$ 5.579 mi',
         'R$ -7.471 mi', 'R$ -5.310 mi', 'As duas séries não se somam', 'venda dos aeroportos fica fora da conta'])

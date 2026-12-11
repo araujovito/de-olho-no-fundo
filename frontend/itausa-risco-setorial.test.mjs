@@ -1,13 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FONTES_RISCO_SETORIAL, RISCO_BANCO, RISCO_MOTIVA, RISCO_AEGEA_DFC, RISCO_AEGEA_DIVIDA,
-  AEGEA_COMPARATIVO_ITAUSA, MOTIVA_CAPEX_GERENCIAL, clausulasDividaAegea, ponteMotiva, ponteAegea } from './app/itausa/risco-setorial/modelo.mjs';
+  AEGEA_COMPARATIVO_ITAUSA, MOTIVA_CAPEX_GERENCIAL, clausulasDividaAegea, comparativoCreditoItau, ponteMotiva, ponteAegea } from './app/itausa/risco-setorial/modelo.mjs';
 
 test('Itaú: estoques no fechamento, variação em pontos percentuais comparáveis', () => {
   const serie = RISCO_BANCO.inadimplencia90;
   assert.equal(serie.at(-1).data, RISCO_BANCO.dataBase);
   assert.deepEqual(serie.map(s => s.decimos), [19, 19, 19, 19, 20]);
   assert.equal((serie.at(-1).decimos - serie.at(-2).decimos) / 10, 0.1);
+});
+
+test('Itaú: 2T26 e 3T26 separam estoque curto, formação e segmento empresarial', () => {
+  const historico = RISCO_BANCO.inadimplencia90;
+  const [b, a] = historico.slice(-2);
+  const { anterior, atual } = comparativoCreditoItau(b.data, a.data);
+  assert.deepEqual([b.decimos, a.decimos, anterior.atraso15a90, atual.atraso15a90], [19, 20, 18, 17]);
+  assert.deepEqual([anterior.formacaoAcima90, atual.formacaoAcima90], [8, 8]);
+  assert.deepEqual([anterior.empresasBrasilAcima90, atual.empresasBrasilAcima90], [20, 21]);
+  assert.equal(comparativoCreditoItau('2026-03-31', a.data), null);
+  assert.equal(comparativoCreditoItau(a.data, b.data), null);
+  assert.equal(comparativoCreditoItau(a.data, '2026-12-31'), null);
+  assert.equal(new URL(FONTES_RISCO_SETORIAL.itauFormacao.url).hash, '#page=15');
 });
 
 test('Motiva: deduz investimento e juros pagos em financiamento, nunca soma venda de aeroportos', () => {
