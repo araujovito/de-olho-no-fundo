@@ -72,6 +72,10 @@ class MotorHoldingTest {
         assertThat(c.causas()).hasSize(1);
         assertThat(c.observacao()).contains("03/07/2026 e 30/09/2026");
         assertThat(c.etapas()).extracting(Conciliacao.Etapa::ordem).containsExactly(1, 2, 3);
+        // o nome da fonte vai entre parênteses, sem artigo ("pelo nota explicativa" saía antes)
+        assertThat(c.etapas())
+                .extracting(Conciliacao.Etapa::descricao)
+                .startsWith("Participação no capital total (FRE)", "Participação no capital total (nota explicativa)");
         // conciliada, a causa não é mostrada
         var igual = MotorHolding.conciliar(List.of(
                 n(Tipo.PARTICIPACAO_FRE, "aegea", JUL, "13.98", "%"),

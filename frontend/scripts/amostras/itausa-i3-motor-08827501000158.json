@@ -31,7 +31,7 @@
       "estado" : "divergente-com-causa-declarada",
       "etapas" : [ {
         "ordem" : 1,
-        "descricao" : "Participação no capital total pelo FRE",
+        "descricao" : "Participação no capital total (FRE)",
         "data" : "2026-07-03",
         "valor" : {
           "valor" : 13.27,
@@ -52,7 +52,7 @@
         }
       }, {
         "ordem" : 2,
-        "descricao" : "Participação no capital total pelo nota explicativa",
+        "descricao" : "Participação no capital total (nota explicativa)",
         "data" : "2026-09-30",
         "valor" : {
           "valor" : 13.98,
@@ -136,7 +136,7 @@
       "estado" : "conciliado",
       "etapas" : [ {
         "ordem" : 1,
-        "descricao" : "Participação no capital total pelo nota explicativa",
+        "descricao" : "Participação no capital total (nota explicativa)",
         "data" : "2026-09-30",
         "valor" : {
           "valor" : 13.98,
@@ -157,7 +157,7 @@
         }
       }, {
         "ordem" : 2,
-        "descricao" : "Participação no capital total pelo relatório do RI",
+        "descricao" : "Participação no capital total (relatório do RI)",
         "data" : "2026-09-30",
         "valor" : {
           "valor" : 14.0,
@@ -215,7 +215,7 @@
       "estado" : "conciliado",
       "etapas" : [ {
         "ordem" : 1,
-        "descricao" : "Participação no capital total pelo nota explicativa",
+        "descricao" : "Participação no capital total (nota explicativa)",
         "data" : "2026-09-30",
         "valor" : {
           "valor" : 13.98,
@@ -236,7 +236,7 @@
         }
       }, {
         "ordem" : 2,
-        "descricao" : "Participação no capital total pelo relatório do RI",
+        "descricao" : "Participação no capital total (relatório do RI)",
         "data" : "2026-10-30",
         "valor" : {
           "valor" : 14.0,

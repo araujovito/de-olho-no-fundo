@@ -100,8 +100,8 @@ public final class MotorHolding {
     static Conciliacao participacao(
             Investida inv, String comparacao, Insumo a, String nomeA, Insumo b, String nomeB, List<Causa> causas) {
         var etapas = new ArrayList<Etapa>();
-        etapas.add(new Etapa(1, "Participação no capital total pelo " + nomeA, a.data(), a.valor()));
-        etapas.add(new Etapa(2, "Participação no capital total pelo " + nomeB, b.data(), b.valor()));
+        etapas.add(new Etapa(1, "Participação no capital total (" + nomeA + ")", a.data(), a.valor()));
+        etapas.add(new Etapa(2, "Participação no capital total (" + nomeB + ")", b.data(), b.valor()));
         var va = a.valor().valor();
         var vb = b.valor().valor();
         var dif = vb.subtract(va);
