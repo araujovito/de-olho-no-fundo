@@ -36,7 +36,7 @@ function CaixaExercicio() {
     <p>A diferença de {emMilhoes(nota.baseDistribuicao - nota.rendimentosDoExercicio)} na nota 8 não mede o dinheiro disponível no banco.</p>
     <p>O caixa operacional inclui vendas de títulos e derivativos, por isso não mede só a renda recorrente.
       {' '}A devolução do principal dos CRAs está no fluxo de investimentos, separada dos rendimentos recebidos.</p>
-    <p>O <a href={ressalva}>parecer do auditor</a> tem ressalva sobre o valor de parte dos fundos investidos.</p>
+    <p>O <a href={ressalva}>parecer do auditor</a> tem ressalva: o auditor não conseguiu conferir o valor de parte dos fundos investidos.</p>
   </details>;
 }
 

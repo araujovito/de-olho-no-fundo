@@ -12,7 +12,7 @@ const cartaDacalda = pdf(1407698, 4, 'Carta de novembro do RURA11, p. 4');
 const ataAgrivale = pdf(1239601, 2, 'Ata da Eco, pp. 2–3');
 const informeAgrivale = {
   url: 'https://dados.cvm.gov.br/dataset/securit-doc-inf_mensal_cra/resource/81591e13-aa53-43d4-a83a-1480a5f06666',
-  rotulo: 'Informe mensal de CRA na CVM (julho de 2026)',
+  rotulo: 'Registro mensal da emissão (julho de 2026)',
 };
 const contratoAgrivale = {
   url: 'https://ecoagro.agr.br/public/storage/Arquivo/1668690762CRA%20Agrivale%20-%20Termo%20de%20Securitiza%C3%A7%C3%A3o%286524749.12%29_compressed.pdf#page=71',

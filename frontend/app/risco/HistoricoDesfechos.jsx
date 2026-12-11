@@ -14,7 +14,7 @@ function Linha({ caso, evento }) {
       {evento.tipo === 'previsto' ? <>
         <dt>Data prevista</dt><dd><Data data={evento.prazo} /></dd>
       </> : evento.competenciaFato ? <>
-        <dt>Competência do fluxo</dt>
+        <dt>Mês do fluxo</dt>
         <dd><time dateTime={evento.competenciaFato}>{evento.competenciaFato.split('-').reverse().join('/')}</time></dd>
       </> : <>
         <dt>Data do fato</dt><dd><Data data={evento.dataFato} vazio="Dia não informado" /></dd>
@@ -42,6 +42,7 @@ export default function HistoricoDesfechos() {
   return <details id="historico-desfechos" className={estilos.historicoDesfechos}>
     <summary>Ver histórico e desfechos</summary>
     <p>Uma data de vencimento não confirma pagamento. A data da fonte também pode ser diferente da data do fato.</p>
+    <p>A securitizadora é a empresa que emite o título. O devedor paga a ela; o repasse aos titulares é outra etapa.</p>
     <p>Mostramos a antecedência só quando a carta do fundo e o radar registram o mesmo fato.
       {!haComparacao && ' Ainda não há uma comparação válida neste recorte.'}</p>
     {historicoDesfechos.map(caso => <div key={caso.id} className={estilos.grupoDesfecho} data-historico-caso={caso.id}>
