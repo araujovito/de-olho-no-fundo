@@ -1,8 +1,9 @@
 // Recorte conferido em 11/12/2026, não há consulta remota nesta página.
 // Valores monetários de DFC em R$ mil (sinal original da CVM); release Aegea em R$ milhões.
+import { ROTAS_HOLDING } from '../holding-dados.mjs';
 const itr = (id) => `https://www.rad.cvm.gov.br/ENETWEB/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=${id}`;
 
-export const ROTA_RISCO_SETORIAL = '/itausa/risco-setorial';
+export const ROTA_RISCO_SETORIAL = ROTAS_HOLDING.riscoSetorial;
 export const FONTES_RISCO_SETORIAL = Object.freeze({
   itau: {
     nome: 'Itaú Unibanco · Análise Gerencial da Operação 3T26',

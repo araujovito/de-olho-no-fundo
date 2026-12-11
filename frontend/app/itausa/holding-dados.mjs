@@ -8,6 +8,7 @@ export const CNPJ_ITAUSA = '61532644000115';
 export const ROTAS_HOLDING = Object.freeze({
   inicio: '/itausa', cadeia: '/itausa/cadeia', conciliacoes: '/itausa/conciliacoes',
   somaDasPartes: '/itausa/soma-das-partes', proventos: '/itausa/proventos', governanca: '/itausa/governanca',
+  riscoSetorial: '/itausa/risco-setorial',
 });
 export const RI_GERENCIAL = 'gerencial, RI';
 
