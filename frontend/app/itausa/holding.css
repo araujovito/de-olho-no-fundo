@@ -1,0 +1,125 @@
+/* Páginas da holding (/itausa, /itausa/cadeia, /itausa/conciliacoes, /itausa/soma-das-partes, /itausa/proventos).
+   O CSS do app é global: toda classe leva o prefixo z-itausa-. Usa só os tokens do site (site.css) e, sob Z, os do
+   relatório (ousado/relatorio.css); nenhuma cor nova. Tabelas: as do site rolam dentro da própria região no visual
+   atual; sob Z viram blocos no celular (relatorio-tabelas-restantes.css, classe z-blocos). */
+.z-itausa{min-width:0;padding-bottom:var(--esp-6);overflow-wrap:anywhere}
+.z-itausa-abertura{padding:var(--esp-5) 0 var(--esp-3);border-bottom:1px solid var(--cor-filete);margin-bottom:var(--esp-4)}
+.z-itausa-chapeu{font-size:var(--tam-13);color:var(--cor-texto-2);margin:0 0 2px}
+.z-itausa-abertura h1{margin:0 0 var(--esp-2)}
+.z-itausa-resumo{max-width:62ch;margin:0 0 var(--esp-2)}
+.z-itausa-datas{font-size:var(--tam-13);color:var(--cor-texto-2);margin:0 0 var(--esp-3)}
+.z-itausa-nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--esp-1) var(--esp-3);padding:0;margin:0}
+.z-itausa-nav a{display:inline-flex;align-items:center;min-height:32px;font-size:var(--tam-15)}
+.z-itausa-nav a[aria-current="page"]{font-weight:var(--peso-forte);color:var(--cor-texto);text-decoration:none;border-bottom:2px solid var(--cor-marca)}
+.z-itausa-legenda{font-size:var(--tam-13);color:var(--cor-texto-2);max-width:72ch;margin:0 0 var(--esp-4)}
+
+.z-itausa-secao{margin:0 0 var(--esp-6);padding-top:var(--esp-3);border-top:1px solid var(--cor-filete)}
+.z-itausa-secao>h2{margin:0 0 var(--esp-3)}
+.z-itausa-secao p{max-width:72ch}
+.z-itausa-bloco{margin:var(--esp-4) 0}
+.z-itausa-bloco>h3{margin:0 0 var(--esp-2)}
+
+/* Números, estado e origem */
+.z-itausa-num{font-variant-numeric:tabular-nums;font-weight:var(--peso-forte)}
+.z-itausa :is(.z-itausa-origem,.z-itausa-formula,.z-itausa-estado,.z-itausa-ausente small,th small){display:block;font-size:var(--tam-12);
+  font-weight:var(--peso-normal);color:var(--cor-texto-2);line-height:1.45;margin-top:2px}
+.z-itausa .z-itausa-estado{display:inline;margin-left:.4em}
+.z-itausa-origem a{color:var(--cor-texto-2)}
+.z-itausa-ausente{color:var(--cor-texto-2);font-weight:var(--peso-forte)}
+.z-itausa-traco{color:var(--cor-texto-2)}
+.z-itausa td.numero{white-space:normal;min-width:8.5rem}
+.z-itausa-lista{margin:0;padding-left:1.1rem}
+
+/* Selo do estado: texto sempre; diferença com hachura, ausência com borda tracejada (sem cor de alerta) */
+.z-itausa-selo{display:inline-block;font-size:var(--tam-12);font-weight:var(--peso-forte);line-height:1.5;padding:0 6px;
+  border:1px solid var(--cor-borda-controle);border-radius:var(--raio);background:var(--cor-superficie);color:var(--cor-texto)}
+.z-itausa-selo-diferenca{background:var(--cor-superficie) var(--hachura)}
+.z-itausa-selo-ausente{border-style:dashed;color:var(--cor-texto-2)}
+
+/* Ficha rótulo | valor */
+.z-itausa-pares{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--esp-2) var(--esp-4);margin:0 0 var(--esp-3)}
+.z-itausa-pares>div{min-width:0;border-top:1px solid var(--cor-filete-leve);padding-top:var(--esp-2)}
+.z-itausa-pares dt{font-size:var(--tam-13);color:var(--cor-texto-2)}
+.z-itausa-pares dd{margin:2px 0 0;font-variant-numeric:tabular-nums}
+.z-itausa-pares dd>strong{font-size:var(--tam-21);font-weight:var(--peso-forte)}
+
+.z-itausa-details{margin:var(--esp-2) 0;border-bottom:1px solid var(--cor-filete-leve);padding-bottom:var(--esp-2)}
+.z-itausa-details>summary{cursor:pointer;color:var(--cor-marca);font-weight:var(--peso-forte);padding:var(--esp-1) 0;min-height:24px}
+.z-itausa-versoes{font-size:var(--tam-13);padding-left:1.1rem}
+
+/* Diagrama da cadeia: árvore vertical, sem texto abaixo de 12 px a 375 px */
+.z-itausa-figura{margin:0}
+.z-itausa-diagrama{display:block;width:100%;max-width:30rem;height:auto;font-size:13px}
+.z-itausa-dg-raiz{fill:var(--cor-marca)}
+.z-itausa-dg-raiz-texto{fill:#fff;font-weight:600}
+.z-itausa-dg-linha{stroke:var(--cor-texto-2);stroke-width:1.2;fill:none}
+.z-itausa-dg-indireta{stroke-dasharray:4 3}
+.z-itausa-dg-nome{fill:var(--cor-texto)}
+.z-itausa-dg-pct{fill:var(--cor-texto);font-variant-numeric:tabular-nums;font-weight:600}
+.z-itausa-dg-detalhe{fill:var(--cor-texto-2);font-size:12.6px}
+.z-itausa-dg-trilho{fill:var(--cor-dado-fundo)}
+.z-itausa-dg-barra{fill:var(--cor-dado-1)}
+.z-itausa-figura figcaption{font-size:var(--tam-13);color:var(--cor-texto-2);max-width:72ch;margin-top:var(--esp-2)}
+
+/* Conciliações: um bloco por comparação, etapas numeradas em lista (não rola de lado em tela nenhuma) */
+.z-itausa-resumo-estados{list-style:none;padding:0;margin:0 0 var(--esp-4);display:grid;gap:var(--esp-2);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.z-itausa-resumo-estados li{border-top:1px solid var(--cor-filete);padding-top:var(--esp-2)}
+.z-itausa-resumo-estados strong{display:block;font-size:var(--tam-24);font-weight:var(--peso-forte);font-variant-numeric:tabular-nums}
+.z-itausa-conc{border-top:1px solid var(--cor-filete-leve);padding:var(--esp-3) 0;margin:0}
+.z-itausa-conc>h3{margin:0 0 var(--esp-1);font-size:var(--tam-17)}
+.z-itausa-etapas{list-style:none;counter-reset:etapa;padding:0;margin:var(--esp-2) 0}
+.z-itausa-etapas>li{counter-increment:etapa;display:grid;grid-template-columns:1.6rem minmax(0,1fr);gap:0 var(--esp-2);padding:var(--esp-1) 0}
+.z-itausa-etapas>li::before{content:counter(etapa) / "";color:var(--cor-texto-2);font-variant-numeric:tabular-nums;font-size:var(--tam-13);padding-top:2px}
+.z-itausa-etapa-desc{font-size:var(--tam-15)}
+.z-itausa-etapa-desc small{display:inline;font-size:var(--tam-12);color:var(--cor-texto-2)}
+.z-itausa-etapa-valor{grid-column:2}
+@media(min-width:760px){
+  .z-itausa-etapas>li{grid-template-columns:1.6rem minmax(0,1.3fr) minmax(0,1fr)}
+  .z-itausa-etapa-valor{grid-column:3;text-align:right}
+}
+.z-itausa-causas{margin:var(--esp-2) 0 0;padding-left:var(--esp-3);border-left:3px solid var(--cor-filete)}
+.z-itausa-causas blockquote{margin:0 0 var(--esp-1);font-size:var(--tam-15)}
+.z-itausa-nota{font-size:var(--tam-13);color:var(--cor-texto-2)}
+
+/* Barras de peso (lista de investidas em /itausa) */
+.z-itausa-investidas{list-style:none;padding:0;margin:var(--esp-3) 0}
+.z-itausa-investidas li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(3rem,1.6fr) auto;gap:2px var(--esp-3);
+  align-items:center;padding:var(--esp-2) 0;border-bottom:1px solid var(--cor-filete-leve)}
+.z-itausa-investidas li>div:first-child a{font-weight:var(--peso-forte)}
+.z-itausa-investidas .z-itausa-peso{text-align:right;font-variant-numeric:tabular-nums;font-weight:var(--peso-forte)}
+.z-itausa-investidas .z-itausa-sub{grid-column:1/-1;font-size:var(--tam-12);color:var(--cor-texto-2)}
+.z-itausa-barra{height:8px;background:var(--cor-dado-fundo)}
+.z-itausa-barra>span{display:block;height:100%;background:var(--cor-dado-1)}
+
+/* Lado a lado: caixa e competência, recebido e pago (blocos separados, nunca uma soma) */
+.z-itausa-lados{display:grid;gap:var(--esp-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
+.z-itausa-lado{border-top:2px solid var(--cor-texto);padding-top:var(--esp-2)}
+.z-itausa-lado>h3{margin:0 0 var(--esp-2)}
+
+.z-itausa-form{display:flex;flex-wrap:wrap;gap:var(--esp-2) var(--esp-3);align-items:end;margin:0 0 var(--esp-3)}
+.z-itausa-form label{display:block;font-size:var(--tam-13);color:var(--cor-texto-2)}
+.z-itausa-form select{min-height:40px}
+
+/* Z: relatório, linhas finas e sem caixa */
+[data-direcao="z"] .z-itausa-abertura h1{font-weight:300}
+[data-direcao="z"] .z-itausa-secao{border-top:1px solid var(--cor-texto)}
+[data-direcao="z"] .z-itausa-secao>h2{font-weight:300}
+[data-direcao="z"] .z-itausa-dg-pct{font-weight:500}
+[data-direcao="z"] .z-itausa-lado{border-top-width:1px}
+@media(max-width:559px){
+  [data-direcao="z"] .z-itausa td.numero{min-width:0}
+}
+.z-itausa .z-itausa-recuo{padding-left:var(--esp-4);font-weight:var(--peso-normal)}
+.z-itausa-desconto td,.z-itausa-desconto th{vertical-align:top}
+/* Links de "abrir a página" em texto pequeno: alvo de 24 px (WCAG 2.5.8) */
+.z-itausa-mais a{display:inline-flex;align-items:center;min-height:24px}
+.z-itausa-pares dd small{display:block;font-size:var(--tam-12);color:var(--cor-texto-2)}
+.z-itausa tbody th[scope="row"]{min-width:11rem}
+.z-itausa-cnpj{white-space:nowrap}
+.z-itausa-figura{margin-top:var(--esp-3)}
+@media(max-width:559px){[data-direcao="z"] .z-itausa tbody th[scope="row"]{min-width:0}}
+.ita-piloto .z-itausa-estado{display:inline;margin-left:.4em}
+.z-itausa-investidas li{grid-template-columns:minmax(0,1.2fr) minmax(3rem,1.6fr) 6.5rem}
+.z-itausa-resumo-estados small{display:block}
+.z-itausa-conc{max-width:60rem}
