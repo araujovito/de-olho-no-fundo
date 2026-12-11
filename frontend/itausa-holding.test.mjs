@@ -75,10 +75,17 @@ test('cadeia: as 11 sociedades do FRE vigente, direta separada de indireta, com 
 });
 
 test('propriedade: toda participação efetiva da árvore fica entre 0 e 100% e é o produto dos percentuais do caminho', () => {
+  // sociedade de nível 1 também alcançada por outro caminho (o Itaú, pela IUPAR): o primeiro elo dos caminhos que
+  // descem por ela é a posição direta que ela informa, não o declarado (que já inclui a parte indireta)
+  const eloAbaixo = p => {
+    const s = fre.cadeia.porSociedade.find(x => x.sociedade.cnpj === p.sociedade.cnpj && x.sociedade.nome === p.sociedade.nome);
+    return s?.diretaNaPosicaoDaInvestida && s.indiretas.length && p.participacoes.length
+      ? s.diretaNaPosicaoDaInvestida.valor : p.percentual.valor;
+  };
   const verificar = (lista, produto) => {
     let n = 0;
     for (const p of lista) {
-      const aqui = produto === null ? p.percentual.valor : produto * p.percentual.valor / 100;
+      const aqui = produto === null ? eloAbaixo(p) : produto * p.percentual.valor / 100;
       if (p.efetiva) {
         assert.ok(efetivaNoIntervalo(p.efetiva), p.sociedade.nome);
         assert.equal(p.efetiva.estado, 'calculado');
@@ -90,6 +97,10 @@ test('propriedade: toda participação efetiva da árvore fica entre 0 e 100% e 
     return n;
   };
   assert.ok(verificar(fre.cadeia.participacoes, null) > 150);
+  // um neto do Itaú pelos dois caminhos soma o total da nota (37,52%), e não 55%
+  const veiculos = fre.cadeia.porSociedade.find(x => x.sociedade.cnpj === '61190658000106');
+  const soma = veiculos.indiretas.reduce((t, i) => t + i.efetiva.valor, 0);
+  assert.ok(Math.abs(soma - 37.5029938) < 1e-6, String(soma));
   assert.equal(efetivaNoIntervalo({ valor: 100.01 }), false);
   assert.equal(efetivaNoIntervalo({ valor: -0.01 }), false);
   assert.equal(efetivaNoIntervalo({ valor: null }), false);
