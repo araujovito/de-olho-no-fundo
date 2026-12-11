@@ -173,6 +173,7 @@ class HoldingsApiIT {
                 .andExpect(jsonPath("$.valorLiquido.valor").value(174734))
                 .andExpect(jsonPath("$.valorLiquido.estado").value("calculado"))
                 .andExpect(jsonPath("$.valorLiquidoConfere").value(true))
+                .andExpect(jsonPath("$.avisos[1]", containsString("(30/09/2026, 30/10/2026)")))
                 .andExpect(jsonPath("$.valorMercadoHolding.valor.valor").value(139532))
                 .andExpect(jsonPath("$.desconto.valor").value(20.15))
                 .andExpect(jsonPath("$.entradas", hasSize(10)))

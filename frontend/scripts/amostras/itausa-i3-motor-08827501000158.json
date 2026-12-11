@@ -844,7 +844,7 @@
       }
     } ],
     "datasBase" : [ "2026-09-30", "2026-10-30" ],
-    "avisos" : [ "Só o que a holding publica, rótulo \"gerencial, RI\". Sem preço da B3: o valor de mercado vem do quadro publicado, com a data.", "Fotografia híbrida declarada pela holding: as linhas têm datas-base diferentes (2026-09-30, 2026-10-30). O desconto usa só linhas do mesmo quadro.", "Sensibilidade: cálculo, não projeção; mostra o efeito de uma variação hipotética de uma linha só." ]
+    "avisos" : [ "Só o que a holding publica, rótulo \"gerencial, RI\". Sem preço da B3: o valor de mercado vem do quadro publicado, com a data.", "Fotografia híbrida declarada pela holding: as linhas têm datas-base diferentes (30/09/2026, 30/10/2026). O desconto usa só linhas do mesmo quadro.", "Sensibilidade: cálculo, não projeção; mostra o efeito de uma variação hipotética de uma linha só." ]
   },
   "/api/holdings/08827501000158/soma-das-partes?data=2026-09-30" : {
     "holding" : {

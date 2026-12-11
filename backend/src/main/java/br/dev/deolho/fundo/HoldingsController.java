@@ -315,7 +315,9 @@ class HoldingsController {
             avisos.add("Fotografia híbrida declarada pela holding: as linhas têm datas-base diferentes ("
                     + String.join(
                             ", ",
-                            r.datasBase().stream().map(LocalDate::toString).toList())
+                            r.datasBase().stream()
+                                    .map(d -> d.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+                                    .toList())
                     + "). O desconto usa só linhas do mesmo quadro.");
         avisos.add("Sensibilidade: " + CALCULO + "; mostra o efeito de uma variação hipotética de uma linha só.");
         return new SomaDasPartesResposta(
