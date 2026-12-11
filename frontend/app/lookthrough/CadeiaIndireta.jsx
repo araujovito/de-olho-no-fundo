@@ -1,6 +1,6 @@
 import { linkDocumento } from '../devedores.mjs';
 import { Secao } from '../ousado/relatorio';
-import { agroSepac, contextoCotaItauba, itauBa, mostrarCadeia, tituloCadeia } from '../lookthrough-cadeia.mjs';
+import { agroSepac, contextoCotaItauba, dacaoDocumentadaAgrosepac, itauBa, mostrarCadeia, tituloCadeia } from '../lookthrough-cadeia.mjs';
 
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const inteiro = new Intl.NumberFormat('pt-BR');
@@ -14,6 +14,27 @@ function ContextoCotaItauba() {
       {' '}O <a href={c.regrasCotas}>regulamento</a> prevê que as cotas subordinadas absorvam perdas primeiro, até o valor dessas cotas.</p>
     <p>A carta não identifica a série do RURA11. A referência de {c.percentualCdiNaCarta}% do CDI (taxa de juros de referência entre bancos) aparece em mais de uma série.
       {' '}Veja a <a href={c.exemplosDeSeries[0].fonte}>3ª série</a> e a <a href={c.exemplosDeSeries[1].fonte}>4ª série</a>.</p>
+  </div>;
+}
+
+function OrigemCotasAgrosepac({ codigo }) {
+  const d = dacaoDocumentadaAgrosepac(codigo);
+  if (!d) return null;
+  return <div id="origem-cota-agrosepac">
+    <p><strong>Do CRA direto às cotas: o que os documentos mostram</strong></p>
+    <ol>
+      <li><time dateTime={d.craEmJunho.data}>30/06/2026</time>: o RURA11 tinha R$ {inteiro.format(d.craEmJunho.valorReais / 1e6)} mi no CRA {codigo}.
+        {' '}Veja o <a href={d.craEmJunho.fonte}>balanço, p. 22</a>.</li>
+      <li><time dateTime={d.aprovacao.data}>07/08/2026</time>: a <a href={d.aprovacao.fonte}>assembleia da {d.emissao}ª emissão, pp. 2–4</a> aprovou transferir a dívida e as garantias para o Fiagro.
+        {' '}Em troca, os titulares do CRA receberiam cotas do fundo, em vez de dinheiro.</li>
+      <li><time dateTime={d.cotasEmAgosto.data}>31/08/2026</time>: a <a href={d.cotasEmAgosto.fonte}>carteira na carta de agosto, p. 11</a> já mostra R$ {inteiro.format(d.cotasEmAgosto.valorReais / 1e6)} mi em cotas do Agrosepac Fiagro.</li>
+      <li><time dateTime={d.cotasEmNovembro.data}>30/11/2026</time>: a <a href={d.cotasEmNovembro.fonte}>carta, p. 11</a> mostra R$ {inteiro.format(d.cotasEmNovembro.valorReais / 1e6)} mi em cotas do Agrosepac Fiagro.
+        {' '}Isso equivale a {inteiro.format(d.cotasEmNovembro.percentualPl)}% do patrimônio do RURA11.</li>
+    </ol>
+    <p>A troca dependia de transferências e registros. A posição em cotas não mostra a data nem o valor efetivamente trocado.
+      {' '}Não some os saldos nem trate a diferença como ganho ou caixa recebido.</p>
+    <p><strong>Mesmo devedor, outro CRA:</strong> a <a href={d.outroCra.fonte}>ata da {d.outroCra.emissao}ª emissão, pp. 2–3</a> trata do {d.outroCra.codigo}.
+      {' '}Ela aprovou uma venda de direitos e um resgate condicional, sem comprovar a quitação do {codigo}.</p>
   </div>;
 }
 
@@ -33,6 +54,7 @@ function ConteudoCadeia() {
           {' '}Veja a <a href={aga.notaDevedora}>nota 5(a) do patrimônio separado, p. 13</a>.</li>
       </ol>
       <p>A linha não confirma o saldo do título na carteira nem o recebimento do dinheiro. Ela não entra de novo na soma do patrimônio.</p>
+      <OrigemCotasAgrosepac codigo={aga.codigo} />
     </details>
     <details className="historico">
       <summary>Itaúba: título provável, sem código na carteira</summary>

@@ -11,6 +11,21 @@ Não são exposições atuais nem valores a somar de novo ao patrimônio do RURA
 
 Isso confirma o vínculo documental da **rubrica**, não a titularidade ou o saldo do CRA no Agrosepac, nem a natureza (juros, principal etc.) ou o recebimento da linha. Outra posição de CRA do investido aparece sem código e com vencimento em 2032; não a tratamos como o CRA02300F4I.
 
+### Como a exposição mudou de forma: 53ª emissão
+
+| Data-base ou deliberação | O que o documento mostra | O que não dá para concluir |
+| --- | --- | --- |
+| 30/06/2026 | [Demonstrações do RURA11, p. 22](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=22): R$ 34,241 milhões no CRA direto CRA02300F4I. | O saldo não é o preço da troca posterior. |
+| 07/08/2026 | [Ata da 53ª, pp. 2–4](https://www.canalsecuritizadora.com.br/uploads/emissoes_documentos/16935/CRA%20Agrosepac%20%2853%29%20-%20AGT%20Libera%C3%A7%C3%A3o%20de%20AF%20%2B%20Da%C3%A7%C3%A3o_v.sec.pdf#page=2): aprovou integralizar a CPR-F 01/2023, seus direitos e garantias no Agrosepac Fiagro (64.289.974/0001-10) e entregar cotas em dação em pagamento aos titulares do CRA. | A aprovação depende de implementação; não identifica o recebimento individual, a data efetiva ou o saldo remanescente. |
+| 31/08/2026 | [Carta do RURA11, p. 11](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316908#page=11): R$ 38,5 milhões (2,3% do PL) já classificados como cota do Fiagro Agrosepac. A [carta de julho, p. 11](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1287393#page=11) ainda mostrava o CRA Agrosepac (R$ 34,9 milhões, sem abrir o código). | A posição de fim de mês não é o dia da troca. |
+| 30/11/2026 | [Carta do RURA11, p. 11](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1407698#page=11): posição em cotas do Fiagro Agrosepac de R$ 40,2 milhões (2,5% do PL), com o arredondamento da carta. | A carta não informa a quantidade de cotas recebidas na troca, lançamento de caixa ou eventual ganho. |
+
+O informe de agosto da 53ª na CVM exibe valor de certificados zero e ainda informa 52.932 certificados; rendimentos, amortizações e pagamentos às classes foram reportados como zero. São números da **emissão inteira**, não da posição do RURA11. O informe não substitui o registro de custódia ou um documento de conclusão da operação. Nesse extrato, agosto corresponde a `Data_Referencia=2026-08-01` e o informe foi entregue em 30/09. A ausência das linhas da 53ª nos meses posteriores do ZIP conferido não permite inferir saldo. As observações da tabela e os números da CDA de setembro ficam separados dos totais; não são uma reconciliação.
+
+O parágrafo da carta de agosto sobre troca e averbação de fazenda ([p. 4](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316908#page=4)) é da **Consentini**, não da Agrosepac. Para Agrosepac, a carta comprova a classificação da posição na carteira, não esses atos.
+
+**Controle de título:** a [ata de 10/11/2026 da 74ª, pp. 2–3](https://www.canalsecuritizadora.com.br/uploads/emissoes_documentos/17534/CRA%20Agrosepac%20II%20%2874%29%20-%20AGT%202026.11.10_v.%20sec.pdf#page=2) trata do CRA02300VY2 (ISIN BRCASCCRA0U4), lastreado pela CPR-F 02/2023 da mesma devedora. A assembleia aprovou a cessão por R$ 18.205.585,17 e resgate antecipado total condicionado ao recebimento e à suficiência dos recursos. Esse é o preço da operação da 74ª, não uma entrada de caixa do RURA11 nem uma conclusão da 53ª. O informe de agosto ainda separa os dois títulos por código, ISIN e número de emissão; nem mesmo um pagamento comprovado da 74ª pode ser aplicado ao CRA02300F4I.
+
 ## Itaúba: posição observada, identificação do título não confirmada
 
 1. A [carteira do RURA11, doc. 1348746](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1348746) informa R$ 254.008.918,75 em cotas do Itaúba Fiagro (68.164.780/0001-49).
@@ -32,6 +47,7 @@ A [carta do RURA11 de novembro, p. 12](https://fnet.bmfbovespa.com.br/fnet/publi
 
 - Fonte das posições: [CDA CVM, setembro de 2026](https://dados.cvm.gov.br/dataset/fi-doc-cda/resource/f32b2e2e-a637-4884-80cd-0b4fcbd93e3c), licença ODbL. ZIP conferido em 11/12/2026, SHA-256 `53e8659e1787b96c5acffe836676fa8d23e931a8c031a07cf7e51ff3ff27dfb3`. No arquivo `cda_fie_202609.csv`, filtre `DT_COMPTC=2026-09-30`: cotas nos registros 632/634; Agrosepac 3521; Itaúba 4003 (numeração inclui cabeçalho).
 - No ZIP do Informe Mensal CRA 2026 (CVM, ODbL; SHA-256 `50e81c84ed8f6421f13310bda4312cf0622f2bc3c0e9c015b64211f7bd28ddc5`), compare os registros `Data_Referencia=2026-09-01`, `CNPJ_Emissora=41.534.746/0001-62` em `inf_mensal_cra_classe_2026.csv`. Confira o candidato com emissão 23 em `inf_mensal_cra_geral_2026.csv` pelo mesmo ISIN. A linha de classe identificada é a 11252, incluindo cabeçalho.
+- No mesmo ZIP de CRA, em agosto v1, a linha 11826 (classe) e 6424 (geral e fluxo de caixa) identificam CRA02300F4I/53ª. As linhas 11633 (classe) e 6281 (geral) identificam CRA02300VY2/74ª. A chave usa emissora, ISIN, referência e versão; a verificação não usa nome do devedor ou posição zerada como prova de baixa.
 - Usamos somente as linhas públicas sem confidencialidade. Os PDFs e documentos dos emissores e agentes são citados, não redistribuídos.
 - Os estudos não alimentam a API de devedores, os totais de exposição ou a carteira. O zero no cálculo de exposição indireta confirmada não muda. O exemplo Agrosepac não comprova uma posição de título na carteira do investido e o candidato Nooa não equivale a exposição confirmada.
 

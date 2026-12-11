@@ -32,6 +32,31 @@ def ler(zip_caminho, nome):
         return list(enumerate(csv.DictReader(f, delimiter=";"), start=2))
 
 
+def conferir_emissoes_agrosepac(caminho, series):
+    emissora = "41.811.375/0001-19"
+    agosto = "2026-08-01"
+    versao = "1"
+    geral = ler(caminho, "inf_mensal_cra_geral_2026.csv")
+    fluxos = ler(caminho, "inf_mensal_cra_fluxo_caixa_2026.csv")
+    for codigo, isin, numero in (("CRA02300F4I", "BRCASCCRI0R2", "53"),
+                                 ("CRA02300VY2", "BRCASCCRA0U4", "74")):
+        def mesma_chave(r):
+            return (r["CNPJ_Emissora"], r["Codigo_Identificacao_Certificado"],
+                    r["Data_Referencia"], r["Versao"]) == (emissora, isin, agosto, versao)
+
+        i_classe, classe = linha_unica(series, mesma_chave, f"{codigo} classe")
+        i_geral, cadastro = linha_unica(geral, mesma_chave, f"{codigo} emissão")
+        exigir(classe, {"Codigo_CETIP": codigo, "Codigo_ISIN": isin, "Numero_Serie": "1"}, codigo)
+        exigir(cadastro, {"Numero_Emissao": numero}, codigo)
+        if codigo == "CRA02300F4I":
+            exigir(classe, {"Quantidade_Certificados": "52932", "Valor_Certificados": "0.00",
+                            "Rendimentos": "0.00", "Amortizacoes": "0.00"}, codigo)
+            _, fluxo = linha_unica(fluxos, mesma_chave, f"{codigo} fluxo")
+            exigir(fluxo, {"Pagamentos_Classe_Senior": "0.00"}, codigo)
+        print(f"Agrosepac agosto/2026 v1: {codigo}, emissão {numero}, "
+              f"classe linha {i_classe}, geral linha {i_geral}; sem inferir liquidação.")
+
+
 def sha256(caminho):
     with open(caminho, "rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -77,6 +102,8 @@ def main():
            "CRA Ceres candidato")
     if Decimal(suspeita["QT_POS_FINAL"]) != Decimal(serie["Quantidade_Certificados"]):
         raise ValueError("A quantidade do CRA no Itaúba não coincide com a série candidata")
+
+    conferir_emissoes_agrosepac(args.cra_2026, series)
 
     print(f"CDA SHA-256 {sha256(args.cda_setembro)}; Informe CRA SHA-256 {sha256(args.cra_2026)}")
     print(f"RURA11 → Agrosepac: cota na linha {index_agr}; valor a receber com código na linha {index_rec}.")

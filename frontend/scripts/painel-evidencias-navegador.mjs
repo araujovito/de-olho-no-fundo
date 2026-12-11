@@ -76,6 +76,17 @@ try {
     assert(await p.$('#cadeia-indireta a[href*="canalsecuritizadora.com.br"]'));
     for (const seletor of ['#cadeia-indireta details:first-of-type', '#cadeia-indireta details:last-of-type'])
       await abrirDetalhe(p, seletor);
+    const origem = '#origem-cota-agrosepac';
+    const dacao = await p.$eval(origem, e => e.innerText);
+    assert.match(dacao, /30\/06\/2026:.*34,241 mi/);
+    assert.match(dacao, /07\/08\/2026:.*aprovou/);
+    assert.match(dacao, /31\/08\/2026:.*38,5 mi/);
+    assert.match(dacao, /30\/11\/2026:.*40,2 mi/);
+    assert.match(dacao, /em vez de dinheiro/);
+    assert.match(dacao, /Não some os saldos/);
+    assert.match(dacao, /CRA02300VY2.*sem comprovar a quitação do CRA02300F4I/s);
+    for (const href of ['id=1329258#page=22', '/16935/', 'id=1316908#page=11', 'id=1407698#page=11', '/17534/'])
+      assert(await p.$(origem + ' a[href*="' + href + '"]'), href);
     const cota = await p.$eval('#contexto-cota-itauba', e => e.innerText);
     assert.match(cota, /30\/11\/2026/);
     assert.match(cota, /Caixa Fiagro Itaúba/);

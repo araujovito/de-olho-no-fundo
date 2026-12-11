@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { agroSepac, contextoCotaItauba, itauBa, mostrarCadeia } from './app/lookthrough-cadeia.mjs';
+import { agroSepac, contextoCotaItauba, dacaoAgrosepac, dacaoDocumentadaAgrosepac, itauBa, mostrarCadeia } from './app/lookthrough-cadeia.mjs';
 
 test('os estudos aparecem apenas na competência das duas carteiras', () => {
   assert.equal(mostrarCadeia('2026-09'), true);
@@ -42,4 +42,27 @@ test('Caixa na carta de novembro é rótulo, não tipo do ativo ou identificaç�
   assert.equal(c.serieRura11, null);
   assert.equal(itauBa.cotaReais, 254008918.75);
   assert.equal(itauBa.situacao, 'candidato');
+});
+
+test('Agrosepac distingue posições do RURA11 da dação aprovada da 53ª emissão', () => {
+  const d = dacaoDocumentadaAgrosepac(agroSepac.codigo);
+  assert.equal(d, dacaoAgrosepac);
+  assert.deepEqual([d.codigo, d.emissao, d.lastro, d.fiagroCnpj],
+    ['CRA02300F4I', 53, 'CPR-F 01/2023', '64.289.974/0001-10']);
+  assert.deepEqual([d.craEmJunho.data, d.aprovacao.data, d.cotasEmAgosto.data, d.cotasEmNovembro.data],
+    ['2026-06-30', '2026-08-07', '2026-08-31', '2026-11-30']);
+  assert.equal(d.craEmJunho.valorReais, 34241000);
+  assert.equal(d.cotasEmAgosto.valorReais, 38500000);
+  assert.equal(d.cotasEmNovembro.valorReais, 40200000);
+  assert.equal(d.cotasEmNovembro.percentualPl, 2.5);
+  assert.notEqual(d.cotasEmNovembro.valorReais, agroSepac.cotaReais);
+  assert.match(d.aprovacao.fonte, /16935\//);
+});
+
+test('ata da 74ª, com o mesmo devedor, não entra na linhagem da 53ª', () => {
+  const outra = dacaoAgrosepac.outroCra;
+  assert.deepEqual([outra.codigo, outra.emissao, outra.lastro], ['CRA02300VY2', 74, 'CPR-F 02/2023']);
+  assert.match(outra.fonte, /17534\//);
+  for (const chave of [outra.codigo, outra.lastro, agroSepac.devedor, agroSepac.emissor, null])
+    assert.equal(dacaoDocumentadaAgrosepac(chave), null);
 });

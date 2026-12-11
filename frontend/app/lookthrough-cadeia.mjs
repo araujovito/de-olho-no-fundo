@@ -18,6 +18,46 @@ export const agroSepac = Object.freeze({
   agenteFiduciario: 'https://www.oliveiratrust.com.br/investidor/ativo?id=66131&tipo=cra&typo=cra',
 });
 
+// Posições e deliberação em datas diferentes, sem conciliação financeira.
+export const dacaoAgrosepac = Object.freeze({
+  codigo: agroSepac.codigo,
+  lastro: 'CPR-F 01/2023',
+  emissao: 53,
+  fiagroCnpj: '64.289.974/0001-10',
+  craEmJunho: Object.freeze({
+    data: '2026-06-30',
+    valorReais: 34241000,
+    fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=22',
+  }),
+  aprovacao: Object.freeze({
+    data: '2026-08-07',
+    fonte: 'https://www.canalsecuritizadora.com.br/uploads/emissoes_documentos/16935/CRA%20Agrosepac%20%2853%29%20-%20AGT%20Libera%C3%A7%C3%A3o%20de%20AF%20%2B%20Da%C3%A7%C3%A3o_v.sec.pdf#page=2',
+  }),
+  cotasEmAgosto: Object.freeze({
+    data: '2026-08-31',
+    valorReais: 38500000,
+    fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1316908#page=11',
+  }),
+  cotasEmNovembro: Object.freeze({
+    data: '2026-11-30',
+    valorReais: 40200000,
+    percentualPl: 2.5,
+    fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1407698#page=11',
+  }),
+  outroCra: Object.freeze({
+    codigo: 'CRA02300VY2',
+    emissao: 74,
+    lastro: 'CPR-F 02/2023',
+    data: '2026-11-10',
+    fonte: 'https://www.canalsecuritizadora.com.br/uploads/emissoes_documentos/17534/CRA%20Agrosepac%20II%20%2874%29%20-%20AGT%202026.11.10_v.%20sec.pdf#page=2',
+  }),
+});
+
+export function dacaoDocumentadaAgrosepac(codigo) {
+  // O nome do devedor/emissor não identifica a emissão.
+  return codigo === dacaoAgrosepac.codigo ? dacaoAgrosepac : null;
+}
+
 export const itauBa = Object.freeze({
   fundo: 'Itaúba Fiagro',
   cotaReais: 254008918.75,
