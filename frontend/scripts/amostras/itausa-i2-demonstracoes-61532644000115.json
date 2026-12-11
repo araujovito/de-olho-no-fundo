@@ -30,6 +30,7 @@
     "contas" : 60,
     "selecionada" : true
   } ],
+  "avisos" : [ ],
   "contas" : [ {
     "codigo" : "3.01",
     "descricao" : "Receita de Venda de Bens e/ou Serviços",

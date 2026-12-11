@@ -177,6 +177,15 @@ class DemonstracoesDocumentosOficiaisIT {
         for (var p : corte.get("periodosDisponiveis"))
             assertThat(LocalDate.parse(p.asText())).isBefore(LocalDate.of(2026, 1, 1));
 
+        // Revisão de 10/12/2026: em 12/04/2026 a DFP 2025 v1 (sem contas nos CSVs) já tinha sido entregue e traria
+        // 2024 como comparativo; a leitura fica na DFP 2024 v3 (receita 14.212.394 mil) e avisa da v1
+        var entre = consultar("/api/companhias/" + AEGEA + "/demonstracoes?demonstracao=DRE&escopo=con"
+                + "&periodo=2024-12-31&corte=2026-04-12");
+        assertThat(conta(entre, "3.01", null).get("valor").asLong()).isEqualTo(14_212_394_000L);
+        assertThat(entre.get("versoes").findValuesAsText("documento")).contains("151964", "156154");
+        assertThat(entre.get("avisos")).hasSize(1);
+        assertThat(entre.at("/avisos/0").asText()).contains("156154", "11/04/2026");
+
         // Toda companhia com demonstrações tem DRE nos dois escopos ou declara o que falta
         for (var cnpj : demonstracoes.cnpjs())
             for (var b : Base.values()) {

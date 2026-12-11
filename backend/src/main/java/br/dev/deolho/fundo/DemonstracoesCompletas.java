@@ -267,14 +267,19 @@ class DemonstracoesCompletas {
             String motivo,
             List<LocalDate> periodosDisponiveis,
             List<Versao> versoes,
+            List<String> avisos,
             List<Conta> contas) {}
 
     static final String CRITERIO_ULTIMA = "Última versão: a publicação mais recente do período, por data de entrega na"
             + " CVM (reapresentação incluída: a coluna comparativa de um documento posterior também é publicação do"
             + " período). As outras publicações aparecem em 'versoes' e, quando o valor de uma conta difere, em"
             + " 'outrasVersoes' da conta.";
-    static final String CRITERIO_CORTE = "Como divulgado na época: a publicação mais recente entre as entregues até a"
-            + " data de corte, inclusive. Documento entregue depois do corte não entra na resposta.";
+    static final String CRITERIO_CORTE = "Como divulgado na época: a publicação mais recente do período entre as"
+            + " entregues até a data de corte, inclusive. Contam as versões do próprio período (com ou sem contas nos"
+            + " dados abertos) e as colunas comparativas com contas de documentos posteriores. Uma versão sem contas de"
+            + " um documento posterior, que pelo padrão dos documentos traria o período como comparativo, aparece em"
+            + " 'versoes' e em 'avisos', mas não é selecionada: os valores dela não são conhecidos. Documento entregue"
+            + " depois do corte não entra na resposta.";
 
     private record ChavePublicacao(String formulario, LocalDate dataReferencia, int versao) {}
 
@@ -303,6 +308,7 @@ class DemonstracoesCompletas {
                     criterio,
                     "nao-localizado",
                     e.lacuna(),
+                    List.of(),
                     List.of(),
                     List.of(),
                     List.of()));
@@ -358,6 +364,30 @@ class DemonstracoesCompletas {
                     p.conteudoPublicado() ? contagem.get(Map.entry(k, consulta.periodo())) : null,
                     p.equals(selecionada)));
         }
+        var avisos = new ArrayList<String>();
+        for (var p : consulta.posterioresSemContas()) {
+            var k = new ChavePublicacao(p.formulario().name(), p.dataReferenciaDocumento(), p.versao());
+            versoes.add(new Versao(
+                    p.formulario().name(),
+                    p.dataReferenciaDocumento(),
+                    p.versao(),
+                    p.idDocumento(),
+                    p.entrega(),
+                    urls.get(k),
+                    Coluna.PENULTIMO.name(),
+                    false,
+                    null,
+                    false));
+            var br = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            avisos.add(
+                    "A " + p.formulario() + " de " + p.dataReferenciaDocumento().format(br) + ", versão "
+                            + p.versao() + " (documento " + p.idDocumento() + ", entregue em "
+                            + p.entrega().format(br)
+                            + "), é posterior à versão selecionada e, pelo padrão dos documentos, traria este período como"
+                            + " comparativo. As contas dela não estão nos arquivos de dados abertos lidos, por isso não se sabe"
+                            + " se o período foi reapresentado nela. A versão selecionada é a mais recente com valores"
+                            + " conhecidos.");
+        }
         String estado;
         String motivo = null;
         List<Conta> contas = List.of();
@@ -392,6 +422,7 @@ class DemonstracoesCompletas {
                 motivo,
                 consulta.periodosDisponiveis(),
                 List.copyOf(versoes),
+                List.copyOf(avisos),
                 contas));
     }
 

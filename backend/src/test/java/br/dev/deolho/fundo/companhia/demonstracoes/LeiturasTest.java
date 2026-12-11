@@ -24,8 +24,12 @@ class LeiturasTest {
     static final Publicacao DFP25_V2_ULTIMO = dfp(EX2025, 2, 156163, "2026-04-13", Coluna.ULTIMO, true);
     static final Publicacao DFP25_V2_PENULTIMO = dfp(EX2025, 2, 156163, "2026-04-13", Coluna.PENULTIMO, true);
 
+    static final LocalDate EX2023 = LocalDate.of(2023, 12, 31);
+    static final Publicacao DFP24_V3_PENULTIMO = dfp(EX2024, 3, 151964, "2025-09-19", Coluna.PENULTIMO, true);
+
     static final List<Leituras.Cobertura> COM_CONTEUDO = List.of(
             new Leituras.Cobertura(DFP24_V3, EX2024),
+            new Leituras.Cobertura(DFP24_V3_PENULTIMO, EX2023),
             new Leituras.Cobertura(DFP25_V2_ULTIMO, EX2025),
             new Leituras.Cobertura(DFP25_V2_PENULTIMO, EX2024));
     static final List<Publicacao> SEM_CONTEUDO = List.of(DFP24_V1, DFP24_V2, DFP25_V1);
@@ -33,8 +37,9 @@ class LeiturasTest {
     @Test
     void ultimaVersaoEAReapresentacao() {
         var c = Leituras.consultar(COM_CONTEUDO, SEM_CONTEUDO, EX2024, null);
-        assertThat(c.periodosDisponiveis()).containsExactly(EX2024, EX2025);
+        assertThat(c.periodosDisponiveis()).containsExactly(EX2023, EX2024, EX2025);
         assertThat(c.periodo()).isEqualTo(EX2024);
+        assertThat(c.posterioresSemContas()).isEmpty();
         assertThat(c.versoes()).containsExactly(DFP24_V1, DFP24_V2, DFP24_V3, DFP25_V2_PENULTIMO);
         assertThat(c.selecionada()).isEqualTo(DFP25_V2_PENULTIMO);
     }
@@ -50,8 +55,9 @@ class LeiturasTest {
     @Test
     void corteNaoEnxergaODocumentoEntregueDepois() {
         var c = Leituras.consultar(COM_CONTEUDO, SEM_CONTEUDO, EX2024, LocalDate.of(2026, 1, 1));
-        assertThat(c.periodosDisponiveis()).containsExactly(EX2024);
+        assertThat(c.periodosDisponiveis()).containsExactly(EX2023, EX2024);
         assertThat(c.versoes()).containsExactly(DFP24_V1, DFP24_V2, DFP24_V3);
+        assertThat(c.posterioresSemContas()).isEmpty();
         assertThat(c.selecionada()).isEqualTo(DFP24_V3);
         // o dia da entrega conta como entregue
         var noDia = Leituras.consultar(COM_CONTEUDO, SEM_CONTEUDO, EX2024, LocalDate.of(2025, 9, 19));
@@ -76,14 +82,40 @@ class LeiturasTest {
     @Test
     void entreAsDuasVersoesDe2025AVigenteNaoTemContas() {
         var c = Leituras.consultar(COM_CONTEUDO, SEM_CONTEUDO, null, LocalDate.of(2026, 4, 12));
-        assertThat(c.periodosDisponiveis()).containsExactly(EX2024, EX2025);
+        assertThat(c.periodosDisponiveis()).containsExactly(EX2023, EX2024, EX2025);
         assertThat(c.periodo()).isEqualTo(EX2025);
         assertThat(c.versoes()).containsExactly(DFP25_V1);
         assertThat(c.selecionada()).isEqualTo(DFP25_V1);
-        // o 2024 dessa data continua o da DFP 2024 v3: a v1 da DFP 2025 só conta no próprio exercício
-        assertThat(Leituras.consultar(COM_CONTEUDO, SEM_CONTEUDO, EX2024, LocalDate.of(2026, 4, 12))
-                        .selecionada())
-                .isEqualTo(DFP24_V3);
+        assertThat(c.posterioresSemContas()).isEmpty();
+        // o 2024 dessa data continua o da DFP 2024 v3, a mais recente com valores conhecidos; a v1 da DFP 2025, sem
+        // contas, traria 2024 como comparativo (a DFP 2024 traz 2023): ela é devolvida à parte, não selecionada
+        var em2024 = Leituras.consultar(COM_CONTEUDO, SEM_CONTEUDO, EX2024, LocalDate.of(2026, 4, 12));
+        assertThat(em2024.selecionada()).isEqualTo(DFP24_V3);
+        assertThat(em2024.versoes()).containsExactly(DFP24_V1, DFP24_V2, DFP24_V3);
+        assertThat(em2024.posterioresSemContas()).containsExactly(DFP25_V1);
+        // no dia seguinte, a v2 traz 2024 com contas e é selecionada; a v1 fica antes dela e não vira aviso
+        var depois = Leituras.consultar(COM_CONTEUDO, SEM_CONTEUDO, EX2024, LocalDate.of(2026, 4, 13));
+        assertThat(depois.selecionada()).isEqualTo(DFP25_V2_PENULTIMO);
+        assertThat(depois.posterioresSemContas()).isEmpty();
+        // sem o padrão visível (nenhum documento com coluna comparativa), nada é inferido
+        var semPadrao = Leituras.consultar(
+                List.of(new Leituras.Cobertura(DFP24_V3, EX2024)), SEM_CONTEUDO, EX2024, LocalDate.of(2026, 4, 12));
+        assertThat(semPadrao.posterioresSemContas()).isEmpty();
+        // um ITR não segue o padrão de uma DFP
+        assertThat(Leituras.trariaComoComparativo(
+                        COM_CONTEUDO,
+                        new Publicacao(
+                                Formulario.ITR, EX2025, 1, 1, LocalDate.parse("2026-01-01"), Coluna.ULTIMO, false),
+                        EX2024,
+                        null))
+                .isFalse();
+        // nem um documento a outra distância (DFP de 2026 para o período de 2024)
+        assertThat(Leituras.trariaComoComparativo(
+                        COM_CONTEUDO,
+                        dfp(LocalDate.of(2026, 12, 31), 1, 2, "2027-03-01", Coluna.ULTIMO, false),
+                        EX2024,
+                        null))
+                .isFalse();
     }
 
     @Test

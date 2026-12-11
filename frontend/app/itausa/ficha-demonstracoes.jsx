@@ -169,6 +169,8 @@ export default function Demonstracoes({ ficha, filtros, resposta, z = false, dir
                 Ver como divulgado na época (versão vigente em {dataBR(corteDaEpoca)})</a>}</p>
           <details className="ita-criterio"><summary>Critério da leitura</summary>
             <p data-origem="api">{dados.criterio}</p></details>
+          {(dados.avisos ?? []).map((a, i) => <Aviso key={i} bloco titulo="Publicação posterior sem contas.">
+            <p data-origem="api">{a}</p></Aviso>)}
           {dados.estado === 'nao-localizado'
             ? <Aviso bloco titulo="Sem contas nesta leitura."><p data-origem="api">{dados.motivo}</p></Aviso>
             : <Contas dados={dados} z={z} />}

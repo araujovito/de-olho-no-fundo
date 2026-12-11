@@ -5,6 +5,7 @@ import static br.dev.deolho.fundo.DemonstracoesAmostra.ITAUSA;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;
@@ -198,6 +199,19 @@ class DemonstracoesApiIT {
                 .getResponse()
                 .getContentAsString(StandardCharsets.UTF_8);
         assertThat(entre).doesNotContain("156163", "2026-04-13").contains("não estão nos arquivos de dados abertos");
+        // o 2024 nesse mesmo corte: a DFP 2025 v1 (sem contas) traria 2024 reapresentado como comparativo. Ela não é
+        // selecionada (os valores dela não são conhecidos), mas aparece em 'versoes' e num aviso
+        mvc.perform(get(API + AEGEA + "/demonstracoes?demonstracao=DRE&escopo=con&periodo=2024-12-31"
+                        + "&corte=2026-04-12"))
+                .andExpect(jsonPath("$.estado").value("informado"))
+                .andExpect(jsonPath("$.versoes[*].documento", contains(145563, 145588, 151964, 156154)))
+                .andExpect(jsonPath("$.versoes[2].selecionada").value(true))
+                .andExpect(jsonPath("$.versoes[3].selecionada").value(false))
+                .andExpect(jsonPath("$.versoes[3].coluna").value("PENULTIMO"))
+                .andExpect(jsonPath("$.versoes[3].conteudoPublicado").value(false))
+                .andExpect(jsonPath("$.avisos", hasSize(1)))
+                .andExpect(jsonPath("$.avisos[0]", containsString("documento 156154, entregue em 11/04/2026")))
+                .andExpect(jsonPath("$.contas[?(@.codigo=='3.11')].valor", contains(2396851000L)));
         // antes de qualquer entrega
         mvc.perform(get(API + AEGEA + "/demonstracoes?demonstracao=DRE&escopo=con&corte=2020-01-01"))
                 .andExpect(jsonPath("$.estado").value("nao-localizado"))
