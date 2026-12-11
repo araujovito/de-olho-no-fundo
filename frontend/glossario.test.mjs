@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createElement as h, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { CONFERIDOS, Explica, GLOSSARIO, Glossario, SIGLAS, SIGLAS_DA_HOME, Sigla, ancora, primeiraOcorrencia,
+import { CONFERIDOS, Explica, ExplicaLista, curtaNoContexto, GLOSSARIO, Glossario, SIGLAS, SIGLAS_DA_HOME, Sigla, ancora, primeiraOcorrencia,
   siglasSemExplicacao } from './app/glossario.mjs';
 import { Analise, NotaAuditoria } from './app/abertura.mjs';
 import { normalizarExposicao } from './app/devedores.mjs';
@@ -63,6 +63,19 @@ test('cada termo do glossário tem definição, explicação curta que a regra a
   assert.equal(ancoras.size, CONFERIDOS.length);
   assert.equal(ancora('cota patrimonial'), 'glossario-cota-patrimonial');
   assert.equal(ancora('Fundos.NET'), 'glossario-fundos-net');
+});
+
+test('explicação por contexto: na ficha de companhia, provisão não fala de fundo, e a regra aceita as duas', () => {
+  for (const [t, g] of Object.entries(GLOSSARIO))
+    for (const [contexto, curta] of Object.entries(g.porContexto ?? {})) {
+      assert.deepEqual(siglasSemExplicacao(`Texto sobre ${t} (${curta}).`, [t]), [], t + ' ' + contexto);
+      assert.equal(curtaNoContexto(t, contexto), curta);
+    }
+  const naFicha = renderToStaticMarkup(h(ExplicaLista, { termos: ['provisão'], contexto: 'companhia' }));
+  assert.doesNotMatch(naFicha, /fundo/);
+  assert.match(naFicha, /perdas esperadas/);
+  assert.match(renderToStaticMarkup(h(ExplicaLista, { termos: ['provisão'] })), /fundo/);
+  assert.equal(curtaNoContexto('CVM', 'companhia'), GLOSSARIO.CVM.curta);
 });
 
 test('termos comuns: plural e maiúscula de início de frase contam', () => {

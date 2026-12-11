@@ -40,7 +40,7 @@ function ComoLer({ f }) {
   const extras = termosDoTexto(f);
   return <p className="ita-nota ita-ficha-como-ler">Os documentos oficiais vêm da <Explica t="CVM" />. A <Explica t="DFP" /> é
     o balanço anual; o ITR (Informações Trimestrais) é o formulário de cada trimestre. <Explica t="CNPJ" />:{' '}
-    {cnpjFormatado(f.cnpj)}.{extras.length > 0 && <> Termos desta ficha: <ExplicaLista termos={extras} />.</>}</p>;
+    {cnpjFormatado(f.cnpj)}.{extras.length > 0 && <> Termos desta ficha: <ExplicaLista termos={extras} contexto="companhia" />.</>}</p>;
 }
 
 function Governanca({ f }) {

@@ -104,8 +104,10 @@ export const GLOSSARIO = Object.freeze({
     definicao: 'Parte da opinião do auditor em que ele diz o que não conseguiu conferir ou de que discorda.',
     explica: ['não conseguiu conferir', 'faltou evidência'], variantes: ['ressalvas'], semCaixa: true },
   provisão: { tipo: 'termo', curta: 'valor que o fundo separa porque pode não receber tudo',
-    definicao: 'Valor que o fundo separa na contabilidade porque pode não receber tudo. É estimativa contábil.',
-    explica: ['pode não receber', 'separa na contabilidade'], variantes: ['provisões'], semCaixa: true },
+    // numa ficha de companhia (banco, indústria) não há fundo: a explicação é a da contabilidade da empresa
+    porContexto: { companhia: 'valor que a empresa reserva no balanço para perdas esperadas, como crédito que pode não ser pago' },
+    definicao: 'Valor que se separa na contabilidade para uma perda que pode acontecer: no fundo, o que ele pode não receber; numa companhia, perdas esperadas com crédito e outros riscos. É estimativa contábil.',
+    explica: ['pode não receber', 'separa na contabilidade', 'perdas esperadas'], variantes: ['provisões'], semCaixa: true },
 });
 
 /** Só as siglas (compatibilidade com a Etapa 1; look-through entra por ter extenso). */
@@ -171,16 +173,25 @@ export function Sigla({ s, children }) {
  * Primeira vez de uma sigla ou termo na página, com a explicação curta ao lado, do glossário: "CDA (carteira
  * declarada à CVM)", "exposição (quanto o fundo tem aplicado)". forma: a grafia no texto (plural, maiúscula).
  */
-export function Explica({ t, forma }) {
+export function Explica({ t, forma, contexto }) {
   const g = GLOSSARIO[t];
   const nome = g.tipo === 'sigla' && g.extenso && t !== 'look-through' ? h(Sigla, { s: t }, forma ?? t) : (forma ?? t);
-  return h(Fragment, null, nome, ' (', g.curta, ')');
+  return h(Fragment, null, nome, ' (', curtaNoContexto(t, contexto), ')');
+}
+
+/**
+ * A explicação curta do termo no contexto da página: 'companhia' nas fichas da Itaúsa e das investidas, onde não há
+ * fundo. Sem explicação própria para o contexto, vale a geral.
+ */
+export function curtaNoContexto(t, contexto) {
+  const g = GLOSSARIO[t];
+  return (contexto && g.porContexto?.[contexto]) ?? g.curta;
 }
 
 /** Lista curta de siglas e termos com a explicação de cada um, para uma legenda: "CRA: …; CRI: …". */
-export function ExplicaLista({ termos }) {
+export function ExplicaLista({ termos, contexto }) {
   return h(Fragment, null, termos.map((t, i) => h(Fragment, { key: t }, i > 0 ? '; ' : null,
-    GLOSSARIO[t].tipo === 'sigla' && t !== 'look-through' ? h(Sigla, { s: t }) : t, ', ', GLOSSARIO[t].curta)));
+    GLOSSARIO[t].tipo === 'sigla' && t !== 'look-through' ? h(Sigla, { s: t }) : t, ', ', curtaNoContexto(t, contexto))));
 }
 
 /** O glossário de /sobre#glossario, gerado daqui: um termo por linha, com âncora própria. */
