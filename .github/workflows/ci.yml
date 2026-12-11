@@ -132,6 +132,10 @@ jobs:
           # holding e da Aegea com a ponte entre versões, lacuna da Copa Energia, governança sem CPF, axe a 375 e
           # 1366 px e, na direção Z a 375 px, nenhuma tabela rolando de lado
           node scripts/verificar-itausa.mjs http://127.0.0.1:3000
+          # Caixa por trimestre e riscos por empresa: período, origem, responsividade e axe nos dois layouts.
+          node scripts/verificar-caixa-trimestral.mjs http://127.0.0.1:3000
+          node scripts/verificar-risco-setorial.mjs http://127.0.0.1:3000
+          node scripts/leitura.mjs http://127.0.0.1:3000 '/itausa/proventos?periodoCaixa=1T26,/itausa/proventos?periodoCaixa=2T26,/itausa/proventos?periodoCaixa=3T26'
 
   # Deploy automático (docs/deploy-aws.md, "Deploy automático"): lint dos scripts e do workflow de deploy, e os testes
   # da lógica de deploy sem AWS nem Docker de verdade. Roda em todo push: o deploy só sai se este job passar no main.

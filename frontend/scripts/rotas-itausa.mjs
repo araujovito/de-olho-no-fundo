@@ -4,7 +4,7 @@
 // vêm no fim da lista de cada script, depois das rotas no visual atual).
 export const ROTAS_ITAUSA = Object.freeze([
   '/itausa', '/itausa/cadeia', '/itausa/conciliacoes', '/itausa/soma-das-partes', '/itausa/proventos',
-  '/itausa/governanca',
+  '/itausa/risco-setorial', '/itausa/governanca',
   '/itausa/holding', '/itausa/itau-unibanco', '/itausa/aegea', '/itausa/motiva', '/itausa/alpargatas', '/itausa/dexco',
   '/itausa/copa-energia', '/itausa/nts',
 ]);

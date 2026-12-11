@@ -48,13 +48,14 @@ try {
   // Confere a navegação real separadamente, sem executar scripts da página.
   await page.setJavaScriptEnabled(false);
   await page.goto(`${base}/itausa/proventos?direcao=z`, {waitUntil: 'domcontentloaded'});
+  await page.focus('#caixa-investidas nav a[href*="periodoCaixa=3T26"]');
   await Promise.all([
     page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
-    page.click('#caixa-investidas nav a[href*="periodoCaixa=3T26"]'),
+    page.keyboard.press('Enter'),
   ]);
   assert.equal(await page.$eval('#caixa-investidas nav a[aria-current="true"]', a => a.textContent), '3T26');
   assert.equal(new URL(page.url()).hash, '#caixa-investidas');
-  console.log('OK navegação por clique sem JavaScript');
+  console.log('OK navegação por teclado sem JavaScript');
 } finally {
   await browser.close();
 }
