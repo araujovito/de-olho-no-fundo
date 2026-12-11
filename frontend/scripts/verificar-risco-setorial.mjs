@@ -1,0 +1,37 @@
+// Testa a rota do piloto em um Next iniciado. Não usa a API do produto.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import puppeteer from 'puppeteer-core';
+import { FONTES_RISCO_SETORIAL, ROTA_RISCO_SETORIAL } from '../app/itausa/risco-setorial/modelo.mjs';
+import { procurarNoNavegador } from './numeros-sem-fonte.mjs';
+
+const require = createRequire(import.meta.url);
+const base = process.argv[2] ?? 'http://127.0.0.1:3000';
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium', args: ['--no-sandbox'] });
+try {
+  const p = await browser.newPage();
+  const excecoes = [];
+  p.on('pageerror', e => excecoes.push(String(e)));
+  for (const width of [375, 1366]) {
+    await p.setViewport({ width, height: 900, isMobile: width === 375 });
+    for (const direcao of ['atual', 'z']) {
+      const response = await p.goto(base + ROTA_RISCO_SETORIAL + '?direcao=' + direcao, { waitUntil: 'networkidle0' });
+      assert.equal(response.status(), 200);
+      assert.equal(await p.$$eval('h1', e => e.length), 1);
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sem estouro horizontal');
+      const el = await p.$eval('main', e => ({ text: e.innerText, sections: [...e.querySelectorAll('section')].map(s => s.id),
+        links: [...e.querySelectorAll('a')].map(a => a.href) }));
+      assert.deepEqual(el.sections, ['itau', 'motiva', 'aegea', 'cobertura']);
+      for (const t of ['2,0%', '0,1 ponto percentual', 'R$ -2.645 mi', 'R$ -3.708 mi', 'R$ 5.187 mi', 'R$ 33.458 mi',
+        '3,83×', '3,35×', '3,55×', 'R$ -2.538,0 mi', 'não têm fichas setoriais']) assert.ok(el.text.includes(t), t);
+      for (const fonte of Object.values(FONTES_RISCO_SETORIAL)) assert.ok(el.links.includes(fonte.url), fonte.url);
+      assert.deepEqual(await p.evaluate(procurarNoNavegador), []);
+      await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
+      assert.deepEqual(await p.evaluate(async () => (await window.axe.run()).violations.map(v => v.id)), []);
+      console.log(`OK ${width}px ${direcao}`);
+    }
+  }
+  assert.deepEqual(excecoes, []);
+} finally {
+  await browser.close();
+}
