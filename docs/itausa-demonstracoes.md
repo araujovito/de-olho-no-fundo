@@ -123,6 +123,13 @@ Se a versão vigente é uma das que estão no índice sem contas, a resposta diz
 contas conta só no período do próprio documento, porque sem as contas não se sabe o que a coluna comparativa dela
 trazia. E só entra se a companhia tiver contas daquela demonstração e escopo em alguma publicação visível no corte.
 
+Isso deixava um caso de fora (revisão de 10/12/2026): a Aegea entregou a DFP 2025 v1 em 11/04/2026, sem contas nos
+CSVs, e ela trazia 2024 reapresentado como comparativo (a v2, do dia 13, muda a receita de 14.212.394 para 14.029.309
+mil). Com corte em 12/04/2026, a leitura de 2024 continua na DFP 2024 v3, a mais recente com valores conhecidos, mas
+a resposta agora lista a v1 em `versoes` (coluna `PENULTIMO`, sem contas, não selecionada) e explica em `avisos`. A
+regra só infere o comparativo pelo padrão dos documentos visíveis no corte: um documento do mesmo formulário que traz
+na coluna comparativa o período à mesma distância da data de referência dele (a DFP de 2024 traz 2023).
+
 Quando o valor de uma conta difere entre a versão selecionada e outra publicação do mesmo período, o outro valor
 aparece ao lado (`outrasVersoes`), com a própria origem. A divergência é dado: nenhum dos dois é corrigido. A conta é
 a mesma quando o código, o componente da DMPL, o início e o fim coincidem.
@@ -146,6 +153,7 @@ Campos da resposta:
 - `periodosDisponiveis`;
 - `versoes`: as publicações do período, com documento, data de entrega, link, coluna, se as contas estão nos dados
   abertos e qual foi selecionada;
+- `avisos`: textos sobre versões sem contas de documentos posteriores que trariam o período como comparativo;
 - `contas`, na ordem do arquivo da CVM. Cada conta traz `{ codigo, descricao, contaFixa, colunaDf, inicio, fim, valor,
   unidade: "BRL", valorInformado, escala, estado, origem, outrasVersoes }`, e a `origem` traz `{ arquivo, linha,
   versao, documento, entregaEm, sha256, url, fonteUrl, coletadoEm, formulario, dataReferenciaDocumento, coluna }`.
