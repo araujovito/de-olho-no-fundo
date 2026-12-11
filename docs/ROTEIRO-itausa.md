@@ -241,7 +241,8 @@ Divergências entre o roteiro e os documentos, registradas pelas fases:
   documento e link, sem contas.
 
 Pendências conhecidas: os testes com os arquivos oficiais completos (`*DocumentosOficiaisIT`,
-`HoldingsDocumentosCompletosTest`) só rodam com `CVM_CIA_DADOS` ou `HOLDING_DADOS`, que `ferramentas/testar.sh` monta só para leitura quando indicados; a importação completa da governança (I5) para as 7 companhias não foi conferida pela API; o motor (I3) lê o
+`HoldingsDocumentosCompletosTest`) só rodam com `CVM_CIA_DADOS` ou `HOLDING_DADOS`, que `ferramentas/testar.sh`
+monta só para leitura quando indicados; a importação completa da governança (I5) para as 7 companhias não foi conferida pela API; o motor (I3) lê o
 FRE direto do CSV, e não da V21.
 
 ### Correções antes do merge
@@ -258,3 +259,25 @@ FRE direto do CSV, e não da V21.
   participação comprovada em uma data-base única. Em Águas do Rio, o produto de 13,27% e 49,81% é
   indicativo; o percentual de 2,56% declarado no FRE da Itaúsa fica separado, sem somá-lo ao caminho.
   Data de entrega do formulário não é data-base da posição acionária.
+
+
+### Revisão de 11/12/2026, antes da publicação
+
+A revisão percorreu os contratos, os importadores, as migrações e as páginas de I1–I5/I9. Os testes abaixo usam
+recortes ou respostas simuladas; não equivalem à conferência de todas as entregas da CVM.
+
+- A ficha não agrupa mais só pelo código: a demonstração das mutações do patrimônio líquido (DMPL) preserva cada
+  componente do patrimônio e a ponte mantém as divulgações distintas. O teste reproduz seis componentes da mesma
+  conta no recorte da Itaúsa, que antes viravam uma única linha.
+- Datas inválidas não abrem o período mais recente nas páginas de conciliações e soma das partes. A ficha rejeita
+  respostas de outra companhia ou combinação de filtros. O quadro histórico só entra na data solicitada.
+- Os importadores aceitam o caminho local como um único argumento, mesmo com espaços. O motor exige o FRE antes de
+  iniciar o banco; a governança também pode usar arquivos locais, montados para leitura.
+- O CI passa a conferir extração ITR/DFP, os argumentos dos importadores, a montagem do acervo para testes e o
+  padrão sintético dos quatro recortes de posição acionária. A regra não libera publicação da branch anterior.
+
+**Executado nesta revisão:** 317 testes de frontend, 11 em Python, oito cenários de linha de comando com Docker
+simulado, build de produção Next e 42 verificações HTTP com API de amostras, nos layouts padrão e Z.
+
+**Ainda não validado nesta revisão:** Maven com PostgreSQL, importação integral dos arquivos oficiais, navegador com
+axe e CI no novo commit. A fase I10 não está encerrada; I6–I8 seguem fora desta entrega. Sem push, merge ou deploy.

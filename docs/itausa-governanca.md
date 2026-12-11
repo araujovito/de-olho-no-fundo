@@ -146,12 +146,14 @@ scripts/importar-itausa-governanca.sh 2025 2026
 GOVERNANCA_DADOS=/caminho scripts/importar-itausa-governanca.sh 2026
 ```
 
-O importador lê os ZIPs baixados pela própria execução ou, com `GOVERNANCA_DADOS`, os ZIPs já existentes, sem baixar da CVM. O diretório local é montado apenas para leitura. Inclua também o ZIP de recompras, mesmo ao selecionar um único ano.
+Sem `GOVERNANCA_DADOS`, o importador baixa os ZIPs da CVM durante a execução. Com essa variável, ele usa os ZIPs
+existentes e monta o diretório apenas para leitura. Inclua também o ZIP de recompras, mesmo ao selecionar um único ano.
 As recusas ficam no log e não interrompem a importação.
 
 ## Lacunas
 
-- Controle e posição acionária (`/controle`) não entraram nesta fase.
-- Não há página no frontend, que é a fase I9.
-- As amostras ainda não estão em `frontend/scripts/api-amostras.mjs`. Esse arquivo é de integração e foi deixado como
-  estava.
+- Controle e posição acionária vêm de `/controle`, implementado na fase I1; a tela `/itausa/governanca` combina
+  essa rota com `/governanca`.
+- A API de amostras cobre apenas os conjuntos de empresa e meses gravados. A ausência de amostra não comprova que a
+  empresa deixou de entregar dados.
+- A importação completa e a conferência pela API para as sete companhias do escopo ainda precisam ser validadas.
