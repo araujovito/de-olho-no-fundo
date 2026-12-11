@@ -11,12 +11,15 @@ import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { COLETA } from '../dados.mjs';
 import { ROTA } from '../modelo.mjs';
 import { Abertura } from '../blocos.jsx';
+import { NavHolding } from '../holding-blocos';
+import { ROTAS_HOLDING } from '../holding-dados.mjs';
 import { COMPANHIAS, caminhosGovernanca, lerFiltrosGovernanca, validarControle, validarGovernanca } from './modelo.mjs';
 import {
   Auditores, Cgvn, ClassesDeAcao, Controle, PartesRelacionadas, Recompras, Remuneracao, Vlmo,
 } from './secoes.jsx';
 import '../itausa.css';
 import '../ficha.css';
+import '../holding.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -68,6 +71,7 @@ export default async function PaginaGovernanca({ searchParams }) {
       <Abertura titulo={'Governança: ' + nome} linha="Itaúsa e investidas · formulários oficiais"
         resumo="Quem controla, com quem a companhia contrata, quanto paga aos órgãos de administração e o que diz das práticas de governança."
         filhos={<p className="ita-voltar"><a href={ROTA}>← Itaúsa e investidas</a></p>} />
+      <NavHolding atual={ROTAS_HOLDING.governanca} />
       <p className="ita-nota ita-ficha-como-ler">Fonte: os formulários que a companhia entrega à <Explica t="CVM" />. O
         FRE (Formulário de Referência) traz controle, partes relacionadas, remuneração e auditor. O CGVN (Informe do
         Código de Governança) diz que práticas a companhia adota e por quê. O VLMO (Valores Mobiliários Negociados e

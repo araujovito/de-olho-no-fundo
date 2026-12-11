@@ -7,7 +7,7 @@ import { ROTAS_HOLDING, descreverOrigem, rotuloDoEstado, valorEmTexto } from './
 export const PAGINAS_HOLDING = Object.freeze([
   [ROTAS_HOLDING.inicio, 'Visão geral'], [ROTAS_HOLDING.cadeia, 'Cadeia societária'],
   [ROTAS_HOLDING.conciliacoes, 'Conciliações'], [ROTAS_HOLDING.somaDasPartes, 'Soma das partes'],
-  [ROTAS_HOLDING.proventos, 'Proventos'],
+  [ROTAS_HOLDING.proventos, 'Proventos'], [ROTAS_HOLDING.governanca, 'Governança'],
 ]);
 
 /** Navegação entre as páginas da holding, com a atual marcada. */

@@ -26,7 +26,7 @@ export const metadata = {
 };
 
 const SECOES = [
-  ['#portfolio', 'Investidas'], ['#cadeia', 'Cadeia societária'], ['#conciliacoes', 'Conciliações'],
+  ['#portfolio', 'Investidas'], ['#cadeia', 'Cadeia societária'], ['#conciliacoes', 'Conciliações'], ['#governanca', 'Governança'],
   ['#recorrencia', 'Lucro e ajustes'], ['#caixa', 'Proventos'], ['#desconto', 'Valor e desconto'],
   ['#historico', '3T25 × 3T26'], ['#estrategia', 'Estratégia'],
 ];
@@ -167,6 +167,14 @@ export default async function PaginaItausa({ searchParams }) {
       <Investidas soma={out} modo={modo(somaOut)} fre={fre} />
       <Cadeia cadeia={cd} modo={modo(cadeia)} />
       <Conciliacoes conc={cc} modo={modo(conc)} />
+      <section className="ita-secao" id="governanca" aria-labelledby="titulo-governanca">
+        <p className="ita-chapeu">FRE, CGVN, VLMO e recompras, formulários entregues à CVM</p>
+        <h2 id="titulo-governanca">Governança</h2>
+        <p>Quem controla a Itaúsa e cada investida com registro na CVM, transações com partes relacionadas, remuneração
+          por órgão, auditor, práticas do código de governança com a explicação da companhia, ações de controladores e
+          administradores somadas por cargo, e programas de recompra. Pessoas físicas aparecem só somadas.</p>
+        <p className="ita-nota z-itausa-mais"><a href={ROTAS_HOLDING.governanca}>Abrir a governança da Itaúsa e das investidas</a></p>
+      </section>
 
       <section className="ita-secao" id="recorrencia" aria-labelledby="titulo-recorrencia">
         <p className="ita-chapeu">Resultado do 3T26 · gerencial, RI · divulgado em {ITAUSA.publicado}</p>
