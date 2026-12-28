@@ -55,6 +55,10 @@ try {
     const radar = await p.$eval(historico, e => e.innerText);
     for (const codigo of ['CRA023006BT', 'CRA02200AYH', 'CRA02200BKP']) assert(radar.includes(codigo), codigo);
     assert.match(radar, /Ainda não há uma comparação válida/);
+    assert.match(radar, /Captura com prova: 0 de 10 eventos\. Comparação com a carta: 0 de 10\./);
+    assert.match(radar, /Essas medidas não são previsões/);
+    assert.doesNotMatch(radar, /antecedência/i);
+    assert.equal(await p.$$eval(historico + ' [data-medida]', els => els.length), 0);
     const lot = await p.$eval("#comparativo-mensal [data-posicao-mensal='lot']", e => e.innerText);
     assert.match(lot, /Motivo não informado/i);
     assert.match(lot, /\+R\$\s*0,3 mi/);

@@ -23,17 +23,35 @@ Os registros de pesquisa foram verificados no acompanhamento original;
 nenhuma conversa ou identificação privada é publicada. “Primeiro
 registro localizado” não afirma que não houve leitura anterior.
 
-## Cálculo de antecedência
+## Tempo de captura e comparação com a carta
 
-Calcular `dia da divulgação da carta − dia do primeiro registro localizado`
-somente se o código e o **mesmo fato** são verificáveis nos dois lados.
-Uma data positiva é anterior, zero significa o mesmo dia e negativa
-significa posterior. Não comparar datas de eventos com escopos diferentes
-(ex.: o atraso à saída de caixa do fundo), registros retrospectivos nem
-vencimentos previstos. Um aviso sobre um atraso não é uma previsão de
-quitação futura. Não usar datas como prova de precisão do radar.
+São duas medições, com amostras contadas separadamente:
 
-Neste recorte, **não há pares comparáveis**. A carta de novembro só
+1. **Tempo de captura** = data do primeiro registro demonstrável no projeto menos a primeira publicação da fonte.
+2. **Diferença para a carta** = primeira publicação na carta sobre o mesmo fato menos a data desse registro.
+
+A segunda exige o mesmo código, fato e camada de evidência. Repasse previsto,
+recebimento dos titulares e caixa do RURA11 são fatos diferentes. Uma data
+positiva põe o registro antes da carta, uma negativa depois, e zero indica o
+mesmo dia civil, sem dizer quem publicou primeiro. Ausência de comparação
+não equivale a zero dias. Uma medição antes da carta pode ficar depois do fato.
+
+Para habilitar uma medição, a fonte e a carta devem ter identificadores
+estáveis em `fonte.documentoId` e links HTTPS. O primeiro registro exige
+`registro.evidencia` (URL do commit ou arquivo público fixado por SHA completo
+do Carteira Aberta, e identificador da prova). Antes de preencher, conferir
+a data de publicação, o conteúdo e a data do registro; não usar data da ata,
+competência, edição posterior ou leitura retrospectiva. O mesmo documento
+em páginas, URLs de visualização/download ou revisões distintas não conta duas
+vezes. Revisões e espelhos devem manter o mesmo identificador editorial.
+Nada disso demonstra previsão. Um registro feito depois de um fato
+não passa a antecipá-lo por ter chegado antes da carta.
+
+Exemplo sintético (não é medição do radar): fato no dia 15, fonte publicada no
+dia 18, registro com prova no dia 19 e carta no dia 30. A captura levou um dia
+e o registro veio 11 dias antes da carta, mas quatro dias depois do fato.
+
+Neste recorte de 10 eventos, **não há capturas com prova pública vinculada nem pares comparáveis**. A carta de novembro só
 mostra a posição de Lot, não a deliberação de dezembro nem o repasse.
 Para Dacalda, o alerta registrou um não pagamento e um resgate anunciado;
 a carta registra o recebimento integral, outro fato. E não há evento

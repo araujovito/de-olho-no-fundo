@@ -105,17 +105,60 @@ function leituraIso(data) {
   return Number.isFinite(+instante) && instante.toISOString().slice(0, 10) === data ? +instante : null;
 }
 
-/** Só compara um registro contemporâneo com a divulgação do mesmo fato e do mesmo título na carta. */
-export function diferencaAteCarta(caso, evento, carta = caso.cartaParaComparacao) {
-  if (carta?.codigo !== caso.codigo || carta?.eventoId !== evento.id || !carta.fonte?.url ||
-    evento.tipo === 'previsto' || !evento.registro?.meio || evento.registro.retrospectiva !== false ||
-    !evento.fonte?.url) return null;
-  const registro = leituraIso(evento.registro.data);
-  const divulgado = leituraIso(carta.dataDivulgacao);
+const DIA = 86400000;
+const ausente = () => ({ atrasoCapturaDias: null, diferencaCartaDias: null });
+
+function documento(fonte) {
+  if (typeof fonte?.documentoId !== 'string' || !/^[a-z0-9][a-z0-9:._-]{2,127}$/i.test(fonte.documentoId)) return null;
+  let url;
+  try { url = new URL(fonte.url); } catch { return null; }
+  if (url.protocol !== 'https:' || url.username || url.password) return null;
+  // Link de download, visualizador e páginas do mesmo PDF do Fundos.NET
+  // não são provas independentes. O identificador editorial também une revisões e espelhos.
+  const fundosNet = url.hostname === 'fnet.bmfbovespa.com.br' &&
+    /^\/fnet\/publico\/(?:exibir|download)Documento$/i.test(url.pathname);
+  const id = fundosNet ? url.searchParams.get('id') : null;
+  if (fundosNet && !/^\d+$/.test(id ?? '')) return null;
+  url.hash = '';
+  url.searchParams.sort();
+  return {
+    id: fonte.documentoId.toLowerCase(),
+    chave: fundosNet ? 'fundos.net:' + id.replace(/^0+(?=\d)/, '') : url.href,
+    url,
+  };
+}
+
+const mesmoDocumento = (a, b) => a.id === b.id || a.chave === b.chave;
+const provaDoProjeto = ({ url }) => url.hostname === 'github.com' &&
+  /^\/araujovito\/de-olho-no-fundo\/(?:commit\/[0-9a-f]{40}\/?$|blob\/[0-9a-f]{40}\/[^/])/i.test(url.pathname);
+
+/**
+ * Mede duas diferenças documentais em dias civis, não previsões.
+ * O editor deve conferir a primeira publicação, o conteúdo e a data do registro
+ * na evidência referenciada; o código só valida o contrato e a cronologia.
+ */
+export function medirDesfecho(caso, evento, carta = caso.cartaParaComparacao) {
+  const { registro } = evento;
+  if (!caso.codigo || !evento.id || !evento.tipo || !evento.ambito ||
+    evento.tipo === 'previsto' || typeof registro?.meio !== 'string' ||
+    !registro.meio.trim() || registro.retrospectiva !== false) return ausente();
+  const fonte = documento(evento.fonte);
+  const prova = documento(registro.evidencia);
+  const publicado = leituraIso(evento.dataDivulgacao);
+  const capturado = leituraIso(registro.data);
   const fato = leituraIso(evento.dataFato);
-  const divulgadoNaFonte = leituraIso(evento.dataDivulgacao);
-  if (registro === null || divulgado === null ||
-    (fato !== null && (registro < fato || divulgado < fato)) ||
-    (divulgadoNaFonte !== null && registro < divulgadoNaFonte)) return null;
-  return (divulgado - registro) / 86400000;
+  if (!fonte || !prova || !provaDoProjeto(prova) || mesmoDocumento(fonte, prova) ||
+    publicado === null || capturado === null || capturado < publicado ||
+    (evento.dataFato != null && (fato === null || publicado < fato))) return ausente();
+
+  const atrasoCapturaDias = (capturado - publicado) / DIA;
+  const fonteCarta = documento(carta?.fonte);
+  const dataCarta = leituraIso(carta?.dataDivulgacao);
+  if (carta?.codigo !== caso.codigo || carta?.eventoId !== evento.id ||
+    carta?.tipo !== evento.tipo || carta?.ambito !== evento.ambito ||
+    !fonteCarta || mesmoDocumento(fonte, fonteCarta) || mesmoDocumento(prova, fonteCarta) ||
+    dataCarta === null || (fato !== null && dataCarta < fato)) {
+    return { atrasoCapturaDias, diferencaCartaDias: null };
+  }
+  return { atrasoCapturaDias, diferencaCartaDias: (dataCarta - capturado) / DIA };
 }

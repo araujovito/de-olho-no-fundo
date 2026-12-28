@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CORTE_RADAR, comPrazosNoRadar } from './app/risco-radar.mjs';
-import { historicoDesfechos, diferencaAteCarta } from './app/risco-desfechos.mjs';
+import { historicoDesfechos, medirDesfecho } from './app/risco-desfechos.mjs';
 
 const porCaso = id => historicoDesfechos.find(caso => caso.id === id);
 
@@ -49,26 +49,73 @@ test('histórico só publica fontes oficiais e não transforma pares diferentes 
     for (const data of [evento.dataFato, evento.dataDivulgacao, evento.registro?.data]) if (data) {
       assert.ok(data <= CORTE_RADAR);
     }
-    assert.equal(diferencaAteCarta(caso, evento), null);
+    assert.deepEqual(medirDesfecho(caso, evento), semMedicao);
   }
 });
 
-test('métrica exige mesmo CRA, mesmo fato, duas datas, fonte e evidência de que não foi revisão posterior', () => {
-  const caso = porCaso('lot');
-  const evento = caso.eventos[0];
-  const carta = { codigo: caso.codigo, eventoId: evento.id, dataDivulgacao: '2026-12-10', fonte: evento.fonte };
-  assert.equal(diferencaAteCarta(caso, evento, carta), 2);
-  assert.equal(diferencaAteCarta(caso, evento, { ...carta, dataDivulgacao: '2026-12-08' }), 0);
-  assert.equal(diferencaAteCarta(caso, evento, { ...carta, dataDivulgacao: '2026-12-05' }), -3);
+// Datas, IDs e SHA desta seção são sintéticos; nunca entram no histórico real.
+const semMedicao = { atrasoCapturaDias: null, diferencaCartaDias: null };
+const soCaptura = { atrasoCapturaDias: 1, diferencaCartaDias: null };
+const casoSintetico = { codigo: 'CRA000000X1' };
+const eventoSintetico = {
+  id: 'credito-sintetico', tipo: 'recebimento-confirmado', ambito: 'Crédito ao fundo',
+  dataFato: '2026-11-15', dataDivulgacao: '2026-11-18',
+  fonte: { url: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=100#page=1', documentoId: 'emissor:lote-123' },
+  registro: {
+    meio: 'Registro do projeto', retrospectiva: false, data: '2026-11-19',
+    evidencia: {
+      url: 'https://github.com/araujovito/de-olho-no-fundo/commit/' + 'a'.repeat(40),
+      documentoId: 'radar:lote-123',
+    },
+  },
+};
+const cartaSintetica = {
+  codigo: casoSintetico.codigo, eventoId: eventoSintetico.id, tipo: eventoSintetico.tipo,
+  ambito: eventoSintetico.ambito, dataDivulgacao: '2026-11-30',
+  fonte: { url: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=200#page=4', documentoId: 'gestora:2026-11' },
+};
+
+test('captura e diferença para a carta têm bases distintas; sem previsão no exemplo 15/18/19/30', () => {
+  const medir = carta => medirDesfecho(casoSintetico, eventoSintetico, carta);
+  assert.deepEqual(medir(cartaSintetica), { atrasoCapturaDias: 1, diferencaCartaDias: 11 });
+  assert.deepEqual(medir(null), soCaptura);
+  assert.deepEqual(medir({ ...cartaSintetica, dataDivulgacao: '2026-11-19' }),
+    { atrasoCapturaDias: 1, diferencaCartaDias: 0 });
+  assert.deepEqual(medir({ ...cartaSintetica, dataDivulgacao: '2026-11-17' }),
+    { atrasoCapturaDias: 1, diferencaCartaDias: -2 });
+  const mesmoDia = { ...eventoSintetico, dataDivulgacao: eventoSintetico.registro.data };
+  assert.deepEqual(medirDesfecho(casoSintetico, mesmoDia, null),
+    { atrasoCapturaDias: 0, diferencaCartaDias: null });
+});
+
+test('carta exige o mesmo título, fato, camada e um documento independente', () => {
   for (const falsoPar of [
-    { ...carta, codigo: 'CRA02200AYH' }, { ...carta, eventoId: 'recebimento-do-fundo' },
-    { ...carta, fonte: null }, { ...carta, dataDivulgacao: '2026-02-30' },
-    { ...carta, dataDivulgacao: '2026-11-26' },
-  ]) assert.equal(diferencaAteCarta(caso, evento, falsoPar), null);
-  for (const eventoSemProva of [
-    { ...evento, registro: null }, { ...evento, tipo: 'previsto' },
-    { ...evento, registro: { ...evento.registro, retrospectiva: true } },
-    { ...evento, registro: { ...evento.registro, retrospectiva: undefined } },
-    { ...evento, dataDivulgacao: '2026-12-09' },
-  ]) assert.equal(diferencaAteCarta(caso, eventoSemProva, carta), null);
+    { ...cartaSintetica, codigo: 'CRA000000X2' },
+    { ...cartaSintetica, eventoId: 'outro-fato' },
+    { ...cartaSintetica, ambito: 'Repasse aos titulares' },
+    { ...cartaSintetica, tipo: 'previsto' },
+    { ...cartaSintetica, fonte: null },
+    { ...cartaSintetica, dataDivulgacao: '2026-02-30' },
+    { ...cartaSintetica, dataDivulgacao: '2026-11-14' },
+    { ...cartaSintetica, fonte: eventoSintetico.fonte },
+    { ...cartaSintetica, fonte: eventoSintetico.registro.evidencia },
+    { ...cartaSintetica, fonte: { ...cartaSintetica.fonte, documentoId: eventoSintetico.fonte.documentoId } },
+    { ...cartaSintetica, fonte: { ...cartaSintetica.fonte,
+      url: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=0100&cvm=true#page=6' } },
+  ]) assert.deepEqual(medirDesfecho(casoSintetico, eventoSintetico, falsoPar), soCaptura);
+});
+
+test('captura exige publicação, prova pública e cronologia; não aceita leitura retroativa ou previsão', () => {
+  const { registro, fonte } = eventoSintetico;
+  for (const semProva of [
+    { registro: null }, { registro: { ...registro, retrospectiva: true } },
+    { registro: { ...registro, retrospectiva: undefined } }, { registro: { ...registro, meio: 9 } },
+    { tipo: 'previsto' }, { dataDivulgacao: undefined }, { dataDivulgacao: '2026-02-30' },
+    { dataDivulgacao: '2026-11-20' }, { dataFato: '2026-11-20' }, { dataFato: 'data inválida' },
+    { fonte: { ...fonte, documentoId: 123 } }, { fonte: { ...fonte, url: 'http://example.org/aviso' } },
+    { registro: { ...registro, evidencia: null } },
+    { registro: { ...registro, evidencia: { ...registro.evidencia,
+      url: 'https://github.com/araujovito/de-olho-no-fundo/blob/main/README.md' } } },
+    { registro: { ...registro, evidencia: fonte } },
+  ]) assert.deepEqual(medirDesfecho(casoSintetico, { ...eventoSintetico, ...semProva }, cartaSintetica), semMedicao);
 });
