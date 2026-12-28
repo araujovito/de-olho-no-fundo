@@ -77,7 +77,7 @@ final class GravadorInformeFii {
             var conteudo = conteudo(t.ativos());
             var atual = banco.queryForList(
                     """
-                select data_entrega, conteudo_sha256 from informe_trimestral_fii
+                select data_entrega, nome_informado, conteudo_sha256 from informe_trimestral_fii
                 where cnpj_classe=? and data_referencia=? and versao=?
                 """,
                     cnpj,
@@ -85,7 +85,9 @@ final class GravadorInformeFii {
                     t.versao());
             if (!atual.isEmpty()) {
                 var a = atual.getFirst();
-                if (!t.entrega().equals(data(a.get("data_entrega"))) || !conteudo.equals(a.get("conteudo_sha256")))
+                if (!t.entrega().equals(data(a.get("data_entrega")))
+                        || !Objects.equals(t.nome(), a.get("nome_informado"))
+                        || (!conteudo.equals(a.get("conteudo_sha256")) && !mesmasPosicoes(cnpj, t)))
                     throw new IllegalStateException(
                             "Versão existente com valores diferentes: " + t.dataReferencia() + " v" + t.versao());
                 continue;
@@ -140,6 +142,59 @@ final class GravadorInformeFii {
         }
         return inseridos;
     }
+
+    /**
+     * O ZIP anual pode trocar a ordem física das linhas sem alterar o informe.
+     * A comparação considera multiplicidade e mantém a ordem, os hashes e a fonte gravados na primeira coleta.
+     */
+    private boolean mesmasPosicoes(String cnpj, InformeFiiCvm.TrimestreFii trimestre) {
+        var gravadas = banco.query(
+                """
+                select tipo, emissor, cnpj_emissor_informado, emissao, serie, codigo_acao,
+                       nome_ativo, data_vencimento, quantidade, valor
+                from ativo_trimestral_fii where cnpj_classe=? and data_referencia=? and versao=?
+                """,
+                (r, linha) -> new Posicao(
+                        r.getString("tipo"),
+                        r.getString("emissor"),
+                        r.getString("cnpj_emissor_informado"),
+                        r.getString("emissao"),
+                        r.getString("serie"),
+                        r.getString("codigo_acao"),
+                        r.getString("nome_ativo"),
+                        r.getObject("data_vencimento", LocalDate.class),
+                        plano(r.getBigDecimal("quantidade")),
+                        plano(r.getBigDecimal("valor"))),
+                cnpj,
+                trimestre.dataReferencia(),
+                trimestre.versao());
+        var recebidas = trimestre.ativos().stream()
+                .map(a -> new Posicao(
+                        a.tipo(),
+                        a.emissor(),
+                        a.cnpjEmissorInformado(),
+                        a.emissao(),
+                        a.serie(),
+                        a.codigoAcao(),
+                        a.nomeAtivo(),
+                        a.vencimento(),
+                        plano(a.quantidade()),
+                        plano(a.valor())));
+        var contar = Collectors.groupingBy(java.util.function.Function.<Posicao>identity(), Collectors.counting());
+        return gravadas.stream().collect(contar).equals(recebidas.collect(contar));
+    }
+
+    private record Posicao(
+            String tipo,
+            String emissor,
+            String cnpjEmissor,
+            String emissao,
+            String serie,
+            String codigoAcao,
+            String nome,
+            LocalDate vencimento,
+            String quantidade,
+            String valor) {}
 
     static String conteudo(List<InformeFiiCvm.AtivoFii> ativos) {
         var texto = ativos.stream()
