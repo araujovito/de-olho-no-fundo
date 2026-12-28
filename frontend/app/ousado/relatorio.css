@@ -261,3 +261,8 @@ a.zs:hover,a.zs:focus-visible{text-decoration:underline}
 /* O comparador é um múltiplo pequeno com posições fixas (legenda, gestora ao lado do ticker, mês sobre o ano a 15 px):
    fica no tamanho da página. `initial` invalida o token e o Texto cai no --tam-N. */
 [data-direcao="z"] .gf[data-grafico="comparador"]{--gf-tam-12:initial;--gf-tam-13:initial;--gf-tam-15:initial}
+
+/* Lacuna de % do PL não ganha a cor nem o número de uma exposição confirmada. */
+.z-uf[data-estado=incompleto]{outline:2px dashed var(--cor-texto-2);outline-offset:-2px}
+.z-uf[data-estado=informado][data-v="0,0%"]{outline-style:solid}
+.z-uf-falta{display:block;font-weight:400;font-size:0.85em;line-height:1.2;overflow-wrap:anywhere}

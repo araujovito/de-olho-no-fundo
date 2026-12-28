@@ -8,6 +8,7 @@ import { GLOSSARIO } from '../glossario.mjs';
 import { devedoresDaExposicao } from '../graficos/index.mjs';
 import { competencia, linkPagina, milhoes, ordenar, pontos } from '../devedores.mjs';
 import { rotuloDoSelo } from './situacao.mjs';
+import { agruparExposicaoUF, GRADE } from './mapa-uf.mjs';
 
 /** Link discreto para a fonte: sublinhado fino e claro, cheio no foco e no hover. */
 export function Q({ href, rotulo, children }) {
@@ -143,13 +144,6 @@ export function TabelaZ({ exposicao, livro, selos, limite, rotulo, ordenacao, re
   </TabelaDados></div>;
 }
 
-// Grade de UFs (aproximação da posição no mapa do Brasil): [coluna, linha], 1 a 6 × 1 a 8.
-const GRADE = {
-  RR: [2, 1], AP: [4, 1], AM: [2, 2], PA: [3, 2], MA: [4, 2], CE: [5, 2], RN: [6, 2],
-  AC: [1, 3], RO: [2, 3], TO: [3, 3], PI: [4, 3], PE: [5, 3], PB: [6, 3],
-  MT: [2, 4], GO: [3, 4], BA: [4, 4], SE: [5, 4], AL: [6, 4],
-  MS: [2, 5], DF: [3, 5], MG: [4, 5], ES: [5, 5], SP: [3, 6], RJ: [4, 6], PR: [3, 7], SC: [3, 8], RS: [2, 8],
-};
 const DEGRAUS = [0, 1, 3, 6, 10];
 const degrau = v => (v > 0 ? DEGRAUS.filter(d => v >= d).length : 0);
 
@@ -159,42 +153,38 @@ const degrau = v => (v > 0 ? DEGRAUS.filter(d => v >= d).length : 0);
  * "UF não informada", nunca some. A soma é dos percentuais impressos, sem recálculo.
  */
 export function MapaUF({ exposicao, fonte }) {
-  const lista = ordenar(exposicao.devedores);
-  const uma = new Map(), varias = new Map();
-  const semUf = { soma: 0, n: 0 };
-  for (const d of lista) {
-    if (!d.regioes?.length) { semUf.n++; if (Number.isFinite(d.percentualPl)) semUf.soma += d.percentualPl; continue; }
-    const r = d.regioes.join(' / ');
-    const alvo = Object.hasOwn(GRADE, r) ? uma : varias;
-    const atual = alvo.get(r) ?? { soma: 0, n: 0, falta: 0 };
-    if (Number.isFinite(d.percentualPl)) atual.soma += d.percentualPl; else atual.falta++;
-    atual.n++;
-    alvo.set(r, atual);
-  }
+  const { uma, varias, semUf } = agruparExposicaoUF(exposicao.devedores);
   const fmt = v => pontos(Math.round(v * 10) / 10);
-  const ufs = [...uma].sort((a, b) => b[1].soma - a[1].soma);
-  const outras = [...varias].sort((a, b) => b[1].soma - a[1].soma);
+  const somaDoGrupo = x => x.soma === null ? (x.n ? 'N/D' : '–') : fmt(x.soma);
+  const porSoma = (a, b) => (b[1].soma ?? -Infinity) - (a[1].soma ?? -Infinity)
+    || a[0].localeCompare(b[0], 'pt-BR');
+  const ufs = [...uma].sort(porSoma);
+  const outras = [...varias].sort(porSoma);
+  const falta = x => x.falta > 0 ? <small className="z-uf-falta">{x.falta} sem % do PL</small> : null;
   return <>
     <div className="z-mapa-bloco">
       <div className="z-mapa" aria-hidden="true">{Object.entries(GRADE).map(([uf, [c, l]]) => {
-        const v = uma.get(uf)?.soma ?? 0;
+        const grupo = uma.get(uf);
+        const v = grupo?.soma;
+        const estado = !grupo ? 'sem-devedor' : v === null ? 'incompleto' : 'informado';
         return <span key={uf} className={'z-uf z-d' + degrau(v)} style={{ gridColumn: c, gridRow: l }}
-          data-uf={uf} data-v={v > 0 ? fmt(v) : ''} />;
+          data-uf={uf} data-estado={estado} data-v={grupo ? somaDoGrupo(grupo) : ''} />;
       })}</div>
       <div className="z-mapa-tabela">
         <TabelaDados rotulo="Exposição por UF, só devedores com uma UF" densa>
           <thead><tr><th scope="col">UF</th><ColunaNumero titulo="% do PL" unidade="soma" /><ColunaNumero titulo="Devedores" /></tr></thead>
-          <tbody>{ufs.map(([uf, x]) => <tr key={uf}><th scope="row">{uf}</th><td className="numero">{fmt(x.soma)}</td><td className="numero">{x.n}</td></tr>)}</tbody>
+          <tbody>{ufs.map(([uf, x]) => <tr key={uf} data-regiao={uf}><th scope="row">{uf}</th><td className="numero">{somaDoGrupo(x)}{falta(x)}</td><td className="numero">{x.n}</td></tr>)}</tbody>
         </TabelaDados>
         <p className="z-legenda z-escala" aria-hidden="true">{[['z-d1', 'até 1%'], ['z-d2', '1 a 3%'], ['z-d3', '3 a 6%'], ['z-d4', '6 a 10%'],
           ['z-d5', '10% ou mais']].map(([c, t]) => <span key={c}><span className={'z-uf-amostra ' + c} />{t}</span>)}</p>
       </div>
     </div>
+    <p className="z-legenda">N/D: soma do grupo não determinada porque falta ao menos um percentual. 0,0% é valor informado; UF sem devedor individualizado no recorte fica sem número, não representa exposição zero.</p>
     <h3 className="z-h3">Mais de uma UF, como impresso</h3>
     <p className="z-legenda">O relatório não divide o valor entre as UFs; por isso estes devedores ficam fora do mapa.</p>
-    <ul className="z-lista-uf">{outras.map(([r, x]) => <li key={r}><span>{r}</span><span className="numero">{fmt(x.soma)}</span>
+    <ul className="z-lista-uf">{outras.map(([r, x]) => <li key={r} data-regiao={r}><span>{r}</span><span className="numero">{somaDoGrupo(x)}{falta(x)}</span>
       <span className="z-n">{x.n} {x.n === 1 ? 'devedor' : 'devedores'}</span></li>)}
-      <li><span>{UF_NAO}</span><span className="numero">{semUf.n ? fmt(semUf.soma) : '–'}</span><span className="z-n">{semUf.n} {semUf.n === 1 ? 'devedor' : 'devedores'}</span></li>
+      <li data-regiao={UF_NAO}><span>{UF_NAO}</span><span className="numero">{somaDoGrupo(semUf)}{falta(semUf)}</span><span className="z-n">{semUf.n} {semUf.n === 1 ? 'devedor' : 'devedores'}</span></li>
     </ul>
     {fonte}
   </>;
