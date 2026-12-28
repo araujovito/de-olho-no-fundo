@@ -35,7 +35,7 @@
 .papel .carimbo-ausente{border-style:dashed;color:var(--cor-texto-2)}
 
 /* Não divulgado: palavra, em itálico da serifa e sublinhado tracejado; nunca traço solto nem zero. */
-.papel .nd{font-family:var(--papel-serifa);font-style:italic;font-size:.95em;color:var(--cor-texto-2);
+.papel .nd{font-family:var(--papel-serifa);font-style:italic;font-size:max(.95em,var(--tam-12));color:var(--cor-texto-2);
   text-decoration:underline dashed var(--cor-borda-controle);text-underline-offset:.25em;font-variant-numeric:normal;white-space:nowrap}
 
 /* Linha pontilhada (livro-razão): rótulo ........ número. O pontilhado é fundo do rótulo; o número fica na base. */
@@ -48,7 +48,7 @@
 .papel .pontilhada .calculo dt::after{content:" (cálculo)";color:var(--cor-texto-2);background:var(--cor-fundo)}
 
 /* Números e códigos em monoespaçada nas tabelas do boletim; cabeçalho de tabela com fio, sem fundo cinza. */
-.papel .numero,.papel .mono-dado{font-family:var(--fonte-mono);font-size:.92em;font-weight:400}
+.papel .numero,.papel .mono-dado{font-family:var(--fonte-mono);font-size:max(.92em,var(--tam-12));font-weight:400}
 .papel .ticker{font-family:var(--fonte-mono);font-weight:400;letter-spacing:.04em}
 .papel .table-wrap{border:0;border-top:2px solid var(--papel-fio);border-bottom:1px solid var(--papel-fio);background:var(--cor-superficie)}
 .papel thead th{background:var(--cor-superficie);color:var(--cor-texto);text-transform:uppercase;letter-spacing:.05em;font-weight:var(--peso-forte);border-bottom:1px solid var(--papel-fio)}
@@ -72,6 +72,11 @@
 /* Nota de rodapé de seção, como em balanço publicado. */
 .papel .nota-rodape{font-size:var(--tam-12);color:var(--cor-texto-2);border-top:1px solid var(--cor-filete);padding-top:var(--esp-2);margin-top:var(--esp-4);max-width:70em}
 .papel .aviso{border-radius:0;border:1px solid var(--papel-fio);border-left:3px solid var(--papel-fio);background:var(--cor-superficie)}
+
+/* Layout Z (app/ousado/relatorio.css): o Z limita a largura de todo parágrafo e afina o h1. O expediente é uma régua de
+   ponta a ponta e o título do boletim segue em serifa de peso 600 nos dois layouts. */
+[data-direcao="z"] .papel .expediente{max-width:none}
+[data-direcao="z"] main .papel h1,[data-direcao="z"] main.papel h1{font-weight:600}
 
 @media(max-width:760px){
   .papel .boletim-cab{padding-top:var(--esp-3)}

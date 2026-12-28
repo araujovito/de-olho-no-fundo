@@ -17,12 +17,16 @@ import { fileURLToPath } from 'node:url';
 import { amostra as informes } from '../app/dados.mjs';
 import { amostraFatores } from './amostras-fatores.mjs';
 import { amostraFiisPapel } from './amostras-fiis-papel.mjs';
+import { amostraPecasPapel } from './amostras-fiis-papel-pecas.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const arquivo = nome => join(aqui, 'amostras', nome + '.json');
 
 /** Nome da amostra (ou o objeto pronto) que responde a cada caminho da API; null é 404. Exportada para o teste. */
 export function responder(caminho) {
+  // radar de crédito e conciliação dos FIIs de papel: null é o 404 do contrato; undefined é "não é rota destas"
+  const peca = amostraPecasPapel(caminho);
+  if (peca !== undefined) return peca;
   if (caminho === '/api/fundos/papel' || caminho.startsWith('/api/fundos/papel/')) return amostraFiisPapel(caminho);
   if (caminho === '/api/fatores' || caminho.startsWith('/api/fatores/')) return amostraFatores(caminho);
   const p = caminho.replace(/^\/api\/fundos\/rura11\//, '');
