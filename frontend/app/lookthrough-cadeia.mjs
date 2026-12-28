@@ -61,6 +61,15 @@ export function dacaoDocumentadaAgrosepac(codigo) {
 export const itauBa = Object.freeze({
   fundo: 'Itaúba Fiagro',
   cotaReais: 254008918.75,
+  // Cotas do RURA11 no Itaúba, não os certificados do CRA abaixo.
+  posicaoRuraSetembro: Object.freeze({
+    data: '2026-09-30',
+    cotas: 250000,
+    percentualPl: 15.44,
+    serie: null,
+    isin: null,
+    prazoMeses: null,
+  }),
   posicaoReais: 41896023.52,
   quantidade: 70000,
   vencimento: '2028-07-24',
@@ -90,11 +99,11 @@ export const contextoCotaItauba = Object.freeze({
   percentualPlRuraNaCarta: 15.3,
   percentualCdiNaCarta: 91,
   serieRura11: null,
-  fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1407698#page=12',
+  fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1407698#page=12',
   regrasCotas: regulamentoItauba + '#page=21',
   exemplosDeSeries: Object.freeze([
-    { numero: 3, percentualCdi: 91, fonte: regulamentoItauba + '#page=51' },
-    { numero: 4, percentualCdi: 91, fonte: regulamentoItauba + '#page=56' },
+    Object.freeze({ numero: 3, percentualCdi: 91, prazoMeses: 48, fonte: regulamentoItauba + '#page=51' }),
+    Object.freeze({ numero: 4, percentualCdi: 91, prazoMeses: 60, fonte: regulamentoItauba + '#page=56' }),
   ]),
 });
 

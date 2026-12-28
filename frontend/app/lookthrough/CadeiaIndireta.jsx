@@ -7,13 +7,15 @@ const inteiro = new Intl.NumberFormat('pt-BR');
 
 function ContextoCotaItauba() {
   const c = contextoCotaItauba;
+  const [terceira, quarta] = c.exemplosDeSeries;
   return <div id="contexto-cota-itauba">
     <p><strong>{c.rotuloNaCarta}</strong> é o nome que a gestora usa na <a href={c.fonte}>carta de novembro, p. 12</a>.
       {' '}Em <time dateTime={c.data}>30/11/2026</time>, eram R$ {inteiro.format(c.valorMilhoesNaCarta)} mi, ou {inteiro.format(c.percentualPlRuraNaCarta)}% do patrimônio do RURA11.</p>
     <p>O ativo é uma <strong>{c.instrumento}</strong>, não saldo bancário.
       {' '}O <a href={c.regrasCotas}>regulamento</a> prevê que as cotas subordinadas absorvam perdas primeiro, até o valor dessas cotas.</p>
-    <p>A carta não identifica a série do RURA11. A referência de {c.percentualCdiNaCarta}% do CDI (taxa de juros de referência entre bancos) aparece em mais de uma série.
-      {' '}Veja a <a href={c.exemplosDeSeries[0].fonte}>3ª série</a> e a <a href={c.exemplosDeSeries[1].fonte}>4ª série</a>.</p>
+    <p>A carta não identifica a série do RURA11. Os {c.percentualCdiNaCarta}% do CDI são a mesma meta em duas séries com prazos diferentes:
+      {' '}<a href={terceira.fonte}>{terceira.prazoMeses} meses na 3ª série</a> e <a href={quarta.fonte}>{quarta.prazoMeses} meses na 4ª série</a>,
+      {' '}contados da primeira integralização de cada série. São condições das séries, não prazos confirmados para o RURA11.</p>
   </div>;
 }
 
@@ -41,6 +43,7 @@ function OrigemCotasAgrosepac({ codigo }) {
 function ConteudoCadeia() {
   const aga = agroSepac;
   const itb = itauBa;
+  const set = itb.posicaoRuraSetembro;
   return <>
     <p>Dois casos de <time dateTime="2026-09-30">30/09/2026</time>, separados do cálculo do patrimônio.</p>
     <details className="historico">
@@ -57,9 +60,11 @@ function ConteudoCadeia() {
       <OrigemCotasAgrosepac codigo={aga.codigo} />
     </details>
     <details className="historico">
-      <summary>Itaúba: título provável, sem código na carteira</summary>
+      <summary>Itaúba: cotas declaradas, CRA ainda não confirmado</summary>
       <ol>
-        <li>O <a href={linkDocumento(itb.documentoRaiz)}>RURA11 declarou {reais.format(itb.cotaReais)} em cotas</a> do {itb.fundo}.</li>
+        <li id="posicao-itauba-setembro">Em <time dateTime={set.data}>30/09/2026</time>, a <a href={linkDocumento(itb.documentoRaiz)}>carteira do RURA11</a>
+          {' '}informou {inteiro.format(set.cotas)} cotas do {itb.fundo}, no valor de {reais.format(itb.cotaReais)} ({inteiro.format(set.percentualPl)}% do patrimônio do RURA11).
+          {' '}Série, ISIN e prazo da posição não divulgados nessa carteira.</li>
         <li>O <a href={linkDocumento(itb.documentoInvestido)}>{itb.fundo} declarou {reais.format(itb.posicaoReais)} em um CRA</a> da {itb.emissor}.
           {' '}A posição tinha {inteiro.format(itb.quantidade)} certificados e vencimento em <time dateTime={itb.vencimento}>24/07/2028</time>.</li>
         <li>O <a href={itb.informe}>informe de setembro da securitizadora</a> aponta <strong>{itb.codigoCandidato}</strong> como candidato:

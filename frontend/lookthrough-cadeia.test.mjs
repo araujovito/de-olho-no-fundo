@@ -29,14 +29,25 @@ test('Itaúba conserva candidato distinto do código ausente na carteira', () =>
   assert.equal(new URL(itauBa.termo).hash, '#page=105');
 });
 
+test('CDA distingue as 250 mil cotas do RURA11 dos 70 mil certificados do CRA', () => {
+  const set = itauBa.posicaoRuraSetembro;
+  assert.deepEqual(set, {
+    data: '2026-09-30', cotas: 250000, percentualPl: 15.44, serie: null, isin: null, prazoMeses: null,
+  });
+  assert.equal(itauBa.cotaReais, 254008918.75);
+  assert.equal(itauBa.quantidade, 70000);
+  assert.notEqual(set.data, contextoCotaItauba.data);
+  assert.notEqual(set.percentualPl, contextoCotaItauba.percentualPlRuraNaCarta);
+});
+
 test('Caixa na carta de novembro é rótulo, não tipo do ativo ou identificação da série', () => {
   const c = contextoCotaItauba;
   assert.equal(c.data, '2026-11-30');
   assert.equal(c.rotuloNaCarta, 'Caixa Fiagro Itaúba');
   assert.equal(c.instrumento, 'cota de Fiagro fechado');
   assert.deepEqual([c.valorMilhoesNaCarta, c.percentualPlRuraNaCarta], [251.8, 15.3]);
-  assert.deepEqual(c.exemplosDeSeries.map(s => [s.numero, s.percentualCdi, new URL(s.fonte).hash]),
-    [[3, 91, '#page=51'], [4, 91, '#page=56']]);
+  assert.deepEqual(c.exemplosDeSeries.map(s => [s.numero, s.percentualCdi, s.prazoMeses, new URL(s.fonte).hash]),
+    [[3, 91, 48, '#page=51'], [4, 91, 60, '#page=56']]);
   assert.match(c.fonte, /id=1407698#page=12$/);
   assert.equal(c.percentualCdiNaCarta, 91);
   assert.equal(c.serieRura11, null);

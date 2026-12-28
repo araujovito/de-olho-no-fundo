@@ -117,12 +117,25 @@ try {
     assert.match(dacao, /CRA02300VY2.*sem comprovar a quitação do CRA02300F4I/s);
     for (const href of ['id=1329258#page=22', '/16935/', 'id=1316908#page=11', 'id=1407698#page=11', '/17534/'])
       assert(await p.$(origem + ' a[href*="' + href + '"]'), href);
+    const pos = await p.$eval('#posicao-itauba-setembro', e => e.innerText);
+    assert.match(pos, /30\/09\/2026/);
+    assert.match(pos, /250\.000 cotas/);
+    assert.match(pos, /254\.008\.918,75/);
+    assert.match(pos, /15,44% do patrimônio do RURA11/);
+    assert.match(pos, /Série, ISIN e prazo da posição não divulgados/);
+    assert.doesNotMatch(pos, /251,8|70\.000|48 meses|60 meses/);
+    assert(await p.$('#posicao-itauba-setembro a[href*="id=1348746"]'));
     const cota = await p.$eval('#contexto-cota-itauba', e => e.innerText);
     assert.match(cota, /30\/11\/2026/);
     assert.match(cota, /Caixa Fiagro Itaúba/);
     assert.match(cota, /cota de Fiagro fechado/);
     assert.match(cota, /não saldo bancário/);
     assert.match(cota, /não identifica a série/);
+    assert.match(cota, /251,8 mi, ou 15,3%/);
+    assert.match(cota, /48 meses na 3ª série/);
+    assert.match(cota, /60 meses na 4ª série/);
+    assert.match(cota, /não prazos confirmados para o RURA11/);
+    assert.doesNotMatch(cota, /250\.000|254\.008\.918,75/);
     assert(await p.$('#contexto-cota-itauba a[href*="id=1407698#page=12"]'));
     await conferirLayout(p, 'look-through ' + contexto);
     await abrir(p, '/lookthrough?competencia=2026-06&direcao=' + direcao);
