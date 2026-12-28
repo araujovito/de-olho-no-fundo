@@ -50,3 +50,30 @@ KNIP11 e KNHY11 **fora desta primeira expansão**, público qualificado. KNIP11 
 6. **Adoção:** página pesquisável e compartilhável por ticker, uma pergunta por fundo que o relatório sozinho não resolve, convite para feedback voluntário e métrica de visitas recorrentes sem dados desnecessários. Nada de cadastro obrigatório no piloto nem de promessa de recomendação/score de calote.
 
 A meta técnica não é copiar visualmente o RURA11 em escala. É garantir que os dados, fontes e alertas de um fundo não sejam atribuídos a outro, que a última competência seja clara e que ausência de evidência seja exibida. Meta semanal inicial: KNCR11 com carteira verificável em ambiente de teste; preparar MXRF11/KNSC11 conforme qualidade da fonte e capacidade real. Sem deploy automático ou mudanças em infraestrutura.
+
+## Quadro de execução (28/12 a 03/01)
+
+| Dia | Entrega principal | Aceite mínimo |
+|---|---|---|
+| 28/12 | Recorte e triagem CVM | Ranking reproduzível de novembro, filtro público geral, identidade e fontes separadas; 9 testes novos verificados. Entregue. |
+| 29/12 | Importador mensal/trimestral por CNPJ | Mesmo ZIP para fundos diferentes sem contaminar RURA11; versão, CNPJ, competência, hash e origem; testes de isolamento. |
+| 30/12 | Conciliação do KNCR11 | Código de CRI, lotes/tranches, documentos de mesma data e divergências preservadas; cobertura em valor revisada. |
+| 31/12 | Ficha KNCR11 e navegação | Catálogo, URL própria, patrimônio, cotistas, carteira e últimas competências; filtros, links de origem e regressão RURA11. |
+| 01/01 | Qualidade de dividendos e radar KNCR11 | Separar contabilidade, caixa e distribuição, sem copiar os números do RURA11; alertas com status de cobertura e documento. |
+| 02/01 | Adaptadores KNSC11 e MXRF11 | Validar layouts e fontes de cada fundo; priorizar o que pode ser verificado sem inventar dados. |
+| 03/01 | Revisão e preparação de piloto | Testes backend/frontend, smoke, comparação com fonte, versão e README, página compartilhável e lista de pendências. Publicação é decisão separada. |
+
+**Entrega semanal realista:** um novo fundo completo (KNCR11) em ambiente de teste, mais fundação e, se as fontes fecharem, fichas adicionais. A conclusão das duas fichas restantes depende da validação documental. Não preencher a meta com uma cópia visual do RURA11.
+
+### O que cada ficha deverá responder
+
+- Qual o PL e a data de referência? Qual o número de cotistas informado e a origem?
+- Em quais títulos e devedores o fundo está exposto? Qual parte ainda não pode ser identificada?
+- O que mudou entre informações de mesma competência ou entre dois meses? Qual a diferença entre variação de valor e fluxo efetivo?
+- Quais eventos documentados exigem atenção (atraso, waiver, reestruturação, recuperação, outros)? Separar evento, montante da posição, parcela vencida e perda.
+- Quanto gerou e quanto distribuiu? Distinguir resultado contábil, caixa e proventos. Sem prova, exibir não disponível.
+- Qual o grau de cobertura da coleta? Sem alerta novo não significa sem problemas.
+
+### Como o produto atrai usuários
+
+Cada fundo precisa ter URL estável, busca por ticker e resumo de trinta segundos em linguagem simples, com links de documentos oficiais; a página de detalhe preserva o rigor. Uma pessoa pode chegar procurando um título, um devedor ou um evento de crédito e comparar com outros fundos sem se cadastrar. Após validação e eventual autorização para publicar, medir visitas às fichas, recorrência semanal, cliques nas fontes e feedback voluntário. Meta inicial de produto: dez usuários recorrentes por semana, não dez fundos incompletos. Não presumir que a soma de cotistas do mercado se converte em clientes.
