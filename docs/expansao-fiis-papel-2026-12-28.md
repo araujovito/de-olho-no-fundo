@@ -56,7 +56,7 @@ A meta técnica não é copiar visualmente o RURA11 em escala. É garantir que o
 - [x] Catálogo reproduzível: filtros público geral, CRI/ativo, PL e origem.
 - [x] Leitura dos informes mensal e trimestral por CNPJ sem misturar RURA11, validada com amostras reais e testes de isolamento.
 - [x] Persistência por fundo, versão e competência, com idempotência e validação de identidade.
-- [ ] Conciliar títulos KNCR11 por código e registrar divergências, tranches e lacunas.
+- [x] Conciliar títulos KNCR11 por código e registrar divergências, tranches e lacunas (três trimestres, motor em teste).
 - [ ] Catálogo navegável, ficha individual e regressão RURA11.
 - [ ] Dossiê de devedores, alertas e qualidade de distribuição por fundo, com proveniência.
 - [ ] KNSC11 fora da amostra; extrator e conciliação específicos para MXRF11.
@@ -101,3 +101,10 @@ A migração V21 adiciona código reconhecido e número lógico de registro CSV 
 Em PostgreSQL descartável 16.16 local, com os dois ZIPs oficiais acima, foram aplicadas as 20 migrações até V21. Cadastramos os três pilotos e a amostra histórica RURA11 separadamente, verificamos reimportação sem duplicação, proveniência por posição, rejeição de identidade incorreta e rollback de lote com versão conflitante; uma nova versão válida permaneceu gravada e não duplicou na segunda importação. Todos os ativos da amostra RURA11 permaneceram idênticos após as cargas. Testes do backend: 798 enumerados, 779 passaram, 19 opcionais pulados, zero falhas ou erros. Formatação dos quatro arquivos Java alterados conferida. Banco de teste desligado; nenhuma carga em produção.
 
 Próxima etapa: conciliação de KNCR11 por código entre relatório gerencial e carteira CVM, com cobertura ponderada e divergências explícitas; só depois disponibilizar ficha navegável. As funções de ingestão ainda não têm API pública nem rotinas agendadas.
+
+
+### Conciliação KNCR11: primeira execução completa
+
+Três relatórios gerenciais oficiais relidos por coordenadas, com soma, ordem impressa, saldo MTM e códigos conferidos. Fonte e hashes constam em [fiis-de-papel.md](fiis-de-papel.md). 91/94/114 linhas de março/junho/setembro. A investigação manual anterior omitia Crediblue 26C3045601: o serviço atual liga 94,84% / 94,66% / 96,71% do valor CRI/CRA do informe CVM, respectivamente; não significa igualdade de posição ou de valores. Em setembro, ainda há 12 linhas divergentes, 14 sem lote e duas linhas de CRI agrupadas (R$ 89,0 mi) que não identificam os códigos individuais. Nenhuma atribuição especulativa.
+
+A validação de arquitetura detectou dependência indevida da leitura no motor; o formato do código foi movido para tipo comum, sem duplicar regra ou quebrar a API histórica. Testes: 803 enumerados, 784 passaram, 19 opcionais pulados, zero falhas/erros; inclui PDF oficial e Postgres real. Formatação aprovada. Próximo: persistir esta conciliação com identidade de documento/versão/competência e preparar ficha navegável do KNCR11, testar perfil fora da amostra KNSC11. Nenhuma API/rotina pública ou produção foi alterada.

@@ -14,7 +14,26 @@ Investigação feita em 06/12/2026 para decidir como o projeto passa do RURA11 p
 
 **Quais fundos.** Ranking pelo PL de out/2026 no informe mensal, entre os FIIs listados em bolsa com CRI + CRI/CRA ≥ 50% do ativo (127 fundos): KNCR11 (R$ 12,6 bi), KNIP11 (7,5), MXRF11 (5,2), KNHY11 (3,1), Iridium CRI (2,9), KNUQ11 (2,6), RECR11 (2,3), HCTR11 (2,3), KNSC11 (2,1), CVBI11 (1,6). O código de negociação veio do ISIN e precisa ser conferido. Cinco dos dez são da Kinea. O critério de 50% e o corte em dez são escolhas desta investigação, não da CVM.
 
-## Resultado nos três trimestres
+## Resultado atualizado (28/12/2026, extrator com ordem impressa)
+
+A leitura automatizada dos três PDFs oficiais agora preserva todas as linhas impressas e corrige a contagem manual da investigação inicial abaixo: o CRI 26C3045601 (Crediblue – 159) está nos três relatórios. As 91, 94 e 114 linhas da carteira incluem os ativos não CRI, que ficam fora do motor. Na tabela de setembro há ainda duas linhas de CRI explicitamente marcadas “Múltiplos³” (R$ 89,0 mi); conservadas separadamente, sem forçar associação por código.
+
+| Trimestre | Linhas CRI com código | Lotes CVM CRI/CRA | Igual | Deslocamento comum | Repartição entre códigos | Diverge | Sem lote | Valor CVM ligado por código |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| mar/2026 | 88 | 140 | 82 | 0 | 2 | 4 | 0 | 94,84% |
+| jun/2026 | 91 | 147 | 87 | 0 | 0 | 4 | 0 | 94,66% |
+| set/2026 | 107 | 153 | 21 | 60 | 0 | 12 | 14 | 96,71% |
+
+Ligação por código não prova igualdade de valor ou de tranche. O denominador é todo o valor CRI/CRA declarado no informe trimestral; códigos ausentes/ambíguos permanecem no denominador, com motivo. Os quatro casos persistentes seguem sem causa documental demonstrada. O deslocamento comum é uma classificação descritiva, não confirmação de que a diferença se deve a datas. O lote 26C3045601 tem linha no gerencial e em setembro é uma das divergências adicionais.
+
+Fontes PDF de controle (não versionadas no Git):
+- [Março](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1157297): SHA-256 c87caa4b03427ca2165085ad3bed5aec68c09e36080a415452c46e7ba3fb9ebf.
+- [Junho](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1242367): SHA-256 7c67f6543217cde83c9b4edb950c44c498a58f308b7710cfeb5c124dd34a7ee6.
+- [Setembro](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1345792): SHA-256 111a8eb1bab3062608732b77ed73bc8dd7fbded6d156f87c5a1f70a25cf3f4ea.
+
+A capa confirma ticker, CNPJ e data patrimonial antes da conciliação; a versão mais recente do informe naquela data é selecionada. Ainda não há publicação, ingestão automática de PDFs, persistência do resultado conciliado nem API pública; metadados do relatório devem vir da listagem oficial verificada.
+
+## Resultado inicial nos três trimestres (histórico, supersedido pela seção acima)
 
 Motor `ConciliacaoPorCodigo` rodado sobre as linhas da tabela do relatório (texto do PDF, nesta investigação) e os lotes CRI/CRA do informe trimestral da mesma data. Tranches com cada classificação:
 
