@@ -112,6 +112,8 @@ jobs:
           for i in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:3000/sobre && break; sleep 1; done
           node scripts/axe.mjs http://127.0.0.1:3000
           node scripts/fiis-papel-navegador.mjs http://127.0.0.1:3000
+          # Comparador de FIIs de papel: seleção pela URL, até quatro fundos, competências diferentes e estados sem dado
+          node scripts/papel-comparar-navegador.mjs http://127.0.0.1:3000
           PILOTO_AMOSTRA=1 node scripts/piloto-navegador.mjs http://127.0.0.1:3000
           # RURA11: diferenças contábeis por cota, fontes e navegação nos dois tamanhos e layouts.
           node scripts/painel-evidencias-navegador.mjs http://127.0.0.1:3000

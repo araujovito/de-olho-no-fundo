@@ -3,6 +3,7 @@
 // API serve: nenhum fundo é citado neste arquivo. Não há ordem de mérito, variação entre fundos nem destaque de
 // "melhor": só o que cada fundo declarou, com a data de cada fonte e o aviso quando as datas não coincidem.
 import Moldura, { ultimaColeta } from '../../moldura';
+import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import Aviso from '../../componentes/Aviso';
 import { dataCurta, numeroFixo } from '../../componentes/formato.mjs';
 import { numero } from '../../graficos/base.mjs';
@@ -89,7 +90,8 @@ function Fonte({ informe, trimestral, ticker }) {
 
 export default async function Comparar({ searchParams }) {
   const params = (await searchParams) ?? {};
-  const { modo, itens } = catalogoPapel(await consultar('/api/fundos/papel'));
+  // layout em avaliação (?direcao=z): o servidor marca o bloco, para valer também sem JavaScript
+  const [{ modo, itens }, direcao] = await Promise.all([consultar('/api/fundos/papel').then(catalogoPapel), direcaoDaPagina(params)]);
   const { escolhidos, recusados, excedentes } = selecaoDoComparador(params.fundos, itens);
   const respostas = await Promise.all(escolhidos.map(t => consultar('/api/fundos/papel/' + t)));
   const fundos = escolhidos.map((ticker, i) => {
@@ -106,7 +108,7 @@ export default async function Comparar({ searchParams }) {
   const secoes = comparando && algumDisponivel
     ? [['#selecao', 'Fundos escolhidos'], ['#mensal', 'Informe mensal'], ['#carteira', 'Carteira declarada'], ['#fontes', 'Fontes']] : undefined;
 
-  return <Moldura pagina="fundos-papel" secoes={secoes}
+  return <Moldura pagina="fundos-papel" secoes={secoes} direcao={direcao}
     atualizacao={ultimaColeta(fundos.map(f => f.ficha?.mensal?.coletadoEm), fundos.map(f => f.ficha?.trimestral?.coletadoEm))}>
     <div className="papel comparar">
       <CabecalhoBoletim expediente={<><a href="/fundos-papel">FIIs de papel</a> · comparador</>}

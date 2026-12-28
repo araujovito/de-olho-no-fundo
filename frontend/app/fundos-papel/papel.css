@@ -13,7 +13,7 @@
 .papel .expediente{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--esp-4);margin:0 0 var(--esp-3);
   padding-bottom:var(--esp-2);border-bottom:1px solid var(--papel-fio);font-family:var(--fonte-mono);font-size:var(--tam-12);
   letter-spacing:.06em;text-transform:uppercase;color:var(--cor-texto)}
-.papel .expediente a{color:inherit}
+.papel .expediente a{color:inherit;display:inline-block;min-height:24px}
 .papel h1{font-family:var(--papel-serifa);font-weight:600;font-size:clamp(2rem,1.2rem + 3.2vw,3.25rem);line-height:1.05;letter-spacing:-.015em}
 .papel h1 small{font-family:var(--fonte-sans);font-size:var(--tam-17);margin-top:var(--esp-2)}
 .papel .olho{font-family:var(--papel-serifa);font-size:var(--tam-21);line-height:1.35;max-width:38em;margin:var(--esp-3) 0 0}
@@ -24,7 +24,8 @@
 .papel .caderno{counter-increment:caderno;margin:var(--esp-6) 0 0;padding:var(--esp-3) 0 0;border-top:3px double var(--papel-fio)}
 .papel .caderno>.caderno-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--esp-1) var(--esp-4);margin-bottom:var(--esp-4)}
 .papel .caderno h2{font-family:var(--papel-serifa);font-weight:600;font-size:var(--tam-24);line-height:1.2}
-.papel .caderno h2::before{content:counter(caderno,decimal-leading-zero);font-family:var(--fonte-mono);font-weight:400;font-size:var(--tam-13);
+/* "/ ''": o número é enfeite de página; o leitor de tela lê só o título (scripts/teclado.mjs confere) */
+.papel .caderno h2::before{content:counter(caderno,decimal-leading-zero) / "";font-family:var(--fonte-mono);font-weight:400;font-size:var(--tam-13);
   letter-spacing:.06em;color:var(--cor-texto-2);margin-right:var(--esp-3);vertical-align:.25em}
 .papel .caderno h3{font-family:var(--papel-serifa);font-size:var(--tam-17)}
 .papel .caderno>p{max-width:60em}
@@ -40,12 +41,12 @@
 
 /* Linha pontilhada (livro-razão): rótulo ........ número. O pontilhado é fundo do rótulo; o número fica na base. */
 .papel .pontilhada{margin:0;display:grid;gap:var(--esp-1)}
-.papel .pontilhada>div{display:flex;align-items:flex-end;gap:var(--esp-2);min-height:28px}
+.papel .pontilhada>div{display:flex;align-items:baseline;gap:var(--esp-2);min-height:28px}
 .papel .pontilhada dt{flex:1;min-width:0;font-size:var(--tam-13);font-weight:var(--peso-normal);color:var(--cor-texto);background:var(--papel-pontos)}
-.papel .pontilhada dt>span{background:var(--cor-fundo);padding-right:var(--esp-2)}
+.papel .pontilhada dt>span{display:inline-block;background:var(--cor-fundo);padding-right:var(--esp-2)}
 .papel .pontilhada dd{margin:0;text-align:right;font-family:var(--fonte-mono);font-size:var(--tam-15);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
 .papel .pontilhada dd small{display:block;font-family:var(--fonte-sans);font-size:var(--tam-12);color:var(--cor-texto-2)}
-.papel .pontilhada .calculo dt::after{content:" (cálculo)";color:var(--cor-texto-2);background:var(--cor-fundo)}
+.papel .pontilhada .calculo dt::after{display:inline-block;content:" (cálculo)";color:var(--cor-texto-2);background:var(--cor-fundo)}
 
 /* Números e códigos em monoespaçada nas tabelas do boletim; cabeçalho de tabela com fio, sem fundo cinza. */
 .papel .numero,.papel .mono-dado{font-family:var(--fonte-mono);font-size:max(.92em,var(--tam-12));font-weight:400}
