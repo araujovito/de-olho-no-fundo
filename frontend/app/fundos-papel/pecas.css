@@ -26,8 +26,6 @@
 .papel .peca-fontes-celula{font-size:var(--tam-12);color:var(--cor-texto-2);min-width:16rem}
 .papel .peca-descartados{margin:var(--esp-4) 0 0;padding:var(--esp-2) var(--esp-3);border:1px dashed var(--cor-borda-controle);font-size:var(--tam-13);max-width:46em}
 .papel .peca-rotulo{margin:0 0 var(--esp-1);font-family:var(--fonte-mono);font-size:var(--tam-12);letter-spacing:.05em;text-transform:uppercase;color:var(--cor-texto-2)}
-.papel .pontilhada dd small a{display:inline-block;min-height:24px;line-height:24px}
-.papel .pontilhada dd small{white-space:normal;max-width:24rem;margin-left:auto}
 
 /* Radar: as duas datas lado a lado, o aviso da fonte, a cobertura e três contagens em colunas com fio; tabelas recolhidas. */
 .papel .peca-intro{max-width:60em}
@@ -96,6 +94,5 @@
   .papel .peca-datas{grid-template-columns:minmax(0,1fr)}
   .papel .peca-datas>div+div{border-left:0;padding-left:0;border-top:1px dotted var(--cor-borda-controle)}
   .papel .peca-fontes-celula{min-width:13rem}
-  .papel .pontilhada dd small{max-width:11rem}
 }
 @media(forced-colors:active){.papel .peca-proporcao-ligada,.papel .peca-proporcao-resto,.papel .peca-amostra{forced-color-adjust:none}}
