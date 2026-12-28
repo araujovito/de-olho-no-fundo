@@ -13,9 +13,11 @@ function ContextoCotaItauba() {
       {' '}Em <time dateTime={c.data}>30/11/2026</time>, eram R$ {inteiro.format(c.valorMilhoesNaCarta)} mi, ou {inteiro.format(c.percentualPlRuraNaCarta)}% do patrimônio do RURA11.</p>
     <p>O ativo é uma <strong>{c.instrumento}</strong>, não saldo bancário.
       {' '}O <a href={c.regrasCotas}>regulamento</a> prevê que as cotas subordinadas absorvam perdas primeiro, até o valor dessas cotas.</p>
-    <p>A carta não identifica a série do RURA11. Os {c.percentualCdiNaCarta}% do CDI são a mesma meta em duas séries com prazos diferentes:
-      {' '}<a href={terceira.fonte}>{terceira.prazoMeses} meses na 3ª série</a> e <a href={quarta.fonte}>{quarta.prazoMeses} meses na 4ª série</a>,
-      {' '}contados da primeira integralização de cada série. São condições das séries, não prazos confirmados para o RURA11.</p>
+    <p>A carta não identifica a série do RURA11.
+      {' '}A meta de {c.percentualCdiNaCarta}% do CDI (taxa de juros de referência entre bancos) aparece em duas séries.</p>
+    <p>Os prazos são diferentes: <a href={terceira.fonte}>{terceira.prazoMeses} meses na 3ª série</a> e
+      {' '}<a href={quarta.fonte}>{quarta.prazoMeses} meses na 4ª série</a>.
+      {' '}A contagem começa na primeira integralização de cada série. São condições das séries, não prazos confirmados para o RURA11.</p>
   </div>;
 }
 
