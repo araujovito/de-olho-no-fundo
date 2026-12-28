@@ -103,6 +103,17 @@ try {
     const caixa = await p.$eval('#qualidade-dividendo > details:last-child', e => e.innerText);
     assert.match(caixa, /214,713/);
     assert.match(caixa, /não mostra o caixa operacional do mês/);
+    await abrirDetalhe(p, '#irrf-carteira');
+    const irrf = await p.$eval('#irrf-carteira', e => ({
+      texto: e.innerText.replace(/\s+/g, ' '),
+      datas: [...e.querySelectorAll('time')].map(t => t.dateTime),
+      fonte: e.querySelector('a').href,
+    }));
+    assert.deepEqual(irrf.datas, ['2027-01-01', '2026-12-31']);
+    assert.match(irrf.texto, /emitidos e integralizados.*mercado secundário/);
+    assert.match(irrf.texto, /não significa desconto de 5% no dividendo/);
+    assert.match(irrf.texto, /Impacto no RURA11: não apurado/);
+    assert.match(irrf.fonte, /l15588\.htm#art36$/);
     await conferirLayout(p, 'risco ' + contexto);
     await abrir(p, '/lookthrough?competencia=2026-09&direcao=' + direcao);
     if (!z) {

@@ -78,6 +78,21 @@ function CaixaExercicio() {
   </details>;
 }
 
+function TributacaoCarteira() {
+  return <details id="irrf-carteira">
+    <summary>IRRF de 5%: o que muda nos rendimentos da carteira</summary>
+    <p>A partir de <time dateTime="2027-01-01">1º de janeiro de 2027</time>, a regra prevê
+      IRRF definitivo de 5% sobre rendimentos de CRA, CRI, LCA, LCI e LIG auferidos por FII e Fiagro.</p>
+    <p>Títulos <strong>emitidos e integralizados</strong> até <time dateTime="2026-12-31">31 de dezembro de 2026</time> mantêm
+      as regras anteriores, mesmo se negociados depois no mercado secundário.</p>
+    <p>Isso não significa desconto de 5% no dividendo do cotista nem incidência sobre o principal do título.
+      A lista não inclui CPR nem cotas de outros fundos. Uma CPR dada em garantia não identifica o tipo de título investido.</p>
+    <p><strong>Impacto no RURA11: não apurado.</strong> Faltam as datas de emissão e integralização por título
+      e os rendimentos sujeitos à nova regra. Saldo da posição e resultado contábil não são a base desse cálculo.</p>
+    <p><a href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm#art36">Lei 15.588/2026, arts. 36, 38 e 40, IV</a></p>
+  </details>;
+}
+
 export default function QualidadeDividendo({ z = false }) {
   const ultimo = serieDividendo.at(-1).mes;
   const mes = resumirCobertura(serieDividendo, ultimo, ultimo);
@@ -145,6 +160,7 @@ export default function QualidadeDividendo({ z = false }) {
         })}</tbody>
       </TabelaDados>
     </details>
+    <TributacaoCarteira />
     <CaixaExercicio />
   </section>;
 }
