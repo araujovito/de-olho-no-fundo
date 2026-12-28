@@ -2,7 +2,7 @@
 
 ## Decisão de produto
 
-Nesta semana (28/12–03/01), priorizar a **Fase 8**, sem adicionar outros módulos: passar do RURA11 para fundos acessíveis a investidores em geral. A cobertura deve crescer com a base real de cotistas e a qualidade documental, não com o número de páginas. Não é recomendação de investimento. Não há publicação nem cobrança autorizada nesta rodada.
+Nesta rodada, priorizar a **Fase 8**, sem adicionar outros módulos: passar do RURA11 para fundos acessíveis a investidores em geral. A cobertura deve crescer com a base real de cotistas e a qualidade documental, não com o número de páginas. Não é recomendação de investimento. Não há publicação nem cobrança autorizada nesta rodada.
 
 ### Seleção reproduzível
 
@@ -35,35 +35,50 @@ KNIP11 e KNHY11 **fora desta primeira expansão**, público qualificado. KNIP11 
 ### Prioridades por alcance e complexidade
 
 - **KNCR11 primeiro:** maior PL do recorte, motor `ConciliacaoPorCodigo` e três competências de pesquisa existentes ([fiis-de-papel.md](fiis-de-papel.md)). Não reutilizar resultado de setembro como posição atual de novembro; comparar mensalmente apenas dados equivalentes.
-- **MXRF11 segundo:** 1,64 milhão de cotistas. Outro layout, exposição em CRI, cotas de FII, imóveis e sociedades. O informe 1413891 classifica como tijolo/logística, mas informa R$ 3.698.655.766,90 em CRI; rotular a divergência, não corrigir sem evidência. Separar composição direta e indireta, não aplicar o denominador do RURA11 indiscriminadamente.
-- **KNSC11 em seguida:** audiência de 274.728 cotistas e oportunidade de testar o motor Kinea fora da amostra, sem presumir que layout é idêntico.
+- **MXRF11 prioridade de produto:** 1,64 milhão de cotistas. Outro layout, exposição em CRI, cotas de FII, imóveis e sociedades. O informe 1413891 classifica como tijolo/logística, mas informa R$ 3.698.655.766,90 em CRI; rotular a divergência, não corrigir sem evidência. Separar composição direta e indireta, não aplicar o denominador do RURA11 indiscriminadamente.
+- **KNSC11 segundo na validação do motor:** audiência de 274.728 cotistas e oportunidade de testar o motor Kinea fora da amostra, sem presumir que layout é idêntico.
 - **PCIP11 na próxima leva:** PL de R$ 4,775 bi. O relatório [1418941](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1418941) anuncia consolidação das carteiras VCJR11, RBRR11 e RPRI11, mais de 220 CRIs. O ZIP ainda usa BRCVBICTF001; o formulário [1390374](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1390374) indica PCIP11 e BRPCIPCTF003. Guardar aliases com vigência e CNPJ; não somar os fundos predecessores ao patrimônio consolidado nem comparar variação de posição como compra/fluxo.
 - Depois, IRIM11, KNUQ11, RECR11, HCTR11 conforme fonte e demanda. RECR11 ilustra por que CRI/PL pode ultrapassar 100% (PL desconta passivos; usar ativo para o corte). Não converter risco de inadimplência em perda financeira sem documento e valor claros.
 
-## Entrega incremental da semana
+## Roteiro de implementação por dependência
 
 1. **Catálogo e identidade:** triagem local concluída nesta branch, testes sintéticos sem rede. Confirmar CNPJ/ticker/ISIN vigente e alias; não publicar lista quando o cadastro não puder ser confirmado.
-2. **Importador por fundo:** reutilizar `InformeFiiCvm`, hoje fixado em RURA11. Carregar identidade em cada lote, isolar fundos e versões nas chaves, recusar gravação de outro fundo na rota/serviço RURA11. Adicionar testes de isolamento, dados ausentes, correções, e múltiplas versões antes de persistir.
+2. **Importador por fundo:** a leitura de `InformeFiiCvm` agora recebe CNPJ explícito e mantém a interface histórica do RURA11. Os lotes carregam a identidade, e a gravação histórica recusa outro fundo antes de acessar o banco. A persistência e as novas rotas multi-fundo ainda precisam ser implementadas e validadas.
 3. **Carteira KNCR11:** arquivos trimestrais CVM de mar/jun/set e relatórios gerenciais da mesma competência. Usar código de instrumento, origem de cada lote e classificação das diferenças. Capturar novembro como relatório separado, não comparar com trimestre como se fossem a mesma data. QA: cobertura em valor, lotes sem par e regras fora da amostra explícitas.
 4. **Catálogo de fundos no site:** navegação público-geral por ticker, ficha inicial com datas e fonte, sem placeholder que pareça dado real, manter URLs e RURA11 funcionando. Só exibir dossiê/alerta de um fundo depois de existirem evidências de sua própria carteira.
 5. **MXRF11 e KNSC11:** extratores e testes por layout; amostra real, publicar somente depois de reconciliar e revisar. O filtro por público geral não garante adequação de investimento.
 6. **Adoção:** página pesquisável e compartilhável por ticker, uma pergunta por fundo que o relatório sozinho não resolve, convite para feedback voluntário e métrica de visitas recorrentes sem dados desnecessários. Nada de cadastro obrigatório no piloto nem de promessa de recomendação/score de calote.
 
-A meta técnica não é copiar visualmente o RURA11 em escala. É garantir que os dados, fontes e alertas de um fundo não sejam atribuídos a outro, que a última competência seja clara e que ausência de evidência seja exibida. Meta semanal inicial: KNCR11 com carteira verificável em ambiente de teste; preparar MXRF11/KNSC11 conforme qualidade da fonte e capacidade real. Sem deploy automático ou mudanças em infraestrutura.
+A meta técnica não é copiar visualmente o RURA11 em escala. É garantir que os dados, fontes e alertas de um fundo não sejam atribuídos a outro, que a última competência seja clara e que ausência de evidência seja exibida. Primeiro marco: KNCR11 com carteira verificável em ambiente de teste; preparar MXRF11/KNSC11 conforme qualidade da fonte e capacidade real. Sem deploy automático ou mudanças em infraestrutura.
 
-## Quadro de execução (28/12 a 03/01)
+## Checklist de aceite (sem calendário)
 
-| Dia | Entrega principal | Aceite mínimo |
-|---|---|---|
-| 28/12 | Recorte e triagem CVM | Ranking reproduzível de novembro, filtro público geral, identidade e fontes separadas; 9 testes novos verificados. Entregue. |
-| 29/12 | Importador mensal/trimestral por CNPJ | Mesmo ZIP para fundos diferentes sem contaminar RURA11; versão, CNPJ, competência, hash e origem; testes de isolamento. |
-| 30/12 | Conciliação do KNCR11 | Código de CRI, lotes/tranches, documentos de mesma data e divergências preservadas; cobertura em valor revisada. |
-| 31/12 | Ficha KNCR11 e navegação | Catálogo, URL própria, patrimônio, cotistas, carteira e últimas competências; filtros, links de origem e regressão RURA11. |
-| 01/01 | Qualidade de dividendos e radar KNCR11 | Separar contabilidade, caixa e distribuição, sem copiar os números do RURA11; alertas com status de cobertura e documento. |
-| 02/01 | Adaptadores KNSC11 e MXRF11 | Validar layouts e fontes de cada fundo; priorizar o que pode ser verificado sem inventar dados. |
-| 03/01 | Revisão e preparação de piloto | Testes backend/frontend, smoke, comparação com fonte, versão e README, página compartilhável e lista de pendências. Publicação é decisão separada. |
+- [x] Catálogo reproduzível: filtros público geral, CRI/ativo, PL e origem.
+- [x] Leitura dos informes mensal e trimestral por CNPJ sem misturar RURA11, validada com amostras reais e testes de isolamento.
+- [ ] Persistência por fundo, versão e competência, com idempotência e validação de identidade.
+- [ ] Conciliar títulos KNCR11 por código e registrar divergências, tranches e lacunas.
+- [ ] Catálogo navegável, ficha individual e regressão RURA11.
+- [ ] Dossiê de devedores, alertas e qualidade de distribuição por fundo, com proveniência.
+- [ ] KNSC11 fora da amostra; extrator e conciliação específicos para MXRF11.
+- [ ] PCIP11 com aliases e sucessões antes de comparar carteiras.
+- [ ] Revisão independente, testes, documentação e experiência móvel.
+- [ ] Preparar piloto com fichas compartilháveis e métricas de uso, sem publicação automática.
 
-**Entrega semanal realista:** um novo fundo completo (KNCR11) em ambiente de teste, mais fundação e, se as fontes fecharem, fichas adicionais. A conclusão das duas fichas restantes depende da validação documental. Não preencher a meta com uma cópia visual do RURA11.
+Um fundo verificável é preferível a múltiplas fichas incompletas. A conclusão depende da validação das fontes, não de uma data.
+
+### Evidência da leitura por CNPJ
+
+ZIP trimestral FII 2026, [CVM](https://dados.cvm.gov.br/dados/FII/DOC/INF_TRIMESTRAL/DADOS/inf_trimestral_fii_2026.zip), SHA-256 `7da4019cd15f285e1ce58b94cabc38ef83fc86e5c612061e64a00e57f09a0cfe`. A data mais recente de posições dos três pilotos nesses arquivos é 30/09/2026.
+
+| Fundo | Lotes CRI/CRA no trimestre | Código reconhecido no campo Emissor | Valor de todos os lotes CRI/CRA |
+|---|---:|---:|---:|
+| KNCR11 | 153 | 153 | R$ 8.869.439.363,7288 |
+| KNSC11 | 149 | 149 | R$ 2.021.670.501,09 |
+| MXRF11 | 98 | 0 | R$ 3.892.924.050,08 |
+
+Reconhecer um código não é conciliá-lo com o relatório. MXRF11: CNPJ de emissora, emissão e série estão presentes, mas há pares 0/0 e campos código/ativo vazios. Para o MXRF, construir associação documental por emissora + emissão + série e mapear ambiguidades, sem tratar 0 como identificador confirmado e sem inventar código. Não misturar competência novembro com trimestre setembro.
+
+A leitura preserva o número lógico de registro do CSV completo, inclusive quando o fundo está intercalado com outras classes; extrai código apenas quando há um padrão único no campo original e tipo CRI/CRA. A série RURA11 permanece protegida e o hash de conteúdo legado não muda com o novo campo de proveniência. Testes Java: 796 enumerados, 777 passaram, 19 opcionais pulados, nenhum erro; os sete novos (incluindo os ZIPs oficiais dos três fundos) passaram. Testes de integração PostgreSQL não executados (Docker indisponível); sem migração, API nova ou importação em produção nesta etapa.
 
 ### O que cada ficha deverá responder
 
