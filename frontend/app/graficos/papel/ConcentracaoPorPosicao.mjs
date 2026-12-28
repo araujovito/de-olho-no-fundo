@@ -50,10 +50,11 @@ export function ConcentracaoPorPosicao({ concentracao, dataReferencia, titulo, f
         conteudo.push(h(Texto, compacto ? { key: 'v' + i, x: largura, y: yl + 10, tam: 12, ancora: 'end', classe: 'gf-t2' }
           : { key: 'v' + i, x: largura, y: meio + 1, tam: 13, ancora: 'end', classe: 'gf-t2' }, reaisEmMilhoes(f.valor, 1)));
       } else {
-        conteudo.push(h('rect', { key: 't' + i, x: s(0) + 0.5, y: yb + 0.5, width: s(1) - s(0) - 1, height: altBarra - 1, fill: 'none',
+        // o motivo vai dentro do trilho tracejado (um pouco mais alto na versão compacta, para o texto caber)
+        const folga = compacto ? 3 : 1;
+        conteudo.push(h('rect', { key: 't' + i, x: s(0) + 0.5, y: yb - folga + 0.5, width: s(1) - s(0) - 1, height: altBarra + 2 * folga - 1, fill: 'none',
           stroke: 'var(--cor-texto-2)', strokeWidth: 1, strokeDasharray: '4 3' }));
-        conteudo.push(h(Texto, compacto ? { key: 'm' + i, x: largura, y: yl + 10, tam: 12, ancora: 'end', classe: 'gf-t2' }
-          : { key: 'm' + i, x: s(0) + 8, y: meio + 1, tam: 12, classe: 'gf-t2' }, f.motivo));
+        conteudo.push(h(Texto, { key: 'm' + i, x: s(0) + 8, y: meio + 1, tam: 12, classe: 'gf-t2' }, f.motivo));
       }
       acertos.push(h(Acerto, { key: 'a' + i, x: 0, y: yl, largura, altura: linha, dados: dica(grupo, f.rotulo, f.aplica
         ? [[pct(f.fracao), 'da soma das posições'], [reaisEmMilhoes(f.valor), 'em valor declarado']]

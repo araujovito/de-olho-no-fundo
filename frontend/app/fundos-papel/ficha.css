@@ -4,6 +4,7 @@
 
 /* Cabeçalho: carimbos dos dois informes lado a lado e a chamada para o comparador, como remissão de rodapé de jornal. */
 .papel .expediente .data-base{font:inherit;color:inherit;letter-spacing:inherit}
+.papel .expediente a{display:inline-block;min-height:24px;line-height:24px}
 .papel .carimbos{display:flex;flex-wrap:wrap;gap:var(--esp-2);margin:var(--esp-4) 0 var(--esp-3)}
 .papel .acoes-ficha{margin:var(--esp-4) 0 0;font-family:var(--fonte-mono);font-size:var(--tam-13);letter-spacing:.05em;text-transform:uppercase}
 .papel .acoes-ficha a{display:inline-block;min-height:44px;line-height:44px;padding:0 var(--esp-4);border:1px solid var(--papel-fio);
@@ -35,10 +36,14 @@
 
 /* Linha de livro-razão com nota embaixo do número: rótulo e número na mesma linha de base, a nota desce sozinha. */
 .papel.ficha-papel .pontilhada>div{align-items:baseline}
+/* O rótulo cobre o pontilhado na altura inteira da linha, também quando a direção Z muda a entrelinha. */
+.papel.ficha-papel .pontilhada dt>span,.papel.ficha-papel .pontilhada .calculo dt::after{display:inline-block}
+/* A direção Z limita a largura de todo parágrafo do main; expediente e carimbos são régua de página, não texto corrido. */
+.papel .expediente,.papel .carimbos{max-width:none}
 /* Tabela curta por tipo: cabe em 346 px sem rolar (cabeçalho quebra, tipo sem largura mínima). */
 .papel .composicao thead th{white-space:normal}
 .papel .composicao .densa .quebra{min-width:0}
-@media(max-width:760px){.papel .composicao :is(th,td){padding-inline:6px}}
+@media(max-width:760px){.papel .composicao table{font-size:var(--tam-13)}.papel .composicao :is(th,td){padding-inline:4px}.papel .composicao thead th{letter-spacing:0}}
 
 /* Figuras: título em serifa, como legenda de gravura; o resto vem de graficos/figura.mjs. */
 .papel .gf{margin:var(--esp-4) 0 0}

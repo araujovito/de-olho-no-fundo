@@ -95,7 +95,7 @@ export default async function Ficha({ params, searchParams }) {
         titulo={ticker} subtitulo={f.nome ?? null}
         olho="Ficha de um fundo de investimento imobiliário (FII) de papel: o que o fundo declarou à Comissão de Valores Mobiliários (CVM).">
         <p className="carimbos"><Carimbo informe={m} /> <Carimbo informe={t} trimestral /></p>
-        <p className="legenda">O CNPJ da classe, no alto, é o número de registro do fundo na Receita Federal.
+        <p className="legenda">O CNPJ da classe, no alto, é o registro na Receita Federal.
           {f.nome ? ' O nome abaixo do código é o que o fundo declarou no informe.' : ' O nome declarado não está disponível agora.'}</p>
         <p className="legenda aviso-legal">Os dados descrevem posições informadas; não demonstram pagamento nem risco de calote. Emissor não é necessariamente o devedor.</p>
         <p className="acoes-ficha"><a href={paginaComparador([ticker])}>Comparar com outros fundos</a></p>
@@ -107,7 +107,8 @@ export default async function Ficha({ params, searchParams }) {
       </Aviso>}
 
       {carteira !== 'indisponivel' && <Caderno id="patrimonio" titulo="Patrimônio e cotistas" lado={<Carimbo informe={m} />}>
-        <p>O Informe Mensal é o formulário que o fundo entrega todo mês. Dele vêm o patrimônio líquido (PL) e o número de cotistas.</p>
+        <p>O Informe Mensal é o formulário que o fundo entrega todo mês. Dele vêm o patrimônio líquido (PL) e o número de cotistas.
+          A cota patrimonial é o patrimônio dividido pelo número de cotas.</p>
         {m ? <>
           <dl className="destaques">
             <Destaque principal rotulo="Patrimônio líquido" valor={finito(metricas.patrimonioLiquido) ? numeroFixo(metricas.patrimonioLiquido / 1e6, 2) : null} antes="R$" depois="mi" />
@@ -133,7 +134,7 @@ export default async function Ficha({ params, searchParams }) {
               ]} />
             </div>
           </div>
-          <p className="nota-rodape">Cota patrimonial: patrimônio dividido pelo número de cotas, como o fundo declarou. Não é preço negociado em bolsa.
+          <p className="nota-rodape">A cota patrimonial é a que o fundo declarou. Não é preço negociado em bolsa.
             As linhas marcadas com “cálculo” são divisões feitas pelo site com os números do mesmo informe.
             {m.observacao && <> Observação da base: <span data-origem="api">{m.observacao}</span></>}</p>
           <FonteInforme informe={m} />
