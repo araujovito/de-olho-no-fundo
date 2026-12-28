@@ -1,3 +1,5 @@
+import { DESFECHO_LOT } from './risco-lot.mjs';
+
 // Recorte documental. Datas são dias de Brasília, sem precisão de horário inventada.
 const fnet = 'https://fnet.bmfbovespa.com.br/fnet/publico/';
 const pdf = (id, pagina, rotulo) => ({
@@ -6,6 +8,7 @@ const pdf = (id, pagina, rotulo) => ({
 });
 const primeiraLeitura = (data, meio, retrospectiva = false) => ({ data, meio, retrospectiva });
 const avisoLot = pdf(1397570, 1, 'Fato relevante da Opea, p. 1');
+const desfechoLot = { url: DESFECHO_LOT.fonte, rotulo: 'Fato relevante da Opea de 16/12, p. 1' };
 const ataLot = pdf(1406158, 2, 'Ata da Opea, pp. 1–2');
 const avisoDacalda = pdf(1390449, 1, 'Fato relevante da Opea, p. 1');
 const cartaDacalda = pdf(1407698, 4, 'Carta de novembro do RURA11, p. 4');
@@ -21,13 +24,13 @@ const contratoAgrivale = {
 
 export const historicoDesfechos = [
   {
-    id: 'lot', nome: 'Lot', codigo: 'CRA023006BT',
-    situacao: 'Sem desfecho confirmado no recorte',
-    limite: 'Não há comprovação do pagamento prorrogado, do repasse aos titulares ou do crédito ao fundo nas fontes do radar.',
+    id: 'lot', nome: 'Lot', codigo: DESFECHO_LOT.codigo,
+    situacao: 'A Opea confirmou que o repasse de 15/12 não foi realizado',
+    limite: DESFECHO_LOT.limite,
     eventos: [
       {
         id: 'lot-parcela-cra-novembro', titulo: 'Parcela do título não paga no prazo',
-        ambito: 'Repasse aos titulares', tipo: 'nao-pagamento',
+        ambito: 'Repasse aos titulares', tipo: 'nao-pagamento', parcelaId: DESFECHO_LOT.parcelaId,
         dataFato: '2026-11-27', dataDocumento: '2026-11-30',
         registro: primeiraLeitura('2026-12-08', 'Registro da pesquisa'),
         fonte: avisoLot,
@@ -45,6 +48,18 @@ export const historicoDesfechos = [
         id: 'lot-prazo-titulares', titulo: 'Repasse previsto aos titulares do título',
         ambito: 'Repasse aos titulares', tipo: 'previsto', prazo: '2026-12-15',
         dataDocumento: '2026-12-09', fonte: ataLot,
+      }, {
+        id: 'lot-devedor-nao-pagou-prorrogacao', titulo: 'Devedor não pagou juros e amortização da CPR-F até o novo prazo',
+        ambito: 'Devedor à securitizadora', tipo: 'nao-pagamento', parcelaId: DESFECHO_LOT.parcelaId,
+        dataFato: DESFECHO_LOT.devedorNaoPagouEm, dataDocumento: DESFECHO_LOT.dataDocumento,
+        registro: primeiraLeitura(DESFECHO_LOT.dataRegistro, 'Conferência do fato relevante'),
+        fonte: desfechoLot,
+      }, {
+        id: 'lot-repasse-nao-realizado', titulo: 'Securitizadora não repassou juros e amortização aos titulares',
+        ambito: 'Repasse aos titulares', tipo: 'nao-pagamento', parcelaId: DESFECHO_LOT.parcelaId,
+        dataFato: DESFECHO_LOT.repasseNaoRealizadoEm, dataDocumento: DESFECHO_LOT.dataDocumento,
+        registro: primeiraLeitura(DESFECHO_LOT.dataRegistro, 'Conferência do fato relevante'),
+        fonte: desfechoLot,
       },
     ],
   }, {

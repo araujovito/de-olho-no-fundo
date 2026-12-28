@@ -77,7 +77,7 @@ O radar abre a página `/risco` nos dois layouts. É um recorte documental, não
 A data de conferência é fixa até que alguém atualize as fontes. Se uma data passar, só muda o rótulo do prazo.
 A agenda de 90 dias continua para os eventos já documentados, incluindo o vencimento final da Agrivale.
 
-- **Lot, CRA023006BT:** a [ata da Opea de 09/12, pp. 1–2](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1406158#page=2) distingue a obrigação da CPR-F (original de 25/11), o CRA (previsto para 27/11) e as datas reprogramadas. Mostramos 11/12 para o devedor e 15/12 para o repasse previsto. O documento não prova a liquidação. O histórico das cartas continua separado.
+- **Lot, CRA023006BT:** a [ata da Opea de 09/12, pp. 1–2](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1406158#page=2) distingue a obrigação da CPR-F (original de 25/11), o CRA (previsto para 27/11) e as datas reprogramadas. O [fato relevante assinado em 16/12](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1414580#page=1) confirma o não pagamento do devedor até 11/12 e o repasse não realizado em 15/12. As duas etapas pertencem à mesma parcela; os prazos previstos permanecem no histórico. Os R$ 40,7 mi da carta de novembro são exposição, não valor vencido nem perda confirmada.
 - **Agrivale, CRA02200BKP:** a amortização de 29/12 vem do Anexo II do termo e não substitui o vencimento final de 29/06/2027.
 - **Dacalda, CRA02200AYH:** o recebimento integral foi confirmado pela gestora, não inferido da ausência da posição. A carta não deu a data exata, o montante nem a reversão individual.
 

@@ -61,14 +61,26 @@ try {
     const detalhe = await p.$eval(historico, e => e.matches('details') ? '' : ' details');
     await abrirDetalhe(p, historico + detalhe);
     assert.equal(await p.$$eval(historico + ' [data-historico-caso]', els => els.length), 3);
-    assert.equal(await p.$$eval(historico + ' [data-historico-evento]', els => els.length), 10);
+    assert.equal(await p.$$eval(historico + ' [data-historico-evento]', els => els.length), 12);
     const radar = await p.$eval(historico, e => e.innerText);
     for (const codigo of ['CRA023006BT', 'CRA02200AYH', 'CRA02200BKP']) assert(radar.includes(codigo), codigo);
     assert.match(radar, /Ainda não há uma comparação válida/);
-    assert.match(radar, /Captura com prova: 0 de 10 eventos\. Comparação com a carta: 0 de 10\./);
+    assert.match(radar, /Captura com prova: 0 de 12 eventos\. Comparação com a carta: 0 de 12\./);
     assert.match(radar, /Essas medidas não são previsões/);
     assert.doesNotMatch(radar, /antecedência/i);
     assert.equal(await p.$$eval(historico + ' [data-medida]', els => els.length), 0);
+    const cartaoLot = '[data-radar-caso="lot"]';
+    assert.equal(await p.$eval(cartaoLot, e => e.dataset.estado), 'repasse-nao-realizado');
+    assert.match(await p.$eval(cartaoLot, e => e.innerText), /Repasse de 15\/12 não realizado/);
+    assert(await p.$(cartaoLot + ' a[href*="id=1414580"]'));
+    for (const [id, escopo, fato] of [
+      ['lot-devedor-nao-pagou-prorrogacao', 'Devedor à securitizadora', '2026-12-11'],
+      ['lot-repasse-nao-realizado', 'Repasse aos titulares', '2026-12-15'],
+    ]) {
+      const linha = historico + ' [data-historico-evento="' + id + '"]';
+      assert.deepEqual(await p.$eval(linha, e => [e.dataset.escopo, e.querySelector('time').dateTime]), [escopo, fato]);
+      assert(await p.$(linha + ' a[href*="id=1414580"]'));
+    }
     const lot = await p.$eval("#comparativo-mensal [data-posicao-mensal='lot']", e => e.innerText);
     assert.match(lot, /Motivo não informado/i);
     assert.match(lot, /\+R\$\s*0,3 mi/);

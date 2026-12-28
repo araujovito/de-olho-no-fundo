@@ -5,11 +5,14 @@ import { comPrazosNoRadar, CORTE_RADAR, radarCredito } from './app/risco-radar.m
 test('radar distingue o repasse do Lot, a amortização da Agrivale e o recebimento da Dacalda', () => {
   const casos = comPrazosNoRadar(CORTE_RADAR);
   assert.deepEqual(casos.map(c => [c.codigo, c.estado]), [
-    ['CRA023006BT', 'repasse-nao-confirmado'],
+    ['CRA023006BT', 'repasse-nao-realizado'],
     ['CRA02200BKP', 'previsto'],
     ['CRA02200AYH', 'recebimento-confirmado'],
   ]);
-  assert.deepEqual(casos[0].prazos.map(p => p.data), ['2026-12-11', '2026-12-15']);
+  assert.equal(casos[0].prazos.length, 0);
+  assert.match(casos[0].fontes[0].url, /id=1414580#page=1$/);
+  assert.match(casos[0].limite, /mesma parcela renegociada/);
+  assert.match(casos[0].limite, /perda definitiva/);
   assert.deepEqual(casos[1].prazos.map(p => p.data), ['2026-12-29']);
   assert.equal(casos[2].prazos.length, 0);
   assert.match(casos[2].limite, /não informa a data exata/);
@@ -17,10 +20,9 @@ test('radar distingue o repasse do Lot, a amortização da Agrivale e o recebime
 });
 
 test('data passada só muda a leitura do prazo; não muda o estado nem altera a fonte', () => {
-  const noDia = comPrazosNoRadar('2026-12-15');
+  const noDia = comPrazosNoRadar('2026-12-29');
   const depois = comPrazosNoRadar('2026-12-30');
-  assert.deepEqual(noDia[0].prazos.map(p => p.passou), [true, false]);
-  assert.ok(depois[0].prazos.every(p => p.passou));
+  assert.deepEqual(noDia[1].prazos.map(p => p.passou), [false]);
   assert.ok(depois[1].prazos.every(p => p.passou));
   assert.deepEqual(depois.map(c => c.estado), radarCredito.map(c => c.estado));
   assert.ok(radarCredito.every(c => c.prazos.every(p => !Object.hasOwn(p, 'passou'))));

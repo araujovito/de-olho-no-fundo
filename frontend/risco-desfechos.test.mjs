@@ -7,7 +7,7 @@ const porCaso = id => historicoDesfechos.find(caso => caso.id === id);
 
 test('Lot: datas e escopos de inadimplemento, novo prazo e repasse não se confundem', () => {
   const caso = porCaso('lot');
-  const [atraso, decisao, devedor, repasse] = caso.eventos;
+  const [atraso, decisao, devedor, repasse, devedorNaoPagou, repasseNaoRealizado] = caso.eventos;
   assert.deepEqual([atraso.dataFato, atraso.dataDocumento, atraso.registro.data],
     ['2026-11-27', '2026-11-30', '2026-12-08']);
   assert.equal(atraso.dataDivulgacao, undefined);
@@ -15,7 +15,17 @@ test('Lot: datas e escopos de inadimplemento, novo prazo e repasse não se confu
   assert.deepEqual([devedor.ambito, devedor.prazo], ['Devedor à securitizadora', '2026-12-11']);
   assert.deepEqual([repasse.ambito, repasse.prazo], ['Repasse aos titulares', '2026-12-15']);
   assert.equal(caso.eventos.some(e => e.tipo === 'recebimento-confirmado'), false);
-  assert.equal(comPrazosNoRadar('2026-12-16').find(e => e.id === 'lot').estado, 'repasse-nao-confirmado');
+  assert.deepEqual([devedorNaoPagou, repasseNaoRealizado].map(e => [e.ambito, e.dataFato, e.dataDocumento, e.tipo]), [
+    ['Devedor à securitizadora', '2026-12-11', '2026-12-16', 'nao-pagamento'],
+    ['Repasse aos titulares', '2026-12-15', '2026-12-16', 'nao-pagamento'],
+  ]);
+  assert.equal(new Set([atraso, devedorNaoPagou, repasseNaoRealizado].map(e => e.parcelaId)).size, 1);
+  for (const e of [devedorNaoPagou, repasseNaoRealizado]) {
+    assert.match(e.fonte.url, /id=1414580#page=1$/);
+    assert.equal(e.dataDivulgacao, undefined);
+    assert.equal(e.registro.data, '2026-12-18');
+  }
+  assert.equal(comPrazosNoRadar(CORTE_RADAR).find(e => e.id === 'lot').estado, 'repasse-nao-realizado');
 });
 
 test('Dacalda: dia previsto não vira dia de crédito ao fundo', () => {
