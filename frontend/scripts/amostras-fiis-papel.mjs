@@ -74,7 +74,15 @@ function ficha(f) {
     posicoes: lista.length, valorTotal: lista.reduce((s, a) => s + a.valor, 0),
     fonteUrl: fonte + 'TRIMESTRAL/DADOS/inf_trimestral_fii_2026.zip',
     arquivoSha256: fakeSha, arquivosCsv: 'amostra-ficticia-ativo.csv', coletadoEm };
-  return { ...f, nome: 'Amostra fictícia ' + f.ticker, mensal, trimestral,
+  // Identidade no formato do contrato (docs/api-fiis-papel.md), só no fundo que tem alias histórico de verdade: os
+  // demais ficam sem o campo, para a tela ser testada nos dois casos. Datas e textos daqui são inventados.
+  const identidade = f.ticker !== 'PCIP11' ? undefined : { cnpjClasse: f.cnpjClasse,
+    fonteTicker: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=0', competenciaTriagem: '2026-11-01',
+    publicoAlvoNaTriagem: 'INVESTIDORES EM GERAL', fonteTriagem: fonte + 'MENSAL/DADOS/inf_mensal_fii_2026.zip', ordemTriagem: 3,
+    aliases: [{ ticker: 'CVBI11', fimExclusivo: '2025-09-24', fonteUrl: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=0' }],
+    isinNegociacaoConfirmado: null, observacao: 'Amostra fictícia: observação de identidade.' };
+  if (f.ticker === 'PCIP11') { mensal.cotasEmitidas = 22084202.904; mensal.cotasEmitidasTexto = '22084202.904'; }
+  return { ...f, nome: 'Amostra fictícia ' + f.ticker, ...(identidade && { identidade }), mensal, trimestral,
     lacunas: trimestral ? [] : ['SEM_INFORME_TRIMESTRAL_IMPORTADO'], ativos: lista };
 }
 
