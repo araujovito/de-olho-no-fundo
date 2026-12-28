@@ -33,7 +33,8 @@ class CatalogoFiiPapel {
             BigDecimal patrimonioLiquido,
             BigDecimal valorPatrimonialCota,
             int numeroCotistas,
-            long cotasEmitidas,
+            BigDecimal cotasEmitidas,
+            String cotasEmitidasTexto,
             BigDecimal valorAtivo,
             LocalDate dataInformacaoCotistas,
             String fonteUrl,
@@ -82,6 +83,7 @@ class CatalogoFiiPapel {
             String ticker,
             String cnpjClasse,
             String nome,
+            IdentidadesFiiPapel.Identidade identidade,
             Mensal mensal,
             Trimestral trimestral,
             List<Lacuna> lacunas) {}
@@ -90,6 +92,7 @@ class CatalogoFiiPapel {
             String ticker,
             String cnpjClasse,
             String nome,
+            IdentidadesFiiPapel.Identidade identidade,
             Mensal mensal,
             Trimestral trimestral,
             List<Lacuna> lacunas,
@@ -99,6 +102,7 @@ class CatalogoFiiPapel {
                     resumo.ticker(),
                     resumo.cnpjClasse(),
                     resumo.nome(),
+                    resumo.identidade(),
                     resumo.mensal(),
                     resumo.trimestral(),
                     resumo.lacunas(),
@@ -162,7 +166,8 @@ class CatalogoFiiPapel {
         else if (trimestre.posicoes() == 0) lacunas.add(Lacuna.INFORME_TRIMESTRAL_SEM_POSICOES);
         // O nome usado no catálogo é conveniência: ambos os nomes declarados ficam disponíveis nos informes.
         String nome = mensal != null ? mensal.nomeInformado() : trimestre != null ? trimestre.nomeInformado() : null;
-        return new Resumo(ticker, cnpj, nome, mensal, trimestre, List.copyOf(lacunas));
+        return new Resumo(
+                ticker, cnpj, nome, IdentidadesFiiPapel.FUNDOS.get(ticker), mensal, trimestre, List.copyOf(lacunas));
     }
 
     private Mensal ultimoMensal(String cnpj) {
@@ -176,36 +181,29 @@ class CatalogoFiiPapel {
                 order by competencia desc, versao desc limit 1
                 """,
                         (rs, i) -> {
-                            var ponto = SerieLonga.ponto(
-                                    "FII",
-                                    rs.getString("fonte_url"),
-                                    rs.getString("arquivos_csv"),
-                                    rs.getInt("versao"),
-                                    rs.getObject("data_entrega", LocalDate.class),
-                                    rs.getBigDecimal("patrimonio_liquido"),
-                                    rs.getBigDecimal("valor_patrimonial_cota"),
-                                    rs.getInt("numero_cotistas"),
-                                    rs.getLong("cotas_emitidas"),
-                                    rs.getString("arquivo_sha256"),
-                                    rs.getObject("coletado_em", OffsetDateTime.class));
+                            var pl = rs.getBigDecimal("patrimonio_liquido");
+                            var vpc = rs.getBigDecimal("valor_patrimonial_cota");
+                            var cotas = rs.getBigDecimal("cotas_emitidas");
+                            var coerencia = SerieLonga.coerenciaCota(pl, vpc, cotas);
                             return new Mensal(
                                     rs.getObject("competencia", LocalDate.class),
-                                    ponto.versao(),
-                                    ponto.dataEntrega(),
+                                    rs.getInt("versao"),
+                                    rs.getObject("data_entrega", LocalDate.class),
                                     rs.getString("nome_informado"),
                                     rs.getString("isin_informado"),
-                                    ponto.patrimonioLiquido(),
-                                    ponto.valorPatrimonialCota(),
-                                    ponto.numeroCotistas(),
-                                    ponto.cotasEmitidas(),
+                                    pl,
+                                    vpc,
+                                    rs.getInt("numero_cotistas"),
+                                    cotas,
+                                    cotas.toPlainString(),
                                     rs.getBigDecimal("valor_ativo"),
                                     rs.getObject("data_informacao_cotistas", LocalDate.class),
-                                    ponto.fonteUrl(),
-                                    ponto.arquivosCsv(),
-                                    ponto.arquivoSha256(),
-                                    ponto.coletadoEm(),
-                                    ponto.cotaCoerente(),
-                                    ponto.observacao());
+                                    rs.getString("fonte_url"),
+                                    rs.getString("arquivos_csv"),
+                                    rs.getString("arquivo_sha256"),
+                                    rs.getObject("coletado_em", OffsetDateTime.class),
+                                    coerencia.coerente(),
+                                    coerencia.observacao());
                         },
                         cnpj)
                 .stream()

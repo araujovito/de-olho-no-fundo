@@ -20,7 +20,7 @@ export default async function FundosPapel({ searchParams }) {
     <div className="produto">
       <p className="tipo">Carteira Aberta · renda fixa imobiliária · piloto</p>
       <h1>FIIs de papel<small>Fundos de investimento imobiliário de crédito</small></h1>
-      <p>Começamos com três fundos disponíveis ao público geral. Acompanhe patrimônio, cotistas e posições
+      <p>Catálogo de nove fundos selecionados pela triagem de novembro de 2026 para investidores em geral. Acompanhe patrimônio, cotistas e posições
         conforme os informes da Comissão de Valores Mobiliários (CVM). A carteira título a título tem referência trimestral. O Informe Mensal, formulário entregue todo mês, traz o patrimônio.</p>
       <p className="legenda aviso-legal">Projeto independente. Não é recomendação de investimento, avaliação de
         crédito ou garantia de pagamento. A lista não representa todos os fundos do mercado.</p>

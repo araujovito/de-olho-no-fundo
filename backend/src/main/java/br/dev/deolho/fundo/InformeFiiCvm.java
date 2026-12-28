@@ -36,9 +36,40 @@ class InformeFiiCvm {
             BigDecimal pl,
             BigDecimal vpc,
             int cotistas,
-            long cotas,
+            BigDecimal cotasDeclaradas,
             BigDecimal valorAtivo,
-            LocalDate dataInformacaoCotistas) {}
+            LocalDate dataInformacaoCotistas) {
+        MesFii(
+                LocalDate competencia,
+                int versao,
+                LocalDate entrega,
+                String nome,
+                String isin,
+                BigDecimal pl,
+                BigDecimal vpc,
+                int cotistas,
+                long cotas,
+                BigDecimal valorAtivo,
+                LocalDate dataInformacaoCotistas) {
+            this(
+                    competencia,
+                    versao,
+                    entrega,
+                    nome,
+                    isin,
+                    pl,
+                    vpc,
+                    cotistas,
+                    BigDecimal.valueOf(cotas),
+                    valorAtivo,
+                    dataInformacaoCotistas);
+        }
+
+        /** Para consumidores históricos do RURA11; nunca arredonda cotas fracionárias. */
+        long cotas() {
+            return cotasDeclaradas.longValueExact();
+        }
+    }
 
     record LoteMensal(
             String cnpjClasse, List<MesFii> meses, URI fonte, List<String> arquivos, String sha256, Instant coleta) {}
@@ -146,7 +177,7 @@ class InformeFiiCvm {
                         new BigDecimal(c.get("Patrimonio_Liquido")).setScale(2),
                         new BigDecimal(c.get("Valor_Patrimonial_Cotas")),
                         Integer.parseInt(c.get("Total_Numero_Cotistas")),
-                        Long.parseLong(c.get("Cotas_Emitidas")),
+                        new BigDecimal(c.get("Cotas_Emitidas")),
                         c.get("Valor_Ativo").isEmpty() ? null : new BigDecimal(c.get("Valor_Ativo")).setScale(2),
                         c.get("Data_Informacao_Numero_Cotistas").isEmpty()
                                 ? null
@@ -156,10 +187,11 @@ class InformeFiiCvm {
                         || entrega.isBefore(ref)
                         || versao < 1
                         || mes.cotistas() < 0
-                        || mes.cotas() < 0
+                        || mes.cotasDeclaradas().signum() < 0
                         || mes.vpc().signum() < 0
                         || mes.nome().isBlank())
                     throw new IllegalArgumentException("Campos fora do recorte ou inválidos");
+                if (CNPJ.equals(cnpj)) mes.cotas(); // O contrato histórico RURA11 permanece inteiro.
                 meses.put(g.getKey(), mes);
             } catch (RuntimeException e) {
                 throw new IOException("Informe mensal FII de " + cnpj + " inválido em " + g.getKey(), e);

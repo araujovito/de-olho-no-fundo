@@ -82,8 +82,12 @@ class ImportarFiisPapel implements ApplicationRunner {
                 for (String palavra : entrada.split(",", -1)) {
                     String ticker = palavra.strip().toUpperCase(Locale.ROOT);
                     if (!InformesFiiPapel.CLASSES.containsKey(ticker)) {
-                        throw new IllegalArgumentException(
-                                "Ticker fora do piloto: " + palavra + " (use KNCR11, KNSC11 ou MXRF11)");
+                        throw new IllegalArgumentException("Ticker fora do catálogo: " + palavra + " (use "
+                                + String.join(
+                                        ", ",
+                                        InformesFiiPapel.CLASSES.keySet().stream()
+                                                .sorted()
+                                                .toList()) + ")");
                     }
                     tickers.add(ticker);
                 }

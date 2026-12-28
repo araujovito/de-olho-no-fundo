@@ -194,7 +194,7 @@ test('exposição: o par cujo título mudou entre trimestres vem com o estado e 
 test('a API de amostras dos FIIs serve o catálogo, fichas e lacunas sem inventar preenchimento', async () => {
   const c = catalogoPapel(await consultar('/api/fundos/papel'));
   assert.equal(c.modo, 'api');
-  assert.equal(c.itens.length, 3);
+  assert.equal(c.itens.length, 9);
   for (const {ticker} of c.itens) {
     const f = fichaPapel(ticker, await consultar('/api/fundos/papel/' + ticker));
     assert.equal(f.modo, 'api');

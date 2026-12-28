@@ -1,8 +1,14 @@
 // Catálogo piloto: identidade explícita, não inferida pelo ticker/ISIN. Ausência não vira zero.
 const PILOTOS = Object.freeze([
+  Object.freeze({ ticker: 'HCTR11', cnpjClasse: '30248180000196' }),
+  Object.freeze({ ticker: 'IRIM11', cnpjClasse: '41076564000195' }),
   Object.freeze({ ticker: 'KNCR11', cnpjClasse: '16706958000132' }),
   Object.freeze({ ticker: 'KNSC11', cnpjClasse: '35864448000138' }),
+  Object.freeze({ ticker: 'KNUQ11', cnpjClasse: '42754362000118' }),
+  Object.freeze({ ticker: 'MCCI11', cnpjClasse: '23648935000184' }),
   Object.freeze({ ticker: 'MXRF11', cnpjClasse: '97521225000125' }),
+  Object.freeze({ ticker: 'PCIP11', cnpjClasse: '28729197000113' }),
+  Object.freeze({ ticker: 'RECR11', cnpjClasse: '28152272000126' }),
 ]);
 export const FUNDOS_PAPEL = PILOTOS;
 export const fundoPapel = ticker => PILOTOS.find(f => f.ticker === ticker);

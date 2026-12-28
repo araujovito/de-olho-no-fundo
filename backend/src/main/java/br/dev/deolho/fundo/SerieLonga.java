@@ -215,10 +215,30 @@ class SerieLonga {
             long cotas,
             String sha,
             OffsetDateTime coleta) {
+        var resultado = coerenciaCota(pl, vpc, BigDecimal.valueOf(cotas));
+        return new Ponto(
+                regime,
+                url,
+                arquivos,
+                versao,
+                entrega,
+                pl,
+                vpc,
+                cotistas,
+                cotas,
+                resultado.coerente(),
+                resultado.observacao(),
+                sha,
+                coleta);
+    }
+
+    record Coerencia(Boolean coerente, String observacao) {}
+
+    static Coerencia coerenciaCota(BigDecimal pl, BigDecimal vpc, BigDecimal cotas) {
         Boolean coerente = null;
         String observacao = null;
-        if (cotas > 0) {
-            var implicita = pl.divide(BigDecimal.valueOf(cotas), 10, RoundingMode.HALF_EVEN);
+        if (cotas.signum() > 0) {
+            var implicita = pl.divide(cotas, 10, RoundingMode.HALF_EVEN);
             coerente = vpc.subtract(implicita).abs().compareTo(implicita.abs().multiply(TOLERANCIA_COTA)) <= 0;
             if (!coerente)
                 observacao = "A fonte informa valor patrimonial da cota de "
@@ -227,8 +247,7 @@ class SerieLonga {
                         + implicita.setScale(4, RoundingMode.HALF_EVEN).toPlainString()
                         + ". O valor da fonte é mantido como veio.";
         }
-        return new Ponto(
-                regime, url, arquivos, versao, entrega, pl, vpc, cotistas, cotas, coerente, observacao, sha, coleta);
+        return new Coerencia(coerente, observacao);
     }
 
     /** A rota histórica ainda é exclusiva de RURA11; nunca gravar um lote de outro fundo nessa série. */

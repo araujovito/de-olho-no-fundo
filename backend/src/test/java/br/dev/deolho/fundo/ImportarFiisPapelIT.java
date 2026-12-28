@@ -119,12 +119,12 @@ class ImportarFiisPapelIT {
 
     @Test
     @Transactional
-    void importaOsTresPilotosAPartirDosZipsOficiaisSeDisponiveis() throws Exception {
+    void importaOsNoveFundosAPartirDosZipsOficiaisSeDisponiveis() throws Exception {
         String caminho = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
         assumeTrue(caminho != null && !caminho.isBlank(), "ZIPs oficiais de 2026 opcionais");
         Path dir = Path.of(caminho);
         var comando = new ImportarFiisPapel(parser, gravador);
-        comando.run(args(dir, "KNCR11,KNSC11,MXRF11"));
+        comando.run(args(dir, "HCTR11,IRIM11,KNCR11,KNSC11,KNUQ11,MCCI11,MXRF11,PCIP11,RECR11"));
 
         var mensal = dir.resolve("inf_mensal_fii_2026.zip");
         var trimestral = dir.resolve("inf_trimestral_fii_2026.zip");
@@ -142,14 +142,14 @@ class ImportarFiisPapelIT {
                     .containsExactly(CsvCvm.sha256(Files.readAllBytes(trimestral)));
         }
         int nomes = banco.queryForObject("select count(*) from fundo", Integer.class);
-        assertThat(nomes).isEqualTo(3);
+        assertThat(nomes).isEqualTo(9);
         assertThat(banco.queryForObject("select count(*) from fundo where cnpj=?", Integer.class, InformeCvm.CNPJ))
                 .isZero();
         var mensaisAntes =
                 banco.queryForList("select * from informe_mensal_fii order by cnpj_classe,competencia,versao");
         var trimestresAntes =
                 banco.queryForList("select * from informe_trimestral_fii order by cnpj_classe,data_referencia,versao");
-        comando.run(args(dir, "KNCR11,KNSC11,MXRF11"));
+        comando.run(args(dir, "HCTR11,IRIM11,KNCR11,KNSC11,KNUQ11,MCCI11,MXRF11,PCIP11,RECR11"));
         assertThat(banco.queryForList("select * from informe_mensal_fii order by cnpj_classe,competencia,versao"))
                 .isEqualTo(mensaisAntes);
         assertThat(banco.queryForList(
