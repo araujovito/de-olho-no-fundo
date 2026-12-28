@@ -104,3 +104,9 @@ Testes separados usam mocks para falha de listagem/download, data e classe incor
 inativos/cancelados, versão empatada, SHA/capa incompatíveis e falta de informe. O teste PostgreSQL
 com retificação fictícia confirma reimportação idempotente, atualização da situação anterior,
 preservação da divergência e isolamento de uma colisão de ID/hash com outra classe.
+
+A V23 estende a mesma ingestão sob demanda ao KNSC11, com validação de março, junho e setembro
+de 2026 ([evidência](fiis-de-papel-knsc11.md)). O JSON cru permanece não publicável. Existe um
+gate separado de revisão manual e consulta sanitizada para cobertura/divergências: ver
+[contrato do resumo revisado](conciliacao-fii-papel-resumo-revisado.md). Nenhuma revisão de produção
+é feita automaticamente.
