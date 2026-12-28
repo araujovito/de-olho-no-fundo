@@ -2,6 +2,7 @@ package br.dev.deolho.fundo.carteira.relatorio;
 
 import static br.dev.deolho.fundo.carteira.relatorio.ExtratorRelatorioGerencial.*;
 
+import br.dev.deolho.fundo.carteira.CodigoDoTitulo;
 import br.dev.deolho.fundo.carteira.DocumentoRecusado;
 import br.dev.deolho.fundo.carteira.relatorio.PalavraPdf.Retangulo;
 import br.dev.deolho.fundo.carteira.relatorio.PerfilTabela.Campo;
@@ -123,7 +124,7 @@ final class TabelaPorColunas {
         if (comeca(linha, perfil.inicioCabecalho())) return true;
         // KNSC 31/03/2026, segunda página da carteira: "CÓDIGO DO ATIVO" fica em uma única linha
         // entre ATIVO e DEVEDOR IMOBILIÁRIO. As mesmas colunas/ordem e verificações continuam obrigatórias.
-        return perfil.nome().equals(PerfilTabela.KINEA_CRI.nome())
+        return (perfil.nome().equals(PerfilTabela.KINEA_CRI.nome()) || perfil == PerfilTabela.KINEA_UNIQUE_CRI)
                 && comeca(linha, List.of("ATIVO", "CÓDIGO", "DO", "ATIVO", "DEVEDOR", "IMOBILIÁRIO"));
     }
 
@@ -264,19 +265,36 @@ final class TabelaPorColunas {
      * a 9 pt um do outro em fonte de 7 pt, e com uma vez e meia viravam uma célula só.
      */
     private static Map<Campo, String> distribuir(List<PalavraPdf> linha, float[] fronteiras, PorColunas perfil) {
-        var blocos = centrosDosBlocos(linha, 1.0f);
+        // No KNUQ o código pode sair no mesmo trecho do PDF que o devedor. Use o centro da
+        // palavra inteira somente quando ela estiver na coluna impressa de código.
+        var ancoras = perfil == PerfilTabela.KINEA_UNIQUE_CRI
+                ? linha.stream()
+                        .filter(p -> CodigoDoTitulo.valido(p.texto())
+                                && campo(p.centro(), fronteiras, perfil) == Campo.CODIGO)
+                        .toList()
+                : List.<PalavraPdf>of();
+        var restantes = ancoras.isEmpty()
+                ? linha
+                : linha.stream().filter(p -> !ancoras.contains(p)).toList();
+        var blocos = centrosDosBlocos(restantes, 1.0f);
         var celulas = new EnumMap<Campo, List<String>>(Campo.class);
-        for (var p : linha) {
-            float c = blocos.get(p);
-            int coluna = 0;
-            while (c >= fronteiras[coluna]) coluna++;
-            var campo = perfil.colunas().get(coluna).campo();
+        if (!ancoras.isEmpty())
+            celulas.put(Campo.CODIGO, ancoras.stream().map(PalavraPdf::texto).toList());
+        for (var p : restantes) {
+            var campo = campo(blocos.get(p), fronteiras, perfil);
+            if (campo == Campo.CODIGO && !ancoras.isEmpty()) campo = Campo.DEVEDOR;
             if (campo != Campo.OUTRA)
                 celulas.computeIfAbsent(campo, k -> new ArrayList<>()).add(p.texto());
         }
         var resultado = new EnumMap<Campo, String>(Campo.class);
         celulas.forEach((k, v) -> resultado.put(k, String.join(" ", v)));
         return resultado;
+    }
+
+    private static Campo campo(float centro, float[] fronteiras, PorColunas perfil) {
+        int coluna = 0;
+        while (centro >= fronteiras[coluna]) coluna++;
+        return perfil.colunas().get(coluna).campo();
     }
 
     /**

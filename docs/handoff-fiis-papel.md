@@ -14,7 +14,7 @@
 |---|---|
 | Catálogo, identidade, fontes e nove classes | [API](api-fiis-papel.md), [ampliação](expansao-fiis-papel-nove.md) |
 | Ingestão CVM | [operacional](importacao-fiis-papel.md) |
-| Coleta FNET e resumo de conciliação | [gate e API](conciliacao-fii-papel-resumo-revisado.md) |
+| Coleta FNET e resumo de conciliação | [gate e API](conciliacao-fii-papel-resumo-revisado.md), [fontes KNUQ11](conciliacao-knuq11.md) |
 | Radar CRI mensal | [contrato e casos documentais](api-radar-credito-fiis-papel.md) |
 | MXRF11: conciliação por competência | [contrato e revisão](conciliacao-mxrf-por-competencia.md), [fontes auditadas](fiis-de-papel-mxrf11.md) |
 | MXRF11: comparação histórica | [contrato, saldos e lacunas](comparacao-carteira-mxrf11.md) |

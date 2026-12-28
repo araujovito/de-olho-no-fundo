@@ -113,6 +113,7 @@ class ConciliacoesFiiPapelGravadas {
                 switch (fundo) {
                     case KNCR11 -> conciliador.conciliarKncr(lote, fonte, relatorio.pdf());
                     case KNSC11 -> conciliador.conciliarKnsc(lote, fonte, relatorio.pdf());
+                    case KNUQ11 -> conciliador.conciliarKnuq(lote, fonte, relatorio.pdf());
                 };
         if (!r.sha256Relatorio().equals(relatorio.sha256()))
             throw new IllegalStateException("Hash do relatório não corresponde ao documento guardado");

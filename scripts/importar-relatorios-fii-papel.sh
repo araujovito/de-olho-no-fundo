@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pilotos KNCR11/KNSC11, apenas datas trimestrais explícitas; por padrão, guarda o PDF sem conciliar.
+# Pilotos KNCR11/KNSC11/KNUQ11, apenas datas trimestrais explícitas; por padrão, guarda o PDF sem conciliar.
 # Executar em ambiente local/de teste com a imagem backend atualizada e dados CVM já importados, se conciliar.
 set -eu
 
@@ -7,14 +7,14 @@ cd "$(dirname "$0")/.."
 conciliar=false
 ticker=KNCR11
 case "${1:-}" in
-  --ticker=KNCR11|--ticker=KNSC11) ticker="${1#--ticker=}"; shift ;;
+  --ticker=KNCR11|--ticker=KNSC11|--ticker=KNUQ11) ticker="${1#--ticker=}"; shift ;;
 esac
 if [ "${1:-}" = "--conciliar" ]; then
   conciliar=true
   shift
 fi
 
-uso() { echo "Uso: $0 [--ticker=KNCR11|KNSC11] [--conciliar] AAAA-MM-DD [AAAA-MM-DD ...]" >&2; exit 2; }
+uso() { echo "Uso: $0 [--ticker=KNCR11|KNSC11|KNUQ11] [--conciliar] AAAA-MM-DD [AAAA-MM-DD ...]" >&2; exit 2; }
 test "$#" -ge 1 && test "$#" -le 12 || uso
 n=$#
 for data in "$@"; do

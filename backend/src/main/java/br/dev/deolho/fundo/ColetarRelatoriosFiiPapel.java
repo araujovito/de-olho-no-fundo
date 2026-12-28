@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/** Coleta apenas datas trimestrais explicitamente solicitadas de KNCR11/KNSC11. Sem rotas públicas/agendamento. */
+/** Coleta apenas datas trimestrais explicitamente solicitadas de KNCR11, KNSC11 e KNUQ11. Sem rotas públicas/agendamento. */
 @Service
 class ColetarRelatoriosFiiPapel {
     static final String CNPJ = "16706958000132";

@@ -90,6 +90,20 @@ public sealed interface PerfilTabela permits PerfilTabela.PorFormato, PerfilTabe
             List.of(),
             true);
 
+    /** KNUQ11: mesmas colunas da Kinea, com código e devedor impressos no mesmo trecho de texto. */
+    PorColunas KINEA_UNIQUE_CRI = new PorColunas(
+            "kinea-unique-cri",
+            KINEA_CRI.inicioCabecalho(),
+            KINEA_CRI.faixaCabecalho(),
+            KINEA_CRI.colunas(),
+            KINEA_CRI.marcadorTotal(),
+            KINEA_CRI.tipos(),
+            KINEA_CRI.tiposPeloCodigo(),
+            KINEA_CRI.semDevedor(),
+            KINEA_CRI.indexadores(),
+            KINEA_CRI.rodape(),
+            KINEA_CRI.ordemImpressa());
+
     /**
      * Relatório Gerencial do XPAG11 (XP Asset), tabela "Book de Crédito", conferida em set/2026 antes de ser
      * aplicada aos outros trimestres. Não há coluna de tipo: o tipo sai do código do ativo (código CETIP de CRA

@@ -63,6 +63,57 @@ class KineaCriTest {
     }
 
     @Test
+    void knuqSeparaCodigoNaColunaImpressaSemAproveitarCodigoNoDevedor() {
+        var extrator = new ExtratorRelatorioGerencial();
+        var comCodigo = extrator.extrair(
+                pdfKnuq("26A1234567", "Fundo fictício de nome longo"), "KNUQ fictício", PerfilTabela.KINEA_UNIQUE_CRI);
+        assertThat(comCodigo.linhas()).singleElement().satisfies(linha -> {
+            assertThat(linha.codigoTitulo()).contains("26A1234567");
+            assertThat(linha.devedor()).contains("Fundo fictício de nome longo");
+        });
+        assertThat(comCodigo.verificar(Optional.empty())).noneMatch(Verificacao::bloqueia);
+
+        var semCodigo = extrator.extrair(
+                pdfKnuq("-", "Fundo fictício 26A1234567"), "KNUQ fictício sem código", PerfilTabela.KINEA_UNIQUE_CRI);
+        assertThat(semCodigo.linhas()).singleElement().satisfies(linha -> assertThat(linha.codigoTitulo())
+                .isEmpty());
+        assertThat(semCodigo.verificar(Optional.empty()).stream()
+                        .filter(Verificacao::bloqueia)
+                        .map(Verificacao::regra))
+                .contains("codigo-nas-linhas-de-titulo");
+    }
+
+    private static byte[] pdfKnuq(String codigo, String devedor) {
+        return new PdfDeTeste()
+                .linha(150, 6, 84, "CÓDIGO DO", 456, "SALDO MTM")
+                .linha(
+                        154,
+                        6,
+                        54,
+                        "ATIVO",
+                        152,
+                        "DEVEDOR IMOBILIÁRIO",
+                        247,
+                        "EMISSOR",
+                        302,
+                        "INDEX.",
+                        335,
+                        "TAXA",
+                        376,
+                        "TAXA",
+                        406,
+                        "SALDO",
+                        521,
+                        "% DA")
+                .linha(158, 6, 92, "ATIVO", 525, "CARTEIRA")
+                .linha(
+                        180, 6, 41, "1", 58, "CRI", 82, codigo, 123, devedor, 250, "OPEA", 302, "CDI +", 335, "4,00%",
+                        376, "4,07%", 406, "1,0", 456, "1,0", 525, "100,0%")
+                .linha(195, 6, 54, "Total", 406, "1,0", 456, "1,0", 525, "100,0%")
+                .bytes();
+    }
+
+    @Test
     void extraiTresRelatoriosOficiaisComOrdemEValores() throws Exception {
         String dir = System.getenv("FUNDO_FIXTURE_KINEA_DIR");
         assumeTrue(dir != null, "PDFs oficiais opcionais");

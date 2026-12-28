@@ -113,7 +113,7 @@ public record RelatorioGerencial(
                 "linhas-completas",
                 linhasIncompletas.isEmpty(),
                 linhasIncompletas.isEmpty() ? "todas com R$ e %PL" : String.join(" | ", linhasIncompletas)));
-        if (perfil.equals(PerfilTabela.KINEA_CRI.nome())) {
+        if (perfil.equals(PerfilTabela.KINEA_CRI.nome()) || perfil.equals(PerfilTabela.KINEA_UNIQUE_CRI.nome())) {
             boolean continua = true;
             for (int i = 0; i < linhas.size(); i++) continua &= linhas.get(i).ordem() == i + 1;
             v.add(Verificacao.bloqueante("ordem-continua", continua, "ordem impressa de 1 a " + linhas.size()));

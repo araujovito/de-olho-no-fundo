@@ -19,7 +19,7 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Service;
 
-/** Conciliação ainda em teste, KNCR11 e KNSC11: nunca mistura competências ou usa a carteira de outro fundo. */
+/** Conciliação de KNCR11, KNSC11 e KNUQ11: nunca mistura competências ou usa a carteira de outro fundo. */
 @Service
 class ConciliarFiiPapel {
     private static final String CNPJ_KNCR = "16706958000132";
@@ -68,6 +68,12 @@ class ConciliarFiiPapel {
 
     Resultado conciliarKnsc(InformeFiiCvm.LoteTrimestral lote, FonteRelatorio fonte, byte[] pdf) {
         return conciliar(lote, fonte, pdf, CNPJ_KNSC, "KNSC11", "35.864.448/0001-38", PerfilTabela.KINEA_CRI);
+    }
+
+    Resultado conciliarKnuq(InformeFiiCvm.LoteTrimestral lote, FonteRelatorio fonte, byte[] pdf) {
+        var fundo = FundoConciliavel.KNUQ11;
+        return conciliar(
+                lote, fonte, pdf, fundo.cnpj, fundo.name(), fundo.cnpjFormatado, PerfilTabela.KINEA_UNIQUE_CRI);
     }
 
     private Resultado conciliar(
