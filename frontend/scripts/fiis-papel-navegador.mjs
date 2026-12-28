@@ -22,6 +22,10 @@ try {
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     assert.equal(await ir('/fundos-papel/MXRF11'),200);
     assert.ok(await p.$eval('#carteira',e=>e.textContent.includes('Código não identificado')));
+    assert.equal(await ir('/fundos-papel/MXRF11?recorte=sem-codigo'),200);
+    assert.ok(await p.$eval('#carteira',e=>e.textContent.includes('carteira completa')));
+    assert.equal(await ir('/fundos-papel/MXRF11?busca=POSICAO_INEXISTENTE'),200);
+    assert.ok(await p.$eval('#carteira',e=>e.textContent.includes('Nenhuma posição corresponde ao filtro')));
     assert.equal(await ir('/fundos-papel/KNIP11'),404);
     await p.close();
     console.log(width+' px: busca, navegação, competências, lacunas e 404 conferidos.');

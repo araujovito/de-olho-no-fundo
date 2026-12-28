@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FUNDOS_PAPEL, catalogoPapel, fichaPapel, filtrarFundosPapel, resumoPosicoes, fonteCvm } from './app/fundos-papel.mjs';
+import { FUNDOS_PAPEL, catalogoPapel, fichaPapel, filtrarFundosPapel, resumoPosicoes, fonteCvm, filtrarPosicoesPapel } from './app/fundos-papel.mjs';
 const url = 'https://dados.cvm.gov.br/dados/FII/informe.zip';
 const sha = 'a'.repeat(64);
 const m = { competencia: '2026-11-01', versao: 2, fonteUrl:url, arquivoSha256:sha, patrimonioLiquido:12e9 };
@@ -27,4 +27,16 @@ test('resumo mantém valor sem código no total da carteira de crédito; filtra 
   assert.deepEqual(filtrarFundosPapel([rel],'KNIP11'),[]);
   assert.equal(fonteCvm('https://dados.cvm.gov.br.evil.example/x'),null);
   assert.equal(fonteCvm(url),url);
+});
+
+test('filtros de títulos não confundem emissor com devedor e preservam carteira completa',()=>{
+  const a = [...rel.ativos, {ordem:3,tipo:'FII',valor:999,nomeAtivo:'Investido',emissor:'Fundo de teste'}];
+  const copia = a.map(x=>x.ordem);
+  assert.deepEqual(filtrarPosicoesPapel(a,{recorte:'sem-codigo'}).map(x=>x.ordem),[2]);
+  assert.deepEqual(filtrarPosicoesPapel(a,{recorte:'credito',ordem:'valor'}).map(x=>x.ordem),[1,2]);
+  assert.deepEqual(filtrarPosicoesPapel(a,{busca:'INVESTIDO'}).map(x=>x.ordem),[3]);
+  assert.deepEqual(filtrarPosicoesPapel(a,{busca:'INEXISTENTE'}),[]);
+  assert.deepEqual(filtrarPosicoesPapel(a,{ordem:'valor'}).map(x=>x.ordem),[3,1,2]);
+  assert.deepEqual(a.map(x=>x.ordem),copia);
+  assert.equal(resumoPosicoes(a).valorCredito,150);
 });

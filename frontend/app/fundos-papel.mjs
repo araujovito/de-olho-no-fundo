@@ -61,3 +61,18 @@ export function resumoPosicoes(ativos) {
     valorCredito: credito.reduce((s, a) => s + a.valor, 0),
     valorSemCodigo: semCodigo.reduce((s, a) => s + a.valor, 0) };
 }
+
+
+/** O recorte afeta apenas linhas exibidas; não altera totais da carteira e não identifica devedores. */
+export function filtrarPosicoesPapel(ativos, { busca = '', recorte = 'todos', ordem = 'declarada' } = {}) {
+  const normal = v => String(v ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toUpperCase();
+  const q = normal(busca.trim());
+  const filtrados = ativos.filter(a => {
+    if (recorte === 'credito' && !tipoCredito(a.tipo)) return false;
+    if (recorte === 'sem-codigo' && (!tipoCredito(a.tipo) || a.codigoTitulo)) return false;
+    return !q || [a.codigoTitulo, a.codigoAcao, a.emissor, a.cnpjEmissor, a.cnpjEmissorInformado,
+      a.nomeAtivo].some(v => normal(v).includes(q));
+  });
+  if (ordem === 'valor') filtrados.sort((a, b) => b.valor - a.valor || a.ordem - b.ordem);
+  return filtrados;
+}
