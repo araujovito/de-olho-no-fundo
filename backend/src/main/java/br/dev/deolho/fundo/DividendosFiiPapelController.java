@@ -13,9 +13,24 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 class DividendosFiiPapelController {
     private final DividendosFiiPapel dividendos;
+    private final ResultadosTrimestraisFii trimestrais;
 
-    DividendosFiiPapelController(DividendosFiiPapel dividendos) {
+    DividendosFiiPapelController(DividendosFiiPapel dividendos, ResultadosTrimestraisFii trimestrais) {
         this.dividendos = dividendos;
+        this.trimestrais = trimestrais;
+    }
+
+    @GetMapping("/api/v1/fundos/papel/{ticker}/dividendos/trimestral")
+    ResultadosTrimestraisFii.Serie trimestral(
+            @PathVariable String ticker, @RequestParam String de, @RequestParam String ate) {
+        ticker = ticker.toUpperCase(Locale.ROOT);
+        if (!InformesFiiPapel.CLASSES.containsKey(ticker))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticker fora do catálogo de FIIs de papel");
+        try {
+            return trimestrais.consultar(ticker, YearMonth.parse(de), YearMonth.parse(ate));
+        } catch (DateTimeParseException | IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use até 12 trimestres no formato AAAA-MM", e);
+        }
     }
 
     @GetMapping("/api/v1/fundos/papel/{ticker}/dividendos")

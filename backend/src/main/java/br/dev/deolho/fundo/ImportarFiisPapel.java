@@ -322,7 +322,7 @@ class ImportarFiisPapel implements ApplicationRunner {
         banco.registrarColeta(resultado, estado, erro.getMessage(), null);
     }
 
-    private static final class FonteCvm implements Fonte {
+    static final class FonteCvm implements Fonte {
         private final HttpClient http = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(12))
                 .followRedirects(HttpClient.Redirect.NEVER)

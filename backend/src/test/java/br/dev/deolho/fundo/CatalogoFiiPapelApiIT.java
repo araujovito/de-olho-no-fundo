@@ -270,6 +270,61 @@ class CatalogoFiiPapelApiIT {
         return API + "/MXRF11/conciliacao/" + a.competencia();
     }
 
+    @Autowired
+    ResultadosTrimestraisFii resultadosTrimestrais;
+
+    @Test
+    void resultadosTrimestraisOficiaisPreservamRegimeVersaoENulidade() throws Exception {
+        String caminho = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
+        assumeTrue(caminho != null && !caminho.isBlank(), "ZIP oficial de 2026 opcional");
+        var args = new DefaultApplicationArguments(
+                "--fiis-papel.ano=2026",
+                "--fiis-papel.ticker=HCTR11,IRIM11,KNCR11,KNSC11,KNUQ11,MCCI11,MXRF11,PCIP11,RECR11",
+                "--fiis-papel.dir=" + caminho);
+        var comando = new ImportarResultadosFii(parser, resultadosTrimestrais);
+        comando.run(args);
+        var gravados = banco.queryForList(
+                "select * from resultado_trimestral_fii order by cnpj_classe,data_referencia,versao");
+        assertThat(gravados).hasSize(27);
+        comando.run(args);
+        assertThat(banco.queryForList(
+                        "select * from resultado_trimestral_fii order by cnpj_classe,data_referencia,versao"))
+                .isEqualTo(gravados);
+
+        var rota = "/api/v1/fundos/papel/MXRF11/dividendos/trimestral";
+        mvc.perform(get(rota).param("de", "2026-06").param("ate", "2026-12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.trimestres[0].valores.resultadoContabilTrimestralReais")
+                        .value(73305464.52))
+                .andExpect(jsonPath("$.trimestres[0].valores.resultadoFinanceiroTrimestralReais")
+                        .value(143357920.64))
+                .andExpect(jsonPath("$.trimestres[0].valores.rendimentosDeclaradosReais")
+                        .value(273964792.86))
+                .andExpect(jsonPath("$.trimestres[0].valores.rendimentosPagosAntecipadamenteReais")
+                        .value(-227936232.16))
+                .andExpect(jsonPath("$.trimestres[0].valores.parcelaRendimentoRetidoReais")
+                        .isEmpty())
+                .andExpect(jsonPath("$.trimestres[0].fonte.arquivo")
+                        .value("inf_trimestral_fii_resultado_contabil_financeiro_2026.csv"))
+                .andExpect(jsonPath("$.trimestres[2].situacao").value("SEM_INFORME"));
+
+        banco.update(
+                """
+                insert into informe_trimestral_fii(cnpj_classe,data_referencia,versao,data_entrega,nome_informado,
+                    posicoes,valor_total,conteudo_sha256,fonte_url,arquivos_csv,arquivo_sha256,coletado_em)
+                select cnpj_classe,data_referencia,2,data_entrega,nome_informado,
+                    posicoes,valor_total,conteudo_sha256,fonte_url,arquivos_csv,arquivo_sha256,coletado_em
+                from informe_trimestral_fii where cnpj_classe=? and data_referencia=date '2026-06-30'
+                """,
+                MXRF);
+        mvc.perform(get(rota).param("de", "2026-06").param("ate", "2026-06"))
+                .andExpect(jsonPath("$.trimestres[0].versao").value(2))
+                .andExpect(jsonPath("$.trimestres[0].situacao").value("SEM_RESULTADO_NA_VERSAO_VIGENTE"))
+                .andExpect(jsonPath("$.trimestres[0].valores").isEmpty());
+        assertThat(banco.queryForObject("select count(*) from resultado_trimestral_fii", Integer.class))
+                .isEqualTo(27);
+    }
+
     @Test
     void dividendosMxrfDistingueResultadoPagamentoELacunasDocumentais() throws Exception {
         var rota = "/api/v1/fundos/papel/mxrf11/dividendos";

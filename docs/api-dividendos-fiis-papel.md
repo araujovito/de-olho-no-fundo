@@ -62,3 +62,49 @@ python3 scripts/extrair_dividendos_mxrf11.py \
   --mensal-cvm /caminho/inf_mensal_fii_2026.zip > /tmp/mxrf11-dividendos.json
 cmp /tmp/mxrf11-dividendos.json backend/src/main/resources/dividendos/mxrf11-2026-jun-set.json
 ```
+
+## Resultado trimestral CVM dos nove FIIs
+
+A V29 guarda os campos financeiros e contábeis do CSV
+`inf_trimestral_fii_resultado_contabil_financeiro_AAAA.csv` do
+[conjunto de dados trimestral da CVM](https://dados.cvm.gov.br/dataset/fii-doc-inf_trimestral).
+Os registros se juntam ao informe geral pela classe, data de referência e
+versão. A fonte inclui SHA-256 do ZIP, nome de CSV, número de registro e
+horário de coleta. Campos em branco ficam nulos e o sinal publicado é
+preservado. A versão nova entra como outra linha e a anterior fica guardada.
+
+A série trimestral não calcula cobertura. No mesmo CSV, o resultado líquido
+do trimestre, o financeiro acumulado e as rubricas de distribuição podem
+usar janelas diferentes. Por exemplo, junho de 2026 do MXRF11 informa
+R$ 143.357.920,64 de resultado financeiro trimestral, R$ 275.654.609,51 de
+resultado financeiro acumulado e R$ 273.964.792,86 de rendimentos declarados.
+A parcela retida está vazia neste registro. O valor assinado publicado na
+rubrica de pagamentos antecipados é preservado como tal.
+
+### Carga e contrato
+
+```sh
+java -jar backend/target/de-olho-no-fundo.jar \
+  --spring.main.web-application-type=none \
+  --fundo.importar-resultados-fii=true \
+  --fiis-papel.ano=2026 \
+  --fiis-papel.ticker=HCTR11,IRIM11,KNCR11,KNSC11,KNUQ11,MCCI11,MXRF11,PCIP11,RECR11 \
+  --fiis-papel.dir=/dados/cvm
+```
+
+O comando grava a carteira trimestral e as linhas de resultado do mesmo
+arquivo por fundo, na mesma transação. Ele aceita vários anos explícitos e
+lê um ZIP trimestral por ano. Uma versão existente com valores divergentes
+interrompe a carga daquela classe. O arquivo local deve conter o CSV de
+resultado oficial do ano. O teste de integração usa o [ZIP de 2026](https://dados.cvm.gov.br/dados/FII/DOC/INF_TRIMESTRAL/DADOS/inf_trimestral_fii_2026.zip)
+de hash `7da4019cd15f285e1ce58b94cabc38ef83fc86e5c612061e64a00e57f09a0cfe`.
+
+`GET /api/v1/fundos/papel/{ticker}/dividendos/trimestral?de=2026-03&ate=2026-09`
+
+O intervalo usa meses de fechamento (março, junho, setembro e dezembro) e
+aceita até 12 trimestres. O retorno `{ticker, unidade, trimestres}` usa BRL,
+ordem crescente e a versão mais recente conhecida para cada data. Cada item
+contém `dataReferencia`, `versao`, `situacao`, `valores` e `fonte`.
+`valores` e `fonte` são nulos em `SEM_INFORME` ou
+`SEM_RESULTADO_NA_VERSAO_VIGENTE`. Uma retificação sem o CSV correspondente
+não reaproveita valores de uma versão anterior na resposta.

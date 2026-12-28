@@ -1,0 +1,149 @@
+package br.dev.deolho.fundo;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+class ResultadosTrimestraisFii {
+    private final JdbcTemplate banco;
+    private final InformesFiiPapel informes;
+
+    ResultadosTrimestraisFii(JdbcTemplate banco, InformesFiiPapel informes) {
+        this.banco = banco;
+        this.informes = informes;
+    }
+
+    record Fonte(String url, String arquivo, String sha256, int registro, OffsetDateTime coletadoEm) {}
+
+    record Trimestre(
+            LocalDate dataReferencia, Integer versao, String situacao, ResultadoFiiCvm.Valores valores, Fonte fonte) {}
+
+    record Serie(String ticker, String unidade, List<Trimestre> trimestres) {}
+
+    @Transactional
+    public int gravar(String ticker, InformeFiiCvm.LoteTrimestral informe, ResultadoFiiCvm.Lote lote) {
+        var cnpj = InformesFiiPapel.CLASSES.get(ticker);
+        if (cnpj == null
+                || !cnpj.equals(informe.cnpjClasse())
+                || !informe.sha256().equals(lote.sha256())
+                || !informe.fonte().equals(lote.url()))
+            throw new IllegalArgumentException("Identidades de fonte divergentes");
+        var chaves = informe.trimestres().stream()
+                .map(t -> new ResultadoFiiCvm.Chave(cnpj, t.dataReferencia(), t.versao()))
+                .collect(Collectors.toSet());
+        var resultados = lote.classes().getOrDefault(cnpj, List.of());
+        if (resultados.stream().anyMatch(r -> !chaves.contains(r.chave())))
+            throw new IllegalArgumentException("Resultado sem informe geral com mesma competência e versão");
+        informes.gravarTrimestral(ticker, informe);
+        int novos = 0;
+        for (var linha : resultados) novos += gravarLinha(linha, lote);
+        return novos;
+    }
+
+    private int gravarLinha(ResultadoFiiCvm.Linha linha, ResultadoFiiCvm.Lote lote) {
+        var chave = linha.chave();
+        var valor = linha.valores();
+        int novos = banco.update(
+                """
+                insert into resultado_trimestral_fii(cnpj_classe,data_referencia,versao,resultado_contabil_reais,
+                    resultado_financeiro_reais,financeiro_acumulado_reais,parcela_rendimento_retido_reais,
+                    rendimentos_declarados_reais,rendimentos_pagos_antecipadamente_reais,rendimento_liquido_a_pagar_reais,
+                    fonte_url,arquivo_csv,arquivo_sha256,registro_csv,coletado_em)
+                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) on conflict do nothing
+                """,
+                chave.cnpj(),
+                chave.dataReferencia(),
+                chave.versao(),
+                valor.resultadoContabilTrimestralReais(),
+                valor.resultadoFinanceiroTrimestralReais(),
+                valor.resultadoFinanceiroAcumuladoReais(),
+                valor.parcelaRendimentoRetidoReais(),
+                valor.rendimentosDeclaradosReais(),
+                valor.rendimentosPagosAntecipadamenteReais(),
+                valor.rendimentoLiquidoAPagarReais(),
+                lote.url().toString(),
+                lote.nomeCsv(),
+                lote.sha256(),
+                linha.registro(),
+                lote.coleta().atOffset(ZoneOffset.UTC));
+        if (novos == 0) {
+            var atual = banco.queryForObject(
+                    """
+                    select * from resultado_trimestral_fii where cnpj_classe=? and data_referencia=? and versao=?
+                    """,
+                    (rs, n) -> valores(rs),
+                    chave.cnpj(),
+                    chave.dataReferencia(),
+                    chave.versao());
+            if (!valor.equals(atual))
+                throw new IllegalStateException("Resultado financeiro divergente na mesma versão");
+        }
+        return novos;
+    }
+
+    Serie consultar(String ticker, YearMonth de, YearMonth ate) {
+        long meses = ChronoUnit.MONTHS.between(de, ate);
+        if (de.getMonthValue() % 3 != 0 || ate.getMonthValue() % 3 != 0 || meses < 0 || meses >= 36)
+            throw new IllegalArgumentException("Use um intervalo de até 12 trimestres fechados");
+        var cnpj = InformesFiiPapel.CLASSES.get(ticker);
+        var linhas = banco.query(
+                """
+                with vigentes as (
+                    select distinct on (data_referencia) data_referencia,versao
+                    from informe_trimestral_fii where cnpj_classe=? and data_referencia between ? and ?
+                    order by data_referencia,versao desc
+                )
+                select v.data_referencia,v.versao,d.*
+                from vigentes v left join resultado_trimestral_fii d
+                    on d.cnpj_classe=? and d.data_referencia=v.data_referencia and d.versao=v.versao
+                order by v.data_referencia
+                """,
+                (rs, n) -> new Trimestre(
+                        rs.getObject(1, LocalDate.class),
+                        rs.getInt(2),
+                        rs.getString("fonte_url") == null ? "SEM_RESULTADO_NA_VERSAO_VIGENTE" : "DECLARADO",
+                        rs.getString("fonte_url") == null ? null : valores(rs),
+                        rs.getString("fonte_url") == null
+                                ? null
+                                : new Fonte(
+                                        rs.getString("fonte_url"),
+                                        rs.getString("arquivo_csv"),
+                                        rs.getString("arquivo_sha256"),
+                                        rs.getInt("registro_csv"),
+                                        rs.getObject("coletado_em", OffsetDateTime.class))),
+                cnpj,
+                de.atEndOfMonth(),
+                ate.atEndOfMonth(),
+                cnpj);
+        Map<LocalDate, Trimestre> periodos = new LinkedHashMap<>();
+        linhas.forEach(l -> periodos.put(l.dataReferencia(), l));
+        var resultado = java.util.stream.LongStream.rangeClosed(0, meses / 3)
+                .mapToObj(i -> de.plusMonths(i * 3).atEndOfMonth())
+                .map(data -> periodos.getOrDefault(data, new Trimestre(data, null, "SEM_INFORME", null, null)))
+                .toList();
+        return new Serie(ticker, "BRL", resultado);
+    }
+
+    private static ResultadoFiiCvm.Valores valores(ResultSet r) throws SQLException {
+        return new ResultadoFiiCvm.Valores(
+                r.getBigDecimal("resultado_contabil_reais"),
+                r.getBigDecimal("resultado_financeiro_reais"),
+                r.getBigDecimal("financeiro_acumulado_reais"),
+                r.getBigDecimal("parcela_rendimento_retido_reais"),
+                r.getBigDecimal("rendimentos_declarados_reais"),
+                r.getBigDecimal("rendimentos_pagos_antecipadamente_reais"),
+                r.getBigDecimal("rendimento_liquido_a_pagar_reais"));
+    }
+}
