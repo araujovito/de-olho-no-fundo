@@ -1,4 +1,4 @@
-// E2E do catálogo e da ficha, em desktop/celular; API de teste deve conter KNCR11 e MXRF11.
+// E2E do catálogo ampliado e das fichas em desktop/celular; API usa amostras fictícias.
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer-core';
 const base = process.argv[2] ?? 'http://127.0.0.1:3000';
@@ -10,7 +10,9 @@ try {
     const ir = async path => (await p.goto(base+path,{waitUntil:'networkidle0'})).status();
     assert.equal(await ir('/fundos-papel'),200);
     assert.equal(await p.$eval('h1',e=>e.textContent.includes('FIIs de papel')),true);
-    assert.equal(await p.$$('table tbody tr').then(r=>r.length),3);
+    const esperados = ['HCTR11','IRIM11','KNCR11','KNSC11','KNUQ11','MCCI11','MXRF11','PCIP11','RECR11'];
+    const rotas = await p.$$eval('table tbody tr a[href^="/fundos-papel/"]', els=>els.map(a=>a.getAttribute('href').split('/').at(-1)).sort());
+    assert.deepEqual(rotas,esperados);
     await p.type('#busca-papel','KNCR11');
     await Promise.all([p.waitForNavigation({waitUntil:'networkidle0'}),p.click('form button[type=submit]')]);
     assert.equal(await p.$$('table tbody tr').then(r=>r.length),1);
@@ -26,7 +28,13 @@ try {
     assert.ok(await p.$eval('#carteira',e=>e.textContent.includes('carteira completa')));
     assert.equal(await ir('/fundos-papel/MXRF11?busca=POSICAO_INEXISTENTE'),200);
     assert.ok(await p.$eval('#carteira',e=>e.textContent.includes('Nenhuma posição corresponde ao filtro')));
-    assert.equal(await ir('/fundos-papel/KNIP11'),404);
+    for (const ticker of ['HCTR11','IRIM11','KNUQ11','MCCI11','PCIP11','RECR11']) {
+      assert.equal(await ir('/fundos-papel/'+ticker),200);
+      assert.ok(await p.$eval('h1',(e,t)=>e.textContent.includes(t),ticker));
+      assert.ok(await p.$eval('#patrimonio',e=>e.textContent.includes('11/2026')));
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
+    for (const ticker of ['KNIP11','KNHY11','CVBI11']) assert.equal(await ir('/fundos-papel/'+ticker),404);
     await p.close();
     console.log(width+' px: busca, navegação, competências, lacunas e 404 conferidos.');
   }
