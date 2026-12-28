@@ -1,6 +1,7 @@
 import TabelaDados from '../componentes/TabelaDados';
 import { Blocos, papel } from './blocos';
 import { agenda90, eventosPiloto, hojeEmBrasilia } from '../risco-agenda.mjs';
+import css from './painel.module.css';
 
 const dia = data => data.split('-').reverse().join('/');
 
@@ -10,7 +11,7 @@ function Eventos({ itens, z, rotulo }) {
     <strong>{e.nome} · {e.codigo}</strong>{' · '}
     {e.data && <><time dateTime={e.data}>{dia(e.data)}</time>{' · '}</>}{e.rotulo}.
     <p>{e.contexto}</p>
-    <p>Fontes:</p><ul>{e.fontes.map(f => <li key={f.url}><a href={f.url}>{f.titulo}</a></li>)}</ul>
+    <p>Fontes:</p><ul className={css.fontesAgenda}>{e.fontes.map(f => <li key={f.url}><a href={f.url}>{f.titulo}</a></li>)}</ul>
   </li>)}</ul>;
 }
 

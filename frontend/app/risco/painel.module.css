@@ -121,3 +121,11 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Fontes da agenda são links discretos, mas cada alvo tem altura de pelo menos 24 px (WCAG 2.5.8). */
+.fontesAgenda li > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  padding-block: 2px;
+}
