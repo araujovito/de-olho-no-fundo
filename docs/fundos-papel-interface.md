@@ -19,3 +19,6 @@ CHROME_PATH=/caminho/chromium node scripts/axe.mjs http://127.0.0.1:3000 '/fundo
 ```
 
 Nenhum deploy ou carga em produção nesta rodada.
+
+
+Teste integrado posterior: API Spring com PostgreSQL 16.16 e atualizações V1–V22; importação dos dois ZIPs CVM reais dos três pilotos em banco descartável. Navegação e axe repetidos contra esses dados reais, com resultado aprovado nos dois tamanhos (1366/390px). As posições totais KNCR11/KNSC11/MXRF11 são 159/150/135; códigos reconhecidos 153/149/0. Não se presume que identificação de código seja conciliação. Nenhum dado foi exibido de ambiente produtivo.

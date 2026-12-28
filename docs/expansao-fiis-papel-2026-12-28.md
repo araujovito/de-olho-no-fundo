@@ -57,11 +57,12 @@ A meta técnica não é copiar visualmente o RURA11 em escala. É garantir que o
 - [x] Leitura dos informes mensal e trimestral por CNPJ sem misturar RURA11, validada com amostras reais e testes de isolamento.
 - [x] Persistência por fundo, versão e competência, com idempotência e validação de identidade.
 - [x] Conciliar títulos KNCR11 por código e registrar divergências, tranches e lacunas (três trimestres, motor em teste).
-- [ ] Catálogo navegável, ficha individual e regressão RURA11.
+- [x] Catálogo navegável, ficha individual e regressão RURA11 (API e interface verificadas localmente).
 - [ ] Dossiê de devedores, alertas e qualidade de distribuição por fundo, com proveniência.
-- [ ] KNSC11 fora da amostra; extrator e conciliação específicos para MXRF11.
+- [x] KNSC11 fora da amostra (PDF e CVM de 30/09/2026, 77,71% do valor CRI/CRA ligado por código).
+- [ ] Extrator e conciliação específicos para MXRF11.
 - [ ] PCIP11 com aliases e sucessões antes de comparar carteiras.
-- [ ] Revisão independente, testes, documentação e experiência móvel.
+- [x] Revisão independente, testes, documentação e experiência móvel dos pilotos (a validar novamente a cada expansão).
 - [ ] Preparar piloto com fichas compartilháveis e métricas de uso, sem publicação automática.
 
 Um fundo verificável é preferível a múltiplas fichas incompletas. A conclusão depende da validação das fontes, não de uma data.
@@ -108,3 +109,16 @@ Próxima etapa: conciliação de KNCR11 por código entre relatório gerencial e
 Três relatórios gerenciais oficiais relidos por coordenadas, com soma, ordem impressa, saldo MTM e códigos conferidos. Fonte e hashes constam em [fiis-de-papel.md](fiis-de-papel.md). 91/94/114 linhas de março/junho/setembro. A investigação manual anterior omitia Crediblue 26C3045601: o serviço atual liga 94,84% / 94,66% / 96,71% do valor CRI/CRA do informe CVM, respectivamente; não significa igualdade de posição ou de valores. Em setembro, ainda há 12 linhas divergentes, 14 sem lote e duas linhas de CRI agrupadas (R$ 89,0 mi) que não identificam os códigos individuais. Nenhuma atribuição especulativa.
 
 A validação de arquitetura detectou dependência indevida da leitura no motor; o formato do código foi movido para tipo comum, sem duplicar regra ou quebrar a API histórica. Testes: 803 enumerados, 784 passaram, 19 opcionais pulados, zero falhas/erros; inclui PDF oficial e Postgres real. Formatação aprovada. Próximo: persistir esta conciliação com identidade de documento/versão/competência e preparar ficha navegável do KNCR11, testar perfil fora da amostra KNSC11. Nenhuma API/rotina pública ou produção foi alterada.
+
+
+### Integração em paralelo: catálogo, ficha e dados reais
+
+Subfrentes independentes: API de leitura e testes PostgreSQL, validação KNSC11 em PDF/CVM fora da amostra, armazenamento versionado da conciliação KNCR11. Integração de todas as mudanças em feat/catalogo-fiis-papel e nova interface SSR:
+- /fundos-papel e /fundos-papel/{ticker}; busca por ticker/nome/CNPJ (pilotos), link da ficha RURA11 e menu.
+- API GET /api/fundos/papel e /api/fundos/papel/{ticker}: somente classes permitidas, versões vigentes, datas independentes e origem. Fonte ausente permanece lacuna, não zero.
+- V22: resultado da conciliação KNCR11 interno, histórico, FKs de identidade/hash e barreira de publicação. Não disponibilizar devedores ou conciliação sem revisão.
+- KNSC11 30/09/2026: 149 lotes CRI/CRA; 104 ligados, R$ 1.570.957.856,33 de R$ 2.021.670.501,09 (77,7059%); 75 linhas individuais, 9 agrupadas R$ 271,2 mi, 45 lotes sem ligação individual, 2 tranches divergentes. [Evidência](fiis-de-papel-knsc11.md). A planilha de fundamentos atual do gestor é novembro, não serve para preencher lacunas setembro.
+
+Validação local integrada: PostgreSQL 16.16 descartável, aplicado V22, 808 testes backend enumerados: 789 passaram, 19 opcionais pulados, zero falhas/erros; mais 5/5 testes MockMvc+PostgreSQL de catálogo. Frontend 306/306, build Next aprovado. Spring + Next via HTTP com ZIPs oficiais reais dos três pilotos, KNCR 159 posições totais (153 com código), KNSC 150 (149), MXRF 135 (0 códigos reconhecidos); ordem, versão, fontes, busca, ficha, ausência de código e 404 KNIP verificados em Chromium 1366/390px. Axe sem violações nas três rotas em ambas as telas. Esses totais de posições incluem instrumentos não CRI. As duas bases possuem competências distintas (mensal novembro/trimestral setembro). Nenhuma execução em produção, banco de teste encerrado.
+
+Próximas tarefas: criar importador operacional opt-in dos informes e coletor de PDFs por identidade, competência e versão; revisar e disponibilizar resultado conciliação KNCR11 validado via gate interno, generalizar KNSC11 com critérios próprios. Separar agrupamentos por planilha oficial da mesma data, MXRF por emissora/emissão/série, dossiê/alertas de crédito e qualidade dos proventos; só ampliar após cobertura e validação.
