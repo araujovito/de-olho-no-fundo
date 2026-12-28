@@ -17,6 +17,7 @@ import './fundos-papel/pecas.css';
 import './fundos-papel/catalogo.css';
 import './fundos-papel/ficha.css';
 import './fundos-papel/comparar.css';
+import './fundos-papel/acabamento.css';
 
 // Ícones: app/icon.svg (vetorial) e app/favicon.ico (16, 32 e 48 px), servidos pelo Next a partir dos arquivos.
 // metadataBase lê FUNDO_SITE_URL a cada requisição nas páginas dinâmicas (o valor do servidor em produção, não o do
