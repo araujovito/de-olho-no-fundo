@@ -115,6 +115,12 @@ class InformeFiiCvm {
             String sha256,
             Instant coleta) {}
 
+    static final class ClasseAusente extends IOException {
+        ClasseAusente(String mensagem) {
+            super(mensagem);
+        }
+    }
+
     static URI fonteMensal(int ano) {
         return URI.create("https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_" + ano + ".zip");
     }
@@ -198,7 +204,7 @@ class InformeFiiCvm {
             }
         }
         if (!complementos.isEmpty()) throw new IOException("Complemento sem linha no geral: " + complementos.keySet());
-        if (meses.isEmpty()) throw new IOException(cnpj + " não consta no informe mensal FII de " + ano);
+        if (meses.isEmpty()) throw new ClasseAusente(cnpj + " não consta no informe mensal FII de " + ano);
         return new LoteMensal(
                 cnpj,
                 List.copyOf(meses.values()),
@@ -292,7 +298,7 @@ class InformeFiiCvm {
             }
         }
         if (!ativos.isEmpty()) throw new IOException("Ativos sem informe geral correspondente: " + ativos.keySet());
-        if (trimestres.isEmpty()) throw new IOException(cnpj + " não consta no informe trimestral FII de " + ano);
+        if (trimestres.isEmpty()) throw new ClasseAusente(cnpj + " não consta no informe trimestral FII de " + ano);
         return new LoteTrimestral(
                 cnpj,
                 List.copyOf(trimestres.values()),
@@ -349,7 +355,8 @@ class InformeFiiCvm {
     private record Tabela(String nome, List<Map<String, String>> linhas) {
         static Tabela ler(byte[] bytes, String nome, String cnpj, List<String> campos) throws IOException {
             var registros = CsvCvm.separar(CsvCvm.texto(bytes));
-            if (registros.isEmpty()) throw new IOException("CSV vazio: " + nome);
+            if (registros.isEmpty() || (registros.size() == 1 && nome.contains("_geral_")))
+                throw new IOException("CSV sem registros: " + nome);
             var header = registros.getFirst();
             if (!header.containsAll(campos) || new HashSet<>(header).size() != header.size())
                 throw new IOException("Cabeçalho incompatível: " + nome);

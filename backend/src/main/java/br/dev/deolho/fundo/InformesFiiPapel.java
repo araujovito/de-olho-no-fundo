@@ -54,6 +54,32 @@ class InformesFiiPapel {
         return new CargaAno(gravarMensal(ticker, mensal), gravarTrimestral(ticker, trimestral));
     }
 
+    @Transactional
+    public CargaAno gravarAno(
+            String ticker,
+            int ano,
+            InformeFiiCvm.LoteMensal mensal,
+            InformeFiiCvm.LoteTrimestral trimestral,
+            ManifestoColetaFii.Resultado manifesto) {
+        var carga = gravarAno(ticker, ano, mensal, trimestral);
+        registrarColeta(manifesto, "APLICADA", null, carga);
+        return carga;
+    }
+
+    public void registrarColeta(ManifestoColetaFii.Resultado manifesto, String resultado, String erro, CargaAno carga) {
+        banco.update(
+                """
+                insert into manifesto_coleta_fii(ticker, cnpj_classe, ano, iniciado_em, resultado, detalhe)
+                values (?, ?, ?, ?, ?, cast(? as jsonb))
+                """,
+                manifesto.coleta().ticker(),
+                CLASSES.get(manifesto.coleta().ticker()),
+                manifesto.coleta().ano(),
+                java.time.OffsetDateTime.ofInstant(manifesto.coleta().inicio(), java.time.ZoneOffset.UTC),
+                resultado,
+                manifesto.json(erro, carga));
+    }
+
     private static void validar(String ticker, String cnpj) {
         if (ticker == null
                 || !CLASSES.containsKey(ticker)

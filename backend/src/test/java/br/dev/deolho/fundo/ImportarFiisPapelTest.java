@@ -67,7 +67,8 @@ class ImportarFiisPapelTest {
     void doisZipsPorAnoIndependentementeDoNumeroDeFundo() throws Exception {
         var chamadas = new ArrayList<URI>();
         var banco = mock(InformesFiiPapel.class);
-        when(banco.gravarAno(anyString(), anyInt(), any(), any())).thenReturn(new InformesFiiPapel.CargaAno(1, 1));
+        when(banco.gravarAno(anyString(), anyInt(), any(), any(), any()))
+                .thenReturn(new InformesFiiPapel.CargaAno(1, 1));
         var runner = new ImportarFiisPapel(
                 new InformeFiiCvm(),
                 banco,
@@ -106,7 +107,8 @@ class ImportarFiisPapelTest {
                                         && m.fonte().equals(InformeFiiCvm.fonteMensal(ano))),
                                 argThat(t -> t.cnpjClasse().equals(cnpj)
                                         && t.coleta().equals(AGORA)
-                                        && t.fonte().equals(InformeFiiCvm.fonteTrimestral(ano))));
+                                        && t.fonte().equals(InformeFiiCvm.fonteTrimestral(ano))),
+                                any());
             }
         }
         verifyNoMoreInteractions(banco);
@@ -115,7 +117,8 @@ class ImportarFiisPapelTest {
     @Test
     void loteIncompletoDeUmaClasseNaoBloqueiaOutraMasComandoFalha() throws Exception {
         var banco = mock(InformesFiiPapel.class);
-        when(banco.gravarAno(anyString(), anyInt(), any(), any())).thenReturn(new InformesFiiPapel.CargaAno(1, 1));
+        when(banco.gravarAno(anyString(), anyInt(), any(), any(), any()))
+                .thenReturn(new InformesFiiPapel.CargaAno(1, 1));
         var runner = new ImportarFiisPapel(
                 new InformeFiiCvm(),
                 banco,
@@ -129,7 +132,8 @@ class ImportarFiisPapelTest {
                         new DefaultApplicationArguments("--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11,KNSC11")))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("KNCR11 2026");
-        verify(banco).gravarAno(eq("KNSC11"), eq(2026), any(), any());
+        verify(banco).gravarAno(eq("KNSC11"), eq(2026), any(), any(), any());
+        verify(banco).registrarColeta(any(), eq("PAR_INCOMPLETO"), anyString(), isNull());
         verifyNoMoreInteractions(banco);
     }
 
@@ -148,7 +152,14 @@ class ImportarFiisPapelTest {
                         new DefaultApplicationArguments("--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11,KNSC11")))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("ZIPs 2026");
-        verifyNoInteractions(banco);
+        verify(banco, times(2))
+                .registrarColeta(
+                        argThat(m -> m.coleta().mensal().sha256() != null
+                                && m.coleta().trimestral().sha256() == null),
+                        eq("FALHA_COLETA"),
+                        eq("indisponível"),
+                        isNull());
+        verifyNoMoreInteractions(banco);
     }
 
     @Test

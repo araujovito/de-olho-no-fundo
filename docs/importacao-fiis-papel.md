@@ -111,10 +111,69 @@ igualdade de todos os informes e posições trimestrais após a segunda carga.
 
 Para validar o histórico, adicione o par de 2021 ao mesmo diretório.
 A amostra disponível trouxe oito informes mensais e três trimestrais do IRIM11.
-O KNUQ11 está ausente desse par. Se um fundo selecionado não tiver os dois
+O KNUQ11 está ausente desse par. Se um fundo selecionado tiver somente um dos
 lotes, a CLI relata falha para o fundo e o ano, seguindo com as outras seleções.
 
 | Arquivo | SHA-256 |
 |---|---|
 | `inf_mensal_fii_2021.zip` | `d7450231a77295b9f8a0daac94510062912f6ca8335b0dedc48571123526de0b` |
 | `inf_trimestral_fii_2021.zip` | `a099a3504addc22228b0c20a8ba591f7f6dbe3414626c0161f159409288df600` |
+
+## Manifesto de coleta e lacunas históricas
+
+A V26 cria `manifesto_coleta_fii`. Cada tentativa concluída registra uma linha
+por ticker e ano, inclusive na reimportação. Os documentos financeiros mantêm
+suas chaves e sua proveniência original. O resultado aplicado e os novos
+informes ficam na mesma transação. Falhas são registradas após o rollback.
+
+O JSON em `detalhe` registra versão do formato, URLs oficiais, origem local ou
+HTTP, hashes dos ZIPs que chegaram, horário de coleta e resultado de leitura.
+A cobertura lista competência, versão, entrega, contagem de posições por
+informe trimestral e meses sem registro em cada periodicidade. Um trimestre
+entregue com zero linhas permanece identificável pela contagem de posições.
+O manifesto informa quantas versões foram inseridas e o motivo de falhas.
+
+A referência para lacunas é o mês encerrado anterior à data de execução em
+São Paulo. O recorte mensal usa janeiro a dezembro e o trimestral usa março,
+junho, setembro e dezembro. Lacuna indica ausência no ZIP examinado. Ela
+pode resultar de início de atividade, atraso, ou da data da coleta. Os meses
+ainda abertos ficam fora do cálculo, e a cobertura fica nula se a fonte não
+pôde ser validada.
+
+- `APLICADA`: ambos os lotes foram validados, inclusive quando inseriram zero versões.
+- `CLASSE_AUSENTE`: os dois ZIPs válidos não contêm a classe. A CLI segue com sucesso.
+- `PAR_INCOMPLETO`: somente um lote contém a classe. A CLI sinaliza falha para o par.
+- `FALHA_COLETA`, `FALHA_LEITURA`, `FALHA_GRAVACAO`: falha de obtenção, conteúdo ou persistência.
+  O processamento continua para os outros recortes quando o banco está disponível.
+
+Consulta operacional para revisão:
+
+```sql
+select id, ticker, ano, iniciado_em, resultado, detalhe
+from manifesto_coleta_fii
+where ticker = 'IRIM11' and ano = 2021
+order by id desc;
+```
+
+### Validação em PostgreSQL 16
+
+A carga pelo JAR partiu de um banco descartável migrado até V25. Na sequência,
+o Flyway aplicou V26 e o comando processou os nove tickers para os seis anos
+de 2021 a 2026. O par de 2026 desta rodada histórica é a coleta anterior, com
+mensais até outubro. O teste de integração de 2026 usou a coleta até novembro
+documentada acima.
+
+A primeira execução registrou 53 pares aplicados e uma ausência bilateral
+(KNUQ11 em 2021), com 603 versões mensais, 199 trimestrais e 22.405 linhas de
+posições. A segunda adicionou o manifesto da rodada, com zero novas versões
+financeiras e a mesma contagem de posições.
+
+Hashes dos pares adicionais usados na rodada histórica:
+
+| Ano | SHA-256 mensal | SHA-256 trimestral |
+|---|---|---|
+| 2022 | `a011a17270fadb7cf028bdbb44e134825915954b410977370f4b95957c40aa6a` | `dbc1d45bbe6c57fd36243b97c6a26c513425cd0c81378018839918e9797454e2` |
+| 2023 | `8bb50fdb32c3e121a75eff6a4ff2d4efb98dad1b2cfd89957a285d5f0ff7ae16` | `b13bb89ead3e1a6105e0f614016517531cff056380af8a5884690e243fcb4545` |
+| 2024 | `b9a8b16336e08658e0a1141622e57f4a31c853b85d0505d5c2ba1c670f66c64d` | `ca4cb41ce9543b3bcbcf581a298adfbc8955af46882b23115902ad61bf29a6c6` |
+| 2025 | `9cf39f5e43b5b2ff1fe2798f516f640cea0c8ec9d70f36f9782c3a52f7d52dc7` | `88135a821e9bca6c509c821835a5fbf05dc123928fe399cd2dd05c78fb0a87cc` |
+| 2026 até outubro | `ad8b3eeaf642b0f8bc0886050a4367dd2893f25865ef4b8d04393b38e1729e4f` | `4aebd41e4f25c9b59b28f3968fd0f0e4a46b375fb1cc52fb93142308e7f2660b` |

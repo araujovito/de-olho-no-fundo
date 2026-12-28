@@ -126,33 +126,38 @@ class ImportarFiisPapel implements ApplicationRunner {
         var falhas = new ArrayList<String>();
         try {
             for (int ano : pedido.anos()) {
-                Arquivo mensal;
-                Arquivo trimestral;
+                var inicio = relogio.instant();
+                var urlMensal = InformeFiiCvm.fonteMensal(ano);
+                var urlTrimestral = InformeFiiCvm.fonteTrimestral(ano);
+                Arquivo mensal = null;
+                Arquivo trimestral = null;
+                IOException erroColeta = null;
                 try {
-                    // Um par de ZIPs anuais para todos os tickers; não existe download por fundo.
-                    mensal = fonte.obter(InformeFiiCvm.fonteMensal(ano), pedido.diretorio());
-                    trimestral = fonte.obter(InformeFiiCvm.fonteTrimestral(ano), pedido.diretorio());
+                    mensal = fonte.obter(urlMensal, pedido.diretorio());
+                    trimestral = fonte.obter(urlTrimestral, pedido.diretorio());
                 } catch (IOException e) {
-                    log.error(
-                            "FIIs de papel {}: par de ZIPs não obtido, nenhuma carga do ano: {}", ano, e.getMessage());
+                    erroColeta = e;
+                    log.error("FIIs de papel {}: par de ZIPs não obtido: {}", ano, e.getMessage());
                     falhas.add("ZIPs " + ano);
-                    continue;
                 }
+                boolean local = pedido.diretorio() != null;
+                var fonteMensal = ManifestoColetaFii.Fonte.de(urlMensal, mensal, local);
+                var fonteTrimestral = ManifestoColetaFii.Fonte.de(urlTrimestral, trimestral, local);
                 for (String ticker : pedido.tickers()) {
-                    try {
-                        String cnpj = InformesFiiPapel.CLASSES.get(ticker);
-                        var lm = parser.lerMensalFundo(mensal.bytes(), ano, mensal.coleta(), cnpj);
-                        var lt = parser.lerTrimestralFundo(trimestral.bytes(), ano, trimestral.coleta(), cnpj);
-                        // A transação só começa depois que os dois lotes foram completamente lidos.
-                        var carga = banco.gravarAno(ticker, ano, lm, lt);
-                        log.info(
-                                "FII {} {}: {} novas versões mensais, {} trimestrais",
-                                ticker,
-                                ano,
-                                carga.mensais(),
-                                carga.trimestrais());
-                    } catch (IOException | RuntimeException e) {
-                        log.error("FII {} {} não aplicado: {}", ticker, ano, e.getMessage());
+                    var manifesto = new ManifestoColetaFii(
+                            ticker,
+                            ano,
+                            inicio,
+                            inicio.atZone(relogio.getZone()).toLocalDate(),
+                            fonteMensal,
+                            fonteTrimestral);
+                    if (erroColeta != null) {
+                        banco.registrarColeta(
+                                manifesto.comLotes(null, null, false, false),
+                                "FALHA_COLETA",
+                                erroColeta.getMessage(),
+                                null);
+                    } else if (!importarClasse(manifesto, mensal, trimestral)) {
                         falhas.add(ticker + " " + ano);
                     }
                 }
@@ -163,6 +168,63 @@ class ImportarFiisPapel implements ApplicationRunner {
         }
         if (!falhas.isEmpty())
             throw new IllegalStateException("Carga incompleta de FIIs de papel: " + String.join("; ", falhas));
+    }
+
+    private boolean importarClasse(ManifestoColetaFii manifesto, Arquivo mensal, Arquivo trimestral) {
+        String ticker = manifesto.ticker();
+        int ano = manifesto.ano();
+        String cnpj = InformesFiiPapel.CLASSES.get(ticker);
+        InformeFiiCvm.LoteMensal lm = null;
+        InformeFiiCvm.LoteTrimestral lt = null;
+        boolean mensalLido = false;
+        try {
+            try {
+                lm = parser.lerMensalFundo(mensal.bytes(), ano, mensal.coleta(), cnpj);
+            } catch (InformeFiiCvm.ClasseAusente e) {
+                log.info("FII {} {}: classe ausente no mensal", ticker, ano);
+            }
+            mensalLido = true;
+            try {
+                lt = parser.lerTrimestralFundo(trimestral.bytes(), ano, trimestral.coleta(), cnpj);
+            } catch (InformeFiiCvm.ClasseAusente e) {
+                log.info("FII {} {}: classe ausente no trimestral", ticker, ano);
+            }
+        } catch (IOException | RuntimeException e) {
+            registrarFalha(manifesto.comLotes(lm, null, mensalLido, false), "FALHA_LEITURA", e);
+            return false;
+        }
+        var resultado = manifesto.comLotes(lm, lt, true, true);
+        if (lm == null && lt == null) {
+            banco.registrarColeta(resultado, "CLASSE_AUSENTE", null, null);
+            return true;
+        }
+        if (lm == null || lt == null) {
+            banco.registrarColeta(
+                    resultado, "PAR_INCOMPLETO", "Classe ausente no " + (lm == null ? "mensal" : "trimestral"), null);
+            return false;
+        }
+        try {
+            var carga = banco.gravarAno(ticker, ano, lm, lt, resultado);
+            log.info(
+                    "FII {} {}: {} novas versões mensais, {} trimestrais",
+                    ticker,
+                    ano,
+                    carga.mensais(),
+                    carga.trimestrais());
+            return true;
+        } catch (RuntimeException e) {
+            registrarFalha(resultado, "FALHA_GRAVACAO", e);
+            return false;
+        }
+    }
+
+    private void registrarFalha(ManifestoColetaFii.Resultado resultado, String estado, Exception erro) {
+        log.error(
+                "FII {} {} não aplicado: {}",
+                resultado.coleta().ticker(),
+                resultado.coleta().ano(),
+                erro.getMessage());
+        banco.registrarColeta(resultado, estado, erro.getMessage(), null);
     }
 
     private static final class FonteCvm implements Fonte {

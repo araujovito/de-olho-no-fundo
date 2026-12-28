@@ -97,6 +97,13 @@ class ImportarFiisPapelIT {
             assertThatThrownBy(() -> comando.run(argumentos))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("KNCR11 2026");
+            assertThat(banco.queryForList(
+                            """
+                            select resultado from manifesto_coleta_fii
+                            where ano=2026 and ticker='KNCR11' order by id
+                            """,
+                            String.class))
+                    .containsExactly("APLICADA", "APLICADA", "FALHA_GRAVACAO");
             assertThat(contarMeses(KNCR)).isEqualTo(1);
             assertThat(contarMeses(KNSC)).isEqualTo(2);
             assertThat(banco.queryForObject(
@@ -109,6 +116,7 @@ class ImportarFiisPapelIT {
                             InformeCvm.CNPJ))
                     .isEqualTo(ruraAntes);
         } finally {
+            banco.update("delete from manifesto_coleta_fii where ano=2026 and ticker in ('KNCR11', 'KNSC11')");
             // Somente as classes usadas neste banco descartável.
             for (String cnpj : List.of(KNCR, KNSC, InformeCvm.CNPJ)) {
                 banco.update("delete from ativo_trimestral_fii where cnpj_classe=?", cnpj);
@@ -194,10 +202,29 @@ class ImportarFiisPapelIT {
         String irim = InformesFiiPapel.CLASSES.get("IRIM11");
         var comando = new ImportarFiisPapel(parser, gravador);
         var argumentos = new DefaultApplicationArguments(
-                "--fiis-papel.ano=2021", "--fiis-papel.ticker=IRIM11", "--fiis-papel.dir=" + caminho);
+                "--fiis-papel.ano=2021", "--fiis-papel.ticker=IRIM11,KNUQ11", "--fiis-papel.dir=" + caminho);
         comando.run(argumentos);
         comando.run(argumentos);
 
+        assertThat(banco.queryForList(
+                        "select resultado from manifesto_coleta_fii where ano=2021 and ticker='KNUQ11' order by id",
+                        String.class))
+                .containsExactly("CLASSE_AUSENTE", "CLASSE_AUSENTE");
+        assertThat(contarMeses(InformesFiiPapel.CLASSES.get("KNUQ11"))).isZero();
+        assertThat(banco.queryForList(
+                        """
+                select (detalhe #>> '{inseridos,mensais}')::int
+                from manifesto_coleta_fii where ano=2021 and ticker='IRIM11' order by id
+                """,
+                        Integer.class))
+                .containsExactly(8, 0);
+        assertThat(banco.queryForObject(
+                        """
+                select jsonb_array_length(detalhe #> '{coberturaMensal,lacunas}')
+                from manifesto_coleta_fii where ano=2021 and ticker='IRIM11' order by id desc limit 1
+                """,
+                        Integer.class))
+                .isEqualTo(4);
         assertThat(contarMeses(irim)).isEqualTo(8);
         assertThat(banco.queryForObject(
                         "select count(*) from informe_trimestral_fii where cnpj_classe=?", Integer.class, irim))
