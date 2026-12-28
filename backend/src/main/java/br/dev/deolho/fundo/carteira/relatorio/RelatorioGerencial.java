@@ -1,5 +1,6 @@
 package br.dev.deolho.fundo.carteira.relatorio;
 
+import br.dev.deolho.fundo.carteira.CodigoDoTitulo;
 import br.dev.deolho.fundo.carteira.Verificacao;
 import br.dev.deolho.fundo.carteira.relatorio.PalavraPdf.Retangulo;
 import java.math.BigDecimal;
@@ -7,6 +8,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * A tabela de devedores de um Relatório Gerencial, como a gestora a publicou. Valores em R$ milhões, com uma
@@ -40,7 +42,45 @@ public record RelatorioGerencial(
             BigDecimal taxa,
             BigDecimal valorMilhoes,
             BigDecimal percentualPl,
-            Retangulo origem) {}
+            Retangulo origem,
+            String codigoInformado) {
+        public Linha(
+                int ordem,
+                Optional<String> devedor,
+                String setor,
+                String regiao,
+                String garantia,
+                Optional<String> tipo,
+                String tipoInformado,
+                String indexador,
+                BigDecimal taxa,
+                BigDecimal valorMilhoes,
+                BigDecimal percentualPl,
+                Retangulo origem) {
+            this(
+                    ordem,
+                    devedor,
+                    setor,
+                    regiao,
+                    garantia,
+                    tipo,
+                    tipoInformado,
+                    indexador,
+                    taxa,
+                    valorMilhoes,
+                    percentualPl,
+                    origem,
+                    "");
+        }
+
+        public Optional<String> codigoTitulo() {
+            return Optional.ofNullable(codigoInformado).filter(CodigoDoTitulo::valido);
+        }
+
+        public boolean codigoAgrupado() {
+            return codigoInformado != null && codigoInformado.matches("(?iu)Múltiplos[¹²³⁴⁵⁶⁷⁸⁹⁰]?");
+        }
+    }
 
     /**
      * R$ 1 trilhão em milhões. Nenhum Fiagro chega perto; um total desse tamanho quer dizer que a tabela foi impressa
@@ -73,6 +113,26 @@ public record RelatorioGerencial(
                 "linhas-completas",
                 linhasIncompletas.isEmpty(),
                 linhasIncompletas.isEmpty() ? "todas com R$ e %PL" : String.join(" | ", linhasIncompletas)));
+        if (perfil.equals(PerfilTabela.KINEA_CRI.nome())) {
+            boolean continua = true;
+            for (int i = 0; i < linhas.size(); i++) continua &= linhas.get(i).ordem() == i + 1;
+            v.add(Verificacao.bloqueante("ordem-continua", continua, "ordem impressa de 1 a " + linhas.size()));
+            for (var l : linhas) {
+                boolean titulo = Set.of("CRI", "CRA").contains(l.tipoInformado());
+                v.add(Verificacao.bloqueante("tipo-conhecido", l.tipo().isPresent(), "linha " + l.ordem()));
+                if (titulo) {
+                    v.add(Verificacao.bloqueante(
+                            "codigo-nas-linhas-de-titulo",
+                            l.codigoTitulo().isPresent() || l.codigoAgrupado(),
+                            "linha " + l.ordem() + ": " + l.codigoInformado()));
+                    if (l.codigoAgrupado())
+                        v.add(Verificacao.informativa(
+                                "codigo-agrupado",
+                                false,
+                                "linha " + l.ordem() + ": relatório não identifica os códigos individualmente"));
+                }
+            }
+        }
         var emMilhoes = totalMilhoes.abs().compareTo(TETO_EM_MILHOES) < 0
                 && linhas.stream().allMatch(l -> l.valorMilhoes().abs().compareTo(TETO_EM_MILHOES) < 0);
         v.add(Verificacao.bloqueante(

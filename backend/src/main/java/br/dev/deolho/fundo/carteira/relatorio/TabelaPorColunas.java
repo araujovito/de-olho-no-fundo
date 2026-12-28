@@ -151,6 +151,15 @@ final class TabelaPorColunas {
         Optional<String> tipo;
         if (perfil.colunas().stream().anyMatch(c -> c.campo() == Campo.TIPO)) {
             tipoInformado = texto.getOrDefault(Campo.TIPO, "");
+            if (perfil.ordemImpressa()) {
+                var partesTipo = tipoInformado.split("\\s+", 2);
+                if (partesTipo.length == 2 && partesTipo[0].matches("[0-9]{1,6}")) {
+                    ordem = Integer.parseInt(partesTipo[0]);
+                    tipoInformado = partesTipo[1];
+                } else {
+                    ordem = -1; // ausente ou ilegível, verificação bloqueante
+                }
+            }
             tipo = Optional.ofNullable(perfil.tipos().get(tipoInformado));
         } else {
             tipo = perfil.tiposPeloCodigo().stream()
@@ -159,9 +168,10 @@ final class TabelaPorColunas {
                     .findFirst();
             tipoInformado = tipo.orElse(codigo);
         }
-        var devedor = Optional.ofNullable(texto.get(Campo.DEVEDOR))
-                .filter(d ->
-                        !perfil.semDevedor().contains(d) && !perfil.semDevedor().contains(tipoInformado));
+        var devedor = perfil.semDevedor().contains(tipoInformado)
+                ? Optional.<String>empty()
+                : Optional.ofNullable(texto.get(Campo.DEVEDOR))
+                        .filter(d -> !perfil.semDevedor().contains(d));
         var indexador = valores.celula(Campo.INDEXADOR)
                 .map(i -> i.replaceAll("[\\s¹²³]", ""))
                 .orElse("");
@@ -185,7 +195,8 @@ final class TabelaPorColunas {
                 taxa,
                 numero(valores.celula(Campo.VALOR_MILHOES).orElseThrow()),
                 numero(valores.celula(Campo.PERCENTUAL_PL).orElseThrow()),
-                origem);
+                origem,
+                perfil.ordemImpressa() ? codigo : "");
     }
 
     /**
