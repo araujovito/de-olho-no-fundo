@@ -345,10 +345,64 @@ class CatalogoFiiPapelApiIT {
                 .andExpect(jsonPath("$.meses[3].declaradoNoRelatorio.fonteRelatorio.documentoId")
                         .value(1367646));
         mvc.perform(get(rota).param("de", "2026-06")).andExpect(status().isBadRequest());
-        mvc.perform(get("/api/v1/fundos/papel/KNCR11/dividendos"))
+        mvc.perform(get("/api/v1/fundos/papel/HCTR11/dividendos"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.meses").isEmpty());
         mvc.perform(get("/api/v1/fundos/papel/RURA11/dividendos")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void dividendosKineaPreservamResultadoPorCotaReservaENotaDaEmissao() throws Exception {
+        mvc.perform(get("/api/v1/fundos/papel/kncr11/dividendos")
+                        .param("de", "2025-09")
+                        .param("ate", "2026-09"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.baseResultado").value("RESULTADO_GERENCIAL_KINEA_POR_COTA"))
+                .andExpect(jsonPath("$.competenciasSemDados", contains("2025-09")))
+                .andExpect(jsonPath("$.meses", hasSize(12)))
+                .andExpect(jsonPath("$.meses[11].porCotaKinea.publicado.resultadoPublicadoPorCota")
+                        .value(1.12))
+                .andExpect(jsonPath("$.meses[11].porCotaKinea.publicado.reservaAcumuladaPublicadaPorCota")
+                        .value(0.37))
+                .andExpect(jsonPath("$.meses[11].porCotaKinea.diferencaPorCotaPublicada")
+                        .value(-0.01));
+        mvc.perform(get("/api/v1/fundos/papel/knsc11/dividendos")
+                        .param("de", "2026-09")
+                        .param("ate", "2026-09"))
+                .andExpect(jsonPath("$.meses[0].porCotaKinea.publicado.distribuicaoPublicadaPorCota")
+                        .value(0.08))
+                .andExpect(jsonPath("$.meses[0].porCotaKinea.coberturaPorCotaPublicada")
+                        .isEmpty())
+                .andExpect(jsonPath("$.meses[0].lacunas", hasItem("DISTRIBUICAO_COM_GRUPO_DE_COTISTAS_ESPECIFICO")));
+        mvc.perform(get("/api/v1/fundos/papel/knuq11/dividendos")
+                        .param("de", "2026-09")
+                        .param("ate", "2026-09"))
+                .andExpect(jsonPath("$.meses[0].porCotaKinea.publicado.distribuicaoPublicadaPorCota")
+                        .value(1.15))
+                .andExpect(jsonPath("$.meses[0].porCotaKinea.publicado.reservaAcumuladaPublicadaPorCota")
+                        .value(0.25))
+                .andExpect(jsonPath("$.meses[0].porCotaKinea.coberturaPorCotaPublicada")
+                        .isEmpty());
+    }
+
+    @Test
+    void comparacaoDividendosExigeMesBaseEPublicoCompativeis() throws Exception {
+        var rota = "/api/v1/fundos/papel/comparacao-dividendos";
+        mvc.perform(get(rota).param("competencia", "2026-08").param("tickers", "KNCR11,KNSC11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.situacao").value("COMPARAVEL"))
+                .andExpect(jsonPath("$.fundos[0].mes.competencia").value("2026-08"))
+                .andExpect(jsonPath("$.fundos[1].mes.competencia").value("2026-08"));
+        mvc.perform(get(rota).param("competencia", "2026-08").param("tickers", "KNCR11,MXRF11"))
+                .andExpect(jsonPath("$.situacao").value("BASES_INCOMPATIVEIS"))
+                .andExpect(jsonPath("$.baseComum").isEmpty());
+        mvc.perform(get(rota).param("competencia", "2026-09").param("tickers", "KNCR11,KNSC11"))
+                .andExpect(jsonPath("$.situacao").value("DADOS_INSUFICIENTES"));
+        mvc.perform(get(rota).param("competencia", "2026-08").param("tickers", "KNCR11,HCTR11"))
+                .andExpect(jsonPath("$.situacao").value("DADOS_INSUFICIENTES"))
+                .andExpect(jsonPath("$.fundos[1].mes").isEmpty());
+        mvc.perform(get(rota).param("competencia", "2026-08").param("tickers", "KNCR11,KNCR11"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

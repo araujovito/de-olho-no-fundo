@@ -44,7 +44,7 @@ e os campos monetários indicam reais ou reais por cota no nome.
 Sem parâmetros, o recorte padrão é junho a setembro de 2026. É possível pedir
 outro intervalo de até 36 meses, com as duas datas. Cada competência sem
 fonte validada entra em `competenciasSemDados`. O catálogo inteiro responde
-a esta rota, mas só MXRF11 tem dados neste recorte. Ticker fora do catálogo
+a esta rota. O recorte financeiro do MXRF11 e o recorte por cota da Kinea têm bases diferentes. Ticker fora do catálogo
 retorna 404 e intervalo inválido retorna 400. O contrato Fiagro do RURA11 é
 independente.
 
@@ -108,3 +108,48 @@ contém `dataReferencia`, `versao`, `situacao`, `valores` e `fonte`.
 `valores` e `fonte` são nulos em `SEM_INFORME` ou
 `SEM_RESULTADO_NA_VERSAO_VIGENTE`. Uma retificação sem o CSV correspondente
 não reaproveita valores de uma versão anterior na resposta.
+
+## Resultado e distribuição por cota da Kinea
+
+Os relatórios de setembro de 2026 de [KNCR11](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345792#page=5),
+[KNSC11](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345803#page=4)
+e [KNUQ11](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345808#page=5)
+contêm 12 competências, de outubro de 2025 a setembro de 2026. A série adota
+uma única edição de cada fundo para toda a janela. Edições anteriores podem
+conter valores diferentes para um mesmo mês. Exemplo disso é o resultado
+unitário de junho de KNCR11, que aparece como R$ 1,16 na edição de junho e
+R$ 1,18 na edição de setembro.
+
+Para esses fundos, `baseResultado` é `RESULTADO_GERENCIAL_KINEA_POR_COTA`.
+A forma mensal expõe a competência no próprio item, com `porCotaKinea`
+preenchido e os campos gerenciais específicos do MXRF11 nulos. Nessa forma
+são retornados o resultado publicado por cota, a distribuição publicada por
+cota, a fonte da tabela e a reserva acumulada por cota quando publicada na
+edição para o mês. Cobertura gerencial por cota é a razão entre resultado e
+distribuição da tabela na mesma competência. A diferença por cota subtrai
+os dois valores publicados.
+
+Em setembro, as notas de KNSC11 e KNUQ11 informam valores diferentes
+conforme o grupo de cotistas. Preservamos o valor impresso e o indicador
+`distribuicaoRestritaAoGrupoDaNota`. A cobertura e a diferença ficam nulas
+nesses dois casos. A parcela de reserva publicada pela gestora fica identificada
+por cota. Ela não é apresentada como saldo bancário nem como fluxo de caixa.
+
+Os hashes e páginas estão no [arquivo de fatos e fontes Kinea](../backend/src/main/resources/dividendos/kinea-2026-set.json).
+Para reproduzir, guarde os três PDFs no mesmo diretório, execute
+`python3 scripts/extrair_dividendos_kinea.py --relatorios /caminho/dos/pdfs`
+e compare a saída com o arquivo versionado.
+
+## Comparação mensal alinhada
+
+`GET /api/v1/fundos/papel/comparacao-dividendos?competencia=2026-08&tickers=KNCR11,KNSC11`
+
+A resposta contém `competencia`, `situacao`, `baseComum` e `fundos`.
+Cada fundo guarda o respectivo mês e fonte no mesmo contrato da ficha.
+A ordenação segue a seleção do cliente. `COMPARAVEL` exige a mesma base de
+resultado e uma cobertura calculável para todos os fundos. Se as fontes
+tiverem bases distintas, a situação é `BASES_INCOMPATIVEIS` e a base comum
+fica nula. Ausência de dados, nota de grupo de cotistas ou base de distribuição
+divergente resulta em `DADOS_INSUFICIENTES`. Os fatos individuais continuam
+disponíveis para explicar a recusa. O cliente só deve ordenar coberturas
+como comparação quando a situação for `COMPARAVEL`.

@@ -2,6 +2,8 @@ package br.dev.deolho.fundo;
 
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +20,24 @@ class DividendosFiiPapelController {
     DividendosFiiPapelController(DividendosFiiPapel dividendos, ResultadosTrimestraisFii trimestrais) {
         this.dividendos = dividendos;
         this.trimestrais = trimestrais;
+    }
+
+    @GetMapping("/api/v1/fundos/papel/comparacao-dividendos")
+    DividendosFiiPapel.Comparacao comparar(@RequestParam String tickers, @RequestParam String competencia) {
+        var selecao = Arrays.stream(tickers.split(",", -1))
+                .map(ticker -> ticker.strip().toUpperCase(Locale.ROOT))
+                .toList();
+        if (selecao.size() < 2
+                || selecao.size() > InformesFiiPapel.CLASSES.size()
+                || new HashSet<>(selecao).size() != selecao.size()
+                || !InformesFiiPapel.CLASSES.keySet().containsAll(selecao))
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Selecione dois ou mais tickers distintos do catálogo");
+        try {
+            return dividendos.comparar(selecao, YearMonth.parse(competencia));
+        } catch (DateTimeParseException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Competência deve ter formato AAAA-MM", e);
+        }
     }
 
     @GetMapping("/api/v1/fundos/papel/{ticker}/dividendos/trimestral")

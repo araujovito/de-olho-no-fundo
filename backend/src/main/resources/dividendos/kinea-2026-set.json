@@ -1,0 +1,290 @@
+{
+  "KNCR11": {
+    "fonte": {
+      "documentoId": 1345792,
+      "versao": 1,
+      "dataEntrega": "2026-10-09",
+      "sha256": "111a8eb1bab3062608732b77ed73bc8dd7fbded6d156f87c5a1f70a25cf3f4ea",
+      "pagina": 5,
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345792#page=5"
+    },
+    "meses": [
+      {
+        "competencia": "2025-10",
+        "resultadoPublicadoPorCota": "1.23",
+        "distribuicaoPublicadaPorCota": "1.33",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2025-11",
+        "resultadoPublicadoPorCota": "1.10",
+        "distribuicaoPublicadaPorCota": "1.11",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2025-12",
+        "resultadoPublicadoPorCota": "1.34",
+        "distribuicaoPublicadaPorCota": "1.30",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-01",
+        "resultadoPublicadoPorCota": "1.17",
+        "distribuicaoPublicadaPorCota": "1.20",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-02",
+        "resultadoPublicadoPorCota": "0.96",
+        "distribuicaoPublicadaPorCota": "1.00",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-03",
+        "resultadoPublicadoPorCota": "1.24",
+        "distribuicaoPublicadaPorCota": "1.15",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-04",
+        "resultadoPublicadoPorCota": "1.13",
+        "distribuicaoPublicadaPorCota": "1.10",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-05",
+        "resultadoPublicadoPorCota": "1.11",
+        "distribuicaoPublicadaPorCota": "1.10",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-06",
+        "resultadoPublicadoPorCota": "1.18",
+        "distribuicaoPublicadaPorCota": "1.10",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-07",
+        "resultadoPublicadoPorCota": "1.25",
+        "distribuicaoPublicadaPorCota": "1.25",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-08",
+        "resultadoPublicadoPorCota": "1.19",
+        "distribuicaoPublicadaPorCota": "1.15",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-09",
+        "resultadoPublicadoPorCota": "1.12",
+        "distribuicaoPublicadaPorCota": "1.13",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": "0.37"
+      }
+    ]
+  },
+  "KNSC11": {
+    "fonte": {
+      "documentoId": 1345803,
+      "versao": 1,
+      "dataEntrega": "2026-10-09",
+      "sha256": "615a64551991cf578726f0bec3cde5cb4bac3f14fee56a91516c6996fd062158",
+      "pagina": 4,
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345803#page=4"
+    },
+    "meses": [
+      {
+        "competencia": "2025-10",
+        "resultadoPublicadoPorCota": "0.09",
+        "distribuicaoPublicadaPorCota": "0.09",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2025-11",
+        "resultadoPublicadoPorCota": "0.08",
+        "distribuicaoPublicadaPorCota": "0.09",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2025-12",
+        "resultadoPublicadoPorCota": "0.09",
+        "distribuicaoPublicadaPorCota": "0.09",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-01",
+        "resultadoPublicadoPorCota": "0.04",
+        "distribuicaoPublicadaPorCota": "0.09",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-02",
+        "resultadoPublicadoPorCota": "0.08",
+        "distribuicaoPublicadaPorCota": "0.08",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-03",
+        "resultadoPublicadoPorCota": "0.11",
+        "distribuicaoPublicadaPorCota": "0.11",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-04",
+        "resultadoPublicadoPorCota": "0.10",
+        "distribuicaoPublicadaPorCota": "0.10",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-05",
+        "resultadoPublicadoPorCota": "0.10",
+        "distribuicaoPublicadaPorCota": "0.10",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-06",
+        "resultadoPublicadoPorCota": "0.11",
+        "distribuicaoPublicadaPorCota": "0.10",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-07",
+        "resultadoPublicadoPorCota": "0.10",
+        "distribuicaoPublicadaPorCota": "0.11",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-08",
+        "resultadoPublicadoPorCota": "0.07",
+        "distribuicaoPublicadaPorCota": "0.09",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-09",
+        "resultadoPublicadoPorCota": "0.06",
+        "distribuicaoPublicadaPorCota": "0.08",
+        "distribuicaoRestritaAoGrupoDaNota": true,
+        "reservaAcumuladaPublicadaPorCota": "0.04"
+      }
+    ]
+  },
+  "KNUQ11": {
+    "fonte": {
+      "documentoId": 1345808,
+      "versao": 1,
+      "dataEntrega": "2026-10-09",
+      "sha256": "d7a866d255e85209e42bfe5ba43c1ec8c5e0e6485ceec38633b12570d91ee4eb",
+      "pagina": 5,
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345808#page=5"
+    },
+    "meses": [
+      {
+        "competencia": "2025-10",
+        "resultadoPublicadoPorCota": "1.47",
+        "distribuicaoPublicadaPorCota": "1.25",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2025-11",
+        "resultadoPublicadoPorCota": "1.23",
+        "distribuicaoPublicadaPorCota": "1.15",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2025-12",
+        "resultadoPublicadoPorCota": "0.85",
+        "distribuicaoPublicadaPorCota": "1.35",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-01",
+        "resultadoPublicadoPorCota": "1.35",
+        "distribuicaoPublicadaPorCota": "1.30",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-02",
+        "resultadoPublicadoPorCota": "1.15",
+        "distribuicaoPublicadaPorCota": "1.10",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-03",
+        "resultadoPublicadoPorCota": "1.44",
+        "distribuicaoPublicadaPorCota": "1.20",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-04",
+        "resultadoPublicadoPorCota": "1.21",
+        "distribuicaoPublicadaPorCota": "1.15",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-05",
+        "resultadoPublicadoPorCota": "1.27",
+        "distribuicaoPublicadaPorCota": "1.17",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-06",
+        "resultadoPublicadoPorCota": "1.29",
+        "distribuicaoPublicadaPorCota": "1.15",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-07",
+        "resultadoPublicadoPorCota": "1.00",
+        "distribuicaoPublicadaPorCota": "1.30",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-08",
+        "resultadoPublicadoPorCota": "1.04",
+        "distribuicaoPublicadaPorCota": "1.20",
+        "distribuicaoRestritaAoGrupoDaNota": false,
+        "reservaAcumuladaPublicadaPorCota": null
+      },
+      {
+        "competencia": "2026-09",
+        "resultadoPublicadoPorCota": "0.88",
+        "distribuicaoPublicadaPorCota": "1.15",
+        "distribuicaoRestritaAoGrupoDaNota": true,
+        "reservaAcumuladaPublicadaPorCota": "0.25"
+      }
+    ]
+  }
+}
