@@ -1,0 +1,315 @@
+package br.dev.deolho.fundo;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.containers.PostgreSQLContainer;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class CatalogoFiiPapelApiIT {
+    private static PostgreSQLContainer<?> postgres;
+    private static final String API = "/api/fundos/papel";
+    private static final String KNCR = "16706958000132";
+    private static final String KNSC = "35864448000138";
+    private static final String MXRF = "97521225000125";
+    private static final String SEM_MENSAL = "SEM_INFORME_MENSAL_IMPORTADO";
+    private static final String SEM_TRIMESTRAL = "SEM_INFORME_TRIMESTRAL_IMPORTADO";
+    private static final String HASH = "ab".repeat(32);
+    private static final Instant COLETA = Instant.parse("2026-12-27T12:30:00Z");
+
+    @DynamicPropertySource
+    static void configurarBanco(DynamicPropertyRegistry propriedades) {
+        // CI: Testcontainers. Para a máquina sem Docker, só aceita um banco descartável local com nome exclusivo.
+        String local = System.getenv("FUNDO_PG_TEST_API_URL");
+        if (local != null) {
+            if (!local.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/carteira_api_teste")) {
+                throw new IllegalArgumentException("FUNDO_PG_TEST_API_URL deve apontar para carteira_api_teste local");
+            }
+            propriedades.add("spring.datasource.url", () -> local);
+            propriedades.add("spring.datasource.username", () -> "testador");
+            propriedades.add("spring.datasource.password", () -> "");
+        } else {
+            postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+            postgres.start();
+            propriedades.add("spring.datasource.url", postgres::getJdbcUrl);
+            propriedades.add("spring.datasource.username", postgres::getUsername);
+            propriedades.add("spring.datasource.password", postgres::getPassword);
+        }
+    }
+
+    @AfterAll
+    static void pararBanco() {
+        if (postgres != null) postgres.stop();
+    }
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate banco;
+
+    @Autowired
+    InformesFiiPapel gravador;
+
+    @Autowired
+    SerieLonga rura;
+
+    @Autowired
+    InformeFiiCvm parser;
+
+    @Test
+    void catalogoIncluiOsTresPilotosMesmoSemImportacao() throws Exception {
+        mvc.perform(get(API))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].ticker", contains("KNCR11", "KNSC11", "MXRF11")))
+                .andExpect(jsonPath("$[*].cnpjClasse", contains(KNCR, KNSC, MXRF)))
+                .andExpect(jsonPath("$[0].mensal").value(nullValue()))
+                .andExpect(jsonPath("$[0].trimestral").value(nullValue()))
+                .andExpect(jsonPath("$[0].nome").value(nullValue()))
+                .andExpect(jsonPath("$[0].lacunas", contains(SEM_MENSAL, SEM_TRIMESTRAL)));
+        mvc.perform(get(API + "/kncr11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticker").value("KNCR11"))
+                .andExpect(jsonPath("$.ativos", hasSize(0)))
+                .andExpect(jsonPath("$.lacunas", contains(SEM_MENSAL, SEM_TRIMESTRAL)));
+        assertThat(banco.queryForObject("select count(*) from fundo", Integer.class))
+                .isZero();
+    }
+
+    @Test
+    void whitelistNaoAceitaRuraNemCnpjENaoExponhaEscrita() throws Exception {
+        for (String ticker : List.of("RURA11", "BBDC4", KNCR, "KNCR110", "KNIP11")) {
+            mvc.perform(get(API + "/" + ticker)).andExpect(status().isNotFound());
+        }
+        mvc.perform(post(API + "/KNCR11")).andExpect(status().isMethodNotAllowed());
+        mvc.perform(put(API + "/KNCR11")).andExpect(status().isMethodNotAllowed());
+        mvc.perform(delete(API + "/KNCR11")).andExpect(status().isMethodNotAllowed());
+        assertThat(banco.queryForObject("select count(*) from fundo", Integer.class))
+                .isZero();
+    }
+
+    @Test
+    void escolheDataEVersaoSeparadamenteEFiltraAChaveCompletaDaCarteira() throws Exception {
+        gravarMensal(
+                "KNCR11",
+                KNCR,
+                mes("2026-10-01", 99, "Nome antigo", "1000.00", "10", 99, 100),
+                mes("2026-11-01", 1, "Nome primeira versão", "2000.00", "20", 100, 100),
+                mes("2026-11-01", 2, "Nome vigente mensal", "3000.00", "30", 101, 100));
+        gravarTrimestral(
+                "KNCR11",
+                KNCR,
+                trimestre("2026-06-30", 9, "Nome trimestre antigo", ativo(1, "CRI", "TXN", "99", 2)),
+                trimestre("2026-09-30", 1, "Nome primeira versão", ativo(1, "CRI", "RN", "88", 4)),
+                trimestre(
+                        "2026-09-30",
+                        2,
+                        "Nome vigente trimestral",
+                        ativo(1, "CRI", "Securitizadora teste 26K1000123", "50", 41),
+                        ativo(2, "Título Público", null, "17.5", 42)));
+        gravarMensal("KNSC11", KNSC, mes("2026-11-01", 2, "Outro fundo", "9000.00", "9", 1000, 1000));
+        gravarTrimestral(
+                "MXRF11",
+                MXRF,
+                trimestre("2026-09-30", 2, "Outro trimestre", ativo(1, "CRI", "Outro emissor", "999", 99)));
+        // O acervo histórico do Fiagro não entra nem no catálogo nem nas fichas, mesmo se já estiver importado.
+        rura.gravarMensal(parser.lerMensal(SerieFiiAmostra.mensal(), 2025, COLETA));
+        rura.gravarTrimestral(parser.lerTrimestral(SerieFiiAmostra.trimestral(), 2025, COLETA));
+
+        mvc.perform(get(API))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].ticker", contains("KNCR11", "KNSC11", "MXRF11")))
+                .andExpect(jsonPath("$[0].nome").value("Nome vigente mensal"))
+                .andExpect(jsonPath("$[0].mensal.competencia").value("2026-11-01"))
+                .andExpect(jsonPath("$[0].mensal.versao").value(2))
+                .andExpect(jsonPath("$[0].mensal.patrimonioLiquido").value(3000.0))
+                .andExpect(jsonPath("$[0].trimestral.dataReferencia").value("2026-09-30"))
+                .andExpect(jsonPath("$[0].trimestral.versao").value(2))
+                .andExpect(jsonPath("$[0].lacunas", hasSize(0)))
+                .andExpect(jsonPath("$[0].ativos").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$[1].mensal.patrimonioLiquido").value(9000.0))
+                .andExpect(jsonPath("$[1].trimestral").value(nullValue()))
+                .andExpect(jsonPath("$[1].lacunas", contains(SEM_TRIMESTRAL)))
+                .andExpect(jsonPath("$[2].mensal").value(nullValue()))
+                .andExpect(jsonPath("$[2].trimestral.valorTotal").value(999.0))
+                .andExpect(jsonPath("$[2].lacunas", contains(SEM_MENSAL)));
+
+        mvc.perform(get(API + "/KNCR11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mensal.competencia").value("2026-11-01"))
+                .andExpect(jsonPath("$.mensal.versao").value(2))
+                .andExpect(jsonPath("$.mensal.dataEntrega").value("2026-11-11"))
+                .andExpect(jsonPath("$.mensal.nomeInformado").value("Nome vigente mensal"))
+                .andExpect(jsonPath("$.mensal.numeroCotistas").value(101))
+                .andExpect(jsonPath("$.mensal.isinInformado").value(nullValue()))
+                .andExpect(jsonPath("$.mensal.valorAtivo").value(nullValue()))
+                .andExpect(jsonPath("$.mensal.dataInformacaoCotistas").value(nullValue()))
+                .andExpect(jsonPath("$.mensal.cotaCoerente").value(true))
+                .andExpect(jsonPath("$.mensal.fonteUrl")
+                        .value(InformeFiiCvm.fonteMensal(2026).toString()))
+                .andExpect(jsonPath("$.mensal.arquivosCsv").value("geral.csv + complemento.csv"))
+                .andExpect(jsonPath("$.mensal.arquivoSha256").value(HASH))
+                .andExpect(jsonPath("$.mensal.coletadoEm", startsWith("2026-12-27T12:30")))
+                .andExpect(jsonPath("$.trimestral.dataReferencia").value("2026-09-30"))
+                .andExpect(jsonPath("$.trimestral.dataEntrega").value("2026-10-10"))
+                .andExpect(jsonPath("$.trimestral.versao").value(2))
+                .andExpect(jsonPath("$.trimestral.nomeInformado").value("Nome vigente trimestral"))
+                .andExpect(jsonPath("$.trimestral.posicoes").value(2))
+                .andExpect(jsonPath("$.trimestral.valorTotal").value(67.5))
+                .andExpect(jsonPath("$.trimestral.fonteUrl")
+                        .value(InformeFiiCvm.fonteTrimestral(2026).toString()))
+                .andExpect(jsonPath("$.trimestral.arquivosCsv").value("geral.csv + ativo.csv"))
+                .andExpect(jsonPath("$.trimestral.arquivoSha256").value(HASH))
+                .andExpect(jsonPath("$.trimestral.conteudoSha256", matchesPattern("[a-f0-9]{64}")))
+                .andExpect(jsonPath("$.ativos[*].ordem", contains(1, 2)))
+                .andExpect(jsonPath("$.ativos[0].valor").value(50.0))
+                .andExpect(jsonPath("$.ativos[0].codigoTitulo").value("26K1000123"))
+                .andExpect(jsonPath("$.ativos[0].registroCsv").value(41))
+                .andExpect(jsonPath("$.ativos[1].valor").value(17.5))
+                .andExpect(jsonPath("$.ativos[1].codigoTitulo").value(nullValue()))
+                .andExpect(jsonPath("$.ativos[1].registroCsv").value(42))
+                .andExpect(jsonPath("$.ativos[1].emissor").value(nullValue()))
+                .andExpect(jsonPath("$.ativos[1].quantidade").value(nullValue()));
+        mvc.perform(get(API + "/KNSC11")).andExpect(status().isOk()).andExpect(jsonPath("$.ativos", hasSize(0)));
+        mvc.perform(get(API + "/MXRF11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Outro trimestre"))
+                .andExpect(jsonPath("$.ativos", hasSize(1)))
+                .andExpect(jsonPath("$.ativos[0].emissor").value("Outro emissor"));
+    }
+
+    @Test
+    void trimestreEntregueSemLinhasNaoSignificaCarteiraVazia() throws Exception {
+        gravarTrimestral("KNSC11", KNSC, trimestre("2026-09-30", 1, "Teste sem posições"));
+        mvc.perform(get(API + "/KNSC11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.trimestral.dataReferencia").value("2026-09-30"))
+                .andExpect(jsonPath("$.trimestral.posicoes").value(0))
+                .andExpect(jsonPath("$.lacunas", contains(SEM_MENSAL, "INFORME_TRIMESTRAL_SEM_POSICOES")))
+                .andExpect(jsonPath("$.ativos", hasSize(0)));
+    }
+
+    @Test
+    void zipOficialDosTresPilotosSeDisponivel() throws Exception {
+        String caminho = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
+        assumeTrue(caminho != null && !caminho.isBlank(), "ZIPs oficiais locais opcionais");
+        byte[] mensal = Files.readAllBytes(Path.of(caminho, "inf_mensal_fii_2026.zip"));
+        byte[] trimestral = Files.readAllBytes(Path.of(caminho, "inf_trimestral_fii_2026.zip"));
+        for (var piloto : InformesFiiPapel.CLASSES.entrySet()) {
+            var ticker = piloto.getKey();
+            var cnpj = piloto.getValue();
+            var lm = parser.lerMensalFundo(mensal, 2026, COLETA, cnpj);
+            var lt = parser.lerTrimestralFundo(trimestral, 2026, COLETA, cnpj);
+            gravador.gravarMensal(ticker, lm);
+            gravador.gravarTrimestral(ticker, lt);
+            var mes = lm.meses().stream()
+                    .max(java.util.Comparator.comparing(InformeFiiCvm.MesFii::competencia)
+                            .thenComparingInt(InformeFiiCvm.MesFii::versao))
+                    .orElseThrow();
+            var trimestre = lt.trimestres().stream()
+                    .max(java.util.Comparator.comparing(InformeFiiCvm.TrimestreFii::dataReferencia)
+                            .thenComparingInt(InformeFiiCvm.TrimestreFii::versao))
+                    .orElseThrow();
+            mvc.perform(get(API + "/" + ticker))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.cnpjClasse").value(cnpj))
+                    .andExpect(jsonPath("$.mensal.competencia")
+                            .value(mes.competencia().toString()))
+                    .andExpect(jsonPath("$.mensal.versao").value(mes.versao()))
+                    .andExpect(jsonPath("$.mensal.numeroCotistas").value(mes.cotistas()))
+                    .andExpect(jsonPath("$.mensal.arquivoSha256").value(lm.sha256()))
+                    .andExpect(jsonPath("$.trimestral.dataReferencia")
+                            .value(trimestre.dataReferencia().toString()))
+                    .andExpect(jsonPath("$.trimestral.versao").value(trimestre.versao()))
+                    .andExpect(jsonPath("$.trimestral.arquivoSha256").value(lt.sha256()))
+                    .andExpect(jsonPath("$.ativos", hasSize(trimestre.ativos().size())))
+                    .andExpect(jsonPath("$.ativos[0].registroCsv")
+                            .value(trimestre.ativos().getFirst().registroCsv()));
+        }
+    }
+
+    private void gravarMensal(String ticker, String cnpj, InformeFiiCvm.MesFii... meses) {
+        gravador.gravarMensal(
+                ticker,
+                new InformeFiiCvm.LoteMensal(
+                        cnpj,
+                        List.of(meses),
+                        InformeFiiCvm.fonteMensal(2026),
+                        List.of("geral.csv", "complemento.csv"),
+                        HASH,
+                        COLETA));
+    }
+
+    private void gravarTrimestral(String ticker, String cnpj, InformeFiiCvm.TrimestreFii... trimestres) {
+        gravador.gravarTrimestral(
+                ticker,
+                new InformeFiiCvm.LoteTrimestral(
+                        cnpj,
+                        List.of(trimestres),
+                        InformeFiiCvm.fonteTrimestral(2026),
+                        List.of("geral.csv", "ativo.csv"),
+                        HASH,
+                        COLETA));
+    }
+
+    private static InformeFiiCvm.MesFii mes(
+            String referencia, int versao, String nome, String pl, String cota, int cotistas, long cotas) {
+        LocalDate data = LocalDate.parse(referencia);
+        return new InformeFiiCvm.MesFii(
+                data,
+                versao,
+                data.plusDays(10),
+                nome,
+                null,
+                new BigDecimal(pl),
+                new BigDecimal(cota),
+                cotistas,
+                cotas,
+                null,
+                null);
+    }
+
+    private static InformeFiiCvm.TrimestreFii trimestre(
+            String referencia, int versao, String nome, InformeFiiCvm.AtivoFii... ativos) {
+        LocalDate data = LocalDate.parse(referencia);
+        return new InformeFiiCvm.TrimestreFii(data, versao, data.plusDays(10), nome, List.of(ativos));
+    }
+
+    private static InformeFiiCvm.AtivoFii ativo(int ordem, String tipo, String emissor, String valor, int registroCsv) {
+        return new InformeFiiCvm.AtivoFii(
+                ordem,
+                tipo,
+                emissor,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                new BigDecimal(valor),
+                registroCsv);
+    }
+}
