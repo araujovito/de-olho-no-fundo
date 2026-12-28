@@ -59,7 +59,8 @@ function Patrimonio({ exibidos }) {
   const titulo = 'Patrimônio líquido dos fundos da lista';
   const fonte = <p className="linha-fonte">Fonte: informe mensal de cada fundo, no Portal de Dados Abertos da CVM.
     O arquivo, a versão e a data de coleta ficam na ficha do fundo.</p>;
-  return <Caderno id="patrimonio" titulo="Tamanho dos fundos" lado={<span className="data-base">{meses.iguais ? 'mesmo mês em todos' : 'meses diferentes'}</span>}>
+  return <Caderno id="patrimonio" titulo="Tamanho dos fundos" lado={<span className="data-base">{meses.iguais ? 'mesmo mês em todos'
+    : meses.datas.length > 1 ? 'meses diferentes' : meses.datas.length === 1 ? 'mesmo mês; ' + meses.ausentes + ' sem informe' : 'sem informe mensal'}</span>}>
     <p>Patrimônio líquido declarado no informe mensal, na ordem da lista acima. O comprimento da barra é o valor em reais.</p>
     {linhas.some(l => l.patrimonioLiquido !== null)
       ? <PatrimonioDosFundos fundos={linhas} titulo={titulo} mostrarTitulo={false} fonte={fonte} />

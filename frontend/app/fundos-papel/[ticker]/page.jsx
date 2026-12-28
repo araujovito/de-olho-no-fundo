@@ -59,9 +59,13 @@ function Identificacao({ ativo }) {
   return i.semCodigo ? <span className="sem-codigo">{i.texto}</span> : <strong className={i.codigo ? 'mono-dado' : undefined}>{i.texto}</strong>;
 }
 
+const milhoesSemUnidade = v => (Number.isFinite(v) ? numeroFixo(v / 1e6, 2) : <NaoDivulgado />);
+
 function Barra({ fracao, hachurada }) {
+  // fração não calculada não desenha trilho: barra vazia se leria como zero
+  if (!Number.isFinite(fracao)) return null;
   return <span className="barra" aria-hidden="true"><span className={hachurada ? 'hachurada' : undefined}
-    style={{ width: Math.max(0, Math.min(100, (fracao ?? 0) * 100)).toFixed(2) + '%' }} /></span>;
+    style={{ width: Math.max(0, Math.min(100, fracao * 100)).toFixed(2) + '%' }} /></span>;
 }
 
 export default async function Ficha({ params, searchParams }) {
@@ -161,8 +165,8 @@ export default async function Ficha({ params, searchParams }) {
             <Pontilhada itens={[
               { rotulo: 'Posições declaradas', valor: inteiro(t.posicoes) },
               { rotulo: 'Soma das posições', valor: milhoes(t.valorTotal) },
-              { rotulo: 'CRI/CRA declarados', valor: milhoes(r.valorCredito), nota: plural(r.credito, 'posição', 'posições') },
-              { rotulo: 'CRI/CRA sem código reconhecido', valor: milhoes(r.valorSemCodigo), nota: plural(r.semCodigo, 'posição', 'posições') },
+              { rotulo: 'CRI/CRA declarados', valor: milhoes(r.valorCredito), nota: plural(r.credito, 'posição', 'posições'), calculo: true },
+              { rotulo: 'CRI/CRA sem código reconhecido', valor: milhoes(r.valorSemCodigo), nota: plural(r.semCodigo, 'posição', 'posições'), calculo: true },
             ]} />
             <p className="nota-rodape">Código ausente não quer dizer título sem código: ele só não foi reconhecido na linha importada.
               Os títulos identificados ainda dependem de conciliação, a ligação de cada linha ao documento de origem.</p>
@@ -179,7 +183,8 @@ export default async function Ficha({ params, searchParams }) {
                 <td className="numero">{numeroFixo(g.valor / 1e6, 2)}</td>
                 <td className="numero">{percentual(g.fracao) ?? <NaoDivulgado>não calculado</NaoDivulgado>}</td></tr>)}</tbody>
               <tfoot><tr><td></td><th scope="row">Soma das posições</th><td className="numero">{inteiro(ativos.length)}</td>
-                <td className="numero">{numeroFixo(t.valorTotal / 1e6, 2)}</td><td className="numero">100,0%</td></tr></tfoot>
+                <td className="numero">{milhoesSemUnidade(t.valorTotal)}</td>
+                <td className="numero">{t.valorTotal > 0 ? '100,0%' : <NaoDivulgado>não calculado</NaoDivulgado>}</td></tr></tfoot>
             </TabelaDados>
             <p className="nota-rodape">As letras da barra são as da tabela. O tipo é o texto que o fundo declarou em cada linha.</p>
           </div>
@@ -227,8 +232,8 @@ export default async function Ficha({ params, searchParams }) {
           <div>
             <h3>Com e sem data</h3>
             <Pontilhada itens={[
-              { rotulo: 'Com data declarada', valor: milhoes(vencimentos.comData.valor), nota: plural(vencimentos.comData.posicoes, 'posição', 'posições') },
-              { rotulo: 'Sem data declarada', valor: milhoes(vencimentos.semData.valor),
+              { rotulo: 'Com data declarada', valor: milhoes(vencimentos.comData.valor), nota: plural(vencimentos.comData.posicoes, 'posição', 'posições'), calculo: true },
+              { rotulo: 'Sem data declarada', calculo: true, valor: milhoes(vencimentos.semData.valor),
                 nota: plural(vencimentos.semData.posicoes, 'posição', 'posições') + (percentual(vencimentos.semData.fracao) ? ' · ' + percentual(vencimentos.semData.fracao) + ' da soma' : '') },
             ]} />
             <Barra fracao={vencimentos.semData.fracao} hachurada />

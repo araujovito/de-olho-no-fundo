@@ -49,7 +49,7 @@ function Tabela({ grupo, fundos, aviso }) {
         {linhas.map(l => <tr key={l.chave}>
           <th scope="row" className="fixa">{l.rotulo}{l.nota && <small>{l.nota}</small>}{l.calculo && <small>cálculo do site</small>}</th>
           {l.celulas.map(c => c.estado === 'valor'
-            ? <td key={c.ticker} className={fora(c.ticker) ? 'numero outra-comp' : 'numero'}>{c.texto}
+            ? <td key={c.ticker} className={fora(c.ticker) ? 'numero outra-comp' : 'numero'}>{c.texto}{c.motivo && <small>{c.motivo}</small>}
               {fora(c.ticker) && <small>de {aviso.datas[c.ticker]}<span className="so-leitor">, outra competência</span></small>}</td>
             : <td key={c.ticker} className={fora(c.ticker) ? 'numero outra-comp' : 'numero'}><NaoDivulgado>{c.texto}</NaoDivulgado>{c.motivo && <small>{c.motivo}</small>}</td>)}
         </tr>)}

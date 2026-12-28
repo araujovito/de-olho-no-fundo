@@ -96,7 +96,8 @@ export function filtrarFundosPapel(itens, busca) {
 }
 
 export function tipoCredito(tipo) {
-  return ['CRI/CRA', 'CRI', 'CRA'].includes(tipo);
+  // sem diferenciar maiúsculas, como o backend faz no radar (upper(tipo)): as duas contas da ficha têm de bater
+  return typeof tipo === 'string' && ['CRI/CRA', 'CRI', 'CRA'].includes(tipo.trim().toUpperCase());
 }
 export function resumoPosicoes(ativos) {
   const credito = ativos.filter(a => tipoCredito(a.tipo));

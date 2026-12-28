@@ -83,7 +83,9 @@ export function faixasDeConcentracao(concentracao) {
   return (concentracao?.faixas ?? []).map(f => {
     const aplica = finito(f.valor) && finito(f.fracao);
     return { n: f.n, rotulo: rotuloDaFaixa(f.n), valor: aplica ? f.valor : null, fracao: aplica ? f.fracao : null, aplica,
-      motivo: aplica ? null : 'não se aplica (carteira com ' + posicoes + (posicoes === 1 ? ' posição)' : ' posições)') };
+      // faixa maior que a carteira não se aplica; faixa que cabe mas ficou sem número é conta sem base (soma não positiva)
+      motivo: aplica ? null : posicoes < f.n ? 'não se aplica (carteira com ' + posicoes + (posicoes === 1 ? ' posição)' : ' posições)')
+        : 'não calculado (a soma das posições não é positiva)' };
   });
 }
 

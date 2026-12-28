@@ -33,7 +33,7 @@ export const GRUPOS = Object.freeze({
     linhas: Object.freeze([
       { chave: 'posicoes', rotulo: 'Posições declaradas', formato: v => numeroFixo(v, 0) },
       { chave: 'valorTotal', rotulo: 'Soma das posições', formato: v => reaisEmMilhoes(v) },
-      { chave: 'posicoesCredito', rotulo: 'Posições de CRI/CRA', formato: v => numeroFixo(v, 0), carteira: true },
+      { chave: 'posicoesCredito', rotulo: 'Posições de CRI/CRA', calculo: true, formato: v => numeroFixo(v, 0), carteira: true },
       { chave: 'fracaoCredito', rotulo: '% da soma em CRI/CRA', calculo: true, formato: percentual(1), carteira: true },
       { chave: 'fracaoCreditoSemCodigo', rotulo: '% do valor de CRI/CRA sem código reconhecido', calculo: true,
         formato: percentual(1), carteira: true, credito: true },
@@ -62,12 +62,17 @@ export function celula(grupo, linha, fundo) {
   const g = fundo.metricas[grupo.chave];
   if (!g) return { estado: 'sem-informe', texto: 'sem ' + grupo.documento, motivo: null };
   const v = g[linha.chave];
-  if (finito(v)) return { estado: 'valor', texto: linha.formato(v), motivo: null };
   const na = motivo => ({ estado: 'nao-se-aplica', texto: TEXTO_ESTADO['nao-se-aplica'], motivo });
-  if (linha.carteira && g.posicoes === 0) return na('informe sem posições');
+  // Informe trimestral sem posições não prova carteira vazia (docs/api-fiis-papel.md): as contas do site sobre a
+  // carteira não se aplicam, e os dois campos do informe saem com a ressalva escrita ao lado.
+  const vazio = grupo.chave === 'trimestral' && g.posicoes === 0;
+  if (linha.carteira && vazio) return na('informe sem posições');
+  if (finito(v)) return { estado: 'valor', texto: linha.formato(v), motivo: vazio ? 'informe sem posições: não prova carteira vazia' : null };
   if (linha.faixa && finito(g.posicoes) && g.posicoes < linha.faixa)
     return na('a carteira tem ' + numeroFixo(g.posicoes, 0) + (g.posicoes === 1 ? ' posição' : ' posições'));
   if (linha.credito && g.posicoesCredito === 0) return na('sem posição de CRI/CRA');
+  // conta do site sem resultado: falta um campo ou o divisor não é positivo; o informe não deixou de divulgar nada aqui
+  if (linha.calculo) return { estado: 'nao-se-aplica', texto: 'não calculado', motivo: 'falta um campo da conta ou o divisor não é positivo' };
   return { estado: 'nao-divulgado', texto: TEXTO_ESTADO['nao-divulgado'], motivo: null };
 }
 

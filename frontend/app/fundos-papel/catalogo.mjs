@@ -80,7 +80,8 @@ export function verbeteDoFundo(fundo, comDados = true) {
       { rotulo: 'Patrimônio líquido', valor: milhoes(m?.patrimonioLiquido ?? null) },
       { rotulo: 'Cotistas', valor: inteiro(m?.numeroCotistas ?? null) }] },
     { tipo: 'trimestral', informe: fundo.trimestral ?? null, itens: [
-      { rotulo: 'Posições declaradas', valor: inteiro(t?.posicoes ?? null) },
+      { rotulo: 'Posições declaradas', valor: inteiro(t?.posicoes ?? null),
+        ...(t?.posicoes === 0 && { nota: 'informe sem posições: não prova carteira vazia' }) },
       { rotulo: 'Soma das posições', valor: milhoes(t?.valorTotal ?? null) }] },
   ] };
 }

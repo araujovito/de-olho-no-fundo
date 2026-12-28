@@ -48,12 +48,13 @@ export function Carimbo({ informe, trimestral = false }) {
 
 /**
  * Lista de livro-razão: rótulo, pontilhado e número. itens: [{ rotulo, valor, nota, calculo }]; valor ausente vira
- * "não divulgado"; calculo marca número calculado pelo site (não é campo do informe).
+ * "não divulgado" (ou "não calculado", se for conta do site: aí não foi o informe que deixou de divulgar); calculo
+ * marca número calculado pelo site (não é campo do informe); ausente troca o texto do valor que falta.
  */
 export function Pontilhada({ itens }) {
   return <dl className="pontilhada">{itens.map(i => <div key={i.rotulo} className={i.calculo ? 'calculo' : undefined}>
     <dt><span>{i.rotulo}</span></dt>
-    <dd><Valor>{i.valor}</Valor>{i.nota && <small>{i.nota}</small>}</dd>
+    <dd><Valor ausente={i.ausente ?? (i.calculo ? 'não calculado' : undefined)}>{i.valor}</Valor>{i.nota && <small>{i.nota}</small>}</dd>
   </div>)}</dl>;
 }
 
