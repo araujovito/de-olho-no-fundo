@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -26,6 +27,8 @@ class ConciliacaoMxrf11 {
     }
 
     record Consulta(String ticker, LocalDate dataReferencia, String situacao, Resumo resumo) {}
+
+    record Historico(String ticker, Consulta de, Consulta ate, ComparacaoCarteiraMxrf11.Comparacao comparacao) {}
 
     record Fonte(String url, String sha256, Long documentoId, Integer versao, LocalDate competencia) {}
 
@@ -149,6 +152,28 @@ class ConciliacaoMxrf11 {
     @Transactional(readOnly = true)
     public Consulta consultar(ConciliacaoMxrfAmostra a) {
         var s = vigente(a.referencia());
+        return consultar(a, s);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Historico comparar(ConciliacaoMxrfAmostra de, ConciliacaoMxrfAmostra ate) {
+        if (!de.referencia().isBefore(ate.referencia()))
+            throw new IllegalArgumentException("A competência inicial deve anteceder a final");
+        var snapshotDe = vigente(de.referencia());
+        var snapshotAte = vigente(ate.referencia());
+        var consultaDe = consultar(de, snapshotDe);
+        var consultaAte = consultar(ate, snapshotAte);
+        var comparacao = consultaDe.resumo() == null || consultaAte.resumo() == null
+                ? null
+                : ComparacaoCarteiraMxrf11.comparar(
+                        dados(snapshotDe),
+                        dados(snapshotAte),
+                        consultaDe.resumo().totalInformeReais(),
+                        consultaAte.resumo().totalInformeReais());
+        return new Historico("MXRF11", consultaDe, consultaAte, comparacao);
+    }
+
+    private Consulta consultar(ConciliacaoMxrfAmostra a, Snapshot s) {
         if (s == null) return consulta(a, "SEM_CONCILIACAO", null);
         if (!conferido(a, s)) return consulta(a, "FONTES_DIVERGENTES_OU_DESATUALIZADAS", null);
         if (s.revogadoEm() != null) return consulta(a, "REVOGADO", null);
@@ -201,13 +226,16 @@ class ConciliacaoMxrf11 {
                 .orElse(null);
     }
 
-    private Resumo resumo(ConciliacaoMxrfAmostra a, Snapshot s) {
-        JsonNode dados;
+    private JsonNode dados(Snapshot s) {
         try {
-            dados = json.readTree(s.resultado());
+            return json.readTree(s.resultado());
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Snapshot auditado inválido", e);
         }
+    }
+
+    private Resumo resumo(ConciliacaoMxrfAmostra a, Snapshot s) {
+        var dados = dados(s);
         var contagens = new LinkedHashMap<String, Integer>();
         var valores = new LinkedHashMap<String, BigDecimal>();
         dados.required("contagem")

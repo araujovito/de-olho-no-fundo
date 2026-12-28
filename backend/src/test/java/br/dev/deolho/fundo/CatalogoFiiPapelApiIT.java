@@ -112,6 +112,18 @@ class CatalogoFiiPapelApiIT {
     }
 
     @Test
+    void comparacaoMxrfValidaCompetenciasESemRevisaoNaoApresentaDados() throws Exception {
+        var rota = API + "/MXRF11/carteira/comparacao";
+        mvc.perform(get(rota).param("de", "2026-06").param("ate", "2026-09"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.de.situacao").value("SEM_CONCILIACAO"))
+                .andExpect(jsonPath("$.comparacao").isEmpty());
+        mvc.perform(get(rota).param("de", "2026-09").param("ate", "2026-06")).andExpect(status().isBadRequest());
+        mvc.perform(get(rota).param("de", "2026-06-30").param("ate", "2026-09")).andExpect(status().isBadRequest());
+        mvc.perform(get(rota).param("de", "2026-03").param("ate", "2026-09")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void conciliaFontesOficiaisMxrfEPublicaSomenteACompetenciaRevisada() throws Exception {
         String caminho = System.getenv("FUNDO_FIXTURE_MXRF_CONCILIACAO_DIR");
         assumeTrue(caminho != null && !caminho.isBlank(), "Fontes oficiais para conciliação MXRF11 opcionais");
@@ -170,9 +182,12 @@ class CatalogoFiiPapelApiIT {
         mvc.perform(get(rotaMxrf(setembro)))
                 .andExpect(jsonPath("$.situacao").value("PENDENTE_REVISAO"))
                 .andExpect(jsonPath("$.resumo").isEmpty());
-        comando.run(new DefaultApplicationArguments(
-                "--mxrf.acao=revogar", "--mxrf.competencia=2026-06", "--mxrf.sha256-snapshot=" + junho.shaSnapshot()));
-        mvc.perform(get(rotaMxrf(junho))).andExpect(jsonPath("$.situacao").value("REVOGADO"));
+        var historico =
+                get(API + "/MXRF11/carteira/comparacao").param("de", "2026-06").param("ate", "2026-09");
+        mvc.perform(historico)
+                .andExpect(jsonPath("$.de.situacao").value("REVISADO"))
+                .andExpect(jsonPath("$.ate.situacao").value("PENDENTE_REVISAO"))
+                .andExpect(jsonPath("$.comparacao").isEmpty());
 
         mxrf.revisar(
                 setembro,
@@ -184,6 +199,42 @@ class CatalogoFiiPapelApiIT {
                 COLETA);
         mvc.perform(get(rotaMxrf(setembro)))
                 .andExpect(jsonPath("$.resumo.lotesLigados").value(46));
+        mvc.perform(historico)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.de.resumo.lotesSemVinculo").value(35))
+                .andExpect(jsonPath("$.ate.resumo.lotesSemVinculo").value(52))
+                .andExpect(jsonPath("$.de.resumo.relatorio.documentoId").value(1277999))
+                .andExpect(jsonPath("$.ate.resumo.relatorio.documentoId").value(1367646))
+                .andExpect(jsonPath("$.comparacao.linhas", hasSize(50)))
+                .andExpect(jsonPath("$.comparacao.codigosComparaveis").value(43))
+                .andExpect(jsonPath("$.comparacao.variacaoComparavelReais").value(204736359.02))
+                .andExpect(jsonPath("$.comparacao.variacaoTotalCriCraReais").value(810276647.59))
+                .andExpect(jsonPath("$.comparacao.contagem.AUMENTO").value(25))
+                .andExpect(jsonPath("$.comparacao.contagem.REDUCAO").value(15))
+                .andExpect(jsonPath("$.comparacao.contagem.SEM_VARIACAO").value(3))
+                .andExpect(jsonPath("$.comparacao.contagem.ENTRADA_NO_CONJUNTO_IDENTIFICADO")
+                        .value(3))
+                .andExpect(jsonPath("$.comparacao.contagem.SAIDA_NO_CONJUNTO_IDENTIFICADO")
+                        .value(0))
+                .andExpect(jsonPath("$.comparacao.contagem.LACUNA_DE_IDENTIFICACAO")
+                        .value(4))
+                .andExpect(jsonPath(
+                        "$.comparacao.linhas[?(@.codigo == '11F0042226')].estado", contains("LACUNA_DE_IDENTIFICACAO")))
+                .andExpect(jsonPath(
+                        "$.comparacao.linhas[?(@.codigo == '11F0042226')].indiciosAte.registrosInforme[*].registroInforme",
+                        contains(38578)))
+                .andExpect(jsonPath(
+                        "$.comparacao.linhas[?(@.codigo == '23C2830001')].indiciosAte.mencoesRelatorio[*].pagina",
+                        hasSize(1)))
+                .andExpect(jsonPath(
+                        "$.comparacao.linhas[?(@.codigo == '22J1202552')].variacaoSaldoReais", contains(nullValue())));
+        comando.run(new DefaultApplicationArguments(
+                "--mxrf.acao=revogar", "--mxrf.competencia=2026-06", "--mxrf.sha256-snapshot=" + junho.shaSnapshot()));
+        mvc.perform(get(rotaMxrf(junho))).andExpect(jsonPath("$.situacao").value("REVOGADO"));
+
+        mvc.perform(historico)
+                .andExpect(jsonPath("$.de.situacao").value("REVOGADO"))
+                .andExpect(jsonPath("$.comparacao").isEmpty());
         when(net.listar(MXRF)).thenReturn(List.of(docs.getFirst()));
         assertThatThrownBy(() -> comando.run(
                         new DefaultApplicationArguments("--mxrf.acao=verificar-fontes", "--mxrf.competencia=2026-09")))

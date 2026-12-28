@@ -17,6 +17,7 @@
 | Coleta FNET e resumo de conciliação | [gate e API](conciliacao-fii-papel-resumo-revisado.md) |
 | Radar CRI mensal | [contrato e casos documentais](api-radar-credito-fiis-papel.md) |
 | MXRF11: conciliação por competência | [contrato e revisão](conciliacao-mxrf-por-competencia.md), [fontes auditadas](fiis-de-papel-mxrf11.md) |
+| MXRF11: comparação histórica | [contrato, saldos e lacunas](comparacao-carteira-mxrf11.md) |
 
 As migrations V23 (conciliação), V24 (radar CRI) e V25 (cotas FII) precisam coexistir em ordem. Novas migrations devem partir da última versão efetivamente presente na branch de desenvolvimento; não altere migrations já aplicadas. O teste de operação é feito em banco descartável. Não aplique alterações em produção por este handoff.
 
