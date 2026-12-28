@@ -116,7 +116,7 @@ as telas antigas no estado final). São PNG reduzidos a 64 cores: servem para le
   - acessibilidade, teclado, celular, impressão e regressão do RURA11: axe sem violações em 84 combinações de rota,
     largura, layout e `<details>`; teclado e uso sem JavaScript conferidos; achados de 320 px, texto mínimo,
     impressão e foco do topo no layout Z corrigidos.
-- `piloto-navegador` (telas do RURA11, não alteradas) oscilou na máquina local: falhou em 4 de 9 execuções, sempre no
+- `piloto-navegador` (telas do RURA11, não alteradas) oscilou na máquina local: falhou em 5 de 9 execuções, sempre no
   clique de `/risco` para o dossiê, com a máquina sob carga de outros processos. Passou na execução final. A causa não
   foi isolada.
 
