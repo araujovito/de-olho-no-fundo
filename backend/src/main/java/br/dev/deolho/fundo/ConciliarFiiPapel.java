@@ -174,7 +174,11 @@ class ConciliarFiiPapel {
 
     /** O coletor opt-in usa a mesma prova de identidade, mesmo antes de existir informe trimestral. */
     static void conferirCapaKncr(byte[] pdf, FonteRelatorio fonte) {
-        conferirCapa(pdf, fonte, "KNCR11", "16.706.958/0001-32");
+        conferirCapaFundo(pdf, fonte, FundoConciliavel.KNCR11);
+    }
+
+    static void conferirCapaFundo(byte[] pdf, FonteRelatorio fonte, FundoConciliavel fundo) {
+        conferirCapa(pdf, fonte, fundo.name(), fundo.cnpjFormatado);
     }
 
     private static void conferirCapa(byte[] pdf, FonteRelatorio fonte, String ticker, String cnpjFormatado) {

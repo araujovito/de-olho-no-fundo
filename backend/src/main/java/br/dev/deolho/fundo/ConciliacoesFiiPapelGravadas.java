@@ -21,14 +21,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Registro interno, append-only, do piloto KNCR11. Lê unicamente as fontes já guardadas e verificadas, na data
+ * Registro interno, append-only, dos pilotos KNCR11/KNSC11. Lê unicamente as fontes já guardadas e verificadas, na data
  * idêntica; não aceita resultado pronto nem monta códigos a partir de documentos de outra classe. Gaps declarados
  * são preservados (não confundidos com leitura incompleta). Nenhum snapshot deste piloto é servido publicamente.
  */
 @Service
 class ConciliacoesFiiPapelGravadas {
-    private static final String CNPJ = "16706958000132";
-    static final String REGRA = "kncr-por-codigo-v1";
     private static final Set<String> TIPOS_CRI = Set.of("CRI", "CRA", "CRI/CRA");
     private static final DateTimeFormatter DATA_FNET = DateTimeFormatter.ofPattern("dd/MM/uuuu");
 
@@ -84,33 +82,43 @@ class ConciliacoesFiiPapelGravadas {
     /** Somente a versão vigente conhecida de cada fonte. Não recua para versão antiga se a vigente for incompleta. */
     @Transactional
     public Gravacao gravarKncr(LocalDate dataReferencia, long documentoId, Instant agora) {
+        return gravar(FundoConciliavel.KNCR11, dataReferencia, documentoId, agora);
+    }
+
+    @Transactional
+    public Gravacao gravar(FundoConciliavel fundo, LocalDate dataReferencia, long documentoId, Instant agora) {
+        Objects.requireNonNull(fundo, "fundo conciliável");
         exigirDataTrimestral(dataReferencia);
         Objects.requireNonNull(agora, "momento da gravação");
         if (documentoId <= 0) throw new IllegalArgumentException("Documento do relatório inválido");
 
         // A mesma trava da importação FII serializa versões e impede mistura com retificações concorrentes.
-        var ticker = banco.queryForList("select ticker from fundo where cnpj=? for update", String.class, CNPJ);
-        if (!ticker.equals(List.of("KNCR11")))
-            throw new IllegalStateException("Identidade KNCR11 não cadastrada ou divergente");
-        var informe = informeVigente(dataReferencia);
-        var ativos = ativos(dataReferencia, informe);
+        var ticker = banco.queryForList("select ticker from fundo where cnpj=? for update", String.class, fundo.cnpj);
+        if (!ticker.equals(List.of(fundo.name())))
+            throw new IllegalStateException("Identidade " + fundo.name() + " não cadastrada ou divergente");
+        var informe = informeVigente(fundo, dataReferencia);
+        var ativos = ativos(fundo, dataReferencia, informe);
         var trimestre = new InformeFiiCvm.TrimestreFii(
                 dataReferencia, informe.versao(), informe.entrega(), informe.nome(), ativos);
         var lote = new InformeFiiCvm.LoteTrimestral(
-                CNPJ,
+                fundo.cnpj,
                 List.of(trimestre),
                 URI.create(informe.fonte()),
                 List.of(informe.arquivos().split(" \\+ ")),
                 informe.sha256(),
                 informe.coletadoEm());
-        var relatorio = relatorioVigente(documentoId, dataReferencia);
+        var relatorio = relatorioVigente(fundo, documentoId, dataReferencia);
         var fonte = new ConciliarFiiPapel.FonteRelatorio(relatorio.id(), dataReferencia, relatorio.versao());
-        var r = conciliador.conciliarKncr(lote, fonte, relatorio.pdf());
+        var r =
+                switch (fundo) {
+                    case KNCR11 -> conciliador.conciliarKncr(lote, fonte, relatorio.pdf());
+                    case KNSC11 -> conciliador.conciliarKnsc(lote, fonte, relatorio.pdf());
+                };
         if (!r.sha256Relatorio().equals(relatorio.sha256()))
             throw new IllegalStateException("Hash do relatório não corresponde ao documento guardado");
         conferirResultado(r, ativos, lote.arquivos());
         var snapshot = new Snapshot(
-                REGRA,
+                fundo.regra,
                 informe.conteudoSha256(),
                 informe.entrega(),
                 informe.coletadoEm(),
@@ -128,7 +136,7 @@ class ConciliacoesFiiPapelGravadas {
                 where cnpj_classe=? and data_referencia=? order by versao desc limit 1
                 """,
                 (rs, i) -> new Gravacao(rs.getLong("id"), rs.getInt("versao"), false, rs.getString("conteudo_sha256")),
-                CNPJ,
+                fundo.cnpj,
                 dataReferencia);
         if (!anteriores.isEmpty() && anteriores.getFirst().conteudoSha256().equals(hash)) return anteriores.getFirst();
         int versao =
@@ -143,10 +151,10 @@ class ConciliacoesFiiPapelGravadas {
                 values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) returning id
                 """,
                 Long.class,
-                CNPJ,
+                fundo.cnpj,
                 dataReferencia,
                 versao,
-                REGRA,
+                fundo.regra,
                 r.versaoInforme(),
                 relatorio.id(),
                 relatorio.versao(),
@@ -166,12 +174,43 @@ class ConciliacoesFiiPapelGravadas {
         return new Gravacao(id, versao, true, hash);
     }
 
+    /** As mesmas guardas de fonte da gravação, para revisão/consulta sem efeitos nem fallback. */
+    record FontesAtuais(
+            int versaoInforme,
+            String shaInforme,
+            String shaConteudoInforme,
+            Instant coletaInforme,
+            long documentoRelatorio,
+            int versaoRelatorio,
+            String shaRelatorio,
+            OffsetDateTime coletaRelatorio) {}
+
+    @Transactional(readOnly = true)
+    public FontesAtuais validarFontes(FundoConciliavel fundo, LocalDate data, long documentoId) {
+        exigirDataTrimestral(data);
+        var ticker = banco.queryForList("select ticker from fundo where cnpj=?", String.class, fundo.cnpj);
+        if (!ticker.equals(List.of(fundo.name())))
+            throw new IllegalStateException("Identidade não cadastrada ou divergente");
+        var informe = informeVigente(fundo, data);
+        ativos(fundo, data, informe);
+        var relatorio = relatorioVigente(fundo, documentoId, data);
+        return new FontesAtuais(
+                informe.versao(),
+                informe.sha256(),
+                informe.conteudoSha256(),
+                informe.coletadoEm(),
+                relatorio.id(),
+                relatorio.versao(),
+                relatorio.sha256(),
+                relatorio.coletadoEm());
+    }
+
     private static void exigirDataTrimestral(LocalDate data) {
         if (data == null || data.getMonthValue() % 3 != 0 || data.getDayOfMonth() != data.lengthOfMonth())
             throw new IllegalArgumentException("Data exata de encerramento trimestral exigida");
     }
 
-    private InformeGuardado informeVigente(LocalDate data) {
+    private InformeGuardado informeVigente(FundoConciliavel fundo, LocalDate data) {
         var informes = banco.query(
                 """
                 select versao,data_entrega,nome_informado,posicoes,valor_total,fonte_url,arquivos_csv,
@@ -189,9 +228,9 @@ class ConciliacoesFiiPapelGravadas {
                         rs.getString("arquivo_sha256"),
                         rs.getString("conteudo_sha256"),
                         rs.getObject("coletado_em", OffsetDateTime.class).toInstant()),
-                CNPJ,
+                fundo.cnpj,
                 data);
-        if (informes.isEmpty()) throw new IllegalStateException("Sem informe trimestral KNCR11 na data");
+        if (informes.isEmpty()) throw new IllegalStateException("Sem informe trimestral " + fundo.name() + " na data");
         var informe = informes.getFirst();
         var ano = data.getYear();
         var arquivosEsperados =
@@ -202,7 +241,7 @@ class ConciliacoesFiiPapelGravadas {
         return informe;
     }
 
-    private List<InformeFiiCvm.AtivoFii> ativos(LocalDate data, InformeGuardado informe) {
+    private List<InformeFiiCvm.AtivoFii> ativos(FundoConciliavel fundo, LocalDate data, InformeGuardado informe) {
         var ativos = banco.query(
                 """
                 select ordem,tipo,emissor,cnpj_emissor_informado,cnpj_emissor,emissao,serie,codigo_acao,nome_ativo,
@@ -234,7 +273,7 @@ class ConciliacoesFiiPapelGravadas {
                         throw new IllegalStateException("Ordem ou código do informe inconsistente");
                     return a;
                 },
-                CNPJ,
+                fundo.cnpj,
                 data,
                 informe.versao());
         var soma = ativos.stream().map(InformeFiiCvm.AtivoFii::valor).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -251,7 +290,7 @@ class ConciliacoesFiiPapelGravadas {
         return List.copyOf(ativos);
     }
 
-    private RelatorioGuardado relatorioVigente(long documentoId, LocalDate data) {
+    private RelatorioGuardado relatorioVigente(FundoConciliavel fundo, long documentoId, LocalDate data) {
         var referencia = data.format(DATA_FNET);
         // Não inventa referência a partir da competência mensal; exige a data impressa na listagem.
         var candidatos = banco.query(
@@ -268,7 +307,7 @@ class ConciliacoesFiiPapelGravadas {
                         rs.getObject("data_entrega", OffsetDateTime.class),
                         rs.getObject("coletado_em", OffsetDateTime.class),
                         rs.getBytes("arquivo")),
-                CNPJ,
+                fundo.cnpj,
                 TipoColetado.RELATORIO_GERENCIAL.rotulo(),
                 referencia,
                 data.withDayOfMonth(1));
@@ -277,7 +316,7 @@ class ConciliacoesFiiPapelGravadas {
                 || candidatos.size() == 2
                         && candidatos.get(1).versao() == candidatos.getFirst().versao())
             throw new IllegalStateException(
-                    "Relatório vigente KNCR11 na data exata ausente, ambíguo ou de outro fundo");
+                    "Relatório vigente " + fundo.name() + " na data exata ausente, ambíguo ou de outro fundo");
         var relatorio = candidatos.getFirst();
         if (!relatorio
                 .fonte()

@@ -145,7 +145,7 @@ class ColetarRelatoriosFiiPapelTest {
     void entradaExigeTickerDataExataEFlagExplicita() throws Exception {
         var entrada = new ImportarRelatoriosFiiPapel(coletor);
         assertThatThrownBy(() -> entrada.run(
-                        new DefaultApplicationArguments("--fundo.ticker=KNSC11", "--fundo.data-referencia=2026-09-30")))
+                        new DefaultApplicationArguments("--fundo.ticker=MXRF11", "--fundo.data-referencia=2026-09-30")))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> entrada.run(new DefaultApplicationArguments("--fundo.ticker=KNCR11")))
                 .isInstanceOf(IllegalArgumentException.class);
