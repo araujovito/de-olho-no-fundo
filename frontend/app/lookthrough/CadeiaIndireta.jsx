@@ -1,6 +1,6 @@
 import { linkDocumento } from '../devedores.mjs';
 import { Secao } from '../ousado/relatorio';
-import { agroSepac, contextoCotaItauba, dacaoDocumentadaAgrosepac, itauBa, mostrarCadeia, tituloCadeia } from '../lookthrough-cadeia.mjs';
+import { agroSepac, contextoCotaItauba, dacaoDocumentadaAgrosepac, itauBa, mostrarCadeia, santaColomba, tituloCadeia } from '../lookthrough-cadeia.mjs';
 
 const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const inteiro = new Intl.NumberFormat('pt-BR');
@@ -40,13 +40,34 @@ function OrigemCotasAgrosepac({ codigo }) {
   </div>;
 }
 
+function SantaColomba() {
+  const { direta, carta, viaItauba, fonteSeries, vencimento, emissao } = santaColomba;
+  return <details className="historico" id="santa-colomba-dois-cras">
+    <summary>Santa Colomba: dois CRAs, um vínculo ainda em aberto</summary>
+    <p><strong>Direto, em junho.</strong>{' '}
+      O RURA11 declarou {reais.format(direta.reais)} no CRA <strong>{direta.codigo}</strong> em
+      {' '}<a href={direta.fonte}><time dateTime={direta.data}>30/06/2026</time> (balanço, p. 23)</a>.
+      {' '}A <a href={carta.fonte}>carta de <time dateTime={carta.data}>novembro</time></a> informa R$ {inteiro.format(carta.milhoes)} mi para Santa Colomba,
+      sem código.</p>
+    <p><strong>Via Itaúba, candidato em setembro.</strong>{' '}
+      A <a href={linkDocumento(viaItauba.documentoCda)}>carteira do Itaúba</a> mostra {inteiro.format(viaItauba.qtd)} certificados da Opea,
+      sem código, em <time dateTime={viaItauba.data}>30/09/2026</time>. Valem {reais.format(viaItauba.reais)} na carteira do Itaúba, não na do RURA11.</p>
+    <p>Entre os CRAs da Opea com esse vencimento no <a href={itauBa.informe}>informe de setembro</a>, só o <strong>{viaItauba.codigoCandidato}</strong>
+      {' '}tinha certificados suficientes para essa quantidade. Isso torna o título compatível, não confirmado na carteira.</p>
+    <p>Os <a href={fonteSeries}>dois CRAs da {emissao}ª emissão da Opea</a> têm o mesmo devedor e vencimento
+      {' '}(<time dateTime={vencimento}>31/03/2032</time>). O {direta.codigo} é da série {direta.serie} (CDI + {inteiro.format(direta.spreadCdi)}% ao ano);
+      {' '}o {viaItauba.codigoCandidato}, da série {viaItauba.serieCandidata} (CDI + {inteiro.format(viaItauba.spreadCdiCandidato)}% ao ano).
+      {' '}Não somamos a hipótese à exposição por devedor.</p>
+  </details>;
+}
+
 function ConteudoCadeia() {
   const aga = agroSepac;
   const itb = itauBa;
   const set = itb.posicaoRuraSetembro;
   return <>
-    <p>Dois casos de <time dateTime="2026-09-30">30/09/2026</time>, separados do cálculo do patrimônio.</p>
-    <details className="historico">
+    <p>Estudos da carteira de <time dateTime="2026-09-30">30/09/2026</time>, separados do cálculo do patrimônio.</p>
+    <details className="historico" id="cadeia-agrosepac">
       <summary>Agrosepac: vínculo documental confirmado para um valor a receber</summary>
       <ol>
         <li>O <a href={linkDocumento(aga.documentoRaiz)}>RURA11 declarou {reais.format(aga.cotaReais)} em cotas</a> do {aga.fundo}.</li>
@@ -59,7 +80,7 @@ function ConteudoCadeia() {
       <p>A linha não confirma o saldo do título na carteira nem o recebimento do dinheiro. Ela não entra de novo na soma do patrimônio.</p>
       <OrigemCotasAgrosepac codigo={aga.codigo} />
     </details>
-    <details className="historico">
+    <details className="historico" id="cadeia-itauba">
       <summary>Itaúba: cotas declaradas, CRA ainda não confirmado</summary>
       <ol>
         <li id="posicao-itauba-setembro">Em <time dateTime={set.data}>30/09/2026</time>, a <a href={linkDocumento(itb.documentoRaiz)}>carteira do RURA11</a>
@@ -74,6 +95,7 @@ function ConteudoCadeia() {
       <p>Sem o código do título na carteira do Itaúba, o vínculo não está confirmado. A posição não é atribuída à Nooa.</p>
       <ContextoCotaItauba />
     </details>
+    <SantaColomba />
   </>;
 }
 

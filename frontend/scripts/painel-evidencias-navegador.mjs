@@ -104,7 +104,7 @@ try {
     assert.match(cadeia, /candidat[oa]|não confirmad[oa]/i);
     assert(await p.$('#cadeia-indireta a[href*="id=1348746"]'));
     assert(await p.$('#cadeia-indireta a[href*="canalsecuritizadora.com.br"]'));
-    for (const seletor of ['#cadeia-indireta details:first-of-type', '#cadeia-indireta details:last-of-type'])
+    for (const seletor of ['#cadeia-agrosepac', '#cadeia-itauba', '#santa-colomba-dois-cras'])
       await abrirDetalhe(p, seletor);
     const origem = '#origem-cota-agrosepac';
     const dacao = await p.$eval(origem, e => e.innerText);
@@ -137,6 +137,15 @@ try {
     assert.match(cota, /não prazos confirmados para o RURA11/);
     assert.doesNotMatch(cota, /250\.000|254\.008\.918,75/);
     assert(await p.$('#contexto-cota-itauba a[href*="id=1407698#page=12"]'));
+    const santa = '#santa-colomba-dois-cras';
+    const recorte = await p.$eval(santa, e => e.innerText);
+    assert.match(recorte, /CRA025001JM.*30\/06\/2026/s);
+    assert.match(recorte, /120\.000 certificados da Opea, sem código/);
+    assert.match(recorte, /119\.999\.997,82 na carteira do Itaúba, não na do RURA11/);
+    assert.match(recorte, /CRA025001JL.*compatível, não confirmado/s);
+    assert.match(recorte, /Não somamos a hipótese à exposição por devedor/);
+    for (const href of ['id=1329258#page=23', 'id=1407698#page=11', 'id=1348748', 'id=1179098#page=173'])
+      assert(await p.$(santa + ' a[href*="' + href + '"]'), href);
     await conferirLayout(p, 'look-through ' + contexto);
     await abrir(p, '/lookthrough?competencia=2026-06&direcao=' + direcao);
     assert.equal(await p.$$eval('#cadeia-indireta', els => els.length), 0, 'recorte não pode aparecer em junho');

@@ -1,4 +1,4 @@
-// Dois estudos de 30/09/2026 separados dos totais da API; não reclassificam o patrimônio.
+// Estudos de 30/09/2026 separados dos totais da API; não reclassificam o patrimônio.
 export const competenciaCadeia = '2026-09';
 export const tituloCadeia = 'Do fundo investido ao crédito';
 
@@ -105,6 +105,29 @@ export const contextoCotaItauba = Object.freeze({
     Object.freeze({ numero: 3, percentualCdi: 91, prazoMeses: 48, fonte: regulamentoItauba + '#page=51' }),
     Object.freeze({ numero: 4, percentualCdi: 91, prazoMeses: 60, fonte: regulamentoItauba + '#page=56' }),
   ]),
+});
+
+// Dois títulos da mesma emissão e do mesmo devedor não são a mesma posição.
+export const santaColomba = Object.freeze({
+  devedor: 'Santa Colomba',
+  emissao: 177,
+  vencimento: '2032-03-31',
+  direta: Object.freeze({
+    codigo: 'CRA025001JM', isin: 'BRRBRACRA6V4', serie: 2, spreadCdi: 3.25, qtdEmissao: 40000,
+    data: '2026-06-30', reais: 15474000,
+    fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=23',
+  }),
+  carta: Object.freeze({
+    data: '2026-11-30', milhoes: 15.2, codigo: null,
+    fonte: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1407698#page=11',
+  }),
+  viaItauba: Object.freeze({
+    codigoCandidato: 'CRA025001JL', isinCandidato: 'BRRBRACRA6U6', serieCandidata: 1,
+    spreadCdiCandidato: 1.9, qtdEmissaoCandidata: 120000,
+    documentoCda: 1348748, data: '2026-09-30', qtd: 120000, reais: 119999997.82,
+    codigoNaCda: null, situacao: 'candidato',
+  }),
+  fonteSeries: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1179098#page=173',
 });
 
 export function mostrarCadeia(competencia) {

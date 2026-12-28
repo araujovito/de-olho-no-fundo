@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { agroSepac, contextoCotaItauba, dacaoAgrosepac, dacaoDocumentadaAgrosepac, itauBa, mostrarCadeia } from './app/lookthrough-cadeia.mjs';
+import { agroSepac, contextoCotaItauba, dacaoAgrosepac, dacaoDocumentadaAgrosepac, itauBa, mostrarCadeia, santaColomba } from './app/lookthrough-cadeia.mjs';
 
 test('os estudos aparecem apenas na competência das duas carteiras', () => {
   assert.equal(mostrarCadeia('2026-09'), true);
@@ -53,6 +53,20 @@ test('Caixa na carta de novembro é rótulo, não tipo do ativo ou identificaç�
   assert.equal(c.serieRura11, null);
   assert.equal(itauBa.cotaReais, 254008918.75);
   assert.equal(itauBa.situacao, 'candidato');
+});
+
+test('Santa Colomba mantém as duas séries distintas e a carteira indireta sem código', () => {
+  const { emissao, vencimento, direta, carta, viaItauba } = santaColomba;
+  assert.deepEqual([emissao, vencimento], [177, '2032-03-31']);
+  assert.deepEqual([direta.codigo, direta.isin, direta.serie, direta.spreadCdi], ['CRA025001JM', 'BRRBRACRA6V4', 2, 3.25]);
+  assert.deepEqual([viaItauba.codigoCandidato, viaItauba.isinCandidato, viaItauba.serieCandidata, viaItauba.spreadCdiCandidato],
+    ['CRA025001JL', 'BRRBRACRA6U6', 1, 1.9]);
+  assert.equal(viaItauba.qtd, 120000);
+  assert.ok(viaItauba.qtd > direta.qtdEmissao);
+  assert.equal(viaItauba.situacao, 'candidato');
+  assert.equal(viaItauba.codigoNaCda, null);
+  assert.equal(carta.codigo, null);
+  assert.deepEqual([direta.data, viaItauba.data, carta.data], ['2026-06-30', '2026-09-30', '2026-11-30']);
 });
 
 test('Agrosepac distingue posições do RURA11 da dação aprovada da 53ª emissão', () => {
