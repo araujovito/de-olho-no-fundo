@@ -16,6 +16,17 @@
 - `cobertura`: quantidade de posições CRI/CRA, quantidade de posições ligadas, valores FII total e ligado, fração ligada (0–1, não percentual de risco). Nula quando não há informe; fração nula quando denominador zero/negativo ou há valor negativo. Vários lotes podem pertencer a um código; valores de posição do FII preservados, não somar MONTANTES DA EMISSÃO.
 - `lacunas`: sem informe, sem lote CRI do mês, sem lote CRA do mês quando há posição CRA explícita ou com código CRA direto, sem posições CRI/CRA, posições sem vínculo e declarações limitadas/divergentes. A interface mantém o `aviso` visível.
 
+### Filtros e paginação de posições
+
+```text
+GET /api/fundos/papel/KNCR11/radar-credito?dataReferencia=2026-09-30&vinculo=CONFIRMADO_CODIGO_CHAVE&pagina=2&tamanhoPagina=10
+```
+
+- Filtros opcionais combinados por interseção: `codigo` direto (CRI ou CRA na grafia oficial maiúscula), `vinculo`, `estadoClasse` e `estadoLastro`. Filtrar por estado exige evidência correspondente. Posições sem evidência podem ser isoladas pelo estado do vínculo.
+- Sem filtro e sem parâmetros de página, todas as posições são retornadas como no contrato anterior e `paginacao` vale null. Quando solicitado, o recorte usa `pagina` inicial 1 e `tamanhoPagina` padrão 50, com limite de 100. Valores fora do domínio retornam 400.
+- A ordem é a do informe (`ordem` ascendente). Página posterior à última retorna lista vazia e preserva os totais. `paginacao` informa `pagina`, `tamanhoPagina`, `totalPaginas`, `totalPosicoes`, `coberturaFiltrada` e `filtro`. Os totais filtrados cobrem todo o filtro antes de paginar. Sem informe, a cobertura filtrada é nula. Com informe e zero correspondências, as contagens e valores são zero e a fração é nula.
+- A `cobertura`, as `lacunas` e as fontes no primeiro nível sempre descrevem todo o informe da competência. O filtro ou a página não muda a interpretação da ausência de vínculo.
+
 ### O que não está no radar
 
 Análises de devedores, recebimentos específicos da classe FII, provisões, risco futuro e vínculos baseados na auditoria MXRF11. O relatório MXRF11 foi auditado à parte (três fontes) e os vínculos experimentais não viraram dados publicados. Nenhuma estrutura de RURA11 foi modificada.

@@ -82,6 +82,13 @@ class RadarCreditoFiiPapelApiIT {
         mvc.perform(get(API + "RURA11/radar-credito")).andExpect(status().isNotFound());
         mvc.perform(post(API + "KNCR11/radar-credito")).andExpect(status().isMethodNotAllowed());
         mvc.perform(get(API + "KNCR11/radar-credito?dataReferencia=ontem")).andExpect(status().isBadRequest());
+        mvc.perform(get(API + "KNCR11/radar-credito?pagina=1&tamanhoPagina=20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paginacao.totalPosicoes").value(0))
+                .andExpect(jsonPath("$.paginacao.coberturaFiltrada").value(nullValue()));
+        for (String consulta : List.of("pagina=0", "tamanhoPagina=101", "codigo=inválido", "vinculo=IGNORADO")) {
+            mvc.perform(get(API + "KNCR11/radar-credito?" + consulta)).andExpect(status().isBadRequest());
+        }
         assertThat(banco.queryForObject("select count(*) from radar_cri_lote", Integer.class))
                 .isZero();
     }
@@ -152,6 +159,33 @@ class RadarCreditoFiiPapelApiIT {
                 .andExpect(jsonPath("$.posicoes[1].vinculo").value("IDENTIDADE_DIVERGENTE"))
                 .andExpect(jsonPath("$.posicoes[1].evidencia").value(nullValue()))
                 .andExpect(jsonPath("$.situacaoFundo").value("NAO_VERIFICADO"));
+        var uri = API + "KNCR11/radar-credito?dataReferencia=" + data;
+        mvc.perform(get(uri + "&codigo=" + CODIGO + "&pagina=2&tamanhoPagina=1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.posicoes", hasSize(1)))
+                .andExpect(jsonPath("$.posicoes[0].ordem").value(2))
+                .andExpect(jsonPath("$.paginacao.totalPosicoes").value(2))
+                .andExpect(jsonPath("$.paginacao.totalPaginas").value(2))
+                .andExpect(jsonPath("$.paginacao.coberturaFiltrada.valorCriCra").value(100))
+                .andExpect(jsonPath("$.cobertura.fracaoValorLigado").value(0.6))
+                .andExpect(jsonPath("$.lacunas", hasItem("POSICOES_SEM_VINCULO_CONFIRMADO")));
+        mvc.perform(get(uri + "&estadoClasse=EM_ATRASO_DECLARADO&estadoLastro=SINAL_DECLARADO"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.posicoes", hasSize(1)))
+                .andExpect(jsonPath("$.posicoes[0].ordem").value(1))
+                .andExpect(jsonPath("$.paginacao.tamanhoPagina").value(50))
+                .andExpect(jsonPath("$.paginacao.coberturaFiltrada.valorCriCra").value(60))
+                .andExpect(jsonPath("$.cobertura.valorCriCra").value(100));
+        mvc.perform(get(uri + "&vinculo=IDENTIDADE_DIVERGENTE&estadoClasse=EM_ATRASO_DECLARADO"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.posicoes", hasSize(0)))
+                .andExpect(jsonPath("$.paginacao.totalPaginas").value(0))
+                .andExpect(jsonPath("$.paginacao.coberturaFiltrada.fracaoValorLigado")
+                        .value(nullValue()));
+        mvc.perform(get(uri + "&pagina=2147483647&tamanhoPagina=100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.posicoes", hasSize(0)))
+                .andExpect(jsonPath("$.paginacao.totalPosicoes").value(2));
         mvc.perform(get(API + "KNCR11/radar-credito"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fonteCri").value(nullValue()))
@@ -282,6 +316,13 @@ class RadarCreditoFiiPapelApiIT {
                                 && p.evidencia().lastro().estado()
                                         == RadarCreditoFiiPapel.EstadoLastro.SINAL_DECLARADO);
                 if (ticker.equals("KNCR11")) {
+                    mvc.perform(get(API + ticker + "/radar-credito?dataReferencia=2026-09-30"
+                                    + "&vinculo=CONFIRMADO_CODIGO_CHAVE&pagina=2&tamanhoPagina=10"))
+                            .andExpect(status().isOk())
+                            .andExpect(jsonPath("$.cobertura.posicoesCriCra").value(153))
+                            .andExpect(jsonPath("$.paginacao.totalPosicoes").value(115))
+                            .andExpect(jsonPath("$.paginacao.totalPaginas").value(12))
+                            .andExpect(jsonPath("$.posicoes", hasSize(10)));
                     assertThat(r.posicoes())
                             .anyMatch(p -> "24K1883748".equals(p.codigo())
                                     && p.evidencia() != null

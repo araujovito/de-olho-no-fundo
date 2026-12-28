@@ -117,6 +117,44 @@ class RadarCreditoFiiPapel {
             BigDecimal valorLigado,
             BigDecimal fracaoValorLigado) {}
 
+    record Filtro(String codigo, Vinculo vinculo, EstadoClasse estadoClasse, EstadoLastro estadoLastro) {
+        Filtro {
+            if (codigo != null && !CodigoDoTitulo.valido(codigo))
+                throw new IllegalArgumentException("Código de título inválido");
+        }
+
+        boolean ativo() {
+            return codigo != null || vinculo != null || estadoClasse != null || estadoLastro != null;
+        }
+
+        boolean aceita(Posicao p) {
+            return (codigo == null || codigo.equals(p.codigo()))
+                    && (vinculo == null || vinculo == p.vinculo())
+                    && (estadoClasse == null
+                            || (p.evidencia() != null
+                                    && estadoClasse == p.evidencia().classe().estado()))
+                    && (estadoLastro == null
+                            || (p.evidencia() != null
+                                    && estadoLastro == p.evidencia().lastro().estado()));
+        }
+    }
+
+    record Paginacao(
+            int pagina,
+            int tamanhoPagina,
+            int totalPaginas,
+            int totalPosicoes,
+            Cobertura coberturaFiltrada,
+            Filtro filtro) {
+        static final int TAMANHO_PADRAO = 50;
+        static final int TAMANHO_MAXIMO = 100;
+
+        static void validar(int pagina, int tamanho) {
+            if (pagina < 1 || tamanho < 1 || tamanho > TAMANHO_MAXIMO)
+                throw new IllegalArgumentException("Página deve ser positiva e tamanhoPagina deve estar entre 1 e 100");
+        }
+    }
+
     record Radar(
             String ticker,
             String cnpjClasse,
@@ -128,7 +166,39 @@ class RadarCreditoFiiPapel {
             Cobertura cobertura,
             List<Posicao> posicoes,
             List<String> lacunas,
-            String aviso) {}
+            String aviso,
+            Paginacao paginacao) {
+        Radar recortar(Filtro filtro, Integer pagina, Integer tamanhoPagina) {
+            if (!filtro.ativo() && pagina == null && tamanhoPagina == null) return this;
+            int numero = pagina == null ? 1 : pagina;
+            int tamanho = tamanhoPagina == null ? Paginacao.TAMANHO_PADRAO : tamanhoPagina;
+            Paginacao.validar(numero, tamanho);
+            var filtradas = posicoes.stream().filter(filtro::aceita).toList();
+            int inicio = (int) Math.min(filtradas.size(), (numero - 1L) * tamanho);
+            int fim = inicio + Math.min(tamanho, filtradas.size() - inicio);
+            int totalPaginas = Math.ceilDiv(filtradas.size(), tamanho);
+            var metadados = new Paginacao(
+                    numero,
+                    tamanho,
+                    totalPaginas,
+                    filtradas.size(),
+                    cobertura == null ? null : RadarCreditoFiiPapel.cobertura(filtradas),
+                    filtro);
+            return new Radar(
+                    ticker,
+                    cnpjClasse,
+                    dataReferenciaSolicitada,
+                    fonteFii,
+                    fonteCri,
+                    fonteCra,
+                    situacaoFundo,
+                    cobertura,
+                    filtradas.subList(inicio, fim),
+                    lacunas,
+                    aviso,
+                    metadados);
+        }
+    }
 
     static final String AVISO = "A posição do fundo é trimestral; a declaração da securitizadora é do mesmo mês. "
             + "Vínculo documental exige código direto e chave confirmada. Classe e lastro têm escopos distintos. "
@@ -192,7 +262,8 @@ class RadarCreditoFiiPapel {
                     null,
                     List.of(),
                     List.copyOf(lacunas),
-                    AVISO));
+                    AVISO,
+                    null));
         }
         LocalDate mes = fii.dataReferencia().withDayOfMonth(1);
         FonteMensal cri = fonteMensal(Tipo.CRI, mes);
@@ -248,7 +319,8 @@ class RadarCreditoFiiPapel {
                 cobertura(posicoes),
                 posicoes,
                 List.copyOf(lacunas),
-                AVISO));
+                AVISO,
+                null));
     }
 
     private FonteMensal fonteMensal(Tipo tipo, LocalDate mes) {
