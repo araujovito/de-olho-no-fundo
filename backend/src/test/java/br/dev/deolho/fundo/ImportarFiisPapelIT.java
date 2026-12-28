@@ -172,6 +172,12 @@ class ImportarFiisPapelIT {
         assertThat(banco.queryForList(
                         "select * from informe_trimestral_fii order by cnpj_classe,data_referencia,versao"))
                 .isEqualTo(trimestresAntes);
+        assertThat(banco.queryForObject(
+                        """
+                select count(*) from manifesto_coleta_fii where jsonb_exists(detalhe, 'reutilizadoDe')
+                """,
+                        Integer.class))
+                .isEqualTo(9);
         assertThat(posicoesDeclaradas()).isEqualTo(posicoesAntes);
     }
 
@@ -229,6 +235,106 @@ class ImportarFiisPapelIT {
         assertThat(banco.queryForObject(
                         "select count(*) from informe_trimestral_fii where cnpj_classe=?", Integer.class, irim))
                 .isEqualTo(3);
+    }
+
+    @Test
+    @Transactional
+    void atualizaEntreColetasOficiaisEReprocessaSomenteOFundoEPeriodoPedidos() throws Exception {
+        String anterior = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_ANTERIOR_DIR");
+        String atual = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
+        assumeTrue(anterior != null && atual != null, "Duas coletas oficiais de 2026 opcionais");
+        var comando = new ImportarFiisPapel(parser, gravador);
+        comando.run(args(Path.of(anterior), "HCTR11"));
+        var cnpj = InformesFiiPapel.CLASSES.get("HCTR11");
+        var antes = banco.queryForList("select * from informe_mensal_fii order by competencia,versao");
+        assertThat(antes).hasSize(10);
+        var posicoes = posicoesDeclaradas();
+        comando.run(args(Path.of(atual), "HCTR11"));
+
+        var depois = banco.queryForList("select * from informe_mensal_fii order by competencia,versao");
+        assertThat(depois).hasSize(11).containsAll(antes);
+        assertThat(posicoesDeclaradas()).isEqualTo(posicoes);
+        assertThat(depois.getLast().get("arquivo_sha256"))
+                .isEqualTo(CsvCvm.sha256(Files.readAllBytes(Path.of(atual, "inf_mensal_fii_2026.zip"))));
+
+        var recorte = new DefaultApplicationArguments(
+                "--fiis-papel.ticker=PCIP11", "--fiis-papel.competencia=2026-09", "--fiis-papel.dir=" + atual);
+        comando.run(recorte);
+        comando.run(recorte);
+        var pcip = InformesFiiPapel.CLASSES.get("PCIP11");
+        assertThat(contarMeses(pcip)).isEqualTo(1);
+        assertThat(banco.queryForList(
+                        "select cast(data_referencia as text) from informe_trimestral_fii where cnpj_classe=?",
+                        String.class,
+                        pcip))
+                .containsExactly("2026-09-30");
+        assertThat(banco.queryForList(
+                        "select * from informe_mensal_fii where cnpj_classe=? order by competencia,versao", cnpj))
+                .isEqualTo(depois);
+        assertThat(banco.queryForList(
+                        """
+                select (detalhe #>> '{inseridos,mensais}')::int from manifesto_coleta_fii
+                where ticker='PCIP11' and detalhe #>> '{recorte,mensal,0}'='2026-09' order by id
+                """,
+                        Integer.class))
+                .containsExactly(1, 0);
+    }
+
+    @Test
+    @Transactional
+    void reprocessaRetificacaoTrimestralSemApagarEvidenciaAnterior(@TempDir Path dir) throws Exception {
+        Files.write(
+                dir.resolve("inf_trimestral_fii_2026.zip"),
+                FiisPapelAmostra.trimestral(2026, List.of("KNCR11", "KNSC11"), false));
+        var comando = new ImportarFiisPapel(parser, gravador);
+        var recorte = new DefaultApplicationArguments(
+                "--fiis-papel.ticker=KNCR11",
+                "--fiis-papel.competencia=2026-03",
+                "--fiis-papel.periodicidade=trimestral",
+                "--fiis-papel.dir=" + dir);
+        comando.run(recorte);
+        var original = banco.queryForMap("select * from informe_trimestral_fii");
+        var posicoesOriginais = posicoesDeclaradas();
+        Files.write(
+                dir.resolve("inf_trimestral_fii_2026.zip"),
+                FiisPapelAmostra.trimestral(2026, List.of("KNCR11", "KNSC11"), true, 2));
+        comando.run(recorte);
+        comando.run(recorte);
+
+        assertThat(banco.queryForList("select * from informe_trimestral_fii order by versao"))
+                .hasSize(2)
+                .first()
+                .isEqualTo(original);
+        assertThat(posicoesDeclaradas()).hasSize(2).containsAll(posicoesOriginais);
+        assertThat(banco.queryForList(
+                        "select valor_total from informe_trimestral_fii order by versao", BigDecimal.class))
+                .extracting(BigDecimal::intValueExact)
+                .containsExactly(200, 250);
+        assertThat(contarMeses(KNCR)).isZero();
+        assertThat(banco.queryForList("select ticker from fundo", String.class)).containsExactly("KNCR11");
+    }
+
+    @Test
+    @Transactional
+    void recorteComCompetenciaAusenteMantemOsDemaisPeriodosSemGravacao(@TempDir Path dir) throws Exception {
+        FiisPapelAmostra.gravar(dir, 2026, List.of("KNCR11"), false);
+        var comando = new ImportarFiisPapel(parser, gravador);
+        var recorte = new DefaultApplicationArguments(
+                "--fiis-papel.ticker=KNCR11",
+                "--fiis-papel.competencia=2026-03",
+                "--fiis-papel.competencia=2026-04",
+                "--fiis-papel.periodicidade=mensal",
+                "--fiis-papel.dir=" + dir);
+
+        assertThatThrownBy(() -> comando.run(recorte)).hasMessageContaining("KNCR11 2026");
+        assertThat(contarMeses(KNCR)).isZero();
+        assertThat(banco.queryForObject(
+                        """
+                select detalhe #>> '{coberturaMensal,lacunas,0}' from manifesto_coleta_fii
+                where ticker='KNCR11' and resultado='PAR_INCOMPLETO'
+                """,
+                        String.class))
+                .isEqualTo("2026-04");
     }
 
     private List<Map<String, Object>> posicoesDeclaradas() {

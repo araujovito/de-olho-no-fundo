@@ -177,3 +177,48 @@ Hashes dos pares adicionais usados na rodada histórica:
 | 2024 | `b9a8b16336e08658e0a1141622e57f4a31c853b85d0505d5c2ba1c670f66c64d` | `ca4cb41ce9543b3bcbcf581a298adfbc8955af46882b23115902ad61bf29a6c6` |
 | 2025 | `9cf39f5e43b5b2ff1fe2798f516f640cea0c8ec9d70f36f9782c3a52f7d52dc7` | `88135a821e9bca6c509c821835a5fbf05dc123928fe399cd2dd05c78fb0a87cc` |
 | 2026 até outubro | `ad8b3eeaf642b0f8bc0886050a4367dd2893f25865ef4b8d04393b38e1729e4f` | `4aebd41e4f25c9b59b28f3968fd0f0e4a46b375fb1cc52fb93142308e7f2660b` |
+
+## Atualização incremental e reprocessamento por competência
+
+Para atualizar um ano, repita a carga com `--fiis-papel.ano=AAAA` e os tickers
+desejados. A CVM distribui ZIPs anuais. O comando lê ou baixa o par para conferir
+os hashes. Se ambos corresponderem a uma carga anual aplicada para aquela classe
+no mesmo mês de avaliação, a CLI reutiliza a cobertura anterior, pula o parsing
+e registra uma nova tentativa com `detalhe.reutilizadoDe` e zero inserções.
+Na virada do mês, a leitura é refeita para atualizar a lista de lacunas.
+Um ZIP diferente é lido por inteiro: uma retificação pode afetar qualquer
+competência do ano. A chave de persistência continua sendo classe, competência
+e versão. A nova versão entra como uma nova linha e a evidência anterior fica
+preservada. Divergência de dados na mesma versão provoca rollback da carga do
+fundo. Se o ZIP apenas reordenar as posições trimestrais, o comando compara
+todas as linhas e suas multiplicidades e mantém a ordem e a proveniência
+da coleta original. A ausência de uma versão antiga no ZIP novo não remove dados já gravados.
+
+Para reler somente determinados meses, use `--fiis-papel.competencia=AAAA-MM`
+(repetível) com os tickers e sem a seleção por ano. Por padrão, o comando
+inclui o mensal do mês solicitado e o trimestral quando o mês encerra um
+trimestre. Use `--fiis-papel.periodicidade=mensal` ou
+`--fiis-papel.periodicidade=trimestral` para pedir apenas um tipo. O trimestral
+aceita março, junho, setembro e dezembro. O comando abre somente os ZIPs
+necessários, relê as versões disponíveis nas competências solicitadas e
+registra a seleção em `detalhe.recorte`. Cada tentativa é atômica por fundo e
+ano. Se faltar uma competência solicitada, a tentativa registra
+`PAR_INCOMPLETO` e nenhum dos lotes daquele recorte é aplicado.
+
+```sh
+java -jar backend/target/de-olho-no-fundo.jar \
+  --spring.main.web-application-type=none \
+  --fundo.importar-fiis-papel=true \
+  --fiis-papel.ticker=PCIP11 \
+  --fiis-papel.competencia=2026-09 \
+  --fiis-papel.periodicidade=trimestral \
+  --fiis-papel.dir=/dados/cvm
+```
+
+Para reproduzir o teste entre coletas, aponte
+`FUNDO_FIXTURE_CVM_PAPEL_ANTERIOR_DIR` para o par de 2026 documentado como
+“2026 até outubro” e `FUNDO_FIXTURE_CVM_PAPEL_DIR` para o par até novembro.
+O teste valida a inclusão de novembro do HCTR11, a preservação integral dos
+registros já gravados e o reprocessamento de setembro do PCIP11. O teste
+de retificação usa um fixture sintético com versões 1 e 2 para comprovar
+a coexistência das versões e a preservação das posições da versão 1.

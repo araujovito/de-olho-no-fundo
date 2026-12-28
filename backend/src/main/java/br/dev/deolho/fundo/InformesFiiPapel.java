@@ -1,6 +1,7 @@
 package br.dev.deolho.fundo;
 
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Objects;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -66,6 +67,57 @@ class InformesFiiPapel {
         return carga;
     }
 
+    @Transactional
+    public CargaAno gravarRecorte(
+            String ticker,
+            int ano,
+            InformeFiiCvm.LoteMensal mensal,
+            InformeFiiCvm.LoteTrimestral trimestral,
+            ManifestoColetaFii.Resultado manifesto) {
+        if (manifesto.coleta().recorte() == null
+                || manifesto.temLacuna()
+                || (mensal == null && trimestral == null)
+                || (mensal != null
+                        && mensal.meses().stream().anyMatch(m -> m.competencia().getYear() != ano))
+                || (trimestral != null
+                        && trimestral.trimestres().stream()
+                                .anyMatch(t -> t.dataReferencia().getYear() != ano)))
+            throw new IllegalArgumentException("Recorte sem cobertura ou com ano divergente");
+        var carga = new CargaAno(
+                mensal == null ? 0 : gravarMensal(ticker, mensal),
+                trimestral == null ? 0 : gravarTrimestral(ticker, trimestral));
+        registrarColeta(manifesto, "APLICADA", null, carga);
+        return carga;
+    }
+
+    public boolean reutilizarColetaAnual(ManifestoColetaFii manifesto) {
+        if (manifesto.recorte() != null) return false;
+        // A cobertura usa a data de avaliação. Ao virar o mês, o par precisa ser lido novamente.
+        var detalhe = manifesto.comLotes(null, null, false, false).json(null, new CargaAno(0, 0));
+        return banco.update(
+                        """
+                insert into manifesto_coleta_fii(ticker, cnpj_classe, ano, iniciado_em, resultado, detalhe)
+                select ticker, cnpj_classe, ano, ?, 'APLICADA',
+                       detalhe || (cast(? as jsonb) - 'coberturaMensal' - 'coberturaTrimestral')
+                               || jsonb_build_object('reutilizadoDe', id)
+                from manifesto_coleta_fii
+                where cnpj_classe=? and ano=? and resultado='APLICADA'
+                  and not jsonb_exists(detalhe, 'recorte') and not jsonb_exists(detalhe, 'reutilizadoDe')
+                  and detalhe #>> '{fonteMensal,sha256}' = ?
+                  and detalhe #>> '{fonteTrimestral,sha256}' = ?
+                  and left(detalhe->>'dataAvaliacao', 7) = ?
+                order by id desc limit 1
+                """,
+                        manifesto.inicio().atOffset(ZoneOffset.UTC),
+                        detalhe,
+                        CLASSES.get(manifesto.ticker()),
+                        manifesto.ano(),
+                        manifesto.mensal().sha256(),
+                        manifesto.trimestral().sha256(),
+                        java.time.YearMonth.from(manifesto.dataAvaliacao()).toString())
+                == 1;
+    }
+
     public void registrarColeta(ManifestoColetaFii.Resultado manifesto, String resultado, String erro, CargaAno carga) {
         banco.update(
                 """
@@ -75,7 +127,7 @@ class InformesFiiPapel {
                 manifesto.coleta().ticker(),
                 CLASSES.get(manifesto.coleta().ticker()),
                 manifesto.coleta().ano(),
-                java.time.OffsetDateTime.ofInstant(manifesto.coleta().inicio(), java.time.ZoneOffset.UTC),
+                manifesto.coleta().inicio().atOffset(ZoneOffset.UTC),
                 resultado,
                 manifesto.json(erro, carga));
     }

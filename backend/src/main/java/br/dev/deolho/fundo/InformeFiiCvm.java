@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
@@ -135,6 +136,11 @@ class InformeFiiCvm {
     }
 
     LoteMensal lerMensalFundo(byte[] zip, int ano, Instant coleta, String cnpjInformado) throws IOException {
+        return lerMensalFundo(zip, ano, coleta, cnpjInformado, List.of());
+    }
+
+    LoteMensal lerMensalFundo(byte[] zip, int ano, Instant coleta, String cnpjInformado, List<YearMonth> competencias)
+            throws IOException {
         String cnpj = validarClasse(cnpjInformado);
         var geralNome = "inf_mensal_fii_geral_" + ano + ".csv";
         var complNome = "inf_mensal_fii_complemento_" + ano + ".csv";
@@ -143,6 +149,7 @@ class InformeFiiCvm {
                 csv.get(geralNome),
                 geralNome,
                 cnpj,
+                competencias,
                 List.of(
                         "CNPJ_Fundo_Classe",
                         "Data_Referencia",
@@ -154,6 +161,7 @@ class InformeFiiCvm {
                 csv.get(complNome),
                 complNome,
                 cnpj,
+                competencias,
                 List.of(
                         "CNPJ_Fundo_Classe",
                         "Data_Referencia",
@@ -219,6 +227,12 @@ class InformeFiiCvm {
     }
 
     LoteTrimestral lerTrimestralFundo(byte[] zip, int ano, Instant coleta, String cnpjInformado) throws IOException {
+        return lerTrimestralFundo(zip, ano, coleta, cnpjInformado, List.of());
+    }
+
+    LoteTrimestral lerTrimestralFundo(
+            byte[] zip, int ano, Instant coleta, String cnpjInformado, List<YearMonth> competencias)
+            throws IOException {
         String cnpj = validarClasse(cnpjInformado);
         var geralNome = "inf_trimestral_fii_geral_" + ano + ".csv";
         var ativoNome = "inf_trimestral_fii_ativo_" + ano + ".csv";
@@ -227,11 +241,13 @@ class InformeFiiCvm {
                 csv.get(geralNome),
                 geralNome,
                 cnpj,
+                competencias,
                 List.of("CNPJ_Fundo_Classe", "Data_Referencia", "Versao", "Data_Entrega", "Nome_Fundo_Classe"));
         var ativo = Tabela.ler(
                 csv.get(ativoNome),
                 ativoNome,
                 cnpj,
+                competencias,
                 List.of(
                         "CNPJ_Fundo_Classe",
                         "Data_Referencia",
@@ -353,7 +369,8 @@ class InformeFiiCvm {
 
     /** CSV filtrado para uma única classe. O registro é a posição lógica no CSV completo (cabeçalho = 1). */
     private record Tabela(String nome, List<Map<String, String>> linhas) {
-        static Tabela ler(byte[] bytes, String nome, String cnpj, List<String> campos) throws IOException {
+        static Tabela ler(byte[] bytes, String nome, String cnpj, List<YearMonth> competencias, List<String> campos)
+                throws IOException {
             var registros = CsvCvm.separar(CsvCvm.texto(bytes));
             if (registros.isEmpty() || (registros.size() == 1 && nome.contains("_geral_")))
                 throw new IOException("CSV sem registros: " + nome);
@@ -361,12 +378,16 @@ class InformeFiiCvm {
             if (!header.containsAll(campos) || new HashSet<>(header).size() != header.size())
                 throw new IOException("Cabeçalho incompatível: " + nome);
             int iCnpj = header.indexOf("CNPJ_Fundo_Classe");
+            int iData = header.indexOf("Data_Referencia");
+            var meses = competencias.stream().map(YearMonth::toString).collect(java.util.stream.Collectors.toSet());
             var linhas = new ArrayList<Map<String, String>>();
             for (int i = 1; i < registros.size(); i++) {
                 var registro = registros.get(i);
                 if (registro.size() != header.size())
                     throw new IOException("Linha com número inesperado de colunas em " + nome);
                 if (!cnpj.equals(CsvCvm.digitos(registro.get(iCnpj)))) continue;
+                String ref = registro.get(iData).strip();
+                if (!meses.isEmpty() && ref.length() >= 7 && !meses.contains(ref.substring(0, 7))) continue;
                 var m = new HashMap<String, String>();
                 for (var campo : campos)
                     m.put(campo, registro.get(header.indexOf(campo)).strip());

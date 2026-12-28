@@ -47,6 +47,14 @@ class ImportarFiisPapelTest {
         var runner = new ImportarFiisPapel(new InformeFiiCvm(), banco, fonte, RELOGIO);
         for (String[] args : List.of(
                 new String[] {},
+                new String[] {"--fiis-papel.competencia=2026-13", "--fiis-papel.ticker=KNCR11"},
+                new String[] {
+                    "--fiis-papel.competencia=2026-01",
+                    "--fiis-papel.periodicidade=trimestral",
+                    "--fiis-papel.ticker=KNCR11"
+                },
+                new String[] {"--fiis-papel.competencia=2026-03", "--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11"
+                },
                 new String[] {"--fiis-papel.ano=2026"},
                 new String[] {"--fiis-papel.ticker=KNCR11"},
                 new String[] {"--fiis-papel.ano", "--fiis-papel.ticker=KNCR11"},
@@ -99,6 +107,9 @@ class ImportarFiisPapelTest {
             for (String ticker : PILOTOS) {
                 String cnpj = InformesFiiPapel.CLASSES.get(ticker);
                 verify(banco)
+                        .reutilizarColetaAnual(
+                                argThat(m -> m.ano() == ano && m.ticker().equals(ticker)));
+                verify(banco)
                         .gravarAno(
                                 eq(ticker),
                                 eq(ano),
@@ -132,6 +143,7 @@ class ImportarFiisPapelTest {
                         new DefaultApplicationArguments("--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11,KNSC11")))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("KNCR11 2026");
+        verify(banco, times(2)).reutilizarColetaAnual(any());
         verify(banco).gravarAno(eq("KNSC11"), eq(2026), any(), any(), any());
         verify(banco).registrarColeta(any(), eq("PAR_INCOMPLETO"), anyString(), isNull());
         verifyNoMoreInteractions(banco);

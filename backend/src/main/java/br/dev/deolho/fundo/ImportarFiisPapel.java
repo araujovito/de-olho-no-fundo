@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.Year;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,23 +57,83 @@ class ImportarFiisPapel implements ApplicationRunner {
         this.relogio = relogio;
     }
 
-    record Pedido(List<Integer> anos, List<String> tickers, Path diretorio) {
-        static Pedido ler(ApplicationArguments args, int anoCorrente) {
-            Set<String> opcoes = Set.of("fiis-papel.ano", "fiis-papel.ticker", "fiis-papel.dir");
+    enum Periodicidade {
+        MENSAL,
+        TRIMESTRAL,
+        AMBAS
+    }
+
+    record Recorte(List<YearMonth> mensal, List<YearMonth> trimestral) {
+        static boolean fimDeTrimestre(YearMonth mes) {
+            return mes.getMonthValue() % 3 == 0;
+        }
+    }
+
+    record Pedido(
+            List<Integer> anos,
+            List<String> tickers,
+            Path diretorio,
+            List<YearMonth> competencias,
+            Periodicidade periodicidade) {
+        Recorte recorte(int ano) {
+            if (competencias.isEmpty()) return null;
+            var meses = competencias.stream().filter(m -> m.getYear() == ano).toList();
+            return new Recorte(
+                    periodicidade == Periodicidade.TRIMESTRAL ? List.of() : meses,
+                    periodicidade == Periodicidade.MENSAL
+                            ? List.of()
+                            : meses.stream().filter(Recorte::fimDeTrimestre).toList());
+        }
+
+        static Pedido ler(ApplicationArguments args, YearMonth atual) {
+            Set<String> opcoes = Set.of(
+                    "fiis-papel.ano",
+                    "fiis-papel.ticker",
+                    "fiis-papel.dir",
+                    "fiis-papel.competencia",
+                    "fiis-papel.periodicidade");
             for (String opcao : args.getOptionNames()) {
                 if (opcao.startsWith("fiis-papel.") && !opcoes.contains(opcao)) {
                     throw new IllegalArgumentException("Opção de FIIs de papel desconhecida: " + opcao);
                 }
             }
             var anos = new TreeSet<Integer>();
-            for (String entrada : obrigatorio(args, "fiis-papel.ano")) {
-                if (entrada == null || !entrada.matches("[0-9]{4}")) {
-                    throw new IllegalArgumentException("Use --fiis-papel.ano=AAAA, repetível");
+            var competencias = new TreeSet<YearMonth>();
+            var periodicidade = Periodicidade.AMBAS;
+            if (args.containsOption("fiis-papel.competencia")) {
+                if (args.containsOption("fiis-papel.ano"))
+                    throw new IllegalArgumentException("Use ano ou competência na mesma execução");
+                if (args.containsOption("fiis-papel.periodicidade")) {
+                    var opcoesPeriodicidade = obrigatorio(args, "fiis-papel.periodicidade");
+                    if (opcoesPeriodicidade.size() != 1)
+                        throw new IllegalArgumentException("Informe uma só periodicidade");
+                    periodicidade =
+                            Periodicidade.valueOf(opcoesPeriodicidade.getFirst().toUpperCase(Locale.ROOT));
                 }
-                int ano = Integer.parseInt(entrada);
-                if (ano < PRIMEIRO_ANO || ano > anoCorrente)
-                    throw new IllegalArgumentException("Ano fora do piloto: de " + PRIMEIRO_ANO + " a " + anoCorrente);
-                anos.add(ano);
+                for (String entrada : obrigatorio(args, "fiis-papel.competencia")) {
+                    if (!entrada.matches("[0-9]{4}-(0[1-9]|1[0-2])"))
+                        throw new IllegalArgumentException("Use --fiis-papel.competencia=AAAA-MM");
+                    var mes = YearMonth.parse(entrada);
+                    if (mes.getYear() < PRIMEIRO_ANO || mes.isAfter(atual))
+                        throw new IllegalArgumentException("Competência fora da faixa: " + mes);
+                    if (periodicidade == Periodicidade.TRIMESTRAL && !Recorte.fimDeTrimestre(mes))
+                        throw new IllegalArgumentException(
+                                "Trimestre deve terminar em março, junho, setembro ou dezembro");
+                    competencias.add(mes);
+                    anos.add(mes.getYear());
+                }
+            } else {
+                if (args.containsOption("fiis-papel.periodicidade"))
+                    throw new IllegalArgumentException("Periodicidade exige seleção por competência");
+                for (String entrada : obrigatorio(args, "fiis-papel.ano")) {
+                    if (!entrada.matches("[0-9]{4}"))
+                        throw new IllegalArgumentException("Use --fiis-papel.ano=AAAA, repetível");
+                    int ano = Integer.parseInt(entrada);
+                    if (ano < PRIMEIRO_ANO || ano > atual.getYear())
+                        throw new IllegalArgumentException(
+                                "Ano fora do piloto: de " + PRIMEIRO_ANO + " a " + atual.getYear());
+                    anos.add(ano);
+                }
             }
 
             var tickers = new TreeSet<String>();
@@ -99,7 +159,8 @@ class ImportarFiisPapel implements ApplicationRunner {
                 if (dirs.size() != 1) throw new IllegalArgumentException("Informe um só --fiis-papel.dir");
                 diretorio = Path.of(dirs.getFirst());
             }
-            return new Pedido(List.copyOf(anos), List.copyOf(tickers), diretorio);
+            return new Pedido(
+                    List.copyOf(anos), List.copyOf(tickers), diretorio, List.copyOf(competencias), periodicidade);
         }
 
         private static List<String> obrigatorio(ApplicationArguments args, String opcao) {
@@ -120,21 +181,24 @@ class ImportarFiisPapel implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
         // Todas as opções são validadas antes de baixar, abrir arquivos ou tocar no gravador.
-        var pedido = Pedido.ler(args, Year.now(relogio).getValue());
+        var pedido = Pedido.ler(args, YearMonth.now(relogio));
         if (pedido.diretorio() != null && !Files.isDirectory(pedido.diretorio()))
             throw new IllegalArgumentException("Diretório de ZIPs CVM não encontrado");
         var falhas = new ArrayList<String>();
         try {
             for (int ano : pedido.anos()) {
                 var inicio = relogio.instant();
+                var recorte = pedido.recorte(ano);
                 var urlMensal = InformeFiiCvm.fonteMensal(ano);
                 var urlTrimestral = InformeFiiCvm.fonteTrimestral(ano);
                 Arquivo mensal = null;
                 Arquivo trimestral = null;
                 IOException erroColeta = null;
                 try {
-                    mensal = fonte.obter(urlMensal, pedido.diretorio());
-                    trimestral = fonte.obter(urlTrimestral, pedido.diretorio());
+                    if (recorte == null || !recorte.mensal().isEmpty())
+                        mensal = fonte.obter(urlMensal, pedido.diretorio());
+                    if (recorte == null || !recorte.trimestral().isEmpty())
+                        trimestral = fonte.obter(urlTrimestral, pedido.diretorio());
                 } catch (IOException e) {
                     erroColeta = e;
                     log.error("FIIs de papel {}: par de ZIPs não obtido: {}", ano, e.getMessage());
@@ -150,7 +214,8 @@ class ImportarFiisPapel implements ApplicationRunner {
                             inicio,
                             inicio.atZone(relogio.getZone()).toLocalDate(),
                             fonteMensal,
-                            fonteTrimestral);
+                            fonteTrimestral,
+                            recorte);
                     if (erroColeta != null) {
                         banco.registrarColeta(
                                 manifesto.comLotes(null, null, false, false),
@@ -177,34 +242,64 @@ class ImportarFiisPapel implements ApplicationRunner {
         InformeFiiCvm.LoteMensal lm = null;
         InformeFiiCvm.LoteTrimestral lt = null;
         boolean mensalLido = false;
+        boolean trimestralLido = false;
+        var recorte = manifesto.recorte();
+        if (recorte == null && banco.reutilizarColetaAnual(manifesto)) {
+            log.info("FII {} {}: ZIPs idênticos aos da carga anterior", ticker, ano);
+            return true;
+        }
         try {
-            try {
-                lm = parser.lerMensalFundo(mensal.bytes(), ano, mensal.coleta(), cnpj);
-            } catch (InformeFiiCvm.ClasseAusente e) {
-                log.info("FII {} {}: classe ausente no mensal", ticker, ano);
+            if (mensal != null) {
+                try {
+                    lm = recorte == null
+                            ? parser.lerMensalFundo(mensal.bytes(), ano, mensal.coleta(), cnpj)
+                            : parser.lerMensalFundo(mensal.bytes(), ano, mensal.coleta(), cnpj, recorte.mensal());
+                } catch (InformeFiiCvm.ClasseAusente e) {
+                    log.info("FII {} {}: informe mensal ausente no recorte", ticker, ano);
+                }
+                mensalLido = true;
             }
-            mensalLido = true;
-            try {
-                lt = parser.lerTrimestralFundo(trimestral.bytes(), ano, trimestral.coleta(), cnpj);
-            } catch (InformeFiiCvm.ClasseAusente e) {
-                log.info("FII {} {}: classe ausente no trimestral", ticker, ano);
+            if (trimestral != null) {
+                try {
+                    lt = recorte == null
+                            ? parser.lerTrimestralFundo(trimestral.bytes(), ano, trimestral.coleta(), cnpj)
+                            : parser.lerTrimestralFundo(
+                                    trimestral.bytes(), ano, trimestral.coleta(), cnpj, recorte.trimestral());
+                } catch (InformeFiiCvm.ClasseAusente e) {
+                    log.info("FII {} {}: informe trimestral ausente no recorte", ticker, ano);
+                }
+                trimestralLido = true;
             }
         } catch (IOException | RuntimeException e) {
             registrarFalha(manifesto.comLotes(lm, null, mensalLido, false), "FALHA_LEITURA", e);
             return false;
         }
-        var resultado = manifesto.comLotes(lm, lt, true, true);
-        if (lm == null && lt == null) {
-            banco.registrarColeta(resultado, "CLASSE_AUSENTE", null, null);
-            return true;
-        }
-        if (lm == null || lt == null) {
+        var resultado = manifesto.comLotes(lm, lt, mensalLido, trimestralLido);
+        if (recorte == null) {
+            if (lm == null && lt == null) {
+                banco.registrarColeta(resultado, "CLASSE_AUSENTE", null, null);
+                return true;
+            }
+            if (lm == null || lt == null) {
+                banco.registrarColeta(
+                        resultado,
+                        "PAR_INCOMPLETO",
+                        "Classe ausente no " + (lm == null ? "mensal" : "trimestral"),
+                        null);
+                return false;
+            }
+        } else if (resultado.temLacuna()) {
             banco.registrarColeta(
-                    resultado, "PAR_INCOMPLETO", "Classe ausente no " + (lm == null ? "mensal" : "trimestral"), null);
+                    resultado,
+                    "PAR_INCOMPLETO",
+                    "Competência selecionada ausente na fonte, consulte a cobertura",
+                    null);
             return false;
         }
         try {
-            var carga = banco.gravarAno(ticker, ano, lm, lt, resultado);
+            var carga = recorte == null
+                    ? banco.gravarAno(ticker, ano, lm, lt, resultado)
+                    : banco.gravarRecorte(ticker, ano, lm, lt, resultado);
             log.info(
                     "FII {} {}: {} novas versões mensais, {} trimestrais",
                     ticker,
