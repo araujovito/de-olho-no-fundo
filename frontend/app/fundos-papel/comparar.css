@@ -1,1 +1,83 @@
-/* FIIs de papel: estilos de comparar (base comum em papel.css). */
+/* Comparador de FIIs de papel (/fundos-papel/comparar). Tudo sob .papel .comparar; base em papel.css.
+   Página de caderno de cotações: fundos nas colunas, métricas nas linhas, data de cada informe em carimbo. Fundo de
+   outra competência é marcado por palavra ("outra competência") e textura (tracejado + faixa hachurada), nunca por cor.
+   Nenhuma cor de mérito: a tela não diz qual fundo é melhor. */
+
+/* "Leia antes": três colunas de jornal separadas por fio; uma coluna no celular. */
+.papel .comparar-leia{columns:3 17em;column-gap:var(--esp-5);column-rule:1px solid var(--cor-borda-controle);margin-top:var(--esp-4);max-width:none}
+.papel .comparar-leia p{margin:0 0 var(--esp-2);font-size:var(--tam-13);line-height:1.5;break-inside:avoid;max-width:none}
+
+/* Fundos escolhidos: linhas de livro-razão, com os dois links de cada fundo à direita. */
+.papel .comparar-escolhidos{list-style:none;margin:0 0 var(--esp-4);padding:0;border-top:1px solid var(--papel-fio)}
+.papel .comparar-escolhidos li{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto auto;gap:var(--esp-1) var(--esp-4);align-items:baseline;
+  padding:var(--esp-2) 0;border-bottom:1px dotted var(--cor-borda-controle)}
+.papel .comparar-escolhidos .ticker{font-size:var(--tam-17)}
+.papel .comparar-escolhidos .nome{font-size:var(--tam-13);color:var(--cor-texto-2);overflow-wrap:anywhere}
+.papel .comparar-escolhidos a,.papel .comparar-acoes a{display:inline-block;min-height:24px;line-height:24px;font-family:var(--fonte-mono);
+  font-size:var(--tam-12);letter-spacing:.05em;text-transform:uppercase}
+
+/* Seletor: formulário GET, uma caixa por fundo do catálogo. Recolhido quando já há comparação na tela. */
+.papel .comparar-seletor{border-block:1px solid var(--papel-fio);margin:var(--esp-4) 0 0}
+.papel .comparar-seletor>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:var(--esp-2);font-family:var(--fonte-mono);
+  font-size:var(--tam-13);letter-spacing:.05em;text-transform:uppercase;list-style:none}
+.papel .comparar-seletor>summary::-webkit-details-marker{display:none}
+.papel .comparar-seletor>summary::before{content:"+";font-size:var(--tam-17);width:1em;text-align:center}
+.papel .comparar-seletor[open]>summary::before{content:"−"}
+.papel .comparar-seletor form{padding:0 0 var(--esp-4)}
+.papel .comparar-seletor fieldset{border:0;margin:0;padding:0;min-width:0}
+.papel .comparar-seletor legend{padding:0;margin-bottom:var(--esp-2);font-size:var(--tam-13);color:var(--cor-texto-2)}
+.papel .comparar-opcoes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));column-gap:var(--esp-5)}
+.papel .comparar-opcoes label{display:grid;grid-template-columns:20px 5.5em minmax(0,1fr);gap:var(--esp-2);align-items:center;min-height:36px;
+  padding:var(--esp-1) 0;border-bottom:1px dotted var(--cor-borda-controle);cursor:pointer}
+.papel .comparar-opcoes input{width:18px;height:18px;margin:0;accent-color:var(--cor-marca);border-radius:0}
+.papel .comparar-opcoes .nome{font-size:var(--tam-13);font-weight:var(--peso-normal);color:var(--cor-texto-2);overflow-wrap:anywhere}
+.papel .comparar-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:var(--esp-3) var(--esp-5);margin:var(--esp-3) 0 0}
+.papel .comparar-acoes .botao{min-height:44px;padding-inline:var(--esp-5)}
+
+/* Aviso de datas do grupo. Mesma competência: linha simples. Diferentes: moldura tracejada e faixa hachurada. */
+.papel .comparar-datas{margin:0 0 var(--esp-3);padding:var(--esp-2) var(--esp-3);border-left:3px solid var(--papel-fio);font-size:var(--tam-15);max-width:60em}
+.papel .comparar-datas.diferentes{border:1px dashed var(--papel-fio);padding-left:calc(var(--esp-3) + 14px);
+  background:var(--hachura) left/14px 100% no-repeat var(--cor-superficie)}
+
+/* Tabela: métricas nas linhas, fundos nas colunas. A região rola; a coluna da métrica fica fixa. */
+.papel .comparar-tabela table{width:100%}
+.papel .comparar-tabela thead th{font-size:var(--tam-15);vertical-align:bottom}
+.papel .comparar-tabela thead th a{display:inline-block;min-height:24px;line-height:24px;text-transform:none}
+.papel .comparar-tabela th.fixa{width:19em;min-width:9em;white-space:normal;font-weight:var(--peso-normal)}
+.papel .comparar-tabela thead th.fixa{font-size:var(--tam-12);font-weight:var(--peso-forte)}
+.papel .comparar-tabela td{white-space:nowrap}
+.papel .comparar-tabela td.numero{font-size:var(--tam-15)}
+.papel .comparar-tabela td small,.papel .comparar-tabela tbody th small{font-family:var(--fonte-sans);font-size:var(--tam-12)}
+.papel .comparar-tabela .linha-data td,.papel .comparar-tabela .linha-data th{border-bottom:1px solid var(--papel-fio)}
+.papel .comparar-tabela td.outra-comp{border-inline:1px dashed var(--cor-borda-controle);padding-left:calc(var(--esp-3) + 8px);
+  background:var(--hachura) left/8px 100% no-repeat}
+.papel .selo-outra{display:block;width:max-content;margin:var(--esp-1) 0 0 auto;padding:1px 6px;border:1px dashed var(--papel-fio);
+  background:var(--cor-superficie);font-family:var(--fonte-mono);font-size:var(--tam-12);letter-spacing:.04em;text-transform:uppercase}
+
+/* Figuras: uma coluna, na largura em que o texto do SVG fica no tamanho da página. */
+.papel .comparar-figuras{display:grid;gap:var(--esp-6);margin-top:var(--esp-5)}
+.papel .comparar-figuras .gf{max-width:760px;width:100%;min-width:0;padding-top:var(--esp-3);border-top:1px solid var(--papel-fio)}
+.papel .comparar-figuras .gf-tit{font-family:var(--papel-serifa);font-size:var(--tam-17)}
+.papel .gf text.gf-mono{font-family:var(--fonte-mono);letter-spacing:.02em}
+.papel .gf text.gf-nd{font-family:var(--papel-serifa);font-style:italic}
+
+@media(max-width:760px){
+  .papel .comparar-escolhidos li{grid-template-columns:minmax(0,1fr) auto auto}
+  .papel .comparar-escolhidos .nome{grid-column:1/-1;grid-row:2}
+  .papel .comparar-escolhidos a{min-height:32px;line-height:32px}
+  .papel .comparar-opcoes{grid-template-columns:minmax(0,1fr)}
+  .papel .comparar-opcoes label{min-height:44px}
+  .papel .comparar-tabela th.fixa{width:auto;min-width:7.5em;max-width:8em;font-size:var(--tam-13)}
+  .papel .comparar-tabela th,.papel .comparar-tabela td{padding:var(--esp-2) 6px}
+  .papel .comparar-tabela td.numero{font-size:var(--tam-13)}
+  .papel .comparar-tabela td small{white-space:normal;max-width:8.5em;margin-left:auto}
+  .papel .comparar-tabela .carimbo{white-space:normal;max-width:8.5em;text-align:center}
+  .papel .comparar-tabela .selo-outra{width:auto;max-width:8.5em;white-space:normal;text-align:center}
+  .papel .comparar-tabela td.outra-comp{padding-left:calc(var(--esp-2) + 8px)}
+}
+@media print{.papel .comparar-seletor,.papel .comparar-escolhidos a{display:none}}
+
+/* Alvo de toque de 24 px também nos links soltos da tela (expediente, linha de fonte, tabela, rodapé). */
+.papel.comparar :is(.expediente,.linha-fonte,.nota-rodape,table) a{display:inline-block;min-height:24px;line-height:24px}
+/* A direção Z limita a largura de todo parágrafo do main; o expediente é a régua do cabeçalho e ocupa a linha inteira. */
+.papel.comparar .expediente{max-width:none}
