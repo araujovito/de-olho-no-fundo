@@ -27,6 +27,8 @@ GET /api/fundos/papel/KNCR11/radar-credito?dataReferencia=2026-09-30&vinculo=CON
 - A ordem é a do informe (`ordem` ascendente). Página posterior à última retorna lista vazia e preserva os totais. `paginacao` informa `pagina`, `tamanhoPagina`, `totalPaginas`, `totalPosicoes`, `coberturaFiltrada` e `filtro`. Os totais filtrados cobrem todo o filtro antes de paginar. Sem informe, a cobertura filtrada é nula. Com informe e zero correspondências, as contagens e valores são zero e a fração é nula.
 - A `cobertura`, as `lacunas` e as fontes no primeiro nível sempre descrevem todo o informe da competência. O filtro ou a página não muda a interpretação da ausência de vínculo.
 
+Os eventos de atos e comunicados oficiais ficam na [API de eventos documentais](api-eventos-credito-fiis-papel.md), separada do estado declarado no informe mensal.
+
 ### O que não está no radar
 
 Análises de devedores, recebimentos específicos da classe FII, provisões, risco futuro e vínculos baseados na auditoria MXRF11. O relatório MXRF11 foi auditado à parte (três fontes) e os vínculos experimentais não viraram dados publicados. Nenhuma estrutura de RURA11 foi modificada.
