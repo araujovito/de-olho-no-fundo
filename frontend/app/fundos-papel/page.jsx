@@ -2,6 +2,7 @@
 // do informe carimbada em cima dos números que vêm dele. A lista é a que a API serve (nenhum ticker aqui); busca,
 // filtro e classificação vão na URL e funcionam sem JavaScript, e a seleção para o comparador é um formulário GET.
 import Moldura, { ultimaColeta } from '../moldura';
+import { direcaoDaPagina } from '../ousado/direcao.mjs';
 import Aviso from '../componentes/Aviso';
 import { consultar } from '../api.mjs';
 import { metadados } from '../metadados.mjs';
@@ -67,12 +68,14 @@ function Patrimonio({ exibidos }) {
 }
 
 export default async function FundosPapel({ searchParams }) {
-  const recorte = recorteDaUrl((await searchParams) ?? {});
-  const { modo, itens } = catalogoPapel(await consultar('/api/fundos/papel'));
+  const parametros = (await searchParams) ?? {};
+  const recorte = recorteDaUrl(parametros);
+  // layout em avaliação (?direcao=z): o servidor marca o bloco, para valer também sem JavaScript
+  const [{ modo, itens }, direcao] = await Promise.all([consultar('/api/fundos/papel').then(catalogoPapel), direcaoDaPagina(parametros)]);
   const comDados = modo === 'api';
   const exibidos = fundosExibidos(itens, recorte, comDados);
   const coleta = ultimaColeta(itens.map(f => f.mensal?.coletadoEm), itens.map(f => f.trimestral?.coletadoEm));
-  return <Moldura pagina="fundos-papel" atualizacao={coleta}>
+  return <Moldura pagina="fundos-papel" direcao={direcao} atualizacao={coleta}>
     <div className="papel catalogo">
       <CabecalhoBoletim expediente="Carteira Aberta · FIIs de papel" direita={coleta ? 'Coleta de ' + coleta : 'Coleta não confirmada'}
         titulo="FIIs de papel" subtitulo="Fundos de investimento imobiliário (FII) que aplicam em títulos de crédito"
