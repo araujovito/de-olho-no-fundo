@@ -271,6 +271,32 @@ class CatalogoFiiPapelApiIT {
     }
 
     @Test
+    void dividendosMxrfDistingueResultadoPagamentoELacunasDocumentais() throws Exception {
+        var rota = "/api/v1/fundos/papel/mxrf11/dividendos";
+        mvc.perform(get(rota).param("de", "2026-05").param("ate", "2026-10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.competenciasSemDados", contains("2026-05", "2026-10")))
+                .andExpect(jsonPath("$.meses", hasSize(4)))
+                .andExpect(jsonPath("$.meses[0].declaradoNoRelatorio.resultadoFinanceiroReais")
+                        .value(50484717))
+                .andExpect(jsonPath("$.meses[0].declaradoNoRelatorio.dataPagamentoReportado")
+                        .value("2026-07-14"))
+                .andExpect(jsonPath("$.meses[0].diferencaFinanceiraReais").value(4457764))
+                .andExpect(jsonPath("$.meses[1].declaradoNoRelatorio.fonteRelatorio.versao")
+                        .value(2))
+                .andExpect(jsonPath("$.meses[1].lacunas", hasItem("BASE_DISTRIBUICAO_DIVERGENTE")))
+                .andExpect(jsonPath("$.meses[1].coberturaFinanceira").isEmpty())
+                .andExpect(jsonPath("$.meses[1].diferencaFinanceiraReais").isEmpty())
+                .andExpect(jsonPath("$.meses[3].declaradoNoRelatorio.fonteRelatorio.documentoId")
+                        .value(1367646));
+        mvc.perform(get(rota).param("de", "2026-06")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/fundos/papel/KNCR11/dividendos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meses").isEmpty());
+        mvc.perform(get("/api/v1/fundos/papel/RURA11/dividendos")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void catalogoIncluiOsNoveFundosMesmoSemImportacao() throws Exception {
         mvc.perform(get(API))
                 .andExpect(status().isOk())
