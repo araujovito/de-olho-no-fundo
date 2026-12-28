@@ -4,6 +4,8 @@
 // ou devedor; montantes do lastro ficam numa tabela à parte, ditos como da emissão, sem soma nem percentual.
 // Situação é palavra em carimbo com textura (cheia, tracejada, hachura): não há cor de alerta em nenhum estado.
 import { h, AvisoDaApi, EstadoSemDados, Linha, NaoDivulgado, Proporcao, Proveniencia, Situacao, TabelaPeca } from './comum.mjs';
+import { Fragment } from 'react';
+import { Explica } from '../../glossario.mjs';
 import { dia, inteiro, mes, plural, porcento, reais } from './fontes.mjs';
 import { CAMPOS_DO_LASTRO, ESTADOS_DA_CLASSE, ESTADOS_DO_LASTRO, VINCULOS, VINCULO_NAO_RECONHECIDO, textosDoRadar, validarRadar } from './radar.mjs';
 
@@ -30,13 +32,25 @@ function Lacunas({ lacunas }) {
 }
 
 /**
+ * O aviso do radar é texto do backend, reproduzido como veio. A linha do site, antes dele, diz isso e explica os dois
+ * termos que o aviso usa sem explicar (a regra de leitura exige a explicação na primeira vez em que o termo aparece).
+ */
+function NotaDaFonte({ aviso }) {
+  if (!aviso) return null;
+  return h(Fragment, null,
+    h('p', { className: 'legenda' }, 'Aviso que acompanha os dados do radar, reproduzido como veio. Nele aparecem ',
+      h(Explica, { t: 'CRI' }), ' e ', h(Explica, { t: 'exposição' }), '.'),
+    h(AvisoDaApi, null, aviso));
+}
+
+/**
  * @param {{ ticker: string, dados?: object|null, modo?: 'api'|'ausente'|'erro'|'sem-api' }} props `dados` é a resposta
  *   do endpoint; `modo` é o de consultar() (app/api.mjs). Sem `modo`, dados nulos valem como 'ausente' (404).
  */
 export default function RadarCredito({ ticker, dados = null, modo }) {
   const r = validarRadar(dados, ticker, modo);
   if (r.estado !== 'com-dados') return h(EstadoSemDados, { estado: r.estado, textos: textosDoRadar(r) },
-    r.estado === 'sem-informe' ? h(AvisoDaApi, null, r.aviso) : null,
+    r.estado === 'sem-informe' ? h(NotaDaFonte, { aviso: r.aviso }) : null,
     r.estado === 'sem-informe' ? h(Lacunas, { lacunas: r.lacunas }) : null);
   const { fonteFii: fii, fonteCri: cri, cobertura: c } = r;
   return h('div', { className: 'peca-radar', 'data-estado': r.estado },
@@ -49,16 +63,19 @@ export default function RadarCredito({ ticker, dados = null, modo }) {
       h('div', null, h('dt', null, 'Declarações dos títulos'),
         h('dd', null, cri ? ['Informes mensais de CRI de ', h('time', { key: 't', dateTime: cri.competencia }, mes(cri.competencia))]
           : h(NaoDivulgado, null, 'informes de CRI do mês não importados')))),
-    h('p', { className: 'peca-limite' }, 'Os dois documentos são do mesmo mês, mas não são uma medição simultânea. ',
-      'A declaração do título não é a situação de hoje.'),
-    h(AvisoDaApi, null, r.aviso),
+    h('p', { className: 'peca-limite' }, cri
+      ? ['Os dois documentos são do mesmo mês, mas não são uma medição simultânea. ', 'A declaração do título não é a situação de hoje.']
+      : 'As declarações dos títulos desse mês não foram importadas. Sem elas o radar não cruza nada, e nenhuma posição foi conferida.'),
+    h(NotaDaFonte, { aviso: r.aviso }),
     h('div', { className: 'peca-radar-corpo' },
       h('div', { className: 'peca-conciliacao-medida' },
         h('p', { className: 'peca-rotulo' }, 'Situação do fundo'),
         h('p', null, h(Situacao, { textura: 'tracejada' }, 'Não verificado')),
         h('p', { className: 'peca-denominador' }, 'O radar não conclui nada sobre o fundo: nem perda, nem atraso, nem pagamento.'),
         h('p', { className: 'peca-rotulo' }, 'Cobertura da ligação'),
-        c.fracao === null ? h('p', null, h(NaoDivulgado, null, 'fração não calculada pela fonte'))
+        // sem o lote de CRI a fonte manda fração zero: é ausência de cruzamento, não medida, e não vira número nem barra
+        !cri ? h('p', null, h(NaoDivulgado, null, 'não medida: os informes de CRI do mês não foram importados'))
+          : c.fracao === null ? h('p', null, h(NaoDivulgado, null, 'fração não calculada pela fonte'))
           : [h('p', { key: 'n', className: 'peca-numero-grande' }, porcento(c.fracao)),
             h('p', { key: 'd', className: 'peca-denominador' }, 'do valor das posições em CRI e CRA do informe trimestral tem vínculo confirmado. ',
               'É cobertura da ligação documental, não medida de risco.'),
