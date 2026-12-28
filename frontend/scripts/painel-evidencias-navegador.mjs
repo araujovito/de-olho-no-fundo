@@ -39,10 +39,13 @@ async function conferirLayout(p, contexto) {
 
 try {
   for (const width of [375, 1366]) for (const z of [false, true]) {
-    const p = await browser.newPage();
+    // O site guarda a direção em cookie; uma iteração não deve herdar a de outra.
+    const sessao = await browser.createBrowserContext();
+    const p = await sessao.newPage();
+    const direcao = z ? 'z' : 'atual';
     const contexto = (z ? 'Z' : 'atual') + ', ' + width + ' px';
     await p.setViewport({ width, height: 900, isMobile: width === 375 });
-    await abrir(p, '/risco' + (z ? '?direcao=z' : ''));
+    await abrir(p, '/risco?direcao=' + direcao);
     const historico = '#historico-desfechos';
     assert.equal(await p.$$eval(historico, els => els.length), 1);
     const detalhe = await p.$eval(historico, e => e.matches('details') ? '' : ' details');
@@ -59,12 +62,39 @@ try {
       const id = "#comparativo-mensal [data-posicao-mensal='" + chave + "']";
       assert(await p.$(id + ' a[href*="id=' + documento + '#page=4"]'));
     }
+    const grafico = '#diferenca-dividendo';
+    assert.equal(await p.$eval(grafico, e => !!e.closest('[data-direcao="z"]')), z,
+      'a variante solicitada precisa ter sido aplicada');
+    assert.equal(await p.$$eval(grafico + ' li', els => els.length), 12);
+    const contagem = await p.$eval(grafico, e => e.textContent);
+    assert.match(contagem, /4 acima · 8 abaixo · 0 iguais/);
+    assert.match(await p.$eval('#qualidade-dividendo > dl', e => e.innerText), /95,8%/);
+    for (const [mes, lado, valor] of [
+      ['2026-08', 'acima', '+0,061'], ['2026-09', 'abaixo', '-0,047'], ['2026-11', 'acima', '+0,036'],
+    ]) {
+      const dados = await p.$eval(grafico + ' li[data-mes="' + mes + '"]', e => ({
+        mes: e.querySelector('time').dateTime,
+        lado: e.querySelector('[data-lado]').dataset.lado,
+        valor: e.querySelector('span:last-child > [aria-hidden]').textContent,
+        semSobrepor: (() => {
+          const [rotulo, trilho, valor] = [...e.children].map(n => n.getBoundingClientRect());
+          return rotulo.right <= trilho.left && trilho.right <= valor.left;
+        })(),
+      }));
+      assert.deepEqual(dados, { mes, lado, valor, semSobrepor: true });
+    }
+    await abrirDetalhe(p, '#qualidade-dividendo > details:first-of-type');
+    assert.equal(await p.$$eval('#qualidade-dividendo > details:first-of-type tbody tr', els => els.length), 12);
     await abrirDetalhe(p, '#qualidade-dividendo > details:last-child');
     const caixa = await p.$eval('#qualidade-dividendo > details:last-child', e => e.innerText);
     assert.match(caixa, /214,713/);
     assert.match(caixa, /não mostra o caixa operacional do mês/);
     await conferirLayout(p, 'risco ' + contexto);
-    await abrir(p, '/lookthrough?competencia=2026-09' + (z ? '&direcao=z' : ''));
+    await abrir(p, '/lookthrough?competencia=2026-09&direcao=' + direcao);
+    if (!z) {
+      const altura = await p.$eval('a[href="/#pl"]', e => e.getBoundingClientRect().height);
+      assert(altura >= 24, 'voltar à ficha precisa de um alvo clicável de pelo menos 24 px');
+    }
     const cadeia = await p.$eval('#cadeia-indireta', e => e.textContent);
     assert.match(cadeia, /CRA02300F4I/);
     assert.match(cadeia, /Agrosepac Serrados/i);
@@ -95,10 +125,10 @@ try {
     assert.match(cota, /não identifica a série/);
     assert(await p.$('#contexto-cota-itauba a[href*="id=1407698#page=12"]'));
     await conferirLayout(p, 'look-through ' + contexto);
-    await abrir(p, '/lookthrough?competencia=2026-06' + (z ? '&direcao=z' : ''));
+    await abrir(p, '/lookthrough?competencia=2026-06&direcao=' + direcao);
     assert.equal(await p.$$eval('#cadeia-indireta', els => els.length), 0, 'recorte não pode aparecer em junho');
     console.log(contexto + ': painel de crédito e exposição indireta passaram.');
-    await p.close();
+    await sessao.close();
   }
 } finally {
   await browser.close();

@@ -1,3 +1,4 @@
+import cssNavegacao from './navegacao.module.css';
 import Aviso from '../componentes/Aviso';
 import LinhaDeFonte from '../componentes/LinhaDeFonte';
 import Moldura, { ultimaColeta } from '../moldura';
@@ -202,7 +203,7 @@ export default async function PaginaLookThrough({ searchParams }) {
     <p className="legenda">A CDA é a carteira declarada pelo fundo a cada trimestre. Em cada competência, o mês a que os
       números se referem, o PL (patrimônio líquido) do RURA11 se divide em direta, indireta detalhada e não detalhada.
       Exposição é quanto o fundo tem aplicado em cada emissor ou devedor.</p>
-    <p><a href="/#pl">Voltar à ficha do RURA11</a></p>
+    <p><a className={cssNavegacao.voltar} href="/#pl">Voltar à ficha do RURA11</a></p>
     {!selecionada ? <Aviso>{lista.modo === 'sem-api' ? 'O look-through vem da API do projeto, que não está configurada aqui.'
       : lista.modo === 'erro' ? 'Não foi possível consultar o look-through agora.'
         : 'Não há look-through publicado. Nenhum valor foi estimado.'}</Aviso> : <>
