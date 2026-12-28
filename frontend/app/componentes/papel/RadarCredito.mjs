@@ -74,7 +74,8 @@ export default function RadarCredito({ ticker, dados = null, modo }) {
         h('p', { className: 'peca-denominador' }, 'O radar não conclui nada sobre o fundo: nem perda, nem atraso, nem pagamento.'),
         h('p', { className: 'peca-rotulo' }, 'Cobertura da ligação'),
         // sem o lote de CRI a fonte manda fração zero: é ausência de cruzamento, não medida, e não vira número nem barra
-        !cri ? h('p', null, h(NaoDivulgado, null, 'não medida: os informes de CRI do mês não foram importados'))
+        !cri ? [h('p', { key: 'n' }, h(NaoDivulgado, null, 'não medida')),
+          h('p', { key: 'd', className: 'peca-denominador' }, 'Os informes de CRI do mês não foram importados.')]
           : c.fracao === null ? h('p', null, h(NaoDivulgado, null, 'fração não calculada pela fonte'))
           : [h('p', { key: 'n', className: 'peca-numero-grande' }, porcento(c.fracao)),
             h('p', { key: 'd', className: 'peca-denominador' }, 'do valor das posições em CRI e CRA do informe trimestral tem vínculo confirmado. ',

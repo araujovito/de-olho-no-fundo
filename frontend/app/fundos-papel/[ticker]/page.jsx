@@ -339,7 +339,7 @@ export default async function Ficha({ params, searchParams }) {
             nota: a.fonteUrl ? <a href={a.fonteUrl} target="_blank" rel="noreferrer">documento em {new URL(a.fonteUrl).hostname}</a> : null })),
         ]} />
         {identidade.observacao && <p className="nota-rodape">Observação da base: <span data-origem="api">{identidade.observacao}</span></p>}
-        <p className="nota-rodape">O público-alvo é o que constava no documento da triagem naquela competência. O site não acompanha mudanças depois dela.
+        <p className="nota-rodape">O público-alvo é o que constava no documento da triagem naquele mês. O site não acompanha mudanças depois dela.
           O código ISIN é o identificador internacional do título; ele só aparece quando foi confirmado.</p>
       </Caderno>}
     </div>

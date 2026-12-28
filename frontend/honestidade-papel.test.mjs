@@ -23,7 +23,7 @@ test('radar sem os informes de CRI do mês: nem percentual, nem barra, nem "dois
   assert.equal(dados.fonteCri, null, 'a amostra deste fundo é o caso sem lote de CRI');
   assert.equal(dados.cobertura.fracaoValorLigado, 0, 'a fonte manda zero, não nulo');
   const html = renderToStaticMarkup(h(RadarCredito, { ticker: 'HCTR11', dados, modo: 'api' }));
-  assert.match(texto(html), /não medida: os informes de CRI do mês não foram importados/);
+  assert.match(texto(html), /não medida\s+Os informes de CRI do mês não foram importados/);
   assert.match(texto(html), /nenhuma posição foi conferida/);
   assert.doesNotMatch(texto(html), /0,00\s?%/);
   assert.doesNotMatch(html, /peca-proporcao/);

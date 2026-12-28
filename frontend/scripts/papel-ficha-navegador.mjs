@@ -41,7 +41,7 @@ try {
     assert.match(await texto('h1'), /KNCR11/);
     assert.equal(await p.title().then(t => t.startsWith('KNCR11: dados e carteira')), true);
     assert.deepEqual(await cadernos(), ['patrimonio', 'composicao', 'concentracao', 'principais', 'vencimentos',
-      'credito', 'conciliacao', 'dividendos', 'historico', 'carteira']);
+      'credito', 'conciliacao', 'dividendos', 'historico', 'carteira', 'identidade']);
     // as três peças de acompanhamento: a amostra traz radar e conciliação revisada para este fundo; dividendo não tem
     // endpoint e só pode dizer que não há acompanhamento
     assert.match(await texto('#credito'), /Não verificado/i);
@@ -79,7 +79,7 @@ try {
     assert.equal(await p.$$eval('#carteira table tbody tr', l => l.length), 12);
     assert.deepEqual(await p.$$eval('nav.nesta-pagina a', l => [...new Set(l.map(a => a.getAttribute('href')))]),
       ['#patrimonio', '#composicao', '#concentracao', '#principais', '#vencimentos', '#credito', '#conciliacao', '#dividendos',
-        '#historico', '#carteira']);
+        '#historico', '#carteira', '#identidade']);
     await semRolagem('KNCR11');
     if (width < 500) assert.equal(await p.$eval('#carteira .table-wrap', e => e.scrollWidth > e.clientWidth && getComputedStyle(e).overflowX === 'auto'), true,
       'no celular é a região da tabela que rola');
@@ -121,7 +121,7 @@ try {
 
     // ---- KNSC11: sem informe trimestral; um aviso só, e nada de seção vazia
     assert.equal(await ir('/fundos-papel/KNSC11'), 200);
-    assert.deepEqual(await cadernos(), ['patrimonio', 'credito', 'conciliacao', 'dividendos', 'historico', 'carteira']);
+    assert.deepEqual(await cadernos(), ['patrimonio', 'credito', 'conciliacao', 'dividendos', 'historico', 'carteira', 'identidade']);
     assert.match(await texto('#credito'), /Sem informe trimestral importado.*nada foi estimado/s);
     assert.match(await texto('#conciliacao'), /Sem informe trimestral importado/);
     assert.equal(await existe('#credito svg, #conciliacao svg'), false, 'estado sem dado não desenha barra');
