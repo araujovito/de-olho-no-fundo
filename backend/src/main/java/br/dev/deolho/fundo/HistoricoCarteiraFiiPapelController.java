@@ -1,13 +1,16 @@
 package br.dev.deolho.fundo;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Locale;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/api/v1/fundos/papel/{ticker}/carteira")
+@RequestMapping("/api/v1/fundos/papel")
 class HistoricoCarteiraFiiPapelController {
     private final HistoricoCarteiraFiiPapel historico;
 
@@ -15,7 +18,7 @@ class HistoricoCarteiraFiiPapelController {
         this.historico = historico;
     }
 
-    @GetMapping("/competencias")
+    @GetMapping("/{ticker}/carteira/competencias")
     HistoricoCarteiraFiiPapel.Competencias competencias(
             @PathVariable String ticker,
             @RequestParam(defaultValue = "0") int pagina,
@@ -25,7 +28,7 @@ class HistoricoCarteiraFiiPapelController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "FII fora do catálogo"));
     }
 
-    @GetMapping
+    @GetMapping("/{ticker}/carteira")
     HistoricoCarteiraFiiPapel.Carteira carteira(
             @PathVariable String ticker,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataReferencia,
@@ -40,6 +43,23 @@ class HistoricoCarteiraFiiPapelController {
         return historico
                 .consultar(ticker, dataReferencia, versao, tipo, pagina(pagina, tamanho))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "FII fora do catálogo"));
+    }
+
+    @GetMapping("/comparacao-carteira")
+    HistoricoCarteiraFiiPapel.Comparacao comparar(
+            @RequestParam String tickers,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataReferencia) {
+        var selecao = Arrays.stream(tickers.split(",", -1))
+                .map(ticker -> ticker.strip().toUpperCase(Locale.ROOT))
+                .toList();
+        if (selecao.size() < 2
+                || selecao.size() > InformesFiiPapel.CLASSES.size()
+                || new HashSet<>(selecao).size() != selecao.size()
+                || !InformesFiiPapel.CLASSES.keySet().containsAll(selecao))
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Selecione dois ou mais tickers distintos do catálogo, separados por vírgula");
+        return historico.comparar(selecao, dataReferencia);
     }
 
     private static HistoricoCarteiraFiiPapel.Pagina pagina(int pagina, int tamanho) {

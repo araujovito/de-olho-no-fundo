@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Leitura declaratória da posição trimestral por classe, data e versão importadas. */
 @Service
 class HistoricoCarteiraFiiPapel {
+    private static final String MOEDA = "BRL";
     private static final Set<String> TIPOS_CREDITO = Set.of("CRI", "CRA", "CRI/CRA");
     private static final String INFORMES =
             """
@@ -83,6 +84,39 @@ class HistoricoCarteiraFiiPapel {
             ResultadoPagina<CatalogoFiiPapel.Ativo> ativos,
             List<Lacuna> lacunas) {}
 
+    record MetricasComparacao(
+            long posicoesDeclaradas,
+            BigDecimal valorDeclaradoReais,
+            List<TotalTipo> totaisPorTipo,
+            CoberturaCriCra coberturaCriCra) {}
+
+    record LinhaComparacao(
+            String ticker,
+            String cnpjClasse,
+            CatalogoFiiPapel.Trimestral informe,
+            MetricasComparacao metricas,
+            List<Lacuna> lacunas) {}
+
+    record Comparacao(
+            LocalDate dataReferencia,
+            String moeda,
+            boolean comparacaoDisponivel,
+            int fundosComparaveis,
+            List<LinhaComparacao> fundos) {}
+
+    private record Recorte(
+            CatalogoFiiPapel.Trimestral informe,
+            long posicoes,
+            List<TotalTipo> totaisPorTipo,
+            CoberturaCriCra cobertura,
+            List<Lacuna> lacunas) {
+        MetricasComparacao metricasComparaveis() {
+            if (informe == null || posicoes == 0 || lacunas.contains(Lacuna.POSICOES_DIVERGENTES_DO_INFORME))
+                return null;
+            return new MetricasComparacao(posicoes, informe.valorTotal(), totaisPorTipo, cobertura);
+        }
+    }
+
     private record Grupo(TotalTipo total, long comCodigo, BigDecimal valorComCodigo, long semRegistro) {}
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -111,6 +145,47 @@ class HistoricoCarteiraFiiPapel {
         String normalizado = ticker.toUpperCase(Locale.ROOT);
         String cnpj = InformesFiiPapel.CLASSES.get(normalizado);
         if (cnpj == null) return Optional.empty();
+        var recorte = recorte(cnpj, referencia, versao);
+        long totalFiltrado = tipo == null
+                ? recorte.posicoes()
+                : recorte.totaisPorTipo().stream()
+                        .filter(total -> tipo.equals(total.tipo()))
+                        .mapToLong(TotalTipo::posicoes)
+                        .sum();
+        var ativos = pagina.deslocamento() >= totalFiltrado
+                ? List.<CatalogoFiiPapel.Ativo>of()
+                : listarAtivos(cnpj, recorte.informe(), tipo, pagina);
+        return Optional.of(new Carteira(
+                normalizado,
+                cnpj,
+                referencia,
+                versao,
+                tipo,
+                MOEDA,
+                recorte.informe(),
+                recorte.totaisPorTipo(),
+                recorte.cobertura(),
+                pagina.resultado(totalFiltrado, ativos),
+                recorte.lacunas()));
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Comparacao comparar(List<String> tickers, LocalDate referencia) {
+        var fundos = tickers.stream()
+                .sorted()
+                .map(ticker -> {
+                    String cnpj = InformesFiiPapel.CLASSES.get(ticker);
+                    var recorte = recorte(cnpj, referencia, null);
+                    return new LinhaComparacao(
+                            ticker, cnpj, recorte.informe(), recorte.metricasComparaveis(), recorte.lacunas());
+                })
+                .toList();
+        int comparaveis =
+                (int) fundos.stream().filter(fundo -> fundo.metricas() != null).count();
+        return new Comparacao(referencia, MOEDA, comparaveis >= 2, comparaveis, fundos);
+    }
+
+    private Recorte recorte(String cnpj, LocalDate referencia, Integer versao) {
         var informe = banco
                 .query(
                         INFORMES + " and data_referencia=?" + (versao == null ? "" : " and versao=?")
@@ -120,46 +195,17 @@ class HistoricoCarteiraFiiPapel {
                 .stream()
                 .findFirst()
                 .orElse(null);
-        if (informe == null) {
-            return Optional.of(new Carteira(
-                    normalizado,
-                    cnpj,
-                    referencia,
-                    versao,
-                    tipo,
-                    "BRL",
-                    null,
-                    List.of(),
-                    null,
-                    pagina.resultado(0, List.of()),
-                    List.of(Lacuna.SEM_INFORME_TRIMESTRAL_NO_RECORTE)));
-        }
-
+        if (informe == null)
+            return new Recorte(null, 0, List.of(), null, List.of(Lacuna.SEM_INFORME_TRIMESTRAL_NO_RECORTE));
         var grupos = grupos(cnpj, informe);
         var cobertura = cobertura(grupos);
-        long declaradas = grupos.stream().mapToLong(g -> g.total().posicoes()).sum();
-        long totalFiltrado = tipo == null
-                ? declaradas
-                : grupos.stream()
-                        .filter(g -> tipo.equals(g.total().tipo()))
-                        .mapToLong(g -> g.total().posicoes())
-                        .sum();
-        var lacunas = lacunas(informe, grupos, declaradas, cobertura);
-        var ativos = pagina.deslocamento() >= totalFiltrado
-                ? List.<CatalogoFiiPapel.Ativo>of()
-                : listarAtivos(cnpj, informe, tipo, pagina);
-        return Optional.of(new Carteira(
-                normalizado,
-                cnpj,
-                referencia,
-                versao,
-                tipo,
-                "BRL",
+        long posicoes = grupos.stream().mapToLong(g -> g.total().posicoes()).sum();
+        return new Recorte(
                 informe,
+                posicoes,
                 grupos.stream().map(Grupo::total).toList(),
                 cobertura,
-                pagina.resultado(totalFiltrado, ativos),
-                lacunas));
+                lacunas(informe, grupos, posicoes, cobertura));
     }
 
     private List<Grupo> grupos(String cnpj, CatalogoFiiPapel.Trimestral informe) {

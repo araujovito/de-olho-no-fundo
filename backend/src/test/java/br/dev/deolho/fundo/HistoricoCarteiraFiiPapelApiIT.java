@@ -192,6 +192,71 @@ class HistoricoCarteiraFiiPapelApiIT {
     }
 
     @Test
+    void comparadorUsaDataComumEMantemFundosSemMetricasComparaveis() throws Exception {
+        gravar(
+                "KNCR11",
+                trimestre("2026-06-30", 1, ativo(1, "CRI", "Outra versão", "5", 2)),
+                trimestre("2026-06-30", 2, ativo(1, "CRI", "CRI XP 24A1234567", "100", 3)),
+                trimestre("2026-09-30", 1, ativo(1, "CRI", "Outro trimestre", "400", 4)));
+        gravar("KNSC11", trimestre("2026-06-30", 1, ativo(1, "CRI", "Sem código", "200", 5)));
+        gravar("HCTR11", trimestre("2026-09-30", 1, ativo(1, "CRI", "Outra data", "900", 6)));
+        gravar("MXRF11", trimestre("2026-06-30", 1));
+        gravar("MCCI11", trimestre("2026-06-30", 1, ativo(1, "CRI", "Exemplo", "3", 7)));
+        banco.update(
+                "update informe_trimestral_fii set valor_total=11 where cnpj_classe=?",
+                InformesFiiPapel.CLASSES.get("MCCI11"));
+
+        var rota = BASE + "comparacao-carteira";
+        mvc.perform(get(rota)
+                        .param("tickers", " mxrf11, KNSC11,hctr11,KNCR11,MCCI11 ")
+                        .param("dataReferencia", "2026-06-30"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dataReferencia").value("2026-06-30"))
+                .andExpect(jsonPath("$.moeda").value("BRL"))
+                .andExpect(jsonPath("$.comparacaoDisponivel").value(true))
+                .andExpect(jsonPath("$.fundosComparaveis").value(2))
+                .andExpect(jsonPath("$.fundos[*].ticker", contains("HCTR11", "KNCR11", "KNSC11", "MCCI11", "MXRF11")))
+                .andExpect(jsonPath("$.fundos[0].informe").isEmpty())
+                .andExpect(jsonPath("$.fundos[0].metricas").isEmpty())
+                .andExpect(jsonPath("$.fundos[0].lacunas", contains("SEM_INFORME_TRIMESTRAL_NO_RECORTE")))
+                .andExpect(jsonPath("$.fundos[1].informe.dataReferencia").value("2026-06-30"))
+                .andExpect(jsonPath("$.fundos[1].informe.versao").value(2))
+                .andExpect(jsonPath("$.fundos[1].metricas.valorDeclaradoReais").value(100))
+                .andExpect(jsonPath("$.fundos[1].metricas.coberturaCriCra.valorComCodigoReais")
+                        .value(100))
+                .andExpect(jsonPath("$.fundos[2].informe.dataReferencia").value("2026-06-30"))
+                .andExpect(jsonPath("$.fundos[2].metricas.valorDeclaradoReais").value(200))
+                .andExpect(jsonPath("$.fundos[2].metricas.coberturaCriCra.valorSemCodigoReais")
+                        .value(200))
+                .andExpect(jsonPath("$.fundos[2].lacunas", contains("CRI_CRA_SEM_CODIGO_IDENTIFICADO")))
+                .andExpect(jsonPath("$.fundos[3].informe.valorTotal").value(11))
+                .andExpect(jsonPath("$.fundos[3].metricas").isEmpty())
+                .andExpect(jsonPath(
+                        "$.fundos[3].lacunas",
+                        contains("POSICOES_DIVERGENTES_DO_INFORME", "CRI_CRA_SEM_CODIGO_IDENTIFICADO")))
+                .andExpect(jsonPath("$.fundos[4].informe.posicoes").value(0))
+                .andExpect(jsonPath("$.fundos[4].metricas").isEmpty());
+
+        mvc.perform(get(rota).param("tickers", "KNCR11,KNSC11").param("dataReferencia", "2026-09-30"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.comparacaoDisponivel").value(false))
+                .andExpect(jsonPath("$.fundosComparaveis").value(1))
+                .andExpect(jsonPath("$.fundos[1].informe").isEmpty());
+    }
+
+    @Test
+    void comparadorExigeSelecaoDistintaNoCatalogoEDataExata() throws Exception {
+        var rota = BASE + "comparacao-carteira";
+        for (String selecao : List.of("KNCR11", "KNCR11,kncr11", "KNCR11,KNIP11", "KNCR11,KNSC11,")) {
+            mvc.perform(get(rota).param("tickers", selecao).param("dataReferencia", "2026-06-30"))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(get(rota).param("tickers", "KNCR11,KNSC11")).andExpect(status().isBadRequest());
+        mvc.perform(get(rota).param("tickers", "KNCR11,KNSC11").param("dataReferencia", "2026-06"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void carteiraOficialDeJunhoESetembroDosNoveFundosSeDisponivel() throws Exception {
         String caminho = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
         assumeTrue(caminho != null && !caminho.isBlank(), "ZIP trimestral oficial local opcional");
@@ -234,6 +299,18 @@ class HistoricoCarteiraFiiPapelApiIT {
                 assertThat(arvore.at("/ativos/itens/0/registroCsv").asInt())
                         .isEqualTo(esperado.ativos().getFirst().registroCsv());
             }
+        }
+        String tickers = String.join(",", InformesFiiPapel.CLASSES.keySet());
+        for (String referencia : List.of("2026-06-30", "2026-09-30")) {
+            mvc.perform(get(BASE + "comparacao-carteira")
+                            .param("tickers", tickers)
+                            .param("dataReferencia", referencia))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.fundosComparaveis").value(9))
+                    .andExpect(jsonPath(
+                            "$.fundos[*].informe.dataReferencia",
+                            contains(
+                                    java.util.Collections.nCopies(9, referencia).toArray(String[]::new))));
         }
     }
 
