@@ -60,7 +60,8 @@ A meta técnica não é copiar visualmente o RURA11 em escala. É garantir que o
 - [x] Catálogo navegável, ficha individual e regressão RURA11 (API e interface verificadas localmente).
 - [ ] Dossiê de devedores, alertas e qualidade de distribuição por fundo, com proveniência.
 - [x] KNSC11 fora da amostra (PDF e CVM de 30/09/2026, 77,71% do valor CRI/CRA ligado por código).
-- [ ] Extrator e conciliação específicos para MXRF11.
+- [x] Auditoria de chave MXRF11 com três fontes da mesma competência (46 de 98 lotes, 58,90% do valor).
+- [ ] Generalizar extrator/associação MXRF11 e preservar chaves ambíguas na persistência.
 - [ ] PCIP11 com aliases e sucessões antes de comparar carteiras.
 - [x] Revisão independente, testes, documentação e experiência móvel dos pilotos (a validar novamente a cada expansão).
 - [ ] Preparar piloto com fichas compartilháveis e métricas de uso, sem publicação automática.
@@ -122,3 +123,16 @@ Subfrentes independentes: API de leitura e testes PostgreSQL, validação KNSC11
 Validação local integrada: PostgreSQL 16.16 descartável, aplicado V22, 808 testes backend enumerados: 789 passaram, 19 opcionais pulados, zero falhas/erros; mais 5/5 testes MockMvc+PostgreSQL de catálogo. Frontend 306/306, build Next aprovado. Spring + Next via HTTP com ZIPs oficiais reais dos três pilotos, KNCR 159 posições totais (153 com código), KNSC 150 (149), MXRF 135 (0 códigos reconhecidos); ordem, versão, fontes, busca, ficha, ausência de código e 404 KNIP verificados em Chromium 1366/390px. Axe sem violações nas três rotas em ambas as telas. Esses totais de posições incluem instrumentos não CRI. As duas bases possuem competências distintas (mensal novembro/trimestral setembro). Nenhuma execução em produção, banco de teste encerrado.
 
 Próximas tarefas: criar importador operacional opt-in dos informes e coletor de PDFs por identidade, competência e versão; revisar e disponibilizar resultado conciliação KNCR11 validado via gate interno, generalizar KNSC11 com critérios próprios. Separar agrupamentos por planilha oficial da mesma data, MXRF por emissora/emissão/série, dossiê/alertas de crédito e qualidade dos proventos; só ampliar após cobertura e validação.
+
+
+### Operação explícita e terceira validação (sem produção)
+
+- [x] Importador CVM opt-in por ano/ticker e dois ZIPs compartilhados. CLI real em PostgreSQL descartável com os ZIPs de 2026: 11 versões mensais/3 trimestrais novas por piloto, segunda carga 0/0. Par anual por fundo transacional; sem volta silenciosa ou alteração no RURA11. [Operação](importacao-fiis-papel.md).
+- [x] Coletor de relatórios gerenciais KNCR11 opt-in por trimestre explícito; valida identidade, capa, status ativo, versão e hash. CLI Spring real utilizou listagem/documentos públicos Fundos.NET, com proxy HTTPS configurado no ambiente de teste. IDs 1157297, 1242367 e 1345792; três snapshots V22 internos, frações 94,84%, 94,66% e 96,71%; apto_publicacao=false nos três. [Operação](conciliacao-fii-papel-persistencia.md).
+- [x] Pesquisa MXRF11: relatório XP FNET 1367646, informe trimestral FII e informe mensal de CRIs da CVM da mesma competência. 46 de 98 lotes ligados por chave única em todas as fontes, R$2.292.907.999,43, 58,8994% do valor; 52 não vinculados (0/0, colisões, divergências, lacunas). [Auditoria](fiis-de-papel-mxrf11.md). É experimento fixo por hashes da amostra, ainda não motor genérico nem publicação do resultado. Ligação não confirma igualdade do valor ou risco.
+- [x] Busca e recortes na ficha por código, nome do ativo, emissor; ordenar por valor, filtrar CRI/CRA sem código. Totais continuam representando carteira completa, não o filtro.
+- [x] Correção de CI: contagem de menu, glossário e frases do painel RURA11; alvo dos links de fontes da agenda com pelo menos 24 px. Rotas FIIs entram no axe, leitura, teclado e navegação com fixture isolada. CI remoto deve passar; validação local integral de leitura/teclado anterior e validação direcionada após a alteração do tamanho do alvo aprovadas.
+
+Validação integrada da rodada: backend 824 enumerados (804 aprovados, 20 opcionais pulados) + 7 testes de integração explícitos aprovados; Python 22 (incluindo três fontes MXRF reais), frontend 308 testes e build aprovados; PostgreSQL real, CLI CVM e FNET e navegação/testes direcionados em desktop/celular. Banco encerrado. Nenhum deploy, merge ou ativação de coleta em produção.
+
+Próximo: formalizar revisão/consulta interna da conciliação, criar gate seguro de publicação de cobertura e divergências; o vínculo de MXRF ainda precisa de integração e novas amostras antes de alimentar exposição por devedor. Depois dossiê/alertas e qualidade de distribuição, ampliando sem comprometer o rigor.
