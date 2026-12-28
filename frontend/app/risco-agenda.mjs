@@ -57,6 +57,19 @@ export const eventosPiloto = [{
   contexto: 'A ata de 29/10 registra pagamento parcial da parcela de 30/06 do CDCA. A deliberação de não acelerar e renegociar dependia de um memorando até 16/11. Não há confirmação, nas fontes do piloto, de memorando assinado ou novo calendário de pagamentos.',
   fontes: [{ titulo: 'Ata de 29/10/2026, Ecoagro, pp. 2–3', url: ata }],
 }, {
+  id: 'cocari-cra021005l2-vencimento-informado',
+  nome: 'Cocari',
+  codigo: 'CRA021005L2',
+  data: '2026-12-17',
+  rotulo: 'Vencimento informado para a 5ª série',
+  contexto: 'O RURA11 identificou a 5ª série em junho. A linha de setembro (R$ 1,96 mi) provavelmente é da mesma série, mas o CDA não traz o código. A 2ª série, CRA021005KY, tem a mesma data. Não há confirmação de posição em dezembro, liquidação da 5ª série ou recebimento pelo fundo.',
+  fontes: [
+    { titulo: 'Demonstrações do RURA11 de junho, p. 23', url: demonstracoes },
+    { titulo: 'CDA de setembro do RURA11', url: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746' },
+    { titulo: 'Opea: cadastro da 5ª série', url: 'https://app.opea.com.br/pt/emissoes/CRA021005L2' },
+    { titulo: 'Opea: cadastro da 2ª série', url: 'https://app.opea.com.br/pt/emissoes/CRA021005KY' },
+  ],
+}, {
   ...agrivale,
   id: 'agrivale-cra02200bkp-amortizacao-prevista',
   data: '2026-12-29',

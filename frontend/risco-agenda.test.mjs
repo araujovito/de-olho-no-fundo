@@ -50,3 +50,19 @@ test('Agrivale: separa amortização de dezembro, vencimento final e repasse his
   assert.match(jul.contexto, /principal pagos em julho, somando toda a série/);
   assert.match(jul.contexto, /não identificam quanto o RURA11 recebeu/);
 });
+
+test('Cocari: só a 5ª série entra na agenda e passar a data não confirma liquidação', () => {
+  const itens = eventosPiloto.filter(e => e.nome === 'Cocari');
+  assert.equal(itens.length, 1);
+  const [evento] = itens;
+  assert.equal(evento.codigo, 'CRA021005L2');
+  assert.equal(evento.data, '2026-12-17');
+  assert.match(evento.rotulo, /Vencimento informado para a 5ª série/);
+  assert.match(evento.contexto, /provavelmente é da mesma série, mas o CDA não traz o código/);
+  assert.match(evento.contexto, /CRA021005KY, tem a mesma data/);
+  assert.match(evento.contexto, /Não há confirmação de posição em dezembro, liquidação da 5ª série ou recebimento pelo fundo/);
+  assert.ok(evento.fontes.some(f => f.url.endsWith('/CRA021005L2')));
+  assert.deepEqual(agenda90(itens, '2026-12-17').naJanela, [evento]);
+  assert.deepEqual(agenda90(itens, '2026-12-18').datasPassadas, [evento]);
+  assert.deepEqual(agenda90(itens, '2026-12-18').naJanela, []);
+});

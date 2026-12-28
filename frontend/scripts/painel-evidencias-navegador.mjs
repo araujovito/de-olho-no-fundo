@@ -46,6 +46,14 @@ try {
     const contexto = (z ? 'Z' : 'atual') + ', ' + width + ' px';
     await p.setViewport({ width, height: 900, isMobile: width === 375 });
     await abrir(p, '/risco?direcao=' + direcao);
+    const cocari = await p.$eval('#agenda-credito a[href$="/CRA021005L2"]', a => {
+      const evento = a.closest('li, tr');
+      return { texto: evento.innerText.replace(/\s+/g, ' '), data: evento.querySelector('time').dateTime };
+    });
+    assert.equal(cocari.data, '2026-12-17');
+    assert.match(cocari.texto, /Cocari.*CRA021005L2.*Vencimento informado para a 5ª série/);
+    assert.match(cocari.texto, /provavelmente é da mesma série, mas o CDA não traz o código/);
+    assert.match(cocari.texto, /Não há confirmação de posição em dezembro, liquidação da 5ª série ou recebimento pelo fundo/);
     const historico = '#historico-desfechos';
     assert.equal(await p.$$eval(historico, els => els.length), 1);
     const detalhe = await p.$eval(historico, e => e.matches('details') ? '' : ' details');
