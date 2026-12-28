@@ -91,6 +91,19 @@ o código fica sem cobertura nesse documento, em vez de "não citado". Para tent
 de um documento não impede os seguintes. Nos dois casos o comando termina com erro, depois de verificar todo o resto e de
 registrar o resumo da execução no log.
 
+### Cobertura da rodada
+
+O log distingue origens listadas com sucesso do total configurado e informa as pendências conhecidas nas listas obtidas
+(contagem por origem, não documentos únicos). Uma listagem falha tem quantidade desconhecida, não zero. Documento adiado
+ou previamente ilegível aparece com id, origem e data de entrega; o motivo da falha de leitura permanece no registro V18.
+
+A rodada é **parcial** se alguma origem não foi listada, se houve falha, ou se restam documentos não verificados, inclusive
+por limite de downloads ou leitura anterior. Um alerta válido não elimina essas lacunas. Sem falha nova, o comando conserva
+o código de saída anterior (inclusive nos casos de adiamento/ilegível antigo); consulte o aviso de cobertura, não só o exit code.
+Só quando a fila é atendida e todas as origens listadas é registrado **sem pendências conhecidas na janela e origens configuradas**.
+Isso não prova ausência de menções fora da lista, antes do corte, em documentos excluídos ou sem texto extraível; tampouco
+confirma pagamento. A API continua apresentando o histórico de verificações, não uma medida de cobertura de todas as fontes.
+
 ## Saída
 
 - `GET /api/alertas` (opcional `?codigo=` e `?limite=`, 1 a 200, padrão 50): o critério, os códigos acompanhados com
