@@ -37,6 +37,26 @@ class InformesFiiPapel {
         return new GravadorInformeFii(banco).gravarTrimestral(lote);
     }
 
+    record CargaAno(int mensais, int trimestrais) {}
+
+    /**
+     * Importa os dois lotes de uma única classe e ano, na mesma transação. A leitura e os downloads acontecem
+     * antes desta chamada. Um conflito em um dos lotes não deixa o outro parcialmente aplicado.
+     */
+    @Transactional
+    public CargaAno gravarAno(
+            String ticker, int ano, InformeFiiCvm.LoteMensal mensal, InformeFiiCvm.LoteTrimestral trimestral) {
+        validar(ticker, mensal.cnpjClasse());
+        validar(ticker, trimestral.cnpjClasse());
+        if (mensal.meses().isEmpty()
+                || trimestral.trimestres().isEmpty()
+                || mensal.meses().stream().anyMatch(m -> m.competencia().getYear() != ano)
+                || trimestral.trimestres().stream()
+                        .anyMatch(t -> t.dataReferencia().getYear() != ano))
+            throw new IllegalArgumentException("Lote vazio ou de ano diferente");
+        return new CargaAno(gravarMensal(ticker, mensal), gravarTrimestral(ticker, trimestral));
+    }
+
     private static void validar(String ticker, String cnpj) {
         if (ticker == null
                 || !CLASSES.containsKey(ticker)

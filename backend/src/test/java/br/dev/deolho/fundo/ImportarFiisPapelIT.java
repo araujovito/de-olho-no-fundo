@@ -1,0 +1,168 @@
+package br.dev.deolho.fundo;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.DefaultApplicationArguments;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.containers.PostgreSQLContainer;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+class ImportarFiisPapelIT {
+    private static PostgreSQLContainer<?> postgres;
+    private static final String KNCR = "16706958000132";
+    private static final String KNSC = "35864448000138";
+
+    @DynamicPropertySource
+    static void bancoDescartavel(DynamicPropertyRegistry propriedades) {
+        String local = System.getenv("FUNDO_PG_TEST_IMPORT_URL");
+        if (local != null) {
+            if (!local.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/carteira_import_teste"))
+                throw new IllegalArgumentException(
+                        "FUNDO_PG_TEST_IMPORT_URL deve apontar para carteira_import_teste local");
+            propriedades.add("spring.datasource.url", () -> local);
+            propriedades.add("spring.datasource.username", () -> "testador");
+            propriedades.add("spring.datasource.password", () -> "");
+        } else {
+            postgres = new PostgreSQLContainer<>("postgres:16-alpine");
+            postgres.start();
+            propriedades.add("spring.datasource.url", postgres::getJdbcUrl);
+            propriedades.add("spring.datasource.username", postgres::getUsername);
+            propriedades.add("spring.datasource.password", postgres::getPassword);
+        }
+    }
+
+    @AfterAll
+    static void pararBanco() {
+        if (postgres != null) postgres.stop();
+    }
+
+    @Autowired
+    JdbcTemplate banco;
+
+    @Autowired
+    InformeFiiCvm parser;
+
+    @Autowired
+    InformesFiiPapel gravador;
+
+    @Autowired
+    SerieLonga rura;
+
+    @Test
+    void reimportaSemDuplicarEConflitoTrimestralDesfazOMensalSemBloquearOutroFundo(@TempDir Path dir) throws Exception {
+        // Fora de uma transação de teste, para que o rollback da transação real do serviço possa ser observado.
+        var tickers = List.of("KNCR11", "KNSC11");
+        var comando = new ImportarFiisPapel(parser, gravador);
+        var argumentos = args(dir, "KNCR11,KNSC11");
+        try {
+            rura.gravarMensal(parser.lerMensal(SerieFiiAmostra.mensal(), 2025, Instant.EPOCH));
+            rura.gravarTrimestral(parser.lerTrimestral(SerieFiiAmostra.trimestral(), 2025, Instant.EPOCH));
+            var ruraAntes = banco.queryForList(
+                    "select * from ativo_trimestral_fii where cnpj_classe=? order by data_referencia,versao,ordem",
+                    InformeCvm.CNPJ);
+
+            FiisPapelAmostra.gravar(dir, 2026, tickers, false);
+            comando.run(argumentos);
+            var mensaisAntes =
+                    banco.queryForList("select * from informe_mensal_fii order by cnpj_classe,competencia,versao");
+            var trimestresAntes = banco.queryForList(
+                    "select * from informe_trimestral_fii order by cnpj_classe,data_referencia,versao");
+            assertThat(contarMeses(KNCR)).isEqualTo(1);
+            assertThat(contarMeses(KNSC)).isEqualTo(1);
+
+            comando.run(argumentos);
+            assertThat(banco.queryForList("select * from informe_mensal_fii order by cnpj_classe,competencia,versao"))
+                    .isEqualTo(mensaisAntes);
+            assertThat(banco.queryForList(
+                            "select * from informe_trimestral_fii order by cnpj_classe,data_referencia,versao"))
+                    .isEqualTo(trimestresAntes);
+
+            // Novo mês para ambos. O trimestral de KNCR na mesma versão entra em conflito; KNSC sem conflito.
+            FiisPapelAmostra.gravar(dir, 2026, tickers, true);
+            assertThatThrownBy(() -> comando.run(argumentos))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("KNCR11 2026");
+            assertThat(contarMeses(KNCR)).isEqualTo(1);
+            assertThat(contarMeses(KNSC)).isEqualTo(2);
+            assertThat(banco.queryForObject(
+                            "select valor_total from informe_trimestral_fii where cnpj_classe=?",
+                            java.math.BigDecimal.class,
+                            KNCR))
+                    .isEqualByComparingTo("200");
+            assertThat(banco.queryForList(
+                            "select * from ativo_trimestral_fii where cnpj_classe=? order by data_referencia,versao,ordem",
+                            InformeCvm.CNPJ))
+                    .isEqualTo(ruraAntes);
+        } finally {
+            // Somente as classes usadas neste banco descartável.
+            for (String cnpj : List.of(KNCR, KNSC, InformeCvm.CNPJ)) {
+                banco.update("delete from ativo_trimestral_fii where cnpj_classe=?", cnpj);
+                banco.update("delete from informe_trimestral_fii where cnpj_classe=?", cnpj);
+                banco.update("delete from informe_mensal_fii where cnpj_classe=?", cnpj);
+                banco.update("delete from fundo where cnpj=?", cnpj);
+            }
+        }
+    }
+
+    @Test
+    @Transactional
+    void importaOsTresPilotosAPartirDosZipsOficiaisSeDisponiveis() throws Exception {
+        String caminho = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
+        assumeTrue(caminho != null && !caminho.isBlank(), "ZIPs oficiais de 2026 opcionais");
+        Path dir = Path.of(caminho);
+        var comando = new ImportarFiisPapel(parser, gravador);
+        comando.run(args(dir, "KNCR11,KNSC11,MXRF11"));
+
+        var mensal = dir.resolve("inf_mensal_fii_2026.zip");
+        var trimestral = dir.resolve("inf_trimestral_fii_2026.zip");
+        for (String cnpj : InformesFiiPapel.CLASSES.values()) {
+            assertThat(contarMeses(cnpj)).isPositive();
+            assertThat(banco.queryForList(
+                            "select distinct arquivo_sha256 from informe_mensal_fii where cnpj_classe=?",
+                            String.class,
+                            cnpj))
+                    .containsExactly(CsvCvm.sha256(Files.readAllBytes(mensal)));
+            assertThat(banco.queryForList(
+                            "select distinct arquivo_sha256 from informe_trimestral_fii where cnpj_classe=?",
+                            String.class,
+                            cnpj))
+                    .containsExactly(CsvCvm.sha256(Files.readAllBytes(trimestral)));
+        }
+        int nomes = banco.queryForObject("select count(*) from fundo", Integer.class);
+        assertThat(nomes).isEqualTo(3);
+        assertThat(banco.queryForObject("select count(*) from fundo where cnpj=?", Integer.class, InformeCvm.CNPJ))
+                .isZero();
+        var mensaisAntes =
+                banco.queryForList("select * from informe_mensal_fii order by cnpj_classe,competencia,versao");
+        var trimestresAntes =
+                banco.queryForList("select * from informe_trimestral_fii order by cnpj_classe,data_referencia,versao");
+        comando.run(args(dir, "KNCR11,KNSC11,MXRF11"));
+        assertThat(banco.queryForList("select * from informe_mensal_fii order by cnpj_classe,competencia,versao"))
+                .isEqualTo(mensaisAntes);
+        assertThat(banco.queryForList(
+                        "select * from informe_trimestral_fii order by cnpj_classe,data_referencia,versao"))
+                .isEqualTo(trimestresAntes);
+    }
+
+    private int contarMeses(String cnpj) {
+        return banco.queryForObject("select count(*) from informe_mensal_fii where cnpj_classe=?", Integer.class, cnpj);
+    }
+
+    private static DefaultApplicationArguments args(Path dir, String tickers) {
+        return new DefaultApplicationArguments(
+                "--fiis-papel.ano=2026", "--fiis-papel.ticker=" + tickers, "--fiis-papel.dir=" + dir);
+    }
+}
