@@ -2,11 +2,9 @@ package br.dev.deolho.fundo;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
-import java.time.ZoneOffset;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -90,56 +88,7 @@ class SerieLonga {
                 lote.meses().getLast().nome(),
                 lote.fonte().toString(),
                 lote.meses().getLast().competencia());
-        int inseridas = 0;
-        for (var m : lote.meses()) {
-            var atual = banco.queryForList(
-                    """
-                select data_entrega, isin_informado, patrimonio_liquido, valor_patrimonial_cota, numero_cotistas,
-                       cotas_emitidas, valor_ativo, data_informacao_cotistas
-                from informe_mensal_fii where cnpj_classe=? and competencia=? and versao=?
-                """,
-                    CNPJ,
-                    m.competencia(),
-                    m.versao());
-            if (!atual.isEmpty()) {
-                var a = atual.getFirst();
-                if (!m.entrega().equals(data(a.get("data_entrega")))
-                        || !Objects.equals(m.isin(), a.get("isin_informado"))
-                        || !igual(m.pl(), a.get("patrimonio_liquido"))
-                        || !igual(m.vpc(), a.get("valor_patrimonial_cota"))
-                        || m.cotistas() != ((Number) a.get("numero_cotistas")).intValue()
-                        || m.cotas() != ((Number) a.get("cotas_emitidas")).longValue()
-                        || !igual(m.valorAtivo(), a.get("valor_ativo"))
-                        || !Objects.equals(m.dataInformacaoCotistas(), data(a.get("data_informacao_cotistas"))))
-                    throw new IllegalStateException(
-                            "Versão existente com valores diferentes: " + m.competencia() + " v" + m.versao());
-                continue;
-            }
-            inseridas += banco.update(
-                    """
-                insert into informe_mensal_fii(cnpj_classe,competencia,versao,data_entrega,nome_informado,
-                    isin_informado,patrimonio_liquido,valor_patrimonial_cota,numero_cotistas,cotas_emitidas,
-                    valor_ativo,data_informacao_cotistas,fonte_url,arquivos_csv,arquivo_sha256,coletado_em)
-                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                """,
-                    CNPJ,
-                    m.competencia(),
-                    m.versao(),
-                    m.entrega(),
-                    m.nome(),
-                    m.isin(),
-                    m.pl(),
-                    m.vpc(),
-                    m.cotistas(),
-                    m.cotas(),
-                    m.valorAtivo(),
-                    m.dataInformacaoCotistas(),
-                    lote.fonte().toString(),
-                    String.join(" + ", lote.arquivos()),
-                    lote.sha256(),
-                    lote.coleta().atOffset(ZoneOffset.UTC));
-        }
-        return inseridas;
+        return new GravadorInformeFii(banco).gravarMensal(lote);
     }
 
     @Transactional
@@ -148,71 +97,7 @@ class SerieLonga {
         var ultimo = lote.trimestres().getLast();
         travarFundo(
                 ultimo.nome(), lote.fonte().toString(), ultimo.dataReferencia().withDayOfMonth(1));
-        int inseridos = 0;
-        for (var t : lote.trimestres()) {
-            var conteudo = conteudo(t.ativos());
-            var atual = banco.queryForList(
-                    """
-                select data_entrega, conteudo_sha256 from informe_trimestral_fii
-                where cnpj_classe=? and data_referencia=? and versao=?
-                """,
-                    CNPJ,
-                    t.dataReferencia(),
-                    t.versao());
-            if (!atual.isEmpty()) {
-                var a = atual.getFirst();
-                if (!t.entrega().equals(data(a.get("data_entrega"))) || !conteudo.equals(a.get("conteudo_sha256")))
-                    throw new IllegalStateException(
-                            "Versão existente com valores diferentes: " + t.dataReferencia() + " v" + t.versao());
-                continue;
-            }
-            banco.update(
-                    """
-                insert into informe_trimestral_fii(cnpj_classe,data_referencia,versao,data_entrega,nome_informado,
-                    posicoes,valor_total,conteudo_sha256,fonte_url,arquivos_csv,arquivo_sha256,coletado_em)
-                values (?,?,?,?,?,?,?,?,?,?,?,?)
-                """,
-                    CNPJ,
-                    t.dataReferencia(),
-                    t.versao(),
-                    t.entrega(),
-                    t.nome(),
-                    t.ativos().size(),
-                    t.valorTotal(),
-                    conteudo,
-                    lote.fonte().toString(),
-                    String.join(" + ", lote.arquivos()),
-                    lote.sha256(),
-                    lote.coleta().atOffset(ZoneOffset.UTC));
-            banco.batchUpdate(
-                    """
-                insert into ativo_trimestral_fii(cnpj_classe,data_referencia,versao,ordem,tipo,emissor,
-                    cnpj_emissor_informado,cnpj_emissor,emissao,serie,codigo_acao,nome_ativo,data_vencimento,
-                    quantidade,valor)
-                values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                """,
-                    t.ativos().stream()
-                            .map(x -> new Object[] {
-                                CNPJ,
-                                t.dataReferencia(),
-                                t.versao(),
-                                x.ordem(),
-                                x.tipo(),
-                                x.emissor(),
-                                x.cnpjEmissorInformado(),
-                                x.cnpjEmissor(),
-                                x.emissao(),
-                                x.serie(),
-                                x.codigoAcao(),
-                                x.nomeAtivo(),
-                                x.vencimento(),
-                                x.quantidade(),
-                                x.valor()
-                            })
-                            .toList());
-            inseridos++;
-        }
-        return inseridos;
+        return new GravadorInformeFii(banco).gravarTrimestral(lote);
     }
 
     public Serie serie() {
@@ -363,37 +248,5 @@ class SerieLonga {
                 referencia);
         // Mesma trava do informe Fiagro: cargas do RURA11 não se intercalam.
         banco.queryForObject("select cnpj from fundo where cnpj=? for update", String.class, CNPJ);
-    }
-
-    static String conteudo(List<InformeFiiCvm.AtivoFii> ativos) {
-        var texto = ativos.stream()
-                .map(a -> String.join(
-                        "\u001f",
-                        String.valueOf(a.ordem()),
-                        a.tipo(),
-                        Objects.toString(a.emissor(), ""),
-                        Objects.toString(a.cnpjEmissorInformado(), ""),
-                        Objects.toString(a.emissao(), ""),
-                        Objects.toString(a.serie(), ""),
-                        Objects.toString(a.codigoAcao(), ""),
-                        Objects.toString(a.nomeAtivo(), ""),
-                        Objects.toString(a.vencimento(), ""),
-                        plano(a.quantidade()),
-                        plano(a.valor())))
-                .collect(Collectors.joining("\n"));
-        return CsvCvm.sha256(texto.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static String plano(BigDecimal v) {
-        return v == null ? "" : v.stripTrailingZeros().toPlainString();
-    }
-
-    private static boolean igual(BigDecimal novo, Object gravado) {
-        if (novo == null || gravado == null) return novo == null && gravado == null;
-        return novo.compareTo((BigDecimal) gravado) == 0;
-    }
-
-    private static LocalDate data(Object valor) {
-        return valor == null ? null : valor instanceof java.sql.Date d ? d.toLocalDate() : (LocalDate) valor;
     }
 }

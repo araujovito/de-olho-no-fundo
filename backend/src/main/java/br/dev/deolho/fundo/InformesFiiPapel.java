@@ -1,0 +1,62 @@
+package br.dev.deolho.fundo;
+
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.Objects;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Pilotos com identidade conferida em informes oficiais. Não altera a série histórica RURA11. */
+@Service
+class InformesFiiPapel {
+    static final Map<String, String> CLASSES = Map.of(
+            "KNCR11", "16706958000132",
+            "KNSC11", "35864448000138",
+            "MXRF11", "97521225000125");
+
+    private final JdbcTemplate banco;
+
+    InformesFiiPapel(JdbcTemplate banco) {
+        this.banco = banco;
+    }
+
+    @Transactional
+    public int gravarMensal(String ticker, InformeFiiCvm.LoteMensal lote) {
+        validar(ticker, lote.cnpjClasse());
+        var ultimo = lote.meses().getLast();
+        travar(ticker, lote.cnpjClasse(), ultimo.nome(), lote.fonte().toString(), ultimo.competencia());
+        return new GravadorInformeFii(banco).gravarMensal(lote);
+    }
+
+    @Transactional
+    public int gravarTrimestral(String ticker, InformeFiiCvm.LoteTrimestral lote) {
+        validar(ticker, lote.cnpjClasse());
+        var ultimo = lote.trimestres().getLast();
+        travar(ticker, lote.cnpjClasse(), ultimo.nome(), lote.fonte().toString(), ultimo.dataReferencia());
+        return new GravadorInformeFii(banco).gravarTrimestral(lote);
+    }
+
+    private static void validar(String ticker, String cnpj) {
+        if (ticker == null
+                || !CLASSES.containsKey(ticker)
+                || !CLASSES.get(ticker).equals(cnpj))
+            throw new IllegalArgumentException("Ticker não cadastrado ou lote de outra classe");
+    }
+
+    private void travar(String ticker, String cnpj, String nome, String fonte, LocalDate referencia) {
+        banco.update(
+                """
+                insert into fundo(cnpj,nome,categoria,ticker,fonte_url,data_referencia)
+                values (?,?,'FII',?,?,?) on conflict (cnpj) do nothing
+                """,
+                cnpj,
+                nome,
+                ticker,
+                fonte,
+                referencia);
+        var gravado = banco.queryForObject("select ticker from fundo where cnpj=? for update", String.class, cnpj);
+        if (!Objects.equals(ticker, gravado))
+            throw new IllegalStateException("Classe já cadastrada com outro ticker; revisar identidade");
+    }
+}

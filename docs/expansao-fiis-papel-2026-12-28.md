@@ -55,7 +55,7 @@ A meta técnica não é copiar visualmente o RURA11 em escala. É garantir que o
 
 - [x] Catálogo reproduzível: filtros público geral, CRI/ativo, PL e origem.
 - [x] Leitura dos informes mensal e trimestral por CNPJ sem misturar RURA11, validada com amostras reais e testes de isolamento.
-- [ ] Persistência por fundo, versão e competência, com idempotência e validação de identidade.
+- [x] Persistência por fundo, versão e competência, com idempotência e validação de identidade.
 - [ ] Conciliar títulos KNCR11 por código e registrar divergências, tranches e lacunas.
 - [ ] Catálogo navegável, ficha individual e regressão RURA11.
 - [ ] Dossiê de devedores, alertas e qualidade de distribuição por fundo, com proveniência.
@@ -92,3 +92,12 @@ A leitura preserva o número lógico de registro do CSV completo, inclusive quan
 ### Como o produto atrai usuários
 
 Cada fundo precisa ter URL estável, busca por ticker e resumo de trinta segundos em linguagem simples, com links de documentos oficiais; a página de detalhe preserva o rigor. Uma pessoa pode chegar procurando um título, um devedor ou um evento de crédito e comparar com outros fundos sem se cadastrar. Após validação e eventual autorização para publicar, medir visitas às fichas, recorrência semanal, cliques nas fontes e feedback voluntário. Meta inicial de produto: dez usuários recorrentes por semana, não dez fundos incompletos. Não presumir que a soma de cotistas do mercado se converte em clientes.
+
+
+### Persistência validada em PostgreSQL
+
+A migração V21 adiciona código reconhecido e número lógico de registro CSV às posições trimestrais; dados anteriores continuam com proveniência ausente, sem inventar valores nem alterar o hash legado. Um gravador compartilhado mantém a lógica de versões, condicionado à validação de identidade e à trava do fundo. O serviço de ingestão dos pilotos aceita exclusivamente KNCR11, KNSC11 e MXRF11, com seus CNPJs conferidos; RURA11 mantém serviço exclusivo.
+
+Em PostgreSQL descartável 16.16 local, com os dois ZIPs oficiais acima, foram aplicadas as 20 migrações até V21. Cadastramos os três pilotos e a amostra histórica RURA11 separadamente, verificamos reimportação sem duplicação, proveniência por posição, rejeição de identidade incorreta e rollback de lote com versão conflitante; uma nova versão válida permaneceu gravada e não duplicou na segunda importação. Todos os ativos da amostra RURA11 permaneceram idênticos após as cargas. Testes do backend: 798 enumerados, 779 passaram, 19 opcionais pulados, zero falhas ou erros. Formatação dos quatro arquivos Java alterados conferida. Banco de teste desligado; nenhuma carga em produção.
+
+Próxima etapa: conciliação de KNCR11 por código entre relatório gerencial e carteira CVM, com cobertura ponderada e divergências explícitas; só depois disponibilizar ficha navegável. As funções de ingestão ainda não têm API pública nem rotinas agendadas.
