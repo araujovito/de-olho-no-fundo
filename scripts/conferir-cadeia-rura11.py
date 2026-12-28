@@ -57,6 +57,40 @@ def conferir_emissoes_agrosepac(caminho, series):
               f"classe linha {i_classe}, geral linha {i_geral}; sem inferir liquidação.")
 
 
+def conferir_santa_colomba(posicoes, series, mes):
+    """Evidência de compatibilidade, não de titularidade ou de pagamento."""
+    def linha_cda(doc):
+        return linha_unica(posicoes, lambda r: r["ID_DOC"] == doc and r["DT_COMPTC"] == mes
+                          and r["TP_ATIVO"] == "CRA" and r["DT_VENC"] == "2032-03-31",
+                          "Linha de março de 2032 no CDA " + doc)
+
+    i_rura, rura = linha_cda("1348746")
+    i_itauba, itauba = linha_cda("1348748")
+    for r, cnpj, qtd, valor in ((rura, "42.479.593/0001-60", "15000.000000", "14762671.17"),
+                                (itauba, "68.164.780/0001-49", "120000.000000", "119999997.82")):
+        # O emissor está no espelho do Fundos.NET; o CSV não nomeia o CRA.
+        exigir(r, {"CNPJ_FUNDO_CLASSE": cnpj, "QT_POS_FINAL": qtd, "VL_MERC_POS_FINAL": valor,
+                   "CD_ATIVO": "", "DS_ATIVO": ""}, "Santa Colomba CDA " + cnpj)
+
+    candidatas = [(i, r) for i, r in series if r["CNPJ_Emissora"] == "02.773.542/0001-22"
+                  and r["Data_Referencia"] == "2026-09-01" and r["Data_Vencimento"] == "2032-03-31"]
+    if len(candidatas) != 2:
+        raise ValueError("Santa Colomba: mudou a lista de séries da Opea com mesmo vencimento")
+    for codigo, isin, num, quantidade in (("CRA025001JL", "BRRBRACRA6U6", "1", "120000"),
+                                         ("CRA025001JM", "BRRBRACRA6V4", "2", "40000")):
+        _, serie = linha_unica(candidatas, lambda r: r["Codigo_CETIP"] == codigo, codigo)
+        exigir(serie, {"Versao": "2", "Codigo_ISIN": isin, "Numero_Serie": num,
+                       "Quantidade_Certificados": quantidade}, codigo)
+    # O campo Codigo_Identificacao_Certificado é comum à emissão; não identifica a série.
+    # Mesmo uma única série que comporte a quantidade não prova o código da carteira.
+    comportam = [r["Codigo_CETIP"] for _, r in candidatas
+                 if Decimal(r["Quantidade_Certificados"]) >= Decimal(itauba["QT_POS_FINAL"])]
+    if comportam != ["CRA025001JL"]:
+        raise ValueError("Santa Colomba: a quantidade deixou de apontar uma única candidata")
+    print(f"Santa Colomba: CDAs sem código ({i_rura}/{i_itauba}); "
+          "somente JL comporta a quantidade do Itaúba entre as duas séries conferidas, sem confirmar o elo.")
+
+
 def sha256(caminho):
     with open(caminho, "rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -108,6 +142,7 @@ def main():
         raise ValueError("A quantidade do CRA no Itaúba não coincide com a série candidata")
 
     conferir_emissoes_agrosepac(args.cra_2026, series)
+    conferir_santa_colomba(posicoes, series, mes)
 
     print(f"CDA SHA-256 {sha256(args.cda_setembro)}; Informe CRA SHA-256 {sha256(args.cra_2026)}")
     print(f"RURA11 → Agrosepac: cota na linha {index_agr}; valor a receber com código na linha {index_rec}.")
