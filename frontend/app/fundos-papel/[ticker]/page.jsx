@@ -1,101 +1,318 @@
+// Ficha de um FII de papel, na direção "boletim impresso" (papel.css + ficha.css): a página de um fundo num anuário.
+// Tudo sai do que a API serve para o ticker da rota; não há lista de tickers aqui. Informe mensal e informe trimestral
+// têm datas independentes, e cada caderno leva o carimbo da sua. Campo que a fonte não informou aparece como
+// "não divulgado". Contas em ../ficha.mjs e ../../papel-metricas.mjs; gráficos em ../../graficos/papel/.
 import { notFound } from 'next/navigation';
 import Moldura, { ultimaColeta } from '../../moldura';
 import Aviso from '../../componentes/Aviso';
 import TabelaDados from '../../componentes/TabelaDados';
+import LinhaDeFonte from '../../componentes/LinhaDeFonte';
 import { competencia, dataCurta, numeroFixo } from '../../componentes/formato.mjs';
-import { reaisEmMilhoes, reais } from '../../graficos/base.mjs';
 import { consultar } from '../../api.mjs';
 import { metadados } from '../../metadados.mjs';
-import { fichaPapel, fichaExiste, tickerDaRota, resumoPosicoes, tipoCredito, filtrarPosicoesPapel } from '../../fundos-papel.mjs';
-import { FonteInforme, mensagemModo } from '../pecas';
+import { fichaPapel, fichaExiste, fonteCvm, tickerDaRota, resumoPosicoes, filtrarPosicoesPapel } from '../../fundos-papel.mjs';
+import { composicaoPorTipo, concentracaoPorPosicao, historicoPapel, maioresPosicoes, metricasDoFundo, paginaComparador,
+  vencimentosPorAno } from '../../papel-metricas.mjs';
+import { cnpjFormatado, cotasEmitidas, estadoDaCarteira, filtrosDaCarteira, historicoDaFicha, historicoHabilitado, identidadeDaFicha, identificacaoDaPosicao,
+  percentual, secoesDaFicha } from '../ficha.mjs';
+import { ComposicaoDaCarteira, estilosDaComposicao } from '../../graficos/papel/ComposicaoDaCarteira.mjs';
+import { ConcentracaoPorPosicao } from '../../graficos/papel/ConcentracaoPorPosicao.mjs';
+import { VencimentosPorAno } from '../../graficos/papel/VencimentosPorAno.mjs';
+import { SerieMensal } from '../../graficos/papel/SerieMensal.mjs';
+import { CabecalhoBoletim, Caderno, Carimbo, FonteInforme, NaoDivulgado, Pontilhada, mensagemModo } from '../pecas';
 
 export const dynamic = 'force-dynamic';
+// O título usa só o ticker da rota: nada é consultado de novo e nenhum nome é inventado para a aba do navegador.
 export async function generateMetadata({ params }) {
   const ticker = tickerDaRota((await params).ticker);
   if (!ticker) return { title: 'Fundo não encontrado' };
   return metadados({ titulo: ticker + ': dados e carteira', descricao: 'Informes mensal e trimestral da CVM, posições declaradas e lacunas de identificação.', caminho: '/fundos-papel/' + ticker, imagem: 'sobre' });
 }
-function Campo({ titulo, valor }) { return <div><dt>{titulo}</dt><dd>{valor}</dd></div>; }
-function Identificacao({ ativo }) {
-  const titulo = tipoCredito(ativo.tipo) ? (ativo.codigoTitulo || 'Código não identificado')
-    : (ativo.codigoAcao || ativo.nomeAtivo || 'Sem código individual');
-  return <><strong>{titulo}</strong><small>{ativo.tipo}</small></>;
+
+const finito = v => typeof v === 'number' && Number.isFinite(v);
+const milhoes = (v, casas = 2) => (finito(v) ? 'R$ ' + numeroFixo(v / 1e6, casas) + ' mi' : null);
+const reais = v => (finito(v) ? 'R$ ' + numeroFixo(v, 2) : null);
+const inteiro = v => (finito(v) ? numeroFixo(v, 0) : null);
+const plural = (n, um, varios) => numeroFixo(n, 0) + ' ' + (n === 1 ? um : varios);
+
+/** Número de destaque: só tipografia (tamanho), com a unidade menor ao lado. Sem número: "não divulgado". */
+function Destaque({ rotulo, valor, antes, depois, nota, principal }) {
+  return <div className={principal ? 'principal' : undefined}>
+    <dt>{rotulo}</dt>
+    <dd>{valor === null ? <NaoDivulgado /> : <>{antes && <span className="un">{antes} </span>}{valor}{depois && <span className="un"> {depois}</span>}</>}
+      {nota && <small>{nota}</small>}</dd>
+  </div>;
 }
+
+/** Linha de fonte curta de uma figura: o mesmo documento do caderno, com o link oficial. */
+function FonteFigura({ informe, trimestral = false }) {
+  return <LinhaDeFonte documento={trimestral ? 'Informe trimestral FII' : 'Informe mensal FII'} url={fonteCvm(informe.fonteUrl)}
+    competencia={trimestral ? informe.dataReferencia : informe.competencia} coletadoEm={informe.coletadoEm} origem="Portal de Dados Abertos da CVM" />;
+}
+
+function Identificacao({ ativo }) {
+  const i = identificacaoDaPosicao(ativo);
+  return i.semCodigo ? <span className="sem-codigo">{i.texto}</span> : <strong className={i.codigo ? 'mono-dado' : undefined}>{i.texto}</strong>;
+}
+
+function Barra({ fracao, hachurada }) {
+  return <span className="barra" aria-hidden="true"><span className={hachurada ? 'hachurada' : undefined}
+    style={{ width: Math.max(0, Math.min(100, (fracao ?? 0) * 100)).toFixed(2) + '%' }} /></span>;
+}
+
 export default async function Ficha({ params, searchParams }) {
   const ticker = tickerDaRota((await params).ticker);
   if (!ticker) notFound();
   const resultado = fichaPapel(ticker, await consultar('/api/fundos/papel/' + ticker));
   if (!fichaExiste(resultado)) notFound();
   const { modo, ficha: f } = resultado;
-  const m = f.mensal, t = f.trimestral;
+  const m = f.mensal ?? null, t = f.trimestral ?? null;
   const ativos = f.ativos ?? [];
+  const carteira = estadoDaCarteira(modo, f);
+  const comPosicoes = carteira === 'com-posicoes';
+  const metricas = metricasDoFundo(f).mensal;
+  const filtros = filtrosDaCarteira(await searchParams);
+  const visiveis = filtrarPosicoesPapel(ativos, filtros);
   const r = resumoPosicoes(ativos);
-  const q = (await searchParams) ?? {};
-  const busca = typeof q.busca === 'string' ? q.busca.slice(0, 100) : '';
-  const recorte = ['credito', 'sem-codigo'].includes(q.recorte) ? q.recorte : 'todos';
-  const ordem = q.ordem === 'valor' ? 'valor' : 'declarada';
-  const visiveis = filtrarPosicoesPapel(ativos, { busca, recorte, ordem });
+  const grupos = comPosicoes ? composicaoPorTipo(ativos) : [];
+  const letras = estilosDaComposicao(grupos.filter(g => finito(g.fracao) && g.valor > 0));
+  const concentracao = comPosicoes ? concentracaoPorPosicao(ativos) : null;
+  const maiores = comPosicoes ? maioresPosicoes(ativos, 10) : [];
+  const vencimentos = comPosicoes ? vencimentosPorAno(ativos) : null;
+  const temVencimentos = (vencimentos?.anos.length ?? 0) > 0;
+  // A série mensal ainda não existe na API: só é consultada com FUNDO_PAPEL_HISTORICO=1 (contrato em historicoPapel).
+  const historico = modo === 'api' && historicoHabilitado()
+    ? historicoDaFicha(historicoPapel(await consultar('/api/fundos/papel/' + ticker + '/historico'), ticker)) : null;
+  const pagina = '/fundos-papel/' + ticker;
+  const identidade = modo === 'api' ? identidadeDaFicha(f.identidade) : null;
+  const dataT = t && dataCurta(t.dataReferencia);
+
   return <Moldura pagina="fundos-papel" atualizacao={ultimaColeta(m?.coletadoEm, t?.coletadoEm)}
-    secoes={[['#patrimonio','Patrimônio'], ['#carteira','Carteira declarada']]}>
-    <div className="produto">
-      <p className="tipo"><a href="/fundos-papel">FIIs de papel</a> (fundos de investimento imobiliário) · ficha piloto</p>
-      <h1>{ticker}{f.nome && <small>{f.nome}</small>}</h1>
-      <p className="data-base">CNPJ da classe: <code>{f.cnpjClasse.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')}</code></p>
-      {modo !== 'api' && <Aviso>{mensagemModo(modo)}</Aviso>}
-      <p>O CNPJ é o número de registro na Receita Federal. A fonte é a Comissão de Valores Mobiliários (CVM).</p>
-      <p className="legenda aviso-legal">Os dados descrevem posições informadas; não demonstram pagamento nem risco de calote. Emissor não é necessariamente o devedor.</p>
-    </div>
-    <section className="secao" id="patrimonio" aria-labelledby="titulo-patrimonio">
-      <div className="secao-cab"><h2 id="titulo-patrimonio">Patrimônio e cotistas</h2>{m && <span className="data-base">Informe mensal {competencia(m.competencia)} · v{m.versao}</span>}</div>
-      <p>O Informe Mensal é o formulário entregue todo mês. Cota patrimonial: patrimônio dividido pelo número de cotas.</p>
-      {m ? <>
-        <dl className="indicadores">
-          <Campo titulo="Patrimônio líquido" valor={reaisEmMilhoes(m.patrimonioLiquido)} />
-          <Campo titulo="Ativo total" valor={reaisEmMilhoes(m.valorAtivo)} />
-          <Campo titulo="Cota patrimonial" valor={reais(m.valorPatrimonialCota)} />
-          <Campo titulo="Cotistas" valor={numeroFixo(m.numeroCotistas, 0)} />
-        </dl>
-        <p className="legenda">Cota patrimonial declarada, não preço negociado em bolsa.{m.observacao && ' ' + m.observacao}</p>
-        <FonteInforme informe={m} />
-      </> : <Aviso>Sem informe mensal importado. O patrimônio e o número de cotistas não são conhecidos nesta base.</Aviso>}
-    </section>
-    <section className="secao" id="carteira" aria-labelledby="titulo-carteira">
-      <div className="secao-cab"><h2 id="titulo-carteira">Carteira declarada</h2>{t && <span className="data-base">Informe trimestral {dataCurta(t.dataReferencia)} · v{t.versao}</span>}</div>
-      <p>Certificados de recebíveis imobiliários (CRI) e certificados de recebíveis do agronegócio (CRA) são títulos de dívida.</p>
-      {t ? <>
-        <dl className="indicadores">
-          <Campo titulo="Posições declaradas" valor={numeroFixo(t.posicoes, 0)} />
-          <Campo titulo="Valor de todas as posições" valor={reaisEmMilhoes(t.valorTotal)} />
-          <Campo titulo="CRI/CRA declarados" valor={reaisEmMilhoes(r.valorCredito)} />
-          <Campo titulo="CRI/CRA sem código reconhecido" valor={reaisEmMilhoes(r.valorSemCodigo)} />
-        </dl>
-        <p className="legenda">Soma das posições declaradas no trimestre; {numeroFixo(r.semCodigo, 0)} de {numeroFixo(r.credito, 0)} lotes CRI/CRA sem
-          código reconhecido. Não é o patrimônio líquido (PL) do informe mensal nem prova de ausência de risco. Os títulos identificados ainda precisam de conciliação: ligação de cada linha à fonte documental.</p>
-        {ativos.length > 0 && <form action={'/fundos-papel/'+ticker} method="get" className="tools">
-          <div><label htmlFor="busca-titulo">Buscar por código, nome do ativo ou emissor informado</label>
-            <input id="busca-titulo" name="busca" defaultValue={busca} maxLength={100} placeholder="Ex.: 26A..." /></div>
-          <div><label htmlFor="recorte-titulo">Posições</label>
-            <select id="recorte-titulo" name="recorte" defaultValue={recorte}>
-              <option value="todos">Todas</option><option value="credito">Só CRI/CRA</option><option value="sem-codigo">CRI/CRA sem código</option>
-            </select></div>
-          <div><label htmlFor="ordem-titulo">Ordenação</label>
-            <select id="ordem-titulo" name="ordem" defaultValue={ordem}><option value="declarada">Como declarado</option><option value="valor">Maior valor primeiro</option></select></div>
-          <button type="submit">Filtrar posições</button>
-        </form>}
-        {ativos.length > 0 && <p className="legenda">{visiveis.length} de {ativos.length} posições. Os totais acima continuam referentes à carteira completa.</p>}
-        {visiveis.length ? <TabelaDados rotulo={'Posições declaradas de ' + ticker} densa legenda={'Carteira declarada de ' + ticker + ', em reais'}>
-          <thead><tr><th scope="col" className="fixa">Título / tipo</th><th scope="col">Emissor informado</th>
-            <th scope="col">Emissão / série informadas</th><th scope="col">Vencimento</th><th scope="col" className="numero">Quantidade</th>
-            <th scope="col" className="numero">Valor (R$)</th><th scope="col">Registro CSV</th></tr></thead>
-          <tbody>{visiveis.map(a => <tr key={a.ordem}><th scope="row" className="fixa quebra"><Identificacao ativo={a} /></th>
-            <td className="quebra">{a.emissor ?? '–'}{a.cnpjEmissorInformado && <small>CNPJ informado: {a.cnpjEmissorInformado}</small>}</td>
-            <td>{a.emissao ?? '–'} / {a.serie ?? '–'}</td><td>{a.dataVencimento ? dataCurta(a.dataVencimento) : '–'}</td>
-            <td className="numero">{Number.isFinite(a.quantidade) ? a.quantidade.toLocaleString('pt-BR', {maximumFractionDigits: 8}) : '–'}</td>
-            <td className="numero">{numeroFixo(a.valor, 2)}</td><td>{a.registroCsv ?? '–'}</td></tr>)}</tbody>
-        </TabelaDados> : <Aviso>{ativos.length ? <>Nenhuma posição corresponde ao filtro. <a href={'/fundos-papel/'+ticker}>Limpar filtros</a>.</> : 'O informe aceito não contém posições detalhadas.'}</Aviso>}
-        <p className="legenda">Registro CSV: posição lógica no arquivo original, com cabeçalho como registro 1. Campo ausente não foi preservado na importação anterior. Emissão e série são textos declarados; zero não é identificador confirmado.</p>
+    secoes={secoesDaFicha({ carteira, vencimentos: temVencimentos, identidade: Boolean(identidade) })}>
+    <div className="papel ficha-papel">
+      <CabecalhoBoletim expediente={<a href="/fundos-papel">← Catálogo de fundos de papel</a>}
+        direita={<span className="data-base">CNPJ da classe {cnpjFormatado(f.cnpjClasse)}</span>}
+        titulo={ticker} subtitulo={f.nome ?? null}
+        olho="Ficha de um fundo de investimento imobiliário (FII) de papel: o que o fundo declarou à Comissão de Valores Mobiliários (CVM).">
+        <p className="carimbos"><Carimbo informe={m} /> <Carimbo informe={t} trimestral /></p>
+        <p className="legenda">O CNPJ da classe, no alto, é o número de registro do fundo na Receita Federal.
+          {f.nome ? ' O nome abaixo do código é o que o fundo declarou no informe.' : ' O nome declarado não está disponível agora.'}</p>
+        <p className="legenda aviso-legal">Os dados descrevem posições informadas; não demonstram pagamento nem risco de calote. Emissor não é necessariamente o devedor.</p>
+        <p className="acoes-ficha"><a href={paginaComparador([ticker])}>Comparar com outros fundos</a></p>
+      </CabecalhoBoletim>
+
+      {carteira === 'indisponivel' && <Aviso bloco titulo="Ficha sem números.">
+        <p>{mensagemModo(modo)}</p>
+        <p>A identidade do fundo foi conferida no cadastro do site. Patrimônio, cotistas e carteira só aparecem com a resposta da fonte.</p>
+      </Aviso>}
+
+      {carteira !== 'indisponivel' && <Caderno id="patrimonio" titulo="Patrimônio e cotistas" lado={<Carimbo informe={m} />}>
+        <p>O Informe Mensal é o formulário que o fundo entrega todo mês. Dele vêm o patrimônio líquido (PL) e o número de cotistas.</p>
+        {m ? <>
+          <dl className="destaques">
+            <Destaque principal rotulo="Patrimônio líquido" valor={finito(metricas.patrimonioLiquido) ? numeroFixo(metricas.patrimonioLiquido / 1e6, 2) : null} antes="R$" depois="mi" />
+            <Destaque rotulo="Ativo total" valor={finito(metricas.valorAtivo) ? numeroFixo(metricas.valorAtivo / 1e6, 2) : null} antes="R$" depois="mi" />
+            <Destaque rotulo="Cota patrimonial" valor={finito(metricas.valorPatrimonialCota) ? numeroFixo(metricas.valorPatrimonialCota, 2) : null} antes="R$"
+              nota="não é preço de bolsa" />
+            <Destaque rotulo="Cotistas" valor={inteiro(metricas.numeroCotistas)} />
+          </dl>
+          <div className="colunas-2">
+            <div>
+              <h3>Do informe</h3>
+              <Pontilhada itens={[
+                { rotulo: 'Cotas emitidas', valor: cotasEmitidas(m) },
+                { rotulo: 'Data da informação de cotistas', valor: m.dataInformacaoCotistas ? dataCurta(m.dataInformacaoCotistas) : null },
+                { rotulo: 'Entrega do informe', valor: m.dataEntrega ? dataCurta(m.dataEntrega) : null },
+              ]} />
+            </div>
+            <div>
+              <h3>Contas do site</h3>
+              <Pontilhada itens={[
+                { rotulo: 'PL por cotista', valor: reais(metricas.patrimonioPorCotista), calculo: true },
+                { rotulo: 'Ativo total sobre o PL', valor: percentual(metricas.ativoSobrePatrimonio, 1), calculo: true },
+              ]} />
+            </div>
+          </div>
+          <p className="nota-rodape">Cota patrimonial: patrimônio dividido pelo número de cotas, como o fundo declarou. Não é preço negociado em bolsa.
+            As linhas marcadas com “cálculo” são divisões feitas pelo site com os números do mesmo informe.
+            {m.observacao && <> Observação da base: <span data-origem="api">{m.observacao}</span></>}</p>
+          <FonteInforme informe={m} />
+        </> : <Aviso>Sem informe mensal importado. O patrimônio e o número de cotistas não são conhecidos nesta base.</Aviso>}
+      </Caderno>}
+
+      {comPosicoes && <Caderno id="composicao" titulo="Composição da carteira" lado={<Carimbo informe={t} trimestral />}>
+        <p>O informe trimestral lista as posições do fundo, linha por linha.
+          Certificados de recebíveis imobiliários (CRI) e certificados de recebíveis do agronegócio (CRA) são títulos de dívida.</p>
+        <p>Todo percentual desta ficha usa como base a soma das posições desse informe. Essa soma não é o PL.</p>
+        <div className="colunas-2 composicao">
+          <div>
+            <h3>Resumo do informe</h3>
+            <Pontilhada itens={[
+              { rotulo: 'Posições declaradas', valor: inteiro(t.posicoes) },
+              { rotulo: 'Soma das posições', valor: milhoes(t.valorTotal) },
+              { rotulo: 'CRI/CRA declarados', valor: milhoes(r.valorCredito), nota: plural(r.credito, 'posição', 'posições') },
+              { rotulo: 'CRI/CRA sem código reconhecido', valor: milhoes(r.valorSemCodigo), nota: plural(r.semCodigo, 'posição', 'posições') },
+            ]} />
+            <p className="nota-rodape">Código ausente não quer dizer título sem código: ele só não foi reconhecido na linha importada.
+              Os títulos identificados ainda dependem de conciliação, a ligação de cada linha ao documento de origem.</p>
+          </div>
+          <div>
+            <ComposicaoDaCarteira grupos={grupos} dataReferencia={t.dataReferencia} titulo={'Carteira de ' + ticker + ' por tipo de ativo'} />
+            <TabelaDados rotulo={'Carteira de ' + ticker + ' por tipo de ativo, em tabela'} densa legenda={'Tipos de ativo declarados por ' + ticker + ' em ' + dataT}>
+              <thead><tr><th scope="col">Letra</th><th scope="col">Tipo de ativo</th><th scope="col" className="numero">Posições</th>
+                <th scope="col" className="numero">Valor (R$ mi)</th><th scope="col" className="numero">% da soma</th></tr></thead>
+              <tbody>{grupos.map((g, i) => <tr key={g.tipo}>
+                <td className="mono-dado">{letras[i]?.letra ?? <NaoDivulgado>sem barra</NaoDivulgado>}</td>
+                <th scope="row" className="quebra">{g.tipo}</th>
+                <td className="numero">{inteiro(g.posicoes)}</td>
+                <td className="numero">{numeroFixo(g.valor / 1e6, 2)}</td>
+                <td className="numero">{percentual(g.fracao) ?? <NaoDivulgado>não calculado</NaoDivulgado>}</td></tr>)}</tbody>
+              <tfoot><tr><td></td><th scope="row">Soma das posições</th><td className="numero">{inteiro(ativos.length)}</td>
+                <td className="numero">{numeroFixo(t.valorTotal / 1e6, 2)}</td><td className="numero">100,0%</td></tr></tfoot>
+            </TabelaDados>
+            <p className="nota-rodape">As letras da barra são as da tabela. O tipo é o texto que o fundo declarou em cada linha.</p>
+          </div>
+        </div>
         <FonteInforme informe={t} trimestral />
-      </> : <Aviso>Sem informe trimestral importado. Não é possível afirmar que a carteira esteja vazia.</Aviso>}
-    </section>
+      </Caderno>}
+
+      {comPosicoes && <Caderno id="concentracao" titulo="Concentração" lado={<Carimbo informe={t} trimestral />}>
+        <p>Quanto da soma das posições está nas maiores linhas do informe. A conta é por posição declarada, não por devedor.</p>
+        <p>O informe não diz quem deve cada título. Duas linhas podem ter o mesmo devedor, e o site não as soma.</p>
+        <ConcentracaoPorPosicao concentracao={concentracao} dataReferencia={t.dataReferencia}
+          titulo={'Peso das maiores posições de ' + ticker} fonte={<FonteFigura informe={t} trimestral />} />
+      </Caderno>}
+
+      {comPosicoes && <Caderno id="principais" titulo="Principais títulos" lado={<Carimbo informe={t} trimestral />}>
+        <p>{maiores.length === 1 ? 'A única posição declarada' : 'As ' + maiores.length + ' maiores posições declaradas'}, pelo valor informado.
+          O emissor informado é quem emitiu o título; não é necessariamente quem deve.</p>
+        <div className="table-wrap principais-wrap" tabIndex={0} role="region" aria-label={'Maiores posições declaradas de ' + ticker}>
+          <table className="densa principais" role="table">
+            <caption className="so-leitor">Maiores posições de {ticker} em {dataT}, em reais e em percentual da soma das posições</caption>
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader" className="numero">Nº</th><th scope="col" role="columnheader">Título</th>
+              <th scope="col" role="columnheader">Tipo</th><th scope="col" role="columnheader">Emissor informado</th><th scope="col" role="columnheader">Vencimento</th>
+              <th scope="col" role="columnheader" className="numero">Valor (R$ mi)</th><th scope="col" role="columnheader" className="numero">% da soma</th>
+              <th scope="col" role="columnheader"><span className="so-leitor">Proporção</span></th></tr></thead>
+            <tbody role="rowgroup">{maiores.map((a, i) => { const semCodigo = identificacaoDaPosicao(a).semCodigo; return <tr key={a.ordem} role="row">
+              <td role="cell" className="numero ordem">{i + 1}</td>
+              <th scope="row" role="rowheader" className="quebra"><Identificacao ativo={a} /></th>
+              <td role="cell" data-rotulo="Tipo">{a.tipo ?? <NaoDivulgado />}</td>
+              <td role="cell" data-rotulo="Emissor informado" className="quebra">{a.emissor ?? <NaoDivulgado />}</td>
+              <td role="cell" data-rotulo="Vencimento" className="numero-esq">{a.dataVencimento ? <span className="mono-dado">{dataCurta(a.dataVencimento)}</span> : <NaoDivulgado />}</td>
+              <td role="cell" data-rotulo="Valor (R$ mi)" className="numero">{numeroFixo(a.valor / 1e6, 2)}</td>
+              <td role="cell" data-rotulo="% da soma" className="numero">{percentual(a.fracao) ?? <NaoDivulgado>não calculado</NaoDivulgado>}</td>
+              <td role="cell" className="celula-barra"><Barra fracao={a.fracao} hachurada={semCodigo} /></td></tr>; })}</tbody>
+          </table>
+        </div>
+        <p className="nota-rodape">Barra hachurada: título de crédito sem código reconhecido na linha importada. A barra cheia vale 100% da soma das posições.</p>
+        <FonteInforme informe={t} trimestral />
+      </Caderno>}
+
+      {comPosicoes && temVencimentos && <Caderno id="vencimentos" titulo="Vencimentos declarados" lado={<Carimbo informe={t} trimestral />}>
+        <p>Valor das posições pelo ano da data de vencimento que o fundo escreveu no informe. Só entram as linhas com data.</p>
+        <div className="colunas-2 vencimentos">
+          <VencimentosPorAno vencimentos={vencimentos} dataReferencia={t.dataReferencia}
+            titulo={'Vencimentos declarados de ' + ticker + ', por ano'} fonte={<FonteFigura informe={t} trimestral />} />
+          <div>
+            <h3>Com e sem data</h3>
+            <Pontilhada itens={[
+              { rotulo: 'Com data declarada', valor: milhoes(vencimentos.comData.valor), nota: plural(vencimentos.comData.posicoes, 'posição', 'posições') },
+              { rotulo: 'Sem data declarada', valor: milhoes(vencimentos.semData.valor),
+                nota: plural(vencimentos.semData.posicoes, 'posição', 'posições') + (percentual(vencimentos.semData.fracao) ? ' · ' + percentual(vencimentos.semData.fracao) + ' da soma' : '') },
+            ]} />
+            <Barra fracao={vencimentos.semData.fracao} hachurada />
+            <p className="nota-rodape">Parte hachurada: posições sem data, fora do gráfico. Ausência de data não é prazo desconhecido de crédito.
+              Muitos tipos de ativo, como cotas de fundos e ações, não têm vencimento.</p>
+          </div>
+        </div>
+      </Caderno>}
+
+      {/* ENCAIXE: RadarCredito, QualidadeDividendo e ConciliacaoCarteira (app/componentes/papel) entram aqui */}
+
+      {carteira !== 'indisponivel' && <Caderno id="historico" titulo="Histórico" lado={historico
+        ? <span className="carimbo">Série mensal · {historico.meses.length} meses</span> : <span className="carimbo carimbo-ausente">Série mensal não servida</span>}>
+        {historico ? <>
+          <p>Números do informe mensal, mês a mês. Mês sem informe interrompe a linha; nada é estimado entre dois pontos.</p>
+          <div className="colunas-2 historico">
+            {historico.campos.includes('patrimonioLiquido') && <SerieMensal meses={historico.meses} campo="patrimonioLiquido" formato="reais"
+              rotulo="patrimônio líquido" titulo={'Patrimônio líquido de ' + ticker + ', mês a mês'} />}
+            {historico.campos.includes('numeroCotistas') && <SerieMensal meses={historico.meses} campo="numeroCotistas" formato="contagem"
+              rotulo="cotistas" titulo={'Cotistas de ' + ticker + ', mês a mês'} />}
+          </div>
+          <p className="nota-rodape">Fonte: informes mensais do fundo no Portal de Dados Abertos da CVM, uma versão por competência.</p>
+        </> : <>
+          <p>Esta base guarda, por enquanto, um retrato de cada informe: o mais recente. A série mês a mês ainda não é servida.</p>
+          <Pontilhada itens={[
+            { rotulo: 'Informe mensal disponível', valor: m ? competencia(m.competencia) + ' · v' + m.versao : <NaoDivulgado>nenhum importado</NaoDivulgado> },
+            { rotulo: 'Informe trimestral disponível', valor: t ? dataT + ' · v' + t.versao : <NaoDivulgado>nenhum importado</NaoDivulgado> },
+            { rotulo: 'Série mês a mês de patrimônio e cotistas', valor: <NaoDivulgado>ainda não servida</NaoDivulgado> },
+          ]} />
+          <p className="nota-rodape">Um ponto só não é série: por isso não há gráfico aqui. Quando a base servir os meses anteriores, a linha aparece nesta seção.</p>
+        </>}
+      </Caderno>}
+
+      {carteira !== 'indisponivel' && <Caderno id="carteira" titulo="Carteira declarada" lado={<Carimbo informe={t} trimestral />}>
+        {carteira === 'sem-trimestral' && <Aviso bloco titulo="Sem informe trimestral importado.">
+          <p>Não é possível afirmar que a carteira esteja vazia. A base ainda não tem o informe trimestral deste fundo.</p>
+          <p>Por isso esta ficha não mostra composição, concentração, principais títulos nem vencimentos.</p>
+        </Aviso>}
+        {carteira === 'sem-posicoes' && <>
+          <Aviso bloco titulo="Informe trimestral sem posições detalhadas.">
+            <p>O informe aceito não contém posições detalhadas. Isso não prova que a carteira esteja vazia.</p>
+            <p>Por isso esta ficha não mostra composição, concentração, principais títulos nem vencimentos.</p>
+          </Aviso>
+          <FonteInforme informe={t} trimestral />
+        </>}
+        {comPosicoes && <>
+          <p>Todas as linhas do informe trimestral, como o fundo as declarou. O filtro muda só as linhas à vista.</p>
+          <form action={pagina + '#carteira'} method="get" className="tools">
+            <div><label htmlFor="busca-titulo">Buscar por código, nome do ativo ou emissor informado</label>
+              <input id="busca-titulo" name="busca" defaultValue={filtros.busca} maxLength={100} placeholder="Ex.: 26A..." /></div>
+            <div><label htmlFor="recorte-titulo">Posições</label>
+              <select id="recorte-titulo" name="recorte" defaultValue={filtros.recorte}>
+                <option value="todos">Todas</option><option value="credito">Só CRI/CRA</option><option value="sem-codigo">CRI/CRA sem código</option>
+              </select></div>
+            <div><label htmlFor="ordem-titulo">Ordenação</label>
+              <select id="ordem-titulo" name="ordem" defaultValue={filtros.ordem}><option value="declarada">Como declarado</option><option value="valor">Maior valor primeiro</option></select></div>
+            <button type="submit" className="botao">Filtrar posições</button>
+          </form>
+          <p className="legenda contagem-carteira"><span className="mono-dado">{visiveis.length}</span> de <span className="mono-dado">{ativos.length}</span> posições à vista.
+            Os totais desta ficha continuam referentes à carteira completa.{filtros.ativos && <> <a href={pagina + '#carteira'}>Limpar filtros</a></>}</p>
+          {visiveis.length ? <TabelaDados rotulo={'Posições declaradas de ' + ticker} densa legenda={'Carteira declarada de ' + ticker + ', em reais'}>
+            <thead><tr><th scope="col" className="fixa">Título / tipo</th><th scope="col">Emissor informado</th>
+              <th scope="col">Emissão / série informadas</th><th scope="col">Vencimento</th><th scope="col" className="numero">Quantidade</th>
+              <th scope="col" className="numero">Valor (R$)</th><th scope="col" className="numero">Registro CSV</th></tr></thead>
+            <tbody>{visiveis.map(a => <tr key={a.ordem}><th scope="row" className="fixa quebra"><Identificacao ativo={a} /><small>{a.tipo ?? 'Tipo não informado'}</small></th>
+              <td className="quebra">{a.emissor ?? <NaoDivulgado />}{a.cnpjEmissorInformado && <small>CNPJ informado: <span className="mono-dado">{a.cnpjEmissorInformado}</span></small>}</td>
+              <td>{a.emissao || a.serie ? <><span className="mono-dado">{a.emissao ?? <NaoDivulgado />}</span> / <span className="mono-dado">{a.serie ?? <NaoDivulgado />}</span></> : <NaoDivulgado />}</td>
+              <td>{a.dataVencimento ? <span className="mono-dado">{dataCurta(a.dataVencimento)}</span> : <NaoDivulgado />}</td>
+              <td className="numero">{finito(a.quantidade) ? a.quantidade.toLocaleString('pt-BR', { maximumFractionDigits: 8 }) : <NaoDivulgado />}</td>
+              <td className="numero">{numeroFixo(a.valor, 2)}</td><td className="numero">{a.registroCsv ?? <NaoDivulgado />}</td></tr>)}</tbody>
+          </TabelaDados> : <Aviso>Nenhuma posição corresponde ao filtro. <a href={pagina + '#carteira'}>Limpar filtros</a>.</Aviso>}
+          <p className="nota-rodape">Registro CSV: posição lógica no arquivo original, com cabeçalho como registro 1. Emissão e série são textos declarados; zero não é identificador confirmado.</p>
+          <FonteInforme informe={t} trimestral />
+        </>}
+      </Caderno>}
+
+      {identidade && carteira !== 'indisponivel' && <Caderno id="identidade" titulo="Identidade">
+        <p>De onde vem a ligação entre o código de negociação e o CNPJ da classe, e o que foi conferido na triagem do site.</p>
+        <Pontilhada itens={[
+          { rotulo: 'CNPJ da classe', valor: cnpjFormatado(f.cnpjClasse) },
+          { rotulo: 'Origem do vínculo entre código e CNPJ', valor: identidade.fonteTicker
+            ? <a href={identidade.fonteTicker} target="_blank" rel="noreferrer">{new URL(identidade.fonteTicker).hostname}</a> : null },
+          { rotulo: 'Público-alvo na triagem', valor: identidade.publicoAlvo && <span data-origem="api">{identidade.publicoAlvo}</span>,
+            nota: identidade.competenciaTriagem ? 'fotografia de ' + competencia(identidade.competenciaTriagem) + ', não verificação permanente' : null },
+          { rotulo: 'Documento da triagem', valor: identidade.fonteTriagem
+            ? <a href={identidade.fonteTriagem} target="_blank" rel="noreferrer">{new URL(identidade.fonteTriagem).hostname}</a> : null },
+          ...(identidade.isin ? [{ rotulo: 'Código ISIN de negociação confirmado', valor: identidade.isin }] : []),
+          ...identidade.aliases.map(a => ({ rotulo: 'Antes negociado como ' + a.ticker,
+            valor: a.fimExclusivo ? 'até antes de ' + dataCurta(a.fimExclusivo) : <NaoDivulgado>data não divulgada</NaoDivulgado>,
+            nota: a.fonteUrl ? <a href={a.fonteUrl} target="_blank" rel="noreferrer">documento em {new URL(a.fonteUrl).hostname}</a> : null })),
+        ]} />
+        {identidade.observacao && <p className="nota-rodape">Observação da base: <span data-origem="api">{identidade.observacao}</span></p>}
+        <p className="nota-rodape">O público-alvo é o que constava no documento da triagem naquela competência. O site não acompanha mudanças depois dela.
+          O código ISIN é o identificador internacional do título; ele só aparece quando foi confirmado.</p>
+      </Caderno>}
+    </div>
   </Moldura>;
 }
