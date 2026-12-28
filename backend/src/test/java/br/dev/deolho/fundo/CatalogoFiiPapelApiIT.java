@@ -1,20 +1,33 @@
 package br.dev.deolho.fundo;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import br.dev.deolho.fundo.fundosnet.ArquivoBaixado;
+import br.dev.deolho.fundo.fundosnet.ArquivosFundosNet;
+import br.dev.deolho.fundo.fundosnet.ClienteFundosNet;
+import br.dev.deolho.fundo.fundosnet.DocumentoListado;
+import br.dev.deolho.fundo.fundosnet.Formato;
 import java.math.BigDecimal;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -77,6 +90,134 @@ class CatalogoFiiPapelApiIT {
 
     @Autowired
     InformeFiiCvm parser;
+
+    @Autowired
+    ConciliacaoMxrf11 mxrf;
+
+    @Autowired
+    ArquivosFundosNet arquivosFundosNet;
+
+    @Autowired
+    InformesCriGuardados informesCri;
+
+    @Test
+    void rotaMxrfPorCompetenciaSemAmostraImportada() throws Exception {
+        mvc.perform(get(API + "/MXRF11/conciliacao/2026-06"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.situacao").value("SEM_CONCILIACAO"))
+                .andExpect(jsonPath("$.resumo").isEmpty());
+        mvc.perform(get(API + "/mxrf11/conciliacao/2026-03")).andExpect(status().isNotFound());
+        mvc.perform(get(API + "/mxrf11/conciliacao/2026-06-30")).andExpect(status().isBadRequest());
+        mvc.perform(get(API + "/kncr11/conciliacao/2026-06")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void conciliaFontesOficiaisMxrfEPublicaSomenteACompetenciaRevisada() throws Exception {
+        String caminho = System.getenv("FUNDO_FIXTURE_MXRF_CONCILIACAO_DIR");
+        assumeTrue(caminho != null && !caminho.isBlank(), "Fontes oficiais para conciliação MXRF11 opcionais");
+        var dir = Path.of(caminho);
+        byte[] fii = Files.readAllBytes(dir.resolve("inf_trimestral_fii_2026.zip"));
+        byte[] cri = Files.readAllBytes(dir.resolve("inf_mensal_cri_2026.zip"));
+        gravador.gravarTrimestral("MXRF11", parser.lerTrimestralFundo(fii, 2026, COLETA, MXRF));
+        var net = mock(ClienteFundosNet.class);
+        var comando = new OperarConciliacaoMxrf11(mxrf, net, arquivosFundosNet);
+        var junho = ConciliacaoMxrfAmostra.exigir(YearMonth.of(2026, 6));
+        var setembro = ConciliacaoMxrfAmostra.exigir(YearMonth.of(2026, 9));
+        var docs = List.of(
+                relatorioMxrf(junho, "2026-08-05T19:57:00-03:00"),
+                relatorioMxrf(setembro, "2026-11-03T18:04:00-03:00"));
+        when(net.listar(MXRF)).thenReturn(docs);
+        for (var amostra : List.of(junho, setembro)) {
+            byte[] pdf = Files.readAllBytes(dir.resolve(amostra.idRelatorio() + ".pdf"));
+            when(net.baixar(amostra.idRelatorio()))
+                    .thenReturn(new ArquivoBaixado(
+                            amostra.idRelatorio(),
+                            URI.create(amostra.fonteRelatorio()),
+                            pdf,
+                            Formato.PDF,
+                            CsvCvm.sha256(pdf),
+                            COLETA));
+            informesCri.gravar(
+                    new InformeCriCvm().ler(cri, amostra.competencia().atDay(1), COLETA));
+            var args = new DefaultApplicationArguments(
+                    "--mxrf.acao=importar",
+                    "--mxrf.competencia=" + amostra.competencia(),
+                    "--mxrf.resultado=" + dir.resolve(amostra.competencia() + ".json"));
+            comando.run(args);
+            comando.run(args);
+            mvc.perform(get(rotaMxrf(amostra)))
+                    .andExpect(jsonPath("$.situacao").value("PENDENTE_REVISAO"))
+                    .andExpect(jsonPath("$.resumo").isEmpty());
+        }
+        assertThat(banco.queryForObject("select count(*) from conciliacao_mxrf_snapshot", Integer.class))
+                .isEqualTo(2);
+        comando.run(new DefaultApplicationArguments(
+                "--mxrf.acao=aprovar",
+                "--mxrf.competencia=2026-06",
+                "--mxrf.sha256-snapshot=" + junho.shaSnapshot(),
+                "--mxrf.sha256-informe=" + ConciliacaoMxrfAmostra.SHA_FII,
+                "--mxrf.sha256-cri=" + ConciliacaoMxrfAmostra.SHA_CRI,
+                "--mxrf.sha256-relatorio=" + junho.shaRelatorio(),
+                "--mxrf.parecer=Parecer sintético de teste da revisão"));
+        mvc.perform(get(rotaMxrf(junho)))
+                .andExpect(jsonPath("$.situacao").value("REVISADO"))
+                .andExpect(jsonPath("$.resumo.lotesLigados").value(47))
+                .andExpect(jsonPath("$.resumo.lotesSemVinculo").value(35))
+                .andExpect(jsonPath("$.resumo.lotesPorEstado.colisao_registro").value(9))
+                .andExpect(jsonPath("$.resumo.cadastroCri.competencia").value("2026-06-01"))
+                .andExpect(jsonPath("$.resumo.posicoes").doesNotExist())
+                .andExpect(jsonPath("$.resumo.parecer").doesNotExist());
+        mvc.perform(get(rotaMxrf(setembro)))
+                .andExpect(jsonPath("$.situacao").value("PENDENTE_REVISAO"))
+                .andExpect(jsonPath("$.resumo").isEmpty());
+        comando.run(new DefaultApplicationArguments(
+                "--mxrf.acao=revogar", "--mxrf.competencia=2026-06", "--mxrf.sha256-snapshot=" + junho.shaSnapshot()));
+        mvc.perform(get(rotaMxrf(junho))).andExpect(jsonPath("$.situacao").value("REVOGADO"));
+
+        mxrf.revisar(
+                setembro,
+                setembro.shaSnapshot(),
+                ConciliacaoMxrfAmostra.SHA_FII,
+                setembro.shaRelatorio(),
+                ConciliacaoMxrfAmostra.SHA_CRI,
+                "Parecer sintético de teste da revisão",
+                COLETA);
+        mvc.perform(get(rotaMxrf(setembro)))
+                .andExpect(jsonPath("$.resumo.lotesLigados").value(46));
+        when(net.listar(MXRF)).thenReturn(List.of(docs.getFirst()));
+        assertThatThrownBy(() -> comando.run(
+                        new DefaultApplicationArguments("--mxrf.acao=verificar-fontes", "--mxrf.competencia=2026-09")))
+                .isInstanceOf(IllegalStateException.class);
+        mvc.perform(get(rotaMxrf(setembro)))
+                .andExpect(jsonPath("$.situacao").value("FONTES_DIVERGENTES_OU_DESATUALIZADAS"))
+                .andExpect(jsonPath("$.resumo").isEmpty());
+        assertThatThrownBy(() -> mxrf.revisar(
+                        junho,
+                        junho.shaSnapshot(),
+                        ConciliacaoMxrfAmostra.SHA_FII,
+                        junho.shaRelatorio(),
+                        "0".repeat(64),
+                        "Parecer sintético de teste da revisão",
+                        COLETA))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static DocumentoListado relatorioMxrf(ConciliacaoMxrfAmostra a, String entrega) {
+        return new DocumentoListado(
+                a.idRelatorio(),
+                "Relatórios",
+                ConciliacaoMxrfAmostra.TIPO_RELATORIO,
+                a.referencia().format(DateTimeFormatter.ofPattern("dd/MM/uuuu")),
+                a.competencia(),
+                OffsetDateTime.parse(entrega),
+                1,
+                "AC",
+                "MAXI RENDA");
+    }
+
+    private static String rotaMxrf(ConciliacaoMxrfAmostra a) {
+        return API + "/MXRF11/conciliacao/" + a.competencia();
+    }
 
     @Test
     void catalogoIncluiOsNoveFundosMesmoSemImportacao() throws Exception {
