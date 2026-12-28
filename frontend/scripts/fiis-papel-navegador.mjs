@@ -1,6 +1,7 @@
 // E2E do catálogo ampliado e das fichas em desktop/celular; API usa amostras fictícias.
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer-core';
+import { amostraFiisPapel } from './amostras-fiis-papel.mjs';
 const base = process.argv[2] ?? 'http://127.0.0.1:3000';
 const navegador = await puppeteer.launch({executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium', args:['--no-sandbox','--disable-gpu']});
 try {
@@ -11,11 +12,14 @@ try {
     assert.equal(await ir('/fundos-papel'),200);
     assert.equal(await p.$eval('h1',e=>e.textContent.includes('FIIs de papel')),true);
     const esperados = ['HCTR11','IRIM11','KNCR11','KNSC11','KNUQ11','MCCI11','MXRF11','PCIP11','RECR11'];
-    const rotas = await p.$$eval('table tbody tr a[href^="/fundos-papel/"]', els=>els.map(a=>a.getAttribute('href').split('/').at(-1)).sort());
-    assert.deepEqual(rotas,esperados);
+    // O catálogo é um caderno de verbetes (não mais uma tabela) e mostra o que a API serve: os nove do cadastro
+    // conferido têm de estar lá, e a lista inteira é a da API de amostras (que inclui um fundo fora do cadastro).
+    const rotas = await p.$$eval('.verbetes .verbete a[href^="/fundos-papel/"]', els=>[...new Set(els.map(a=>a.getAttribute('href').split('/').at(-1)))].sort());
+    for (const ticker of esperados) assert.ok(rotas.includes(ticker), ticker+' fora do catálogo');
+    assert.deepEqual(rotas,amostraFiisPapel('/api/fundos/papel').map(f=>f.ticker).sort());
     await p.type('#busca-papel','KNCR11');
     await Promise.all([p.waitForNavigation({waitUntil:'networkidle0'}),p.click('form button[type=submit]')]);
-    assert.equal(await p.$$('table tbody tr').then(r=>r.length),1);
+    assert.equal(await p.$$('.verbetes .verbete').then(r=>r.length),1);
     await Promise.all([p.waitForNavigation({waitUntil:'networkidle0'}),p.click('a[href="/fundos-papel/KNCR11"]')]);
     assert.equal(await p.$eval('h1',e=>e.textContent.includes('KNCR11')),true);
     assert.ok(await p.$eval('#patrimonio',e=>e.textContent.includes('11/2026')));
