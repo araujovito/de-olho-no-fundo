@@ -78,7 +78,66 @@ export CHROME_PATH=<pasta>/chrome-headless-shell
 node scripts/axe.mjs http://127.0.0.1:3210
 node scripts/leitura.mjs http://127.0.0.1:3210
 node scripts/teclado.mjs http://127.0.0.1:3210
+node scripts/fiis-papel-navegador.mjs http://127.0.0.1:3210
+node scripts/papel-catalogo-navegador.mjs http://127.0.0.1:3210
+node scripts/papel-ficha-navegador.mjs http://127.0.0.1:3210
+node scripts/papel-comparar-navegador.mjs http://127.0.0.1:3210
 ```
 
 Os dados que esses comandos mostram são fictícios e marcados como tal. Nada nesta rodada foi conferido contra a API
 real com os informes oficiais importados.
+
+## 4. O que ficou pronto
+
+Estado conferido no commit `54c0544` (código; os commits seguintes são só documentação e capturas).
+
+| Entrega | Onde | Pronto |
+|---|---|---|
+| Auditoria e identidade visual | [auditoria](design/experiencia-fiis-papel-auditoria.md), `papel.css` | Linha de base medida e capturada; direção "boletim impresso" só sob `.papel`; telas do RURA11 sem mudança de estilo |
+| Catálogo `/fundos-papel` | `app/fundos-papel/page.jsx`, `catalogo.mjs` | Busca (ticker, nome, CNPJ, ticker antigo), filtro, classificação, verbete com patrimônio, cotistas, posições e soma, cada grupo sob a data do seu informe; gráfico de patrimônio; seleção para o comparador |
+| Ficha `/fundos-papel/[ticker]` | `[ticker]/page.jsx`, `ficha.mjs`, `graficos/papel/` | Patrimônio, composição, concentração, dez maiores títulos, vencimentos, radar, conciliação, dividendo, histórico, carteira completa com filtro, identidade; fonte e versão em cada caderno |
+| Comparador `/fundos-papel/comparar` | `comparar/page.jsx`, `comparar.mjs` | Até quatro fundos, métricas padronizadas, três gráficos, competência diferente marcada por texto, selo e hachura; sem ticker fixo |
+| Peças reutilizáveis | `app/componentes/papel/`, [fundos-papel-pecas.md](fundos-papel-pecas.md) | Radar de crédito e conciliação leem os endpoints reais; qualidade do dividendo só tem o estado sem acompanhamento |
+| Telas atuais e testes | `frontend/scripts/`, `.github/workflows/ci.yml` | Nenhum teste desativado; três testes de navegador novos no job de acessibilidade |
+
+Capturas: [antes](design/capturas/experiencia-fiis-papel/antes/) e
+[depois](design/capturas/experiencia-fiis-papel/depois/) (1366 e 390 px; sufixo `-z` é o layout Z; `rura11-*` são
+as telas antigas no estado final). São PNG reduzidos a 64 cores: servem para ler a página, não para comparar pixel a pixel.
+
+## 5. Como foi verificado
+
+- `npm test`: 416 testes, 416 passam. `npm run build`: compila.
+- Sequência do job `acessibilidade` rodada localmente com o Chrome de teste, sobre a API de amostras: `axe`,
+  `fiis-papel-navegador`, `papel-catalogo-navegador`, `papel-ficha-navegador`, `papel-comparar-navegador`,
+  `piloto-navegador`, `painel-evidencias-navegador`, `privacidade-lista`, `leitura` e `teclado`: os dez com saída 0.
+- Duas revisões independentes, por quem não escreveu o código:
+  - honestidade dos dados e aderência ao contrato (records Java e migrações): seis achados, todos corrigidos e
+    cobertos por `frontend/honestidade-papel.test.mjs`; a amostra de teste foi alinhada ao contrato;
+  - acessibilidade, teclado, celular, impressão e regressão do RURA11: axe sem violações em 84 combinações de rota,
+    largura, layout e `<details>`; teclado e uso sem JavaScript conferidos; achados de 320 px, texto mínimo,
+    impressão e foco do topo no layout Z corrigidos.
+- `piloto-navegador` (telas do RURA11, não alteradas) oscilou na máquina local: falhou em 4 de 9 execuções, sempre no
+  clique de `/risco` para o dossiê, com a máquina sob carga de outros processos. Passou na execução final. A causa não
+  foi isolada.
+
+## 6. Limitações reais
+
+- Nada foi conferido contra o backend real com informes importados: só contra a API de amostras, com dados fictícios.
+  Os validadores de radar e conciliação são estritos; a revisão não achou resposta legítima que eles recusariam, mas
+  isso foi lido no código, não exercitado.
+- Histórico mensal: a tela existe e fica desligada (`FUNDO_PAPEL_HISTORICO=1`) até haver endpoint (seção 2).
+- Qualidade do dividendo: sem endpoint, a peça nunca mostra número.
+- O catálogo e o comparador não leem o campo `lacunas` da API; o caso "trimestral sem posições" é deduzido de
+  `posicoes === 0`. A situação do fundo no radar é escrita fixa ("Não verificado"), único valor do contrato hoje.
+- Um item fora do formato na lista da API (ticker ou URL de fonte inválidos) faz o catálogo inteiro cair para o cadastro
+  conferido sem números. É a regra de identidade da seção 1.1, com esse alcance.
+- Comparador no celular: cabem dois fundos por vez; os outros aparecem rolando a região da tabela.
+- Impressão: os `<details>` fechados saem fechados; a faixa de navegação do site sai impressa.
+- Não verificado: leitor de tela real, Safari e Firefox (os testes usam Chrome), alto contraste forçado, zoom só de
+  fonte. Texto de gráfico fica abaixo de 12 px a 320 px de largura.
+- A amostra do radar dos fundos sem modelo próprio não conversa com a carteira da mesma ficha (contagens diferentes).
+  São dados fictícios de teste.
+- Mudanças fora das telas de FIIs de papel: `frontend/fundos-papel.test.mjs` deixou de exigir exatamente nove fundos
+  (o catálogo aceita o que a API serve, com identidade conferida), e `app/ousado/relatorio.css` ganhou duas regras de
+  foco para a faixa do topo no layout Z.
+
