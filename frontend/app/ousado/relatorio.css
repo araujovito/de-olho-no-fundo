@@ -97,6 +97,9 @@
 .zq{color:inherit;text-decoration:underline;text-decoration-color:rgb(0 120 142 / .45);text-decoration-thickness:1px;text-underline-offset:3px}
 .zq:hover,.zq:focus-visible{text-decoration-color:currentColor;text-decoration-thickness:2px}
 [data-direcao="z"] :is(a,summary,select,button,[tabindex]):focus-visible{outline:2px solid var(--cor-foco);outline-offset:2px}
+/* a regra acima vence a de site.css para a faixa do topo e deixava o foco da cor do fundo (contraste 1:1) */
+[data-direcao="z"] .topo :is(a,summary,select,button,[tabindex]):focus-visible{outline-color:var(--cor-marca-texto)}
+[data-direcao="z"] .topo .revelar-painel :is(a,summary,select,button,[tabindex]):focus-visible{outline-color:var(--cor-foco)}
 
 /* Ficha técnica: linhas rótulo | valor com filete entre elas, em duas colunas no computador (como "Características
    operacionais" e "Informações gerais" do relatório). Sem cartão, sem fundo, valor em peso normal. */
