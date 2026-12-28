@@ -46,16 +46,20 @@ try {
     const contexto = (z ? 'Z' : 'atual') + ', ' + width + ' px';
     await p.setViewport({ width, height: 900, isMobile: width === 375 });
     await abrir(p, '/risco?direcao=' + direcao);
-    const cocari = await p.$eval('#agenda-credito a[href$="/CRA021005L2"]', a => {
-      const evento = a.closest('li, tr');
-      return { texto: evento.innerText.replace(/\s+/g, ' '), data: evento.querySelector('time').dateTime };
-    });
+    // As fontes podem ser uma lista aninhada. Identifique o evento, não o primeiro li ancestral do link.
+    const eventoCocari = '#agenda-credito [data-agenda-evento="cocari-cra021005l2-vencimento-informado"]';
+    assert.equal(await p.$$eval(eventoCocari, els => els.length), 1, 'um único evento documental Cocari');
+    assert(await p.$(eventoCocari + ' a[href$="/CRA021005L2"]'));
+    const cocari = await p.$eval(eventoCocari, evento => ({
+      texto: evento.innerText.replace(/\s+/g, ' '),
+      data: evento.querySelector('time')?.dateTime ?? null,
+    }));
     assert.equal(cocari.data, '2026-12-17');
     assert.match(cocari.texto, /Cocari.*CRA021005L2.*Vencimento informado para a 5ª série/);
     assert.match(cocari.texto, /provavelmente é da mesma série, mas o CDA não traz o código/);
     assert.match(cocari.texto, /Não há confirmação de posição em dezembro, liquidação da 5ª série ou recebimento pelo fundo/);
     assert.match(cocari.texto, /novembro mostra R\$ 2,0 mi em Cocari.*sem identificar a série/);
-    assert(await p.$('#agenda-credito a[href$="id=1407698#page=12"]'));
+    assert(await p.$(eventoCocari + ' a[href$="id=1407698#page=12"]'));
     assert.match(cocari.texto, /23\/12\/2026.*Iniciado.*R\$ 320,24867389/);
     const cartaoCocari = '[data-radar-caso="cocari"]';
     assert.equal(await p.$eval(cartaoCocari, e => e.dataset.estado), 'evento-iniciado');
