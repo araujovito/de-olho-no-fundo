@@ -85,7 +85,11 @@ def main():
            "Valor a receber Agrosepac")
     index_itb, itb = linha_unica(linhas_raiz, lambda r: r["CPF_CNPJ_EMISSOR"] == "68164780000149",
                                  "Cota Itaúba")
-    exigir(itb, {"VL_MERC_POS_FINAL": "254008918.75"}, "Cota Itaúba")
+    exigir(itb, {"CNPJ_FUNDO_CLASSE": "42.479.593/0001-60", "VL_MERC_POS_FINAL": "254008918.75",
+                  "CD_ATIVO": "", "DS_ATIVO": "", "DT_VENC": ""}, "Cota Itaúba")
+    cotas_itauba = Decimal(itb["QT_POS_FINAL"]).quantize(Decimal("0.01"))
+    if cotas_itauba != Decimal("250000.00"):
+        raise ValueError("Cota Itaúba: quantidade diverge do espelho do Fundos.NET")
     index_cra, suspeita = linha_unica(posicoes, lambda r: r["ID_DOC"] == "1348748"
                                       and r["DT_COMPTC"] == mes and r["TP_ATIVO"] == "CRA"
                                       and r["DT_VENC"] == "2028-07-24", "CRA candidato no Itaúba")
@@ -107,7 +111,7 @@ def main():
 
     print(f"CDA SHA-256 {sha256(args.cda_setembro)}; Informe CRA SHA-256 {sha256(args.cra_2026)}")
     print(f"RURA11 → Agrosepac: cota na linha {index_agr}; valor a receber com código na linha {index_rec}.")
-    print(f"RURA11 → Itaúba: cota na linha {index_itb}; CRA sem código na linha {index_cra}.")
+    print(f"RURA11 → Itaúba: {cotas_itauba} cotas sem série na linha {index_itb}; CRA sem código na linha {index_cra}.")
     print(f"Linha {index_informe} do informe: série Ceres compatível, mas o elo com a carteira não está confirmado.")
 
 
