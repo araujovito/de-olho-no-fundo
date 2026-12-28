@@ -1,1 +1,101 @@
-/* FIIs de papel: estilos de pecas (base comum em papel.css). */
+/* Peças reutilizáveis dos FIIs de papel (app/componentes/papel): radar de crédito, qualidade do dividendo e
+   conciliação de carteira. Mesma direção de papel.css ("boletim impresso"): colunas separadas por fio, situação em
+   palavra dentro de carimbo (borda cheia, tracejada ou hachura), nenhuma cor de alerta, nenhum cartão, sombra, ícone
+   ou canto redondo. Só tokens de site.css. Formato dos dados e estados: docs/fundos-papel-pecas.md. */
+
+/* Situação em palavra. Pode quebrar linha no celular (rótulo longo), por isso não reutiliza o .carimbo (nowrap). */
+.papel .peca-selo{display:inline-block;font-family:var(--fonte-mono);font-size:var(--tam-12);letter-spacing:.04em;text-transform:uppercase;
+  line-height:1.5;padding:1px 6px;border:1px solid var(--cor-borda-controle);color:var(--cor-texto);background:var(--cor-superficie)}
+.papel .peca-selo-tracejada{border-style:dashed;color:var(--cor-texto-2)}
+.papel .peca-selo-hachura{background:var(--cor-superficie) var(--hachura);padding:3px}
+.papel .peca-selo-hachura>span{background:var(--cor-superficie);padding:0 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+/* Estado sem dados: o carimbo numa coluna, o texto na outra, com fio entre elas. Sem caixa e sem fundo. */
+.papel .peca-estado{display:grid;grid-template-columns:minmax(11rem,15rem) minmax(0,1fr);gap:var(--esp-5);align-items:start}
+.papel .peca-estado-selo{margin:0}
+.papel .peca-estado-texto{border-left:1px solid var(--papel-fio);padding-left:var(--esp-5);max-width:46em}
+.papel .peca-estado-texto>p{margin:0 0 var(--esp-2)}
+.papel .peca-estado-texto>p:first-child{font-family:var(--papel-serifa);font-size:var(--tam-17);line-height:1.35}
+
+/* Fonte de cada número, leitura e descartados: texto pequeno, link com alvo de 24 px. */
+.papel .peca-fonte a,.papel .peca-leitura a{display:inline-block;min-height:24px;line-height:24px}
+.papel .peca-leitura{margin-top:var(--esp-4);font-size:var(--tam-13);color:var(--cor-texto-2)}
+.papel .peca-leitura p{margin:0}
+.papel .peca-leitura ul,.papel .peca-fontes-lista,.papel .peca-fontes-celula ul{list-style:none;margin:0;padding:0}
+.papel .peca-fontes-lista{margin-top:var(--esp-4);padding-top:var(--esp-2);border-top:1px solid var(--cor-filete);font-size:var(--tam-13);color:var(--cor-texto-2)}
+.papel .peca-fontes-celula{font-size:var(--tam-12);color:var(--cor-texto-2);min-width:16rem}
+.papel .peca-descartados{margin:var(--esp-4) 0 0;padding:var(--esp-2) var(--esp-3);border:1px dashed var(--cor-borda-controle);font-size:var(--tam-13);max-width:46em}
+.papel .peca-rotulo{margin:0 0 var(--esp-1);font-family:var(--fonte-mono);font-size:var(--tam-12);letter-spacing:.05em;text-transform:uppercase;color:var(--cor-texto-2)}
+.papel .pontilhada dd small a{display:inline-block;min-height:24px;line-height:24px}
+.papel .pontilhada dd small{white-space:normal;max-width:24rem;margin-left:auto}
+
+/* Radar: as duas datas lado a lado, o aviso da fonte, a cobertura e três contagens em colunas com fio; tabelas recolhidas. */
+.papel .peca-intro{max-width:60em}
+.papel .peca-aviso{margin:var(--esp-3) 0;padding:var(--esp-2) 0 var(--esp-2) var(--esp-4);border-left:3px double var(--papel-fio);
+  font-family:var(--papel-serifa);font-size:var(--tam-15);line-height:1.45;max-width:52em}
+.papel .peca-datas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:var(--esp-4) 0 var(--esp-2);border-block:1px solid var(--papel-fio)}
+.papel .peca-datas>div{padding:var(--esp-2) var(--esp-4) var(--esp-2) 0}
+.papel .peca-datas>div+div{border-left:1px solid var(--papel-fio);padding-left:var(--esp-4)}
+.papel .peca-datas dt{font-family:var(--fonte-mono);font-size:var(--tam-12);font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--cor-texto-2)}
+.papel .peca-datas dd{margin:0;font-family:var(--papel-serifa);font-size:var(--tam-17)}
+.papel .peca-datas time{font-family:var(--fonte-mono);font-size:.92em}
+.papel .peca-radar-corpo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--esp-5);margin-top:var(--esp-4);
+  padding:var(--esp-4) 0;border-top:2px solid var(--papel-fio);border-bottom:1px solid var(--papel-fio)}
+.papel .peca-contagens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--esp-5);margin-top:var(--esp-2)}
+.papel .peca-contagens>div+div{border-left:1px solid var(--cor-filete);padding-left:var(--esp-5)}
+.papel .peca-contagens h3{margin-top:var(--esp-4)}
+.papel .peca-contagens .pontilhada>div{align-items:center;min-height:32px}
+.papel .peca-contagens .pontilhada dt>span{display:inline-block;padding-right:var(--esp-2)}
+.papel .peca-lacunas{margin-top:var(--esp-4);padding:var(--esp-2) var(--esp-3);border:1px dashed var(--cor-borda-controle);max-width:52em}
+.papel .peca-lacunas ul{margin:0;padding-left:var(--esp-4);font-size:var(--tam-13)}
+.papel .peca-recolhida{margin-top:var(--esp-3);border-top:1px solid var(--papel-fio)}
+.papel .peca-recolhida>summary,.papel .peca-conciliacao details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:var(--esp-2);
+  font-family:var(--fonte-mono);font-size:var(--tam-13);letter-spacing:.04em;text-transform:uppercase;color:var(--cor-texto)}
+.papel .peca-recolhida>summary::before,.papel .peca-conciliacao details>summary::before{content:"+";font-family:var(--fonte-mono)}
+.papel .peca-recolhida[open]>summary::before,.papel .peca-conciliacao details[open]>summary::before{content:"−"}
+.papel .peca-recolhida>summary::-webkit-details-marker,.papel .peca-conciliacao details>summary::-webkit-details-marker{display:none}
+.papel .peca-recolhida>.legenda{margin:0 0 var(--esp-2)}
+.papel .peca-recolhida .peca-selo,.papel .peca-contagens .peca-selo{text-transform:none;letter-spacing:0;font-family:var(--fonte-sans)}
+.papel .peca-sha{display:block}
+.papel .peca-sha code{font-size:var(--tam-12)}
+.papel .peca-tranches{max-width:36em}
+
+/* Dividendo: figura e tabela; o gráfico não passa da largura de leitura. */
+.papel .peca-dividendo .gf{max-width:760px;margin:var(--esp-4) 0}
+.papel .peca-dividendo .gf text{font-family:var(--fonte-mono)}
+
+/* Conciliação: a medida (número grande em monoespaçada, barra) numa coluna e o livro-razão na outra, com fio entre elas. */
+.papel .peca-conciliacao-corpo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--esp-5);margin-top:var(--esp-4);
+  padding:var(--esp-4) 0;border-top:2px solid var(--papel-fio);border-bottom:1px solid var(--papel-fio)}
+.papel .peca-conciliacao-numeros{border-left:1px solid var(--cor-filete);padding-left:var(--esp-5);align-content:start}
+.papel .peca-conciliacao-numeros .peca-rotulo{margin-top:var(--esp-3)}
+.papel .peca-conciliacao-numeros .peca-rotulo:first-child{margin-top:0}
+.papel .peca-data{font-size:var(--tam-13);color:var(--cor-texto-2)}
+.papel .peca-conciliacao-medida p{margin:0 0 var(--esp-2)}
+.papel .peca-numero-grande{font-family:var(--fonte-mono);font-weight:400;font-size:clamp(2.25rem,1.5rem + 3vw,3.25rem);line-height:1.05;
+  font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
+.papel .peca-denominador{font-size:var(--tam-13);color:var(--cor-texto-2);max-width:30em}
+.papel .peca-limite{font-family:var(--papel-serifa);font-style:italic;font-size:var(--tam-15)}
+.papel .peca-proporcao{margin:var(--esp-3) 0}
+.papel .peca-proporcao-barra{display:flex;height:22px;border:1px solid var(--papel-fio);background:var(--cor-superficie)}
+.papel .peca-proporcao-ligada{display:block;background:var(--cor-dado-1)}
+.papel .peca-proporcao-resto{display:block;flex:1;background:var(--cor-superficie) var(--hachura)}
+.papel .peca-proporcao-rotulos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--esp-4);margin:var(--esp-1) 0 0;
+  font-family:var(--fonte-mono);font-size:var(--tam-12)}
+.papel .peca-amostra{display:inline-block;width:14px;height:10px;margin-right:6px;border:1px solid var(--papel-fio);vertical-align:-1px}
+.papel .peca-amostra-cheia{background:var(--cor-dado-1)}
+.papel .peca-amostra-hachura{background:var(--cor-superficie) var(--hachura)}
+
+/* Piso de 12 px: papel.css põe números e códigos a .92em, e no layout Z do celular a tabela tem 13 px. */
+.papel :is(.peca-radar,.peca-conciliacao,.peca-dividendo) :is(.numero,.mono-dado,.nd,.unidade-inline){font-size:max(.92em,var(--tam-12))}
+
+@media(max-width:760px){
+  .papel .peca-estado,.papel .peca-radar-corpo,.papel .peca-contagens,.papel .peca-conciliacao-corpo{grid-template-columns:minmax(0,1fr);row-gap:var(--esp-3)}
+  .papel .peca-estado-texto,.papel .peca-conciliacao-numeros{border-left:0;padding-left:0;border-top:1px solid var(--papel-fio);padding-top:var(--esp-3)}
+  .papel .peca-contagens>div+div{border-left:0;padding-left:0;border-top:1px solid var(--cor-filete)}
+  .papel .peca-datas{grid-template-columns:minmax(0,1fr)}
+  .papel .peca-datas>div+div{border-left:0;padding-left:0;border-top:1px dotted var(--cor-borda-controle)}
+  .papel .peca-fontes-celula{min-width:13rem}
+  .papel .pontilhada dd small{max-width:11rem}
+}
+@media(forced-colors:active){.papel .peca-proporcao-ligada,.papel .peca-proporcao-resto,.papel .peca-amostra{forced-color-adjust:none}}
