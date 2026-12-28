@@ -1,0 +1,52 @@
+# Expansão para FIIs de papel: rodada de 28/12/2026
+
+## Decisão de produto
+
+Nesta semana (28/12–03/01), priorizar a **Fase 8**, sem adicionar outros módulos: passar do RURA11 para fundos acessíveis a investidores em geral. A cobertura deve crescer com a base real de cotistas e a qualidade documental, não com o número de páginas. Não é recomendação de investimento. Não há publicação nem cobrança autorizada nesta rodada.
+
+### Seleção reproduzível
+
+Fonte: [CVM, informe mensal de FII 2026](https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2026.zip), competência novembro/2026, ZIP de 26/12/2026, SHA-256 `560adc15b4ac316057b70ec9200816fb4ffcc244004582e5ad9707fafd81c91d`. Dados públicos, licença ODbL conforme o catálogo da CVM. O ZIP não entra no Git.
+
+Critério: bolsa informada, **público-alvo investidores em geral**, CRI/CRA direto informado ≥ 50% do **ativo** (mesma base da investigação anterior), ordem por patrimônio líquido. É uma triagem por composição, não a classificação oficial ANBIMA nem prova de negociação atual. O processamento une `geral`, `complemento` e `ativo_passivo` por CNPJ, competência e versão. Usa a última versão presente na união: se incompleta, não recua silenciosamente. Um ISIN não é um ticker. Não inferir código de negociação pelo prefixo; conferir cadastro B3/Fundos.NET e sucessões por CNPJ.
+
+```sh
+python3 scripts/catalogo_fiis_papel.py /caminho/inf_mensal_fii_2026.zip --mes 2026-11 --limite 12
+python3 -m unittest discover -s scripts -p 'test_catalogo_fiis_papel.py'
+```
+
+A rodada real encontrou 1.418 CNPJs com observação, 81 candidatos. Excluídos: 704 sem bolsa marcada; 345 fora do público geral; 250 abaixo do limite de CRI; 35 sem CRI informado; 3 com ativo/PL zero (Inter Teva Índice de Papel, Suno FOF, Kinea Premium Properties). As três últimas linhas são pendências de qualidade, não casos de risco. Nenhuma versão incompleta/duplicada ou dupla coluna CRI/CRI_CRA simultaneamente positiva na rodada. Valores não informados não são zero. Se o denominador ou a classe estiver incompleto, mostrar a lacuna.
+
+| Ordem da triagem | Fundo | CNPJ (chave) | PL R$ bi | Cotistas (informados) | CRI/ativo | CRI/PL |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | KNCR11 | 16.706.958/0001-32 | 12,686 | 603.529 | 76,24% | 77,30% |
+| 2 | MXRF11 | 97.521.225/0001-25 | 5,272 | 1.636.540 | 67,78% | 70,16% |
+| 3 | PCIP11 | 28.729.197/0001-13 | 4,775 | 109.814 | 84,79% | 85,73% |
+| 4 | IRIM11 | 41.076.564/0001-95 | 2,906 | 190.446 | 74,34% | 76,58% |
+| 5 | KNUQ11 | 42.754.362/0001-18 | 2,572 | 55.370 | 86,58% | 87,97% |
+| 6 | RECR11 | 28.152.272/0001-26 | 2,358 | 171.312 | 91,72% | 102,22% |
+| 7 | HCTR11 | 30.248.180/0001-96 | 2,266 | 113.336 | 89,07% | 89,08% |
+| 8 | KNSC11 | 35.864.448/0001-38 | 2,160 | 274.728 | 86,97% | 87,84% |
+
+Códigos conferidos nos informes FNET para KNCR11 ([1410966](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1410966)), MXRF11 ([1413891](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1413891)), PCIP11 ([1412034](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1412034)), KNUQ11 ([1410953](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1410953)), RECR11 ([1410670](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1410670)) e KNSC11 ([1410951](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1410951)). IRIM/HCTR conferência de código pendente antes de importação (nome/ISIN da CVM e listagens secundárias concordam). Não contar a soma dos cotistas como pessoas únicas ou clientes convertidos.
+
+KNIP11 e KNHY11 **fora desta primeira expansão**, público qualificado. KNIP11 confirmado no [informe 1410967](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1410967). Não trazer FI-Infra, FIDC ou FoF sem exposição direta suficiente apenas porque um agregador chama de papel.
+
+### Prioridades por alcance e complexidade
+
+- **KNCR11 primeiro:** maior PL do recorte, motor `ConciliacaoPorCodigo` e três competências de pesquisa existentes ([fiis-de-papel.md](fiis-de-papel.md)). Não reutilizar resultado de setembro como posição atual de novembro; comparar mensalmente apenas dados equivalentes.
+- **MXRF11 segundo:** 1,64 milhão de cotistas. Outro layout, exposição em CRI, cotas de FII, imóveis e sociedades. O informe 1413891 classifica como tijolo/logística, mas informa R$ 3.698.655.766,90 em CRI; rotular a divergência, não corrigir sem evidência. Separar composição direta e indireta, não aplicar o denominador do RURA11 indiscriminadamente.
+- **KNSC11 em seguida:** audiência de 274.728 cotistas e oportunidade de testar o motor Kinea fora da amostra, sem presumir que layout é idêntico.
+- **PCIP11 na próxima leva:** PL de R$ 4,775 bi. O relatório [1418941](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1418941) anuncia consolidação das carteiras VCJR11, RBRR11 e RPRI11, mais de 220 CRIs. O ZIP ainda usa BRCVBICTF001; o formulário [1390374](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1390374) indica PCIP11 e BRPCIPCTF003. Guardar aliases com vigência e CNPJ; não somar os fundos predecessores ao patrimônio consolidado nem comparar variação de posição como compra/fluxo.
+- Depois, IRIM11, KNUQ11, RECR11, HCTR11 conforme fonte e demanda. RECR11 ilustra por que CRI/PL pode ultrapassar 100% (PL desconta passivos; usar ativo para o corte). Não converter risco de inadimplência em perda financeira sem documento e valor claros.
+
+## Entrega incremental da semana
+
+1. **Catálogo e identidade:** triagem local concluída nesta branch, testes sintéticos sem rede. Confirmar CNPJ/ticker/ISIN vigente e alias; não publicar lista quando o cadastro não puder ser confirmado.
+2. **Importador por fundo:** reutilizar `InformeFiiCvm`, hoje fixado em RURA11. Carregar identidade em cada lote, isolar fundos e versões nas chaves, recusar gravação de outro fundo na rota/serviço RURA11. Adicionar testes de isolamento, dados ausentes, correções, e múltiplas versões antes de persistir.
+3. **Carteira KNCR11:** arquivos trimestrais CVM de mar/jun/set e relatórios gerenciais da mesma competência. Usar código de instrumento, origem de cada lote e classificação das diferenças. Capturar novembro como relatório separado, não comparar com trimestre como se fossem a mesma data. QA: cobertura em valor, lotes sem par e regras fora da amostra explícitas.
+4. **Catálogo de fundos no site:** navegação público-geral por ticker, ficha inicial com datas e fonte, sem placeholder que pareça dado real, manter URLs e RURA11 funcionando. Só exibir dossiê/alerta de um fundo depois de existirem evidências de sua própria carteira.
+5. **MXRF11 e KNSC11:** extratores e testes por layout; amostra real, publicar somente depois de reconciliar e revisar. O filtro por público geral não garante adequação de investimento.
+6. **Adoção:** página pesquisável e compartilhável por ticker, uma pergunta por fundo que o relatório sozinho não resolve, convite para feedback voluntário e métrica de visitas recorrentes sem dados desnecessários. Nada de cadastro obrigatório no piloto nem de promessa de recomendação/score de calote.
+
+A meta técnica não é copiar visualmente o RURA11 em escala. É garantir que os dados, fontes e alertas de um fundo não sejam atribuídos a outro, que a última competência seja clara e que ausência de evidência seja exibida. Meta semanal inicial: KNCR11 com carteira verificável em ambiente de teste; preparar MXRF11/KNSC11 conforme qualidade da fonte e capacidade real. Sem deploy automático ou mudanças em infraestrutura.

@@ -28,6 +28,8 @@ jobs:
         run: ./ferramentas/formatacao.sh check "$BASE"
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref == 'refs/heads/main' && github.event.before) || 'origin/main' }}
+      - name: Testes da triagem de FIIs de papel (sem rede)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_catalogo_fiis_papel.py'
       - run: mvn -B -ntp -f backend/pom.xml verify
       - run: docker compose config --quiet
       # A imagem do backend reaproveita o ~/.m2 do passo anterior (ver backend/Dockerfile): sem isso, o build

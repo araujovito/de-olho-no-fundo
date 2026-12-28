@@ -176,7 +176,7 @@ Fatos verificados nos arquivos oficiais. Os scripts da prova de conceito estão 
 - [ ] Post no LinkedIn só após aprovação do rascunho pelo Vitor.
 - **Pronto quando:** o site está no ar, o Vitor compartilha o link e o post sai.
 
-### Fase 8: FIIs de papel, outros fundos (nova, 06/12/2026; prioridade menor desde a v4)
+### Fase 8: FIIs de papel, outros fundos (prioridade da semana de 28/12/2026)
 **Responsáveis:** Eng. de Dados + Eng. de Documentos + Backend + Frontend + QA
 
 O projeto passa do RURA11 para os maiores FIIs de papel. A diferença de fundo: esses fundos não entregam CDA, mas o **informe trimestral de FII da CVM** traz cada CRI com o **código**, e o relatório gerencial da Kinea também traz. Com a chave comum, a ligação é pelo código, e as etapas por taxa e valor do RURA11 deixam de ser o caminho principal. Investigação e motor: [fiis-de-papel.md](fiis-de-papel.md). Extração: [metodologia-extracao.md](metodologia-extracao.md).
@@ -196,15 +196,15 @@ O projeto passa do RURA11 para os maiores FIIs de papel. A diferença de fundo: 
 - [ ] **Informe trimestral com código:** estender a leitura de `InformeFiiCvm` aos fundos da Fase 8, com o código e a origem de cada lote; verificações `codigos-lidos` e `cri-contra-informe-mensal` (no KNCR11 a diferença é estável, −100 R$ mi, e fica registrada como informativa).
 - [ ] **Persistência e API por fundo:** hoje as rotas são `/api/fundos/rura11/...`. Migração com o fundo como chave nas tabelas novas; `GET /api/fundos/{ticker}/conciliacao-por-codigo[/{AAAA-MM}]` com grupos, tranches, classes, lotes sem linha e o deslocamento medido, cada número com a origem. Versões como na Fase 4: o mesmo conteúdo não grava; regra ou documento novo vira versão nova.
 - [ ] **Site com vários fundos:** página de entrada com a lista; rotas `/fundos/{ticker}/...`, com o RURA11 como um fundo entre outros (as rotas atuais redirecionam); por fundo, a carteira com devedor, a classe de cada diferença em redação neutra ("o relatório informa X; o informe da CVM informa Y") e a explicação do deslocamento quando houver.
-- [ ] **Ordem dos fundos.** 1ª leva, Kinea: KNCR11, KNIP11, KNHY11, KNUQ11 e KNSC11. O layout é conferido fundo a fundo, não presumido. 2ª, MXRF11 (1,6 milhão de cotistas; outra gestora, perfil novo). Depois, uma gestora por vez, pelo ranking de [fiis-de-papel.md](fiis-de-papel.md).
+- [ ] **Ordem dos fundos atualizada em 28/12:** apenas destinados a investidores em geral; KNCR11, MXRF11 e KNSC11 primeiro, PCIP11 em seguida (consolidação de carteiras). KNIP11 e KNHY11 fora desta leva. Ver [catálogo e sprint de novembro](expansao-fiis-papel-2026-12-28.md). O layout é conferido fundo a fundo, não presumido.
 - [ ] **Divergências persistentes:** procurar uma terceira fonte para as quatro do KNCR11 (a DF anual do fundo lista os CRIs, como a do RURA11 serviu de gabarito); registrar o que ela disser, inclusive se não decidir.
 - [ ] **Parâmetros do deslocamento fora da amostra:** faixa de 0,15%, limite de 1%, mínimo de 10 posições e fração mínima de 25%, calibrados só em set/2026 do KNCR11. Aplicar sem reajuste a outro fundo da Kinea e aos outros trimestres, e registrar o resultado em [fiis-de-papel.md](fiis-de-papel.md).
 - **Pronto quando:**
-  - os cinco fundos da Kinea passam na autoverificação em todos os trimestres de 2026 com informe;
+  - os fundos piloto passam na autoverificação em todos os trimestres de 2026 com informe;
   - em cada trimestre, ≥ 94% do valor CRI/CRA do informe está ligado pelo código (patamar do KNCR11: 94,6 a 96,6%);
   - toda tranche fora de "igual" aparece com a classe e os dois valores;
   - os parâmetros do deslocamento foram avaliados fora da amostra;
-  - o site mostra os cinco fundos e o RURA11 com a mesma proveniência (documento, página e linha; arquivo e linha do CSV).
+  - o site mostra os fundos piloto e o RURA11 com a mesma proveniência (documento, página e linha; arquivo e linha do CSV).
 - **Riscos próprios:**
   - fundos da mesma gestora com layouts diferentes;
   - o arquivo anual da CVM só guarda a última versão do informe;
@@ -304,7 +304,7 @@ Cada escolha precisa de um porquê registrado em `docs/decisoes.md`. Ferramenta 
 
 ## 10. Próxima ação
 
-Atualizado em 06/12/2026 (v4). As Fases 0 a 6 estão entregues e o site está no ar. A Fase 7 depende do Vitor. A Fase 9 é a prioridade; a Fase 8 tem investigação, motor e metodologia prontos e espera.
+Atualizado em 06/12/2026 (v4). As Fases 0 a 6 estão entregues e o site está no ar. A Fase 7 depende do Vitor. Em 28/12, a prioridade da semana passou para a Fase 8: catálogo de fundos para o público geral, investigação, motor e metodologia existentes. A Fase 9 fica preservada.
 
 1. **Fase 9, gráficos:** paleta validada e hover/foco em todos os gráficos.
 2. **Fase 9, painel de risco:** o painel do fundo está no main (`/risco`, revisado contra as cartas de set e out/2026); formato da API conferido em 06/12/2026 (`fix/amostras-ci`); falta validar contra a base restaurada com o bloqueio de sigilo e fazer o painel de companhia. Para a agenda de 90 dias, usar o [caso Nativa](painel-credito.md#caso-de-aceite-da-agenda-nativa-cra022008c4) como teste: renegociação condicional não confirma data de pagamento.
