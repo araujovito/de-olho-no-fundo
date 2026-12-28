@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afastarRotulos, barra100, caminhoDegraus, casasDoPasso, competencia, competenciaCurta, encurtar, escalaComum,
   lacunas, larguraTexto, linear, milhoes, numero, passoRedondo, pct, pp, reais, reaisEmMilhoes, ticks, trechos }
   from './app/graficos/base.mjs';
-import { compararTrimestres, dominioDoSlope } from './app/graficos/OQueMudou.mjs';
+import { compararTrimestres, contarLacunasPercentual, dominioDoSlope, prepararComparacaoExposicoes } from './app/graficos/OQueMudou.mjs';
 import { mesesContinuos } from './app/graficos/LinhaDoTempoDevedor.mjs';
 import { mesesDaSerie, inicioDoRegime } from './app/graficos/SerieLonga.mjs';
 import { porFundo } from './app/graficos/ComparadorRastreabilidade.mjs';
@@ -177,6 +177,41 @@ test('o que mudou com os relatórios reais de 06/2026 e 09/2026', () => {
     if (x.classe === 'entrou') assert.ok(!jun.some(d => d.chave === x.chave));
     if (x.classe === 'saiu') assert.ok(!set.some(d => d.chave === x.chave));
   }
+});
+
+test('comparação trimestral: linha presente com percentual ausente não vira saída', () => {
+  const jun = amostra('exposicao-2026-06'), set = amostra('exposicao-2026-09');
+  const chave = 'fiagroquatrogeracoes';
+  const completo = prepararComparacaoExposicoes(jun, set);
+  assert.equal(completo.estado, 'completa');
+  assert.equal(completo.linhas.find(l => l.chave === chave).classe, 'subiu');
+  for (const v of [null, undefined, NaN, Infinity, -1, '0']) {
+    const incompleto = { ...set, devedores: set.devedores.map(d => d.chave === chave ? { ...d, percentualPl: v } : d) };
+    assert.ok(incompleto.devedores.some(d => d.chave === chave));
+    const r = prepararComparacaoExposicoes(jun, incompleto);
+    assert.equal(r.estado, 'incompleta');
+    assert.deepEqual(r.lacunas, [{ competencia: '2026-09', quantidade: 1 }]);
+    assert.deepEqual(r.linhas, []);
+    assert.deepEqual(compararTrimestres(jun.devedores, incompleto.devedores), []);
+  }
+});
+
+test('comparação trimestral: entrada falsa, lacunas fora do ranking e zero explícito', () => {
+  const jun = amostra('exposicao-2026-06'), set = amostra('exposicao-2026-09');
+  const chave = 'fiagroquatrogeracoes';
+  const removerPercentual = (e, chave) => ({ ...e, devedores: e.devedores.map(d =>
+    d.chave === chave ? { ...d, percentualPl: null } : d) });
+  const r = prepararComparacaoExposicoes(removerPercentual(jun, chave), removerPercentual(set, set.devedores.at(-1).chave));
+  assert.deepEqual(r.lacunas, [{ competencia: '2026-06', quantidade: 1 }, { competencia: '2026-09', quantidade: 1 }]);
+  assert.equal(r.estado, 'incompleta');
+  assert.deepEqual(r.linhas, []);
+  const zero = { ...set, devedores: set.devedores.map(d => d.chave === chave ? { ...d, percentualPl: 0 } : d) };
+  assert.equal(contarLacunasPercentual(zero.devedores), 0);
+  const z = prepararComparacaoExposicoes(jun, zero);
+  assert.equal(z.estado, 'completa');
+  assert.equal(z.linhas.find(l => l.chave === chave).classe, 'caiu');
+  assert.equal(z.linhas.find(l => l.chave === chave).depois, 0);
+  assert.equal(prepararComparacaoExposicoes(null, set).estado, 'ausente');
 });
 
 test('linha do tempo: meses contínuos, mês que falta vira SEM_DADO e só PRESENTE tem valor', () => {

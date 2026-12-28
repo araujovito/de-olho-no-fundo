@@ -7,9 +7,9 @@ import FaixaIndicadores from './componentes/Indicadores';
 import LinhaDeFonte, { FontesDoBloco } from './componentes/LinhaDeFonte';
 import TabelaDados, { ColunaNumero, atributosDeBloco } from './componentes/TabelaDados';
 import { casasDaColuna, numeroFixo } from './componentes/formato.mjs';
-import { DecomposicaoPl, OQueMudou, SerieLonga, decomposicaoDoLookThrough, devedoresDaExposicao } from './graficos/index.mjs';
+import { DecomposicaoPl, OQueMudou, SerieLonga, decomposicaoDoLookThrough } from './graficos/index.mjs';
 import { mesesDaSerie } from './graficos/SerieLonga.mjs';
-import { compararTrimestres } from './graficos/OQueMudou.mjs';
+import { prepararComparacaoExposicoes } from './graficos/OQueMudou.mjs';
 import { competencia, linkDocumento, pontos } from './devedores.mjs';
 import { contarMudancas, frasesDoSlope, nomesQueMudaram, plural, respostaConcentracao, respostaDoPl } from './narrativa.mjs';
 import { brl, dia, mes, ptInt } from './dados.mjs';
@@ -96,18 +96,30 @@ export function ComoOPlSeDivide({ estado, lt, titulo = 'Como o PL se divide?', p
 
 /** "O que mudou desde o trimestre anterior?": slope entre os dois últimos trimestres com CDA. */
 export function OQueMudouSecao({ estado, antes, depois, titulo = 'O que mudou desde o trimestre anterior?', papeis = false }) {
-  const itensA = antes ? devedoresDaExposicao(antes) : [];
-  const itensD = depois ? devedoresDaExposicao(depois) : [];
-  const linhas = antes && depois ? compararTrimestres(itensA, itensD) : [];
+  const comparacao = prepararComparacaoExposicoes(antes, depois);
+  const { itensA, itensD, linhas, lacunas } = comparacao;
   const conta = contarMudancas(linhas);
   const naTela = new Set(linhas.map(l => l.chave));
   const renomes = nomesQueMudaram(itensA, itensD).filter(p => naTela.has(p.chaveAntes) || naTela.has(p.chaveDepois));
   const ca = antes && competencia(antes.competencia), cd = depois && competencia(depois.competencia);
+  const fontes = ca && cd ? <FontesDoBloco linhas={[
+    { documento: 'Relatório Gerencial', url: antes.relatorio?.url, id: antes.relatorio?.documentoId,
+      competencia: antes.competencia, coletadoEm: antes.relatorio?.coletadoEm },
+    { documento: 'Relatório Gerencial', url: depois.relatorio?.url, id: depois.relatorio?.documentoId,
+      competencia: depois.competencia, coletadoEm: depois.relatorio?.coletadoEm },
+  ]} /> : null;
   return <section id="mudou" className="secao pergunta" aria-labelledby="titulo-mudou">
     <div className="secao-cab"><h2 id="titulo-mudou">{titulo}</h2>
-      {linhas.length > 0 && <span className="data-base">Relatórios Gerenciais de <strong>{ca}</strong> e <strong>{cd}</strong>,
+      {(linhas.length > 0 || comparacao.estado === 'incompleta') && <span className="data-base">Relatórios Gerenciais de <strong>{ca}</strong> e <strong>{cd}</strong>,
         os dois últimos trimestres com CDA</span>}</div>
-    {linhas.length === 0 ? <SemDado estado={estado} sem="A comparação vem da API do projeto, que não está configurada aqui."
+    {comparacao.estado === 'incompleta' ? <>
+      <Aviso><strong>Comparação indisponível: percentual do PL incompleto.</strong>{' '}
+        {lacunas.map(l => `${competencia(l.competencia)}: ${plural(l.quantidade, 'devedor', 'devedores')}`).join('; ')} sem percentual válido.
+        Não é possível identificar os maiores nem confirmar entradas e saídas por esta comparação. Nenhum valor foi estimado.
+        Consulte a carteira de <a href={'/devedores?competencia=' + antes.competencia}>{ca}</a> e de{' '}
+        <a href={'/devedores?competencia=' + depois.competencia}>{cd}</a>.</Aviso>
+      {fontes}
+    </> : linhas.length === 0 ? <SemDado estado={estado} sem="A comparação vem da API do projeto, que não está configurada aqui."
       ausente="Ainda não há dois trimestres com CDA para comparar. Nenhum valor foi estimado."
       erro="Não foi possível consultar os relatórios dos dois trimestres agora." /> : <>
       <p className="resposta"><strong className="num-resposta">{plural(conta.entrou, 'entrada', 'entradas')} e{' '}
@@ -115,12 +127,7 @@ export function OQueMudouSecao({ estado, antes, depois, titulo = 'O que mudou de
         {frasesDoSlope(conta)}</p>
       <OQueMudou titulo={`Maiores devedores em ${ca} e ${cd}, em % do PL`} papeis={papeis} antes={{ competencia: antes.competencia, itens: itensA }}
         depois={{ competencia: depois.competencia, itens: itensD }}
-        fonte={<FontesDoBloco linhas={[
-          { documento: 'Relatório Gerencial', url: antes.relatorio?.url, id: antes.relatorio?.documentoId,
-            competencia: antes.competencia, coletadoEm: antes.relatorio?.coletadoEm },
-          { documento: 'Relatório Gerencial', url: depois.relatorio?.url, id: depois.relatorio?.documentoId,
-            competencia: depois.competencia, coletadoEm: depois.relatorio?.coletadoEm },
-        ]} />} />
+        fonte={fontes} />
       {renomes.length > 0 && <p className="legenda"><strong>Nomes parecidos entre os dois relatórios:</strong>{' '}
         {renomes.map((p, i) => <span key={p.chaveAntes + p.chaveDepois}>{i > 0 && '; '}&quot;{p.antes}&quot; em {ca} e
           &quot;{p.depois}&quot; em {cd}</span>)}. O gráfico mostra cada nome como o relatório o escreve, sem juntar os dois.
