@@ -14,6 +14,29 @@ export const indicadoresMensais = [
   { id: 'top5', nome: 'Patrimônio nos cinco maiores devedores', anterior: 20, atual: 20, unidade: '%' },
 ];
 
+// Informes mensais estruturados da administradora, distintos das cartas acima.
+const informe = 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=';
+export const informesMensais = [
+  { mes: '2026-10', fonte: informe + '1379676', pl: 163753292420,
+    cra: 83418782760, cri: 950011569, fiagro: 68609124363, liquidez: 10344921602 },
+  { mes: '2026-11', fonte: informe + '1413105', pl: 164208190937,
+    cra: 82150191724, cri: 949900777, fiagro: 69709645886, liquidez: 10954421205 },
+]; // Valores em centavos de real.
+
+export const rubricasDosInformes = [
+  { id: 'cra-cri', nome: 'CRA + CRI diretos', campos: ['cra', 'cri'] },
+  { id: 'fiagro', nome: 'Cotas de Fiagros investidos', campos: ['fiagro'] },
+  { id: 'liquidez', nome: 'Títulos de renda fixa para liquidez', campos: ['liquidez'] },
+];
+
+export function saldoNoInforme(dados, campos) {
+  const valido = valor => Number.isSafeInteger(valor) && valor >= 0;
+  if (!campos.length || !campos.every(campo => valido(dados?.[campo]))) return null;
+  const centavos = campos.reduce((soma, campo) => soma + dados[campo], 0);
+  if (!valido(centavos)) return null;
+  return { centavos, parcelaDoPL: valido(dados.pl) && dados.pl > 0 ? centavos / dados.pl : null };
+}
+
 const rotulosMovimentacao = Object.freeze({
   compra: 'Compra ou nova aplicação',
   venda: 'Venda',

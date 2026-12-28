@@ -230,3 +230,13 @@ a página do PDF. O fragmento `#page=11` não é enviado ao servidor.
 - [CVM, consulta da DFP da Petrobras, id 155122](https://www.rad.cvm.gov.br/ENET/frmGerenciaPaginaFRE.aspx?CodigoTipoInstituicao=1&NumeroSequencialDocumento=155122):
   a consulta é alternativa para conferir identidade e versão se o link direto
   de download não responder no leitor, sem substituir automaticamente a origem.
+
+### RURA11: saldos estruturados de outubro e novembro de 2026
+
+Os informes mensais da Intrag de [outubro, doc. 1379676](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1379676)
+e [novembro, doc. 1413105](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1413105) usam o CNPJ
+do fundo 42.479.593/0001-60. O comparativo mostra os itens 11.5.1 + 11.5.2 (CRA + CRI), 11.6.6 (cotas de Fiagro) e
+10.2 (títulos para liquidez), em R$ milhões, com o PL do próprio informe (item 2) como denominador.
+Não soma exposição indireta: as cotas investidas não identificam seus ativos de origem. As diferenças entre as posições
+não provam movimentações, resultado contábil, recebimento, dinheiro livre ou base tributável. O quadro não substitui
+os indicadores e eventos das cartas gerenciais.

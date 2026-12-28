@@ -76,6 +76,11 @@ try {
       const id = "#comparativo-mensal [data-posicao-mensal='" + chave + "']";
       assert(await p.$(id + ' a[href*="id=' + documento + '#page=4"]'));
     }
+    await abrirDetalhe(p, '#saldos-informes');
+    const saldos = await p.$eval('#saldos-informes', e => e.innerText.replace(/\s+/g, ' '));
+    assert.match(saldos, /CRA \+ CRI diretos.*843,69 mi.*51,52% do PL.*831,00 mi.*50,61% do PL/);
+    assert.match(saldos, /não são caixa livre/);
+    for (const id of ['1379676', '1413105']) assert(await p.$('#saldos-informes a[href$="id=' + id + '"]'));
     const grafico = '#diferenca-dividendo';
     assert.equal(await p.$eval(grafico, e => !!e.closest('[data-direcao="z"]')), z,
       'a variante solicitada precisa ter sido aplicada');

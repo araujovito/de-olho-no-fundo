@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classificarMovimentacao, compararPosicao, indicadoresMensais, mesesComparados, posicoesComparadas } from './app/risco-comparativo.mjs';
+import { classificarMovimentacao, compararPosicao, indicadoresMensais, informesMensais, mesesComparados, posicoesComparadas, rubricasDosInformes, saldoNoInforme } from './app/risco-comparativo.mjs';
 
 test('comparativo fixa as datas da carteira e os documentos de cada mês', () => {
   const { anterior, atual } = mesesComparados;
@@ -64,4 +64,20 @@ test('rejeita categoria sem evidência completa da mesma competência', () => {
   // A existência da categoria não significa que ela aconteceu no piloto.
   const tipos = posicoesComparadas.map(item => classificarMovimentacao(item.evento).tipo);
   assert.deepEqual(tipos, ['compra', 'compra', 'venda', 'quitacao', null]);
+});
+
+test('informes de outubro e novembro separam exposição direta, cotas e ativos para liquidez', () => {
+  assert.deepEqual(informesMensais.map(d => [d.mes, new URL(d.fonte).searchParams.get('id')]),
+    [['2026-10', '1379676'], ['2026-11', '1413105']]);
+  const saldos = informesMensais.map(d => rubricasDosInformes.map(r => saldoNoInforme(d, r.campos)));
+  assert.deepEqual(saldos.map(linhas => linhas.map(l => l.centavos)),
+    [[84368794329, 68609124363, 10344921602], [83100092501, 69709645886, 10954421205]]);
+  assert.deepEqual(saldos.map(linhas => linhas[0].parcelaDoPL.toFixed(4)), ['0.5152', '0.5061']);
+});
+
+test('saldo distingue valor ausente de zero e não substitui PL por total do ativo', () => {
+  assert.equal(saldoNoInforme({ cra: 100, pl: 200 }, ['cra', 'cri']), null);
+  assert.deepEqual(saldoNoInforme({ cra: 0, pl: 200 }, ['cra']), { centavos: 0, parcelaDoPL: 0 });
+  assert.deepEqual(saldoNoInforme({ cra: 100, pl: 0, ativo: 200 }, ['cra']),
+    { centavos: 100, parcelaDoPL: null });
 });
