@@ -25,7 +25,41 @@ async function abrirDetalhe(p, seletor) {
   assert.equal(await p.$eval(seletor, e => e.open), true);
 }
 
+// O foco nos summaries dispara a rolagem suave do documento. Durante a animação, um controle que está
+// saindo da tela pode ficar atrás da faixa sticky. Audite o estado estável, não um quadro intermediário.
+async function estabilizarRolagem(p) {
+  await p.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve, reject) => {
+      let x = window.scrollX, y = window.scrollY;
+      const inicio = performance.now();
+      let estavelDesde = inicio;
+      function quadro(agora) {
+        if (x !== window.scrollX || y !== window.scrollY) {
+          x = window.scrollX;
+          y = window.scrollY;
+          estavelDesde = agora;
+        }
+        if (agora - estavelDesde >= 150) return resolve();
+        if (agora - inicio >= 3000) return reject(new Error('A rolagem não estabilizou para a auditoria'));
+        requestAnimationFrame(quadro);
+      }
+      requestAnimationFrame(quadro);
+    });
+  });
+}
+
 async function conferirLayout(p, contexto) {
+  await estabilizarRolagem(p);
+  const foco = await p.evaluate(() => {
+    const ativo = document.activeElement;
+    const caixa = ativo?.getBoundingClientRect();
+    const faixa = document.querySelector('.topo')?.getBoundingClientRect().bottom ?? 0;
+    const visivel = caixa ? Math.min(caixa.bottom, innerHeight) - Math.max(caixa.top, faixa) : 0;
+    return { summary: ativo?.tagName === 'SUMMARY', visivel, altura: caixa?.height ?? 0 };
+  });
+  assert(foco.summary && foco.altura > 0 && foco.visivel >= Math.min(24, foco.altura),
+    contexto + ': o summary focado precisa estar visível abaixo da faixa fixa');
   const larguras = await p.evaluate(() => ({
     tela: document.documentElement.clientWidth, pagina: document.documentElement.scrollWidth,
   }));
@@ -33,7 +67,7 @@ async function conferirLayout(p, contexto) {
   await p.addScriptTag({ content: axe });
   const violacoes = await p.evaluate(async () =>
     (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }))
-      .violations.map(v => v.id));
+      .violations.map(v => ({ id: v.id, alvos: v.nodes.map(n => ({ alvo: n.target, detalhe: n.failureSummary })) })));
   assert.deepEqual(violacoes, [], contexto);
 }
 
