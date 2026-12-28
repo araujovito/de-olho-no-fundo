@@ -172,6 +172,11 @@ class ConciliarFiiPapel {
                 fracao);
     }
 
+    /** O coletor opt-in usa a mesma prova de identidade, mesmo antes de existir informe trimestral. */
+    static void conferirCapaKncr(byte[] pdf, FonteRelatorio fonte) {
+        conferirCapa(pdf, fonte, "KNCR11", "16.706.958/0001-32");
+    }
+
     private static void conferirCapa(byte[] pdf, FonteRelatorio fonte, String ticker, String cnpjFormatado) {
         if (pdf == null || pdf.length > 30 * 1024 * 1024)
             throw new DocumentoRecusado(fonte.url(), "PDF ausente ou grande demais");

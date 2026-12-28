@@ -49,3 +49,58 @@ A fração do valor CRI/CRA do informe ligada por código é 96,71010816025099%;
 agrupadas no relatório, preservadas separadamente. Casos de retificação, nova versão, referência incorreta,
 classe divergente, rollback e bloqueio de publicação usam registros de teste sintéticos. O arquivo PDF e
 o ZIP original não entram no Git; fontes e hashes constam em [fiis-de-papel.md](fiis-de-papel.md).
+
+## Coleta manual do relatório gerencial KNCR11
+
+O comando manual é desligado por padrão e exige o ticker KNCR11 e uma a doze datas de fechamento
+trimestral explícitas (não assume datas nem percorre outras classes). Em ambiente **local/de teste**,
+com a imagem backend atualizada:
+
+```sh
+# Guarda apenas os PDFs, sem tentar gravar conciliações.
+./scripts/importar-relatorios-fii-papel.sh 2026-03-31 2026-06-30 2026-09-30
+
+# Após importar os informes trimestrais CVM do mesmo fundo e datas:
+./scripts/importar-relatorios-fii-papel.sh --conciliar 2026-03-31 2026-06-30 2026-09-30
+```
+
+O script invoca o runner Spring Boot com `--fundo.importar-relatorios-fii-papel=true`,
+`--fundo.ticker=KNCR11`, uma opção `--fundo.data-referencia=AAAA-MM-DD` por trimestre e
+`--fundo.conciliar-fii-papel=true` quando solicitada a conciliação. Nenhum cron/job/API é habilitado.
+
+- Usa `ClienteFundosNet` para listagem completa por CNPJ, respeitando paginação, limite de tamanho,
+  espera e retentativas já existentes. Filtra o tipo Relatório Gerencial, referência exatamente
+  dd/MM/aaaa, maior versão **ativa** (AC), identidade do fundo na descrição da listagem e na capa
+  (ticker, CNPJ e data patrimonial). Maior versão ativa ambígua ou ausente interrompe a coleta.
+- Reconsulta e baixa somente o PDF escolhido em cada data; valida formato real, URL oficial e hash.
+  Não tenta um PDF antigo se a versão vigente falhar. Mesmo hash/id só é tratado como idêntico quando
+  a identidade guardada e os bytes originais conferem; conteúdo diferente para o mesmo ID vira
+  divergência guardada, sem sobrescrever o original nem gravar conciliação nova. Uma situação IC/CC
+  observada na listagem atual é refletida apenas no documento correspondente já guardado.
+  Ausência de um ID na listagem não autoriza classificá-lo como cancelado.
+- Se a opção de conciliação estiver ativa, o serviço V22 relê o informe CVM vigente na data exata
+  e o PDF guardado e verificado. Se o informe estiver ausente, incoerente ou incompleto, o PDF fica
+  preservado e o comando informa falha; não grava a conciliação. PDFs de datas anteriores já
+  coletados e snapshots históricos continuam preservados. O gate de publicação da V22 continua fechado.
+
+### Comprovação do piloto operacional
+
+A listagem pública de KNCR11 por CNPJ 16.706.958/0001-32 em 28/12/2026 retornou 681 documentos,
+com os seguintes gerenciais ativos na data exata (entregas no horário de Brasília):
+
+| Trimestre | Fundos.NET | Versão/situação | Entrega |
+|---|---:|---|---|
+| 31/03/2026 | [1157297](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1157297) | 1 / AC | 08/04/2026 20:48 |
+| 30/06/2026 | [1242367](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1242367) | 1 / AC | 08/07/2026 18:36 |
+| 30/09/2026 | [1345792](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1345792) | 1 / AC | 09/10/2026 18:46 |
+
+`ColetarRelatoriosFiiPapelPostgresTest.entradaManualContraListagemEDownloadReaisDoFnet`
+foi executado com `FUNDO_FIXTURE_FNET_LIVE=true`, conexão HTTP real do ClienteFundosNet,
+paginação completa, três PDFs oficiais baixados (SHA-256 coincidentes com as amostras anteriores de
+[fiis-de-papel.md](fiis-de-papel.md)), ZIP CVM trimestral e PostgreSQL 16.16 descartável:
+três documentos guardados, três snapshots V22 e zero publicações. Esta integração não depende de
+metadados fabricados; é opt-in para não repetir acesso à fonte pública por padrão no CI.
+Testes separados usam mocks para falha de listagem/download, data e classe incorretas, documentos
+inativos/cancelados, versão empatada, SHA/capa incompatíveis e falta de informe. O teste PostgreSQL
+com retificação fictícia confirma reimportação idempotente, atualização da situação anterior,
+preservação da divergência e isolamento de uma colisão de ID/hash com outra classe.
