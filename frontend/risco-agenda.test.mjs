@@ -62,6 +62,8 @@ test('Cocari: só a 5ª série entra na agenda e passar a data não confirma liq
   assert.match(evento.contexto, /CRA021005KY, tem a mesma data/);
   assert.match(evento.contexto, /Não há confirmação de posição em dezembro, liquidação da 5ª série ou recebimento pelo fundo/);
   assert.ok(evento.fontes.some(f => f.url.endsWith('/CRA021005L2')));
+  assert.match(evento.contexto, /novembro mostra R\$ 2,0 mi em Cocari \(IPCA \+ 9,95%; 0,1% do PL\), sem identificar a série/);
+  assert.ok(evento.fontes.some(f => f.url.endsWith('id=1407698#page=12') && f.titulo.includes('sem código da série')));
   assert.deepEqual(agenda90(itens, '2026-12-17').naJanela, [evento]);
   assert.deepEqual(agenda90(itens, '2026-12-18').datasPassadas, [evento]);
   assert.deepEqual(agenda90(itens, '2026-12-18').naJanela, []);

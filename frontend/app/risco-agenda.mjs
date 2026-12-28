@@ -62,10 +62,11 @@ export const eventosPiloto = [{
   codigo: 'CRA021005L2',
   data: '2026-12-17',
   rotulo: 'Vencimento informado para a 5ª série',
-  contexto: 'O RURA11 identificou a 5ª série em junho. A linha de setembro (R$ 1,96 mi) provavelmente é da mesma série, mas o CDA não traz o código. A 2ª série, CRA021005KY, tem a mesma data. Não há confirmação de posição em dezembro, liquidação da 5ª série ou recebimento pelo fundo.',
+  contexto: 'O RURA11 identificou a 5ª série em junho. A linha de setembro (R$ 1,96 mi) provavelmente é da mesma série, mas o CDA não traz o código. A 2ª série, CRA021005KY, tem a mesma data. A carta de novembro mostra R$ 2,0 mi em Cocari (IPCA + 9,95%; 0,1% do PL), sem identificar a série. Não há confirmação de posição em dezembro, liquidação da 5ª série ou recebimento pelo fundo.',
   fontes: [
     { titulo: 'Demonstrações do RURA11 de junho, p. 23', url: demonstracoes },
     { titulo: 'CDA de setembro do RURA11', url: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746' },
+    { titulo: 'Carta de novembro do RURA11, p. 12 (sem código da série)', url: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1407698#page=12' },
     { titulo: 'Opea: cadastro da 5ª série', url: 'https://app.opea.com.br/pt/emissoes/CRA021005L2' },
     { titulo: 'Opea: cadastro da 2ª série', url: 'https://app.opea.com.br/pt/emissoes/CRA021005KY' },
   ],

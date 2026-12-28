@@ -54,6 +54,8 @@ try {
     assert.match(cocari.texto, /Cocari.*CRA021005L2.*Vencimento informado para a 5ª série/);
     assert.match(cocari.texto, /provavelmente é da mesma série, mas o CDA não traz o código/);
     assert.match(cocari.texto, /Não há confirmação de posição em dezembro, liquidação da 5ª série ou recebimento pelo fundo/);
+    assert.match(cocari.texto, /novembro mostra R\$ 2,0 mi em Cocari.*sem identificar a série/);
+    assert(await p.$('#agenda-credito a[href$="id=1407698#page=12"]'));
     const historico = '#historico-desfechos';
     assert.equal(await p.$$eval(historico, els => els.length), 1);
     const detalhe = await p.$eval(historico, e => e.matches('details') ? '' : ' details');
