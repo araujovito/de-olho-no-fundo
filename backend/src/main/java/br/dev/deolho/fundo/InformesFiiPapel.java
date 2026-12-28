@@ -67,6 +67,31 @@ class InformesFiiPapel {
         return carga;
     }
 
+    static boolean permiteAnoSemMensal(String ticker, int ano) {
+        return ano == 2016 && ("KNCR11".equals(ticker) || "MXRF11".equals(ticker));
+    }
+
+    /** Exceção documentada do primeiro ano da série trimestral da CVM. */
+    @Transactional
+    public CargaAno gravarAnoSemMensal(
+            String ticker, InformeFiiCvm.LoteTrimestral trimestral, ManifestoColetaFii.Resultado manifesto) {
+        var coleta = manifesto.coleta();
+        if (!permiteAnoSemMensal(ticker, coleta.ano())
+                || !ticker.equals(coleta.ticker())
+                || coleta.recorte() != null
+                || coleta.mensal().sha256() == null
+                || coleta.trimestral().sha256() == null
+                || manifesto.coberturaMensal() == null
+                || !manifesto.coberturaMensal().informes().isEmpty()
+                || trimestral.trimestres().isEmpty()
+                || trimestral.trimestres().stream()
+                        .anyMatch(t -> t.dataReferencia().getYear() != coleta.ano()))
+            throw new IllegalArgumentException("A carga trimestral isolada exige a lacuna anual documentada de 2016");
+        var carga = new CargaAno(0, gravarTrimestral(ticker, trimestral));
+        registrarColeta(manifesto, "APLICADA", "Classe ausente no informe mensal oficial de 2016", carga);
+        return carga;
+    }
+
     @Transactional
     public CargaAno gravarRecorte(
             String ticker,
@@ -98,7 +123,7 @@ class InformesFiiPapel {
                         """
                 insert into manifesto_coleta_fii(ticker, cnpj_classe, ano, iniciado_em, resultado, detalhe)
                 select ticker, cnpj_classe, ano, ?, 'APLICADA',
-                       detalhe || (cast(? as jsonb) - 'coberturaMensal' - 'coberturaTrimestral')
+                       detalhe || (cast(? as jsonb) - 'coberturaMensal' - 'coberturaTrimestral' - 'inconsistencia')
                                || jsonb_build_object('reutilizadoDe', id)
                 from manifesto_coleta_fii
                 where cnpj_classe=? and ano=? and resultado='APLICADA'

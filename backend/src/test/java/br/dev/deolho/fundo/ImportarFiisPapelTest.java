@@ -63,7 +63,7 @@ class ImportarFiisPapelTest {
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11,RURA11"},
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ticker=KNSC11,,"},
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ano=2027", "--fiis-papel.ticker=KNCR11"},
-                new String[] {"--fiis-papel.ano=2020", "--fiis-papel.ticker=KNCR11"},
+                new String[] {"--fiis-papel.ano=2015", "--fiis-papel.ticker=KNCR11"},
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11", "--fiis-papel.anoo=2025"},
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11", "--fiis-papel.dir"})) {
             assertThatThrownBy(() -> runner.run(new DefaultApplicationArguments(args)))
@@ -147,6 +147,27 @@ class ImportarFiisPapelTest {
         verify(banco, times(2)).reutilizarColetaAnual(any());
         verify(banco).gravarAno(eq("KNSC11"), eq(2026), any(), any(), any());
         verify(banco).registrarColeta(any(), eq("PAR_INCOMPLETO"), anyString(), isNull());
+        verifyNoMoreInteractions(banco);
+    }
+
+    @Test
+    void zipMensalIlegivelDe2016NaoEquivaleAAusenciaDaClasse() throws Exception {
+        var banco = mock(InformesFiiPapel.class);
+        var runner = new ImportarFiisPapel(
+                new InformeFiiCvm(),
+                banco,
+                (url, dir) -> new ImportarFiisPapel.Arquivo(
+                        url.equals(InformeFiiCvm.fonteMensal(2016))
+                                ? new byte[0]
+                                : FiisPapelAmostra.trimestral(2016, List.of("KNCR11"), false),
+                        AGORA),
+                RELOGIO);
+        assertThatThrownBy(() -> runner.run(
+                        new DefaultApplicationArguments("--fiis-papel.ano=2016", "--fiis-papel.ticker=KNCR11")))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("KNCR11 2016");
+        verify(banco).reutilizarColetaAnual(any());
+        verify(banco).registrarColeta(any(), eq("FALHA_LEITURA"), anyString(), isNull());
         verifyNoMoreInteractions(banco);
     }
 

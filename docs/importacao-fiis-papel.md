@@ -33,7 +33,7 @@ java -jar backend/target/de-olho-no-fundo.jar \
 O ano e pelo menos um ticker são obrigatórios. É possível repetir `--fiis-papel.ano=AAAA` e
 `--fiis-papel.ticker=TICKER` ou separar tickers por vírgula, em maiúsculas ou minúsculas. Duplicatas
 são removidas; o processamento usa anos e tickers ordenados. Nesta fase o alcance permitido começa
-em 2021 e vai ao ano corrente. Um ano permitido não garante
+em 2016 e vai ao ano corrente. Um ano permitido não garante
 arquivo disponível nem presença do fundo na CVM. HCTR11, IRIM11, KNCR11, KNSC11, KNUQ11, MCCI11, MXRF11, PCIP11 e RECR11 são a única whitelist. Comprove novamente o público alvo antes de atualizar esta seleção; CVBI11 é alias histórico, não um ticker de carga. Consulte [a seleção documental](expansao-fiis-papel-nove.md).
 Não existe opção que implique a carga de todos os fundos ou todos os anos.
 
@@ -154,6 +154,49 @@ from manifesto_coleta_fii
 where ticker = 'IRIM11' and ano = 2021
 order by id desc;
 ```
+
+### ZIPs históricos de 2016 a 2020
+
+A CVM usa `CNPJ_Fundo` e `Nome_Fundo` nestes ZIPs. O leitor mapeia os dois
+nomes ao contrato interno, rejeitando cabeçalhos em que o nome antigo e o
+atual aparecem juntos para a mesma coluna. O CNPJ completo, a data, a
+versão, o registro CSV e os bytes originais do ZIP continuam identificando
+a evidência. Os arquivos a partir de 2021 continuam sujeitos ao cabeçalho
+atual.
+
+A carga anual dos dois ZIPs oficiais de 2016 registra os trimestres de
+31/12/2016 do KNCR11 v1 (63 linhas) e do MXRF11 v2 (27 linhas). Os CSVs
+mensais válidos de 2016 não trazem nenhum registro dessas duas classes. A
+cobertura mensal registra as competências ausentes, com zero mensais
+inseridos. A comparação registra ausência no ZIP examinado. Essa exceção
+é exclusiva para as duas classes e o ano de 2016. ZIP ausente, fonte inválida,
+pendência em recorte explícito ou par incompleto fora desse caso continuam
+seguindo as regras de falha do importador.
+
+| Ano | Versões mensais importáveis | Versões trimestrais importáveis | Linhas declaradas |
+|---|---:|---:|---:|
+| 2016 | 0 | 2 | 90 |
+| 2017 | 27 | 9 | 450 |
+| 2018 | 39 | 13 | 573 |
+| 2019 | 62 | 21 | 828 |
+| 2020 | 75 | 25 | 1.582 |
+| Total | 203 | 70 | 3.523 |
+
+Os números se referem aos nove tickers do catálogo nos ZIPs oficiais
+conferidos. IRIM11 e KNUQ11 não aparecem nesse recorte pelo CNPJ atual.
+A V32 permite armazenar o ano histórico no manifesto.
+
+Para reproduzir o teste com PostgreSQL descartável, configure
+`FUNDO_FIXTURE_CVM_FII_2016_2020_DIR` com os ZIPs abaixo e execute
+`mvn -f backend/pom.xml -Dit.test=ImportarFiisPapelIT verify`.
+
+| Ano | SHA-256 mensal | SHA-256 trimestral |
+|---|---|---|
+| 2016 | `241371adbb9279811fc91dc9cb9ba8dfb6d9f23106b5f7c87b5bb5d810ee1594` | `042079e6bd359145c723987732e1ffe2dd77fc192ec50134d0aec7e869ab5827` |
+| 2017 | `4d24ef325dce8a532b9ae65f69ab19c47a01d2c78be136ea9d74d4490fea1f29` | `18edef574db9d35f9620eedcb3123322c86931dbb2d25190205e3a703fe8c289` |
+| 2018 | `8ecca5956b4cec26c8c85b6ebcd12d5d78bd31697f8cdc54273187db46907695` | `61406daef4cdf406a8b205d4e70ef90c313fe5219412c1276f63e76bac39459d` |
+| 2019 | `ba542efca10362e6ab5a49b56add4374748f6f4eb81c0a2bedb107d144e385b9` | `533551809790a518b2948993088aeaa249c5ddca741606293a253c98602db2fe` |
+| 2020 | `aec2dbc88d324d002517e96cc2cf74f404bfe038c1a254f6935ef0af5c411ba5` | `30baf63f9534f49c0b1014eb5eb8dd527ac1835dad6490504088478295916965` |
 
 ### Validação em PostgreSQL 16
 

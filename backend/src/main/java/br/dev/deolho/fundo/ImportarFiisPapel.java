@@ -40,7 +40,7 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "fundo.importar-fiis-papel", havingValue = "true")
 class ImportarFiisPapel implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(ImportarFiisPapel.class);
-    static final int PRIMEIRO_ANO = 2021;
+    static final int PRIMEIRO_ANO = 2016;
     private static final Duration PAUSA = Duration.ofMillis(1500);
     private static final Duration TEMPO_MAXIMO = Duration.ofSeconds(90);
     private final InformeFiiCvm parser;
@@ -278,12 +278,17 @@ class ImportarFiisPapel implements ApplicationRunner {
             return false;
         }
         var resultado = manifesto.comLotes(lm, lt, mensalLido, trimestralLido);
+        boolean parcial2016 = recorte == null
+                && mensalLido
+                && lm == null
+                && lt != null
+                && InformesFiiPapel.permiteAnoSemMensal(ticker, ano);
         if (recorte == null) {
             if (lm == null && lt == null) {
                 banco.registrarColeta(resultado, "CLASSE_AUSENTE", null, null);
                 return true;
             }
-            if (lm == null || lt == null) {
+            if (!parcial2016 && (lm == null || lt == null)) {
                 banco.registrarColeta(
                         resultado,
                         "PAR_INCOMPLETO",
@@ -300,9 +305,14 @@ class ImportarFiisPapel implements ApplicationRunner {
             return false;
         }
         try {
-            var carga = recorte == null
-                    ? banco.gravarAno(ticker, ano, lm, lt, resultado)
-                    : banco.gravarRecorte(ticker, ano, lm, lt, resultado);
+            InformesFiiPapel.CargaAno carga;
+            if (parcial2016) {
+                carga = banco.gravarAnoSemMensal(ticker, lt, resultado);
+            } else if (recorte == null) {
+                carga = banco.gravarAno(ticker, ano, lm, lt, resultado);
+            } else {
+                carga = banco.gravarRecorte(ticker, ano, lm, lt, resultado);
+            }
             log.info(
                     "FII {} {}: {} novas versões mensais, {} trimestrais",
                     ticker,

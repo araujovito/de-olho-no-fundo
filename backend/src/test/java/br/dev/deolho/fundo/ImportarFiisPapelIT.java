@@ -183,6 +183,86 @@ class ImportarFiisPapelIT {
 
     @Test
     @Transactional
+    void importaHistoricoOficialDe2016A2020SemPreencherMensaisAusentes() throws Exception {
+        var caminho = System.getenv("FUNDO_FIXTURE_CVM_FII_2016_2020_DIR");
+        assumeTrue(caminho != null && !caminho.isBlank(), "ZIPs históricos de 2016 a 2020 opcionais");
+        var diretorio = Path.of(caminho);
+        conferirZipsHistoricos(diretorio);
+        var comando = new ImportarFiisPapel(parser, gravador);
+        var argumentos = new DefaultApplicationArguments(
+                "--fiis-papel.ano=2016",
+                "--fiis-papel.ano=2017",
+                "--fiis-papel.ano=2018",
+                "--fiis-papel.ano=2019",
+                "--fiis-papel.ano=2020",
+                "--fiis-papel.ticker=HCTR11,IRIM11,KNCR11,KNSC11,KNUQ11,MCCI11,MXRF11,PCIP11,RECR11",
+                "--fiis-papel.dir=" + diretorio);
+        comando.run(argumentos);
+        assertThat(banco.queryForObject("select count(*) from informe_mensal_fii", Integer.class))
+                .isEqualTo(203);
+        assertThat(banco.queryForObject("select count(*) from informe_trimestral_fii", Integer.class))
+                .isEqualTo(70);
+        assertThat(banco.queryForObject("select count(*) from ativo_trimestral_fii", Integer.class))
+                .isEqualTo(3523);
+        assertThat(banco.queryForList(
+                        """
+                        select cnpj_classe || ':' || data_referencia || ':v' || versao || ':' || posicoes
+                        from informe_trimestral_fii where extract(year from data_referencia)=2016 order by cnpj_classe
+                        """,
+                        String.class))
+                .containsExactly("16706958000132:2016-12-31:v1:63", "97521225000125:2016-12-31:v2:27");
+        assertThat(banco.queryForObject(
+                        "select count(*) from informe_mensal_fii where extract(year from competencia)=2016",
+                        Integer.class))
+                .isZero();
+        assertThat(banco.queryForList(
+                        """
+                        select resultado || ':' || jsonb_array_length(detalhe #> '{coberturaMensal,lacunas}')
+                        from manifesto_coleta_fii where ano=2016 and ticker in ('KNCR11','MXRF11')
+                        """,
+                        String.class))
+                .containsExactly("APLICADA:12", "APLICADA:12");
+
+        comando.run(new DefaultApplicationArguments(
+                "--fiis-papel.ano=2016", "--fiis-papel.ticker=KNCR11,MXRF11", "--fiis-papel.dir=" + diretorio));
+        assertThat(banco.queryForList(
+                        """
+                        select detalhe #>> '{inseridos,trimestrais}'
+                        from manifesto_coleta_fii where ano=2016 and ticker in ('KNCR11','MXRF11') order by id
+                        """,
+                        String.class))
+                .containsExactly("1", "1", "0", "0");
+        assertThat(banco.queryForList(
+                        """
+                        select detalhe->>'inconsistencia' from manifesto_coleta_fii
+                        where ano=2016 and ticker in ('KNCR11','MXRF11')
+                        """,
+                        String.class))
+                .hasSize(4)
+                .allSatisfy(motivo -> assertThat(motivo).contains("mensal oficial"));
+    }
+
+    private static void conferirZipsHistoricos(Path pasta) throws Exception {
+        var hashes = Map.of(
+                "inf_mensal_fii_2016.zip", "241371adbb9279811fc91dc9cb9ba8dfb6d9f23106b5f7c87b5bb5d810ee1594",
+                "inf_mensal_fii_2017.zip", "4d24ef325dce8a532b9ae65f69ab19c47a01d2c78be136ea9d74d4490fea1f29",
+                "inf_mensal_fii_2018.zip", "8ecca5956b4cec26c8c85b6ebcd12d5d78bd31697f8cdc54273187db46907695",
+                "inf_mensal_fii_2019.zip", "ba542efca10362e6ab5a49b56add4374748f6f4eb81c0a2bedb107d144e385b9",
+                "inf_mensal_fii_2020.zip", "aec2dbc88d324d002517e96cc2cf74f404bfe038c1a254f6935ef0af5c411ba5",
+                "inf_trimestral_fii_2016.zip", "042079e6bd359145c723987732e1ffe2dd77fc192ec50134d0aec7e869ab5827",
+                "inf_trimestral_fii_2017.zip", "18edef574db9d35f9620eedcb3123322c86931dbb2d25190205e3a703fe8c289",
+                "inf_trimestral_fii_2018.zip", "61406daef4cdf406a8b205d4e70ef90c313fe5219412c1276f63e76bac39459d",
+                "inf_trimestral_fii_2019.zip", "533551809790a518b2948993088aeaa249c5ddca741606293a253c98602db2fe",
+                "inf_trimestral_fii_2020.zip", "30baf63f9534f49c0b1014eb5eb8dd527ac1835dad6490504088478295916965");
+        for (var entrada : hashes.entrySet()) {
+            assertThat(CsvCvm.sha256(Files.readAllBytes(pasta.resolve(entrada.getKey()))))
+                    .as(entrada.getKey())
+                    .isEqualTo(entrada.getValue());
+        }
+    }
+
+    @Test
+    @Transactional
     void importaCompetenciasDisponiveisDe2021(@TempDir Path dir) throws Exception {
         FiisPapelAmostra.gravar(dir, 2021, List.of("KNCR11"), false);
         var comando = new ImportarFiisPapel(parser, gravador);
