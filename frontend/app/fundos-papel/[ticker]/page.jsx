@@ -6,13 +6,13 @@ import { competencia, dataCurta, numeroFixo } from '../../componentes/formato.mj
 import { reaisEmMilhoes, reais } from '../../graficos/base.mjs';
 import { consultar } from '../../api.mjs';
 import { metadados } from '../../metadados.mjs';
-import { fichaPapel, fundoPapel, resumoPosicoes, tipoCredito, filtrarPosicoesPapel } from '../../fundos-papel.mjs';
+import { fichaPapel, fichaExiste, tickerDaRota, resumoPosicoes, tipoCredito, filtrarPosicoesPapel } from '../../fundos-papel.mjs';
 import { FonteInforme, mensagemModo } from '../pecas';
 
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }) {
-  const ticker = (await params).ticker;
-  if (!fundoPapel(ticker)) return { title: 'Fundo não encontrado' };
+  const ticker = tickerDaRota((await params).ticker);
+  if (!ticker) return { title: 'Fundo não encontrado' };
   return metadados({ titulo: ticker + ': dados e carteira', descricao: 'Informes mensal e trimestral da CVM, posições declaradas e lacunas de identificação.', caminho: '/fundos-papel/' + ticker, imagem: 'sobre' });
 }
 function Campo({ titulo, valor }) { return <div><dt>{titulo}</dt><dd>{valor}</dd></div>; }
@@ -22,9 +22,11 @@ function Identificacao({ ativo }) {
   return <><strong>{titulo}</strong><small>{ativo.tipo}</small></>;
 }
 export default async function Ficha({ params, searchParams }) {
-  const ticker = (await params).ticker;
-  if (!fundoPapel(ticker)) notFound();
-  const { modo, ficha: f } = fichaPapel(ticker, await consultar('/api/fundos/papel/' + ticker));
+  const ticker = tickerDaRota((await params).ticker);
+  if (!ticker) notFound();
+  const resultado = fichaPapel(ticker, await consultar('/api/fundos/papel/' + ticker));
+  if (!fichaExiste(resultado)) notFound();
+  const { modo, ficha: f } = resultado;
   const m = f.mensal, t = f.trimestral;
   const ativos = f.ativos ?? [];
   const r = resumoPosicoes(ativos);

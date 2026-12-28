@@ -26,7 +26,7 @@ export default async function FundosPapel({ searchParams }) {
         crédito ou garantia de pagamento. A lista não representa todos os fundos do mercado.</p>
     </div>
     <section className="secao" aria-labelledby="titulo-lista">
-      <div className="secao-cab"><h2 id="titulo-lista">Fundos acompanhados</h2><span className="data-base">{exibidos.length} de {itens.length} pilotos</span></div>
+      <div className="secao-cab"><h2 id="titulo-lista">Fundos acompanhados</h2><span className="data-base">{exibidos.length} de {itens.length} fundos</span></div>
       {modo !== 'api' && <Aviso>{mensagemModo(modo)}</Aviso>}
       <form action="/fundos-papel" method="get" className="tools">
         <div><label htmlFor="busca-papel">Buscar por ticker, nome ou CNPJ (registro na Receita Federal)</label>

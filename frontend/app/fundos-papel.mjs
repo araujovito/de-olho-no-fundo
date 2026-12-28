@@ -1,12 +1,27 @@
-// Catálogo piloto: identidade explícita, não inferida pelo ticker/ISIN. Ausência não vira zero.
-const PILOTOS = Object.freeze([
+// Catálogo de FIIs de papel. A lista de fundos vem da API: um fundo novo que a API passe a servir aparece no catálogo,
+// na ficha e no comparador sem mudança aqui. O que este arquivo garante é a identidade: ticker e CNPJ bem formados,
+// sem repetição, e, para os fundos do cadastro conferido abaixo, o CNPJ que foi conferido nos documentos. Ausência não
+// vira zero, e resposta que não passa na conferência não é exibida.
+import { cnpjValido } from './minha-lista.mjs';
+
+// Cadastro conferido (docs/expansao-fiis-papel-2026-12-28.md): não é a lista do que o site mostra, é a conferência de
+// identidade dos fundos já verificados e o que aparece, sem números, quando a API não responde.
+const CONFERIDOS = Object.freeze([
   Object.freeze({ ticker: 'KNCR11', cnpjClasse: '16706958000132' }),
   Object.freeze({ ticker: 'KNSC11', cnpjClasse: '35864448000138' }),
   Object.freeze({ ticker: 'MXRF11', cnpjClasse: '97521225000125' }),
 ]);
-export const FUNDOS_PAPEL = PILOTOS;
-export const fundoPapel = ticker => PILOTOS.find(f => f.ticker === ticker);
+export const FUNDOS_PAPEL = CONFERIDOS;
+/** O fundo do cadastro conferido com este ticker, se houver. */
+export const fundoPapel = ticker => CONFERIDOS.find(f => f.ticker === ticker);
 export const paginaFundoPapel = ticker => '/fundos-papel/' + ticker;
+/** Código de negociação no formato da B3 para cotas de fundo: quatro letras e dois algarismos. */
+export const tickerValido = t => typeof t === 'string' && /^[A-Z]{4}\d{2}$/.test(t);
+/** Ticker da rota: aceita minúsculas, devolve em maiúsculas ou null. */
+export function tickerDaRota(valor) {
+  const t = String(valor ?? '').toUpperCase();
+  return tickerValido(t) ? t : null;
+}
 export function fonteCvm(url) {
   try {
     const u = new URL(url);
@@ -16,34 +31,53 @@ export function fonteCvm(url) {
 const validoData = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const fonteValida = (v, dia) => v && validoData(v[dia]) && Number.isInteger(v.versao) && v.versao > 0
   && fonteCvm(v.fonteUrl) && /^[0-9a-f]{64}$/i.test(v.arquivoSha256 ?? '');
-function resumoValido(item, piloto) {
-  return item && piloto && item.ticker === piloto.ticker && item.cnpjClasse === piloto.cnpjClasse
+/** Identidade aceitável: formato certo e, se o ticker ou o CNPJ está no cadastro conferido, o par inteiro confere. */
+function identidadeValida(item) {
+  if (!item || !tickerValido(item.ticker) || !cnpjValido(item.cnpjClasse)) return false;
+  const porTicker = fundoPapel(item.ticker), porCnpj = CONFERIDOS.find(f => f.cnpjClasse === item.cnpjClasse);
+  return porTicker === porCnpj && (!porTicker || porTicker.cnpjClasse === item.cnpjClasse);
+}
+function resumoValido(item) {
+  return identidadeValida(item)
     && (item.mensal === null || fonteValida(item.mensal, 'competencia'))
     && (item.trimestral === null || fonteValida(item.trimestral, 'dataReferencia'));
 }
 
-/** Rejeita identidade, versão ou fonte inesperada. Retorna catálogo conhecido sem números quando a API falha. */
+/**
+ * Catálogo servido pela API, na ordem do ticker. Rejeita a resposta inteira se um item tiver identidade, versão ou
+ * fonte inesperada, ou se ticker ou CNPJ se repetir: melhor nenhum número do que um número de outro fundo. Quando a
+ * API falha, devolve o cadastro conferido, sem números.
+ */
 export function catalogoPapel(resposta) {
-  if (resposta?.modo !== 'api') return { modo: resposta?.modo ?? 'erro', itens: PILOTOS };
+  if (resposta?.modo !== 'api') return { modo: resposta?.modo ?? 'erro', itens: CONFERIDOS };
   const itens = resposta.dados;
-  if (!Array.isArray(itens) || itens.length !== PILOTOS.length
-      || new Set(itens.map(i => i?.ticker)).size !== PILOTOS.length
-      || itens.some(i => !resumoValido(i, fundoPapel(i?.ticker)))) return { modo: 'erro', itens: PILOTOS };
-  return { modo: 'api', itens: PILOTOS.map(f => itens.find(i => i.ticker === f.ticker)) };
+  if (!Array.isArray(itens) || itens.some(i => !resumoValido(i))
+      || new Set(itens.map(i => i.ticker)).size !== itens.length
+      || new Set(itens.map(i => i.cnpjClasse)).size !== itens.length) return { modo: 'erro', itens: CONFERIDOS };
+  return { modo: 'api', itens: [...itens].sort((a, b) => a.ticker.localeCompare(b.ticker)) };
 }
 
+/**
+ * Ficha de um fundo. 'ausente' com ficha nula é "esta página não existe": ticker malformado, fundo que a API não
+ * conhece e não está no cadastro conferido, ou fundo fora do cadastro cuja existência não pôde ser confirmada (API
+ * fora do ar ou resposta de outra identidade). Fundo do cadastro conferido sempre tem página, com aviso e sem números.
+ */
 export function fichaPapel(ticker, resposta) {
-  const piloto = fundoPapel(ticker);
-  if (!piloto) return { modo: 'ausente', ficha: null };
-  if (resposta?.modo !== 'api') return { modo: resposta?.modo ?? 'erro', ficha: piloto };
+  const conferido = fundoPapel(ticker);
+  if (!tickerValido(ticker)) return { modo: 'ausente', ficha: null };
+  if (resposta?.modo !== 'api') return { modo: resposta?.modo ?? 'erro', ficha: conferido ?? null };
   const f = resposta.dados;
-  if (!resumoValido(f, piloto) || !Array.isArray(f.ativos)
+  if (!resumoValido(f) || f.ticker !== ticker) return conferido ? { modo: 'erro', ficha: conferido } : { modo: 'ausente', ficha: null };
+  if (!Array.isArray(f.ativos)
       || f.ativos.length !== (f.trimestral?.posicoes ?? 0)
       || new Set(f.ativos.map(a => a?.ordem)).size !== f.ativos.length
       || f.ativos.some(a => !a || !Number.isSafeInteger(a.ordem) || a.ordem < 1 || !Number.isFinite(a.valor)))
-    return { modo: 'erro', ficha: piloto };
+    return { modo: 'erro', ficha: { ticker: f.ticker, cnpjClasse: f.cnpjClasse } };
   return { modo: 'api', ficha: f };
 }
+
+/** A página da ficha existe? Não, quando não há ficha para mostrar (ver fichaPapel). */
+export const fichaExiste = resultado => resultado.ficha !== null;
 
 export function filtrarFundosPapel(itens, busca) {
   const q = String(busca ?? '').trim().normalize('NFD').replace(/\p{Diacritic}/gu, '').toUpperCase();
