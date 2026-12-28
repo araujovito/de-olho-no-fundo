@@ -4,14 +4,24 @@
 // vira zero, e resposta que não passa na conferência não é exibida.
 import { cnpjValido } from './minha-lista.mjs';
 
-// Cadastro conferido (docs/expansao-fiis-papel-2026-12-28.md): não é a lista do que o site mostra, é a conferência de
+// Cadastro conferido (docs/expansao-fiis-papel-nove.md): não é a lista do que o site mostra, é a conferência de
 // identidade dos fundos já verificados e o que aparece, sem números, quando a API não responde.
 const CONFERIDOS = Object.freeze([
+  Object.freeze({ ticker: 'HCTR11', cnpjClasse: '30248180000196' }),
+  Object.freeze({ ticker: 'IRIM11', cnpjClasse: '41076564000195' }),
   Object.freeze({ ticker: 'KNCR11', cnpjClasse: '16706958000132' }),
   Object.freeze({ ticker: 'KNSC11', cnpjClasse: '35864448000138' }),
+  Object.freeze({ ticker: 'KNUQ11', cnpjClasse: '42754362000118' }),
+  Object.freeze({ ticker: 'MCCI11', cnpjClasse: '23648935000184' }),
   Object.freeze({ ticker: 'MXRF11', cnpjClasse: '97521225000125' }),
+  Object.freeze({ ticker: 'PCIP11', cnpjClasse: '28729197000113' }),
+  Object.freeze({ ticker: 'RECR11', cnpjClasse: '28152272000126' }),
 ]);
 export const FUNDOS_PAPEL = CONFERIDOS;
+// Fora do escopo por decisão documentada (docs/expansao-fiis-papel-nove.md): fundos para investidor qualificado, o
+// ticker antigo do PCIP11 (alias histórico, sem ficha própria) e o RURA11, que tem as suas páginas. A API já responde
+// 404 para eles; a recusa aqui é a segunda barreira, para uma resposta indevida não virar página.
+const FORA_DO_ESCOPO = Object.freeze(['KNIP11', 'KNHY11', 'CVBI11', 'RURA11']);
 /** O fundo do cadastro conferido com este ticker, se houver. */
 export const fundoPapel = ticker => CONFERIDOS.find(f => f.ticker === ticker);
 export const paginaFundoPapel = ticker => '/fundos-papel/' + ticker;
@@ -33,7 +43,7 @@ const fonteValida = (v, dia) => v && validoData(v[dia]) && Number.isInteger(v.ve
   && fonteCvm(v.fonteUrl) && /^[0-9a-f]{64}$/i.test(v.arquivoSha256 ?? '');
 /** Identidade aceitável: formato certo e, se o ticker ou o CNPJ está no cadastro conferido, o par inteiro confere. */
 function identidadeValida(item) {
-  if (!item || !tickerValido(item.ticker) || !cnpjValido(item.cnpjClasse)) return false;
+  if (!item || !tickerValido(item.ticker) || !cnpjValido(item.cnpjClasse) || FORA_DO_ESCOPO.includes(item.ticker)) return false;
   const porTicker = fundoPapel(item.ticker), porCnpj = CONFERIDOS.find(f => f.cnpjClasse === item.cnpjClasse);
   return porTicker === porCnpj && (!porTicker || porTicker.cnpjClasse === item.cnpjClasse);
 }

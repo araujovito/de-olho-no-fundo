@@ -68,9 +68,8 @@ final class TabelaPorColunas {
         Retangulo origemTotal = null;
         for (var pagina : paginas) {
             var palavras = semRodape(semNotasDeRodape(naPagina(pagina)), perfil);
-            var cabecalho = agrupar(palavras).stream()
-                    .filter(l -> comeca(l, perfil.inicioCabecalho()))
-                    .findFirst();
+            var cabecalho =
+                    agrupar(palavras).stream().filter(l -> cabecalho(l, perfil)).findFirst();
             if (cabecalho.isEmpty()) continue;
             float base = cabecalho.get().getFirst().linhaBase();
             var faixa = palavras.stream()
@@ -118,6 +117,14 @@ final class TabelaPorColunas {
         if (total == null)
             throw new DocumentoRecusado(documento, "linha de total não encontrada (perfil " + perfil.nome() + ")");
         return new RelatorioGerencial(perfil.nome(), linhas, total, origemTotal, incompletas);
+    }
+
+    private static boolean cabecalho(List<PalavraPdf> linha, PorColunas perfil) {
+        if (comeca(linha, perfil.inicioCabecalho())) return true;
+        // KNSC 31/03/2026, segunda página da carteira: "CÓDIGO DO ATIVO" fica em uma única linha
+        // entre ATIVO e DEVEDOR IMOBILIÁRIO. As mesmas colunas/ordem e verificações continuam obrigatórias.
+        return perfil.nome().equals(PerfilTabela.KINEA_CRI.nome())
+                && comeca(linha, List.of("ATIVO", "CÓDIGO", "DO", "ATIVO", "DEVEDOR", "IMOBILIÁRIO"));
     }
 
     private static boolean total(Lida lida, PorColunas perfil) {

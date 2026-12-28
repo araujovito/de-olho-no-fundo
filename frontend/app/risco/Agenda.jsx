@@ -7,7 +7,7 @@ const dia = data => data.split('-').reverse().join('/');
 
 function Eventos({ itens, z, rotulo }) {
   if (z) return <EventosZ itens={itens} rotulo={rotulo} />;
-  return <ul>{itens.map(e => <li key={e.id}>
+  return <ul>{itens.map(e => <li key={e.id} data-agenda-evento={e.id}>
     <strong>{e.nome} · {e.codigo}</strong>{' · '}
     {e.data && <><time dateTime={e.data}>{dia(e.data)}</time>{' · '}</>}{e.rotulo}.
     <p>{e.contexto}</p>
@@ -22,7 +22,7 @@ function EventosZ({ itens, rotulo }) {
   return <Blocos z classe="z-agenda"><TabelaDados rotulo={rotulo} papeis>
     <thead {...p('rowgroup')}><tr {...p('row')}><th scope="col" {...p('columnheader')}>Data</th><th scope="col" {...p('columnheader')}>Devedor e título</th>
       <th scope="col" {...p('columnheader')}>Evento</th><th scope="col" {...p('columnheader')}>Fonte</th></tr></thead>
-    <tbody {...p('rowgroup')}>{itens.map(e => <tr key={e.id} {...p('row')}>
+    <tbody {...p('rowgroup')}>{itens.map(e => <tr key={e.id} data-agenda-evento={e.id} {...p('row')}>
       <td {...p('cell')}>{e.data ? <time dateTime={e.data}>{dia(e.data)}</time> : 'Sem data'}</td>
       <th scope="row" {...p('rowheader')}>{e.nome}<small>{e.codigo}</small></th>
       <td {...p('cell')}>{e.rotulo}.<small>{e.contexto}</small></td>

@@ -5,12 +5,12 @@ const url = 'https://dados.cvm.gov.br/dados/FII/informe.zip';
 const sha = 'a'.repeat(64);
 const m = { competencia: '2026-11-01', versao: 2, fonteUrl:url, arquivoSha256:sha, patrimonioLiquido:12e9 };
 const t = { dataReferencia:'2026-09-30', versao:1, fonteUrl:url, arquivoSha256:sha, posicoes:2 };
-const [f] = FUNDOS_PAPEL;
+const f = FUNDOS_PAPEL.find(i => i.ticker === 'KNCR11');
 const rel = { ...f, nome:'Kinea Rendimentos', mensal:m, trimestral:t, ativos:[{ordem:1,tipo:'CRI/CRA',valor:100,codigoTitulo:'26A1234567'},{ordem:2,tipo:'CRI/CRA',valor:50,codigoTitulo:null}] };
 test('catálogo: recusa fundo indevido e nunca usa números artificiais ou mistura identidade',()=>{
   const dados = FUNDOS_PAPEL.map(i=>({...i,mensal:null,trimestral:null}));
   assert.equal(catalogoPapel({modo:'api',dados}).modo,'api');
-  const erro = catalogoPapel({modo:'api',dados:[...dados.slice(0,2),{...dados[2],cnpjClasse:f.cnpjClasse}]});
+  const erro = catalogoPapel({modo:'api',dados:dados.map(i => i.ticker === "PCIP11" ? {...i,cnpjClasse:f.cnpjClasse} : i)});
   assert.equal(erro.modo,'erro'); assert.equal(erro.itens[0].mensal,undefined);
   assert.equal(catalogoPapel({modo:'sem-api'}).modo,'sem-api');
 });
@@ -46,7 +46,7 @@ test('catálogo sem lista fixa: fundo novo servido pela API entra; identidade tr
   const dados = [...FUNDOS_PAPEL.map(i=>({...i,mensal:null,trimestral:null})), novo];
   const c = catalogoPapel({modo:'api',dados});
   assert.equal(c.modo,'api');
-  assert.deepEqual(c.itens.map(i=>i.ticker),['FICT11','KNCR11','KNSC11','MXRF11']);
+  assert.deepEqual(c.itens.map(i=>i.ticker),['FICT11',...FUNDOS_PAPEL.map(i=>i.ticker)]);
   assert.equal(catalogoPapel({modo:'api',dados:[]}).itens.length,0);
   // ticker novo com o CNPJ de um fundo conferido, ticker conferido com outro CNPJ, CNPJ com dígito errado, ticker malformado, fonte fora da CVM
   for (const ruim of [{...novo,cnpjClasse:f.cnpjClasse},{...novo,ticker:f.ticker},{...novo,cnpjClasse:'11222333000182'},
@@ -71,4 +71,28 @@ test('ficha de fundo fora do cadastro: só existe se a API confirmar a identidad
   // posições incoerentes: a página existe, mas sem nenhum número da resposta
   const parcial = fichaPapel('FICT11',{modo:'api',dados:{...novo,trimestral:t,ativos:[]}});
   assert.equal(parcial.modo,'erro'); assert.deepEqual(parcial.ficha,{ticker:'FICT11',cnpjClasse:'11222333000181'});
+});
+
+test('nove fundos completos, excluindo qualificados e alias; filtros não truncam a carteira',()=>{
+  const dados = FUNDOS_PAPEL.map(i=>({...i,mensal:null,trimestral:null}));
+  assert.equal(catalogoPapel({modo:'api',dados}).itens.length,9);
+  // a lista é a que a API serve: parte do cadastro é aceita como veio, mas fundo fora do escopo derruba a resposta
+  assert.deepEqual(catalogoPapel({modo:'api',dados:dados.slice(0,3)}).itens.map(i=>i.ticker),['HCTR11','IRIM11','KNCR11']);
+  for (const ticker of ['CVBI11','KNIP11','KNHY11','RURA11'])
+    assert.equal(catalogoPapel({modo:'api',dados:[...dados,{ticker,cnpjClasse:'11222333000181',mensal:null,trimestral:null}]}).modo,'erro',ticker);
+  assert.equal(filtrarFundosPapel(dados,'').length,9);
+  assert.equal(filtrarFundosPapel(dados,'PCIP11').length,1);
+  for (const ticker of ['CVBI11','KNIP11','KNHY11','RURA11']) assert.equal(fichaPapel(ticker,{modo:'api'}).modo,'ausente');
+  const ativos = Array.from({length:301},(_,i)=>({ordem:i+1,tipo:'CRI/CRA',valor:i+1,codigoTitulo:'COD'+(i+1)}));
+  assert.equal(filtrarPosicoesPapel(ativos).length,301);
+  assert.deepEqual(filtrarPosicoesPapel(ativos,{busca:'COD301'}).map(a=>a.ordem),[301]);
+});
+
+test('ficha mantém texto decimal exato declarado, sem depender da precisão Number',()=>{
+  const f = FUNDOS_PAPEL.find(i => i.ticker === 'HCTR11');
+  const dados = {...f,mensal:{...m,cotasEmitidas:22084202.904,cotasEmitidasTexto:'22084202.904'},trimestral:null,ativos:[]};
+  assert.equal(fichaPapel(f.ticker,{modo:'api',dados}).ficha.mensal.cotasEmitidasTexto,'22084202.904');
+  dados.mensal.cotasEmitidas = Number('999999999999999999.123456789');
+  dados.mensal.cotasEmitidasTexto = '999999999999999999.123456789';
+  assert.equal(fichaPapel(f.ticker,{modo:'api',dados}).ficha.mensal.cotasEmitidasTexto,'999999999999999999.123456789');
 });

@@ -36,7 +36,7 @@ final class GravadorInformeFii {
                         || !igual(m.pl(), a.get("patrimonio_liquido"))
                         || !igual(m.vpc(), a.get("valor_patrimonial_cota"))
                         || m.cotistas() != ((Number) a.get("numero_cotistas")).intValue()
-                        || m.cotas() != ((Number) a.get("cotas_emitidas")).longValue()
+                        || !igual(m.cotasDeclaradas(), a.get("cotas_emitidas"))
                         || !igual(m.valorAtivo(), a.get("valor_ativo"))
                         || !Objects.equals(m.dataInformacaoCotistas(), data(a.get("data_informacao_cotistas"))))
                     throw new IllegalStateException(
@@ -59,7 +59,7 @@ final class GravadorInformeFii {
                     m.pl(),
                     m.vpc(),
                     m.cotistas(),
-                    m.cotas(),
+                    m.cotasDeclaradas(),
                     m.valorAtivo(),
                     m.dataInformacaoCotistas(),
                     lote.fonte().toString(),

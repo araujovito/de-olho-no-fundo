@@ -6,10 +6,10 @@ Não representa acompanhamento em tempo real da CVM.
 
 | Método | Rota | Resposta |
 |---|---|---|
-| GET | `/api/fundos/papel` | Lista dos três pilotos, ordenada por ticker, com os últimos informes importados |
+| GET | `/api/fundos/papel` | Lista dos nove fundos, ordenada por ticker, com os últimos informes importados |
 | GET | `/api/fundos/papel/{ticker}` | Ficha de um piloto com os mesmos metadados da lista e os ativos declarados no último informe trimestral |
 
-Os tickers permitidos são KNCR11, KNSC11 e MXRF11 (aceita letras minúsculas).
+Os tickers permitidos são HCTR11, IRIM11, KNCR11, KNSC11, KNUQ11, MCCI11, MXRF11, PCIP11 e RECR11 (aceita letras minúsculas).
 O CNPJ da classe vem do cadastro piloto fixo; ticker desconhecido, CNPJ na URL e RURA11 retornam 404.
 Os endpoints históricos de RURA11 continuam independentes.
 
@@ -18,9 +18,10 @@ Os endpoints históricos de RURA11 continuam independentes.
 Cada objeto da lista (e a ficha) contém:
 
 - `ticker` e `cnpjClasse` (identidade do cadastro piloto);
+- `identidade`: origem do vínculo ticker/CNPJ, fotografia da triagem de público geral (novembro/2026), ordem na triagem, aliases históricos, ISIN de negociação confirmado quando disponível e observação; consulte [as fontes e limitações da expansão](expansao-fiis-papel-nove.md). CVBI11 é alias histórico de PCIP11, não uma rota ou uma segunda classe.
 - `nome` (nome declarado no informe mensal selecionado, senão no trimestral; nulo se não houver informe);
 - `mensal`: competência `AAAA-MM-DD`, versão, data de entrega, nome e ISIN informados, patrimônio líquido, valor
-  patrimonial da cota, número de cotistas, cotas emitidas, valor do ativo, data da informação de cotistas,
+  patrimonial da cota, número de cotistas, cotas emitidas (decimal e representação exata em texto `cotasEmitidasTexto`), valor do ativo, data da informação de cotistas,
   indicador de coerência da cota declarada e observação (a cota não é substituída pelo cálculo);
 - `trimestral`: data de referência, versão, data de entrega, nome informado, contagem e soma das posições,
   hash do conteúdo importado;
@@ -55,6 +56,17 @@ Sem carga de dados, o catálogo continua acessível. Exemplo de ficha sem inform
   "ticker": "KNCR11",
   "cnpjClasse": "16706958000132",
   "nome": null,
+  "identidade": {
+    "cnpjClasse": "16706958000132",
+    "fonteTicker": "https://www.kinea.com.br/fundos/fundo-imobiliario-kinea-rendimentos-kncr11/",
+    "competenciaTriagem": "2026-11-01",
+    "publicoAlvoNaTriagem": "INVESTIDORES EM GERAL",
+    "fonteTriagem": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2026.zip",
+    "ordemTriagem": 1,
+    "aliases": [],
+    "isinNegociacaoConfirmado": null,
+    "observacao": null
+  },
   "mensal": null,
   "trimestral": null,
   "lacunas": ["SEM_INFORME_MENSAL_IMPORTADO", "SEM_INFORME_TRIMESTRAL_IMPORTADO"],

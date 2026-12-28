@@ -16,7 +16,7 @@ docker compose run --rm --no-deps backend \
   --spring.main.web-application-type=none \
   --fundo.importar-fiis-papel=true \
   --fiis-papel.ano=2026 \
-  --fiis-papel.ticker=KNCR11,KNSC11,MXRF11
+  --fiis-papel.ticker=HCTR11,IRIM11,KNCR11,KNSC11,KNUQ11,MCCI11,MXRF11,PCIP11,RECR11
 ```
 
 Ou, depois de compilar o backend (`mvn -f backend/pom.xml package -DskipTests`), execute o jar com as
@@ -34,7 +34,7 @@ O ano e pelo menos um ticker são obrigatórios. É possível repetir `--fiis-pa
 `--fiis-papel.ticker=TICKER` ou separar tickers por vírgula, em maiúsculas ou minúsculas. Duplicatas
 são removidas; o processamento usa anos e tickers ordenados. Nesta fase o alcance permitido começa
 em 2022 (formato do leitor FII já exercitado) e vai ao ano corrente. Um ano permitido não garante
-arquivo disponível nem presença do fundo na CVM. KNCR11, KNSC11 e MXRF11 são a única whitelist.
+arquivo disponível nem presença do fundo na CVM. HCTR11, IRIM11, KNCR11, KNSC11, KNUQ11, MCCI11, MXRF11, PCIP11 e RECR11 são a única whitelist. Comprove novamente o público alvo antes de atualizar esta seleção; CVBI11 é alias histórico, não um ticker de carga. Consulte [a seleção documental](expansao-fiis-papel-nove.md).
 Não existe opção que implique a carga de todos os fundos ou todos os anos.
 
 ### ZIPs locais / execução sem rede
@@ -53,7 +53,7 @@ docker compose run --rm --no-deps \
   --spring.main.web-application-type=none \
   --fundo.importar-fiis-papel=true \
   --fiis-papel.ano=2026 \
-  --fiis-papel.ticker=KNCR11,KNSC11,MXRF11 \
+  --fiis-papel.ticker=HCTR11,IRIM11,KNCR11,KNSC11,KNUQ11,MCCI11,MXRF11,PCIP11,RECR11 \
   --fiis-papel.dir=/dados/cvm
 ```
 

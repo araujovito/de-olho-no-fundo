@@ -37,12 +37,17 @@ class RelatoriosFiiPapelGuardados {
     /** Só IC/CC expressamente informados na listagem atual podem alterar a situação de documento guardado. */
     @Transactional
     public void atualizarInativos(List<DocumentoListado> inativos) {
+        atualizarInativos(FundoConciliavel.KNCR11, inativos);
+    }
+
+    @Transactional
+    public void atualizarInativos(FundoConciliavel fundo, List<DocumentoListado> inativos) {
         for (var documento : inativos) {
             if (!List.of("IC", "CC").contains(documento.status()))
                 throw new IllegalArgumentException("Situação inativa não confirmada pela listagem");
             var gravado = identidade(documento.id());
             if (gravado.isEmpty()) continue;
-            conferirIdentidade(gravado.getFirst(), documento);
+            conferirIdentidade(fundo, gravado.getFirst(), documento);
             banco.update(
                     "update documento_fundosnet set status=? where id=? and status<>?",
                     documento.status(),
@@ -53,12 +58,18 @@ class RelatoriosFiiPapelGuardados {
 
     @Transactional
     public ArquivosFundosNet.Guarda guardar(DocumentoListado documento, ArquivoBaixado arquivo) {
+        return guardar(FundoConciliavel.KNCR11, documento, arquivo);
+    }
+
+    @Transactional
+    public ArquivosFundosNet.Guarda guardar(
+            FundoConciliavel fundo, DocumentoListado documento, ArquivoBaixado arquivo) {
         if (!"AC".equals(documento.status())) throw new IllegalArgumentException("Relatório não ativo");
         var gravado = identidade(documento.id());
-        if (!gravado.isEmpty()) conferirAtivo(gravado.getFirst(), documento);
-        var guarda = arquivos.guardar(ColetarRelatoriosFiiPapel.CNPJ, documento, arquivo);
+        if (!gravado.isEmpty()) conferirAtivo(fundo, gravado.getFirst(), documento);
+        var guarda = arquivos.guardar(fundo.cnpj, documento, arquivo);
         // A identidade também é conferida depois do INSERT, protegendo uma colisão concorrente de ID/SHA.
-        conferirAtivo(identidade(documento.id()).getFirst(), documento);
+        conferirAtivo(fundo, identidade(documento.id()).getFirst(), documento);
         if (guarda != ArquivosFundosNet.Guarda.DIVERGENTE) {
             var original = arquivos.carregar(documento.id());
             if (!arquivo.sha256().equals(original.sha256())
@@ -89,15 +100,15 @@ class RelatoriosFiiPapelGuardados {
                 id);
     }
 
-    private static void conferirAtivo(Identidade gravado, DocumentoListado documento) {
-        conferirIdentidade(gravado, documento);
+    private static void conferirAtivo(FundoConciliavel fundo, Identidade gravado, DocumentoListado documento) {
+        conferirIdentidade(fundo, gravado, documento);
         // Nunca ressuscita uma versão já observada como inativa: pode ser listagem desatualizada/conflitante.
         if (!"AC".equals(gravado.status()))
             throw new IllegalStateException("Relatório " + documento.id() + " já observado como inativo");
     }
 
-    private static void conferirIdentidade(Identidade gravado, DocumentoListado documento) {
-        if (!ColetarRelatoriosFiiPapel.CNPJ.equals(gravado.cnpj())
+    private static void conferirIdentidade(FundoConciliavel fundo, Identidade gravado, DocumentoListado documento) {
+        if (!fundo.cnpj.equals(gravado.cnpj())
                 || !Objects.equals(gravado.categoria(), documento.categoria())
                 || !Objects.equals(gravado.tipo(), documento.tipo())
                 || !Objects.equals(gravado.referencia(), documento.dataReferenciaTexto())

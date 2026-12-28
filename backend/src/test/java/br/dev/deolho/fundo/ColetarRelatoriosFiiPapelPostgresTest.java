@@ -147,6 +147,50 @@ class ColetarRelatoriosFiiPapelPostgresTest {
         }
     }
 
+    @Test
+    void entradaKnscContraListagemEDownloadReaisDoFnet() throws Exception {
+        var cvmDir = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
+        assumeTrue(
+                "true".equals(System.getenv("FUNDO_FIXTURE_FNET_LIVE")) && cvmDir != null,
+                "Acesso ao Fundos.NET real apenas opt-in");
+        try (var ambiente = banco()) {
+            ambiente.importarCvm(cvmDir, FundoConciliavel.KNSC11);
+            var cliente = new ClienteFundosNet(
+                    new PropriedadesFundosNet(
+                            URI.create("https://fnet.bmfbovespa.com.br/fnet"),
+                            Duration.ofMillis(1500),
+                            3,
+                            Duration.ofSeconds(2),
+                            100,
+                            Duration.ofSeconds(35),
+                            DataSize.ofMegabytes(20)),
+                    HttpClient.newBuilder()
+                            .connectTimeout(Duration.ofSeconds(20))
+                            .followRedirects(HttpClient.Redirect.NORMAL)
+                            .build(),
+                    Tempo.SISTEMA);
+            new ImportarRelatoriosFiiPapel(ambiente.coletor(cliente))
+                    .run(new DefaultApplicationArguments(
+                            "--fundo.importar-relatorios-fii-papel=true", "--fundo.ticker=KNSC11",
+                            "--fundo.data-referencia=2026-03-31", "--fundo.data-referencia=2026-06-30",
+                            "--fundo.data-referencia=2026-09-30", "--fundo.conciliar-fii-papel=true"));
+            assertThat(ambiente.banco.queryForList("select id from documento_fundosnet order by id", Long.class))
+                    .containsExactly(1157302L, 1242374L, 1345803L);
+            assertThat(ambiente.contagemConciliacao()).isEqualTo(3);
+            assertThat(ambiente.banco.queryForObject(
+                            "select count(*) from conciliacao_fii_papel_revisao_resumo", Integer.class))
+                    .isZero();
+            System.out.println(
+                    "KNSC fontes reais: "
+                            + ambiente.banco.queryForList(
+                                    """
+                    select data_referencia,total_cri_informe_reais,total_cri_relatorio_milhoes,valor_informe_ligado_reais,
+                        fracao_informe_ligada,lotes_sem_chave,lotes_sem_linha,linhas_agrupadas
+                    from conciliacao_fii_papel_versao order by data_referencia
+                    """));
+        }
+    }
+
     private static Ambiente banco() {
         String url = System.getenv("FUNDO_PG_TEST_URL");
         assumeTrue(url != null, "PostgreSQL de teste opcional");
@@ -197,10 +241,14 @@ class ColetarRelatoriosFiiPapelPostgresTest {
         }
 
         void importarCvm(String dir) throws Exception {
+            importarCvm(dir, FundoConciliavel.KNCR11);
+        }
+
+        void importarCvm(String dir, FundoConciliavel fundo) throws Exception {
             var lote = new InformeFiiCvm()
                     .lerTrimestralFundo(
-                            Files.readAllBytes(Path.of(dir, "inf_trimestral_fii_2026.zip")), 2026, AGORA, CNPJ);
-            transacional(new InformesFiiPapel(banco), tx).gravarTrimestral("KNCR11", lote);
+                            Files.readAllBytes(Path.of(dir, "inf_trimestral_fii_2026.zip")), 2026, AGORA, fundo.cnpj);
+            transacional(new InformesFiiPapel(banco), tx).gravarTrimestral(fundo.name(), lote);
         }
 
         int contagemConciliacao() {

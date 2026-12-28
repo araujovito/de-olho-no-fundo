@@ -80,6 +80,95 @@ class ConciliarKnscTest {
     }
 
     @Test
+    void documentosOficiaisDeMarcoEJunho() throws Exception {
+        String pdfDir = System.getenv("FUNDO_FIXTURE_KNSC_DIR");
+        String cvmDir = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
+        assumeTrue(
+                pdfDir != null
+                        && cvmDir != null
+                        && Files.isRegularFile(Path.of(pdfDir, "1157302.pdf"))
+                        && Files.isRegularFile(Path.of(pdfDir, "1242374.pdf")),
+                "PDFs trimestrais oficiais opcionais");
+        var lote = new InformeFiiCvm()
+                .lerTrimestralFundo(
+                        Files.readAllBytes(Path.of(cvmDir, "inf_trimestral_fii_2026.zip")),
+                        2026,
+                        Instant.EPOCH,
+                        CNPJ_KNSC);
+        record Caso(
+                long id,
+                LocalDate data,
+                String sha,
+                int linhas,
+                String soma,
+                String total,
+                int lotes,
+                int tranchesIguais,
+                String valorCredito,
+                String valorRelatorio,
+                String ligado,
+                String fracao) {}
+        for (var c : List.of(
+                new Caso(
+                        1157302L,
+                        LocalDate.of(2026, 3, 31),
+                        "eee9ae40668909f863c7285947920144fd9b49bd84dbfcdf00cb9315bcbacf97",
+                        92,
+                        "1965.8",
+                        "1964.7",
+                        130,
+                        87,
+                        "1736640006.02",
+                        "1768.1",
+                        "1736636706.02",
+                        "0.9999980997788899"),
+                new Caso(
+                        1242374L,
+                        LocalDate.of(2026, 6, 30),
+                        "f3b442712f15f0efc5b9186236e91805eff8ec94dfa0a3984a43b63c18378378",
+                        95,
+                        "1938.4",
+                        "1939.1",
+                        144,
+                        91,
+                        "1775262838.57",
+                        "1804.5",
+                        "1775259538.57",
+                        "0.9999981411203297"))) {
+            var pdf = Files.readAllBytes(Path.of(pdfDir, c.id() + ".pdf"));
+            var fonte = new ConciliarFiiPapel.FonteRelatorio(c.id(), c.data(), 1);
+            var r = new ExtratorRelatorioGerencial().extrair(pdf, fonte.url(), PerfilTabela.KINEA_CRI);
+            assertThat(r.verificar(Optional.empty())).noneMatch(Verificacao::bloqueia);
+            assertThat(r.linhas()).hasSize(c.linhas());
+            assertThat(r.somaDasLinhas()).isEqualByComparingTo(c.soma());
+            assertThat(r.totalMilhoes()).isEqualByComparingTo(c.total());
+            var resultado = conciliador.conciliarKnsc(lote, fonte, pdf);
+            assertThat(resultado.sha256Relatorio()).isEqualTo(c.sha());
+            assertThat(resultado.totalCriInformeReais()).isEqualByComparingTo(c.valorCredito());
+            assertThat(resultado.totalCriRelatorioMilhoes()).isEqualByComparingTo(c.valorRelatorio());
+            assertThat(resultado.valorInformeLigadoReais()).isEqualByComparingTo(c.ligado());
+            assertThat(resultado.fracaoInformeLigada())
+                    .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo(c.fracao()));
+            assertThat(resultado.linhasAgrupadas()).isEmpty();
+            assertThat(resultado.lotesSemChave()).isEmpty();
+            assertThat(resultado.conciliacao().lotesSemLinha()).hasSize(1);
+            assertThat(resultado.conciliacao().grupos().stream()
+                            .mapToInt(g -> g.lotes().size())
+                            .sum())
+                    .isEqualTo(c.lotes() - 1);
+            assertThat(resultado
+                            .conciliacao()
+                            .tranches()
+                            .collect(Collectors.groupingBy(t -> t.classe(), Collectors.counting())))
+                    .isEqualTo(Map.of(
+                            ResultadoPorCodigo.Classe.IGUAL,
+                            (long) c.tranchesIguais(),
+                            ResultadoPorCodigo.Classe.DIVERGE,
+                            2L));
+        }
+    }
+
+    @Test
     void documentoOficialDeSetembro() throws Exception {
         String pdfDir = System.getenv("FUNDO_FIXTURE_KNSC_DIR");
         String cvmDir = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");

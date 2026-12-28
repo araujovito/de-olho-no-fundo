@@ -10,10 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Pilotos com identidade conferida em informes oficiais. Não altera a série histórica RURA11. */
 @Service
 class InformesFiiPapel {
-    static final Map<String, String> CLASSES = Map.of(
-            "KNCR11", "16706958000132",
-            "KNSC11", "35864448000138",
-            "MXRF11", "97521225000125");
+    static final Map<String, String> CLASSES = IdentidadesFiiPapel.CLASSES;
 
     private final JdbcTemplate banco;
 

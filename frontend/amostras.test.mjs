@@ -194,8 +194,8 @@ test('exposição: o par cujo título mudou entre trimestres vem com o estado e 
 test('a API de amostras dos FIIs serve o catálogo, fichas e lacunas sem inventar preenchimento', async () => {
   const c = catalogoPapel(await consultar('/api/fundos/papel'));
   assert.equal(c.modo, 'api');
-  // três do cadastro conferido e um fundo novo, que só a API conhece: o catálogo não tem lista fixa
-  assert.deepEqual(c.itens.map(f => f.ticker), ['FICT11', 'KNCR11', 'KNSC11', 'MXRF11']);
+  // os nove do cadastro conferido e um fundo novo, que só a API conhece: o catálogo não tem lista fixa
+  assert.deepEqual(c.itens.map(f => f.ticker), ['FICT11', 'HCTR11', 'IRIM11', 'KNCR11', 'KNSC11', 'KNUQ11', 'MCCI11', 'MXRF11', 'PCIP11', 'RECR11']);
   for (const {ticker} of c.itens) {
     const f = fichaPapel(ticker, await consultar('/api/fundos/papel/' + ticker));
     assert.equal(f.modo, 'api');

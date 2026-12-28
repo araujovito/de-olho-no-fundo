@@ -29,7 +29,7 @@ class InformesFiiPapelTest {
     }
 
     @Test
-    void importaTresPilotosSemContaminarRuraEmPostgresLocal() throws Exception {
+    void importaNoveFundosSemContaminarRuraEmPostgresLocal() throws Exception {
         // Banco descartável criado exclusivamente para testes; nunca aceita host remoto.
         String url = System.getenv("FUNDO_PG_TEST_URL");
         String dir = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
@@ -44,6 +44,7 @@ class InformesFiiPapelTest {
                     .dataSource(ds)
                     .schemas(schema)
                     .defaultSchema(schema)
+                    .target("22")
                     .load()
                     .migrate();
             var local = new DriverManagerDataSource(url + "?currentSchema=" + schema, "testador", "");
@@ -57,6 +58,27 @@ class InformesFiiPapelTest {
                 assertThat(rura.gravarMensal(rm)).isEqualTo(2);
                 assertThat(rura.gravarTrimestral(rt)).isPositive();
             });
+            var ruraMensalAntes = banco.queryForList(
+                    "select competencia, versao, cotas_emitidas::text as cotas, patrimonio_liquido, fonte_url, "
+                            + "arquivo_sha256, coletado_em from informe_mensal_fii where cnpj_classe=? order by competencia,versao",
+                    rm.cnpjClasse());
+            // Exercita a migração com registros históricos existentes (não apenas um banco vazio).
+            Flyway.configure()
+                    .dataSource(ds)
+                    .schemas(schema)
+                    .defaultSchema(schema)
+                    .load()
+                    .migrate();
+            assertThat(banco.queryForList(
+                            "select competencia, versao, cotas_emitidas::text as cotas, patrimonio_liquido, fonte_url, "
+                                    + "arquivo_sha256, coletado_em from informe_mensal_fii where cnpj_classe=? order by competencia,versao",
+                            rm.cnpjClasse()))
+                    .isEqualTo(ruraMensalAntes);
+            tx.executeWithoutResult(s -> assertThat(rura.gravarMensal(rm)).isZero());
+            assertThatThrownBy(() -> tx.executeWithoutResult(s -> banco.update(
+                            "update informe_mensal_fii set cotas_emitidas=cotas_emitidas+0.001 where cnpj_classe=?",
+                            rm.cnpjClasse())))
+                    .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
             var ruraAntes = banco.queryForList(
                     "select * from ativo_trimestral_fii where cnpj_classe=? order by data_referencia,versao,ordem",
                     rm.cnpjClasse());
@@ -148,7 +170,7 @@ class InformesFiiPapelTest {
                             rm.cnpjClasse()))
                     .isEqualTo(ruraAntes);
             assertThat(banco.queryForObject("select count(*) from fundo", Integer.class))
-                    .isEqualTo(4);
+                    .isEqualTo(10);
             assertThatThrownBy(() -> servico.gravarMensal("KNCR11", rm)).isInstanceOf(IllegalArgumentException.class);
         } finally {
             // Apenas o esquema exclusivo criado pelo próprio teste.

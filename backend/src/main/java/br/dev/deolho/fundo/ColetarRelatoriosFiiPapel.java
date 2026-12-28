@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/** Coleta apenas datas trimestrais explicitamente solicitadas do piloto KNCR11. Sem rotas públicas/agendamento. */
+/** Coleta apenas datas trimestrais explicitamente solicitadas de KNCR11/KNSC11. Sem rotas públicas/agendamento. */
 @Service
 class ColetarRelatoriosFiiPapel {
     static final String CNPJ = "16706958000132";
@@ -49,22 +49,31 @@ class ColetarRelatoriosFiiPapel {
 
     List<Resultado> importarKncr(List<LocalDate> datas, boolean conciliar, Instant agora)
             throws IOException, InterruptedException {
+        return importar(FundoConciliavel.KNCR11, datas, conciliar, agora);
+    }
+
+    List<Resultado> importar(FundoConciliavel fundo, List<LocalDate> datas, boolean conciliar, Instant agora)
+            throws IOException, InterruptedException {
+        Objects.requireNonNull(fundo, "fundo conciliável");
         var datasValidas = validarDatas(datas);
         Objects.requireNonNull(agora, "momento da execução");
         // Listagem completa por CNPJ, uma única rodada por chamada; falha de listagem não é "nenhum relatório".
-        var listagem = cliente.listar(CNPJ);
+        var listagem = cliente.listar(fundo.cnpj);
         var selecionados = new ArrayList<Selecionado>();
         for (var data : datasValidas) {
             var candidatos = listagem.stream()
                     .filter(d -> TipoColetado.RELATORIO_GERENCIAL.rotulo().equals(d.tipo())
                             && data.format(DATA_FNET).equals(d.dataReferenciaTexto()))
                     .toList();
-            candidatos.forEach(d -> validarMetadados(d, data));
+            candidatos.forEach(d -> validarMetadados(fundo, d, data));
             // Atualiza só situações IC/CC realmente observadas. Ausência não equivale a cancelamento.
-            guardados.atualizarInativos(candidatos.stream()
+            var inativos = candidatos.stream()
                     .filter(d -> List.of("IC", "CC").contains(d.status()))
-                    .toList());
-            selecionados.add(new Selecionado(data, selecionarAtivo(candidatos, data)));
+                    .toList();
+            if (fundo == FundoConciliavel.KNCR11)
+                guardados.atualizarInativos(inativos); // compatibilidade do fluxo legado
+            else guardados.atualizarInativos(fundo, inativos);
+            selecionados.add(new Selecionado(data, selecionarAtivo(fundo, candidatos, data)));
         }
 
         // Cada PDF é uma transação própria, como na coleta legada. Falha posterior não desfaz arquivos anteriores.
@@ -73,13 +82,16 @@ class ColetarRelatoriosFiiPapel {
             var data = escolhido.data();
             var documento = escolhido.ativo();
             var arquivo = cliente.baixar(documento.id());
-            conferirArquivo(documento, data, arquivo);
-            var guarda = guardados.guardar(documento, arquivo);
+            conferirArquivo(fundo, documento, data, arquivo);
+            var guarda = fundo == FundoConciliavel.KNCR11
+                    ? guardados.guardar(documento, arquivo)
+                    : guardados.guardar(fundo, documento, arquivo);
             if (guarda == ArquivosFundosNet.Guarda.DIVERGENTE)
                 throw new IllegalStateException(
                         "Arquivo divergente para id " + documento.id() + "; original preservado");
             log.info(
-                    "KNCR11 {}: relatório id={} v{} {} SHA-256={}",
+                    "{} {}: relatório id={} v{} {} SHA-256={}",
+                    fundo.name(),
                     data,
                     documento.id(),
                     documento.versao(),
@@ -88,16 +100,23 @@ class ColetarRelatoriosFiiPapel {
             Optional<ConciliacoesFiiPapelGravadas.Gravacao> gravacao = Optional.empty();
             if (conciliar) {
                 try {
-                    gravacao = Optional.of(conciliacoes.gravarKncr(data, documento.id(), agora));
+                    gravacao = Optional.of(
+                            fundo == FundoConciliavel.KNCR11
+                                    ? conciliacoes.gravarKncr(data, documento.id(), agora)
+                                    : conciliacoes.gravar(fundo, data, documento.id(), agora));
                 } catch (RuntimeException e) {
                     throw new IllegalStateException(
-                            "PDF " + documento.id() + " guardado; conciliação KNCR11 " + data + " não gravada: "
-                                    + e.getMessage(),
+                            "PDF " + documento.id() + " guardado; conciliação " + fundo.name() + " " + data
+                                    + " não gravada: " + e.getMessage(),
                             e);
                 }
             }
             gravacao.ifPresent(g -> log.info(
-                    "KNCR11 {}: conciliação interna v{} ({})", data, g.versao(), g.nova() ? "nova" : "já guardada"));
+                    "{} {}: conciliação interna v{} ({})",
+                    fundo.name(),
+                    data,
+                    g.versao(),
+                    g.nova() ? "nova" : "já guardada"));
             resultados.add(new Resultado(data, documento.id(), documento.versao(), arquivo.sha256(), guarda, gravacao));
         }
         return List.copyOf(resultados);
@@ -114,19 +133,21 @@ class ColetarRelatoriosFiiPapel {
         return datas.stream().sorted().toList();
     }
 
-    private static DocumentoListado selecionarAtivo(List<DocumentoListado> candidatos, LocalDate data) {
+    private static DocumentoListado selecionarAtivo(
+            FundoConciliavel fundo, List<DocumentoListado> candidatos, LocalDate data) {
         var ativos = candidatos.stream()
                 .filter(d -> "AC".equals(d.status()))
                 .sorted(Comparator.comparingInt(DocumentoListado::versao).reversed())
                 .toList();
-        if (ativos.isEmpty()) throw new IllegalStateException("Sem relatório KNCR11 ativo na data exata " + data);
+        if (ativos.isEmpty())
+            throw new IllegalStateException("Sem relatório " + fundo.name() + " ativo na data exata " + data);
         var vigente = ativos.getFirst();
         if (ativos.size() > 1 && ativos.get(1).versao() == vigente.versao())
-            throw new IllegalStateException("Versão vigente ambígua do relatório KNCR11 em " + data);
+            throw new IllegalStateException("Versão vigente ambígua do relatório " + fundo.name() + " em " + data);
         return vigente; // não tenta uma versão anterior se o download/leitura/integração desta falhar
     }
 
-    private static void validarMetadados(DocumentoListado d, LocalDate data) {
+    private static void validarMetadados(FundoConciliavel fundo, DocumentoListado d, LocalDate data) {
         var nome = d.descricaoFundo() == null
                 ? ""
                 : Normalizer.normalize(d.descricaoFundo(), Normalizer.Form.NFD)
@@ -138,12 +159,13 @@ class ColetarRelatoriosFiiPapel {
                 || d.versao() <= 0
                 || d.dataEntrega() == null
                 || !List.of("AC", "IC", "CC").contains(d.status())
-                || !nome.startsWith("KINEA RENDIMENTOS IMOBILIARIOS ")
-                        && !nome.equals("KINEA RENDIMENTOS IMOBILIARIOS"))
-            throw new IllegalStateException("Metadados do Fundos.NET não confirmam relatório KNCR11 id=" + d.id());
+                || !nome.startsWith(fundo.nomeListagem + " ") && !nome.equals(fundo.nomeListagem))
+            throw new IllegalStateException(
+                    "Metadados do Fundos.NET não confirmam relatório " + fundo.name() + " id=" + d.id());
     }
 
-    private static void conferirArquivo(DocumentoListado d, LocalDate data, ArquivoBaixado a) throws IOException {
+    private static void conferirArquivo(FundoConciliavel fundo, DocumentoListado d, LocalDate data, ArquivoBaixado a)
+            throws IOException {
         if (a.id() != d.id()
                 || !URI.create(FONTE + d.id()).equals(a.fonte())
                 || a.conteudo() == null
@@ -152,7 +174,7 @@ class ColetarRelatoriosFiiPapel {
                 || !CsvCvm.sha256(a.conteudo()).equals(a.sha256())
                 || a.coletadoEm() == null)
             throw new IllegalStateException("PDF, origem ou SHA-256 não corresponde ao relatório " + d.id());
-        ConciliarFiiPapel.conferirCapaKncr(
-                a.conteudo(), new ConciliarFiiPapel.FonteRelatorio(d.id(), data, d.versao()));
+        ConciliarFiiPapel.conferirCapaFundo(
+                a.conteudo(), new ConciliarFiiPapel.FonteRelatorio(d.id(), data, d.versao()), fundo);
     }
 }

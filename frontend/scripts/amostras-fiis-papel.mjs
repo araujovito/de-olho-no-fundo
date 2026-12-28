@@ -5,6 +5,8 @@
 // - KNCR11: os dois informes, carteira com vários tipos, todos os CRI/CRA com código, vencimentos em parte das linhas;
 // - KNSC11: só o informe mensal (sem carteira trimestral importada);
 // - MXRF11: CRI/CRA sem código reconhecido e tipos variados;
+// - os demais do cadastro conferido: carteira e informe mensal derivados dos modelos acima por um fator fixo por
+//   fundo (números diferentes entre si, para ordenação e gráficos; continuam inventados);
 // - FICT11: fundo que NÃO está no cadastro conferido do frontend (app/fundos-papel.mjs), com informe mensal de outra
 //   competência e sem cota patrimonial: prova que catálogo, ficha e comparador aceitam um fundo novo servido pela
 //   API sem mudança no código, e exercita "competências diferentes" e "não divulgado". CNPJ fictício de documentação.
@@ -34,9 +36,25 @@ const MENSAIS = {
     numeroCotistas: 12040, valorPatrimonialCota: null },
 };
 
+// Fundos sem modelo próprio: fator fixo pela posição no cadastro, alternando o modelo de carteira.
+const fator = ticker => 0.35 + 0.17 * FUNDOS_PAPEL.findIndex(f => f.ticker === ticker);
+const SEM_CARTEIRA = 'KNSC11';
+function carteira(ticker) {
+  if (ticker === SEM_CARTEIRA) return [];
+  if (CARTEIRAS[ticker]) return CARTEIRAS[ticker];
+  const i = FUNDOS_PAPEL.findIndex(f => f.ticker === ticker);
+  return CARTEIRAS[i % 2 ? 'MXRF11' : 'KNCR11'].map(([tipo, valor, ...resto]) => [tipo, Math.round(valor * fator(ticker)), ...resto]);
+}
+function mensalDe(ticker) {
+  if (MENSAIS[ticker]) return MENSAIS[ticker];
+  const k = fator(ticker);
+  return { patrimonioLiquido: Math.round(1100e6 * k), valorAtivo: Math.round(1125e6 * k), numeroCotistas: Math.round(48000 * k),
+    valorPatrimonialCota: Math.round(9500 * k) / 100 };
+}
+
 function ativos(ticker) {
   const semCodigo = ticker === 'MXRF11';
-  return (CARTEIRAS[ticker] ?? []).map(([tipo, valor, dataVencimento, nomeAtivo], i) => {
+  return carteira(ticker).map(([tipo, valor, dataVencimento, nomeAtivo], i) => {
     const credito = tipo === 'CRI/CRA';
     return { ordem: i + 1, tipo, emissor: credito ? 'Emissor fictício ' + String.fromCharCode(65 + (i % 5)) : null,
       cnpjEmissorInformado: null, cnpjEmissor: null, emissao: credito ? String(i + 1) : null, serie: credito ? '1' : null,
@@ -51,7 +69,7 @@ function ficha(f) {
   const lista = ativos(f.ticker);
   const mensal = { competencia: '2026-11-01', versao: 1, dataEntrega: '2026-12-01', nomeInformado: 'Amostra fictícia',
     fonteUrl: fonte + 'MENSAL/DADOS/inf_mensal_fii_2026.zip', arquivoSha256: fakeSha,
-    arquivosCsv: 'amostra-ficticia.csv', coletadoEm, ...MENSAIS[f.ticker] };
+    arquivosCsv: 'amostra-ficticia.csv', coletadoEm, ...mensalDe(f.ticker) };
   const trimestral = lista.length === 0 ? null : { dataReferencia: '2026-09-30', versao: 1, dataEntrega: '2026-10-01',
     posicoes: lista.length, valorTotal: lista.reduce((s, a) => s + a.valor, 0),
     fonteUrl: fonte + 'TRIMESTRAL/DADOS/inf_trimestral_fii_2026.zip',

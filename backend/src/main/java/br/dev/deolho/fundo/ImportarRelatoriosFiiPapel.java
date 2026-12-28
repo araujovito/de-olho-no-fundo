@@ -10,7 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
- * Entrada manual, opt-in; exige ticker KNCR11 e de 1 a 12 datas de fechamento trimestral.
+ * Entrada manual, opt-in; exige ticker KNCR11 ou KNSC11 e de 1 a 12 datas de fechamento trimestral.
  * Uma opção separada solicita conciliação interna, que exige o informe CVM vigente na mesma data.
  */
 @Component
@@ -24,8 +24,10 @@ class ImportarRelatoriosFiiPapel implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        if (!List.of("KNCR11").equals(args.getOptionValues("fundo.ticker")))
-            throw new IllegalArgumentException("O piloto exige --fundo.ticker=KNCR11");
+        var tickers = args.getOptionValues("fundo.ticker");
+        if (tickers == null || tickers.size() != 1)
+            throw new IllegalArgumentException("O piloto exige um único --fundo.ticker=KNCR11 ou KNSC11");
+        var fundo = FundoConciliavel.exigir(tickers.getFirst());
         var raw = args.getOptionValues("fundo.data-referencia");
         if (raw == null || raw.isEmpty())
             throw new IllegalArgumentException("Informe --fundo.data-referencia=AAAA-MM-DD para cada trimestre");
@@ -40,6 +42,6 @@ class ImportarRelatoriosFiiPapel implements ApplicationRunner {
                 && !List.of("true").equals(conciliar)
                 && !List.of("false").equals(conciliar))
             throw new IllegalArgumentException("Use --fundo.conciliar-fii-papel=true ou false");
-        coletor.importarKncr(datas, List.of("true").equals(conciliar), Instant.now());
+        coletor.importar(fundo, datas, List.of("true").equals(conciliar), Instant.now());
     }
 }

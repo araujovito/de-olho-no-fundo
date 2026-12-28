@@ -79,15 +79,35 @@ class CatalogoFiiPapelApiIT {
     InformeFiiCvm parser;
 
     @Test
-    void catalogoIncluiOsTresPilotosMesmoSemImportacao() throws Exception {
+    void catalogoIncluiOsNoveFundosMesmoSemImportacao() throws Exception {
         mvc.perform(get(API))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].ticker", contains("KNCR11", "KNSC11", "MXRF11")))
-                .andExpect(jsonPath("$[*].cnpjClasse", contains(KNCR, KNSC, MXRF)))
+                .andExpect(jsonPath(
+                        "$[*].ticker",
+                        contains(
+                                "HCTR11", "IRIM11", "KNCR11", "KNSC11", "KNUQ11", "MCCI11", "MXRF11", "PCIP11",
+                                "RECR11")))
+                .andExpect(jsonPath(
+                        "$[*].cnpjClasse",
+                        contains(
+                                "30248180000196",
+                                "41076564000195",
+                                KNCR,
+                                KNSC,
+                                "42754362000118",
+                                "23648935000184",
+                                MXRF,
+                                "28729197000113",
+                                "28152272000126")))
                 .andExpect(jsonPath("$[0].mensal").value(nullValue()))
                 .andExpect(jsonPath("$[0].trimestral").value(nullValue()))
                 .andExpect(jsonPath("$[0].nome").value(nullValue()))
-                .andExpect(jsonPath("$[0].lacunas", contains(SEM_MENSAL, SEM_TRIMESTRAL)));
+                .andExpect(jsonPath("$[0].lacunas", contains(SEM_MENSAL, SEM_TRIMESTRAL)))
+                .andExpect(jsonPath("$[7].identidade.aliases[0].ticker").value("CVBI11"))
+                .andExpect(jsonPath("$[7].identidade.aliases[0].fimExclusivo").value("2025-09-24"))
+                .andExpect(jsonPath("$[7].identidade.isinNegociacaoConfirmado").value("BRPCIPCTF003"))
+                .andExpect(jsonPath("$[7].identidade.ordemTriagem").value(3))
+                .andExpect(jsonPath("$[7].identidade.publicoAlvoNaTriagem").value("INVESTIDORES EM GERAL"));
         mvc.perform(get(API + "/kncr11"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ticker").value("KNCR11"))
@@ -99,7 +119,8 @@ class CatalogoFiiPapelApiIT {
 
     @Test
     void whitelistNaoAceitaRuraNemCnpjENaoExponhaEscrita() throws Exception {
-        for (String ticker : List.of("RURA11", "BBDC4", KNCR, "KNCR110", "KNIP11")) {
+        for (String ticker :
+                List.of("RURA11", "BBDC4", KNCR, "KNCR110", "KNIP11", "KNHY11", "CVBI11", "IRDM11", "VCJR11")) {
             mvc.perform(get(API + "/" + ticker)).andExpect(status().isNotFound());
         }
         mvc.perform(post(API + "/KNCR11")).andExpect(status().isMethodNotAllowed());
@@ -139,21 +160,25 @@ class CatalogoFiiPapelApiIT {
 
         mvc.perform(get(API))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].ticker", contains("KNCR11", "KNSC11", "MXRF11")))
-                .andExpect(jsonPath("$[0].nome").value("Nome vigente mensal"))
-                .andExpect(jsonPath("$[0].mensal.competencia").value("2026-11-01"))
-                .andExpect(jsonPath("$[0].mensal.versao").value(2))
-                .andExpect(jsonPath("$[0].mensal.patrimonioLiquido").value(3000.0))
-                .andExpect(jsonPath("$[0].trimestral.dataReferencia").value("2026-09-30"))
-                .andExpect(jsonPath("$[0].trimestral.versao").value(2))
-                .andExpect(jsonPath("$[0].lacunas", hasSize(0)))
-                .andExpect(jsonPath("$[0].ativos").doesNotHaveJsonPath())
-                .andExpect(jsonPath("$[1].mensal.patrimonioLiquido").value(9000.0))
-                .andExpect(jsonPath("$[1].trimestral").value(nullValue()))
-                .andExpect(jsonPath("$[1].lacunas", contains(SEM_TRIMESTRAL)))
-                .andExpect(jsonPath("$[2].mensal").value(nullValue()))
-                .andExpect(jsonPath("$[2].trimestral.valorTotal").value(999.0))
-                .andExpect(jsonPath("$[2].lacunas", contains(SEM_MENSAL)));
+                .andExpect(jsonPath(
+                        "$[*].ticker",
+                        contains(
+                                "HCTR11", "IRIM11", "KNCR11", "KNSC11", "KNUQ11", "MCCI11", "MXRF11", "PCIP11",
+                                "RECR11")))
+                .andExpect(jsonPath("$[2].nome").value("Nome vigente mensal"))
+                .andExpect(jsonPath("$[2].mensal.competencia").value("2026-11-01"))
+                .andExpect(jsonPath("$[2].mensal.versao").value(2))
+                .andExpect(jsonPath("$[2].mensal.patrimonioLiquido").value(3000.0))
+                .andExpect(jsonPath("$[2].trimestral.dataReferencia").value("2026-09-30"))
+                .andExpect(jsonPath("$[2].trimestral.versao").value(2))
+                .andExpect(jsonPath("$[2].lacunas", hasSize(0)))
+                .andExpect(jsonPath("$[2].ativos").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$[3].mensal.patrimonioLiquido").value(9000.0))
+                .andExpect(jsonPath("$[3].trimestral").value(nullValue()))
+                .andExpect(jsonPath("$[3].lacunas", contains(SEM_TRIMESTRAL)))
+                .andExpect(jsonPath("$[6].mensal").value(nullValue()))
+                .andExpect(jsonPath("$[6].trimestral.valorTotal").value(999.0))
+                .andExpect(jsonPath("$[6].lacunas", contains(SEM_MENSAL)));
 
         mvc.perform(get(API + "/KNCR11"))
                 .andExpect(status().isOk())
@@ -211,7 +236,53 @@ class CatalogoFiiPapelApiIT {
     }
 
     @Test
-    void zipOficialDosTresPilotosSeDisponivel() throws Exception {
+    void preservaCotasFracionariasExatasERejeitaConflitoDaMesmaVersao() throws Exception {
+        String cnpj = "30248180000196";
+        var ref = LocalDate.of(2026, 11, 1);
+        var cotas = new BigDecimal("22084202.904");
+        var mes = new InformeFiiCvm.MesFii(
+                ref,
+                1,
+                ref.plusDays(10),
+                "HCTR teste",
+                null,
+                new BigDecimal("2266079549.43"),
+                new BigDecimal("102.610885"),
+                113336,
+                cotas,
+                null,
+                null);
+        gravarMensal("HCTR11", cnpj, mes);
+        gravarMensal("HCTR11", cnpj, mes);
+        var ficha = mvc.perform(get(API + "/HCTR11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mensal.cotasEmitidas").value(22084202.904))
+                .andExpect(jsonPath("$.mensal.cotasEmitidasTexto").value("22084202.904"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        assertThat(ficha).contains("22084202.904");
+        assertThat(banco.queryForObject(
+                        "select cotas_emitidas from informe_mensal_fii where cnpj_classe=?", BigDecimal.class, cnpj))
+                .isEqualByComparingTo(cotas);
+        var alterado = new InformeFiiCvm.MesFii(
+                ref,
+                1,
+                ref.plusDays(10),
+                "HCTR teste",
+                null,
+                mes.pl(),
+                mes.vpc(),
+                mes.cotistas(),
+                cotas.add(new BigDecimal("0.001")),
+                null,
+                null);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> gravarMensal("HCTR11", cnpj, alterado))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void zipOficialDosNoveFundosSeDisponivel() throws Exception {
         String caminho = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
         assumeTrue(caminho != null && !caminho.isBlank(), "ZIPs oficiais locais opcionais");
         byte[] mensal = Files.readAllBytes(Path.of(caminho, "inf_mensal_fii_2026.zip"));
