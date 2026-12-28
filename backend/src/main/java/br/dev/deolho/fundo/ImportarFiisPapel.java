@@ -37,7 +37,7 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "fundo.importar-fiis-papel", havingValue = "true")
 class ImportarFiisPapel implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(ImportarFiisPapel.class);
-    static final int PRIMEIRO_ANO = 2022; // alcance do leitor FII já exercitado pelo projeto
+    static final int PRIMEIRO_ANO = 2021;
     private static final Duration PAUSA = Duration.ofMillis(1500);
     private static final Duration TEMPO_MAXIMO = Duration.ofSeconds(90);
     private final InformeFiiCvm parser;

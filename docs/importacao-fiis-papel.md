@@ -33,7 +33,7 @@ java -jar backend/target/de-olho-no-fundo.jar \
 O ano e pelo menos um ticker são obrigatórios. É possível repetir `--fiis-papel.ano=AAAA` e
 `--fiis-papel.ticker=TICKER` ou separar tickers por vírgula, em maiúsculas ou minúsculas. Duplicatas
 são removidas; o processamento usa anos e tickers ordenados. Nesta fase o alcance permitido começa
-em 2022 (formato do leitor FII já exercitado) e vai ao ano corrente. Um ano permitido não garante
+em 2021 e vai ao ano corrente. Um ano permitido não garante
 arquivo disponível nem presença do fundo na CVM. HCTR11, IRIM11, KNCR11, KNSC11, KNUQ11, MCCI11, MXRF11, PCIP11 e RECR11 são a única whitelist. Comprove novamente o público alvo antes de atualizar esta seleção; CVBI11 é alias histórico, não um ticker de carga. Consulte [a seleção documental](expansao-fiis-papel-nove.md).
 Não existe opção que implique a carga de todos os fundos ou todos os anos.
 
@@ -93,3 +93,28 @@ conflito, idempotência e isolamento do RURA11. Em CI, o PostgreSQL é criado pe
 Para o caso adicional de ZIPs oficiais 2026, use `FUNDO_FIXTURE_CVM_PAPEL_DIR`.
 Para testes sem Docker, a variável `FUNDO_PG_TEST_IMPORT_URL` aceita somente um PostgreSQL
 descartável em 127.0.0.1, banco exclusivo `carteira_import_teste`, usuário `testador`.
+
+### Regressão com a amostra oficial de 2026
+
+O teste `ImportarFiisPapelIT` usa os ZIPs locais quando
+`FUNDO_FIXTURE_CVM_PAPEL_DIR` está definido. A amostra usada neste incremento
+tem os seguintes SHA-256:
+
+| Arquivo | SHA-256 |
+|---|---|
+| `inf_mensal_fii_2026.zip` | `560adc15b4ac316057b70ec9200816fb4ffcc244004582e5ad9707fafd81c91d` |
+| `inf_trimestral_fii_2026.zip` | `7da4019cd15f285e1ce58b94cabc38ef83fc86e5c612061e64a00e57f09a0cfe` |
+
+A CVM pode atualizar esses arquivos. Compare os hashes antes de reproduzir o
+recorte. O teste confere a proveniência gravada, as cotas decimais do HCTR11 e a
+igualdade de todos os informes e posições trimestrais após a segunda carga.
+
+Para validar o histórico, adicione o par de 2021 ao mesmo diretório.
+A amostra disponível trouxe oito informes mensais e três trimestrais do IRIM11.
+O KNUQ11 está ausente desse par. Se um fundo selecionado não tiver os dois
+lotes, a CLI relata falha para o fundo e o ano, seguindo com as outras seleções.
+
+| Arquivo | SHA-256 |
+|---|---|
+| `inf_mensal_fii_2021.zip` | `d7450231a77295b9f8a0daac94510062912f6ca8335b0dedc48571123526de0b` |
+| `inf_trimestral_fii_2021.zip` | `a099a3504addc22228b0c20a8ba591f7f6dbe3414626c0161f159409288df600` |

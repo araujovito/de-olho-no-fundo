@@ -54,7 +54,7 @@ class ImportarFiisPapelTest {
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11,RURA11"},
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ticker=KNSC11,,"},
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ano=2027", "--fiis-papel.ticker=KNCR11"},
-                new String[] {"--fiis-papel.ano=2021", "--fiis-papel.ticker=KNCR11"},
+                new String[] {"--fiis-papel.ano=2020", "--fiis-papel.ticker=KNCR11"},
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11", "--fiis-papel.anoo=2025"},
                 new String[] {"--fiis-papel.ano=2026", "--fiis-papel.ticker=KNCR11", "--fiis-papel.dir"})) {
             assertThatThrownBy(() -> runner.run(new DefaultApplicationArguments(args)))

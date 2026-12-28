@@ -3,10 +3,12 @@ package br.dev.deolho.fundo;
 import static org.assertj.core.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -99,7 +101,7 @@ class ImportarFiisPapelIT {
             assertThat(contarMeses(KNSC)).isEqualTo(2);
             assertThat(banco.queryForObject(
                             "select valor_total from informe_trimestral_fii where cnpj_classe=?",
-                            java.math.BigDecimal.class,
+                            BigDecimal.class,
                             KNCR))
                     .isEqualByComparingTo("200");
             assertThat(banco.queryForList(
@@ -145,6 +147,13 @@ class ImportarFiisPapelIT {
         assertThat(nomes).isEqualTo(9);
         assertThat(banco.queryForObject("select count(*) from fundo where cnpj=?", Integer.class, InformeCvm.CNPJ))
                 .isZero();
+        var cotasHctr = banco.queryForList(
+                "select cotas_emitidas from informe_mensal_fii where cnpj_classe=?",
+                BigDecimal.class,
+                InformesFiiPapel.CLASSES.get("HCTR11"));
+        assertThat(cotasHctr).isNotEmpty().allSatisfy(cotas -> assertThat(cotas).isEqualByComparingTo("22084202.904"));
+        var posicoesAntes = posicoesDeclaradas();
+        assertThat(posicoesAntes).isNotEmpty();
         var mensaisAntes =
                 banco.queryForList("select * from informe_mensal_fii order by cnpj_classe,competencia,versao");
         var trimestresAntes =
@@ -155,6 +164,49 @@ class ImportarFiisPapelIT {
         assertThat(banco.queryForList(
                         "select * from informe_trimestral_fii order by cnpj_classe,data_referencia,versao"))
                 .isEqualTo(trimestresAntes);
+        assertThat(posicoesDeclaradas()).isEqualTo(posicoesAntes);
+    }
+
+    @Test
+    @Transactional
+    void importaCompetenciasDisponiveisDe2021(@TempDir Path dir) throws Exception {
+        FiisPapelAmostra.gravar(dir, 2021, List.of("KNCR11"), false);
+        var comando = new ImportarFiisPapel(parser, gravador);
+        comando.run(new DefaultApplicationArguments(
+                "--fiis-papel.ano=2021", "--fiis-papel.ticker=KNCR11", "--fiis-papel.dir=" + dir));
+
+        assertThat(contarMeses(KNCR)).isEqualTo(1);
+        assertThat(banco.queryForObject(
+                        "select count(*) from informe_trimestral_fii where cnpj_classe=?", Integer.class, KNCR))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @Transactional
+    void carregaAmostraHistoricaOficialComLacunaDeCompetencias() throws Exception {
+        String caminho = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
+        assumeTrue(caminho != null && !caminho.isBlank(), "ZIPs históricos de 2021 opcionais");
+        Path dir = Path.of(caminho);
+        assumeTrue(
+                Files.isRegularFile(dir.resolve("inf_mensal_fii_2021.zip"))
+                        && Files.isRegularFile(dir.resolve("inf_trimestral_fii_2021.zip")),
+                "Par de ZIPs históricos de 2021 opcional");
+        String irim = InformesFiiPapel.CLASSES.get("IRIM11");
+        var comando = new ImportarFiisPapel(parser, gravador);
+        var argumentos = new DefaultApplicationArguments(
+                "--fiis-papel.ano=2021", "--fiis-papel.ticker=IRIM11", "--fiis-papel.dir=" + caminho);
+        comando.run(argumentos);
+        comando.run(argumentos);
+
+        assertThat(contarMeses(irim)).isEqualTo(8);
+        assertThat(banco.queryForObject(
+                        "select count(*) from informe_trimestral_fii where cnpj_classe=?", Integer.class, irim))
+                .isEqualTo(3);
+    }
+
+    private List<Map<String, Object>> posicoesDeclaradas() {
+        return banco.queryForList(
+                "select * from ativo_trimestral_fii order by cnpj_classe,data_referencia,versao,ordem");
     }
 
     private int contarMeses(String cnpj) {
