@@ -50,9 +50,9 @@ export function estadoDaCarteira(modo, ficha) {
 /**
  * Índice "Nesta página", na ordem da tela. Só entram as seções que a página desenha: sem posições, composição,
  * concentração, principais títulos e vencimentos não existem; vencimentos só existe com ao menos uma data declarada;
- * identidade só existe quando a API manda o campo.
+ * identidade só existe quando a API manda o campo; pecas liga os três cadernos de acompanhamento.
  */
-export function secoesDaFicha({ carteira, vencimentos = false, identidade = false }) {
+export function secoesDaFicha({ carteira, vencimentos = false, identidade = false, pecas = false }) {
   if (carteira === 'indisponivel') return [];
   const comPosicoes = carteira === 'com-posicoes';
   return [
@@ -61,6 +61,10 @@ export function secoesDaFicha({ carteira, vencimentos = false, identidade = fals
     comPosicoes && ['#concentracao', 'Concentração'],
     comPosicoes && ['#principais', 'Principais títulos'],
     comPosicoes && vencimentos && ['#vencimentos', 'Vencimentos'],
+    // radar de crédito, conciliação e dividendo (app/componentes/papel): cada um diz o próprio estado, com ou sem dados
+    pecas && ['#credito', 'Radar de crédito'],
+    pecas && ['#conciliacao', 'Conciliação'],
+    pecas && ['#dividendos', 'Dividendos'],
     ['#historico', 'Histórico'],
     ['#carteira', 'Carteira declarada'],
     identidade && ['#identidade', 'Identidade'],

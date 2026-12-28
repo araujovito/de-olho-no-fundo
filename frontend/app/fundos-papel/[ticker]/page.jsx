@@ -19,6 +19,10 @@ import { ComposicaoDaCarteira, estilosDaComposicao } from '../../graficos/papel/
 import { ConcentracaoPorPosicao } from '../../graficos/papel/ConcentracaoPorPosicao.mjs';
 import { VencimentosPorAno } from '../../graficos/papel/VencimentosPorAno.mjs';
 import { SerieMensal } from '../../graficos/papel/SerieMensal.mjs';
+import RadarCredito from '../../componentes/papel/RadarCredito.mjs';
+import ConciliacaoCarteira from '../../componentes/papel/ConciliacaoCarteira.mjs';
+import QualidadeDividendo from '../../componentes/papel/QualidadeDividendo.mjs';
+import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { CabecalhoBoletim, Caderno, Carimbo, FonteInforme, NaoDivulgado, Pontilhada, mensagemModo } from '../pecas';
 
 export const dynamic = 'force-dynamic';
@@ -87,8 +91,14 @@ export default async function Ficha({ params, searchParams }) {
   const identidade = modo === 'api' ? identidadeDaFicha(f.identidade) : null;
   const dataT = t && dataCurta(t.dataReferencia);
 
-  return <Moldura pagina="fundos-papel" atualizacao={ultimaColeta(m?.coletadoEm, t?.coletadoEm)}
-    secoes={secoesDaFicha({ carteira, vencimentos: temVencimentos, identidade: Boolean(identidade) })}>
+  // Radar e conciliação só são consultados quando a ficha veio da API: sem ela, a página não tem cadernos.
+  const pecas = modo === 'api';
+  const [radar, conciliacao, direcao] = await Promise.all([
+    pecas ? consultar('/api/fundos/papel/' + ticker + '/radar-credito') : null,
+    pecas ? consultar('/api/fundos/papel/' + ticker + '/conciliacao') : null,
+    direcaoDaPagina(await searchParams)]);
+  return <Moldura pagina="fundos-papel" direcao={direcao} atualizacao={ultimaColeta(m?.coletadoEm, t?.coletadoEm)}
+    secoes={secoesDaFicha({ carteira, vencimentos: temVencimentos, identidade: Boolean(identidade), pecas })}>
     <div className="papel ficha-papel">
       <CabecalhoBoletim expediente={<a href="/fundos-papel">← Catálogo de fundos de papel</a>}
         direita={<span className="data-base">CNPJ da classe {cnpjFormatado(f.cnpjClasse)}</span>}
@@ -228,7 +238,20 @@ export default async function Ficha({ params, searchParams }) {
         </div>
       </Caderno>}
 
-      {/* ENCAIXE: RadarCredito, QualidadeDividendo e ConciliacaoCarteira (app/componentes/papel) entram aqui */}
+      {/* Acompanhamentos por fundo (app/componentes/papel). Radar e conciliação leem a resposta dos endpoints do
+          backend como ela vem e dizem o próprio estado (sem dados, pendente de revisão, não disponível para o fundo);
+          a qualidade do dividendo ainda não tem endpoint e mostra só o estado sem acompanhamento. */}
+      {pecas && <>
+        <Caderno id="credito" titulo="Radar de crédito">
+          <RadarCredito ticker={ticker} dados={radar.dados ?? null} modo={radar.modo} />
+        </Caderno>
+        <Caderno id="conciliacao" titulo="Conciliação de carteira">
+          <ConciliacaoCarteira ticker={ticker} dados={conciliacao.dados ?? null} modo={conciliacao.modo} />
+        </Caderno>
+        <Caderno id="dividendos" titulo="Qualidade do dividendo">
+          <QualidadeDividendo ticker={ticker} dados={null} />
+        </Caderno>
+      </>}
 
       {carteira !== 'indisponivel' && <Caderno id="historico" titulo="Histórico" lado={historico
         ? <span className="carimbo">Série mensal · {historico.meses.length} meses</span> : <span className="carimbo carimbo-ausente">Série mensal não servida</span>}>
