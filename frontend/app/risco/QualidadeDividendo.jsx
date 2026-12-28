@@ -1,15 +1,22 @@
 import TabelaDados, { atributosDeBloco } from '../componentes/TabelaDados';
 import { competencia } from '../devedores.mjs';
 import {
-  dividendoExercicioJunho26,
+  diferencasMensais, dividendoExercicioJunho26,
   fonteDividendo, linhasContabeis, lucroContabilAcumuladoEmCentimosDeMilhao,
   resumirCobertura, serieDividendo,
 } from '../risco-dividendo.mjs';
+import css from './painel.module.css';
 
 const formato = (casas, estilo = 'decimal') => new Intl.NumberFormat('pt-BR', {
   style: estilo, minimumFractionDigits: casas, maximumFractionDigits: casas,
 });
 const porCota = valor => 'R$ ' + formato(3).format(valor / 1000);
+const comSinal = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 3, maximumFractionDigits: 3, signDisplay: 'exceptZero',
+});
+const mesCurto = new Intl.DateTimeFormat('pt-BR', {
+  month: 'short', timeZone: 'UTC',
+});
 const emMilhoes = valor => 'R$ ' + formato(3).format(valor / 1000) + ' mi';
 const cobertura = valor => valor === null ? 'Não se aplica' : formato(1, 'percent').format(valor);
 
@@ -17,6 +24,37 @@ function ResumoPeriodo({ linha }) {
   if (!linha) return <dd>Não há dados completos para calcular a cobertura.</dd>;
   return <dd>{porCota(linha.resultado)} de resultado e {porCota(linha.distribuido)} distribuído por cota.
     {' '}Cobertura contábil: <strong>{cobertura(linha.cobertura)}</strong>.</dd>;
+}
+
+function GraficoDiferencas({ serie }) {
+  if (!serie) return <p>Faltam dados completos para mostrar as diferenças do período.</p>;
+  const iguais = serie.pontos.length - serie.acima - serie.abaixo;
+  return <figure className={css.graficoDividendo} aria-labelledby="titulo-diferenca-dividendo" id="diferenca-dividendo">
+    <figcaption id="titulo-diferenca-dividendo">
+      <strong>Quanto o resultado ficou acima ou abaixo do dividendo</strong>
+      <p>Resultado contábil menos distribuído, em R$ por cota.</p>
+    </figcaption>
+    <p className={css.contagemDividendo}>
+      {serie.acima} acima · {serie.abaixo} abaixo · {iguais} iguais
+    </p>
+    <ol role="list" className={css.barrasDividendo}>
+      {serie.pontos.map(({ mes, diferenca }) => <li key={mes} data-mes={mes}>
+        <time dateTime={mes}>
+          <span aria-hidden="true">{mesCurto.format(new Date(mes + '-01T00:00:00Z')).replace('.', '') + '/' + mes.slice(2, 4)}</span>
+          <span className={css.rotuloLeitor}>{competencia(mes)}</span>
+        </time>
+        <span aria-hidden="true" className={css.trilhoDividendo} data-lado={diferenca < 0 ? 'abaixo' : 'acima'}>
+          {diferenca !== 0 && <span className={css.barraDividendo}
+            style={{ width: (50 * Math.abs(diferenca) / serie.escala) + '%' }} />}
+        </span>
+        <span className={css.valorDividendo}>
+          <span aria-hidden="true">{comSinal.format(diferenca / 1000)}</span>
+          <span className={css.rotuloLeitor}>{porCota(Math.abs(diferenca))}{' '}
+            {diferenca < 0 ? 'abaixo' : diferenca > 0 ? 'acima' : 'de diferença'}</span>
+        </span>
+      </li>)}
+    </ol>
+  </figure>;
 }
 
 function CaixaExercicio() {
@@ -45,7 +83,9 @@ export default function QualidadeDividendo({ z = false }) {
   const mes = resumirCobertura(serieDividendo, ultimo, ultimo);
   const inicio = serieDividendo.at(-3).mes;
   const trimestre = resumirCobertura(serieDividendo, inicio, ultimo);
-  const dozeMeses = resumirCobertura(serieDividendo, serieDividendo[0].mes, ultimo);
+  const primeiro = serieDividendo[0].mes;
+  const dozeMeses = resumirCobertura(serieDividendo, primeiro, ultimo);
+  const diferencas = diferencasMensais(serieDividendo, primeiro, ultimo);
   const p = atributosDeBloco(z);
 
   return <section className="secao" id="qualidade-dividendo" aria-labelledby="titulo-qualidade-dividendo">
@@ -57,9 +97,13 @@ export default function QualidadeDividendo({ z = false }) {
       <ResumoPeriodo linha={mes} />
       <dt><strong>Setembro a novembro de 2026</strong></dt>
       <ResumoPeriodo linha={trimestre} />
+      <dt><strong>Doze meses até novembro de 2026</strong></dt>
+      <ResumoPeriodo linha={dozeMeses} />
     </dl>
     {trimestre?.diferenca < 0 && <p>De setembro a novembro, o resultado ficou {porCota(-trimestre.diferenca)} por cota abaixo da distribuição.
       {' '}O resultado de novembro, sozinho, não compensou a diferença dos dois meses anteriores.</p>}
+
+    <GraficoDiferencas serie={diferencas} />
 
     <h3>O que mexeu com o resultado de novembro</h3>
     <TabelaDados rotulo="Composição do resultado em outubro e novembro de 2026" blocos={z}>
@@ -83,10 +127,6 @@ export default function QualidadeDividendo({ z = false }) {
 
     <details>
       <summary>Ver os 12 meses por cota</summary>
-      <dl>
-        <dt><strong>Dezembro de 2025 a novembro de 2026</strong></dt>
-        <ResumoPeriodo linha={dozeMeses} />
-      </dl>
       <TabelaDados rotulo="Histórico mensal do resultado contábil e do rendimento por cota" densa blocos={z}>
         <thead {...p.grupo}><tr {...p.linha}>
           <th scope="col" {...p.col}>Mês</th>

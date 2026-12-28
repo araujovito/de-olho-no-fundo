@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  dividendoExercicioJunho26,
+  diferencasMensais, dividendoExercicioJunho26,
   fonteDividendo, linhasContabeis, lucroContabilAcumuladoEmCentimosDeMilhao,
   resumirCobertura, serieDividendo,
 } from './app/risco-dividendo.mjs';
@@ -59,4 +59,32 @@ test('DRE preserva as linhas agregadas e fontes, sem imputar ganho por devedor',
   assert.equal(lucroContabilAcumuladoEmCentimosDeMilhao, 1764);
   assert.match(fonteDividendo.demonstracao, /id=1407698#page=8/);
   assert.match(fonteDividendo.comentario, /id=1407698#page=4/);
+});
+
+test('gráfico dos 12 meses usa uma escala comum e conserva a diferença do período', () => {
+  const r = diferencasMensais([...serieDividendo].reverse(), '2025-12', '2026-11');
+  assert.equal(r.acima, 4);
+  assert.equal(r.abaixo, 8);
+  assert.equal(r.escala, 61);
+  assert.equal(r.pontos[0].mes, '2025-12');
+  assert.deepEqual(r.pontos.slice(-4), [
+    { mes: '2026-08', diferenca: 61 },
+    { mes: '2026-09', diferenca: -47 },
+    { mes: '2026-10', diferenca: -37 },
+    { mes: '2026-11', diferenca: 36 },
+  ]);
+  assert.equal(r.pontos.reduce((soma, linha) => soma + linha.diferenca, 0), -55);
+});
+
+test('gráfico rejeita lacunas e distingue igualdade de dado ausente', () => {
+  const setembro = { mes: '2026-09', resultado: 10, distribuido: 10 };
+  const novembro = { mes: '2026-11', resultado: -10, distribuido: 10 };
+  assert.equal(diferencasMensais([setembro, novembro], '2026-09', '2026-11'), null);
+  assert.equal(diferencasMensais([setembro, setembro], '2026-09', '2026-09'), null);
+  assert.deepEqual(diferencasMensais([setembro], '2026-09', '2026-09'), {
+    pontos: [{ mes: '2026-09', diferenca: 0 }], escala: 1, acima: 0, abaixo: 0,
+  });
+  assert.deepEqual(diferencasMensais([novembro], '2026-11', '2026-11'), {
+    pontos: [{ mes: '2026-11', diferenca: -20 }], escala: 20, acima: 0, abaixo: 1,
+  });
 });

@@ -64,23 +64,30 @@ function indiceMensal(mes) {
 const comValores = linha => Number.isSafeInteger(linha?.resultado) &&
   Number.isSafeInteger(linha?.distribuido) && linha.distribuido >= 0;
 
-/** Soma um período inclusivo. Um mês ausente, duplicado ou incompleto não vira zero. */
-export function resumirCobertura(linhas, inicio, fim) {
+// Um mês ausente, duplicado ou incompleto não vira zero.
+function recortarPeriodo(linhas, inicio, fim) {
   const de = indiceMensal(inicio);
   const ate = indiceMensal(fim);
   if (de === null || ate === null || ate < de) return null;
   const porMes = new Map();
   for (const linha of linhas) {
-    const mes = indiceMensal(linha.mes);
+    const mes = indiceMensal(linha?.mes);
     if (mes === null || mes < de || mes > ate) continue;
     if (porMes.has(mes) || !comValores(linha)) return null;
     porMes.set(mes, linha);
   }
   if (porMes.size !== ate - de + 1) return null;
+  return [...porMes.values()].sort((a, b) => a.mes.localeCompare(b.mes));
+}
+
+/** Soma um período inclusivo. Percentual é razão dos totais, não média mensal. */
+export function resumirCobertura(linhas, inicio, fim) {
+  const periodo = recortarPeriodo(linhas, inicio, fim);
+  if (!periodo) return null;
 
   let resultado = 0;
   let distribuido = 0;
-  for (const linha of porMes.values()) {
+  for (const linha of periodo) {
     resultado += linha.resultado;
     distribuido += linha.distribuido;
   }
@@ -90,4 +97,22 @@ export function resumirCobertura(linhas, inicio, fim) {
     diferenca: resultado - distribuido,
     cobertura: distribuido > 0 ? resultado / distribuido : null,
   };
+}
+
+/** Diferenças em milésimos de real; comprimento dos dois lados usa a mesma escala. */
+export function diferencasMensais(linhas, inicio, fim) {
+  const periodo = recortarPeriodo(linhas, inicio, fim);
+  if (!periodo) return null;
+  const pontos = periodo.map(({ mes, resultado, distribuido }) => ({
+    mes, diferenca: resultado - distribuido,
+  }));
+  let escala = 1; // Zero deve continuar sem barra, inclusive se todos os meses empatarem.
+  let acima = 0;
+  let abaixo = 0;
+  for (const { diferenca } of pontos) {
+    escala = Math.max(escala, Math.abs(diferenca));
+    if (diferenca > 0) acima++;
+    if (diferenca < 0) abaixo++;
+  }
+  return { pontos, escala, acima, abaixo };
 }

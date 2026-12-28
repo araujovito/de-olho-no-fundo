@@ -78,3 +78,46 @@
   .datasDesfecho { grid-template-columns: minmax(0, 1fr); }
   .datasDesfecho dd { margin-block-end: var(--esp-2); }
 }
+
+.graficoDividendo {
+  max-inline-size: 35rem;
+  margin: var(--esp-4) 0;
+  padding-block: var(--esp-3);
+  border-block: 1px solid var(--cor-filete);
+}
+.graficoDividendo figcaption p,
+.contagemDividendo {
+  margin: var(--esp-1) 0 var(--esp-2);
+  font-size: var(--tam-13);
+  color: var(--cor-texto-2);
+}
+.barrasDividendo { list-style: none; margin: 0; padding: 0; }
+.barrasDividendo li {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr) 7ch;
+  gap: var(--esp-2);
+  align-items: center;
+  min-block-size: var(--esp-5);
+  font-size: var(--tam-13);
+  font-variant-numeric: tabular-nums;
+}
+.trilhoDividendo {
+  position: relative;
+  height: var(--esp-5);
+  background: linear-gradient(to right, transparent calc(50% - .5px),
+    var(--cor-borda-controle) calc(50% - .5px), var(--cor-borda-controle) calc(50% + .5px), transparent calc(50% + .5px));
+}
+.barraDividendo { position: absolute; top: 33%; height: 34%; }
+.trilhoDividendo[data-lado='acima'] .barraDividendo { inset-inline-start: 50%; background: var(--cor-dado-1); }
+.trilhoDividendo[data-lado='abaixo'] .barraDividendo { inset-inline-end: 50%; background: var(--cor-dado-2); }
+.valorDividendo { text-align: end; font-weight: var(--peso-forte); white-space: nowrap; }
+.rotuloLeitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

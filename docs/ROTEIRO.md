@@ -19,7 +19,7 @@ Este roteiro substitui o v2 (commit `0eaefb3`, de 04/12/2026) e **preserva tudo 
 
 ## Revisão de dezembro de 2026: o que o painel acrescenta à carta
 
-O radar, o comparativo da carteira e a qualidade do dividendo ficam no painel de risco. A comparação de dividendos mede cobertura contábil no mês; as demonstrações de junho de 2026 dão um recorte anual separado de base distribuível e de caixa. Essas duas bases não se completam nem se substituem.
+O radar, o comparativo da carteira e a qualidade do dividendo ficam no painel de risco. A comparação de dividendos mostra cobertura contábil no mês, no trimestre e em 12 meses, com gráfico mensal da diferença por cota; as demonstrações de junho de 2026 dão um recorte anual separado de base distribuível e de caixa. Essas duas bases não se completam nem se substituem.
 
 As três próximas frentes podem usar branches separadas. A integração deve preservar as rotas e os resultados anteriores.
 
