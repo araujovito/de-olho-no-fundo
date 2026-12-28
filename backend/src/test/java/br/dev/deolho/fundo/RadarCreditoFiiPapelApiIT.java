@@ -7,11 +7,14 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import br.dev.deolho.fundo.InformeCriCvm.Tipo;
 import java.math.BigDecimal;
 import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -153,6 +156,91 @@ class RadarCreditoFiiPapelApiIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fonteCri").value(nullValue()))
                 .andExpect(jsonPath("$.posicoes[0].vinculo").value("SEM_LOTE_CRI"));
+    }
+
+    @Test
+    void cargaCraIndependenteEApiPreservaEscopos(@TempDir Path dir) throws Exception {
+        gravarPosicaoSinteticaCra();
+        var uri = API + "KNCR11/radar-credito?dataReferencia=2026-09-30";
+        mvc.perform(get(uri))
+                .andExpect(jsonPath("$.fonteCra").value(nullValue()))
+                .andExpect(jsonPath("$.posicoes[0].vinculo").value("SEM_LOTE_CRA"));
+        var zip = zipCra();
+        Files.write(dir.resolve("inf_mensal_cra_2026.zip"), zip);
+        var args = new DefaultApplicationArguments("--radar-cra.competencia=2026-09", "--radar-cra.dir=" + dir);
+        new ImportarRadarCra(cri).run(args);
+        new ImportarRadarCra(cri).run(args);
+
+        assertThat(banco.queryForObject("select count(*) from radar_cra_lote", Integer.class))
+                .isEqualTo(1);
+        assertThat(banco.queryForObject("select count(*) from radar_cri_lote", Integer.class))
+                .isZero();
+        mvc.perform(get(uri))
+                .andExpect(jsonPath("$.fonteCri").value(nullValue()))
+                .andExpect(jsonPath("$.fonteCra.arquivoSha256").value(CsvCvm.sha256(zip)))
+                .andExpect(jsonPath("$.fonteCra.arquivosCsv", hasItem("inf_mensal_cra_direitos_creditorios_2026.csv")))
+                .andExpect(jsonPath("$.posicoes[0].vinculo").value("CONFIRMADO_CODIGO_CHAVE"))
+                .andExpect(jsonPath("$.posicoes[0].tipoInforme").value("CRA"))
+                .andExpect(jsonPath("$.posicoes[0].valorFii").value(60))
+                .andExpect(jsonPath("$.posicoes[0].evidencia.lastro.creditos").value(100))
+                .andExpect(jsonPath("$.posicoes[0].evidencia.classe.estado").value("EM_ATRASO_DECLARADO"))
+                .andExpect(jsonPath("$.situacaoFundo").value("NAO_VERIFICADO"));
+    }
+
+    @Test
+    void importaCraOficialVinculaPosicaoSinteticaESemInventarCodigoNoFiiOficial() throws Exception {
+        String c = System.getenv("FUNDO_FIXTURE_CVM_CRA_DIR"), f = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
+        assumeTrue(c != null && f != null, "ZIPs oficiais opcionais");
+        var lote = new InformeCriCvm()
+                .ler(Tipo.CRA, Files.readAllBytes(Path.of(c, "inf_mensal_cra_2026.zip")), MES, COLETA);
+        assertThat(lote.sha256()).isEqualTo("f298d747f265f87db6dcd5f9aaf5e5063ca20fc266d8729ce06dd61b3fe0a96b");
+        assertThat(lote.emissoes()).hasSize(656);
+        assertThat(lote.classes()).hasSize(1194);
+        assertThat(cri.gravar(lote)).isTrue();
+
+        gravarPosicaoSinteticaCra();
+        mvc.perform(get(API + "KNCR11/radar-credito?dataReferencia=2026-09-30"))
+                .andExpect(jsonPath("$.fonteCra.classes").value(1194))
+                .andExpect(jsonPath("$.posicoes[0].tipoInforme").value("CRA"))
+                .andExpect(jsonPath("$.posicoes[0].evidencia.certificado").value("BRAPCSCRA0T1"))
+                .andExpect(jsonPath("$.posicoes[0].evidencia.classe.estado").value("EM_ATRASO_DECLARADO"))
+                .andExpect(jsonPath("$.situacaoFundo").value("NAO_VERIFICADO"));
+
+        byte[] fiiZip = Files.readAllBytes(Path.of(f, "inf_trimestral_fii_2026.zip"));
+        assertThat(CsvCvm.sha256(fiiZip)).isEqualTo("7da4019cd15f285e1ce58b94cabc38ef83fc86e5c612061e64a00e57f09a0cfe");
+        fii.gravarTrimestral(
+                "MXRF11", parser.lerTrimestralFundo(fiiZip, 2026, COLETA, InformesFiiPapel.CLASSES.get("MXRF11")));
+        mvc.perform(get(API + "MXRF11/radar-credito?dataReferencia=2026-09-30"))
+                .andExpect(jsonPath("$.fonteCra.classes").value(1194))
+                .andExpect(jsonPath("$.cobertura.posicoesCriCra").value(98))
+                .andExpect(jsonPath("$.cobertura.posicoesLigadas").value(0));
+    }
+
+    private void gravarPosicaoSinteticaCra() {
+        var data = MES.plusDays(29);
+        var ativos = List.of(new InformeFiiCvm.AtivoFii(
+                1,
+                "CRI/CRA",
+                "Posição sintética " + CRA,
+                CNPJ,
+                CNPJ,
+                "10",
+                "1",
+                null,
+                null,
+                null,
+                null,
+                new BigDecimal("60"),
+                2));
+        fii.gravarTrimestral(
+                "KNCR11",
+                new InformeFiiCvm.LoteTrimestral(
+                        InformesFiiPapel.CLASSES.get("KNCR11"),
+                        List.of(new InformeFiiCvm.TrimestreFii(data, 1, data.plusDays(5), "FII fictício", ativos)),
+                        InformeFiiCvm.fonteTrimestral(2026),
+                        List.of("teste.csv"),
+                        "cd".repeat(32),
+                        COLETA));
     }
 
     @Test

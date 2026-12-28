@@ -1,5 +1,6 @@
 package br.dev.deolho.fundo;
 
+import br.dev.deolho.fundo.InformeCriCvm.Tipo;
 import br.dev.deolho.fundo.carteira.CodigoDoTitulo;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -27,9 +28,10 @@ class RadarCreditoFiiPapel {
     enum Vinculo {
         CONFIRMADO_CODIGO_CHAVE,
         SEM_CODIGO_DIRETO,
-        FORA_ESCOPO_CRA,
         SEM_LOTE_CRI,
         SEM_REGISTRO_CRI,
+        SEM_LOTE_CRA,
+        SEM_REGISTRO_CRA,
         CODIGO_AMBIGUO,
         IDENTIDADE_DIVERGENTE
     }
@@ -60,7 +62,7 @@ class RadarCreditoFiiPapel {
             String arquivoSha256,
             OffsetDateTime coletadoEm) {}
 
-    record FonteCri(
+    record FonteMensal(
             LocalDate competencia,
             String fonteUrl,
             String arquivoSha256,
@@ -105,6 +107,7 @@ class RadarCreditoFiiPapel {
             String serie,
             BigDecimal valorFii,
             Vinculo vinculo,
+            Tipo tipoInforme,
             Evidencia evidencia) {}
 
     record Cobertura(
@@ -119,14 +122,15 @@ class RadarCreditoFiiPapel {
             String cnpjClasse,
             LocalDate dataReferenciaSolicitada,
             FonteFii fonteFii,
-            FonteCri fonteCri,
+            FonteMensal fonteCri,
+            FonteMensal fonteCra,
             EstadoFundo situacaoFundo,
             Cobertura cobertura,
             List<Posicao> posicoes,
             List<String> lacunas,
             String aviso) {}
 
-    static final String AVISO = "A posição do fundo é trimestral; a declaração CRI é do mesmo mês. "
+    static final String AVISO = "A posição do fundo é trimestral; a declaração da securitizadora é do mesmo mês. "
             + "Vínculo documental exige código direto e chave confirmada. Classe e lastro têm escopos distintos. "
             + "Valores do lastro não são exposição, atraso, pagamento ou perda do fundo. Sem sinal não significa ausência de risco.";
 
@@ -141,7 +145,7 @@ class RadarCreditoFiiPapel {
             String serie,
             BigDecimal valor) {}
 
-    record RegistroCri(String codigo, Evidencia evidencia) {}
+    record Registro(String codigo, Evidencia evidencia) {}
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Optional<Radar> consultar(String ticker, LocalDate referencia) {
@@ -183,6 +187,7 @@ class RadarCreditoFiiPapel {
                     referencia,
                     null,
                     null,
+                    null,
                     EstadoFundo.NAO_VERIFICADO,
                     null,
                     List.of(),
@@ -190,26 +195,8 @@ class RadarCreditoFiiPapel {
                     AVISO));
         }
         LocalDate mes = fii.dataReferencia().withDayOfMonth(1);
-        FonteCri cri = banco
-                .query(
-                        """
-                select competencia,fonte_url,arquivo_sha256,coletado_em,emissoes,classes
-                from radar_cri_lote where competencia=?
-                """,
-                        (rs, i) -> new FonteCri(
-                                data(rs, "competencia"),
-                                rs.getString("fonte_url"),
-                                rs.getString("arquivo_sha256"),
-                                hora(rs, "coletado_em"),
-                                rs.getInt("emissoes"),
-                                rs.getInt("classes"),
-                                List.of("geral", "classe", "ativo_passivo", "creditos").stream()
-                                        .map(tipo -> InformeCriCvm.arquivo(tipo, mes.getYear()))
-                                        .toList()),
-                        mes)
-                .stream()
-                .findFirst()
-                .orElse(null);
+        FonteMensal cri = fonteMensal(Tipo.CRI, mes);
+        FonteMensal cra = fonteMensal(Tipo.CRA, mes);
         if (cri == null) lacunas.add("SEM_LOTE_CRI_MES_CORRESPONDENTE");
         var ativos = banco.query(
                 """
@@ -230,27 +217,17 @@ class RadarCreditoFiiPapel {
                 cnpj,
                 fii.dataReferencia(),
                 fii.versao());
-        var codigos = ativos.stream()
-                .filter(a -> codigoDireto(a) != null)
-                .map(RadarCreditoFiiPapel::codigoDireto)
-                .distinct()
+        var registrosCri = registros(Tipo.CRI, mes, cri, ativos);
+        var registrosCra = registros(Tipo.CRA, mes, cra, ativos);
+        var posicoes = ativos.stream()
+                .map(a -> tipoCodigo(codigoDireto(a)) == Tipo.CRA
+                        ? associar(a, Tipo.CRA, cra != null, registrosCra)
+                        : associar(a, Tipo.CRI, cri != null, registrosCri))
                 .toList();
-        var registros = cri == null || codigos.isEmpty()
-                ? Map.<String, List<RegistroCri>>of()
-                : banco
-                        .query(
-                                """
-                select c.codigo_cetip,c.codigo_isin,c.serie,c.classe,c.situacao,c.registro_classe,e.*
-                from radar_cri_classe c join radar_cri_emissao e using(competencia,cnpj_emissora,certificado)
-                where c.competencia=? and c.codigo_cetip=any(?)
-                """,
-                                (rs, i) -> registro(rs),
-                                mes,
-                                codigos.toArray(String[]::new))
-                        .stream()
-                        .collect(Collectors.groupingBy(RegistroCri::codigo));
-        var posicoes =
-                ativos.stream().map(a -> associar(a, cri != null, registros)).toList();
+        if (cra == null
+                && ativos.stream()
+                        .anyMatch(a -> "CRA".equalsIgnoreCase(a.tipo()) || tipoCodigo(codigoDireto(a)) == Tipo.CRA))
+            lacunas.add("SEM_LOTE_CRA_MES_CORRESPONDENTE");
         if (ativos.isEmpty()) lacunas.add("SEM_POSICOES_CRI_CRA_NO_INFORME");
         if (posicoes.stream().anyMatch(p -> p.vinculo() != Vinculo.CONFIRMADO_CODIGO_CHAVE))
             lacunas.add("POSICOES_SEM_VINCULO_CONFIRMADO");
@@ -266,11 +243,62 @@ class RadarCreditoFiiPapel {
                 referencia,
                 fii,
                 cri,
+                cra,
                 EstadoFundo.NAO_VERIFICADO,
                 cobertura(posicoes),
                 posicoes,
                 List.copyOf(lacunas),
                 AVISO));
+    }
+
+    private FonteMensal fonteMensal(Tipo tipo, LocalDate mes) {
+        return banco
+                .query(
+                        """
+                select competencia,fonte_url,arquivo_sha256,coletado_em,emissoes,classes
+                from %s where competencia=?
+                """
+                                .formatted(tipo.tabela("lote")),
+                        (rs, i) -> new FonteMensal(
+                                data(rs, "competencia"),
+                                rs.getString("fonte_url"),
+                                rs.getString("arquivo_sha256"),
+                                hora(rs, "coletado_em"),
+                                rs.getInt("emissoes"),
+                                rs.getInt("classes"),
+                                tipo.arquivosCsv(mes.getYear())),
+                        mes)
+                .stream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    private Map<String, List<Registro>> registros(Tipo tipo, LocalDate mes, FonteMensal fonte, List<Ativo> ativos) {
+        if (fonte == null) return Map.of();
+        var codigos = ativos.stream()
+                .map(RadarCreditoFiiPapel::codigoDireto)
+                .filter(codigo -> tipoCodigo(codigo) == tipo)
+                .distinct()
+                .toArray(String[]::new);
+        if (codigos.length == 0) return Map.of();
+        return banco
+                .query(
+                        """
+                select c.codigo_cetip,c.codigo_isin,c.serie,c.classe,c.situacao,c.registro_classe,e.*
+                from %s c join %s e using(competencia,cnpj_emissora,certificado)
+                where c.competencia=? and c.codigo_cetip=any(?)
+                """
+                                .formatted(tipo.tabela("classe"), tipo.tabela("emissao")),
+                        (rs, i) -> registro(rs),
+                        mes,
+                        codigos)
+                .stream()
+                .collect(Collectors.groupingBy(Registro::codigo));
+    }
+
+    private static Tipo tipoCodigo(String codigo) {
+        if (codigo == null) return null;
+        return codigo.startsWith("CRA") ? Tipo.CRA : Tipo.CRI;
     }
 
     private static String codigoDireto(Ativo a) {
@@ -283,16 +311,18 @@ class RadarCreditoFiiPapel {
                 : null;
     }
 
-    static Posicao associar(Ativo a, boolean lote, Map<String, List<RegistroCri>> registros) {
+    static Posicao associar(Ativo a, Tipo tipo, boolean lote, Map<String, List<Registro>> registros) {
         var codigo = codigoDireto(a);
         Vinculo v;
         Evidencia evidencia = null;
         if (codigo == null) v = Vinculo.SEM_CODIGO_DIRETO;
-        else if (codigo.startsWith("CRA") || a.tipo().equalsIgnoreCase("CRA")) v = Vinculo.FORA_ESCOPO_CRA;
-        else if (!lote) v = Vinculo.SEM_LOTE_CRI;
+        else if (tipoCodigo(codigo) != tipo
+                || (!"CRI/CRA".equalsIgnoreCase(a.tipo()) && !tipo.name().equalsIgnoreCase(a.tipo())))
+            v = Vinculo.IDENTIDADE_DIVERGENTE;
+        else if (!lote) v = tipo == Tipo.CRA ? Vinculo.SEM_LOTE_CRA : Vinculo.SEM_LOTE_CRI;
         else {
             var lista = registros.getOrDefault(codigo, List.of());
-            if (lista.isEmpty()) v = Vinculo.SEM_REGISTRO_CRI;
+            if (lista.isEmpty()) v = tipo == Tipo.CRA ? Vinculo.SEM_REGISTRO_CRA : Vinculo.SEM_REGISTRO_CRI;
             else if (lista.size() != 1) v = Vinculo.CODIGO_AMBIGUO;
             else {
                 var e = lista.getFirst().evidencia();
@@ -317,6 +347,7 @@ class RadarCreditoFiiPapel {
                 a.serie(),
                 a.valor(),
                 v,
+                evidencia == null ? null : tipo,
                 evidencia);
     }
 
@@ -326,7 +357,7 @@ class RadarCreditoFiiPapel {
         return n.signum() > 0 && n.equals(new BigInteger(b));
     }
 
-    private static RegistroCri registro(ResultSet rs) throws SQLException {
+    private static Registro registro(ResultSet rs) throws SQLException {
         var situacao = rs.getString("situacao");
         var classe = new Classe(
                 estadoClasse(situacao),
@@ -352,7 +383,7 @@ class RadarCreditoFiiPapel {
                 nao,
                 rs.getObject("registro_ativo_passivo", Integer.class),
                 rs.getObject("registro_creditos", Integer.class));
-        return new RegistroCri(
+        return new Registro(
                 rs.getString("codigo_cetip"),
                 new Evidencia(
                         rs.getString("cnpj_emissora"),
