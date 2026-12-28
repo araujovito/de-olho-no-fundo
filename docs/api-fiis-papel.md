@@ -81,3 +81,7 @@ verificam isolamento entre classes, versões, lacunas, procedência e inexistên
 usa os dois ZIPs oficiais de 2026 quando `FUNDO_FIXTURE_CVM_PAPEL_DIR` aponta para a pasta local dos arquivos
 (não entra no Git). Em CI usa Testcontainers; sem Docker permite expressamente um PostgreSQL descartável
 local em `127.0.0.1`, banco exclusivo `carteira_api_teste`, usando `FUNDO_PG_TEST_API_URL`.
+
+## Carteira por competência
+
+A [API v1 da carteira histórica](api-carteira-historica-fiis-papel.md) lista competências e versões importadas e apresenta posições paginadas, totais por tipo e cobertura de código do informe de uma data exata.

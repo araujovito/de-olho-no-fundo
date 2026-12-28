@@ -1,0 +1,51 @@
+package br.dev.deolho.fundo;
+
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/v1/fundos/papel/{ticker}/carteira")
+class HistoricoCarteiraFiiPapelController {
+    private final HistoricoCarteiraFiiPapel historico;
+
+    HistoricoCarteiraFiiPapelController(HistoricoCarteiraFiiPapel historico) {
+        this.historico = historico;
+    }
+
+    @GetMapping("/competencias")
+    HistoricoCarteiraFiiPapel.Competencias competencias(
+            @PathVariable String ticker,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "50") int tamanho) {
+        return historico
+                .competencias(ticker, pagina(pagina, tamanho))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "FII fora do catálogo"));
+    }
+
+    @GetMapping
+    HistoricoCarteiraFiiPapel.Carteira carteira(
+            @PathVariable String ticker,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataReferencia,
+            @RequestParam(required = false) Integer versao,
+            @RequestParam(required = false) String tipo,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "50") int tamanho) {
+        if (versao != null && versao < 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A versão deve ser positiva");
+        if (tipo != null && tipo.isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O tipo informado deve conter texto");
+        return historico
+                .consultar(ticker, dataReferencia, versao, tipo, pagina(pagina, tamanho))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "FII fora do catálogo"));
+    }
+
+    private static HistoricoCarteiraFiiPapel.Pagina pagina(int pagina, int tamanho) {
+        if (pagina < 0 || tamanho < 1 || tamanho > 200)
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Use página não negativa e tamanho entre 1 e 200");
+        return new HistoricoCarteiraFiiPapel.Pagina(pagina, tamanho);
+    }
+}
