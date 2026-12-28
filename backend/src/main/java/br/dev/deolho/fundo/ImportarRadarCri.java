@@ -80,7 +80,8 @@ class ImportarRadarCri implements ApplicationRunner {
                     .connectTimeout(Duration.ofSeconds(12))
                     .followRedirects(HttpClient.Redirect.NEVER)
                     .build();
-            zip = ImportarFiisPapel.baixar(http, fonte, Duration.ofSeconds(90), InformeCriCvm.LIMITE_ZIP);
+            zip = ImportarFiisPapel.baixarComRetentativas(
+                    http, fonte, Duration.ofSeconds(90), InformeCriCvm.LIMITE_ZIP, Duration.ofSeconds(2));
             coleta = Instant.now();
         }
         var lote = new InformeCriCvm().ler(tipo, zip, p.competencia(), coleta);

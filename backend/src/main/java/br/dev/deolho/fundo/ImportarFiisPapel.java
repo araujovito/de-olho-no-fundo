@@ -14,6 +14,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -343,7 +346,9 @@ class ImportarFiisPapel implements ApplicationRunner {
                 }
             }
             Thread.sleep(PAUSA);
-            return new Arquivo(baixar(http, oficial, TEMPO_MAXIMO, InformeFiiCvm.LIMITE_ZIP), Instant.now());
+            return new Arquivo(
+                    baixarComRetentativas(http, oficial, TEMPO_MAXIMO, InformeFiiCvm.LIMITE_ZIP, Duration.ofSeconds(2)),
+                    Instant.now());
         }
     }
 
@@ -351,6 +356,64 @@ class ImportarFiisPapel implements ApplicationRunner {
         byte[] bytes = in.readNBytes(limite + 1);
         if (bytes.length > limite) throw new IOException("ZIP acima do limite");
         return bytes;
+    }
+
+    static byte[] baixarComRetentativas(HttpClient http, URI url, Duration timeout, int limite, Duration esperaInicial)
+            throws IOException, InterruptedException {
+        Duration espera = esperaInicial;
+        for (int tentativa = 1; ; tentativa++) {
+            try {
+                return baixar(http, url, timeout, limite);
+            } catch (IOException e) {
+                if (tentativa == 3
+                        || e instanceof LimiteDownload
+                        || e instanceof javax.net.ssl.SSLHandshakeException
+                        || e instanceof RespostaHttp status && !status.transitoria()) throw e;
+                var atraso = espera;
+                if (e instanceof RespostaHttp status && status.aguardar.compareTo(atraso) > 0) atraso = status.aguardar;
+                if (atraso.compareTo(Duration.ofSeconds(30)) > 0) throw e;
+                log.warn("CVM: tentativa {} de 3 falhou em {}; repetindo após {}", tentativa, url, atraso);
+                Thread.sleep(atraso);
+                espera = espera.multipliedBy(2);
+            }
+        }
+    }
+
+    private static final class LimiteDownload extends IOException {
+        LimiteDownload() {
+            super("ZIP acima do limite");
+        }
+    }
+
+    private static final class RespostaHttp extends IOException {
+        private final int codigo;
+        private final Duration aguardar;
+
+        RespostaHttp(int codigo, URI url, String retryAfter) {
+            super("CVM HTTP " + codigo + " em " + url);
+            this.codigo = codigo;
+            this.aguardar = intervaloServidor(retryAfter);
+        }
+
+        boolean transitoria() {
+            return codigo == 408 || codigo == 429 || codigo == 500 || codigo == 502 || codigo == 503 || codigo == 504;
+        }
+
+        private static Duration intervaloServidor(String cabecalho) {
+            if (cabecalho == null) return Duration.ZERO;
+            try {
+                return Duration.ofSeconds(Math.max(0, Long.parseLong(cabecalho.strip())));
+            } catch (NumberFormatException e) {
+                try {
+                    var absoluto = ZonedDateTime.parse(cabecalho, DateTimeFormatter.RFC_1123_DATE_TIME)
+                            .toInstant();
+                    var intervalo = Duration.between(Instant.now(), absoluto);
+                    return intervalo.isNegative() ? Duration.ZERO : intervalo;
+                } catch (DateTimeParseException invalido) {
+                    return Duration.ZERO;
+                }
+            }
+        }
     }
 
     /** O futuro termina com o corpo completo, não só o cabeçalho. O limite vale inclusive para respostas sem tamanho. */
@@ -364,7 +427,11 @@ class ImportarFiisPapel implements ApplicationRunner {
         var futuro = http.sendAsync(req, info -> new CorpoLimitado(limite));
         try {
             var resp = futuro.get(tempoMaximo.toMillis(), TimeUnit.MILLISECONDS);
-            if (resp.statusCode() != 200) throw new IOException("CVM HTTP " + resp.statusCode() + " em " + url);
+            if (resp.statusCode() != 200)
+                throw new RespostaHttp(
+                        resp.statusCode(),
+                        url,
+                        resp.headers().firstValue("Retry-After").orElse(null));
             return resp.body();
         } catch (TimeoutException e) {
             futuro.cancel(true);
@@ -406,7 +473,7 @@ class ImportarFiisPapel implements ApplicationRunner {
             for (var bloco : blocos) {
                 if (bloco.remaining() > limite - recebidos) {
                     assinatura.cancel();
-                    onError(new IOException("ZIP acima do limite"));
+                    onError(new LimiteDownload());
                     return;
                 }
                 recebidos += bloco.remaining();

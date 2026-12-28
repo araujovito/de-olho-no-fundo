@@ -222,3 +222,11 @@ O teste valida a inclusão de novembro do HCTR11, a preservação integral dos
 registros já gravados e o reprocessamento de setembro do PCIP11. O teste
 de retificação usa um fixture sintético com versões 1 e 2 para comprovar
 a coexistência das versões e a preservação das posições da versão 1.
+
+Downloads CVM de FII, CRI e CRA repetem falhas transitórias de rede e
+respostas HTTP 408, 429, 500, 502, 503 ou 504 por até três tentativas.
+As esperas crescem de 2 para 4 segundos. Se o servidor pedir uma espera
+maior pelo cabeçalho `Retry-After`, o comando a respeita até 30 segundos.
+Acima do limite, a execução registra a falha sem insistir. Erros definitivos
+como HTTP 404 e corpos que excedem o limite encerram o download. A opção
+local continua usando apenas os arquivos selecionados.

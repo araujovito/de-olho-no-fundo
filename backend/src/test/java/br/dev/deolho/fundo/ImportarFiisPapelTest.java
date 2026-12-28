@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -215,6 +216,59 @@ class ImportarFiisPapelTest {
             assertThatThrownBy(() -> ImportarFiisPapel.baixar(cliente, base.resolve("/erro"), Duration.ofSeconds(5), 8))
                     .isInstanceOf(IOException.class)
                     .hasMessageContaining("503");
+        } finally {
+            servidor.stop(0);
+        }
+    }
+
+    @Test
+    void retentaFalhaTransitoriaERespeitaErrosDefinitivosELimite() throws Exception {
+        var servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var transitorio = new AtomicInteger();
+        var ausente = new AtomicInteger();
+        var grande = new AtomicInteger();
+        servidor.createContext("/transitorio", e -> {
+            try (e) {
+                int tentativa = transitorio.incrementAndGet();
+                if (tentativa < 3) {
+                    e.getResponseHeaders().add("Retry-After", "0");
+                    e.sendResponseHeaders(tentativa == 1 ? 429 : 503, -1);
+                } else {
+                    e.sendResponseHeaders(200, 1);
+                    e.getResponseBody().write(1);
+                }
+            }
+        });
+        servidor.createContext("/ausente", e -> {
+            try (e) {
+                ausente.incrementAndGet();
+                e.sendResponseHeaders(404, -1);
+            }
+        });
+        servidor.createContext("/grande", e -> {
+            try (e) {
+                grande.incrementAndGet();
+                e.sendResponseHeaders(200, 0);
+                e.getResponseBody().write(new byte[2]);
+            }
+        });
+        servidor.start();
+        try (var cliente = HttpClient.newHttpClient()) {
+            URI base = URI.create("http://127.0.0.1:" + servidor.getAddress().getPort());
+            assertThat(ImportarFiisPapel.baixarComRetentativas(
+                            cliente, base.resolve("/transitorio"), Duration.ofSeconds(5), 1, Duration.ZERO))
+                    .containsExactly((byte) 1);
+            assertThat(transitorio.get()).isEqualTo(3);
+            assertThatThrownBy(() -> ImportarFiisPapel.baixarComRetentativas(
+                            cliente, base.resolve("/ausente"), Duration.ofSeconds(5), 1, Duration.ZERO))
+                    .isInstanceOf(IOException.class)
+                    .hasMessageContaining("404");
+            assertThat(ausente.get()).isEqualTo(1);
+            assertThatThrownBy(() -> ImportarFiisPapel.baixarComRetentativas(
+                            cliente, base.resolve("/grande"), Duration.ofSeconds(5), 1, Duration.ZERO))
+                    .isInstanceOf(IOException.class)
+                    .hasMessageContaining("limite");
+            assertThat(grande.get()).isEqualTo(1);
         } finally {
             servidor.stop(0);
         }
