@@ -13,7 +13,7 @@
 .papel .comparar-tabela thead th.numero{font-size:var(--tam-15)}
 /* alvos de toque e respiros */
 .papel #outros a{display:inline-block;min-height:24px;line-height:24px}
-.papel #carteira .tools .botao{white-space:nowrap}
+@media(min-width:380px){.papel #carteira .tools .botao{white-space:nowrap}}
 .papel .contagem-carteira{margin-bottom:var(--esp-3)}
 .papel .peca-tranches{margin-top:var(--esp-3);margin-bottom:var(--esp-5)}
 @media(max-width:760px){
