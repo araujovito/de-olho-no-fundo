@@ -19,10 +19,11 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Service;
 
-/** Conciliação ainda em teste, apenas KNCR11: nunca mistura competências ou usa a carteira de outro fundo. */
+/** Conciliação ainda em teste, KNCR11 e KNSC11: nunca mistura competências ou usa a carteira de outro fundo. */
 @Service
 class ConciliarFiiPapel {
     private static final String CNPJ_KNCR = "16706958000132";
+    private static final String CNPJ_KNSC = "35864448000138";
     private static final Set<String> TIPOS = Set.of("CRI/CRA", "CRI", "CRA");
     private final ExtratorRelatorioGerencial extrator;
 
@@ -62,15 +63,30 @@ class ConciliarFiiPapel {
             Optional<BigDecimal> fracaoInformeLigada) {}
 
     Resultado conciliarKncr(InformeFiiCvm.LoteTrimestral lote, FonteRelatorio fonte, byte[] pdf) {
-        if (!CNPJ_KNCR.equals(lote.cnpjClasse()))
-            throw new IllegalArgumentException("A conciliação KNCR11 exige informe da classe KNCR11");
+        return conciliar(lote, fonte, pdf, CNPJ_KNCR, "KNCR11", "16.706.958/0001-32", PerfilTabela.KINEA_CRI);
+    }
+
+    Resultado conciliarKnsc(InformeFiiCvm.LoteTrimestral lote, FonteRelatorio fonte, byte[] pdf) {
+        return conciliar(lote, fonte, pdf, CNPJ_KNSC, "KNSC11", "35.864.448/0001-38", PerfilTabela.KINEA_CRI);
+    }
+
+    private Resultado conciliar(
+            InformeFiiCvm.LoteTrimestral lote,
+            FonteRelatorio fonte,
+            byte[] pdf,
+            String cnpj,
+            String ticker,
+            String cnpjFormatado,
+            PerfilTabela perfil) {
+        if (!cnpj.equals(lote.cnpjClasse()))
+            throw new IllegalArgumentException("A conciliação " + ticker + " exige informe da classe " + ticker);
         var data = fonte.dataReferencia();
         var t = lote.trimestres().stream()
                 .filter(x -> x.dataReferencia().equals(data))
                 .max(Comparator.comparingInt(InformeFiiCvm.TrimestreFii::versao))
                 .orElseThrow(() -> new IllegalArgumentException("Sem informe trimestral na data exata do relatório"));
-        conferirCapa(pdf, fonte);
-        var r = extrator.extrair(pdf, fonte.url(), PerfilTabela.KINEA_CRI);
+        conferirCapa(pdf, fonte, ticker, cnpjFormatado);
+        var r = extrator.extrair(pdf, fonte.url(), perfil);
         var verificacoes = r.verificar(Optional.empty());
         Verificacao.exigir(fonte.url(), verificacoes);
         var linhas = new ArrayList<LinhaRelatorio>();
@@ -156,7 +172,7 @@ class ConciliarFiiPapel {
                 fracao);
     }
 
-    private static void conferirCapa(byte[] pdf, FonteRelatorio fonte) {
+    private static void conferirCapa(byte[] pdf, FonteRelatorio fonte, String ticker, String cnpjFormatado) {
         if (pdf == null || pdf.length > 30 * 1024 * 1024)
             throw new DocumentoRecusado(fonte.url(), "PDF ausente ou grande demais");
         try (var doc = Loader.loadPDF(pdf)) {
@@ -166,10 +182,10 @@ class ConciliarFiiPapel {
             leitor.setEndPage(1);
             var texto = leitor.getText(doc).replaceAll("\\s+", " ");
             var data = fonte.dataReferencia().format(DateTimeFormatter.ofPattern("dd/MM/yy"));
-            if (!texto.contains("KNCR11")
-                    || !texto.contains("16.706.958/0001-32")
+            if (!texto.contains(ticker)
+                    || !texto.contains(cnpjFormatado)
                     || !texto.contains("COTA PATRIMONIAL EM " + data))
-                throw new DocumentoRecusado(fonte.url(), "Capa não confirma KNCR11, CNPJ e data do informe");
+                throw new DocumentoRecusado(fonte.url(), "Capa não confirma " + ticker + ", CNPJ e data do informe");
         } catch (IOException e) {
             throw new DocumentoRecusado(fonte.url(), "PDF de relatório ilegível", e);
         }
