@@ -109,3 +109,16 @@ sujeitos à retenção. Em novembro, o quadro de operações previstas de
 dezembro ([carta, p. 12](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1407698#page=12))
 não é uma base tributável: valores previstos não são rendimentos, e CPR
 em garantia não identifica o título. Impacto não apurado não significa zero.
+
+### Cocari, conferência de 23/12/2026
+
+No [portal da Opea, 23ª emissão, 5ª série](https://app.opea.com.br/pt/emissoes/CRA021005L2)
+(CRA021005L2, ISIN BRRBRACRA181), a seção Pagamentos ainda apresentava o evento de
+17/12 com o estado “Iniciado”: juros R$ 2,40184926 e amortização R$ 317,84682463,
+total R$ 320,24867389 por título. PU de 17/12: zero. O registro é uma leitura
+datada do portal, não um comprovante de liquidação, inadimplemento do lastro ou
+entrada em caixa. As demonstrações de junho identificam a série; a posição
+de dezembro do RURA11 não está confirmada. Não multiplicamos o valor do evento
+por quantidade histórica ou saldo de novembro. A série 2 não é o título
+monitorado. A atualização está na agenda e no Radar; não integra a medição
+de antecedência do histórico de desfechos.

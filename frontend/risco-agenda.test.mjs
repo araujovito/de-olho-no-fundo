@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { agenda90, eventosPiloto, hojeEmBrasilia } from './app/risco-agenda.mjs';
+import { agenda90, eventosPiloto, hojeEmBrasilia, COCARI_EVENTO } from './app/risco-agenda.mjs';
 
 test('janela de 90 dias usa Brasília, inclui o último dia e separa pendências sem data', () => {
   const referencia = hojeEmBrasilia(new Date('2026-12-07T01:00:00Z'));
@@ -67,4 +67,13 @@ test('Cocari: só a 5ª série entra na agenda e passar a data não confirma liq
   assert.deepEqual(agenda90(itens, '2026-12-17').naJanela, [evento]);
   assert.deepEqual(agenda90(itens, '2026-12-18').datasPassadas, [evento]);
   assert.deepEqual(agenda90(itens, '2026-12-18').naJanela, []);
+});
+
+test('Cocari: registro do portal tem série, unidade, data de consulta e estado distintos do caixa', () => {
+  const e = eventosPiloto.find(x => x.codigo === COCARI_EVENTO.codigo);
+  assert.deepEqual([COCARI_EVENTO.emissao, COCARI_EVENTO.serie, COCARI_EVENTO.isin], [23, 5, 'BRRBRACRA181']);
+  assert.deepEqual([COCARI_EVENTO.data, COCARI_EVENTO.conferidoEm, COCARI_EVENTO.status], ['2026-12-17', '2026-12-23', 'Iniciado']);
+  assert.match(e.contexto, /R\$ 2,40184926.*R\$ 317,84682463.*por título.*R\$ 320,24867389/);
+  assert.match(e.contexto, /PU.*zerado.*Nem o estado nem o PU comprovam liquidação, atraso do devedor ou crédito ao RURA11/);
+  assert.ok(e.fontes.some(f => f.url === COCARI_EVENTO.fonte && f.titulo.includes('23/12/2026')));
 });

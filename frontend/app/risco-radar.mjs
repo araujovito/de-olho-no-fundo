@@ -1,8 +1,8 @@
 import { DESFECHO_LOT } from './risco-lot.mjs';
 import { DACALDA_CARTA_NOVEMBRO } from './rura-cartas.mjs';
-import { eventosPiloto } from './risco-agenda.mjs';
+import { eventosPiloto, COCARI_EVENTO, cocariObservacao } from './risco-agenda.mjs';
 
-export const CORTE_RADAR = DESFECHO_LOT.dataRegistro;
+export const CORTE_RADAR = COCARI_EVENTO.conferidoEm;
 const fonteLot = { titulo: 'Ata da Opea de 09/12, pp. 1–2', url: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1406158#page=2' };
 const agrivale = eventosPiloto.find(e => e.id === 'agrivale-cra02200bkp-amortizacao-prevista');
 const encerramentoDacalda = DACALDA_CARTA_NOVEMBRO;
@@ -32,6 +32,13 @@ export const radarCredito = Object.freeze([
       { titulo: 'Carta de novembro, p. 4', url: encerramentoDacalda.fonte },
       { titulo: 'Demonstrações de junho, p. 23', url: 'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=23' },
     ],
+  }, {
+    id: 'cocari', nome: 'Cocari', codigo: COCARI_EVENTO.codigo,
+    estado: 'evento-iniciado', rotulo: 'Evento iniciado; liquidação não confirmada',
+    evento: cocariObservacao,
+    limite: 'A quinta série (23ª emissão, ISIN BRRBRACRA181) está identificada nas demonstrações de junho. A carta de novembro não informa a série; a posição de dezembro e o recebimento pelo fundo permanecem sem confirmação.',
+    prazos: [],
+    fontes: [{ titulo: 'Opea: 5ª série, Pagamentos, consulta de 23/12/2026', url: COCARI_EVENTO.fonte }],
   },
 ]);
 

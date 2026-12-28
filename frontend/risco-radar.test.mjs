@@ -8,6 +8,7 @@ test('radar distingue o repasse do Lot, a amortização da Agrivale e o recebime
     ['CRA023006BT', 'repasse-nao-realizado'],
     ['CRA02200BKP', 'previsto'],
     ['CRA02200AYH', 'recebimento-confirmado'],
+    ['CRA021005L2', 'evento-iniciado'],
   ]);
   assert.equal(casos[0].prazos.length, 0);
   assert.match(casos[0].fontes[0].url, /id=1414580#page=1$/);
@@ -26,4 +27,14 @@ test('data passada só muda a leitura do prazo; não muda o estado nem altera a 
   assert.ok(depois[1].prazos.every(p => p.passou));
   assert.deepEqual(depois.map(c => c.estado), radarCredito.map(c => c.estado));
   assert.ok(radarCredito.every(c => c.prazos.every(p => !Object.hasOwn(p, 'passou'))));
+});
+
+test('radar da Cocari mantém o evento iniciado sem concluir recebimento nem novo atraso', () => {
+  const c = comPrazosNoRadar('2027-01-10').find(x => x.id === 'cocari');
+  assert.equal(c.estado, 'evento-iniciado');
+  assert.match(c.rotulo, /liquidação não confirmada/);
+  assert.match(c.evento, /23\/12\/2026.*17\/12.*Iniciado/);
+  assert.match(c.limite, /posição de dezembro e o recebimento pelo fundo permanecem sem confirmação/);
+  assert.equal(c.prazos.length, 0);
+  assert.equal(c.fontes[0].url, 'https://app.opea.com.br/pt/emissoes/CRA021005L2');
 });
