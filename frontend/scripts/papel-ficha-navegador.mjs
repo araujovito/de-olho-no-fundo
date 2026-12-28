@@ -40,7 +40,15 @@ try {
     assert.equal((await p.$$('h1')).length, 1, 'um único h1');
     assert.match(await texto('h1'), /KNCR11/);
     assert.equal(await p.title().then(t => t.startsWith('KNCR11: dados e carteira')), true);
-    assert.deepEqual(await cadernos(), ['patrimonio', 'composicao', 'concentracao', 'principais', 'vencimentos', 'historico', 'carteira']);
+    assert.deepEqual(await cadernos(), ['patrimonio', 'composicao', 'concentracao', 'principais', 'vencimentos',
+      'credito', 'conciliacao', 'dividendos', 'historico', 'carteira']);
+    // as três peças de acompanhamento: a amostra traz radar e conciliação revisada para este fundo; dividendo não tem
+    // endpoint e só pode dizer que não há acompanhamento
+    assert.match(await texto('#credito'), /Não verificado/i);
+    assert.match(await texto('#credito'), /não conclui nada sobre o fundo/);
+    assert.match(await texto('#conciliacao'), /Resumo revisado das fontes coletadas/);
+    assert.match(await texto('#dividendos'), /Sem acompanhamento.*nada foi estimado/s);
+    assert.equal(await existe('#dividendos svg'), false, 'sem dado, a peça de dividendo não desenha gráfico');
     assert.match(await texto('.boletim-cab'), /16\.706\.958\/0001-32/);
     assert.match(await texto('.boletim-cab'), /não demonstram pagamento nem risco de calote/);
     assert.match(await texto('.boletim-cab'), /Emissor não é necessariamente o devedor/);
@@ -67,11 +75,11 @@ try {
     assert.match(await texto('#historico'), /A série mês a mês ainda não é servida/);
     assert.match(await texto('#historico'), /11\/2026 · v1.*30\/09\/2026 · v1.*ainda não servida/s);
     assert.equal(await existe('#historico figure'), false, 'não se desenha gráfico com um ponto');
-    for (const ancora of ['credito', 'dividendos', 'conciliacao']) assert.equal(await existe('#' + ancora), false);
     assert.match(await texto('#carteira'), /30\/09\/2026/);
     assert.equal(await p.$$eval('#carteira table tbody tr', l => l.length), 12);
     assert.deepEqual(await p.$$eval('nav.nesta-pagina a', l => [...new Set(l.map(a => a.getAttribute('href')))]),
-      ['#patrimonio', '#composicao', '#concentracao', '#principais', '#vencimentos', '#historico', '#carteira']);
+      ['#patrimonio', '#composicao', '#concentracao', '#principais', '#vencimentos', '#credito', '#conciliacao', '#dividendos',
+        '#historico', '#carteira']);
     await semRolagem('KNCR11');
     if (width < 500) assert.equal(await p.$eval('#carteira .table-wrap', e => e.scrollWidth > e.clientWidth && getComputedStyle(e).overflowX === 'auto'), true,
       'no celular é a região da tabela que rola');
@@ -113,7 +121,10 @@ try {
 
     // ---- KNSC11: sem informe trimestral; um aviso só, e nada de seção vazia
     assert.equal(await ir('/fundos-papel/KNSC11'), 200);
-    assert.deepEqual(await cadernos(), ['patrimonio', 'historico', 'carteira']);
+    assert.deepEqual(await cadernos(), ['patrimonio', 'credito', 'conciliacao', 'dividendos', 'historico', 'carteira']);
+    assert.match(await texto('#credito'), /Sem informe trimestral importado.*nada foi estimado/s);
+    assert.match(await texto('#conciliacao'), /aguardando revisão explícita/);
+    assert.equal(await existe('#credito svg, #conciliacao svg'), false, 'estado sem dado não desenha barra');
     assert.match(await texto('#carteira'), /Sem informe trimestral importado.*Não é possível afirmar que a carteira esteja vazia/s);
     assert.equal(await p.$$eval('.papel .aviso', l => l.length), 1, 'um aviso, não cinco');
     assert.equal(await existe('.papel figure'), false);
@@ -139,6 +150,18 @@ try {
     assert.match(await texto('h1'), /KNCR11/);
     assert.equal(await p.$$eval('#carteira table tbody tr', l => l.length), 12);
     for (const t of INEXISTENTES) assert.equal(await ir('/fundos-papel/' + t), 404, t + ' não tem ficha');
+
+    // ---- identidade: só o fundo cuja resposta traz o campo ganha o caderno e a entrada no índice
+    const comIdentidade = TODOS.filter(t => amostraFiisPapel('/api/fundos/papel/' + t)?.identidade);
+    assert.ok(comIdentidade.length > 0 && comIdentidade.length < TODOS.length, 'a amostra precisa dos dois casos');
+    for (const t of TODOS) {
+      assert.equal(await ir('/fundos-papel/' + t), 200, t);
+      assert.equal(await existe('#identidade'), comIdentidade.includes(t), t + ': caderno de identidade');
+    }
+    assert.equal(await ir('/fundos-papel/' + comIdentidade[0]), 200);
+    assert.match(await texto('#identidade'), /não verificação permanente/);
+    assert.match(await texto('#identidade'), /Antes negociado como [A-Z]{4}\d{2}/);
+    assert.match(await texto('#patrimonio'), /Cotas emitidas[\s.]*22\.084\.202,904/);
 
     // ---- todas as fichas que a amostra serve, quantas forem
     for (const t of TODOS) {
