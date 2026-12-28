@@ -1,1 +1,58 @@
-/* FIIs de papel: estilos de catalogo (base comum em papel.css). */
+/* FIIs de papel: catálogo (/fundos-papel). Caderno de cotações: um verbete por fundo, separado por fio; duas colunas
+   com fio no meio quando a tela comporta. Sem cartão, sombra ou canto redondo. Base comum em papel.css. */
+.papel .catalogo-abertura{max-width:60em;margin:var(--esp-3) 0 0}
+/* Layout Z: a regra de medida de leitura do Z (main p) estreitava o expediente, e a fonte do Z deixava o pontilhado
+   passar por baixo do rótulo. Correções da base comum, válidas para as três telas: pedir promoção para papel.css. */
+.papel.catalogo .expediente{max-width:none}
+.papel.catalogo .pontilhada dt>span{display:inline-block}
+/* O número da seção é enfeite do CSS: com o texto alternativo vazio o leitor de tela lê só o título (teclado.mjs).
+   Também é correção da base comum (papel.css). */
+.papel.catalogo .caderno h2::before{content:counter(caderno,decimal-leading-zero) / ""}
+
+/* Recorte: busca, filtro e classificação numa régua só; no celular, um campo por linha. */
+.papel .recorte>div{flex:1 1 13rem}
+.papel .recorte .campo-busca{flex:2 1 16rem}
+.papel .recorte input,.papel .recorte select{width:100%;min-height:40px}
+.papel .recorte .botao{min-height:40px}
+.papel .recorte .dica{margin:0;font-size:var(--tam-12);color:var(--cor-texto-2)}
+.papel .recorte .limpar{align-self:flex-end;display:inline-flex;align-items:center;min-height:40px;font-size:var(--tam-13)}
+
+/* Verbetes */
+.papel .verbetes{list-style:none;margin:var(--esp-4) 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--papel-fio)}
+.papel .verbete{min-width:0;padding:var(--esp-3) 0 var(--esp-4);border-bottom:1px solid var(--papel-fio)}
+.papel .verbete-cab{display:flex;align-items:center;justify-content:space-between;gap:var(--esp-3)}
+.papel .verbete h3{margin:0;font-family:var(--fonte-mono);font-weight:400;font-size:var(--tam-28);line-height:1.2}
+.papel .verbete h3 a{display:inline-block;color:var(--cor-texto);text-decoration-thickness:1px;text-underline-offset:.18em}
+.papel .verbete h3 a:hover{color:var(--cor-marca);text-decoration-thickness:2px}
+.papel .marcar{display:inline-flex;align-items:center;gap:var(--esp-2);min-height:44px;padding-left:var(--esp-2);cursor:pointer;
+  font-family:var(--fonte-mono);font-size:var(--tam-12);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
+.papel .marcar input{width:20px;height:20px;min-height:0;margin:0;padding:0;border-radius:0;accent-color:var(--cor-marca)}
+.papel .marcar input:disabled+span{color:var(--cor-texto-2);text-decoration:line-through}
+.papel .verbete-nome{margin:var(--esp-1) 0 0;font-family:var(--papel-serifa);font-size:var(--tam-17);line-height:1.3;overflow-wrap:anywhere}
+.papel .verbete-cnpj{margin:2px 0 0;font-size:var(--tam-12);color:var(--cor-texto-2)}
+.papel .verbete-grupo{margin-top:var(--esp-3)}
+.papel .verbete-data{margin:0 0 var(--esp-1)}
+.papel .verbete-sem{margin:var(--esp-3) 0 0}
+
+/* Seleção para o comparador: uma linha de rodapé da lista, texto à esquerda e o botão à direita. */
+.papel .comparar-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--esp-2) var(--esp-4);padding:var(--esp-3) 0}
+.papel .comparar-estado{margin:0;font-family:var(--fonte-mono);font-size:var(--tam-12);letter-spacing:.04em;text-transform:uppercase}
+.papel .comparar-barra .botao{min-height:44px}
+.papel .comparar-barra .botao:disabled{background:var(--cor-superficie);color:var(--cor-texto-2);border:1px dashed var(--cor-borda-controle);cursor:not-allowed}
+
+/* Figura do patrimônio: tickers e valores em monoespaçada, como no caderno. */
+.papel .gf text.gf-mono{font-family:var(--fonte-mono)}
+.papel.catalogo .gf{max-width:760px}
+
+@media(min-width:900px){
+  .papel .verbetes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .papel .verbete:nth-child(odd){padding-right:var(--esp-5);border-right:1px solid var(--papel-fio)}
+  .papel .verbete:nth-child(even){padding-left:var(--esp-5)}
+}
+@media(max-width:760px){
+  /* no celular o site.css põe .tools em grade de duas colunas; aqui é um campo por linha */
+  .papel .recorte{grid-template-columns:minmax(0,1fr)}
+  .papel .recorte input,.papel .recorte select,.papel .recorte .botao,.papel .recorte .limpar{min-height:44px}
+  .papel .comparar-barra .botao{width:100%}
+}
+@media print{.papel .marcar,.papel .comparar-barra{display:none}}
