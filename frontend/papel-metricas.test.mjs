@@ -125,7 +125,7 @@ test('as amostras de teste cobrem os estados que a tela precisa mostrar', () => 
   assert.equal(m.KNSC11.trimestral, null);                     // sem carteira importada
   assert.equal(m.MXRF11.trimestral.fracaoCreditoSemCodigo, 1); // CRI/CRA sem código
   assert.equal(m.KNCR11.trimestral.fracaoCreditoSemCodigo, 0);
-  assert.equal(m.FICT11.mensal.valorPatrimonialCota, null);    // campo não divulgado
+  assert.equal(m.FICT11.mensal.valorAtivo, null);              // campo não divulgado (o único que o banco aceita nulo)
   assert.equal(m.FICT11.trimestral.dezMaiores, null);          // carteira menor que a faixa
   assert.ok(m.KNCR11.trimestral.dezMaiores > 0.9);
   assert.equal(competenciasDoGrupo(fichas).mensal.iguais, false); // competências diferentes

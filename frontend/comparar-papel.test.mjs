@@ -45,7 +45,7 @@ test('célula: valor formatado em pt-BR', () => {
 
 test('célula: "não divulgado", "não se aplica" (com motivo), "sem informe" e "indisponível" são estados diferentes', () => {
   const [, mxrf, knsc, fict] = QUATRO;
-  assert.deepEqual(cel(GRUPOS.mensal, 'valorPatrimonialCota', fict), { estado: 'nao-divulgado', texto: 'não divulgado', motivo: null });
+  assert.deepEqual(cel(GRUPOS.mensal, 'valorAtivo', fict), { estado: 'nao-divulgado', texto: 'não divulgado', motivo: null });
   assert.deepEqual(cel(GRUPOS.trimestral, 'dezMaiores', mxrf),
     { estado: 'nao-se-aplica', texto: 'não se aplica', motivo: 'a carteira tem 8 posições' });
   assert.equal(cel(GRUPOS.trimestral, 'cincoMaiores', fict).estado, 'nao-se-aplica');
@@ -115,8 +115,8 @@ test('barras: valor só onde há número; fundo de outra data marcado; sem dado 
   const pl = barrasDaMetrica(GRUPOS.mensal, 'patrimonioLiquido', QUATRO, a);
   assert.deepEqual(pl.map(b => b.valor), [1685e6, 722e6, 512e6, 390e6]);
   assert.deepEqual(pl.map(b => b.outra), [false, false, false, true]);
-  const cota = barrasDaMetrica(GRUPOS.mensal, 'valorPatrimonialCota', QUATRO, a);
-  assert.deepEqual([cota[3].valor, cota[3].texto], [null, 'não divulgado']);
+  const ativo = barrasDaMetrica(GRUPOS.mensal, 'valorAtivo', QUATRO, a);
+  assert.deepEqual([ativo[3].valor, ativo[3].texto], [null, 'não divulgado']);
 });
 
 test('concentração: três faixas por fundo; faixa maior que a carteira não se aplica; sem informe não tem faixa', () => {
@@ -166,8 +166,9 @@ function graficos(fundos) {
   return {
     barras: h(CompararBarras, { titulo: 'Patrimônio líquido de cada fundo', metrica: 'patrimônio líquido', unidadeEixo: 'R$ milhões',
       eixo: v => String(v / 1e6), itens: barrasDaMetrica(GRUPOS.mensal, 'patrimonioLiquido', fundos, m), fonte }),
-    cota: h(CompararBarras, { titulo: 'Cota patrimonial', metrica: 'cota patrimonial', unidadeEixo: 'R$',
-      eixo: v => String(v), itens: barrasDaMetrica(GRUPOS.mensal, 'valorPatrimonialCota', fundos, m), fonte }),
+    // ativo total: o campo que o informe mensal pode trazer vazio (é o que falta no fundo novo da amostra)
+    cota: h(CompararBarras, { titulo: 'Ativo total', metrica: 'ativo total', unidadeEixo: 'R$ milhões',
+      eixo: v => String(v / 1e6), itens: barrasDaMetrica(GRUPOS.mensal, 'valorAtivo', fundos, m), fonte }),
     composicao: h(CompararComposicao, { titulo: 'Composição da carteira por tipo de ativo', fonte,
       dados: composicaoEntreFundos(carteirasDosFundos(fundos, t, composicaoPorTipo)) }),
     concentracao: h(CompararConcentracao, { titulo: 'Concentração nas maiores posições', fonte, itens: concentracaoDosFundos(fundos, t) }),
@@ -206,7 +207,7 @@ test('gráficos: fundo sem dado fica com a palavra e sem barra; outra competênc
   assert.match(barras, /fill="url\(#[^"]+-o\)"/);
   assert.match(barras, />10\/2026, outra competência</);
   const cota = renderToStaticMarkup(g.cota);
-  assert.equal((cota.match(/data-marca="fundo"/g) ?? []).length, 6, 'o fundo sem cota não tem barra');
+  assert.equal((cota.match(/data-marca="fundo"/g) ?? []).length, 6, 'o fundo sem ativo total não tem barra');
   assert.match(cota, />não divulgado</);
   const comp = renderToStaticMarkup(g.composicao);
   assert.match(comp, />sem informe trimestral</);

@@ -289,7 +289,7 @@ test('conciliação: cada situação do contrato tem a sua mensagem, e só REVIS
     assert.doesNotMatch(t, ALARME);
     assert.deepEqual(leitura('<h2>Conciliação de carteira</h2>' + html), { longas: [], siglas: [] }, situacao);
   }
-  assert.equal(validarConciliacao(CONCILIACAO.pendente[1], CONCILIACAO.pendente[0]).situacao, 'PENDENTE_REVISAO');
+  assert.equal(validarConciliacao(CONCILIACAO.pendente[1], CONCILIACAO.pendente[0]).situacao, 'SEM_INFORME');
   const nova = validarConciliacao({ ...revisada, situacao: 'APROVADO_AUTOMATICO' }, ticker);
   assert.deepEqual([nova.estado, nova.rotulo, nova.resumo], ['sem-resumo', 'Situação não reconhecida; resumo não exibido', undefined], 'situação desconhecida nunca é tratada como revisada');
   assert.notDeepEqual(textosDaConciliacao({ estado: 'nao-disponivel' }), textosDaConciliacao({ estado: 'erro-consulta' }));

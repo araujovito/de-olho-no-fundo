@@ -25,15 +25,16 @@ const CARTEIRAS = {
     ['CRI/CRA', 310e6, '2033-05-25'], ['CRI/CRA', 48e6, '2031-12-01'], ['Outros', 12e6, null, 'Ativo fictício sem classe']],
   MXRF11: [['CRI/CRA', 90e6, '2030-04-10'], ['FII', 150e6, null, 'Cotas de fundo fictício A'], ['CRI/CRA', 210e6, null],
     ['Ações', 35e6, null, 'Sociedade fictícia'], ['CRI/CRA', 64e6, '2028-10-18'], ['FII', 44e6, null, 'Cotas de fundo fictício B'],
-    ['CRI/CRA', 120e6, '2032-07-07'], [null, 9e6, null, null]],
+    ['CRI/CRA', 120e6, '2032-07-07'], ['Outros', 9e6, null, 'Ativo fictício sem classe']],
   FICT11: [['CRI/CRA', 300e6, '2030-01-15'], ['CRI/CRA', 50e6, '2031-02-15'], ['CRI/CRA', 25e6, null], ['LCI', 15e6, '2027-03-01']],
 };
 const MENSAIS = {
   KNCR11: { patrimonioLiquido: 1685e6, valorAtivo: 1702e6, numeroCotistas: 60350, valorPatrimonialCota: 101.37 },
   KNSC11: { patrimonioLiquido: 512e6, valorAtivo: 520e6, numeroCotistas: 27470, valorPatrimonialCota: 9.12 },
   MXRF11: { patrimonioLiquido: 722e6, valorAtivo: 760e6, numeroCotistas: 163650, valorPatrimonialCota: 9.48 },
-  FICT11: { competencia: '2026-10-01', dataEntrega: '2026-11-03', patrimonioLiquido: 390e6, valorAtivo: 392e6,
-    numeroCotistas: 12040, valorPatrimonialCota: null },
+  // valorAtivo é o único número do informe mensal que o banco aceita nulo (V4): é o campo ausente desta amostra
+  FICT11: { competencia: '2026-10-01', dataEntrega: '2026-11-03', patrimonioLiquido: 390e6, valorAtivo: null,
+    numeroCotistas: 12040, valorPatrimonialCota: 97.5 },
 };
 
 // Fundos sem modelo próprio: fator fixo pela posição no cadastro, alternando o modelo de carteira.
@@ -74,14 +75,21 @@ function ficha(f) {
     posicoes: lista.length, valorTotal: lista.reduce((s, a) => s + a.valor, 0),
     fonteUrl: fonte + 'TRIMESTRAL/DADOS/inf_trimestral_fii_2026.zip',
     arquivoSha256: fakeSha, arquivosCsv: 'amostra-ficticia-ativo.csv', coletadoEm };
-  // Identidade no formato do contrato (docs/api-fiis-papel.md), só no fundo que tem alias histórico de verdade: os
-  // demais ficam sem o campo, para a tela ser testada nos dois casos. Datas e textos daqui são inventados.
-  const identidade = f.ticker !== 'PCIP11' ? undefined : { cnpjClasse: f.cnpjClasse,
+  // Identidade no formato do contrato (docs/api-fiis-papel.md): o backend manda o campo em todo fundo do cadastro dele.
+  // O fundo de fora do cadastro fica sem, para a tela ser testada nos dois casos. Só PCIP11 tem alias histórico de
+  // verdade; o ISIN e as datas daqui são inventados.
+  const identidade = !FUNDOS_PAPEL.some(c => c.ticker === f.ticker) ? undefined : { cnpjClasse: f.cnpjClasse,
     fonteTicker: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=0', competenciaTriagem: '2026-11-01',
-    publicoAlvoNaTriagem: 'INVESTIDORES EM GERAL', fonteTriagem: fonte + 'MENSAL/DADOS/inf_mensal_fii_2026.zip', ordemTriagem: 3,
-    aliases: [{ ticker: 'CVBI11', fimExclusivo: '2025-09-24', fonteUrl: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=0' }],
-    isinNegociacaoConfirmado: null, observacao: 'Amostra fictícia: observação de identidade.' };
-  if (f.ticker === 'PCIP11') { mensal.cotasEmitidas = 22084202.904; mensal.cotasEmitidasTexto = '22084202.904'; }
+    publicoAlvoNaTriagem: 'INVESTIDORES EM GERAL', fonteTriagem: fonte + 'MENSAL/DADOS/inf_mensal_fii_2026.zip',
+    ordemTriagem: 1 + FUNDOS_PAPEL.findIndex(c => c.ticker === f.ticker),
+    aliases: f.ticker !== 'PCIP11' ? []
+      : [{ ticker: 'CVBI11', fimExclusivo: '2025-09-24', fonteUrl: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=0' }],
+    isinNegociacaoConfirmado: f.ticker === 'PCIP11' ? 'BRFICTCTF000' : null,
+    observacao: f.ticker === 'PCIP11' ? 'Amostra fictícia: observação de identidade.' : null };
+  // Cotas emitidas vêm sempre, como número e como texto exato (o texto preserva as casas que o número perde).
+  const cotas = (mensal.patrimonioLiquido / mensal.valorPatrimonialCota).toFixed(3);
+  Object.assign(mensal, { cotasEmitidas: Number(cotas), cotasEmitidasTexto: cotas, dataInformacaoCotistas: mensal.competencia,
+    cotaCoerente: true, observacao: f.ticker === 'KNCR11' ? 'Amostra fictícia: observação da base.' : null });
   return { ...f, nome: 'Amostra fictícia ' + f.ticker, ...(identidade && { identidade }), mensal, trimestral,
     lacunas: trimestral ? [] : ['SEM_INFORME_TRIMESTRAL_IMPORTADO'], ativos: lista };
 }

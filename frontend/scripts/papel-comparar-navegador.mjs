@@ -96,7 +96,7 @@ try {
     const marcadas = await p.$$eval('#mensal tbody tr', l => l.map(tr => [...tr.children].map(c => c.classList.contains('outra-comp'))));
     for (const linha of marcadas) assert.deepEqual(linha.slice(0, 4), [false, false, false, false]);
     assert.ok(marcadas.filter(l => l[4]).length >= 5);
-    assert.match(await texto('#mensal tbody'), /não divulgado/, 'cota patrimonial ausente dita por palavra');
+    assert.match(await texto('#mensal tbody'), /não divulgado/, 'ativo total ausente dito por palavra');
     assert.equal(await texto('#carteira .comparar-datas'),
       `${semCarteira} sem informe trimestral importado. Os demais são da mesma competência: 30/09/2026.`);
     assert.match(await texto('#carteira tbody'), /sem informe trimestral/);

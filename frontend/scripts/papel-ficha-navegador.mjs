@@ -109,7 +109,7 @@ try {
     assert.equal(await p.$$eval('#principais .barra .hachurada', l => l.length), 4, 'quatro CRI/CRA sem código entre os maiores');
     assert.notEqual(await p.$eval('#principais .barra .hachurada', e => getComputedStyle(e).backgroundImage), 'none', 'hachura desenhada');
     assert.match(await texto('#composicao'), /CRI\/CRA sem código reconhecido.*484,00.*4 posições/s);
-    assert.match(await texto('#composicao table'), /Tipo não informado/);
+    assert.match(await texto('#composicao table'), /Outros/);
     assert.match(await texto('#concentracao figure desc'), /10 maiores posições: não se aplica \(carteira com 8 posições\)/);
     await semRolagem('MXRF11');
     assert.equal(await ir('/fundos-papel/MXRF11?recorte=sem-codigo'), 200);
@@ -123,7 +123,7 @@ try {
     assert.equal(await ir('/fundos-papel/KNSC11'), 200);
     assert.deepEqual(await cadernos(), ['patrimonio', 'credito', 'conciliacao', 'dividendos', 'historico', 'carteira']);
     assert.match(await texto('#credito'), /Sem informe trimestral importado.*nada foi estimado/s);
-    assert.match(await texto('#conciliacao'), /aguardando revisão explícita/);
+    assert.match(await texto('#conciliacao'), /Sem informe trimestral importado/);
     assert.equal(await existe('#credito svg, #conciliacao svg'), false, 'estado sem dado não desenha barra');
     assert.match(await texto('#carteira'), /Sem informe trimestral importado.*Não é possível afirmar que a carteira esteja vazia/s);
     assert.equal(await p.$$eval('.papel .aviso', l => l.length), 1, 'um aviso, não cinco');
@@ -137,7 +137,7 @@ try {
     assert.equal(await ir('/fundos-papel/FICT11'), 200);
     assert.match(await texto('h1'), /FICT11/);
     assert.match(await texto('#patrimonio'), /10\/2026/);
-    assert.equal(await p.$$eval('#patrimonio .destaques > div', ds => ds.find(d => d.querySelector('dt').textContent === 'Cota patrimonial').querySelector('dd .nd')?.textContent),
+    assert.equal(await p.$$eval('#patrimonio .destaques > div', ds => ds.find(d => d.querySelector('dt').textContent === 'Ativo total').querySelector('dd .nd')?.textContent),
       'não divulgado');
     assert.match(await texto('#concentracao figure desc'), /5 maiores posições: não se aplica \(carteira com 4 posições\).*10 maiores posições: não se aplica/s);
     assert.match(await p.$eval('#concentracao figure details', e => e.textContent), /10 maiores posições.*não se aplica/s);
@@ -153,15 +153,17 @@ try {
 
     // ---- identidade: só o fundo cuja resposta traz o campo ganha o caderno e a entrada no índice
     const comIdentidade = TODOS.filter(t => amostraFiisPapel('/api/fundos/papel/' + t)?.identidade);
+    const comAlias = comIdentidade.find(t => amostraFiisPapel('/api/fundos/papel/' + t).identidade.aliases.length > 0);
     assert.ok(comIdentidade.length > 0 && comIdentidade.length < TODOS.length, 'a amostra precisa dos dois casos');
     for (const t of TODOS) {
       assert.equal(await ir('/fundos-papel/' + t), 200, t);
       assert.equal(await existe('#identidade'), comIdentidade.includes(t), t + ': caderno de identidade');
     }
-    assert.equal(await ir('/fundos-papel/' + comIdentidade[0]), 200);
+    assert.equal(await ir('/fundos-papel/' + comAlias), 200);
     assert.match(await texto('#identidade'), /não verificação permanente/);
     assert.match(await texto('#identidade'), /Antes negociado como [A-Z]{4}\d{2}/);
-    assert.match(await texto('#patrimonio'), /Cotas emitidas[\s.]*22\.084\.202,904/);
+    assert.match(await texto('#patrimonio'), /Cotas emitidas[\s.]*[\d.]+,\d{3}/, 'cotas emitidas com as três casas do texto exato');
+    assert.match(await texto('#identidade'), /BRFICTCTF000/);
 
     // ---- todas as fichas que a amostra serve, quantas forem
     for (const t of TODOS) {

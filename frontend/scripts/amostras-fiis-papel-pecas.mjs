@@ -38,7 +38,8 @@ const CONCILIACOES = {
       { codigo: '99A0000102', ordemRelatorio: 12, relatorioMilhoes: 41.7, informeReais: 39900000.55 },
       { codigo: '99A0000101', ordemRelatorio: 8, relatorioMilhoes: 22.3, informeReais: 20100000 }],
     aviso: AVISO_CONCILIACAO } },
-  KNSC11: { ticker: 'KNSC11', dataReferencia: DATA, situacao: 'PENDENTE_REVISAO', resumo: null },
+  // a amostra da ficha diz que este fundo não tem informe trimestral: o backend responderia SEM_INFORME, sem data
+  KNSC11: { ticker: 'KNSC11', dataReferencia: null, situacao: 'SEM_INFORME', resumo: null },
 };
 
 /* ------------------------------------------------------------------ radar */
