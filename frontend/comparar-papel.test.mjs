@@ -1,0 +1,226 @@
+// Comparador de FIIs de papel: lógica pura (app/fundos-papel/comparar.mjs) e os gráficos Comparar*.
+// Tickers fixos só existem aqui, no teste: o código da tela não cita fundo nenhum (último teste).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { amostraFiisPapel } from './scripts/amostras-fiis-papel.mjs';
+import { MAXIMO_COMPARADOS, composicaoPorTipo, metricasDoFundo, paginaComparador, selecaoDoComparador } from './app/papel-metricas.mjs';
+import { GRUPOS, TIPOS_COM_TEXTURA, DEMAIS_TIPOS, avisoDeCompetencias, barrasDaMetrica, carteirasDosFundos, celula,
+  composicaoEntreFundos, concentracaoDosFundos, linhasDoGrupo, referenciaDoGrupo, semOFundo } from './app/fundos-papel/comparar.mjs';
+import { CompararBarras } from './app/graficos/papel/CompararBarras.mjs';
+import { CompararComposicao } from './app/graficos/papel/CompararComposicao.mjs';
+import { CompararConcentracao } from './app/graficos/papel/CompararConcentracao.mjs';
+
+const fundo = ticker => {
+  const ficha = amostraFiisPapel('/api/fundos/papel/' + ticker);
+  return { ticker, disponivel: true, ficha, metricas: metricasDoFundo(ficha), nome: ficha.nome };
+};
+const fora = ticker => ({ ticker, disponivel: false, ficha: null, metricas: null, nome: null });
+const QUATRO = ['KNCR11', 'MXRF11', 'KNSC11', 'FICT11'].map(fundo);
+const linha = (grupo, chave) => grupo.linhas.find(l => l.chave === chave);
+const cel = (grupo, chave, f) => celula(grupo, linha(grupo, chave), f);
+
+test('grupos: as métricas pedidas, cada grupo com a sua data, e os cálculos marcados', () => {
+  assert.deepEqual(GRUPOS.mensal.linhas.map(l => l.chave), ['patrimonioLiquido', 'valorAtivo', 'numeroCotistas',
+    'valorPatrimonialCota', 'patrimonioPorCotista', 'ativoSobrePatrimonio']);
+  assert.deepEqual(GRUPOS.trimestral.linhas.map(l => l.chave), ['posicoes', 'valorTotal', 'posicoesCredito', 'fracaoCredito',
+    'fracaoCreditoSemCodigo', 'maiorPosicao', 'cincoMaiores', 'dezMaiores']);
+  assert.deepEqual(GRUPOS.mensal.linhas.filter(l => l.calculo).map(l => l.chave), ['patrimonioPorCotista', 'ativoSobrePatrimonio']);
+  assert.match(linha(GRUPOS.mensal, 'valorPatrimonialCota').nota, /não é preço de bolsa/);
+  for (const l of GRUPOS.trimestral.linhas.filter(x => x.faixa)) assert.match(l.nota, /soma das posições/);
+});
+
+test('célula: valor formatado em pt-BR', () => {
+  const k = QUATRO[0];
+  assert.deepEqual(cel(GRUPOS.mensal, 'patrimonioLiquido', k), { estado: 'valor', texto: 'R$ 1.685,00 mi', motivo: null });
+  assert.equal(cel(GRUPOS.mensal, 'numeroCotistas', k).texto, '60.350');
+  assert.equal(cel(GRUPOS.mensal, 'valorPatrimonialCota', k).texto, 'R$ 101,37');
+  assert.equal(cel(GRUPOS.mensal, 'patrimonioPorCotista', k).texto, 'R$ 27.920,46');
+  assert.equal(cel(GRUPOS.mensal, 'ativoSobrePatrimonio', k).texto, '101,0%');
+  assert.equal(cel(GRUPOS.trimestral, 'posicoes', k).texto, '12');
+  assert.equal(cel(GRUPOS.trimestral, 'dezMaiores', k).texto, '96,9%');
+});
+
+test('célula: "não divulgado", "não se aplica" (com motivo), "sem informe" e "indisponível" são estados diferentes', () => {
+  const [, mxrf, knsc, fict] = QUATRO;
+  assert.deepEqual(cel(GRUPOS.mensal, 'valorPatrimonialCota', fict), { estado: 'nao-divulgado', texto: 'não divulgado', motivo: null });
+  assert.deepEqual(cel(GRUPOS.trimestral, 'dezMaiores', mxrf),
+    { estado: 'nao-se-aplica', texto: 'não se aplica', motivo: 'a carteira tem 8 posições' });
+  assert.equal(cel(GRUPOS.trimestral, 'cincoMaiores', fict).estado, 'nao-se-aplica');
+  assert.equal(cel(GRUPOS.trimestral, 'maiorPosicao', fict).estado, 'valor');
+  assert.deepEqual(cel(GRUPOS.trimestral, 'posicoes', knsc), { estado: 'sem-informe', texto: 'sem informe trimestral', motivo: null });
+  assert.equal(cel(GRUPOS.mensal, 'patrimonioLiquido', knsc).estado, 'valor');
+  assert.deepEqual(cel(GRUPOS.mensal, 'patrimonioLiquido', fora('KNCR11')), { estado: 'indisponivel', texto: 'indisponível agora', motivo: null });
+  // nunca zero nem traço no lugar da falta
+  for (const g of Object.values(GRUPOS)) for (const l of linhasDoGrupo(g, [...QUATRO, fora('MCCI11')])) for (const c of l.celulas)
+    if (c.estado !== 'valor') assert.doesNotMatch(c.texto, /^(0|–|-)?$/);
+});
+
+test('célula: carteira sem CRI/CRA e informe sem posições não viram "não divulgado"', () => {
+  const m = { ticker: 'ABCD11', disponivel: true, metricas: metricasDoFundo({ ticker: 'ABCD11', mensal: null,
+    trimestral: { dataReferencia: '2026-09-30', versao: 1, posicoes: 1, valorTotal: 10 }, ativos: [{ ordem: 1, tipo: 'LCI', valor: 10 }] }) };
+  assert.equal(cel(GRUPOS.trimestral, 'fracaoCreditoSemCodigo', m).motivo, 'sem posição de CRI/CRA');
+  assert.equal(cel(GRUPOS.trimestral, 'cincoMaiores', m).motivo, 'a carteira tem 1 posição');
+  const vazio = { ticker: 'ABCD11', disponivel: true, metricas: metricasDoFundo({ ticker: 'ABCD11', mensal: null,
+    trimestral: { dataReferencia: '2026-09-30', versao: 1, posicoes: 0, valorTotal: 0 }, ativos: [] }) };
+  assert.equal(cel(GRUPOS.trimestral, 'maiorPosicao', vazio).motivo, 'informe sem posições');
+  assert.equal(cel(GRUPOS.trimestral, 'fracaoCredito', vazio).estado, 'nao-se-aplica');
+  assert.equal(cel(GRUPOS.trimestral, 'posicoes', vazio).texto, '0');
+});
+
+test('linhas: uma célula por fundo, na ordem pedida', () => {
+  const linhas = linhasDoGrupo(GRUPOS.mensal, QUATRO);
+  assert.equal(linhas.length, 6);
+  for (const l of linhas) assert.deepEqual(l.celulas.map(c => c.ticker), ['KNCR11', 'MXRF11', 'KNSC11', 'FICT11']);
+});
+
+test('data de referência: a mais comum; no empate, a mais recente', () => {
+  assert.equal(referenciaDoGrupo(['2026-11-01', '2026-10-01', '2026-11-01']), '2026-11-01');
+  assert.equal(referenciaDoGrupo(['2026-10-01', '2026-10-01', '2026-11-01']), '2026-10-01');
+  assert.equal(referenciaDoGrupo(['2026-10-01', '2026-11-01']), '2026-11-01');
+  assert.equal(referenciaDoGrupo([null, undefined]), null);
+});
+
+test('aviso de competências: diferentes no mensal, com cada fundo e a sua data, e quem fica marcado', () => {
+  const a = avisoDeCompetencias(GRUPOS.mensal, QUATRO);
+  assert.equal(a.iguais, false);
+  assert.equal(a.texto, 'Competências diferentes: KNCR11 11/2026, MXRF11 11/2026, KNSC11 11/2026, FICT11 10/2026. Os valores não são do mesmo mês.');
+  assert.deepEqual(a.fora, ['FICT11']);
+  assert.equal(a.referencia, '2026-11-01');
+  assert.equal(a.datas.FICT11, '10/2026');
+});
+
+test('aviso de competências: iguais; ausência de informe; ficha indisponível', () => {
+  const dois = avisoDeCompetencias(GRUPOS.mensal, QUATRO.slice(0, 2));
+  assert.deepEqual([dois.iguais, dois.texto, dois.fora], [true, 'Mesma competência: 11/2026.', []]);
+  assert.equal(avisoDeCompetencias(GRUPOS.trimestral, QUATRO.slice(0, 2)).texto, 'Mesma competência: 30/09/2026.');
+  const t = avisoDeCompetencias(GRUPOS.trimestral, QUATRO);
+  assert.equal(t.iguais, false);
+  assert.equal(t.texto, 'KNSC11 sem informe trimestral importado. Os demais são da mesma competência: 30/09/2026.');
+  assert.deepEqual([t.fora, t.ausentes], [[], ['KNSC11']]);
+  const so = avisoDeCompetencias(GRUPOS.trimestral, [QUATRO[0], QUATRO[2]]);
+  assert.equal(so.texto, 'KNSC11 sem informe trimestral importado. Só KNCR11 tem o informe trimestral, de 30/09/2026.');
+  const ind = avisoDeCompetencias(GRUPOS.mensal, [QUATRO[0], fora('MXRF11')]);
+  assert.equal(ind.iguais, false);
+  assert.match(ind.texto, /MXRF11 com dados indisponíveis agora\./);
+  assert.deepEqual(ind.indisponiveis, ['MXRF11']);
+  assert.equal(avisoDeCompetencias(GRUPOS.trimestral, [QUATRO[2], fora('MXRF11')]).texto,
+    'KNSC11 sem informe trimestral importado. MXRF11 com dados indisponíveis agora.');
+});
+
+test('barras: valor só onde há número; fundo de outra data marcado; sem dado fica com a palavra', () => {
+  const a = avisoDeCompetencias(GRUPOS.mensal, QUATRO);
+  const pl = barrasDaMetrica(GRUPOS.mensal, 'patrimonioLiquido', QUATRO, a);
+  assert.deepEqual(pl.map(b => b.valor), [1685e6, 722e6, 512e6, 390e6]);
+  assert.deepEqual(pl.map(b => b.outra), [false, false, false, true]);
+  const cota = barrasDaMetrica(GRUPOS.mensal, 'valorPatrimonialCota', QUATRO, a);
+  assert.deepEqual([cota[3].valor, cota[3].texto], [null, 'não divulgado']);
+});
+
+test('concentração: três faixas por fundo; faixa maior que a carteira não se aplica; sem informe não tem faixa', () => {
+  const c = concentracaoDosFundos(QUATRO, avisoDeCompetencias(GRUPOS.trimestral, QUATRO));
+  assert.deepEqual(c[0].faixas.map(f => f.n), [1, 5, 10]);
+  assert.deepEqual(c[1].faixas.map(f => f.estado), ['valor', 'valor', 'nao-se-aplica']);
+  assert.deepEqual([c[2].estado, c[2].texto, c[2].faixas], ['sem-informe', 'sem informe trimestral', []]);
+  assert.deepEqual(c[3].faixas.map(f => f.valor === null), [false, true, true]);
+});
+
+test('composição: mesmos tipos, na mesma ordem, em todos os fundos; categorias derivadas dos dados', () => {
+  const a = avisoDeCompetencias(GRUPOS.trimestral, QUATRO);
+  const c = composicaoEntreFundos(carteirasDosFundos(QUATRO, a, composicaoPorTipo));
+  assert.equal(c.tipos[0], 'CRI/CRA');
+  assert.equal(c.tipos.length, new Set(QUATRO.flatMap(f => f.ficha.ativos.map(x => x.tipo ?? 'Tipo não informado'))).size);
+  assert.equal(c.comTextura.length, Math.min(TIPOS_COM_TEXTURA, c.tipos.length));
+  const com = c.fundos.filter(f => f.estado === 'valor');
+  assert.equal(com.length, 3);
+  for (const f of com) {
+    assert.deepEqual(f.partes.map(p => p.tipo), c.tipos);
+    assert.ok(Math.abs(f.partes.reduce((s, p) => s + p.fracao, 0) - 1) < 1e-9);
+    assert.ok(Math.abs(f.barra.reduce((s, p) => s + p.fracao, 0) - 1) < 1e-9);
+    assert.deepEqual(f.barra.map(p => p.tipo), [...c.comTextura, ...(c.demais.length ? [DEMAIS_TIPOS] : [])]);
+  }
+  assert.deepEqual([c.fundos[2].estado, c.fundos[2].texto, c.fundos[2].barra], ['sem-informe', 'sem informe trimestral', []]);
+  // tipo novo, nunca visto: entra sozinho, sem mudança de código
+  const novo = composicaoEntreFundos([{ ticker: 'ABCD11', estado: 'valor', composicao: composicaoPorTipo([
+    { ordem: 1, tipo: 'Tipo inventado no teste', valor: 3 }, { ordem: 2, tipo: 'CRI', valor: 1 }]) }]);
+  assert.deepEqual(novo.tipos, ['Tipo inventado no teste', 'CRI']);
+  assert.equal(composicaoEntreFundos([{ ticker: 'ABCD11', estado: 'valor', composicao: null }]).fundos[0].texto, 'informe sem posições');
+});
+
+test('seleção: cinco pedidos viram quatro comparados e um excedente; inexistente é recusado; remoção preserva a ordem', () => {
+  const catalogo = ['AAAA11', 'BBBB11', 'CCCC11', 'DDDD11', 'EEEE11'].map(ticker => ({ ticker }));
+  const s = selecaoDoComparador('EEEE11,AAAA11,BBBB11,CCCC11,DDDD11,ZZZZ11,<script>alert(1)</script>', catalogo);
+  assert.equal(s.escolhidos.length, MAXIMO_COMPARADOS);
+  assert.deepEqual(s.escolhidos, ['EEEE11', 'AAAA11', 'BBBB11', 'CCCC11']);
+  assert.deepEqual(s.excedentes, ['DDDD11']);
+  assert.deepEqual(s.recusados, ['ZZZZ11', '<SCRIPT>ALER']);
+  assert.deepEqual(selecaoDoComparador(['AAAA11', 'BBBB11'], catalogo).escolhidos, ['AAAA11', 'BBBB11']);
+  assert.equal(paginaComparador(semOFundo(s.escolhidos, 'AAAA11')), '/fundos-papel/comparar?fundos=EEEE11,BBBB11,CCCC11');
+});
+
+const fonte = h('p', { className: 'linha-fonte' }, 'Fonte de teste');
+function graficos(fundos) {
+  const m = avisoDeCompetencias(GRUPOS.mensal, fundos), t = avisoDeCompetencias(GRUPOS.trimestral, fundos);
+  return {
+    barras: h(CompararBarras, { titulo: 'Patrimônio líquido de cada fundo', metrica: 'patrimônio líquido', unidadeEixo: 'R$ milhões',
+      eixo: v => String(v / 1e6), itens: barrasDaMetrica(GRUPOS.mensal, 'patrimonioLiquido', fundos, m), fonte }),
+    cota: h(CompararBarras, { titulo: 'Cota patrimonial', metrica: 'cota patrimonial', unidadeEixo: 'R$',
+      eixo: v => String(v), itens: barrasDaMetrica(GRUPOS.mensal, 'valorPatrimonialCota', fundos, m), fonte }),
+    composicao: h(CompararComposicao, { titulo: 'Composição da carteira por tipo de ativo', fonte,
+      dados: composicaoEntreFundos(carteirasDosFundos(fundos, t, composicaoPorTipo)) }),
+    concentracao: h(CompararConcentracao, { titulo: 'Concentração nas maiores posições', fonte, itens: concentracaoDosFundos(fundos, t) }),
+  };
+}
+
+for (const n of [2, 3, 4]) for (const [nome, el] of Object.entries(graficos(QUATRO.slice(4 - n)))) {
+  test(`gráfico ${nome} com ${n} fundos: figura acessível, duas versões, tabela equivalente, só tokens`, () => {
+    const html = renderToStaticMarkup(el);
+    assert.match(html, /^<figure class="gf"/);
+    const svgs = html.match(/<svg [^>]*>/g) ?? [];
+    assert.equal(svgs.length, 2);
+    for (const svg of svgs) {
+      const [, t, d] = svg.match(/aria-labelledby="([^" ]+) ([^"]+)"/);
+      assert.match(html, new RegExp(`<title id="${t}">[^<]+</title>`));
+      assert.match(html, new RegExp(`<desc id="${d}">[^<]{20,}</desc>`));
+      assert.doesNotMatch(svg, /NaN|undefined|Infinity/);
+    }
+    assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+    assert.match(html, /<details><summary>Ver os números em tabela<\/summary>/);
+    assert.match(html, /<p class="linha-fonte">Fonte de teste<\/p><\/figure>$/);
+    assert.doesNotMatch(html, /#[0-9a-fA-F]{3,8}\b(?![-\w])/);
+    assert.doesNotMatch(html, /rgb\(|hsl\(|\b(red|green|crimson|tomato)\b|gradient|filter=|shadow|animation|transition/i);
+    const permitidas = ['--cor-superficie', '--cor-texto', '--cor-texto-2', '--cor-filete', '--cor-dado-1', '--cor-neutro',
+      '--cor-dado-fundo', '--cor-marca', '--fonte-sans', '--tam-12', '--tam-13', '--tam-15', '--gf-tam-12', '--gf-tam-13', '--gf-tam-15'];
+    for (const v of new Set(html.match(/var\(--[a-z0-9-]+/g))) assert.ok(permitidas.includes(v.slice(4)), 'variável fora da lista: ' + v);
+    // todo fundo aparece no desenho e na tabela, mesmo sem dado
+    for (const f of QUATRO.slice(4 - n)) assert.ok(html.split('>' + f.ticker + '<').length - 1 >= 3, f.ticker + ' no desenho e na tabela');
+  });
+}
+
+test('gráficos: fundo sem dado fica com a palavra e sem barra; outra competência leva hachura e a data escrita', () => {
+  const g = graficos(QUATRO);
+  const barras = renderToStaticMarkup(g.barras);
+  assert.equal((barras.match(/data-marca="fundo"/g) ?? []).length, 8, 'quatro barras em cada versão');
+  assert.match(barras, /fill="url\(#[^"]+-o\)"/);
+  assert.match(barras, />10\/2026, outra competência</);
+  const cota = renderToStaticMarkup(g.cota);
+  assert.equal((cota.match(/data-marca="fundo"/g) ?? []).length, 6, 'o fundo sem cota não tem barra');
+  assert.match(cota, />não divulgado</);
+  const comp = renderToStaticMarkup(g.composicao);
+  assert.match(comp, />sem informe trimestral</);
+  assert.match(comp, /sem posição deste tipo/);
+  const conc = renderToStaticMarkup(g.concentracao);
+  assert.match(conc, /não se aplica \(a carteira tem 4 posições\)/);
+  assert.match(conc, /não por devedor/);
+});
+
+test('nenhum ticker literal no código do comparador: a tela só conhece o que a API serve', () => {
+  const pasta = new URL('./app/graficos/papel/', import.meta.url);
+  const arquivos = [new URL('./app/fundos-papel/comparar/page.jsx', import.meta.url), new URL('./app/fundos-papel/comparar.mjs', import.meta.url),
+    new URL('./app/fundos-papel/comparar.css', import.meta.url),
+    ...readdirSync(pasta).filter(n => n.startsWith('Comparar')).map(n => new URL(n, pasta))];
+  assert.ok(arquivos.length >= 6);
+  for (const a of arquivos) assert.doesNotMatch(readFileSync(a, 'utf8'), /\b[A-Z]{4}11\b/, 'ticker literal em ' + a.pathname);
+});
