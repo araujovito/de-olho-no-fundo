@@ -24,7 +24,7 @@ const percentualPL = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumF
 function SaldosDosInformes({ z, b }) {
   const rotulos = [anterior.rotulo, atual.rotulo];
   return <details id="saldos-informes">
-    <summary>Ver composição nos informes mensais da administradora</summary>
+    <summary>Ver Informes Mensais (formulários entregues todo mês)</summary>
     <p>Posições no fechamento de cada mês. O percentual usa o patrimônio líquido (PL) do próprio mês.</p>
     <TabelaDados rotulo="Saldos e percentuais do PL nos informes de outubro e novembro de 2026" blocos={z}>
       <thead {...b.grupo}><tr {...b.linha}>

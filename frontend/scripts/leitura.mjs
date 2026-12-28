@@ -20,13 +20,15 @@
 import puppeteer from 'puppeteer-core';
 import { CONFERIDOS, siglasSemExplicacao } from '../app/glossario.mjs';
 import { LIMITE_PALAVRAS, frases, palavras } from '../app/frases.mjs';
+import { PAGINAS, todasAsPaginas } from '../app/navegacao.mjs';
 
 const [base = 'http://127.0.0.1:3000', lista] = process.argv.slice(2);
 const TELAS = [['computador', 1366, 900, false], ['celular', 375, 812, true]];
 // As rotas do axe com texto em português; /en/about só entra na regra das frases.
 const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/divergencias', '/carteira', '/historico',
   '/lookthrough', '/comparador', '/risco', '/credito', '/credito/CRA022007KK', '/minha-lista', '/sobre', '/en/about',
-  '/companhias', '/companhias/33000167000101', '/companhias/60746948000112'];
+  '/companhias', '/companhias/33000167000101', '/companhias/60746948000112',
+  '/fundos-papel', '/fundos-papel/KNCR11', '/fundos-papel/KNSC11', '/fundos-papel/MXRF11'];
 const firefox = process.env.NAVEGADOR === 'firefox';
 const navegador = await puppeteer.launch({ browser: firefox ? 'firefox' : 'chrome',
   executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium-browser', args: firefox ? [] : ['--no-sandbox', '--disable-gpu'] });
@@ -127,7 +129,7 @@ async function home(pagina, tela, largura, altura, movel) {
   if (m.largura > largura) falhar(`/ (${tela}): a página rola na horizontal (${m.largura} px)`);
   if (movel && m.cabecalho > 64) falhar(`/ (${tela}): cabeçalho de ${m.cabecalho} px, acima de 64 px`);
   if (!movel && m.cabecalho > 48) falhar(`/ (${tela}): cabeçalho de ${m.cabecalho} px: a navegação não está numa linha só`);
-  const paineis = movel ? [['.menu-celular', 10], ['.nesta-pagina-celular', secoes]] : [['.menu-mais', 5]];
+  const paineis = movel ? [['.menu-celular', todasAsPaginas().length], ['.nesta-pagina-celular', secoes]] : [['.menu-mais', PAGINAS.pt.mais.length]];
   for (const [seletor, links] of paineis) for (const p of await conferirPainel(pagina, seletor, links)) falhar(`/ (${tela}): ${p}`);
   if (!movel) {
     // índice lateral: à vista, logo abaixo da faixa, com a seção em leitura marcada depois de rolar até ela

@@ -82,7 +82,7 @@ function TributacaoCarteira() {
   return <details id="irrf-carteira">
     <summary>IRRF de 5%: o que muda nos rendimentos da carteira</summary>
     <p>A partir de <time dateTime="2027-01-01">1º de janeiro de 2027</time>, a regra prevê
-      IRRF definitivo de 5% sobre rendimentos de CRA, CRI, LCA, LCI e LIG auferidos por FII e Fiagro.</p>
+      IRRF definitivo de 5% sobre rendimentos de CRA, CRI, LCA, LCI e LIG. A regra alcança fundos de investimento imobiliário (FII) e Fiagro.</p>
     <p>Títulos <strong>emitidos e integralizados</strong> até <time dateTime="2026-12-31">31 de dezembro de 2026</time> mantêm
       as regras anteriores, mesmo se negociados depois no mercado secundário.</p>
     <p>Isso não significa desconto de 5% no dividendo do cotista nem incidência sobre o principal do título.

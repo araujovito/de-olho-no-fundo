@@ -16,12 +16,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { amostra as informes } from '../app/dados.mjs';
 import { amostraFatores } from './amostras-fatores.mjs';
+import { amostraFiisPapel } from './amostras-fiis-papel.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const arquivo = nome => join(aqui, 'amostras', nome + '.json');
 
 /** Nome da amostra (ou o objeto pronto) que responde a cada caminho da API; null é 404. Exportada para o teste. */
 export function responder(caminho) {
+  if (caminho === '/api/fundos/papel' || caminho.startsWith('/api/fundos/papel/')) return amostraFiisPapel(caminho);
   if (caminho === '/api/fatores' || caminho.startsWith('/api/fatores/')) return amostraFatores(caminho);
   const p = caminho.replace(/^\/api\/fundos\/rura11\//, '');
   if (p === 'informes-mensais') return informes.map(i => ({ ...i, coletadoEm: '2026-12-05T12:00:00Z' }));

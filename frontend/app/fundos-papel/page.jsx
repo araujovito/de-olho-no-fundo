@@ -19,9 +19,9 @@ export default async function FundosPapel({ searchParams }) {
   return <Moldura pagina="fundos-papel" atualizacao={ultimaColeta(itens.map(f => f.mensal?.coletadoEm), itens.map(f => f.trimestral?.coletadoEm))}>
     <div className="produto">
       <p className="tipo">Carteira Aberta · renda fixa imobiliária · piloto</p>
-      <h1>FIIs de papel<small>O que cada fundo declara ter na carteira</small></h1>
+      <h1>FIIs de papel<small>Fundos de investimento imobiliário de crédito</small></h1>
       <p>Começamos com três fundos disponíveis ao público geral. Acompanhe patrimônio, cotistas e posições
-        conforme os informes da CVM. A carteira título a título tem referência trimestral; o patrimônio, mensal.</p>
+        conforme os informes da Comissão de Valores Mobiliários (CVM). A carteira título a título tem referência trimestral. O Informe Mensal, formulário entregue todo mês, traz o patrimônio.</p>
       <p className="legenda aviso-legal">Projeto independente. Não é recomendação de investimento, avaliação de
         crédito ou garantia de pagamento. A lista não representa todos os fundos do mercado.</p>
     </div>
@@ -29,7 +29,7 @@ export default async function FundosPapel({ searchParams }) {
       <div className="secao-cab"><h2 id="titulo-lista">Fundos acompanhados</h2><span className="data-base">{exibidos.length} de {itens.length} pilotos</span></div>
       {modo !== 'api' && <Aviso>{mensagemModo(modo)}</Aviso>}
       <form action="/fundos-papel" method="get" className="tools">
-        <div><label htmlFor="busca-papel">Buscar por ticker, nome ou CNPJ</label>
+        <div><label htmlFor="busca-papel">Buscar por ticker, nome ou CNPJ (registro na Receita Federal)</label>
           <input id="busca-papel" name="busca" defaultValue={busca} placeholder="Ex.: KNCR11" maxLength={100} /></div>
         <button type="submit">Buscar</button>
       </form>
@@ -47,7 +47,7 @@ export default async function FundosPapel({ searchParams }) {
       </TabelaDados> : <Aviso>Nenhum dos pilotos corresponde à busca. <a href="/fundos-papel">Limpar filtro</a>.</Aviso>}
       <p className="legenda">Uma posição sem código individual não é atribuída a um devedor automaticamente.
         A data e as fontes de cada informe ficam na ficha do fundo.</p>
-      <p><a href="/">Consultar RURA11 (Fiagro)</a></p>
+      <p><a href="/">Consultar RURA11 (Fiagro, fundo do agronegócio)</a></p>
     </section>
   </Moldura>;
 }

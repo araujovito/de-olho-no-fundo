@@ -31,14 +31,16 @@ export default async function Ficha({ params }) {
   return <Moldura pagina="fundos-papel" atualizacao={ultimaColeta(m?.coletadoEm, t?.coletadoEm)}
     secoes={[['#patrimonio','Patrimônio'], ['#carteira','Carteira declarada']]}>
     <div className="produto">
-      <p className="tipo"><a href="/fundos-papel">FIIs de papel</a> · ficha piloto</p>
+      <p className="tipo"><a href="/fundos-papel">FIIs de papel</a> (fundos de investimento imobiliário) · ficha piloto</p>
       <h1>{ticker}{f.nome && <small>{f.nome}</small>}</h1>
       <p className="data-base">CNPJ da classe: <code>{f.cnpjClasse.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')}</code></p>
       {modo !== 'api' && <Aviso>{mensagemModo(modo)}</Aviso>}
+      <p>O CNPJ é o número de registro na Receita Federal. A fonte é a Comissão de Valores Mobiliários (CVM).</p>
       <p className="legenda aviso-legal">Os dados descrevem posições informadas; não demonstram pagamento nem risco de calote. Emissor não é necessariamente o devedor.</p>
     </div>
     <section className="secao" id="patrimonio" aria-labelledby="titulo-patrimonio">
       <div className="secao-cab"><h2 id="titulo-patrimonio">Patrimônio e cotistas</h2>{m && <span className="data-base">Informe mensal {competencia(m.competencia)} · v{m.versao}</span>}</div>
+      <p>O Informe Mensal é o formulário entregue todo mês. Cota patrimonial: patrimônio dividido pelo número de cotas.</p>
       {m ? <>
         <dl className="indicadores">
           <Campo titulo="Patrimônio líquido" valor={reaisEmMilhoes(m.patrimonioLiquido)} />
@@ -52,6 +54,7 @@ export default async function Ficha({ params }) {
     </section>
     <section className="secao" id="carteira" aria-labelledby="titulo-carteira">
       <div className="secao-cab"><h2 id="titulo-carteira">Carteira declarada</h2>{t && <span className="data-base">Informe trimestral {dataCurta(t.dataReferencia)} · v{t.versao}</span>}</div>
+      <p>Certificados de recebíveis imobiliários (CRI) e certificados de recebíveis do agronegócio (CRA) são títulos de dívida.</p>
       {t ? <>
         <dl className="indicadores">
           <Campo titulo="Posições declaradas" valor={numeroFixo(t.posicoes, 0)} />
@@ -60,7 +63,7 @@ export default async function Ficha({ params }) {
           <Campo titulo="CRI/CRA sem código reconhecido" valor={reaisEmMilhoes(r.valorSemCodigo)} />
         </dl>
         <p className="legenda">Soma das posições declaradas no trimestre; {numeroFixo(r.semCodigo, 0)} de {numeroFixo(r.credito, 0)} lotes CRI/CRA sem
-          código reconhecido. Não é PL do informe mensal nem prova de ausência de risco. Os títulos identificados ainda precisam de conciliação documental.</p>
+          código reconhecido. Não é o patrimônio líquido (PL) do informe mensal nem prova de ausência de risco. Os títulos identificados ainda precisam de conciliação: ligação de cada linha à fonte documental.</p>
         {ativos.length ? <TabelaDados rotulo={'Posições declaradas de ' + ticker} densa legenda={'Carteira declarada de ' + ticker + ', em reais'}>
           <thead><tr><th scope="col" className="fixa">Título / tipo</th><th scope="col">Emissor informado</th>
             <th scope="col">Emissão / série informadas</th><th scope="col">Vencimento</th><th scope="col" className="numero">Quantidade</th>

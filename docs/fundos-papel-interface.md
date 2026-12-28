@@ -22,3 +22,7 @@ Nenhum deploy ou carga em produção nesta rodada.
 
 
 Teste integrado posterior: API Spring com PostgreSQL 16.16 e atualizações V1–V22; importação dos dois ZIPs CVM reais dos três pilotos em banco descartável. Navegação e axe repetidos contra esses dados reais, com resultado aprovado nos dois tamanhos (1366/390px). As posições totais KNCR11/KNSC11/MXRF11 são 159/150/135; códigos reconhecidos 153/149/0. Não se presume que identificação de código seja conciliação. Nenhum dado foi exibido de ambiente produtivo.
+
+## Regressão de integração contínua
+
+No primeiro push integrado, o job backend e frontend passaram; o job "acessibilidade" passou pelo axe, mas a etapa adicional de leitura falhou porque esperava a quantidade antiga de links do menu e encontrou explicações incompletas de Informe Mensal/FII e uma linha de fontes longa no painel RURA11. Corrigimos as explicações, dividimos as fontes em lista e ligamos a quantidade esperada de links ao catálogo de navegação, que permanece coberto por teste de lista exata. Adicionamos as rotas dos pilotos ao CI (axe, leitura, teclado e teste de navegação) e amostras fictícias identificadas, usadas exclusivamente pelo servidor de testes, incluindo carteira ausente e códigos ausentes. Não são dados publicados.
