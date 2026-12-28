@@ -69,7 +69,7 @@ export default async function Fundo({ searchParams }) {
       : (l.slice(0, i + 1).filter(([x]) => x !== '#auditoria').length) + ' ' + r]);
   return <Moldura atualizacao={atualizacao} pagina="ficha" direcao={ousada ? direcao : null} secoes={!ousada ? secoes
     : direcao === 'z' ? secoesZ : [['#panorama', 'Quem deve'], ...secoes.filter(([h]) => h !== '#devedores'), ['#notas', 'Notas de fonte']]}>
-    {ousada ? <Abertura exposicao={exposicao} informe={atual} modoInforme={modo} livro={livro} selos={selosPorDevedor()}
+    {ousada ? <Abertura exposicao={exposicao} informe={atual} modoInforme={modo} livro={livro} selos={selosPorDevedor(exposicao.competencia)}
       notas={notas} meses={devedores.meses} selecionada={devedores.selecionada} item={item} /> : <>
     <section id="panorama" className="produto" aria-labelledby="titulo-panorama">
       <p className="tipo"><Sigla s="Fiagro" />: fundo do agronegócio com cotas em bolsa</p>

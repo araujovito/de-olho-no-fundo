@@ -29,7 +29,7 @@ test('todo caso das cartas tem chave de devedor, e a chave existe no relatório 
 });
 
 test('selos: todo selo tem fonte e data; provisão de vínculo provável não vira confirmada; caso não vira provisão', () => {
-  const mapa = selosPorDevedor();
+  const mapa = selosPorDevedor('2026-11');
   const todos = [...mapa.values()].flat();
   assert.ok(todos.length >= casos.length);
   for (const s of todos) {
@@ -46,4 +46,28 @@ test('selos: todo selo tem fonte e data; provisão de vínculo provável não vi
   }
   // Nenhum selo diz perda, calote ou nota de risco.
   for (const s of todos) assert.doesNotMatch(s.texto, /perda|calote|risco|default/i);
+});
+
+
+test('selos históricos usam o fato e a fonte da competência, sem antecipar execução ou encerramento', () => {
+  const cartao = (mes, chave) => selosPorDevedor(mes).get(chave).find(s => s.texto !== 'Provisão na DF');
+  assert.equal(cartao('2026-09', 'leal').texto, 'Atraso informado');
+  assert.match(cartao('2026-09', 'leal').href, /id=1350030#page=4$/);
+  assert.equal(cartao('2026-10', 'leal').texto, 'Execução informada');
+  assert.match(cartao('2026-10', 'leal').href, /id=1385016#page=4$/);
+  assert.equal(cartao('2026-09', 'dacalda').texto, 'Atraso informado');
+  assert.equal(cartao('2026-10', 'dacalda').texto, 'Segue em acompanhamento');
+  assert.match(cartao('2026-10', 'dacalda').href, /id=1385016#page=4$/);
+  assert.equal(cartao('2026-11', 'dacalda').texto, 'Encerrado no fundo, segundo a gestora');
+  assert.match(cartao('2026-11', 'dacalda').href, /id=1407698#page=4$/);
+});
+
+test('selos não aparecem sem data-base ou antes do documento; data ISO completa é aceita', () => {
+  assert.equal(selosPorDevedor().size, 0);
+  assert.equal(selosPorDevedor('2026-05').size, 0);
+  assert.equal(selosPorDevedor('2026-13').size, 0);
+  const jun = [...selosPorDevedor('2026-06-30').values()].flat();
+  assert.equal(jun.length, NOTA_21.length);
+  assert(jun.every(s => s.texto === 'Provisão na DF'));
+  assert(!selosPorDevedor('2026-08').get('leal')?.some(s => s.texto === 'Atraso informado'));
 });

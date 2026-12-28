@@ -24,9 +24,10 @@ function Ficha({ chave, d, ultimo }) {
   const linhas = d?.linhas ?? ultimo?.linhas ?? [];
   const pl = exp ? exp.percentualPlSoma : ultimo?.percentualPl;
   const valor = exp ? exp.valorMilhoesSoma : ultimo?.valorMilhoes;
-  const comp = competencia(exp ? exp.competencia : ultimo?.de);
+  const mesDaPosicao = exp ? exp.competencia : ultimo?.de;
+  const comp = competencia(mesDaPosicao);
   const href = exp?.fontes?.[0]?.url ?? linkPagina(ultimo?.linhas?.[0]?.origem) ?? ultimo?.relatorio?.url;
-  const selos = selosPorDevedor().get(chave) ?? [];
+  const selos = selosPorDevedor(mesDaPosicao).get(chave) ?? [];
   const evento = d?.eventos?.[0];
   const instrumentos = unicos(linhas.map(l => [l.instrumento, l.taxa].filter(Boolean).join(' ')));
   return <dl className="z-pares">
@@ -35,7 +36,7 @@ function Ficha({ chave, d, ultimo }) {
     <div><dt>Competência</dt><dd>{comp}<small>Relatório Gerencial, carta da gestora</small></dd></div>
     {linhas.length > 0 && <div><dt>UF</dt><dd>{unicos(linhas.map(l => l.regiao)).join(' / ') || 'Não informada'}<small>como impressa na carta</small></dd></div>}
     <div><dt>Situação de crédito</dt><dd className="z-sit">{selos.length ? selos.map(s => <SeloZ key={s.texto + s.quando} s={s} />)
-      : <span className="zs zs-vazio">Sem caso nas cartas nem provisão na DF</span>}</dd></div>
+      : <span className="zs zs-vazio">Nenhum selo nas fontes consultadas até esta competência</span>}</dd></div>
     {linhas.length > 0 && <div><dt>Setor</dt><dd>{unicos(linhas.map(l => l.setor)).join(' · ') || 'Não informado'}</dd></div>}
     {linhas.length > 0 && <div><dt>Garantia</dt><dd>{unicos(linhas.map(l => l.garantia)).join(' · ') || 'Não informada'}</dd></div>}
     {instrumentos.length > 0 && <div><dt>Título e taxa</dt><dd>{instrumentos.join(' · ')}</dd></div>}

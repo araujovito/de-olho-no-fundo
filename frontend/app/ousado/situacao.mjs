@@ -27,18 +27,38 @@ export const CHAVE_DO_CASO = Object.freeze({
   leal: 'leal', dacalda: 'dacalda', 'portal-agro': 'portalagro', consentini: 'fiagroconsentini', lot: 'josedomingoslot',
 });
 
-/** Selos de cada devedor, por chave: casos das cartas e provisões da nota 21 da DF de 30/06/2026. */
-export function selosPorDevedor() {
+// O rótulo geral do caso descreve o último fato. Os anteriores só recebem rótulo específico se conferido.
+const SELOS_ANTERIORES = Object.freeze({
+  leal: { '2026-09': { nivel: 'alerta', texto: 'Atraso informado' } },
+  'portal-agro': { '2026-09': { nivel: 'acompanhar', texto: 'Reestruturação' } },
+  consentini: { '2026-09': { nivel: 'acompanhar', texto: 'Recuperação pela garantia' } },
+  dacalda: {
+    '2026-09': { nivel: 'alerta', texto: 'Atraso informado' },
+    '2026-10': { nivel: 'acompanhar', texto: 'Segue em acompanhamento' },
+  },
+});
+
+/** Selos de documentos com competência até a da posição exibida, não pela data de publicação. */
+export function selosPorDevedor(competenciaDaPosicao) {
   const mapa = new Map();
+  if (typeof competenciaDaPosicao !== 'string'
+    || !/^\d{4}-(0[1-9]|1[0-2])(?:-\d{2})?$/.test(competenciaDaPosicao)) return mapa;
+  const corte = competenciaDaPosicao.slice(0, 7);
   const add = (chave, selo) => mapa.set(chave, [...(mapa.get(chave) ?? []), selo]);
   for (const c of casos) {
     const chave = CHAVE_DO_CASO[c.id];
     if (!chave) continue;
-    const ultimo = c.fatos[c.fatos.length - 1];
-    add(chave, { nivel: NIVEL_DO_CASO[c.situacao] ?? 'acompanhar', texto: situacoes[c.situacao], quando: competencia(ultimo.mes),
+    const ultimo = c.fatos.findLast(f => f.mes <= corte);
+    if (!ultimo) continue;
+    const selo = SELOS_ANTERIORES[c.id]?.[ultimo.mes]
+      ?? (ultimo === c.fatos.at(-1)
+        ? { nivel: NIVEL_DO_CASO[c.situacao] ?? 'acompanhar', texto: situacoes[c.situacao] }
+        : { nivel: 'registro', texto: 'Caso citado na carta' });
+    add(chave, { ...selo, quando: competencia(ultimo.mes),
       href: ultimo.fonte, fonte: `carta do Relatório Gerencial de ${competencia(ultimo.mes)} (Fundos.NET, documento ${relatorios[ultimo.mes]}), página 4`,
       detalhe: ultimo.texto });
   }
+  if (corte < '2026-06') return mapa;
   for (const n of NOTA_21) {
     add(n.chave, { nivel: 'registro', texto: 'Provisão na DF', quando: '06/2026', provavel: n.vinculo === 'provavel',
       href: linkPagina({ documentoId: DF_JUNHO.documentoId, pagina: DF_JUNHO.paginaNota21 }),
