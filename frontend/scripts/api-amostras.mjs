@@ -18,6 +18,7 @@ import { amostra as informes } from '../app/dados.mjs';
 import { amostraFatores } from './amostras-fatores.mjs';
 import { amostraFiisPapel } from './amostras-fiis-papel.mjs';
 import { amostraPecasPapel } from './amostras-fiis-papel-pecas.mjs';
+import { amostraPapelComparar } from './amostras-papel-comparar.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const arquivo = nome => join(aqui, 'amostras', nome + '.json');
@@ -67,7 +68,10 @@ export function corpo(caminho) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const porta = Number(process.argv[2] ?? 8797);
   createServer((req, res) => {
-    const texto = corpo(new URL(req.url, 'http://x').pathname);
+    // comparações alinhadas dos FIIs de papel: dependem da busca (?tickers=, ?dataReferencia=) e respondem 400
+    const url = new URL(req.url, 'http://x'), comparar = amostraPapelComparar(url.pathname, url.searchParams);
+    if (comparar) return res.writeHead(comparar.status, { 'content-type': 'application/json' }).end(JSON.stringify(comparar.corpo));
+    const texto = corpo(url.pathname);
     res.writeHead(texto ? 200 : 404, { 'content-type': 'application/json' });
     res.end(texto ?? '{}');
   }).listen(porta, '127.0.0.1', () => console.log('API de amostras em http://127.0.0.1:' + porta));
