@@ -49,7 +49,10 @@ de eliminação forense. Se parar de coletar, a expiração não ocorre
 automaticamente. O banco é local e não agrega instâncias.
 
 A avaliação lê o último par de amostras consecutivas e não escreve no
-histórico. Informe o intervalo máximo aceitável entre coletas e entre a
+histórico. Código de saída 0 significa intervalo observável sem alerta
+configurado/ultrapassado ou sem tráfego (não prova saúde); 1 indica alerta,
+falta de base, falha de coleta, atraso, lacuna, reinício ou perda de continuidade;
+2 indica erro de estado/configuração. Informe o intervalo máximo aceitável entre coletas e entre a
 última coleta e o horário de avaliação (parâmetro diagnóstico, não SLA):
 
 ```sh

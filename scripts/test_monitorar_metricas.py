@@ -119,8 +119,25 @@ class MonitorMetricasTest(unittest.TestCase):
             self.assertEqual(m.main(["--estado", str(self.estado), "coletar", "--pid", "3"]), 1)
             self.assertEqual(json.loads(saida.getvalue()), {"coleta": "indisponivel"})
         with contextlib.redirect_stdout(io.StringIO()) as saida:
-            self.assertEqual(m.main(["--estado", str(self.estado), "avaliar", "--max-intervalo-s", "60"]), 0)
+            self.assertEqual(m.main(["--estado", str(self.estado), "avaliar", "--max-intervalo-s", "60"]), 1)
             self.assertEqual(json.loads(saida.getvalue())["situacao"], "coleta_indisponivel")
+
+    def test_entrypoint_avaliacao_nao_confunde_alerta_ou_falta_de_base_com_ok(self):
+        args = ["--estado", str(self.estado), "avaliar", "--max-intervalo-s", "10"]
+        self.gravar(1000, leitura())
+        with patch("monitorar_metricas.agora_ms", return_value=2000), contextlib.redirect_stdout(io.StringIO()) as saida:
+            self.assertEqual(m.main(args), 1)
+            self.assertEqual(json.loads(saida.getvalue())["situacao"], "sem_base")
+        self.gravar(2000, leitura(**{"5xx": (3, 12)}))
+        with patch("monitorar_metricas.agora_ms", return_value=2000), contextlib.redirect_stdout(io.StringIO()) as saida:
+            self.assertEqual(m.main(args), 0)
+            self.assertEqual(json.loads(saida.getvalue())["situacao"], "observado")
+        with patch("monitorar_metricas.agora_ms", return_value=2000), contextlib.redirect_stdout(io.StringIO()) as saida:
+            self.assertEqual(m.main(args + ["--min-requisicoes", "1", "--erro-pct", "50"]), 1)
+            self.assertTrue(json.loads(saida.getvalue())["alertas"])
+        with patch("monitorar_metricas.agora_ms", return_value=15000), contextlib.redirect_stdout(io.StringIO()) as saida:
+            self.assertEqual(m.main(args), 1)
+            self.assertEqual(json.loads(saida.getvalue())["situacao"], "amostra_atrasada_ou_relogio")
 
     def test_falha_jmx_nao_persiste_conteudo_da_excecao(self):
         with patch("monitorar_metricas.subprocess.run", side_effect=OSError("segredo")):

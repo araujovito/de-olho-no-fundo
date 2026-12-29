@@ -260,7 +260,8 @@ def main(argv=None):
                 resultado = avaliar(con, agora_ms(), args.max_intervalo_s, args.min_requisicoes,
                                     args.erro_pct, args.sobrecarga_pct, args.latencia_ms)
         print(json.dumps(resultado, ensure_ascii=False, allow_nan=False, sort_keys=True))
-        return 0
+        # Sem base/continuidade também merece atenção; nunca equivale a saúde comprovada.
+        return 0 if resultado["situacao"] in ("observado", "sem_trafego") and not resultado["alertas"] else 1
     except (OSError, ValueError, sqlite3.Error, OverflowError):
         print("Monitor indisponível; confira estado privado, permissões e relógio.", file=sys.stderr)
         return 2
