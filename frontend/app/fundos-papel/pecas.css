@@ -99,3 +99,42 @@
 .papel .peca-lacunas-mes{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:var(--esp-4)}
 .papel .peca-lacunas-mes dt{font-family:var(--fonte-mono);font-size:var(--tam-13);border-bottom:1px solid var(--papel-fio);padding-bottom:var(--esp-1);margin-bottom:var(--esp-1)}
 .papel .peca-lacunas-mes dd{margin:0;font-size:var(--tam-13);color:var(--cor-texto-2)}
+
+/* Peças sobre os contratos de resultado trimestral, eventos de crédito e conciliação por competência. */
+.papel :is(.peca-trimestral,.peca-eventos,.peca-conciliacao-mes) :is(.numero,.mono-dado,.nd,.unidade-inline){font-size:max(.92em,var(--tam-12))}
+.papel :is(.peca-trimestral,.peca-eventos,.peca-estado) .peca-lacunas-mes{margin:var(--esp-2) 0 0;padding-left:var(--esp-4);font-size:var(--tam-13)}
+.papel .peca-trimestral td small,.papel .peca-evento-dados dd small{display:block;font-family:var(--fonte-sans);font-size:var(--tam-12);color:var(--cor-texto-2)}
+.papel .peca-trimestral td a{display:inline-block;min-height:24px;line-height:24px}
+
+/* Eventos: cada ato entre fios, como nota de boletim. Data em monoespaçada, categoria em serifa, situação em carimbo
+   com textura. A ordem é só a da data: nenhum evento tem destaque, cor ou tamanho diferente dos outros. */
+.papel .peca-eventos-lista{margin-top:var(--esp-2);border-bottom:1px solid var(--papel-fio)}
+.papel .peca-evento{padding:var(--esp-4) 0;border-top:1px solid var(--papel-fio)}
+.papel .peca-evento>p{margin:0 0 var(--esp-2)}
+.papel .peca-evento-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--esp-4)}
+.papel .peca-evento-cab time{font-family:var(--fonte-mono);font-size:var(--tam-17)}
+.papel .peca-evento-cab strong{font-family:var(--papel-serifa);font-weight:600;font-size:var(--tam-21);line-height:1.2}
+.papel .peca-evento-selos{display:flex;flex-wrap:wrap;gap:var(--esp-2)}
+.papel .peca-evento-dados{margin:var(--esp-3) 0;display:grid;gap:0;max-width:60em}
+.papel .peca-evento-dados>div{display:grid;grid-template-columns:minmax(0,17rem) minmax(0,1fr);gap:var(--esp-1) var(--esp-4);padding:var(--esp-1) 0;
+  border-bottom:1px dotted var(--cor-borda-controle)}
+.papel .peca-evento-dados dt{font-size:var(--tam-13);font-weight:var(--peso-normal);color:var(--cor-texto-2)}
+.papel .peca-evento-dados dd{margin:0;font-size:var(--tam-15);overflow-wrap:anywhere}
+.papel .peca-evento-dados dd.peca-literal{margin:0;font-family:var(--papel-serifa);font-style:italic;font-size:var(--tam-15);color:var(--cor-texto)}
+.papel .peca-evento>.peca-rotulo{margin-top:var(--esp-3)}
+.papel .peca-evento>.peca-trecho{margin:0;padding:var(--esp-1) 0 var(--esp-1) var(--esp-4);border-left:3px double var(--papel-fio);
+  font-family:var(--papel-serifa);font-style:italic;font-size:var(--tam-16);line-height:1.45;color:var(--cor-texto);max-width:52em}
+.papel .peca-evento-fontes{margin-top:var(--esp-3);border-top:0;padding-top:0}
+
+@media(max-width:760px){
+  .papel .peca-evento-dados>div{grid-template-columns:minmax(0,1fr)}
+}
+.papel :is(.peca-eventos,.peca-conciliacao-mes) .nd{white-space:normal}
+/* Sete rubricas por trimestre: o título da coluna quebra em linhas para a tabela não ficar mais larga que o necessário. */
+.papel .peca-trimestral-tabela thead th{white-space:normal;vertical-align:bottom;max-width:8.5rem}
+.papel .peca-trimestral-tabela thead th.fixa{min-width:6.5rem}
+.papel .peca-trimestral-tabela :is(th,td){padding-inline:var(--esp-2)}
+/* Estado da ligação é frase: quebra em linhas no celular, para os números ficarem à vista sem rolar a tabela. */
+.papel .peca-conciliacao-mes tbody th{white-space:normal;min-width:11em}
+/* Nome de arquivo da CVM não tem espaço: quebra em qualquer ponto para não empurrar a página a 320 px. */
+.papel .peca-trimestral .peca-fonte a{max-width:100%;overflow-wrap:anywhere}
