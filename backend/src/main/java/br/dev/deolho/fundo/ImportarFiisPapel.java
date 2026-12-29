@@ -196,15 +196,23 @@ class ImportarFiisPapel implements ApplicationRunner {
                 var urlTrimestral = InformeFiiCvm.fonteTrimestral(ano);
                 Arquivo mensal = null;
                 Arquivo trimestral = null;
-                IOException erroColeta = null;
-                try {
-                    if (recorte == null || !recorte.mensal().isEmpty())
+                var errosColeta = new ArrayList<String>();
+                if (recorte == null || !recorte.mensal().isEmpty()) {
+                    try {
                         mensal = fonte.obter(urlMensal, pedido.diretorio());
-                    if (recorte == null || !recorte.trimestral().isEmpty())
+                    } catch (IOException e) {
+                        errosColeta.add(e.getMessage());
+                    }
+                }
+                if (recorte == null || !recorte.trimestral().isEmpty()) {
+                    try {
                         trimestral = fonte.obter(urlTrimestral, pedido.diretorio());
-                } catch (IOException e) {
-                    erroColeta = e;
-                    log.error("FIIs de papel {}: par de ZIPs não obtido: {}", ano, e.getMessage());
+                    } catch (IOException e) {
+                        errosColeta.add(e.getMessage());
+                    }
+                }
+                if (!errosColeta.isEmpty()) {
+                    log.error("FIIs de papel {}: par de ZIPs não obtido: {}", ano, String.join("; ", errosColeta));
                     falhas.add("ZIPs " + ano);
                 }
                 boolean local = pedido.diretorio() != null;
@@ -219,13 +227,7 @@ class ImportarFiisPapel implements ApplicationRunner {
                             fonteMensal,
                             fonteTrimestral,
                             recorte);
-                    if (erroColeta != null) {
-                        banco.registrarColeta(
-                                manifesto.comLotes(null, null, false, false),
-                                "FALHA_COLETA",
-                                erroColeta.getMessage(),
-                                null);
-                    } else if (!importarClasse(manifesto, mensal, trimestral)) {
+                    if (!importarClasse(manifesto, mensal, trimestral, errosColeta) && errosColeta.isEmpty()) {
                         falhas.add(ticker + " " + ano);
                     }
                 }
@@ -238,7 +240,8 @@ class ImportarFiisPapel implements ApplicationRunner {
             throw new IllegalStateException("Carga incompleta de FIIs de papel: " + String.join("; ", falhas));
     }
 
-    private boolean importarClasse(ManifestoColetaFii manifesto, Arquivo mensal, Arquivo trimestral) {
+    private boolean importarClasse(
+            ManifestoColetaFii manifesto, Arquivo mensal, Arquivo trimestral, List<String> errosColeta) {
         String ticker = manifesto.ticker();
         int ano = manifesto.ano();
         String cnpj = InformesFiiPapel.CLASSES.get(ticker);
@@ -247,37 +250,48 @@ class ImportarFiisPapel implements ApplicationRunner {
         boolean mensalLido = false;
         boolean trimestralLido = false;
         var recorte = manifesto.recorte();
-        if (recorte == null && banco.reutilizarColetaAnual(manifesto)) {
+        if (errosColeta.isEmpty() && recorte == null && banco.reutilizarColetaAnual(manifesto)) {
             log.info("FII {} {}: ZIPs idênticos aos da carga anterior", ticker, ano);
             return true;
         }
-        try {
-            if (mensal != null) {
-                try {
-                    lm = recorte == null
-                            ? parser.lerMensalFundo(mensal.bytes(), ano, mensal.coleta(), cnpj)
-                            : parser.lerMensalFundo(mensal.bytes(), ano, mensal.coleta(), cnpj, recorte.mensal());
-                } catch (InformeFiiCvm.ClasseAusente e) {
-                    log.info("FII {} {}: informe mensal ausente no recorte", ticker, ano);
-                }
+        var errosLeitura = new ArrayList<String>();
+        if (mensal != null) {
+            try {
+                lm = recorte == null
+                        ? parser.lerMensalFundo(mensal.bytes(), ano, mensal.coleta(), cnpj)
+                        : parser.lerMensalFundo(mensal.bytes(), ano, mensal.coleta(), cnpj, recorte.mensal());
                 mensalLido = true;
+            } catch (InformeFiiCvm.ClasseAusente e) {
+                log.info("FII {} {}: informe mensal ausente no recorte", ticker, ano);
+                mensalLido = true;
+            } catch (IOException | RuntimeException e) {
+                errosLeitura.add(e.getMessage());
             }
-            if (trimestral != null) {
-                try {
-                    lt = recorte == null
-                            ? parser.lerTrimestralFundo(trimestral.bytes(), ano, trimestral.coleta(), cnpj)
-                            : parser.lerTrimestralFundo(
-                                    trimestral.bytes(), ano, trimestral.coleta(), cnpj, recorte.trimestral());
-                } catch (InformeFiiCvm.ClasseAusente e) {
-                    log.info("FII {} {}: informe trimestral ausente no recorte", ticker, ano);
-                }
+        }
+        if (trimestral != null) {
+            try {
+                lt = recorte == null
+                        ? parser.lerTrimestralFundo(trimestral.bytes(), ano, trimestral.coleta(), cnpj)
+                        : parser.lerTrimestralFundo(
+                                trimestral.bytes(), ano, trimestral.coleta(), cnpj, recorte.trimestral());
                 trimestralLido = true;
+            } catch (InformeFiiCvm.ClasseAusente e) {
+                log.info("FII {} {}: informe trimestral ausente no recorte", ticker, ano);
+                trimestralLido = true;
+            } catch (IOException | RuntimeException e) {
+                errosLeitura.add(e.getMessage());
             }
-        } catch (IOException | RuntimeException e) {
-            registrarFalha(manifesto.comLotes(lm, null, mensalLido, false), "FALHA_LEITURA", e);
-            return false;
         }
         var resultado = manifesto.comLotes(lm, lt, mensalLido, trimestralLido);
+        if (!errosColeta.isEmpty() || !errosLeitura.isEmpty()) {
+            var erros = new ArrayList<>(errosColeta);
+            erros.addAll(errosLeitura);
+            var motivo = String.join("; ", erros);
+            var estado = errosColeta.isEmpty() ? "FALHA_LEITURA" : "FALHA_COLETA";
+            log.error("FII {} {} não aplicado: {}", ticker, ano, motivo);
+            banco.registrarColeta(resultado, estado, motivo, null);
+            return false;
+        }
         boolean parcial2016 = recorte == null
                 && mensalLido
                 && lm == null

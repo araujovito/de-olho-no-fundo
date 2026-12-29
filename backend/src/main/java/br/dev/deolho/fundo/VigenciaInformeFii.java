@@ -19,6 +19,12 @@ final class VigenciaInformeFii {
                          and (m.detalhe #>> '{conflitoTrimestral,versao}')::int >= ?)
                         or exists (
                             select 1 from jsonb_array_elements(
+                                coalesce(m.detalhe->'conflitosTrimestrais', '[]'::jsonb)
+                            ) c
+                            where c->>'dataReferencia'=? and (c->>'versao')::int>=?
+                        )
+                        or exists (
+                            select 1 from jsonb_array_elements(
                                 coalesce(m.detalhe #> '{coberturaTrimestral,informes}', '[]'::jsonb)
                             ) i
                             where (i->>'competencia' = ? and (i->>'versao')::int > ?)
@@ -30,6 +36,8 @@ final class VigenciaInformeFii {
                 Boolean.class,
                 cnpj,
                 data.getYear(),
+                data.toString(),
+                versao,
                 data.toString(),
                 versao,
                 data.toString(),

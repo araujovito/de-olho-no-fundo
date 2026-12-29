@@ -95,19 +95,9 @@ final class GravadorInformeFii {
         int inseridos = 0;
         for (var t : lote.trimestres()) {
             var conteudo = conteudo(t.ativos());
-            var atual = banco.queryForList(
-                    """
-                select data_entrega, nome_informado, conteudo_sha256 from informe_trimestral_fii
-                where cnpj_classe=? and data_referencia=? and versao=?
-                """,
-                    cnpj,
-                    t.dataReferencia(),
-                    t.versao());
-            if (!atual.isEmpty()) {
-                var a = atual.getFirst();
-                if (!t.entrega().equals(data(a.get("data_entrega")))
-                        || !Objects.equals(t.nome(), a.get("nome_informado"))
-                        || (!conteudo.equals(a.get("conteudo_sha256")) && !mesmasPosicoes(cnpj, t)))
+            var atual = trimestreExistente(cnpj, t);
+            if (atual != null) {
+                if (conflito(cnpj, t, conteudo, atual) != null)
                     throw new ConflitoTrimestral(t.dataReferencia(), t.versao());
                 continue;
             }
@@ -160,6 +150,55 @@ final class GravadorInformeFii {
             inseridos++;
         }
         return inseridos;
+    }
+
+    record ConflitoObservado(
+            LocalDate dataReferencia,
+            int versao,
+            String sha256ArquivoAnterior,
+            String sha256ConteudoAnterior,
+            String sha256ConteudoRecebido,
+            String motivo) {}
+
+    /** Apenas comparação, sem gravar posição ou versão; chamada sob trava da classe. */
+    List<ConflitoObservado> conflitosTrimestrais(InformeFiiCvm.LoteTrimestral lote) {
+        var conflitos = new ArrayList<ConflitoObservado>();
+        for (var t : lote.trimestres()) {
+            var atual = trimestreExistente(lote.cnpjClasse(), t);
+            if (atual == null) continue;
+            var divergencia = conflito(lote.cnpjClasse(), t, conteudo(t.ativos()), atual);
+            if (divergencia != null) conflitos.add(divergencia);
+        }
+        return List.copyOf(conflitos);
+    }
+
+    private Map<String, Object> trimestreExistente(String cnpj, InformeFiiCvm.TrimestreFii t) {
+        var atuais = banco.queryForList(
+                """
+                select data_entrega,nome_informado,conteudo_sha256,arquivo_sha256
+                from informe_trimestral_fii where cnpj_classe=? and data_referencia=? and versao=?
+                """,
+                cnpj,
+                t.dataReferencia(),
+                t.versao());
+        return atuais.isEmpty() ? null : atuais.getFirst();
+    }
+
+    private ConflitoObservado conflito(
+            String cnpj, InformeFiiCvm.TrimestreFii t, String conteudo, Map<String, Object> anterior) {
+        var motivos = new ArrayList<String>();
+        if (!t.entrega().equals(data(anterior.get("data_entrega")))) motivos.add("DATA_ENTREGA");
+        if (!Objects.equals(t.nome(), anterior.get("nome_informado"))) motivos.add("NOME_INFORMADO");
+        if (!conteudo.equals(anterior.get("conteudo_sha256")) && !mesmasPosicoes(cnpj, t)) motivos.add("POSICOES");
+        return motivos.isEmpty()
+                ? null
+                : new ConflitoObservado(
+                        t.dataReferencia(),
+                        t.versao(),
+                        (String) anterior.get("arquivo_sha256"),
+                        (String) anterior.get("conteudo_sha256"),
+                        conteudo,
+                        String.join("+", motivos));
     }
 
     /**

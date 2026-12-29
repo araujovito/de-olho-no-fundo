@@ -288,12 +288,23 @@ trimestral. Manifestos históricos anteriores a essa evidência estruturada
 exigem conferência manual dos conflitos já registrados; mensagens de texto
 não são convertidas retroativamente em fatos.
 
-Limite desta correção: se a carga anual falhar no mensal antes de comparar
-uma versão trimestral existente, uma divergência trimestral de mesma versão
-pode permanecer não identificada. Não se infere conflito de conteúdo apenas
-porque o SHA do ZIP anual mudou (a alteração pode estar em outra classe).
-É necessário estender a comparação de posições antes da aplicação do par
-e testar esse cenário separadamente.
+A aquisição e a leitura das fontes solicitadas são independentes. Uma falha
+mensal não faz desaparecer uma fonte trimestral válida, mas a atomicidade da
+carga continua: nenhuma versão é inserida se o par exigido estiver incompleto.
+Ao registrar uma tentativa não aplicada, compara-se cada versão trimestral
+validamente lida contra sua versão existente, sob a trava da classe. A lista
+`conflitosTrimestrais` registra todas as divergências comprovadas, com data,
+versão, SHA do arquivo anterior, SHA do conteúdo anterior/recebido e motivo;
+o campo singular legado conserva a primeira divergência. O SHA do novo ZIP
+fica em `fonteTrimestral.sha256`. A mera troca da ordem física não configura
+conflito: preservam-se as multiplicidades, posições e fonte já armazenadas.
+Uma versão nova observada, mesmo recusada por lacuna, fica na cobertura.
+Não se infere conflito quando a fonte trimestral não foi validada, nem apenas
+porque o SHA do ZIP anual se alterou. A ausência de mensal, um arquivo mensal
+ilegível, uma falha de gravação mensal, duas divergências trimestrais no mesmo
+lote, reordenação e replay foram testados por `ObservacoesFiiPapelTest` com
+cópias variantes dos ZIPs oficiais de 2026; as variantes são adversariais,
+não novos arquivos oficiais. O recorte preserva apenas os meses solicitados.
 
 O gate MXRF11 aplica a mesma verificação por competência (não por data mais
 recente do fundo), rejeitando nova aprovação ou leitura de uma amostra cuja
@@ -311,9 +322,18 @@ O gate não reconstitui o ZIP CRI de todas as posições, nem autoriza um
 perfil adicional; os registros consultados são provas de identidade dos
 vínculos inequívocos, não uma análise de risco.
 
-Limites adicionais: o manifesto de FII não distingue uma alteração de mesma
-versão trimestral em recorte barrado antes da comparação de posições (por
-exemplo, lacuna ou conflito mensal). O gate CRI verifica o lote aceito e
-as provas dos vínculos, não registra como retificação uma mera tentativa de
-substituir o ZIP anual CRI; isso exige procedimento específico de revisão do
-lote. Nenhuma dessas lacunas é autorização para publicar risco ou devedores.
+### Próxima avaliação: observações de lotes CRI/CRA
+
+`InformesCriGuardados` preserva o lote aceito por competência, mas uma nova
+cópia do ZIP anual com outro SHA provoca rejeição e não registra a observação
+de retificação. O gate que consome esse lote verifica o hash aceito e as
+provas dos vínculos. A simples diferença do ZIP não prova retificação na
+competência: outra emissão, versão ou mês pode ter mudado. É necessário
+um manifesto próprio de CRI/CRA com periodicidade, competência, hashes de
+arquivo e conteúdo, versão por certificado/classe, resultado e inconsistências;
+comparar semanticamente os dados do mês antes de classificar uma divergência
+ou versão posterior, preservar lotes e revisões anteriores, e integrar essa
+evidência aos gates e radar com regressões de reordenação, retificação
+observada não aplicada e replay. Não bloquear por erro de rede nem substituir
+o lote aceito automaticamente. Esta é uma mudança de contrato mais ampla,
+não incluída nesta revisão. Nenhuma lacuna autoriza inferir risco ou devedores.

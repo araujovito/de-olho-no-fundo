@@ -143,7 +143,18 @@ class InformesFiiPapel {
                 == 1;
     }
 
+    @Transactional
     public void registrarColeta(ManifestoColetaFii.Resultado manifesto, String resultado, String erro, CargaAno carga) {
+        if (!"APLICADA".equals(resultado) && manifesto.loteTrimestral() != null) {
+            var lote = manifesto.loteTrimestral();
+            validar(manifesto.coleta().ticker(), lote.cnpjClasse());
+            // Uma tentativa falha não cria fundo; compara todas as versões já existentes sob a mesma trava.
+            var classes = banco.queryForList(
+                    "select ticker from fundo where cnpj=? for update", String.class, lote.cnpjClasse());
+            if (!classes.isEmpty()) {
+                manifesto = manifesto.comConflitos(new GravadorInformeFii(banco).conflitosTrimestrais(lote));
+            }
+        }
         banco.update(
                 """
                 insert into manifesto_coleta_fii(ticker, cnpj_classe, ano, iniciado_em, resultado, detalhe)

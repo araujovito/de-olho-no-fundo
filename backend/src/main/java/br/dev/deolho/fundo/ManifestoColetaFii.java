@@ -5,6 +5,7 @@ import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -56,7 +57,8 @@ record ManifestoColetaFii(
                 this,
                 mensalLido ? cobertura(meses, false) : null,
                 trimestralLido ? cobertura(trimestres, true) : null,
-                null);
+                lt,
+                List.of());
     }
 
     private Cobertura cobertura(List<Informe> informes, boolean trimestre) {
@@ -78,19 +80,43 @@ record ManifestoColetaFii(
         return new Cobertura(informes, lacunas);
     }
 
-    record ConflitoTrimestral(String dataReferencia, int versao) {}
+    record ConflitoTrimestral(
+            String dataReferencia,
+            int versao,
+            String sha256ArquivoAnterior,
+            String sha256ConteudoAnterior,
+            String sha256ConteudoRecebido,
+            String motivo) {}
 
     record Resultado(
             ManifestoColetaFii coleta,
             Cobertura coberturaMensal,
             Cobertura coberturaTrimestral,
-            ConflitoTrimestral conflitoTrimestral) {
+            InformeFiiCvm.LoteTrimestral loteTrimestral,
+            List<ConflitoTrimestral> conflitosTrimestrais) {
         Resultado comConflito(GravadorInformeFii.ConflitoTrimestral conflito) {
-            return new Resultado(
-                    coleta,
-                    coberturaMensal,
-                    coberturaTrimestral,
-                    new ConflitoTrimestral(conflito.dataReferencia().toString(), conflito.versao()));
+            var lista = new ArrayList<>(conflitosTrimestrais);
+            lista.add(new ConflitoTrimestral(
+                    conflito.dataReferencia().toString(), conflito.versao(), null, null, null, "CONFLITO_NA_GRAVACAO"));
+            return new Resultado(coleta, coberturaMensal, coberturaTrimestral, loteTrimestral, List.copyOf(lista));
+        }
+
+        Resultado comConflitos(List<GravadorInformeFii.ConflitoObservado> observados) {
+            var lista = new ArrayList<>(conflitosTrimestrais);
+            for (var c : observados) {
+                var data = c.dataReferencia().toString();
+                lista.removeIf(x -> x.dataReferencia().equals(data) && x.versao() == c.versao());
+                lista.add(new ConflitoTrimestral(
+                        data,
+                        c.versao(),
+                        c.sha256ArquivoAnterior(),
+                        c.sha256ConteudoAnterior(),
+                        c.sha256ConteudoRecebido(),
+                        c.motivo()));
+            }
+            lista.sort(java.util.Comparator.comparing(ConflitoTrimestral::dataReferencia)
+                    .thenComparingInt(ConflitoTrimestral::versao));
+            return new Resultado(coleta, coberturaMensal, coberturaTrimestral, loteTrimestral, List.copyOf(lista));
         }
 
         boolean temLacuna() {
@@ -116,7 +142,11 @@ record ManifestoColetaFii(
             detalhe.set("coberturaTrimestral", JSON.valueToTree(coberturaTrimestral));
             detalhe.set("inseridos", JSON.valueToTree(carga));
             detalhe.put("inconsistencia", erro);
-            if (conflitoTrimestral != null) detalhe.set("conflitoTrimestral", JSON.valueToTree(conflitoTrimestral));
+            if (!conflitosTrimestrais.isEmpty()) {
+                // Mantém o campo singular legado e registra todas as evidências identificadas.
+                detalhe.set("conflitoTrimestral", JSON.valueToTree(conflitosTrimestrais.getFirst()));
+                detalhe.set("conflitosTrimestrais", JSON.valueToTree(conflitosTrimestrais));
+            }
             return detalhe.toString();
         }
     }
