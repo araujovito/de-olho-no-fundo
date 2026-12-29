@@ -174,7 +174,8 @@ class ConciliacaoPcip11 {
                         """
                 select s.id,s.conteudo_sha256,s.resultado_json,r.revisado_em,r.revogado_em,
                        s.versao_informe,s.conteudo_informe_sha256,d.arquivo,
-                       (s.invalidado_em is null and s.versao_informe=1 and s.versao_relatorio=1
+                       (s.invalidado_em is null and s.regra='pcip-codigo-chave-classe-mtm-v2'
+                        and s.versao_informe=1 and s.versao_relatorio=1
                         and c.arquivo_sha256=s.sha256_cri and s.sha256_cri=?
                         and s.sha256_informe=? and s.sha256_relatorio=? and s.documento_relatorio=?
                         and d.status='AC' and d.formato='PDF' and d.tipo='Relatório Gerencial'

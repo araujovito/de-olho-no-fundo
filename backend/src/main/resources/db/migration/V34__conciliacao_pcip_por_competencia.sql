@@ -1,5 +1,7 @@
 CREATE TABLE conciliacao_pcip_snapshot (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    regra text NOT NULL DEFAULT 'pcip-codigo-chave-classe-mtm-v2'
+        CHECK (regra = 'pcip-codigo-chave-classe-mtm-v2'),
     cnpj_classe varchar(14) NOT NULL DEFAULT '28729197000113' CHECK (cnpj_classe = '28729197000113'),
     data_referencia date NOT NULL CHECK (extract(month FROM data_referencia) IN (3,6,9,12) AND
         data_referencia = (date_trunc('month', data_referencia) + interval '1 month' - interval '1 day')::date),
