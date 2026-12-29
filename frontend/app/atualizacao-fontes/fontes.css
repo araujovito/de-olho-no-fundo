@@ -1,0 +1,16 @@
+/* Página deliberadamente independente do catálogo: a mesma tipografia/editorial,
+   mas leitura de cada fonte sem tabela horizontal em telas estreitas. */
+.qualidade-fontes .fundos-fontes { list-style: none; padding: 0; margin: 1rem 0; }
+.qualidade-fontes .fundos-fontes > li { min-width: 0; padding: 1rem 0; border-bottom: 1px solid currentColor; }
+.qualidade-fontes .grade-fontes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.qualidade-fontes #fontes-credito .grade-fontes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qualidade-fontes .recorte-fonte { min-width: 0; border-inline-start: 2px solid currentColor; padding-inline-start: .8rem; }
+.qualidade-fontes .recorte-fonte h4 { margin: 0 0 .5rem; font-size: 1rem; }
+.qualidade-fontes .estado-fonte { margin: .4rem 0; line-height: 1.4; }
+.qualidade-fontes .recorte-fonte dl { margin: .6rem 0; }
+.qualidade-fontes .recorte-fonte dt { font-size: .9rem; }
+.qualidade-fontes .recorte-fonte dd { margin: 0 0 .65rem; overflow-wrap: anywhere; }
+.qualidade-fontes .estado-amostra { font-size: 1.25rem; margin: 1rem 0 .5rem; }
+@media (max-width: 760px) {
+  .qualidade-fontes .grade-fontes, .qualidade-fontes #fontes-credito .grade-fontes { grid-template-columns: 1fr; }
+}

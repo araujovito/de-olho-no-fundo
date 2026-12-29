@@ -88,6 +88,7 @@ export default async function FundosPapel({ searchParams }) {
           Os dois informes têm datas próprias: cada número abaixo fica sob a data do documento de onde saiu.</p>
         <p className="legenda aviso-legal">Projeto independente. Não é recomendação de investimento, avaliação de
           crédito ou garantia de pagamento. A lista não representa todos os fundos do mercado.</p>
+        <p className="aviso"><strong><a href="/atualizacao-fontes">Atualização das fontes</a></strong> · Consulte as competências, datas de coleta e lacunas dos recortes oficiais.</p>
       </CabecalhoBoletim>
 
       <Caderno id="fundos" titulo="Caderno de fundos" lado={<span className="data-base">{contagemDeFundos(exibidos.length, itens.length)}</span>}>
