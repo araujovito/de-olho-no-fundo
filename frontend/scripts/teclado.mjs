@@ -16,10 +16,6 @@
 // - duas regiões do mesmo papel têm o mesmo nome (landmark-unique do axe).
 // Imprime, por rota, as paradas de Tab e os títulos h2 como chegam ao leitor.
 //
-// Exceção (só avisa, não falha), fora da direção Z: (1) no celular, o link de uma tabela do site padrão que rola de
-// lado pode ficar inteiro sob a primeira coluna, fixa (th.fixa), quando o navegador rola a tabela até ele. Sob Z essas
-// tabelas viram blocos e a regra vale inteira.
-//
 // Uso (da pasta frontend/): CHROME_PATH=/usr/bin/google-chrome node scripts/teclado.mjs http://127.0.0.1:3000 [rotas]
 //   rotas: separadas por vírgula; padrão, as abaixo. Só Chromium (a árvore vem do CDP).
 import puppeteer from 'puppeteer-core';
@@ -104,7 +100,7 @@ async function percorrer(pagina, rota, tela) {
   await pagina.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
   await pagina.reload({ waitUntil: 'networkidle0' });
   await pagina.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
-  let anterior = null, paradas = 0, avisos = 0;
+  let anterior = null, paradas = 0;
   for (let i = 0; i < LIMITE_DE_TABS; i++) {
     await pagina.keyboard.press('Tab');
     const f = await pagina.evaluate(focado);
@@ -114,14 +110,12 @@ async function percorrer(pagina, rota, tela) {
     const onde = `${rota} (${tela}): ${f.desc}`;
     if (!f.opaco || f.largura <= 1 || f.altura <= 1 || f.soLeitor) falhar(`${onde} recebe foco sem estar visível`);
     else if (f.foraDaTela) falhar(`${onde} recebe foco fora da tela`);
-    else if (f.coberto && !f.z && /^th\..*fixa/.test(f.coberto)) avisos++;
     else if (f.coberto) falhar(`${onde} fica escondido (sob ${f.coberto}) quando recebe foco`);
     if (!f.contorno) falhar(`${onde} recebe foco sem contorno visível`);
     if (anterior && !f.lateral && !anterior.lateral && f.base <= anterior.topo && f.esquerda < anterior.direita)
       falhar(`${onde} vem depois de ${anterior.desc} no Tab, mas está acima dele (${Math.round(f.topo)} < ${Math.round(anterior.topo)} px)`);
     anterior = f;
   }
-  if (avisos) console.log(`${rota} (${tela}): AVISO ${avisos} elemento(s) focado(s) escondido(s) sob a coluna fixa de tabela do site padrão (exceção 1)`);
   return paradas;
 }
 

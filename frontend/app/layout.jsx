@@ -1,6 +1,7 @@
 import { preload } from 'react-dom';
 import { SITE, baseDoSite } from './metadados.mjs';
 import DicasDosGraficos from './componentes/DicasDosGraficos';
+import FocoDasTabelas from './componentes/FocoDasTabelas';
 import './site.css';
 import './ousado/ousado.css';
 import './ousado/relatorio.css';
@@ -50,5 +51,5 @@ export default function Layout({ children }) {
   const fixa = /^[xyz]$/.test(process.env.FUNDO_DIRECAO ?? '') ? process.env.FUNDO_DIRECAO : undefined;
   return <html lang="pt-BR" data-direcao={fixa} suppressHydrationWarning>
     <head><script dangerouslySetInnerHTML={{ __html: ESCOLHER_DIRECAO }} /></head>
-    <body>{children}<DicasDosGraficos /></body></html>;
+    <body>{children}<DicasDosGraficos /><FocoDasTabelas /></body></html>;
 }

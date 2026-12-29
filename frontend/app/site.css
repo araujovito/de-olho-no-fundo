@@ -448,3 +448,8 @@ svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity
   /* O destaque do destino fica estático. */
   tr:target>*,details:target,li:target,.destino:target{background-color:var(--cor-marca-claro)}
 }
+
+/* Uma coluna fixa muito larga deixa zero espaço para focar os dados à direita no celular. */
+@media (max-width:600px){
+  html:not([data-direcao="z"]) .table-wrap .fixa{max-width:38vw;white-space:normal;overflow-wrap:anywhere}
+}
