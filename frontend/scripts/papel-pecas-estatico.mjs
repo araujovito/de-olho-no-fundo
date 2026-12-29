@@ -6,7 +6,7 @@
 // 1366 e 390 px, no layout atual e no Z, confere que a página não rola na horizontal e roda o axe-core (falha com
 // violação séria ou crítica, como scripts/axe.mjs).
 //
-// Uso (da pasta frontend/): node scripts/papel-pecas-estatico.mjs <pasta-de-saída> [--navegador]
+// Uso (da pasta frontend/): node scripts/papel-pecas-estatico.mjs <pasta-de-saída> [--navegador] [--so=radar,eventos]
 //   NAVEGADOR=firefox CHROME_PATH=/usr/bin/firefox para usar o Firefox.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -17,7 +17,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import RadarCredito from '../app/componentes/papel/RadarCredito.mjs';
 import QualidadeDividendo from '../app/componentes/papel/QualidadeDividendo.mjs';
 import ConciliacaoCarteira from '../app/componentes/papel/ConciliacaoCarteira.mjs';
+import ResultadoTrimestral from '../app/componentes/papel/ResultadoTrimestral.mjs';
+import EventosCredito from '../app/componentes/papel/EventosCredito.mjs';
+import ConciliacaoCompetencia from '../app/componentes/papel/ConciliacaoCompetencia.mjs';
 import { amostraPecasPapel, DIVIDENDO_FICTICIO } from './amostras-fiis-papel-pecas.mjs';
+import { amostraPecas2 } from './amostras-papel-pecas2.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url)), app = join(aqui, '..', 'app');
 const [saida, ...opcoes] = process.argv.slice(2);
@@ -35,6 +39,27 @@ const radarSemLote = (() => {
   return d;
 })();
 const T = DIVIDENDO_FICTICIO.ticker;
+// Peças sobre os contratos de resultado trimestral, eventos de crédito e conciliação por competência.
+const trimestral = t => structuredClone(amostraPecas2(`/api/v1/fundos/papel/${t}/dividendos/trimestral`));
+const eventos = t => structuredClone(amostraPecas2(`/api/fundos/papel/${t}/radar-credito/eventos`));
+const doMes = (t, mes) => structuredClone(amostraPecas2(`/api/fundos/papel/${t}/conciliacao/${mes}`));
+const CASOS_2 = [
+  ['trimestral-dados', 'Resultado trimestral: três trimestres declarados e um sem informe', ResultadoTrimestral, { ticker: 'MXRF11', dados: trimestral('MXRF11'), modo: 'api' }],
+  ['trimestral-versao', 'Resultado trimestral: versão vigente sem resultado', ResultadoTrimestral, { ticker: 'KNCR11', dados: trimestral('KNCR11'), modo: 'api' }],
+  ['trimestral-lacunas', 'Resultado trimestral: nenhum trimestre declarado', ResultadoTrimestral, { ticker: 'HCTR11', dados: trimestral('HCTR11'), modo: 'api' }],
+  ['trimestral-404', 'Resultado trimestral: fundo fora do catálogo (404)', ResultadoTrimestral, { ticker: T, dados: null, modo: 'ausente' }],
+  ['trimestral-invalido', 'Resultado trimestral: resposta de outro fundo (recusada)', ResultadoTrimestral, { ticker: T, dados: trimestral('MXRF11'), modo: 'api' }],
+  ['eventos-dados', 'Eventos de crédito: previsto, retificado, cancelado e fonte divergente', EventosCredito, { ticker: 'KNCR11', dados: eventos('KNCR11'), modo: 'api' }],
+  ['eventos-vazio', 'Eventos de crédito: informe lido, nenhum evento cadastrado', EventosCredito, { ticker: 'HCTR11', dados: eventos('HCTR11'), modo: 'api' }],
+  ['eventos-sem-informe', 'Eventos de crédito: sem informe trimestral', EventosCredito, { ticker: 'KNSC11', dados: eventos('KNSC11'), modo: 'api' }],
+  ['eventos-404', 'Eventos de crédito: fundo fora do catálogo (404)', EventosCredito, { ticker: T, dados: null, modo: 'ausente' }],
+  ['eventos-erro', 'Eventos de crédito: consulta falhou', EventosCredito, { ticker: T, dados: null, modo: 'erro' }],
+  ['mes-revisada', 'Conciliação no mês: resumo revisado', ConciliacaoCompetencia, { ticker: 'MXRF11', competencia: '2026-06', dados: doMes('MXRF11', '2026-06'), modo: 'api' }],
+  ...[['PENDENTE_REVISAO', 'revisão pendente'], ['REVOGADO', 'revisão revogada'], ['FONTES_DIVERGENTES_OU_DESATUALIZADAS', 'fontes alteradas']].map(([s, nome]) =>
+    ['mes-' + s.toLowerCase(), 'Conciliação no mês: ' + nome, ConciliacaoCompetencia,
+      { ticker: 'MXRF11', competencia: '2026-09', dados: { ...doMes('MXRF11', '2026-09'), situacao: s }, modo: 'api' }]),
+  ['mes-404', 'Conciliação no mês: mês ou fundo fora do contrato (404)', ConciliacaoCompetencia, { ticker: 'MXRF11', competencia: '2026-03', dados: null, modo: 'ausente' }],
+];
 
 // [id, título do caderno, componente, props]
 const CASOS = [
@@ -58,12 +83,13 @@ const CASOS = [
   ['dividendo-vazio', 'Qualidade do dividendo: fontes lidas, sem números', QualidadeDividendo, { ticker: T, dados: { ...DIVIDENDO_FICTICIO, competencias: [] } }],
   ['dividendo-nao-publicado', 'Qualidade do dividendo: não publicado', QualidadeDividendo, { ticker: T, dados: { ...DIVIDENDO_FICTICIO, publicado: false } }],
   ['dividendo-sem-fonte', 'Qualidade do dividendo: sem acompanhamento (a situação de hoje)', QualidadeDividendo, { ticker: T, dados: null }],
+  ...CASOS_2,
 ];
 
 // O mesmo CSS do layout do site (app/layout.jsx), na mesma ordem; as fontes são lidas da pasta public/.
 const folhas = ['site.css', 'ousado/ousado.css', 'ousado/relatorio.css', 'ousado/relatorio-risco.css', 'ousado/relatorio-lookthrough.css',
   'ousado/relatorio-devedor.css', 'ousado/relatorio-tabela-celular.css', 'ousado/relatorio-risco-celular.css', 'ousado/relatorio-tabelas-restantes.css',
-  'ousado/relatorio-teclado.css', 'fundos-papel/papel.css', 'fundos-papel/pecas.css'];
+  'ousado/relatorio-teclado.css', 'fundos-papel/papel.css', 'fundos-papel/pecas.css', 'fundos-papel/acabamento.css'];
 const fontes = pathToFileURL(resolve(aqui, '..', 'public', 'fonts')).href;
 const css = folhas.map(f => readFileSync(join(app, f), 'utf8')).join('\n').replaceAll("url('/fonts/", `url('${fontes}/`).replaceAll('url(/fonts/', `url(${fontes}/`);
 
@@ -82,6 +108,9 @@ const pagina = direcao => `<!DOCTYPE html>
 <h1>Peças reutilizáveis dos fundos de papel<small>Radar de crédito, conciliação de carteira e qualidade do dividendo, em todos os estados</small></h1></header>
 ${CASOS.map(caderno).join('\n')}</div></main></body></html>`;
 
+// --so=prefixo1,prefixo2 limita a página aos casos cujo id começa por um dos prefixos (capturas menores).
+const so = opcoes.find(o => o.startsWith('--so='))?.slice(5).split(',');
+if (so) CASOS.splice(0, CASOS.length, ...CASOS.filter(([id]) => so.some(p => id.startsWith(p))));
 const arquivos = [['atual', join(saida, 'pecas.html'), pagina(null)], ['z', join(saida, 'pecas-z.html'), pagina('z')]];
 for (const [, caminho, html] of arquivos) writeFileSync(caminho, html);
 console.log('HTML:', arquivos.map(a => a[1]).join(' e '), `(${CASOS.length} casos)`);
