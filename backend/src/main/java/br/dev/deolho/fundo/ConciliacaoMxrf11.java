@@ -59,6 +59,9 @@ class ConciliacaoMxrf11 {
             String sha,
             String resultado,
             boolean fontesValidas,
+            int versaoInforme,
+            String conteudoInformeSha,
+            byte[] pdf,
             OffsetDateTime revisadoEm,
             OffsetDateTime revogadoEm) {}
 
@@ -152,7 +155,7 @@ class ConciliacaoMxrf11 {
                 amostra.idRelatorio());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Consulta consultar(ConciliacaoMxrfAmostra a) {
         var s = vigente(a.referencia());
         return consultar(a, s);
@@ -184,7 +187,7 @@ class ConciliacaoMxrf11 {
             int linha,
             List<Integer> registrosClasseCri) {}
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Map<Integer, CodigoRevisado> codigosParaRadar(LocalDate referencia, int versao, String shaFii) {
         if (versao != 1 || !ConciliacaoMxrfAmostra.SHA_FII.equals(shaFii)) return Map.of();
         ConciliacaoMxrfAmostra amostra;
@@ -232,10 +235,14 @@ class ConciliacaoMxrf11 {
         return new Consulta("MXRF11", a.referencia(), situacao, resumo);
     }
 
-    private static boolean conferido(ConciliacaoMxrfAmostra a, Snapshot s) {
-        return s.fontesValidas()
-                && a.shaSnapshot().equals(s.sha())
-                && s.sha().equals(CsvCvm.sha256(s.resultado().getBytes(StandardCharsets.UTF_8)));
+    private boolean conferido(ConciliacaoMxrfAmostra a, Snapshot s) {
+        if (!s.fontesValidas()
+                || !a.shaSnapshot().equals(s.sha())
+                || !s.sha().equals(CsvCvm.sha256(s.resultado().getBytes(StandardCharsets.UTF_8)))
+                || !a.shaRelatorio().equals(CsvCvm.sha256(s.pdf()))
+                || VigenciaInformeFii.evidenciaDivergente(
+                        banco, ConciliacaoMxrfAmostra.CNPJ, a.referencia(), s.versaoInforme(), false)) return false;
+        return IntegridadeMxrf11.conferir(banco, a.referencia(), s.versaoInforme(), s.conteudoInformeSha(), dados(s));
     }
 
     private Snapshot vigente(LocalDate ref) {
@@ -243,9 +250,11 @@ class ConciliacaoMxrf11 {
                 .query(
                         """
                 select s.id,s.conteudo_sha256,s.resultado_json,r.revisado_em,r.revogado_em,
+                       s.versao_informe,s.conteudo_informe_sha256,d.arquivo,
                        (s.invalidado_em is null and c.arquivo_sha256=s.sha256_cri
                         and d.status='AC' and d.formato='PDF' and d.tipo='Relatório Gerencial'
-                        and d.competencia=s.competencia_cri and
+                        and d.competencia=s.competencia_cri
+                        and d.data_referencia_texto=to_char(s.data_referencia,'DD/MM/YYYY') and
                         d.fonte_url=('https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=' || d.id)
                         and not exists (select 1 from documento_fundosnet_divergente v where v.documento_id=d.id)
                         and not exists (select 1 from documento_fundosnet novo
@@ -265,6 +274,9 @@ class ConciliacaoMxrf11 {
                                 rs.getString("conteudo_sha256"),
                                 rs.getString("resultado_json"),
                                 rs.getBoolean("fontes_validas"),
+                                rs.getInt("versao_informe"),
+                                rs.getString("conteudo_informe_sha256"),
+                                rs.getBytes("arquivo"),
                                 rs.getObject("revisado_em", OffsetDateTime.class),
                                 rs.getObject("revogado_em", OffsetDateTime.class)),
                         ref)

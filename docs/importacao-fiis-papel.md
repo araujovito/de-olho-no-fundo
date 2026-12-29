@@ -295,11 +295,25 @@ porque o SHA do ZIP anual mudou (a alteração pode estar em outra classe).
 É necessário estender a comparação de posições antes da aplicação do par
 e testar esse cenário separadamente.
 
-Integração futura MXRF11: o contrato por competência foi desenvolvido em outro
-branch, após a base aqui revisada. O seu gate também deve chamar
-`VigenciaInformeFii.evidenciaDivergente(banco, cnpj, dataReferencia,
-versaoInforme, false)` antes de aprovar/servir o resumo; o parâmetro `false`
-mantém consultas de competências históricas e ainda bloqueia conflito ou
-retificação da própria competência. Exigir teste adversarial independente
-via importação operacional e endpoint MXRF11 com as três fontes oficiais.
-A presença desta utilitária não comprova que o gate MXRF11 foi corrigido.
+O gate MXRF11 aplica a mesma verificação por competência (não por data mais
+recente do fundo), rejeitando nova aprovação ou leitura de uma amostra cuja
+fonte trimestral foi contradita em coleta posterior. Reconfere bytes do PDF,
+hash das posições persistidas e os registros CSV, chaves, valores e provas
+CRI dos vínculos inequívocos do JSON auditado. Eventos continuam disponíveis
+pelo código documental, mas o radar do fundo perde códigos derivados da
+conciliação bloqueada; o histórico não apresenta comparação se um dos
+períodos estiver bloqueado. Junho e setembro são perfis independentes:
+a confirmação mensal de outubro não cria um perfil trimestral de outubro.
+O teste `ConciliacaoMxrfVigenciaTest` usa as três fontes oficiais, prova
+rollback, v2 observada com lacuna, replay de v1, adulterações de bytes e
+linhas, histórico e JFL (colisão real, sem vínculo confirmado com o fundo).
+O gate não reconstitui o ZIP CRI de todas as posições, nem autoriza um
+perfil adicional; os registros consultados são provas de identidade dos
+vínculos inequívocos, não uma análise de risco.
+
+Limites adicionais: o manifesto de FII não distingue uma alteração de mesma
+versão trimestral em recorte barrado antes da comparação de posições (por
+exemplo, lacuna ou conflito mensal). O gate CRI verifica o lote aceito e
+as provas dos vínculos, não registra como retificação uma mera tentativa de
+substituir o ZIP anual CRI; isso exige procedimento específico de revisão do
+lote. Nenhuma dessas lacunas é autorização para publicar risco ou devedores.
