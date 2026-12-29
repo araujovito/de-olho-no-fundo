@@ -2,7 +2,7 @@
 
 O cadastro complementa o [radar de informes mensais](api-radar-credito-fiis-papel.md). A V31 guarda
 o PDF oficial, seu SHA-256, a data da coleta e as versões do evento. A entrada é opt-in por CLI.
-A consulta usa PostgreSQL e não baixa documentos.
+A consulta usa PostgreSQL e não baixa documentos. Consulte o [OpenAPI 3.1 com exemplos sintéticos](openapi-radar-credito-fiis-papel.yaml).
 
 ## O que uma linha comprova
 

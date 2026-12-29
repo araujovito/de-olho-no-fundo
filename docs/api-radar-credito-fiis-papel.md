@@ -97,3 +97,6 @@ O campo opcional `conciliacaoRevisada` da posição ligada informa
 o radar mantém as lacunas originais. O valor exibido continua sendo o da
 posição trimestral do fundo. A associação também habilita o cruzamento
 documental na consulta de eventos por fundo.
+
+O [OpenAPI 3.1](openapi-radar-credito-fiis-papel.yaml) reúne os esquemas dos
+endpoints de radar mensal e de eventos com exemplos sintéticos.
