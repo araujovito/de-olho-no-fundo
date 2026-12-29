@@ -22,6 +22,11 @@ import { SerieMensal } from '../../graficos/papel/SerieMensal.mjs';
 import RadarCredito from '../../componentes/papel/RadarCredito.mjs';
 import ConciliacaoCarteira from '../../componentes/papel/ConciliacaoCarteira.mjs';
 import DistribuicaoMensal from '../../componentes/papel/DistribuicaoMensal.mjs';
+import ResultadoTrimestral from '../../componentes/papel/ResultadoTrimestral.mjs';
+import { caminhoDoResultadoTrimestral } from '../../componentes/papel/resultado-trimestral.mjs';
+import EventosCredito from '../../componentes/papel/EventosCredito.mjs';
+import ConciliacaoCompetencia from '../../componentes/papel/ConciliacaoCompetencia.mjs';
+import { caminhoDaConciliacaoDaCompetencia } from '../../componentes/papel/conciliacao-competencia.mjs';
 import HistoricoCarteira from '../../componentes/papel/HistoricoCarteira.mjs';
 import { dataDoParametro, escolherData, rotaDaData, rotaDasDatas, validarCompetencias } from '../../componentes/papel/historicoCarteira.mjs';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
@@ -104,10 +109,18 @@ export default async function Ficha({ params, searchParams }) {
   // quando o palpite não é a data que a lista manda detalhar: data pedida sem informe, ou lista mais nova que a ficha.
   const parametroHistorico = (await searchParams)?.historico;
   const palpite = dataDoParametro(parametroHistorico) ?? t?.dataReferencia ?? null;
-  const [radar, conciliacao, distribuicao, datasHistorico, informePalpite, direcao] = await Promise.all([
+  // Resultado trimestral: os oito trimestres até a data do informe da ficha. Conciliação do mês: a do mês desse informe.
+  const caminhoTrimestral = pecas ? caminhoDoResultadoTrimestral(ticker, t?.dataReferencia, 8) : null;
+  const mesDoInforme = t?.dataReferencia?.slice(0, 7) ?? null;
+  const caminhoDoMes = pecas && mesDoInforme ? caminhoDaConciliacaoDaCompetencia(ticker, mesDoInforme) : null;
+  const semConsulta = { dados: null, modo: 'ausente' };
+  const [radar, conciliacao, distribuicao, trimestral, eventos, conciliacaoDoMes, datasHistorico, informePalpite, direcao] = await Promise.all([
     pecas ? consultar('/api/fundos/papel/' + ticker + '/radar-credito') : null,
     pecas ? consultar('/api/fundos/papel/' + ticker + '/conciliacao') : null,
     pecas ? consultar('/api/v1/fundos/papel/' + ticker + '/dividendos') : null,
+    caminhoTrimestral ? consultar(caminhoTrimestral) : semConsulta,
+    pecas ? consultar('/api/fundos/papel/' + ticker + '/radar-credito/eventos') : null,
+    caminhoDoMes ? consultar(caminhoDoMes) : semConsulta,
     pecas ? consultar(rotaDasDatas(ticker)) : null,
     pecas && palpite ? consultar(rotaDaData(ticker, palpite)) : null,
     direcaoDaPagina(await searchParams)]);
@@ -262,12 +275,22 @@ export default async function Ficha({ params, searchParams }) {
       {pecas && <>
         <Caderno id="credito" titulo="Radar de crédito">
           <RadarCredito ticker={ticker} dados={radar.dados ?? null} modo={radar.modo} />
+          <h3>Atos e comunicados com documento</h3>
+          <EventosCredito ticker={ticker} dados={eventos.dados ?? null} modo={eventos.modo} nivel={4} />
         </Caderno>
         <Caderno id="conciliacao" titulo="Conciliação de carteira">
-          <ConciliacaoCarteira ticker={ticker} dados={conciliacao.dados ?? null} modo={conciliacao.modo} />
+          {/* Fundo que só tem a conciliação por mês (rota geral 404) mostra só ela; quem não tem nenhuma mostra o estado da geral. */}
+          {(conciliacao.modo !== 'ausente' || conciliacaoDoMes.modo === 'ausente')
+            && <ConciliacaoCarteira ticker={ticker} dados={conciliacao.dados ?? null} modo={conciliacao.modo} />}
+          {conciliacaoDoMes.modo !== 'ausente' && <>
+            <h3>Conciliação do mês do informe</h3>
+            <ConciliacaoCompetencia ticker={ticker} competencia={mesDoInforme} dados={conciliacaoDoMes.dados ?? null} modo={conciliacaoDoMes.modo} nivel={4} />
+          </>}
         </Caderno>
         <Caderno id="dividendos" titulo="Resultado e distribuição">
           <DistribuicaoMensal ticker={ticker} dados={distribuicao.dados ?? null} modo={distribuicao.modo} />
+          <h3>Resultado trimestral declarado à CVM</h3>
+          <ResultadoTrimestral ticker={ticker} dados={trimestral.dados ?? null} modo={trimestral.modo} nivel={4} />
         </Caderno>
       </>}
 
