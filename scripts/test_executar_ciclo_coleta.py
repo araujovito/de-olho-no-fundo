@@ -122,6 +122,17 @@ class CicloLocalTest(unittest.TestCase):
         rc, relatorio, _ = self.resultado(self.executar("pass"))
         self.assertEqual((rc, relatorio["estado"]), (0, "SUCESSO_PROCESSO"))
 
+    def test_sigterm_interrompe_executor_e_registra_conclusao(self):
+        marcador = self.base / "filho-ativo"
+        p = self.rodando(f"import signal,time; from pathlib import Path; signal.signal(signal.SIGTERM,signal.SIG_IGN); Path({str(marcador)!r}).touch(); time.sleep(10)")
+        self.esperar(marcador.exists)
+        p.terminate()
+        stdout, stderr = p.communicate(timeout=5)
+        self.assertEqual((p.returncode, json.loads(stdout)["estado"], stderr), (1, "INTERROMPIDO", ""))
+        rc, relatorio, _ = self.monitorar()
+        self.assertEqual((rc, relatorio["estado"], relatorio["lock_ocupado"]), (1, "INTERROMPIDO", False))
+        self.assertIsNone(relatorio["ultimo_sucesso"])
+
     def test_sigkill_do_runner_monitor_detecta_crash_apos_filho_liberar_lock(self):
         marcador = self.base / "filho-ativo"
         p = self.rodando(f"from pathlib import Path; import time; Path({str(marcador)!r}).touch(); time.sleep(1.5)")
