@@ -112,3 +112,10 @@ CVM. Em laboratório, arquivos oficiais congelados 2022–2025 (8 ZIPs,
 pelo modo fixture e validados sem extrair; não foram importados nem
 reclassificados dados. O catálogo usado nessa prova é sintético e não
 comprova a listagem atual.
+
+Na integração, o mesmo entrypoint validou os 22 ZIPs oficiais congelados
+de 2016 a 2026, em três rodadas de até quatro anos:
+25.971.872 bytes comprimidos e 191.560.752 expandidos, CRC conferido para
+todas as entradas. A rodada que recebeu fixtures por symlink foi recusada;
+a repetição usou os arquivos regulares originais em uma pasta de ensaio.
+Nenhuma das três rodadas válidas gerou confirmação de download remoto.
