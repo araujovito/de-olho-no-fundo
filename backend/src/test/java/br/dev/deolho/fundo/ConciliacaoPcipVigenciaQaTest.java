@@ -125,6 +125,28 @@ class ConciliacaoPcipVigenciaQaTest {
                     """, CNPJ, ref, registro);
             assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
 
+            // O hash não substitui os metadados da fonte armazenados.
+            String tab = "informe_trimestral_fii";
+            var argsMeta = new Object[] {CNPJ, ref};
+            String sqlMeta = " where cnpj_classe=? and data_referencia=? and versao=1";
+            for (String campo : List.of("fonte_url", "arquivos_csv")) {
+                String original = banco.queryForObject("select " + campo + " from " + tab + sqlMeta,
+                        String.class, argsMeta);
+                banco.update("update " + tab + " set " + campo + "='fonte alterada'" + sqlMeta, argsMeta);
+                assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
+                banco.update("update " + tab + " set " + campo + "=?" + sqlMeta, original, CNPJ, ref);
+                assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
+            }
+            banco.update("update " + tab + " set valor_total=valor_total+0.01" + sqlMeta, argsMeta);
+            assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
+            banco.update("update " + tab + " set valor_total=valor_total-0.01" + sqlMeta, argsMeta);
+            assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
+            banco.update("update radar_cri_lote set fonte_url='fonte alterada' where competencia=?", ref.withDayOfMonth(1));
+            assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
+            banco.update("update radar_cri_lote set fonte_url=? where competencia=?",
+                    InformeCriCvm.fonte(2026).toString(), ref.withDayOfMonth(1));
+            assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
+
             // A prova CRI usada por um grupo candidato precisa permanecer exata.
             var json = new ObjectMapper().readTree(Files.readAllBytes(jsons.resolve("pcip-09.json")));
             var grupos = json.required("grupos");
