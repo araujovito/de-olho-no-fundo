@@ -1,5 +1,7 @@
 // E2E da ficha de um FII de papel (/fundos-papel/[ticker]), em 1366 e 390 px, contra o site rodando com a API de
 // amostras (scripts/api-amostras.mjs) e SEM FUNDO_PAPEL_HISTORICO: o histórico tem de mostrar o estado honesto.
+// O caderno "Histórico" tem duas partes: a carteira trimestral por data e versão (scripts/amostras-papel-historico.mjs),
+// que existe, e a série mensal de patrimônio e cotistas, que não é servida.
 // Os tickers daqui são os da amostra fictícia: KNCR11 (completo), MXRF11 (CRI/CRA sem código), KNSC11 (sem carteira),
 // FICT11 (fora do cadastro conferido). Além deles, percorre todas as fichas que a amostra serve, quantas forem.
 //
@@ -76,7 +78,22 @@ try {
     // histórico: sem série servida, o estado honesto e nenhum gráfico
     assert.match(await texto('#historico'), /A série mês a mês ainda não é servida/);
     assert.match(await texto('#historico'), /11\/2026 · v1.*30\/09\/2026 · v1.*ainda não servida/s);
-    assert.equal(await existe('#historico figure'), false, 'não se desenha gráfico com um ponto');
+    assert.equal(await existe('#historico .historico-mensal figure'), false, 'não se desenha gráfico de série mensal com um ponto');
+    // histórico trimestral: datas e versões importadas, gráfico do valor declarado e o informe mais recente aberto
+    assert.match(await texto('#historico'), /O que existe aqui: os totais da carteira.*O que não existe: a série mês a mês de patrimônio e de cotistas/s);
+    assert.equal(await texto('#historico .caderno-cab .carimbo'), '4 datas trimestrais');
+    assert.equal(await p.$$eval('#historico .historico-informes tbody tr', l => l.length), 5, 'quatro datas, uma delas com duas versões');
+    assert.deepEqual(await p.$$eval('#historico .historico-informes tbody a[href^="/fundos-papel/"]', l => l.map(a => a.getAttribute('href'))),
+      ['2026-09-30', '2026-06-30', '2026-03-31', '2025-09-30'].map(d => '/fundos-papel/KNCR11?historico=' + d + '#historico-informe'));
+    assert.match(await texto('#historico .historico-informes'), /mais recente das 2.*substituída pela versão 2/s);
+    assert.equal(await p.$eval('#historico .historico-informes a[aria-current]', a => a.textContent), '30/09/2026');
+    assert.deepEqual(await figurasVisiveis('#historico'), [{ grafico: 'valordeclarado', visiveis: 1 }], 'uma figura, uma versão à vista');
+    assert.match(await texto('#historico figure desc'), /31\/12\/2025, sem informe importado.*não o patrimônio líquido/s);
+    assert.match(await texto('#historico-informe'), /Informe de 30\/09\/2026/);
+    // a data mais recente do histórico é a carteira dos outros cadernos: mesmos totais
+    assert.match(await texto('#historico .historico-informe'), /Total gravado no informe.*12.*1\.685,00/s);
+    assert.match(await texto('#historico .historico-informe'), /Nenhuma lacuna informada para este informe/);
+    assert.equal(await existe('#historico [data-aviso]'), false);
     assert.match(await texto('#carteira'), /30\/09\/2026/);
     assert.equal(await p.$$eval('#carteira table tbody tr', l => l.length), 12);
     assert.deepEqual(await p.$$eval('nav.nesta-pagina a', l => [...new Set(l.map(a => a.getAttribute('href')))]),
@@ -85,6 +102,46 @@ try {
     await semRolagem('KNCR11');
     if (width < 500) assert.equal(await p.$eval('#carteira .table-wrap', e => e.scrollWidth > e.clientWidth && getComputedStyle(e).overflowX === 'auto'), true,
       'no celular é a região da tabela que rola');
+
+    // ---- histórico: a data se troca por link, sem JavaScript, e a página volta para o informe aberto
+    await p.click('#historico .historico-informes a[href*="historico=2026-06-30"]');
+    await p.waitForFunction(() => location.search.includes('historico=2026-06-30') && document.readyState === 'complete');
+    assert.equal(await p.evaluate(() => location.hash), '#historico-informe');
+    assert.match(await texto('#historico-informe'), /Informe de 30\/06\/2026/);
+    assert.match(await texto('#historico .historico-informe'), /Versão 2, a mais recente das 2 importadas desta data.*Total gravado no informe.*11.*1\.606,08/s);
+    assert.equal(await p.$eval('#historico .historico-informes a[aria-current]', a => a.textContent), '30/06/2026');
+    assert.equal(await p.$eval('#historico .historico-informe', e => e.dataset.referencia + ' v' + e.dataset.versao), '2026-06-30 v2');
+    // os outros cadernos continuam no informe mais recente
+    assert.deepEqual(await p.$$eval('.boletim-cab .carimbo', c => c.map(e => e.textContent)), ['Mensal 11/2026 · v1', 'Carteira 30/09/2026 · v1']);
+    assert.equal(await p.$$eval('#carteira table tbody tr', l => l.length), 12);
+    assert.match(await texto('#composicao table'), /CRI\/CRA.*9.*1\.573,00.*93,4%/s);
+    await semRolagem('KNCR11 em 30/06/2026');
+    // pedido de data sem informe, texto que não é data e parâmetro repetido: a página não quebra e cai na mais recente
+    assert.equal(await ir('/fundos-papel/KNCR11?historico=2025-12-31'), 200);
+    assert.match(await texto('#historico [data-aviso="inexistente"]'), /pediu 31\/12\/2025.*informe mais recente, de 30\/09\/2026/s);
+    assert.match(await texto('#historico-informe'), /Informe de 30\/09\/2026/);
+    for (const ruim of ['?historico=ontem', '?historico=2026-06-31', '?historico=2026-06-30&historico=2026-03-31', '?historico=%3Cb%3E']) {
+      assert.equal(await ir('/fundos-papel/KNCR11' + ruim), 200, ruim);
+      assert.match(await texto('#historico [data-aviso="invalido"]'), /data que não foi reconhecida/, ruim);
+      assert.match(await texto('#historico .historico-informe'), /Total gravado no informe.*12.*1\.685,00/s, ruim);
+    }
+    assert.equal(await ir('/fundos-papel/KNCR11?historico='), 200);
+    assert.equal(await existe('#historico [data-aviso]'), false, 'parâmetro vazio é como não pedir');
+
+    // ---- histórico: lacunas que a API informa, ditas por extenso
+    assert.equal(await ir('/fundos-papel/MXRF11?historico=2026-06-30'), 200);
+    assert.match(await texto('#historico .historico-informe'), /Sem código identificado.*313,50.*2 posições/s);
+    assert.match(await texto('#historico .peca-lacunas'), /Ao menos uma linha de CRI ou CRA está sem código identificado no informe/);
+    await semRolagem('MXRF11 em 30/06/2026');
+    const comSemPosicoes = 'HCTR11', comDivergencia = 'IRIM11'; // fundos da amostra com esses dois casos em 30/06/2026
+    assert.equal(await ir('/fundos-papel/' + comSemPosicoes + '?historico=2026-06-30'), 200);
+    assert.match(await texto('#historico .historico-informe'), /importado sem linhas de posições\. Isso não prova que a carteira estivesse vazia/);
+    assert.equal(await existe('#historico .historico-informe table'), false, 'sem posições, nenhuma tabela de totais');
+    assert.match(await texto('#historico figure desc'), /30\/06\/2026, informe sem posições/);
+    assert.equal(await ir('/fundos-papel/' + comDivergencia + '?historico=2026-06-30'), 200);
+    assert.match(await texto('#historico .historico-informe'), /Total gravado no informe.*8.*Soma das linhas disponíveis \(cálculo\).*7/s);
+    assert.match(await texto('#historico .peca-lacunas'), /difere do total gravado no informe.*sem o número de registro do arquivo de origem/s);
+    await semRolagem(comDivergencia + ' em 30/06/2026');
 
     // ---- carteira: ordenação, recortes e busca (mesma semântica de URL de antes)
     assert.equal(await ir('/fundos-papel/KNCR11?ordem=valor'), 200);
@@ -134,6 +191,13 @@ try {
     assert.equal(await existe('.papel figure'), false);
     assert.match(await texto('#patrimonio .destaques'), /512,00/);
     assert.match(await texto('#historico'), /Informe trimestral disponível.*nenhum importado/s);
+    // histórico trimestral sem informes: estado por extenso, sem tabela, sem gráfico e sem número inventado
+    assert.equal(await texto('#historico .caderno-cab .carimbo'), 'Sem histórico trimestral');
+    assert.match(await texto('#historico [data-estado="sem-informes"]'), /Sem informes trimestrais.*Nenhum informe trimestral deste fundo foi importado.*Nada foi estimado/s);
+    assert.equal(await existe('#historico table, #historico figure, #historico-informe'), false);
+    assert.equal(await ir('/fundos-papel/KNSC11?historico=2026-06-30'), 200);
+    assert.match(await texto('#historico [data-estado="sem-informes"]'), /Sem informes trimestrais/);
+    assert.equal(await p.$$eval('.papel .aviso', l => l.length), 1, 'o pedido de data não cria aviso novo');
     assert.deepEqual(await p.$$eval('.boletim-cab .carimbo', c => c.map(e => e.textContent)), ['Mensal 11/2026 · v1', 'Sem informe trimestral']);
     await semRolagem('KNSC11');
 
@@ -147,6 +211,10 @@ try {
     assert.match(await p.$eval('#concentracao figure details', e => e.textContent), /10 maiores posições.*não se aplica/s);
     assert.equal(await p.$$eval('#principais tbody tr', l => l.length), 4);
     assert.equal(await p.$$eval('#principais .barra .hachurada', l => l.length), 1);
+    // a API não serve histórico para fundo fora do cadastro dela (404): a ficha diz isso e segue com o resto
+    assert.match(await texto('#historico [data-estado="nao-disponivel"]'), /Histórico não disponível.*Nada foi estimado/s);
+    assert.equal(await existe('#historico .historico-informes'), false);
+    assert.equal(await p.$$eval('#carteira table tbody tr', l => l.length), 4);
     await semRolagem('FICT11');
 
     // ---- rota: minúsculas valem; ticker que a API não conhece é 404
@@ -181,6 +249,6 @@ try {
       await ir('/fundos-papel/' + t + '?direcao=atual');
     }
     await p.close();
-    console.log(width + ' px: ' + TODOS.length + ' fichas; cadernos, figuras, lacunas, filtros da carteira, direção Z e 404 conferidos.');
+    console.log(width + ' px: ' + TODOS.length + ' fichas; cadernos, figuras, lacunas, histórico trimestral, filtros da carteira, direção Z e 404 conferidos.');
   }
 } finally { await navegador.close(); }
