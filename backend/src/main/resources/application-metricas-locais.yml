@@ -1,0 +1,13 @@
+# Ative somente para inspeção local via JMX; não habilite a JVM para JMX remoto.
+# Mantém o mesmo health HTTP e não abre endpoint HTTP de métricas.
+spring:
+  jmx:
+    enabled: true
+management:
+  endpoints:
+    jmx:
+      exposure:
+        include: metricasoperacionais
+    web:
+      exposure:
+        include: health
