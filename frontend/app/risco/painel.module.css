@@ -34,3 +34,98 @@
   padding-inline-start: var(--esp-3);
   border-inline-start: 2px solid var(--cor-filete);
 }
+
+.radar {
+  list-style: none;
+  margin: var(--esp-4) 0 0;
+  padding: 0;
+}
+.linhaRadar {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1.25fr);
+  gap: var(--esp-4);
+  padding-block: var(--esp-4);
+  border-block-start: 1px solid var(--cor-filete);
+  overflow-wrap: anywhere;
+}
+.linhaRadar h3,
+.linhaRadar p { margin-block: 0 var(--esp-1); }
+.prazos {
+  list-style: none;
+  margin: 0 0 var(--esp-2);
+  padding: 0;
+}
+.prazos li + li { margin-block-start: var(--esp-1); }
+.prazos time { font-weight: var(--peso-forte); font-variant-numeric: tabular-nums; }
+@media (max-width: 850px) {
+  .linhaRadar { grid-template-columns: minmax(0, 1fr); gap: var(--esp-2); }
+}
+
+.historicoDesfechos { border-block-start: 1px solid var(--cor-filete); padding-block-start: var(--esp-3); overflow-wrap: anywhere; }
+.grupoDesfecho { margin-block: var(--esp-4); }
+.grupoDesfecho h3 { margin-block: var(--esp-3) var(--esp-1); }
+.grupoDesfecho p { margin-block: 0 var(--esp-2); }
+.datasDesfecho {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--esp-1) var(--esp-3);
+  margin-block: 0 var(--esp-2);
+  font-size: var(--tam-13);
+}
+.datasDesfecho dt { font-weight: var(--peso-forte); }
+.datasDesfecho dd { margin: 0; }
+@media (max-width: 580px) {
+  .datasDesfecho { grid-template-columns: minmax(0, 1fr); }
+  .datasDesfecho dd { margin-block-end: var(--esp-2); }
+}
+
+.graficoDividendo {
+  max-inline-size: 35rem;
+  margin: var(--esp-4) 0;
+  padding-block: var(--esp-3);
+  border-block: 1px solid var(--cor-filete);
+}
+.graficoDividendo figcaption p,
+.contagemDividendo {
+  margin: var(--esp-1) 0 var(--esp-2);
+  font-size: var(--tam-13);
+  color: var(--cor-texto-2);
+}
+.barrasDividendo { list-style: none; margin: 0; padding: 0; }
+.barrasDividendo li {
+  display: grid;
+  grid-template-columns: 7ch minmax(0, 1fr) 7ch;
+  gap: var(--esp-2);
+  align-items: center;
+  min-block-size: var(--esp-5);
+  font-size: var(--tam-13);
+  font-variant-numeric: tabular-nums;
+}
+.trilhoDividendo {
+  position: relative;
+  height: var(--esp-5);
+  background: linear-gradient(to right, transparent calc(50% - .5px),
+    var(--cor-borda-controle) calc(50% - .5px), var(--cor-borda-controle) calc(50% + .5px), transparent calc(50% + .5px));
+}
+.barraDividendo { position: absolute; top: 33%; height: 34%; }
+.trilhoDividendo[data-lado='acima'] .barraDividendo { inset-inline-start: 50%; background: var(--cor-dado-1); }
+.trilhoDividendo[data-lado='abaixo'] .barraDividendo { inset-inline-end: 50%; background: var(--cor-dado-2); }
+.valorDividendo { text-align: end; font-weight: var(--peso-forte); white-space: nowrap; }
+.rotuloLeitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fontes da agenda são links discretos, mas cada alvo tem altura de pelo menos 24 px (WCAG 2.5.8). */
+.fontesAgenda li > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  padding-block: 2px;
+}

@@ -1,15 +1,18 @@
 import { linkPagina, ordenar } from './devedores.mjs';
+import { DACALDA_CARTA_NOVEMBRO } from './rura-cartas.mjs';
 
 export const relatorios = Object.freeze({
   '2026-09': 1350030,
   '2026-10': 1385016,
+  [DACALDA_CARTA_NOVEMBRO.mes]: DACALDA_CARTA_NOVEMBRO.documentoId,
 });
 
 export const baseDosCasos = '2026-10';
 
 export const situacoes = Object.freeze({
   execucao: 'Execução informada',
-  pagamentos: 'Pagamentos retomados',
+  pagamentos: 'Retomada informada em setembro',
+  encerrado: 'Encerrado no fundo, segundo a gestora',
   reestruturacao: 'Reestruturação',
   garantia: 'Recuperação pela garantia',
 });
@@ -29,14 +32,15 @@ export const casos = [
     acompanhar: 'Confirmar número e tribunal antes de acompanhar autos. Conferir recebimentos, acordo e situação da garantia na próxima divulgação.',
   },
   {
-    id: 'dacalda', nome: 'Dacalda', situacao: 'pagamentos', uf: 'PR', instrumento: 'CRA',
+    id: 'dacalda', nome: 'Dacalda', situacao: 'encerrado', uf: 'PR', instrumento: 'CRA',
     garantia: 'Alienação fiduciária de imóvel rural',
     posicoes: [{ valor: 8.3, pl: 0.5 }],
     fatos: [
       fato('2026-09', 'A carta registrou atraso, aplicação de provisão e pagamento dos juros devidos no início de outubro.'),
-      fato('2026-10', 'A gestora registrou pagamento de juros e amortização e informou que o caso segue em acompanhamento.'),
+      fato('2026-10', 'A gestora registrou pagamento de juros e amortização; naquela data, o caso seguia em acompanhamento.'),
+      DACALDA_CARTA_NOVEMBRO,
     ],
-    acompanhar: 'Conferir a próxima parcela e eventual reversão da provisão. Pagamento parcial não é quitação.',
+    acompanhar: DACALDA_CARTA_NOVEMBRO.limite,
   },
   {
     id: 'portal-agro', nome: 'Portal Agro', situacao: 'reestruturacao', uf: 'PA e MA', instrumento: 'Cotas de Fiagro',
@@ -67,7 +71,7 @@ export const casos = [
     garantia: 'Alienação fiduciária de terras, como descrito no relatório',
     posicoes: [{ valor: 40.4, pl: 2.5 }],
     fatos: [fato('2026-09', 'A carta informou que o fluxo de pagamentos havia sido retomado.')],
-    acompanhar: 'Checar se os pagamentos continuaram e se houve atualização da provisão. A carta de outubro não individualiza o caso.',
+    acompanhar: 'A carta de outubro não individualiza o caso. A ata posterior sobre o atraso de novembro está no Radar de crédito.',
   },
 ];
 

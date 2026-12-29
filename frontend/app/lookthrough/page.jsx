@@ -1,3 +1,4 @@
+import cssNavegacao from './navegacao.module.css';
 import Aviso from '../componentes/Aviso';
 import LinhaDeFonte from '../componentes/LinhaDeFonte';
 import Moldura, { ultimaColeta } from '../moldura';
@@ -10,6 +11,8 @@ import { competencia, devedoresLookThroughValidos, emMilhoes, escolherCompetenci
   resumoValido } from '../lookthrough.mjs';
 import { direcaoDaPagina } from '../ousado/direcao.mjs';
 import { LookThroughZ, secoesZ } from '../ousado/relatorio-lookthrough';
+import CadeiaIndireta from './CadeiaIndireta';
+import { mostrarCadeia, tituloCadeia } from '../lookthrough-cadeia.mjs';
 import { FichaDaLigacao, TabelaDevedoresLT, TabelaEmissores, TabelaEvidencias, TabelaMotivos, TabelaNaoDetalhada,
   TabelaResumo, dataSimples } from './tabelas';
 
@@ -48,10 +51,9 @@ function Divisao({ respostas, selecionada }) {
             id={escolhida.documentoRelatorioRaiz} competencia={escolhida.competencia} />
         </>} />
       {r?.indiretaParaNoEmissor && <Aviso role="note" titulo="Por que &quot;Indireta, com devedor&quot; é R$ 0,00.">
-        A CDA dos fundos investidos pode identificar o emissor do título, não o devedor final. O devedor aparece no
-        Relatório Gerencial, relatório mensal da gestora, e nenhum fundo investido o publica no Fundos.NET, sistema em
-        que os fundos publicam os documentos. Nesta competência, a parte indireta chegou só ao emissor declarado (quem
-        a CDA aponta como emissor). R$ 0,00 de devedor identificado não significa que não exista exposição indireta.</Aviso>}
+        O emissor declarado é quem a CDA aponta como emissor do título. Num CRA (certificado de recebíveis do agronegócio), o emissor é a securitizadora, empresa que emite o título.
+        {' '}O cálculo usa o Relatório Gerencial, relatório mensal da gestora, publicado no Fundos.NET, sistema da B3.
+        {' '}Neste mês, o cálculo não ligou títulos indiretos a devedores. R$ 0,00 no cálculo não significa ausência de exposição indireta.</Aviso>}
     </>}
   </section>;
 }
@@ -180,13 +182,14 @@ export default async function PaginaLookThrough({ searchParams }) {
   // Z só com competência publicada; sem ela fica o aviso do site, que já recebe os tokens.
   if (await direcaoDaPagina(parametros) === 'z' && selecionada) {
     const manter = parametros?.direcao === 'z' ? { direcao: 'z' } : {};
-    return <Moldura atualizacao={atualizacao} pagina="lookthrough" direcao="z" secoes={secoesZ(comDevedores)}>
+    return <Moldura atualizacao={atualizacao} pagina="lookthrough" direcao="z" secoes={secoesZ(comDevedores, selecionada)}>
       <LookThroughZ meses={meses} selecionada={selecionada} vigente={vigente} divisoes={divisoes} r={r} estadoResumo={resumo?.modo}
         devedores={devedores} emissores={emissores} naoDetalhado={naoDetalhado} ligacoes={ligacoes} nomes={nomes} manter={manter}
         limiteEmissores={LIMITE_EMISSORES} />
     </Moldura>;
   }
   const secoes = selecionada ? [['#divisao', 'Divisão do PL'], ['#resumo', 'Resumo'],
+    ...(mostrarCadeia(selecionada) ? [['#cadeia-indireta', tituloCadeia]] : []),
     ...(comDevedores ? [['#devedores-lookthrough', 'Por devedor']] : []),
     ['#emissores', 'Por emissor declarado'], ['#nao-detalhado', 'Não detalhado'], ['#recuperacao', 'Casos de recuperação']] : [];
   return <Moldura atualizacao={atualizacao} pagina="lookthrough" secoes={secoes}
@@ -200,7 +203,7 @@ export default async function PaginaLookThrough({ searchParams }) {
     <p className="legenda">A CDA é a carteira declarada pelo fundo a cada trimestre. Em cada competência, o mês a que os
       números se referem, o PL (patrimônio líquido) do RURA11 se divide em direta, indireta detalhada e não detalhada.
       Exposição é quanto o fundo tem aplicado em cada emissor ou devedor.</p>
-    <p><a href="/#pl">Voltar à ficha do RURA11</a></p>
+    <p><a className={cssNavegacao.voltar} href="/#pl">Voltar à ficha do RURA11</a></p>
     {!selecionada ? <Aviso>{lista.modo === 'sem-api' ? 'O look-through vem da API do projeto, que não está configurada aqui.'
       : lista.modo === 'erro' ? 'Não foi possível consultar o look-through agora.'
         : 'Não há look-through publicado. Nenhum valor foi estimado.'}</Aviso> : <>
@@ -223,6 +226,7 @@ export default async function PaginaLookThrough({ searchParams }) {
       {r ? <Resumo r={r} /> : <Aviso>{resumo?.modo === 'ausente'
         ? 'Não há look-through (a carteira de cada fundo investido aberta até o devedor) publicado nesta competência.'
         : 'Não foi possível consultar o resumo do look-through agora.'}</Aviso>}
+      <CadeiaIndireta selecionada={selecionada} />
       {devedores?.modo === 'api' && <DevedoresLookThrough resposta={devedores.dados} />}
       <Emissores resposta={emissores?.modo === 'api' ? emissores.dados : null} estado={emissores?.modo} />
       <NaoDetalhado resposta={naoDetalhado?.modo === 'api' ? naoDetalhado.dados : null} estado={naoDetalhado?.modo} nomes={nomes} />

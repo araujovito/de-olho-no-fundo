@@ -87,8 +87,26 @@ class ConciliacoesGravadas {
                     cnpj,
                     mes.atDay(1),
                     idCda);
+            // A aptidão da CDA é independente da existência ou qualidade do relatório gerencial.
+            // Revogar também os trimestres que usaram essa competência como evidência histórica.
             if (!aceita(idCda)) {
+                revogarCompetenciaEHistorico(cnpj, mes);
                 puladas.add(new Pulada(mes, "a CDA vigente (id " + idCda + ") não foi aceita na importação", true));
+                continue;
+            }
+            CarteiraCda cda;
+            try {
+                cda = leitor.ler(arquivos.carregar(idCda).conteudo(), "Fundos.NET id " + idCda);
+            } catch (DocumentoRecusado ex) {
+                // A CDA foi aceita na importação, mas já não é lida: manter a publicação fechada.
+                revogarCompetenciaEHistorico(cnpj, mes);
+                puladas.add(
+                        new Pulada(mes, "a CDA vigente não é mais lida pelo leitor atual: " + ex.getMessage(), false));
+                continue;
+            }
+            if (!cda.permiteConciliacaoPublica()) {
+                revogarCompetenciaEHistorico(cnpj, mes);
+                puladas.add(new Pulada(mes, "CDA com posição sob confidencialidade; conciliação não publicada", false));
                 continue;
             }
             var idRelatorio = doRelatorio.get(mes);
@@ -102,27 +120,6 @@ class ConciliacoesGravadas {
                         mes, "o Relatório Gerencial vigente (id " + idRelatorio + ") foi recusado na extração", true));
                 continue;
             }
-            CarteiraCda cda;
-            try {
-                cda = leitor.ler(arquivos.carregar(idCda).conteudo(), "Fundos.NET id " + idCda);
-            } catch (DocumentoRecusado ex) {
-                // a CDA foi aceita na importação; se o leitor de hoje a recusa, o trimestre fica sem conciliação
-                puladas.add(
-                        new Pulada(mes, "a CDA vigente não é mais lida pelo leitor atual: " + ex.getMessage(), false));
-                continue;
-            }
-            if (!cda.permiteConciliacaoPublica()) {
-                banco.update(
-                        """
-                        update conciliacao_versao set apto_publicacao=false
-                        where cnpj_fundo=? and (competencia=? or jsonb_exists(historico, ?)) and apto_publicacao
-                        """,
-                        cnpj,
-                        mes.atDay(1),
-                        mes.toString());
-                puladas.add(new Pulada(mes, "CDA com posição sob confidencialidade; conciliação não publicada", false));
-                continue;
-            }
             var resultado = motor.conciliar(cda, relatorio.get(), historico);
             var plana = ConciliacaoPlana.de(cnpj, idCda, idRelatorio, cda, relatorio.get(), resultado, competencias);
             gravadas.add(gravar(plana, agora));
@@ -130,6 +127,17 @@ class ConciliacoesGravadas {
             competencias.add(mes);
         }
         return new Execucao(gravadas, puladas);
+    }
+
+    private void revogarCompetenciaEHistorico(String cnpj, YearMonth mes) {
+        banco.update(
+                """
+                update conciliacao_versao set apto_publicacao=false
+                where cnpj_fundo=? and (competencia=? or jsonb_exists(historico, ?)) and apto_publicacao
+                """,
+                cnpj,
+                mes.atDay(1),
+                mes.toString());
     }
 
     private boolean aceita(long idCda) {

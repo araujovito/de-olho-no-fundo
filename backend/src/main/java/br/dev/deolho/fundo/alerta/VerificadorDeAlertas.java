@@ -55,6 +55,7 @@ public class VerificadorDeAlertas {
      * @param verificacoes      pares (documento, código) gravados nesta execução
      * @param alertasNovos      desses pares, quantos têm o código citado
      * @param statusAtualizados documentos já guardados cuja versão ou status mudou na listagem
+     * @param origensListadas   origens cuja listagem concluiu sem falha
      */
     public record Resumo(
             int origens,
@@ -67,9 +68,28 @@ public class VerificadorDeAlertas {
             int falhas,
             int verificacoes,
             int alertasNovos,
-            int statusAtualizados) {
+            int statusAtualizados,
+            int origensListadas) {
         public boolean comFalhas() {
             return falhas > 0;
+        }
+
+        /** Pendências conhecidas nas listagens obtidas, não estimativa dos documentos de uma origem que falhou. */
+        public int pendenciasConhecidas() {
+            return pendentes - baixados - doCache;
+        }
+
+        /**
+         * Somente sobre a janela e as origens configuradas: não prova ausência de menções em PDFs sem texto,
+         * documentos excluídos ou fontes fora do piloto. Um alerta válido pode coexistir com cobertura parcial.
+         */
+        public boolean coberturaParcial() {
+            return origens == 0
+                    || origensListadas != origens
+                    || comFalhas()
+                    || pendenciasConhecidas() > 0
+                    || adiados > 0
+                    || ilegiveis > 0;
         }
     }
 
@@ -77,7 +97,7 @@ public class VerificadorDeAlertas {
         int origens = 0, listados = 0, pendentes = 0, baixados = 0, doCache = 0, adiados = 0, ilegiveis = 0;
         int falhas = 0;
         int verificacoes = 0, alertasNovos = 0, statusAtualizados = 0;
-        int downloads = 0;
+        int downloads = 0, origensListadas = 0;
         for (var entrada : lista.porOrigem().entrySet()) {
             var origem = entrada.getKey();
             origens++;
@@ -91,7 +111,12 @@ public class VerificadorDeAlertas {
                         "Alertas: listagem de {} falhou: {}", origem.fundosNet().chave(), e.getMessage());
                 continue;
             }
+            origensListadas++;
             listados += documentos.size();
+            log.info(
+                    "Alertas: listagem de {} concluída, {} documentos",
+                    origem.fundosNet().chave(),
+                    documentos.size());
             statusAtualizados += gravados.atualizarStatus(documentos, Instant.now());
             var verificados = gravados.verificados(
                     documentos.stream().map(DocumentoListado::id).toList());
@@ -106,6 +131,12 @@ public class VerificadorDeAlertas {
                 try {
                     if (gravados.ilegivel(id)) {
                         ilegiveis++;
+                        log.warn(
+                                "Alertas: documento {} ({}, entregue {}) continua ilegível; motivo registrado"
+                                        + " em falha_na_leitura, sem verificação",
+                                id,
+                                origem.fundosNet().chave(),
+                                p.documento().dataEntrega());
                         continue;
                     }
                     var texto = gravados.texto(id);
@@ -114,6 +145,11 @@ public class VerificadorDeAlertas {
                         // contado só no fim, depois de gravar todos os códigos
                     } else if (downloads >= limiteDownloads) {
                         adiados++;
+                        log.info(
+                                "Alertas: documento {} ({}, entregue {}) adiado pelo limite de downloads",
+                                id,
+                                origem.fundosNet().chave(),
+                                p.documento().dataEntrega());
                         continue;
                     } else {
                         downloads++;
@@ -193,6 +229,7 @@ public class VerificadorDeAlertas {
                 falhas,
                 verificacoes,
                 alertasNovos,
-                statusAtualizados);
+                statusAtualizados,
+                origensListadas);
     }
 }

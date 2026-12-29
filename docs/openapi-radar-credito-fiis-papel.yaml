@@ -1,0 +1,1028 @@
+openapi: 3.1.0
+info:
+  title: Carteira Aberta | Radar documental CRI e CRA
+  version: 1.0.0
+  description: Posições trimestrais, informes de securitizadoras e eventos documentais versionados para FIIs
+    de papel. Exemplos com valores, documentos e códigos sintéticos.
+paths:
+  /api/fundos/papel/{ticker}/radar-credito:
+    get:
+      operationId: consultarRadarMensalFiiPapel
+      summary: Consultar o radar da carteira
+      description: A cobertura e as lacunas no primeiro nível descrevem o informe inteiro. O recorte filtrado
+        fica em paginacao e usa a ordem declarada no CSV.
+      parameters:
+        - {$ref: '#/components/parameters/Ticker'}
+        - {$ref: '#/components/parameters/DataReferencia'}
+        - {$ref: '#/components/parameters/CodigoFiltro'}
+        - {$ref: '#/components/parameters/Vinculo'}
+        - {$ref: '#/components/parameters/EstadoClasse'}
+        - {$ref: '#/components/parameters/EstadoLastro'}
+        - {$ref: '#/components/parameters/PaginaRadar'}
+        - {$ref: '#/components/parameters/TamanhoRadar'}
+      responses:
+        '200':
+          description: Consulta documental
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RadarMensal'}
+              examples:
+                radarSinteticoPaginado:
+                  summary: Uma posição CRA vinculada no recorte e uma lacuna fora dele
+                  value:
+                    ticker: KNCR11
+                    cnpjClasse: '99000000000001'
+                    dataReferenciaSolicitada: '2026-09-30'
+                    fonteFii:
+                      dataReferencia: '2026-09-30'
+                      versao: 1
+                      dataEntrega: '2026-10-20'
+                      fonteUrl: https://example.invalid/fii-sintetico.zip
+                      arquivosCsv: ativo-sintetico.csv
+                      arquivoSha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                      coletadoEm: '2026-10-21T12:00:00Z'
+                    fonteCri:
+                      competencia: '2026-09-01'
+                      fonteUrl: https://example.invalid/cri-sintetico.zip
+                      arquivoSha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+                      coletadoEm: '2026-10-22T12:00:00Z'
+                      emissoes: 1
+                      classes: 1
+                      arquivosCsv: [geral-sintetico.csv, classe-sintetica.csv, ativo_passivo-sintetico.csv,
+                        creditos-sintetico.csv]
+                    fonteCra:
+                      competencia: '2026-09-01'
+                      fonteUrl: https://example.invalid/cra-sintetico.zip
+                      arquivoSha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                      coletadoEm: '2026-10-22T12:00:00Z'
+                      emissoes: 1
+                      classes: 1
+                      arquivosCsv: [geral-sintetico.csv, classe-sintetica.csv, ativo_passivo-sintetico.csv,
+                        direitos_creditorios-sintetico.csv]
+                    situacaoFundo: NAO_VERIFICADO
+                    cobertura:
+                      posicoesCriCra: 2
+                      posicoesLigadas: 1
+                      valorCriCra: 100
+                      valorLigado: 60
+                      fracaoValorLigado: 0.6
+                    posicoes:
+                      - ordem: 1
+                        registroCsv: 2
+                        codigo: CRA099000XX
+                        tipo: CRI/CRA
+                        emissor: Emissora sintética CRA099000XX
+                        cnpjEmissor: '99000000000002'
+                        emissao: '10'
+                        serie: '1'
+                        valorFii: 60
+                        vinculo: CONFIRMADO_CODIGO_CHAVE
+                        tipoInforme: CRA
+                        evidencia:
+                          cnpjEmissora: '99000000000002'
+                          certificado: CERTIFICADO-SINTETICO
+                          emissao: '10'
+                          serie: '1'
+                          versao: 1
+                          dataEntrega: '2026-10-21'
+                          registroGeral: 2
+                          classe:
+                            estado: ADIMPLENTE_DECLARADO
+                            situacaoDeclarada: Adimplente
+                            classe: Sênior
+                            codigoIsin: ISSINTETICO1
+                            registroCsv: 3
+                          lastro:
+                            estado: SINAL_DECLARADO
+                            creditos: 1000
+                            creditosAVencerSemAtraso: 900
+                            creditosAVencerComAtraso: 90
+                            creditosVencidos: 10
+                            reducaoValorRecuperacao: null
+                            parcelasAtraso: 90
+                            naoPagos: 10
+                            registroAtivoPassivo: 4
+                            registroCreditos: 5
+                    lacunas: [POSICOES_SEM_VINCULO_CONFIRMADO]
+                    aviso: Cobertura documental e posição histórica.
+                    paginacao:
+                      pagina: 1
+                      tamanhoPagina: 1
+                      totalPaginas: 1
+                      totalPosicoes: 1
+                      coberturaFiltrada:
+                        posicoesCriCra: 1
+                        posicoesLigadas: 1
+                        valorCriCra: 60
+                        valorLigado: 60
+                        fracaoValorLigado: 1
+                      filtro:
+                        codigo: CRA099000XX
+                        vinculo: null
+                        estadoClasse: null
+                        estadoLastro: null
+                semInforme:
+                  summary: Sem informe trimestral importado
+                  value:
+                    ticker: KNCR11
+                    cnpjClasse: '99000000000001'
+                    dataReferenciaSolicitada: null
+                    fonteFii: null
+                    fonteCri: null
+                    fonteCra: null
+                    situacaoFundo: NAO_VERIFICADO
+                    cobertura: null
+                    posicoes: []
+                    lacunas:
+                      - SEM_INFORME_TRIMESTRAL_NA_REFERENCIA
+                    aviso: Cobertura documental e posição histórica.
+                    paginacao: null
+        '400':
+          description: Parâmetro inválido.
+        '404':
+          description: Fundo fora do catálogo.
+  /api/fundos/papel/{ticker}/radar-credito/eventos:
+    get:
+      operationId: consultarEventosCreditoDoFundo
+      summary: Listar eventos das posições vinculadas de um FII
+      description: Considera apenas posições trimestrais com identidade confirmada. A data da posição e o
+        filtro pelas datas dos eventos são independentes. O saldo é histórico.
+      parameters:
+        - {$ref: '#/components/parameters/Ticker'}
+        - {$ref: '#/components/parameters/DataReferencia'}
+        - {$ref: '#/components/parameters/CodigoFiltro'}
+        - {$ref: '#/components/parameters/Categoria'}
+        - {$ref: '#/components/parameters/De'}
+        - {$ref: '#/components/parameters/Ate'}
+        - {$ref: '#/components/parameters/PaginaEventos'}
+        - {$ref: '#/components/parameters/TamanhoEventos'}
+      responses:
+        '200':
+          description: Consulta documental
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ConsultaEventos'}
+              examples:
+                fundoSintetico:
+                  summary: Previsão documental ao lado de uma posição histórica
+                  value:
+                    ticker: KNCR11
+                    fontePosicoes:
+                      dataReferencia: '2026-09-30'
+                      versao: 1
+                      dataEntrega: '2026-10-20'
+                      fonteUrl: https://example.invalid/fii-sintetico.zip
+                      arquivosCsv: ativo-sintetico.csv
+                      arquivoSha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                      coletadoEm: '2026-10-21T12:00:00Z'
+                    cobertura:
+                      posicoesCriCra: 2
+                      posicoesLigadas: 1
+                      valorCriCra: 100
+                      valorLigado: 60
+                      fracaoValorLigado: 0.6
+                    filtro:
+                      codigo: null
+                      categoria: null
+                      de: null
+                      ate: null
+                      pagina: 1
+                      tamanhoPagina: 50
+                    totalEventos: 1
+                    totalPaginas: 1
+                    eventos:
+                      - evento:
+                          id: 1
+                          versao: 1
+                          acao: REGISTRO
+                          ativo:
+                            codigo: CRA099000XX
+                            tipo: CRA
+                            cnpjEmissora: '99000000000002'
+                            certificado: CERTIFICADO-SINTETICO
+                            emissao: '10'
+                            serie: '1'
+                          provaIdentidade:
+                            competencia: '2026-09-01'
+                            url: https://example.invalid/cra-sintetico.zip
+                            sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                            registroGeral: 2
+                            registroClasse: 3
+                          declaracao:
+                            categoria: RESGATE
+                            data: '2026-10-31'
+                            natureza: PREVISTO
+                            escopo: CLASSE
+                            lastro: null
+                          verificabilidade: TRECHO_E_IDENTIDADE_CONFERIDOS
+                          evidencia:
+                            documentoId: 123
+                            url: https://example.invalid/comunicado-sintetico.pdf
+                            sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                            coletadoEm: '2026-10-24T12:00:00Z'
+                            pagina: 2
+                            trecho: Exemplo sintético de previsão de resgate para esta classe.
+                          registradoEm: '2026-10-24T12:00:00Z'
+                        posicoesTrimestrais:
+                          - ordem: 1
+                            registroCsv: 2
+                            valorFii: 60
+                    lacunas: [POSICOES_SEM_VINCULO_CONFIRMADO]
+                    aviso: Previsão não demonstra execução. Exposição é a posição trimestral do fundo.
+        '400':
+          description: Parâmetro inválido.
+        '404':
+          description: Fundo fora do catálogo.
+  /api/fundos/papel/radar-credito/ativos/{codigo}/eventos:
+    get:
+      operationId: consultarEventosCreditoDoAtivo
+      summary: Listar versões correntes de eventos de um CRI ou CRA
+      description: A versão corrente é selecionada antes de aplicar categoria e datas. A consulta por código
+        não retorna exposição de nenhum fundo.
+      parameters:
+        - {$ref: '#/components/parameters/CodigoAtivo'}
+        - {$ref: '#/components/parameters/Categoria'}
+        - {$ref: '#/components/parameters/De'}
+        - {$ref: '#/components/parameters/Ate'}
+        - {$ref: '#/components/parameters/PaginaEventos'}
+        - {$ref: '#/components/parameters/TamanhoEventos'}
+      responses:
+        '200':
+          description: Consulta documental
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ConsultaEventos'}
+              examples:
+                ativoSintetico:
+                  summary: Evento previsto com prova documental
+                  value:
+                    ticker: null
+                    fontePosicoes: null
+                    cobertura: null
+                    filtro:
+                      codigo: CRA099000XX
+                      categoria: null
+                      de: null
+                      ate: null
+                      pagina: 1
+                      tamanhoPagina: 50
+                    totalEventos: 1
+                    totalPaginas: 1
+                    eventos:
+                      - evento:
+                          id: 1
+                          versao: 1
+                          acao: REGISTRO
+                          ativo:
+                            codigo: CRA099000XX
+                            tipo: CRA
+                            cnpjEmissora: '99000000000002'
+                            certificado: CERTIFICADO-SINTETICO
+                            emissao: '10'
+                            serie: '1'
+                          provaIdentidade:
+                            competencia: '2026-09-01'
+                            url: https://example.invalid/cra-sintetico.zip
+                            sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                            registroGeral: 2
+                            registroClasse: 3
+                          declaracao:
+                            categoria: RESGATE
+                            data: '2026-10-31'
+                            natureza: PREVISTO
+                            escopo: CLASSE
+                            lastro: null
+                          verificabilidade: TRECHO_E_IDENTIDADE_CONFERIDOS
+                          evidencia:
+                            documentoId: 123
+                            url: https://example.invalid/comunicado-sintetico.pdf
+                            sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                            coletadoEm: '2026-10-24T12:00:00Z'
+                            pagina: 2
+                            trecho: Exemplo sintético de previsão de resgate para esta classe.
+                          registradoEm: '2026-10-24T12:00:00Z'
+                        posicoesTrimestrais: []
+                    lacunas: []
+                    aviso: Previsão não demonstra execução. Exposição é a posição trimestral do fundo.
+                fonteDivergente:
+                  summary: Versão corrente com declaração indisponível por divergência de bytes
+                  value:
+                    ticker: null
+                    fontePosicoes: null
+                    cobertura: null
+                    filtro:
+                      codigo: CRA099000XX
+                      categoria: null
+                      de: null
+                      ate: null
+                      pagina: 1
+                      tamanhoPagina: 50
+                    totalEventos: 1
+                    totalPaginas: 1
+                    eventos:
+                      - evento:
+                          id: 1
+                          versao: 1
+                          acao: REGISTRO
+                          ativo:
+                            codigo: CRA099000XX
+                            tipo: CRA
+                            cnpjEmissora: '99000000000002'
+                            certificado: CERTIFICADO-SINTETICO
+                            emissao: '10'
+                            serie: '1'
+                          provaIdentidade:
+                            competencia: '2026-09-01'
+                            url: https://example.invalid/cra-sintetico.zip
+                            sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                            registroGeral: 2
+                            registroClasse: 3
+                          declaracao: null
+                          verificabilidade: FONTE_DIVERGENTE
+                          evidencia:
+                            documentoId: 123
+                            url: https://example.invalid/comunicado-sintetico.pdf
+                            sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                            coletadoEm: '2026-10-24T12:00:00Z'
+                            pagina: 2
+                            trecho: null
+                          registradoEm: '2026-10-24T12:00:00Z'
+                        posicoesTrimestrais: []
+                    lacunas:
+                      - SEM_EVENTO_VIGENTE_VERIFICADO_NO_RECORTE
+                      - EVENTO_COM_FONTE_DIVERGENTE
+                    aviso: Previsão não demonstra execução. Exposição é a posição trimestral do fundo.
+        '400':
+          description: Código, datas, categoria ou paginação inválidos.
+  /api/fundos/papel/radar-credito/eventos/{id}/historico:
+    get:
+      operationId: consultarHistoricoEventoCredito
+      summary: Consultar as versões de um evento documental
+      description: Retorna as versões preservadas por ordem crescente, inclusive revisões e cancelamentos.
+      parameters:
+        - {$ref: '#/components/parameters/Id'}
+      responses:
+        '200':
+          description: Consulta documental
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Evento'}
+              examples:
+                historicoSintetico:
+                  summary: Registro de previsão e cancelamento posterior
+                  value:
+                    - id: 1
+                      versao: 1
+                      acao: REGISTRO
+                      ativo:
+                        codigo: CRA099000XX
+                        tipo: CRA
+                        cnpjEmissora: '99000000000002'
+                        certificado: CERTIFICADO-SINTETICO
+                        emissao: '10'
+                        serie: '1'
+                      provaIdentidade:
+                        competencia: '2026-09-01'
+                        url: https://example.invalid/cra-sintetico.zip
+                        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                        registroGeral: 2
+                        registroClasse: 3
+                      declaracao:
+                        categoria: RESGATE
+                        data: '2026-10-31'
+                        natureza: PREVISTO
+                        escopo: CLASSE
+                        lastro: null
+                      verificabilidade: TRECHO_E_IDENTIDADE_CONFERIDOS
+                      evidencia:
+                        documentoId: 123
+                        url: https://example.invalid/comunicado-sintetico.pdf
+                        sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                        coletadoEm: '2026-10-24T12:00:00Z'
+                        pagina: 2
+                        trecho: Exemplo sintético de previsão de resgate para esta classe.
+                      registradoEm: '2026-10-24T12:00:00Z'
+                    - id: 1
+                      versao: 2
+                      acao: CANCELAMENTO
+                      ativo:
+                        codigo: CRA099000XX
+                        tipo: CRA
+                        cnpjEmissora: '99000000000002'
+                        certificado: CERTIFICADO-SINTETICO
+                        emissao: '10'
+                        serie: '1'
+                      provaIdentidade:
+                        competencia: '2026-09-01'
+                        url: https://example.invalid/cra-sintetico.zip
+                        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                        registroGeral: 2
+                        registroClasse: 3
+                      declaracao:
+                        categoria: RESGATE
+                        data: '2026-10-31'
+                        natureza: PREVISTO
+                        escopo: CLASSE
+                        lastro: null
+                      verificabilidade: TRECHO_E_IDENTIDADE_CONFERIDOS
+                      evidencia:
+                        documentoId: 124
+                        url: https://example.invalid/cancelamento-sintetico.pdf
+                        sha256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+                        coletadoEm: '2026-10-28T13:00:00Z'
+                        pagina: 1
+                        trecho: Exemplo sintético que documenta o cancelamento da previsão anterior.
+                      registradoEm: '2026-10-28T13:00:00Z'
+        '400':
+          description: Identificador fora do formato inteiro.
+        '404':
+          description: Evento não cadastrado.
+components:
+  schemas:
+    Codigo:
+      type: string
+      pattern: ^([0-9]{2}[A-L][0-9]{7}|CRA[0-9A-Z]{8})$
+    TipoInforme:
+      type: string
+      enum: [CRI, CRA]
+    Vinculo:
+      type: string
+      enum: [CONFIRMADO_CODIGO_CHAVE, SEM_CODIGO_DIRETO, SEM_LOTE_CRI, SEM_REGISTRO_CRI, SEM_LOTE_CRA, SEM_REGISTRO_CRA,
+        CODIGO_AMBIGUO, IDENTIDADE_DIVERGENTE, FONTE_CONTESTADA]
+    EstadoClasse:
+      type: string
+      enum: [ADIMPLENTE_DECLARADO, EM_ATRASO_DECLARADO, NAO_VERIFICADO]
+    EstadoLastro:
+      type: string
+      enum: [SINAL_DECLARADO, SEM_SINAL_NOS_CAMPOS, NAO_VERIFICADO, NAO_VERIFICADO_DIVERGENCIA]
+    EstadoFundo:
+      type: string
+      enum: [NAO_VERIFICADO]
+    Categoria:
+      type: string
+      enum: [ATRASO, WAIVER, RENEGOCIACAO, RECUPERACAO_JUDICIAL, RECUPERACAO_EXTRAJUDICIAL, VENCIMENTO, VENCIMENTO_ANTECIPADO,
+        PAGAMENTO, AMORTIZACAO, RESGATE]
+    Natureza:
+      type: string
+      enum: [OCORRIDO, PREVISTO]
+    Escopo:
+      type: string
+      enum: [CLASSE, EMISSAO, LASTRO]
+    Acao:
+      type: string
+      enum: [REGISTRO, RETIFICACAO, CANCELAMENTO]
+    Verificabilidade:
+      type: string
+      enum: [TRECHO_E_IDENTIDADE_CONFERIDOS, FONTE_DIVERGENTE]
+    FonteFii:
+      type: object
+      required: [dataReferencia, versao, dataEntrega, fonteUrl, arquivosCsv, arquivoSha256, coletadoEm]
+      properties:
+        dataReferencia: {type: string, format: date}
+        versao: {type: integer, minimum: 1}
+        dataEntrega: {type: string, format: date}
+        fonteUrl: {type: string, format: uri}
+        arquivosCsv: {type: string}
+        arquivoSha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        coletadoEm: {type: string, format: date-time}
+      additionalProperties: false
+    FonteMensal:
+      type: object
+      required: [competencia, fonteUrl, arquivoSha256, coletadoEm, emissoes, classes, arquivosCsv]
+      properties:
+        competencia:
+          type: string
+          format: date
+          description: Primeiro dia do mês do informe da securitizadora.
+        fonteUrl: {type: string, format: uri}
+        arquivoSha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        coletadoEm: {type: string, format: date-time}
+        emissoes: {type: integer, minimum: 1}
+        classes: {type: integer, minimum: 1}
+        arquivosCsv:
+          type: array
+          items: {type: string}
+      additionalProperties: false
+    Classe:
+      type: object
+      required: [estado, situacaoDeclarada, classe, codigoIsin, registroCsv]
+      properties:
+        estado: {$ref: '#/components/schemas/EstadoClasse'}
+        situacaoDeclarada:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        classe:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        codigoIsin:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        registroCsv: {type: integer, minimum: 2}
+      additionalProperties: false
+    Lastro:
+      type: object
+      required: [estado, creditos, creditosAVencerSemAtraso, creditosAVencerComAtraso, creditosVencidos, reducaoValorRecuperacao,
+        parcelasAtraso, naoPagos, registroAtivoPassivo, registroCreditos]
+      properties:
+        estado: {$ref: '#/components/schemas/EstadoLastro'}
+        creditos:
+          anyOf:
+            - {type: number}
+            - {type: 'null'}
+          description: Créditos para CRI ou direitos creditórios para CRA. Valor declarado da emissão em reais.
+        creditosAVencerSemAtraso:
+          anyOf:
+            - {type: number}
+            - {type: 'null'}
+        creditosAVencerComAtraso:
+          anyOf:
+            - {type: number}
+            - {type: 'null'}
+        creditosVencidos:
+          anyOf:
+            - {type: number}
+            - {type: 'null'}
+        reducaoValorRecuperacao:
+          anyOf:
+            - {type: number}
+            - {type: 'null'}
+        parcelasAtraso:
+          anyOf:
+            - {type: number}
+            - {type: 'null'}
+        naoPagos:
+          anyOf:
+            - {type: number}
+            - {type: 'null'}
+        registroAtivoPassivo:
+          anyOf:
+            - {type: integer, minimum: 2}
+            - {type: 'null'}
+        registroCreditos:
+          anyOf:
+            - {type: integer, minimum: 2}
+            - {type: 'null'}
+      additionalProperties: false
+      description: Dados da emissão. Valores da posição do fundo aparecem apenas em valorFii.
+    EvidenciaMensal:
+      type: object
+      required: [cnpjEmissora, certificado, emissao, serie, versao, dataEntrega, registroGeral, classe, lastro]
+      properties:
+        cnpjEmissora:
+          type: string
+          pattern: ^[0-9]{14}$
+        certificado: {type: string}
+        emissao: {type: string}
+        serie: {type: string}
+        versao: {type: integer, minimum: 1}
+        dataEntrega: {type: string, format: date}
+        registroGeral: {type: integer, minimum: 2}
+        classe: {$ref: '#/components/schemas/Classe'}
+        lastro: {$ref: '#/components/schemas/Lastro'}
+      additionalProperties: false
+    CodigoConciliacaoRevisado:
+      type: object
+      required: [codigo, snapshotSha256, relatorioUrl, pagina, linha, registrosClasseCri]
+      properties:
+        codigo: {$ref: '#/components/schemas/Codigo'}
+        snapshotSha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        relatorioUrl: {type: string, format: uri}
+        pagina: {type: integer, minimum: 1}
+        linha: {type: integer, minimum: 1}
+        registrosClasseCri:
+          type: array
+          items: {type: integer, minimum: 2}
+      additionalProperties: false
+      description: Código corroborado de MXRF11 com revisão vigente. O radar ainda exige o mesmo registro
+        do informe mensal CRI.
+      examples:
+        - codigo: 26A1234567
+          snapshotSha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+          relatorioUrl: https://example.invalid/relatorio-sintetico.pdf#page=11
+          pagina: 11
+          linha: 3
+          registrosClasseCri:
+            - 7
+    PosicaoRadar:
+      type: object
+      required: [ordem, registroCsv, codigo, tipo, emissor, cnpjEmissor, emissao, serie, valorFii, vinculo,
+        tipoInforme, evidencia]
+      properties:
+        ordem: {type: integer, minimum: 1}
+        registroCsv:
+          anyOf:
+            - {type: integer, minimum: 2}
+            - {type: 'null'}
+        codigo:
+          anyOf:
+            - {$ref: '#/components/schemas/Codigo'}
+            - {type: 'null'}
+          description: Código direto do informe ou código corroborado por conciliação revisada.
+        tipo:
+          type: string
+          pattern: ^([Cc][Rr][Ii]|[Cc][Rr][Aa]|[Cc][Rr][Ii]/[Cc][Rr][Aa])$
+        emissor:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        cnpjEmissor:
+          anyOf:
+            - type: string
+              pattern: ^[0-9]{14}$
+            - {type: 'null'}
+        emissao:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        serie:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        valorFii:
+          type: number
+          description: Valor da posição declarada pelo FII em reais.
+        vinculo: {$ref: '#/components/schemas/Vinculo'}
+        tipoInforme:
+          anyOf:
+            - {$ref: '#/components/schemas/TipoInforme'}
+            - {type: 'null'}
+        evidencia:
+          anyOf:
+            - {$ref: '#/components/schemas/EvidenciaMensal'}
+            - {type: 'null'}
+        conciliacaoRevisada:
+          anyOf:
+            - {$ref: '#/components/schemas/CodigoConciliacaoRevisado'}
+            - {type: 'null'}
+      additionalProperties: false
+      allOf:
+        - if:
+            properties:
+              vinculo: {const: CONFIRMADO_CODIGO_CHAVE}
+          then:
+            properties:
+              codigo: {$ref: '#/components/schemas/Codigo'}
+              tipoInforme: {$ref: '#/components/schemas/TipoInforme'}
+              evidencia: {$ref: '#/components/schemas/EvidenciaMensal'}
+          else:
+            properties:
+              tipoInforme: {type: 'null'}
+              evidencia: {type: 'null'}
+              conciliacaoRevisada: {type: 'null'}
+    Cobertura:
+      type: object
+      required: [posicoesCriCra, posicoesLigadas, valorCriCra, valorLigado, fracaoValorLigado]
+      properties:
+        posicoesCriCra: {type: integer, minimum: 0}
+        posicoesLigadas: {type: integer, minimum: 0}
+        valorCriCra: {type: number}
+        valorLigado: {type: number}
+        fracaoValorLigado:
+          anyOf:
+            - {type: number, minimum: 0, maximum: 1}
+            - {type: 'null'}
+          description: Fração ligada entre 0 e 1. Nula com denominador não positivo ou posição com valor negativo.
+      additionalProperties: false
+    FiltroRadar:
+      type: object
+      required: [codigo, vinculo, estadoClasse, estadoLastro]
+      properties:
+        codigo:
+          anyOf:
+            - {$ref: '#/components/schemas/Codigo'}
+            - {type: 'null'}
+        vinculo:
+          anyOf:
+            - {$ref: '#/components/schemas/Vinculo'}
+            - {type: 'null'}
+        estadoClasse:
+          anyOf:
+            - {$ref: '#/components/schemas/EstadoClasse'}
+            - {type: 'null'}
+        estadoLastro:
+          anyOf:
+            - {$ref: '#/components/schemas/EstadoLastro'}
+            - {type: 'null'}
+      additionalProperties: false
+    PaginacaoRadar:
+      type: object
+      required: [pagina, tamanhoPagina, totalPaginas, totalPosicoes, coberturaFiltrada, filtro]
+      properties:
+        pagina: {type: integer, minimum: 1}
+        tamanhoPagina: {type: integer, minimum: 1, maximum: 100}
+        totalPaginas: {type: integer, minimum: 0}
+        totalPosicoes: {type: integer, minimum: 0}
+        coberturaFiltrada:
+          anyOf:
+            - {$ref: '#/components/schemas/Cobertura'}
+            - {type: 'null'}
+        filtro: {$ref: '#/components/schemas/FiltroRadar'}
+      additionalProperties: false
+    RadarMensal:
+      type: object
+      required: [ticker, cnpjClasse, dataReferenciaSolicitada, fonteFii, fonteCri, fonteCra, situacaoFundo,
+        cobertura, posicoes, lacunas, aviso, paginacao]
+      properties:
+        ticker:
+          type: string
+          pattern: ^[A-Za-z]{4}11$
+        cnpjClasse:
+          type: string
+          pattern: ^[0-9]{14}$
+        dataReferenciaSolicitada:
+          anyOf:
+            - {type: string, format: date}
+            - {type: 'null'}
+        fonteFii:
+          anyOf:
+            - {$ref: '#/components/schemas/FonteFii'}
+            - {type: 'null'}
+        fonteCri:
+          anyOf:
+            - {$ref: '#/components/schemas/FonteMensal'}
+            - {type: 'null'}
+        fonteCra:
+          anyOf:
+            - {$ref: '#/components/schemas/FonteMensal'}
+            - {type: 'null'}
+        situacaoFundo: {$ref: '#/components/schemas/EstadoFundo'}
+        cobertura:
+          anyOf:
+            - {$ref: '#/components/schemas/Cobertura'}
+            - {type: 'null'}
+        posicoes:
+          type: array
+          items: {$ref: '#/components/schemas/PosicaoRadar'}
+        lacunas:
+          type: array
+          items: {type: string}
+        aviso: {type: string}
+        paginacao:
+          anyOf:
+            - {$ref: '#/components/schemas/PaginacaoRadar'}
+            - {type: 'null'}
+      additionalProperties: false
+    FiltroEventos:
+      type: object
+      required: [codigo, categoria, de, ate, pagina, tamanhoPagina]
+      properties:
+        codigo:
+          anyOf:
+            - {$ref: '#/components/schemas/Codigo'}
+            - {type: 'null'}
+        categoria:
+          anyOf:
+            - {$ref: '#/components/schemas/Categoria'}
+            - {type: 'null'}
+        de:
+          anyOf:
+            - {type: string, format: date}
+            - {type: 'null'}
+        ate:
+          anyOf:
+            - {type: string, format: date}
+            - {type: 'null'}
+        pagina: {type: integer, minimum: 1}
+        tamanhoPagina: {type: integer, minimum: 1, maximum: 100}
+      additionalProperties: false
+    PosicaoTrimestral:
+      type: object
+      required: [ordem, registroCsv, valorFii]
+      properties:
+        ordem: {type: integer, minimum: 1}
+        registroCsv:
+          anyOf:
+            - {type: integer, minimum: 2}
+            - {type: 'null'}
+        valorFii:
+          type: number
+          description: Valor da posição trimestral do fundo em reais. A data está em fontePosicoes.
+      additionalProperties: false
+    AtivoEvento:
+      type: object
+      required: [codigo, tipo, cnpjEmissora, certificado, emissao, serie]
+      properties:
+        codigo: {$ref: '#/components/schemas/Codigo'}
+        tipo: {$ref: '#/components/schemas/TipoInforme'}
+        cnpjEmissora:
+          type: string
+          pattern: ^[0-9]{14}$
+        certificado: {type: string}
+        emissao:
+          type: string
+          pattern: ^[1-9][0-9]{0,29}$
+        serie:
+          type: string
+          pattern: ^[1-9][0-9]{0,29}$
+      additionalProperties: false
+    ProvaIdentidade:
+      type: object
+      required: [competencia, url, sha256, registroGeral, registroClasse]
+      properties:
+        competencia: {type: string, format: date}
+        url:
+          anyOf:
+            - {type: string, format: uri}
+            - {type: 'null'}
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        registroGeral: {type: integer, minimum: 2}
+        registroClasse: {type: integer, minimum: 2}
+      additionalProperties: false
+    EvidenciaEvento:
+      type: object
+      required: [documentoId, url, sha256, coletadoEm, pagina, trecho]
+      properties:
+        documentoId: {type: integer, format: int64, minimum: 1}
+        url: {type: string, format: uri}
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        coletadoEm: {type: string, format: date-time}
+        pagina: {type: integer, minimum: 1, maximum: 1000}
+        trecho:
+          anyOf:
+            - {type: string, minLength: 15, maxLength: 350}
+            - {type: 'null'}
+          description: Trecho literal com até 25 palavras. Nulo se a fonte divergir.
+      additionalProperties: false
+    DeclaracaoEvento:
+      type: object
+      required: [categoria, data, natureza, escopo, lastro]
+      properties:
+        categoria: {$ref: '#/components/schemas/Categoria'}
+        data: {type: string, format: date}
+        natureza: {$ref: '#/components/schemas/Natureza'}
+        escopo: {$ref: '#/components/schemas/Escopo'}
+        lastro:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+      additionalProperties: false
+    Evento:
+      type: object
+      required: [id, versao, acao, ativo, provaIdentidade, declaracao, verificabilidade, evidencia, registradoEm]
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        versao: {type: integer, minimum: 1}
+        acao: {$ref: '#/components/schemas/Acao'}
+        ativo: {$ref: '#/components/schemas/AtivoEvento'}
+        provaIdentidade: {$ref: '#/components/schemas/ProvaIdentidade'}
+        declaracao:
+          anyOf:
+            - {$ref: '#/components/schemas/DeclaracaoEvento'}
+            - {type: 'null'}
+        verificabilidade: {$ref: '#/components/schemas/Verificabilidade'}
+        identidadeContestada:
+          type: boolean
+          description: Prova mensal histórica contestada; a declaração, o trecho e a associação a fundo ficam suspensos.
+        evidencia: {$ref: '#/components/schemas/EvidenciaEvento'}
+        registradoEm: {type: string, format: date-time}
+      additionalProperties: false
+      allOf:
+        - if:
+            properties:
+              verificabilidade: {const: FONTE_DIVERGENTE}
+          then:
+            properties:
+              declaracao: {type: 'null'}
+              evidencia:
+                properties:
+                  trecho: {type: 'null'}
+          else:
+            properties:
+              declaracao: {$ref: '#/components/schemas/DeclaracaoEvento'}
+              evidencia:
+                properties:
+                  trecho: {type: string}
+    EventoComPosicoes:
+      type: object
+      required: [evento, posicoesTrimestrais]
+      properties:
+        evento: {$ref: '#/components/schemas/Evento'}
+        posicoesTrimestrais:
+          type: array
+          items: {$ref: '#/components/schemas/PosicaoTrimestral'}
+      additionalProperties: false
+    ConsultaEventos:
+      type: object
+      required: [ticker, fontePosicoes, cobertura, filtro, totalEventos, totalPaginas, eventos, lacunas, aviso]
+      properties:
+        ticker:
+          anyOf:
+            - type: string
+              pattern: ^[A-Za-z]{4}11$
+            - {type: 'null'}
+        fontePosicoes:
+          anyOf:
+            - {$ref: '#/components/schemas/FonteFii'}
+            - {type: 'null'}
+        cobertura:
+          anyOf:
+            - {$ref: '#/components/schemas/Cobertura'}
+            - {type: 'null'}
+        filtro: {$ref: '#/components/schemas/FiltroEventos'}
+        totalEventos: {type: integer, minimum: 0}
+        totalPaginas: {type: integer, minimum: 0}
+        eventos:
+          type: array
+          items: {$ref: '#/components/schemas/EventoComPosicoes'}
+        lacunas:
+          type: array
+          items: {type: string}
+        aviso: {type: string}
+      additionalProperties: false
+  parameters:
+    Ticker:
+      name: ticker
+      in: path
+      description: Ticker do catálogo de FIIs de papel. Aceita maiúsculas e minúsculas.
+      schema:
+        type: string
+        pattern: ^[A-Za-z]{4}11$
+      required: true
+    DataReferencia:
+      name: dataReferencia
+      in: query
+      description: Data exata do informe trimestral. Se omitida, usa o último informe importado pela maior
+        data e versão.
+      schema: {type: string, format: date}
+    CodigoFiltro:
+      name: codigo
+      in: query
+      description: Código documental na grafia oficial maiúscula.
+      schema: {$ref: '#/components/schemas/Codigo'}
+    CodigoAtivo:
+      name: codigo
+      in: path
+      description: Código do CRI ou CRA na grafia oficial maiúscula.
+      schema: {$ref: '#/components/schemas/Codigo'}
+      required: true
+    Vinculo:
+      name: vinculo
+      in: query
+      description: Filtra pelo estado do vínculo documental.
+      schema: {$ref: '#/components/schemas/Vinculo'}
+    EstadoClasse:
+      name: estadoClasse
+      in: query
+      description: Filtra por estado declarado de classe com evidência.
+      schema: {$ref: '#/components/schemas/EstadoClasse'}
+    EstadoLastro:
+      name: estadoLastro
+      in: query
+      description: Filtra pelos campos documentais de lastro com evidência.
+      schema: {$ref: '#/components/schemas/EstadoLastro'}
+    Categoria:
+      name: categoria
+      in: query
+      description: Categoria da última versão do evento.
+      schema: {$ref: '#/components/schemas/Categoria'}
+    De:
+      name: de
+      in: query
+      description: Primeiro dia incluído no filtro de data do evento na versão vigente.
+      schema: {type: string, format: date}
+    Ate:
+      name: ate
+      in: query
+      description: Último dia incluído no filtro de data do evento na versão vigente.
+      schema: {type: string, format: date}
+    PaginaRadar:
+      name: pagina
+      in: query
+      description: Página solicitada. Omitir todos os filtros e parâmetros de página mantém a lista integral.
+      schema: {type: integer, minimum: 1, default: 1}
+    TamanhoRadar:
+      name: tamanhoPagina
+      in: query
+      description: Tamanho padrão 50 quando a paginação for ativada.
+      schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+    PaginaEventos:
+      name: pagina
+      in: query
+      description: Página solicitada, a partir de 1.
+      schema: {type: integer, minimum: 1, default: 1}
+    TamanhoEventos:
+      name: tamanhoPagina
+      in: query
+      description: Quantidade máxima de eventos por página.
+      schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+    Id:
+      name: id
+      in: path
+      description: Identificador do evento documental.
+      schema: {type: integer, minimum: 1, format: int64}
+      required: true

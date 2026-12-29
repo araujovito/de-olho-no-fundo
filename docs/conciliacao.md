@@ -336,3 +336,19 @@ FUNDO_FIXTURES=/caminho/com/cda-AAAA-MM.xml/e/relatorio-AAAA-MM.pdf mvn -f backe
 Os documentos oficiais não ficam no repositório (são do administrador e da gestora do fundo); os nomes esperados são `cda-2025-12.xml` + `relatorio-2025-12.pdf`, e o mesmo para 2026-03, 2026-06 e 2026-09.
 
 Com os documentos presentes, `CalibracaoTest` grava a varredura em `target/calibracao.md` e `ConciliacaoDocumentosOficiaisTest` grava pares, sobras e livro de cada trimestre em `target/conciliacao-oficial.md` e a comparação com e sem histórico em `target/ligacao-trimestres.md`. Sem eles, os dois testes são pulados e o resto (algoritmo húngaro contra força bruta, exemplos de cada etapa e as propriedades com jqwik) roda normalmente.
+
+### Selos no recorte histórico da carteira
+
+As versões experimentais da ficha, da lista e do dossiê usam a competência
+da posição exibida para limitar os selos das cartas e da DF. O documento
+mais recente elegível pode ser anterior à posição; o selo conserva a data
+e o link do documento, e não comprova o estado atual. A competência não é
+a data de publicação: uma carta pode narrar um fato ocorrido depois de seu
+mês-base. Sem competência válida não se atribui selo. O histórico completo
+do dossiê e o radar continuam mostrando, separadamente, os fatos posteriores.
+
+Com as amostras, setembro mostra atraso informado do Grupo Leal, não a
+execução de outubro. A posição de outubro da Dacalda mostra acompanhamento,
+não o encerramento informado pela carta de novembro. O teste
+`frontend/scripts/selos-competencia-navegador.mjs` confere o texto e o
+documento no site local, com a API de amostras.

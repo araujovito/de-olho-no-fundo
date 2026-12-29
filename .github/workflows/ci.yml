@@ -28,6 +28,8 @@ jobs:
         run: ./ferramentas/formatacao.sh check "$BASE"
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref == 'refs/heads/main' && github.event.before) || 'origin/main' }}
+      - name: Testes da triagem e auditorias documentais de FIIs (sem rede)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: mvn -B -ntp -f backend/pom.xml verify
       - run: docker compose config --quiet
       # A imagem do backend reaproveita o ~/.m2 do passo anterior (ver backend/Dockerfile): sem isso, o build
@@ -107,7 +109,16 @@ jobs:
           npx next start --hostname 127.0.0.1 --port 3000 &
           for i in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:3000/sobre && break; sleep 1; done
           node scripts/axe.mjs http://127.0.0.1:3000
+          node scripts/fiis-papel-navegador.mjs http://127.0.0.1:3000
+          # Catálogo e ficha de FIIs de papel: recorte, seleção para o comparador, seções da ficha, estados sem dado
+          node scripts/papel-catalogo-navegador.mjs http://127.0.0.1:3000
+          node scripts/papel-ficha-navegador.mjs http://127.0.0.1:3000
+          # Comparador de FIIs de papel: seleção pela URL, até quatro fundos, competências diferentes e estados sem dado
+          node scripts/papel-comparar-navegador.mjs http://127.0.0.1:3000
+          node scripts/papel-graficos-navegador.mjs http://127.0.0.1:3000
           PILOTO_AMOSTRA=1 node scripts/piloto-navegador.mjs http://127.0.0.1:3000
+          # RURA11: diferenças contábeis por cota, fontes e navegação nos dois tamanhos e layouts.
+          node scripts/painel-evidencias-navegador.mjs http://127.0.0.1:3000
           # Regra 9: marcar, listar e apagar a "Minha lista" sem a lista aparecer em requisição, URL ou cookie
           node scripts/privacidade-lista.mjs http://127.0.0.1:3000
           # Leitura (docs/ROTEIRO-leitura.md, Etapas 1, 2, 4 e 8): em todas as rotas, siglas e termos do glossário

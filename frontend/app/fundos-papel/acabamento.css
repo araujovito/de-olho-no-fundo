@@ -1,0 +1,34 @@
+/* Carregado depois dos outros estilos das telas de FIIs de papel: regras que valem para catálogo, ficha, comparador e peças. */
+/* ---- Acabamento da revisão independente de acessibilidade e celular ---- */
+/* 320 px e zoom: valor longo da linha de livro-razão quebra em vez de empurrar a página (identidade, radar) */
+.papel .pontilhada dd{min-width:0;max-width:62%;white-space:normal;overflow-wrap:anywhere}
+.papel .pontilhada dd :is(.numero,.mono-dado),.papel .pontilhada dd{font-variant-numeric:tabular-nums lining-nums}
+.papel :is(.peca-radar,.peca-conciliacao,.peca-dividendo,#identidade) .nd{white-space:normal}
+.papel .pontilhada dt{min-width:38%}
+.papel .pontilhada .calculo dt::after{padding-right:var(--esp-2)}
+/* unidade ao lado do número em destaque nunca abaixo de 12 px */
+.papel .destaques .un{font-size:max(.5em,var(--tam-12))}
+/* cabeçalho de tabela numa tipografia só: a coluna numérica não troca de fonte nem de peso no título */
+.papel thead th.numero{font-family:inherit;font-size:var(--tam-12);font-weight:var(--peso-forte);font-variant-numeric:normal}
+.papel .comparar-tabela thead th.numero{font-size:var(--tam-15)}
+/* alvos de toque e respiros */
+.papel #outros a{display:inline-block;min-height:24px;line-height:24px}
+@media(min-width:380px){.papel #carteira .tools .botao{white-space:nowrap}}
+.papel .contagem-carteira{margin-bottom:var(--esp-3)}
+.papel .peca-tranches{margin-top:var(--esp-3);margin-bottom:var(--esp-5)}
+@media(max-width:760px){
+  [data-direcao="z"] .papel .principais tbody tr:last-child :is(td,th){border:0}
+  .papel .comparar-tabela :is(.carimbo,.selo-outra){max-width:none;white-space:nowrap}
+}
+/* Papel: tabela larga cabe na folha em vez de sair cortada, e fio, pontilhado e hachura são impressos */
+@media print{
+  .papel,.papel *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .papel .table-wrap{overflow:visible;max-width:none}
+  .papel table{width:100%;table-layout:auto;font-size:8.5pt}
+  .papel table :is(th,td){white-space:normal;padding-inline:3px;overflow-wrap:anywhere}
+  .papel .comparar-tabela th.fixa{position:static;width:auto}
+}
+/* Papel: a faixa de navegação e o índice "Nesta página" não saem na folha quando a página é de FIIs de papel */
+@media print{
+  body:has(.papel) :is(header.topo,.nesta-pagina,.nesta-pagina-lateral,.nesta-pagina-celular,.skip){display:none}
+}

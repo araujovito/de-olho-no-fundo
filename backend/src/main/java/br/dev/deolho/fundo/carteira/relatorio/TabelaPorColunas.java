@@ -2,6 +2,7 @@ package br.dev.deolho.fundo.carteira.relatorio;
 
 import static br.dev.deolho.fundo.carteira.relatorio.ExtratorRelatorioGerencial.*;
 
+import br.dev.deolho.fundo.carteira.CodigoDoTitulo;
 import br.dev.deolho.fundo.carteira.DocumentoRecusado;
 import br.dev.deolho.fundo.carteira.relatorio.PalavraPdf.Retangulo;
 import br.dev.deolho.fundo.carteira.relatorio.PerfilTabela.Campo;
@@ -68,9 +69,8 @@ final class TabelaPorColunas {
         Retangulo origemTotal = null;
         for (var pagina : paginas) {
             var palavras = semRodape(semNotasDeRodape(naPagina(pagina)), perfil);
-            var cabecalho = agrupar(palavras).stream()
-                    .filter(l -> comeca(l, perfil.inicioCabecalho()))
-                    .findFirst();
+            var cabecalho =
+                    agrupar(palavras).stream().filter(l -> cabecalho(l, perfil)).findFirst();
             if (cabecalho.isEmpty()) continue;
             float base = cabecalho.get().getFirst().linhaBase();
             var faixa = palavras.stream()
@@ -120,6 +120,14 @@ final class TabelaPorColunas {
         return new RelatorioGerencial(perfil.nome(), linhas, total, origemTotal, incompletas);
     }
 
+    private static boolean cabecalho(List<PalavraPdf> linha, PorColunas perfil) {
+        if (comeca(linha, perfil.inicioCabecalho())) return true;
+        // KNSC 31/03/2026, segunda página da carteira: "CÓDIGO DO ATIVO" fica em uma única linha
+        // entre ATIVO e DEVEDOR IMOBILIÁRIO. As mesmas colunas/ordem e verificações continuam obrigatórias.
+        return (perfil.nome().equals(PerfilTabela.KINEA_CRI.nome()) || perfil == PerfilTabela.KINEA_UNIQUE_CRI)
+                && comeca(linha, List.of("ATIVO", "CÓDIGO", "DO", "ATIVO", "DEVEDOR", "IMOBILIÁRIO"));
+    }
+
     private static boolean total(Lida lida, PorColunas perfil) {
         if (perfil.marcadorTotal().isPresent())
             return lida.palavras()
@@ -151,6 +159,15 @@ final class TabelaPorColunas {
         Optional<String> tipo;
         if (perfil.colunas().stream().anyMatch(c -> c.campo() == Campo.TIPO)) {
             tipoInformado = texto.getOrDefault(Campo.TIPO, "");
+            if (perfil.ordemImpressa()) {
+                var partesTipo = tipoInformado.split("\\s+", 2);
+                if (partesTipo.length == 2 && partesTipo[0].matches("[0-9]{1,6}")) {
+                    ordem = Integer.parseInt(partesTipo[0]);
+                    tipoInformado = partesTipo[1];
+                } else {
+                    ordem = -1; // ausente ou ilegível, verificação bloqueante
+                }
+            }
             tipo = Optional.ofNullable(perfil.tipos().get(tipoInformado));
         } else {
             tipo = perfil.tiposPeloCodigo().stream()
@@ -159,9 +176,10 @@ final class TabelaPorColunas {
                     .findFirst();
             tipoInformado = tipo.orElse(codigo);
         }
-        var devedor = Optional.ofNullable(texto.get(Campo.DEVEDOR))
-                .filter(d ->
-                        !perfil.semDevedor().contains(d) && !perfil.semDevedor().contains(tipoInformado));
+        var devedor = perfil.semDevedor().contains(tipoInformado)
+                ? Optional.<String>empty()
+                : Optional.ofNullable(texto.get(Campo.DEVEDOR))
+                        .filter(d -> !perfil.semDevedor().contains(d));
         var indexador = valores.celula(Campo.INDEXADOR)
                 .map(i -> i.replaceAll("[\\s¹²³]", ""))
                 .orElse("");
@@ -185,7 +203,8 @@ final class TabelaPorColunas {
                 taxa,
                 numero(valores.celula(Campo.VALOR_MILHOES).orElseThrow()),
                 numero(valores.celula(Campo.PERCENTUAL_PL).orElseThrow()),
-                origem);
+                origem,
+                perfil.ordemImpressa() ? codigo : "");
     }
 
     /**
@@ -246,19 +265,36 @@ final class TabelaPorColunas {
      * a 9 pt um do outro em fonte de 7 pt, e com uma vez e meia viravam uma célula só.
      */
     private static Map<Campo, String> distribuir(List<PalavraPdf> linha, float[] fronteiras, PorColunas perfil) {
-        var blocos = centrosDosBlocos(linha, 1.0f);
+        // No KNUQ o código pode sair no mesmo trecho do PDF que o devedor. Use o centro da
+        // palavra inteira somente quando ela estiver na coluna impressa de código.
+        var ancoras = perfil == PerfilTabela.KINEA_UNIQUE_CRI
+                ? linha.stream()
+                        .filter(p -> CodigoDoTitulo.valido(p.texto())
+                                && campo(p.centro(), fronteiras, perfil) == Campo.CODIGO)
+                        .toList()
+                : List.<PalavraPdf>of();
+        var restantes = ancoras.isEmpty()
+                ? linha
+                : linha.stream().filter(p -> !ancoras.contains(p)).toList();
+        var blocos = centrosDosBlocos(restantes, 1.0f);
         var celulas = new EnumMap<Campo, List<String>>(Campo.class);
-        for (var p : linha) {
-            float c = blocos.get(p);
-            int coluna = 0;
-            while (c >= fronteiras[coluna]) coluna++;
-            var campo = perfil.colunas().get(coluna).campo();
+        if (!ancoras.isEmpty())
+            celulas.put(Campo.CODIGO, ancoras.stream().map(PalavraPdf::texto).toList());
+        for (var p : restantes) {
+            var campo = campo(blocos.get(p), fronteiras, perfil);
+            if (campo == Campo.CODIGO && !ancoras.isEmpty()) campo = Campo.DEVEDOR;
             if (campo != Campo.OUTRA)
                 celulas.computeIfAbsent(campo, k -> new ArrayList<>()).add(p.texto());
         }
         var resultado = new EnumMap<Campo, String>(Campo.class);
         celulas.forEach((k, v) -> resultado.put(k, String.join(" ", v)));
         return resultado;
+    }
+
+    private static Campo campo(float centro, float[] fronteiras, PorColunas perfil) {
+        int coluna = 0;
+        while (centro >= fronteiras[coluna]) coluna++;
+        return perfil.colunas().get(coluna).campo();
     }
 
     /**

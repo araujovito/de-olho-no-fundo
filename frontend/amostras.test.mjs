@@ -15,6 +15,7 @@ import { devedoresLookThroughValidos, escolherCompetencia, resumoValido, somaCon
 import { linhasDoPainel } from './app/risco.mjs';
 import { fichaValida, historico, listaValida, montarFicha } from './app/ficha-credito.mjs';
 import { dossieValido } from './app/dossie.mjs';
+import { catalogoPapel, fichaPapel } from './app/fundos-papel.mjs';
 
 const amostra = nome => JSON.parse(readFileSync(new URL('./scripts/amostras/' + nome + '.json', import.meta.url), 'utf8'));
 const nomes = readdirSync(new URL('./scripts/amostras/', import.meta.url)).filter(n => n.endsWith('.json'))
@@ -188,4 +189,19 @@ test('exposição: o par cujo título mudou entre trimestres vem com o estado e 
   assert.equal(nome, 'Copagri');
   assert.equal(a.confianca, 'MEDIA');
   assert.match(a.motivoHistorico, /quantidade 20\.885 → 102\.119/);
+});
+
+test('a API de amostras dos FIIs serve o catálogo, fichas e lacunas sem inventar preenchimento', async () => {
+  const c = catalogoPapel(await consultar('/api/fundos/papel'));
+  assert.equal(c.modo, 'api');
+  // os nove do cadastro conferido e um fundo novo, que só a API conhece: o catálogo não tem lista fixa
+  assert.deepEqual(c.itens.map(f => f.ticker), ['FICT11', 'HCTR11', 'IRIM11', 'KNCR11', 'KNSC11', 'KNUQ11', 'MCCI11', 'MXRF11', 'PCIP11', 'RECR11']);
+  for (const {ticker} of c.itens) {
+    const f = fichaPapel(ticker, await consultar('/api/fundos/papel/' + ticker));
+    assert.equal(f.modo, 'api');
+    assert.ok(f.ficha.nome.startsWith('Amostra fictícia'));
+    if (ticker === 'KNSC11') assert.equal(f.ficha.trimestral, null);
+    else assert.equal(f.ficha.trimestral.valorTotal, f.ficha.ativos.reduce((s, a) => s + a.valor, 0));
+  }
+  assert.equal((await consultar('/api/fundos/papel/KNIP11')).modo, 'ausente');
 });

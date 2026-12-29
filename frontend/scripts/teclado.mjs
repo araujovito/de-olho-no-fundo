@@ -7,7 +7,8 @@
 //   contorno (outline ou box-shadow), fora da tela ou inteiro escondido (sob a faixa fixa ou outra coisa); ou um
 //   elemento invisível recebe foco (opacidade 0, tamanho zero, recorte de só-leitor), fora o "pular";
 // - um <summary> à vista não abre o <details> com Enter e com Espaço;
-// - uma tabela que vira blocos no celular (z-blocos e as do Z em /, /devedores, /risco, /lookthrough, /devedor) deixa
+// - uma tabela que vira blocos no celular (z-blocos, as do Z em /, /devedores, /risco, /lookthrough, /devedor e as do
+//   comparador de FIIs de papel, nas duas direções) deixa
 //   de ser table/row/cell com columnheader (e rowheader, se tem th de linha) na árvore, ou uma célula leva no nome o
 //   rótulo do CSS (content: "Fonte" / "" não deve ser lido: o cabeçalho da coluna já diz);
 // - não há exatamente um h1, um título pula nível (h2 → h4) ou um título leva, no nome ou na leitura corrida, texto do
@@ -25,10 +26,13 @@ import puppeteer from 'puppeteer-core';
 
 const [base = 'http://127.0.0.1:3000', lista] = process.argv.slice(2);
 const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/risco', '/lookthrough', '/devedor/hohl', '/devedor/dacalda',
-  '/credito/CRA022007KK', '/historico', '/divergencias', '/comparador', '/carteira'];
+  '/credito/CRA022007KK', '/historico', '/divergencias', '/comparador', '/carteira',
+  '/fundos-papel', '/fundos-papel/KNCR11', '/fundos-papel/KNSC11', '/fundos-papel/MXRF11', '/fundos-papel/FICT11',
+  // comparador de FIIs de papel: estado inicial e quatro fundos (um sem carteira e um fora do cadastro do frontend)
+  '/fundos-papel/comparar', '/fundos-papel/comparar?fundos=KNCR11,MXRF11,KNSC11,FICT11', '/fundos-papel/comparar?fundos=HCTR11,KNCR11,MXRF11&data=2026-06-30&mes=2026-09'];
 const TELAS = [['computador', 1366, 900, false], ['celular', 375, 812, true]];
 const TABELAS_EM_BLOCOS = ['.z-blocos', '.z-tabela-devedores', '.z-quebra', '.z-matriz', '[class*="z-risco-"]', '[class*="z-lt-"]',
-  '.z-devedor-meses'].map(c => `table${c}, ${c} table`).join(', ');
+  '.z-devedor-meses', '.comparar-tabela'].map(c => `table${c}, ${c} table`).join(', ');
 const LIMITE_DE_TABS = 1500;
 const navegador = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium-browser',
   args: ['--no-sandbox', '--disable-gpu'] });

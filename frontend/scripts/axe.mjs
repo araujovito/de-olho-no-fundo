@@ -21,7 +21,8 @@ const [base = 'http://127.0.0.1:3000', lista] = process.argv.slice(2);
 const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/devedor/dacalda', '/devedor/copagri', '/devedor/agronorte', '/divergencias', '/carteira', '/historico',
   '/lookthrough', '/comparador', '/risco', '/credito', '/credito/CRA022007KK', '/minha-lista', '/minha-lista+itens', '/sobre', '/en/about', '/pagina-que-nao-existe'];
 // Companhias: a lista e, do recorte de teste, a de maior ativo total no plano de empresas e no de instituição financeira.
-if (!lista) ROTAS.push('/companhias', '/companhias/33000167000101', '/companhias/60746948000112');
+if (!lista) ROTAS.push('/fundos-papel', '/fundos-papel/KNCR11', '/fundos-papel/KNSC11', '/fundos-papel/MXRF11', '/fundos-papel/FICT11',
+  '/fundos-papel/comparar', '/fundos-papel/comparar?fundos=KNCR11,MXRF11,KNSC11,FICT11', '/fundos-papel/comparar?fundos=HCTR11,KNCR11,MXRF11&data=2026-06-30&mes=2026-09', '/companhias', '/companhias/33000167000101', '/companhias/60746948000112');
 const LISTA_FICTICIA = JSON.stringify({ versao: 1, itens: [
   { tipo: 'fundo', cnpj: '42479593000160', rotulo: 'RURA11' }, { tipo: 'fundo', cnpj: '41745701000137', rotulo: 'KNCA11' },
   { tipo: 'fundo', cnpj: '43741189000186', rotulo: 'XPAG11' },
@@ -30,7 +31,9 @@ const LISTA_FICTICIA = JSON.stringify({ versao: 1, itens: [
 // Figuras (svg role="img") que cada rota precisa ter com a API de amostras, em cada tela. Rota fora da lista: só o
 // teste de aviso de erro.
 const FIGURAS = { '/': 5, '/devedores': 10, '/devedor/hohl': 1, '/divergencias': 1, '/historico': 1, '/lookthrough': 1,
-  '/comparador': 1, '/risco': 1 };
+  '/comparador': 1, '/risco': 1,
+  // comparador de FIIs de papel com quatro fundos: 4 figuras, cada uma em versão larga e compacta
+  '/fundos-papel/comparar?fundos=KNCR11,MXRF11,KNSC11,FICT11': 8 };
 const ERRO_DE_CONSULTA = /Não foi possível consultar|não está configurada aqui|não está disponível nesta conexão|Nenhuma CDA vigente/;
 const TELAS = [['computador', 1366, 900, false], ['celular', 390, 844, true]];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];

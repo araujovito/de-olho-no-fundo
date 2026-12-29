@@ -62,3 +62,63 @@ da carta de outubro com o título é corroborada, não trazida por chave
 naquela carta. O vencimento reportado e a renegociação com nova data não
 confirmada aparecem separados. Não ligar o evento a Nativa MT. Não mudar
 para inadimplência só porque uma data passou; exigir documento específico.
+
+### Agrivale: parcela, vencimento e fluxo da emissão
+
+- **Identidade e posição.** O código **CRA02200BKP**, 208ª emissão da Eco, série única, ISIN BRECOACRAC62, consta na [DF do fundo de junho, p. 23](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=23) e no [cadastro da Eco](https://ecoagro.agr.br/emissoes-integra/366). A [carta do RURA11 de novembro, p. 11](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1407698#page=11) traz Agrivale a CDI + 4,93%, R$ 9,2 mi e 0,6% do PL; ela não imprime o código nessa linha.
+- **Datas contratuais.** O [termo do CRA, Anexo II, p. 71](https://ecoagro.agr.br/public/storage/Arquivo/1668690762CRA%20Agrivale%20-%20Termo%20de%20Securitiza%C3%A7%C3%A3o%286524749.12%29_compressed.pdf#page=71) prevê juros e amortização de 50% do saldo nominal em 29/12/2026. O vencimento final em 29/06/2027 prevê juros e o saldo remanescente. O primeiro aditamento não altera o Anexo II; a ata de junho trata apenas daquela parcela. Os 50% não incidem sobre R$ 9,2 mi e nenhuma dessas duas datas confirma caixa recebido.
+- **Junho e julho, no nível da emissão.** A [ata de 30/06, pp. 2–3](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1239601#page=2) registra juros pagos em junho e amortização postergada, sem aceleração por esse evento. Ela separa 13/07 para a CPR-F e 14/07 para o repasse aos titulares do CRA, via evento genérico B3. O [relatório da Eco de setembro](https://ecoagro.agr.br/public/storage/Arquivo/1793383149208%C2%AA%20Emiss%C3%A3o_S%C3%A9ries1_1_Agrivale_Setembro_2026-Relatorio%20Mensal.pdf) classifica o lançamento de 14/07, de R$ 132,39763489 por título, como remuneração. A classificação mensal agregada no leiaute da CVM não substitui a data ou o comprovante individual do repasse.
+- **Como conferir o principal em julho.** No [Informe Mensal de CRA de 2026](https://dados.cvm.gov.br/dataset/securit-doc-inf_mensal_cra/resource/81591e13-aa53-43d4-a83a-1480a5f06666), pacote CVM de 07/12/2026, localize CRA02200BKP em `inf_mensal_cra_classe_2026.csv`. Cruze `CNPJ_Emissora=10.753.164/0001-43`, `Codigo_Identificacao_Certificado=BRECOACRAC62`, `Data_Referencia=2026-07-01` e `Versao=1` com `inf_mensal_cra_fluxo_caixa_2026.csv`. A classe mostra amortizações zero, mas o fluxo discrimina **R$ 4.522.001,81** de amortização e **R$ 247.727,76** de juros, que somam R$ 4.769.729,57. Em junho o mesmo fluxo mostra amortização zero e juros de R$ 207.234,04. Multiplicar os lançamentos da Eco de 14/07 (R$ 132,39763489) e 29/07 (R$ 3,88035275) por 35 mil títulos reproduz o total de julho, ao arredondar aos centavos. Esse cruzamento não separa o saldo pago a cada investidor.
+- **Limites.** O piloto não importa os CSVs no navegador, não estima a liquidação de dezembro a partir do valor da posição, nem afirma nova mora ou quitação integral. A data contratual é separada da data de recebimento e não identifica a reaplicação feita pelo fundo.
+
+### Radar de crédito: três estados para não confundir
+
+O radar abre a página `/risco` nos dois layouts. É um recorte documental, não uma varredura nova a cada visita.
+A data de conferência é fixa até que alguém atualize as fontes. Se uma data passar, só muda o rótulo do prazo.
+A agenda de 90 dias continua para os eventos já documentados, incluindo o vencimento final da Agrivale.
+
+- **Lot, CRA023006BT:** a [ata da Opea de 09/12, pp. 1–2](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1406158#page=2) distingue a obrigação da CPR-F (original de 25/11), o CRA (previsto para 27/11) e as datas reprogramadas. O [fato relevante assinado em 16/12](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1414580#page=1) confirma o não pagamento do devedor até 11/12 e o repasse não realizado em 15/12. As duas etapas pertencem à mesma parcela; os prazos previstos permanecem no histórico. Os R$ 40,7 mi da carta de novembro são exposição, não valor vencido nem perda confirmada.
+- **Agrivale, CRA02200BKP:** a amortização de 29/12 vem do Anexo II do termo e não substitui o vencimento final de 29/06/2027.
+- **Dacalda, CRA02200AYH:** o recebimento integral foi confirmado pela gestora, não inferido da ausência da posição. A carta não deu a data exata, o montante nem a reversão individual.
+
+O [histórico de desfechos](risco-historico-desfechos.md) do próprio radar separa data do fato, divulgação e registro no projeto.
+
+Na mesma página, [Carteira mês a mês](risco-comparativo-mensal.md) compara um recorte de outubro e novembro.
+[Qualidade do dividendo](risco-qualidade-dividendo.md) usa os doze meses da carta de novembro e separa a cobertura
+contábil da composição do resultado. Essas duas seções preservam a competência de cada fonte.
+
+### Cocari: vencimento da 5ª série e identificação histórica
+
+- **Junho/2026, confirmação nominal:** as [DFs do RURA11, p. 23, linha 46](https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=1329258#page=23) identificam Opea, Cocari, CRA021005L2, 17/12/2026 e R$ 1.947 mil. O [CDA de junho](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1243612) lista Opea/17/12/2026, 6.185 títulos e R$ 1.946.861,11, compatíveis com o valor arredondado das DFs.
+- **Setembro/2026, associação provável:** o [CDA de setembro](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1348746) repete emissora, data e quantidade, com R$ 1.963.094,36 (0,119% do PL), sem código. O [informe anual de 2022, item 2.1](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=353870) declara R$ 6.620.234,82 investidos pelo fundo na L2; o [boletim da B3 de 20/04/2022, p. 17](https://www.b3.com.br/data/files/A2/B0/94/72/332508104532BBF7AC094EA8/Boletim%20Diario%20de%20Operacoes_2022_04_20.pdf#page=17) mostra a mesma cifra em um negócio de 6.185 títulos L2, sem identificar o comprador. O cruzamento reforça a hipótese, sem provar posse contínua.
+- **Novembro/2026, exposição sem série identificada:** a [carta do RURA11, p. 12](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1407698#page=12) lista o CRA da Cocari a IPCA + 9,95%, R$ 2,0 mi e 0,1% do PL. Não informa código, ISIN ou quantidade; os números são arredondados. Essa linha não confirma posição nominal em L2, nem indica amortização ou caixa recebido.
+- **Evento de dezembro:** conferir [L2/BRRBRACRA181, 23ª emissão, 5ª série](https://app.opea.com.br/pt/emissoes/CRA021005L2). A [2ª série, KY/BRRBRACRA157](https://app.opea.com.br/pt/emissoes/CRA021005KY) também vence em 17/12. Emissora, data, taxa ou preço unitário coincidentes não confirmam a série. Exigir código/ISIN ou identificação inequívoca da série 5 para promover o evento. Mesmo um pagamento confirmado da série não informa, por si só, quanto o fundo recebeu. Os R$ 1,96 mi são a posição de setembro, não caixa ou atraso de dezembro.
+
+### IRRF sobre rendimentos da carteira
+
+A subseção “IRRF de 5%” de Qualidade do dividendo registra a [Lei 15.588/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm#art36),
+arts. 36 (parágrafo único), 38 e 40 (IV). É uma regra sobre rendimentos
+do fundo, com efeitos a partir de 01/01/2027 e transição conforme **emissão
+e integralização** até 31/12/2026. Compra posterior no mercado secundário
+não desfaz a transição. Não aplicamos a alíquota ao saldo da carteira,
+à devolução de principal, ao resultado contábil total ou ao dividendo por cota.
+
+Para medir efeito no RURA11, documentar tipo de instrumento (não o da
+garantia), código/série, datas de emissão e integralização e rendimentos
+sujeitos à retenção. Em novembro, o quadro de operações previstas de
+dezembro ([carta, p. 12](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?cvm=true&id=1407698#page=12))
+não é uma base tributável: valores previstos não são rendimentos, e CPR
+em garantia não identifica o título. Impacto não apurado não significa zero.
+
+### Cocari, conferência de 23/12/2026
+
+No [portal da Opea, 23ª emissão, 5ª série](https://app.opea.com.br/pt/emissoes/CRA021005L2)
+(CRA021005L2, ISIN BRRBRACRA181), a seção Pagamentos ainda apresentava o evento de
+17/12 com o estado “Iniciado”: juros R$ 2,40184926 e amortização R$ 317,84682463,
+total R$ 320,24867389 por título. PU de 17/12: zero. O registro é uma leitura
+datada do portal, não um comprovante de liquidação, inadimplemento do lastro ou
+entrada em caixa. As demonstrações de junho identificam a série; a posição
+de dezembro do RURA11 não está confirmada. Não multiplicamos o valor do evento
+por quantidade histórica ou saldo de novembro. A série 2 não é o título
+monitorado. A atualização está na agenda e no Radar; não integra a medição
+de antecedência do histórico de desfechos.

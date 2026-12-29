@@ -1,0 +1,524 @@
+openapi: 3.1.0
+info:
+  title: Carteira Aberta | Dividendos de FIIs de papel
+  version: 1.0.0
+  description: Séries gerenciais mensais e campos declarados no informe trimestral da CVM.
+paths:
+  /api/v1/fundos/papel/{ticker}/dividendos:
+    get:
+      operationId: consultarDividendosMensaisFiiPapel
+      summary: Consultar resultado financeiro e distribuição reportados
+      description: >
+        O recorte gerencial do MXRF11 cobre junho a setembro de 2026.
+        As tabelas gerenciais da Kinea para KNCR11, KNSC11 e KNUQ11 cobrem
+        outubro de 2025 a setembro de 2026 e publicam uma série por cota.
+        Informe de e ate juntos para selecionar até 36 meses inclusivos.
+        Quando ambos são omitidos, o recorte padrão é junho a setembro de 2026.
+        PCIP11 (jun/set), IRIM11 (set), MCCI11 (jul/ago/set) e RECR11 (set) têm recortes editoriais de demonstrativos.
+        O RECR11 tem apenas distribuição prevista, sem cobertura. As bases não são intercambiáveis.
+        Cada mês sem dados validados permanece em competenciasSemDados.
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+        - in: query
+          name: de
+          schema:
+            $ref: '#/components/schemas/MesCalendario'
+          example: '2026-06'
+        - in: query
+          name: ate
+          schema:
+            $ref: '#/components/schemas/MesCalendario'
+          example: '2026-09'
+      responses:
+        '200':
+          description: Série gerencial e competências sem dados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SerieMensal'
+              examples:
+                serieSinteticaComDivergencia:
+                  summary: Valores ilustrativos com cobertura indisponível por divergência da base
+                  value:
+                    ticker: MXRF11
+                    de: '2026-05'
+                    ate: '2026-06'
+                    baseResultado: RESULTADO_FINANCEIRO_GERENCIAL_REPORTADO
+                    meses:
+                      - competencia: '2026-06'
+                        declaradoNoRelatorio:
+                          competencia: '2026-06'
+                          resultadoFinanceiroReais: 1200
+                          distribuicaoTabelaReais: 950
+                          distribuicaoMediaTabelaPorCota: 0.95
+                          pagamentoReportadoPorCota: 1
+                          dataBaseCotas: '2026-06-30'
+                          dataPagamentoReportado: '2026-07-14'
+                          cotasEncerramento: 1000
+                          fonteRelatorio:
+                            documentoId: 1
+                            versao: 1
+                            dataEntrega: '2026-08-01'
+                            sha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+                            url: https://example.invalid/relatorio-sintetico.pdf
+                            paginaResultado: 4
+                            paginaCotas: 2
+                          fonteCotasCvm:
+                            versao: 1
+                            sha256: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+                            url: https://example.invalid/mensal-sintetico.zip
+                            arquivo: cotas-sinteticas.csv
+                        resultadoFinanceiroPorCotaEncerramento: 1.2
+                        coberturaFinanceira: null
+                        diferencaFinanceiraReais: null
+                        porCotaKinea: null
+                        lacunas:
+                          - SEM_RESULTADO_CONTABIL_MENSAL
+                          - SEM_DECLARACAO_SEPARADA_VERIFICADA
+                          - SEM_CAIXA_OPERACIONAL_DFC
+                          - SEM_RESERVAS_VERIFICADAS
+                          - SEM_ITENS_NAO_RECORRENTES_ISOLADOS
+                          - BASE_DISTRIBUICAO_DIVERGENTE
+                    competenciasSemDados: ['2026-05']
+                porCotaKineaSintetico:
+                  summary: Valores ilustrativos com distribuição para um grupo específico
+                  value:
+                    ticker: KNUQ11
+                    de: '2026-09'
+                    ate: '2026-09'
+                    baseResultado: RESULTADO_GERENCIAL_KINEA_POR_COTA
+                    meses:
+                      - competencia: '2026-09'
+                        declaradoNoRelatorio: null
+                        resultadoFinanceiroPorCotaEncerramento: null
+                        coberturaFinanceira: null
+                        diferencaFinanceiraReais: null
+                        porCotaKinea:
+                          publicado:
+                            competencia: '2026-09'
+                            resultadoPublicadoPorCota: 1.10
+                            distribuicaoPublicadaPorCota: 1
+                            distribuicaoRestritaAoGrupoDaNota: true
+                            reservaAcumuladaPublicadaPorCota: 0.30
+                          fonte:
+                            documentoId: 2
+                            versao: 1
+                            dataEntrega: '2026-10-20'
+                            sha256: 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'
+                            pagina: 3
+                            url: https://example.invalid/kinea-sintetico.pdf
+                          coberturaPorCotaPublicada: null
+                          diferencaPorCotaPublicada: null
+                        lacunas:
+                          - SEM_RESULTADO_CONTABIL_MENSAL
+                          - SEM_DECLARACAO_SEPARADA_VERIFICADA
+                          - SEM_CAIXA_OPERACIONAL_DFC
+                          - SEM_ITENS_NAO_RECORRENTES_ISOLADOS
+                          - SEM_EVENTO_DE_PAGAMENTO_VERIFICADO
+                          - DISTRIBUICAO_COM_GRUPO_DE_COTISTAS_ESPECIFICO
+                    competenciasSemDados: []
+        '400':
+          description: Intervalo ausente em um dos extremos, malformado, invertido ou acima de 36 meses
+        '404':
+          description: Ticker fora do catálogo
+  /api/v1/fundos/papel/{ticker}/dividendos/trimestral:
+    get:
+      operationId: consultarResultadosTrimestraisFiiPapel
+      summary: Consultar rubricas contábeis e financeiras declaradas à CVM
+      description: >
+        Aceita até 12 trimestres, em ordem cronológica, com extremos inclusivos
+        nos meses de fechamento. Cada trimestre seleciona a maior versão
+        importada na data de referência. As rubricas permanecem com o sinal
+        e a janela da fonte, com valores nulos para campos em branco.
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+        - in: query
+          name: de
+          required: true
+          schema:
+            $ref: '#/components/schemas/MesFechamentoTrimestral'
+          example: '2026-06'
+        - in: query
+          name: ate
+          required: true
+          schema:
+            $ref: '#/components/schemas/MesFechamentoTrimestral'
+          example: '2026-12'
+      responses:
+        '200':
+          description: Série trimestral em reais e situações de disponibilidade
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SerieTrimestral'
+              examples:
+                trimestresSinteticos:
+                  summary: Valores ilustrativos com um trimestre declarado e dois estados de lacuna
+                  value:
+                    ticker: KNCR11
+                    unidade: BRL
+                    trimestres:
+                      - dataReferencia: '2026-06-30'
+                        versao: 1
+                        situacao: DECLARADO
+                        valores:
+                          resultadoContabilTrimestralReais: 1400.5
+                          resultadoFinanceiroTrimestralReais: 1100.5
+                          resultadoFinanceiroAcumuladoReais: 1900.5
+                          parcelaRendimentoRetidoReais: null
+                          rendimentosDeclaradosReais: 1800.5
+                          rendimentosPagosAntecipadamenteReais: -1600.5
+                          rendimentoLiquidoAPagarReais: 200
+                        fonte:
+                          url: https://example.invalid/trimestral-sintetico.zip
+                          arquivo: resultado-sintetico.csv
+                          sha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+                          registro: 12
+                          coletadoEm: '2026-08-20T00:00:00Z'
+                      - dataReferencia: '2026-09-30'
+                        versao: 2
+                        situacao: SEM_RESULTADO_NA_VERSAO_VIGENTE
+                        valores: null
+                        fonte: null
+                      - dataReferencia: '2026-12-31'
+                        versao: null
+                        situacao: SEM_INFORME
+                        valores: null
+                        fonte: null
+        '400':
+          description: Intervalo inválido ou trimestre fora dos meses de fechamento
+        '404':
+          description: Ticker fora do catálogo
+components:
+  parameters:
+    Ticker:
+      name: ticker
+      in: path
+      required: true
+      description: Ticker do catálogo de FIIs de papel, em maiúsculas ou minúsculas.
+      schema: {type: string}
+  schemas:
+    Ticker:
+      type: string
+      enum: [HCTR11, IRIM11, KNCR11, KNSC11, KNUQ11, MCCI11, MXRF11, PCIP11, RECR11]
+    MesCalendario:
+      type: string
+      pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+    MesFechamentoTrimestral:
+      type: string
+      pattern: '^[0-9]{4}-(03|06|09|12)$'
+    Sha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    FonteRelatorio:
+      type: object
+      required: [documentoId, versao, dataEntrega, sha256, url, paginaResultado, paginaCotas]
+      properties:
+        documentoId: {type: integer, format: int64, minimum: 1}
+        versao: {type: integer, minimum: 1}
+        dataEntrega: {type: string, format: date}
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        url: {type: string, format: uri}
+        paginaResultado: {type: integer, minimum: 1}
+        paginaCotas: {type: integer, minimum: 1}
+    FonteCotasCvm:
+      type: object
+      required: [versao, sha256, url, arquivo]
+      properties:
+        versao: {type: integer, minimum: 1}
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        url: {type: string, format: uri}
+        arquivo: {type: string}
+    DeclaracaoMensal:
+      type: object
+      required:
+        - competencia
+        - resultadoFinanceiroReais
+        - distribuicaoTabelaReais
+        - distribuicaoMediaTabelaPorCota
+        - pagamentoReportadoPorCota
+        - dataBaseCotas
+        - dataPagamentoReportado
+        - cotasEncerramento
+        - fonteRelatorio
+        - fonteCotasCvm
+      properties:
+        competencia:
+          $ref: '#/components/schemas/MesCalendario'
+        resultadoFinanceiroReais:
+          type: number
+          description: Resultado financeiro da tabela gerencial de fluxo de caixa, em reais.
+        distribuicaoTabelaReais: {type: number}
+        distribuicaoMediaTabelaPorCota: {type: number}
+        pagamentoReportadoPorCota: {type: number}
+        dataBaseCotas: {type: string, format: date}
+        dataPagamentoReportado: {type: string, format: date}
+        cotasEncerramento: {type: number}
+        fonteRelatorio:
+          $ref: '#/components/schemas/FonteRelatorio'
+        fonteCotasCvm:
+          $ref: '#/components/schemas/FonteCotasCvm'
+    LacunaMensal:
+      type: string
+      enum:
+        - SEM_RESULTADO_CONTABIL_MENSAL
+        - SEM_DECLARACAO_SEPARADA_VERIFICADA
+        - SEM_CAIXA_OPERACIONAL_DFC
+        - SEM_RESERVAS_VERIFICADAS
+        - SEM_ITENS_NAO_RECORRENTES_ISOLADOS
+        - BASE_DISTRIBUICAO_DIVERGENTE
+        - SEM_DISTRIBUICAO_POSITIVA
+        - SEM_EVENTO_DE_PAGAMENTO_VERIFICADO
+        - DISTRIBUICAO_COM_GRUPO_DE_COTISTAS_ESPECIFICO
+        - SEM_RESULTADO_GERENCIAL_COMPARAVEL
+        - FONTE_COTAS_CVM_CONTESTADA
+    FonteTabelaKinea:
+      type: object
+      required: [documentoId, versao, dataEntrega, sha256, pagina, url]
+      properties:
+        documentoId: {type: integer, format: int64, minimum: 1}
+        versao: {type: integer, minimum: 1}
+        dataEntrega: {type: string, format: date}
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        pagina: {type: integer, minimum: 1}
+        url: {type: string, format: uri}
+    PorCotaKinea:
+      type: object
+      required:
+        - competencia
+        - resultadoPublicadoPorCota
+        - distribuicaoPublicadaPorCota
+        - distribuicaoRestritaAoGrupoDaNota
+        - reservaAcumuladaPublicadaPorCota
+      properties:
+        competencia:
+          $ref: '#/components/schemas/MesCalendario'
+        resultadoPublicadoPorCota: {type: number}
+        distribuicaoPublicadaPorCota: {type: number}
+        distribuicaoRestritaAoGrupoDaNota: {type: boolean}
+        reservaAcumuladaPublicadaPorCota: {type: [number, 'null']}
+    AvaliacaoKinea:
+      type: object
+      required: [publicado, fonte, coberturaPorCotaPublicada, diferencaPorCotaPublicada]
+      properties:
+        publicado:
+          $ref: '#/components/schemas/PorCotaKinea'
+        fonte:
+          $ref: '#/components/schemas/FonteTabelaKinea'
+        coberturaPorCotaPublicada:
+          type: [number, 'null']
+          description: Razão entre resultado e distribuição por cota da tabela quando a distribuição é positiva e geral.
+        diferencaPorCotaPublicada:
+          type: [number, 'null']
+          description: Resultado por cota menos distribuição por cota, com o mesmo critério da cobertura.
+    FonteGestor:
+      type: object
+      required: [documentoId, versao, dataEntrega, dataReferenciaDocumento, sha256, pagina, paginaContexto, url, urlContexto]
+      properties:
+        documentoId: {type: integer, minimum: 1}
+        versao: {type: integer, minimum: 1}
+        dataEntrega: {type: string, format: date}
+        dataReferenciaDocumento: {type: string, format: date}
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        pagina: {type: integer, minimum: 1}
+        paginaContexto: {type: integer, minimum: 1}
+        url: {type: string, format: uri}
+        urlContexto: {type: string, format: uri}
+    DemonstrativoGestor:
+      type: object
+      required: [competencia, resultado, distribuicao, situacaoDistribuicao, saldoResultadoPublicadoPorCota, pagamentoReportadoEm, pagamentoReportadoPorCota, receitaExtraordinariaReais, ganhoCapitalCreditoReais, ganhoCapitalFiiReais, contexto, fonte]
+      properties:
+        competencia:
+          $ref: '#/components/schemas/MesCalendario'
+        resultado: {type: [number, 'null']}
+        distribuicao: {type: number, minimum: 0}
+        situacaoDistribuicao:
+          enum: [PAGAMENTO_REPORTADO_GESTOR, DISTRIBUICAO_REPORTADA_GESTOR, DISTRIBUICAO_TABELA, DISTRIBUICAO_PREVISTA]
+        saldoResultadoPublicadoPorCota: {type: [number, 'null']}
+        pagamentoReportadoEm: {type: [string, 'null'], format: date}
+        pagamentoReportadoPorCota: {type: [number, 'null']}
+        receitaExtraordinariaReais: {type: [number, 'null']}
+        ganhoCapitalCreditoReais: {type: [number, 'null']}
+        ganhoCapitalFiiReais: {type: [number, 'null']}
+        contexto: {type: [string, 'null']}
+        fonte:
+          $ref: '#/components/schemas/FonteGestor'
+    AvaliacaoGestor:
+      type: object
+      required: [publicado, cobertura, diferenca]
+      properties:
+        publicado:
+          $ref: '#/components/schemas/DemonstrativoGestor'
+        cobertura: {type: [number, 'null']}
+        diferenca: {type: [number, 'null']}
+    Mes:
+      type: object
+      required:
+        - competencia
+        - declaradoNoRelatorio
+        - resultadoFinanceiroPorCotaEncerramento
+        - coberturaFinanceira
+        - diferencaFinanceiraReais
+        - porCotaKinea
+        - lacunas
+      properties:
+        competencia:
+          $ref: '#/components/schemas/MesCalendario'
+        declaradoNoRelatorio:
+          anyOf:
+            - $ref: '#/components/schemas/DeclaracaoMensal'
+            - type: 'null'
+        resultadoFinanceiroPorCotaEncerramento:
+          type: [number, 'null']
+          description: Resultado financeiro por cota de encerramento, com arredondamento a oito casas decimais.
+        coberturaFinanceira:
+          type: [number, 'null']
+          description: Razão entre resultado financeiro e distribuição positiva com base compatível.
+        diferencaFinanceiraReais:
+          type: [number, 'null']
+          description: Resultado financeiro menos distribuição da tabela quando as bases são compatíveis e a distribuição é positiva.
+        porCotaKinea:
+          anyOf:
+            - $ref: '#/components/schemas/AvaliacaoKinea'
+            - type: 'null'
+        demonstrativoGestor:
+          anyOf:
+            - $ref: '#/components/schemas/AvaliacaoGestor'
+            - type: 'null'
+        lacunas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LacunaMensal'
+      oneOf:
+        - properties:
+            declaradoNoRelatorio:
+              $ref: '#/components/schemas/DeclaracaoMensal'
+            porCotaKinea: {type: 'null'}
+            demonstrativoGestor: {type: 'null'}
+        - properties:
+            declaradoNoRelatorio: {type: 'null'}
+            porCotaKinea:
+              $ref: '#/components/schemas/AvaliacaoKinea'
+            demonstrativoGestor: {type: 'null'}
+            resultadoFinanceiroPorCotaEncerramento: {type: 'null'}
+            coberturaFinanceira: {type: 'null'}
+            diferencaFinanceiraReais: {type: 'null'}
+        - required: [demonstrativoGestor]
+          properties:
+            declaradoNoRelatorio: {type: 'null'}
+            porCotaKinea: {type: 'null'}
+            demonstrativoGestor:
+              $ref: '#/components/schemas/AvaliacaoGestor'
+            resultadoFinanceiroPorCotaEncerramento: {type: 'null'}
+            coberturaFinanceira: {type: 'null'}
+            diferencaFinanceiraReais: {type: 'null'}
+    SerieMensal:
+      type: object
+      required: [ticker, de, ate, baseResultado, meses, competenciasSemDados]
+      properties:
+        ticker:
+          $ref: '#/components/schemas/Ticker'
+        de:
+          $ref: '#/components/schemas/MesCalendario'
+        ate:
+          $ref: '#/components/schemas/MesCalendario'
+        baseResultado:
+          type: [string, 'null']
+          enum: [RESULTADO_FINANCEIRO_GERENCIAL_REPORTADO, RESULTADO_GERENCIAL_KINEA_POR_COTA, RESULTADO_DISTRIBUIVEL_PATRIA_REAIS, RESULTADO_DISTRIBUIVEL_IRIDIUM_POR_COTA, RENDIMENTO_FINAL_MAUA_REAIS, DISTRIBUICAO_PREVISTA_REC_POR_COTA, null]
+          description: Base gerencial selecionada para o fundo, ou nulo quando não há perfil documental.
+        meses:
+          type: array
+          maxItems: 36
+          items:
+            $ref: '#/components/schemas/Mes'
+        competenciasSemDados:
+          type: array
+          maxItems: 36
+          items:
+            $ref: '#/components/schemas/MesCalendario'
+    FonteTrimestral:
+      type: object
+      required: [url, arquivo, sha256, registro, coletadoEm]
+      properties:
+        url: {type: string, format: uri}
+        arquivo: {type: string}
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        registro: {type: integer, minimum: 2}
+        coletadoEm: {type: string, format: date-time}
+    ValoresTrimestrais:
+      type: object
+      required:
+        - resultadoContabilTrimestralReais
+        - resultadoFinanceiroTrimestralReais
+        - resultadoFinanceiroAcumuladoReais
+        - parcelaRendimentoRetidoReais
+        - rendimentosDeclaradosReais
+        - rendimentosPagosAntecipadamenteReais
+        - rendimentoLiquidoAPagarReais
+      properties:
+        resultadoContabilTrimestralReais: {type: [number, 'null']}
+        resultadoFinanceiroTrimestralReais: {type: [number, 'null']}
+        resultadoFinanceiroAcumuladoReais: {type: [number, 'null']}
+        parcelaRendimentoRetidoReais: {type: [number, 'null']}
+        rendimentosDeclaradosReais: {type: [number, 'null']}
+        rendimentosPagosAntecipadamenteReais: {type: [number, 'null']}
+        rendimentoLiquidoAPagarReais: {type: [number, 'null']}
+    Trimestre:
+      type: object
+      required: [dataReferencia, versao, situacao, valores, fonte]
+      properties:
+        dataReferencia: {type: string, format: date}
+        versao: {type: [integer, 'null'], minimum: 1}
+        situacao:
+          type: string
+          enum: [DECLARADO, SEM_INFORME, SEM_RESULTADO_NA_VERSAO_VIGENTE, DATAS_DIVERGENTES_NO_MES, FONTE_TRIMESTRAL_CONTESTADA]
+        valores:
+          anyOf:
+            - $ref: '#/components/schemas/ValoresTrimestrais'
+            - type: 'null'
+        fonte:
+          anyOf:
+            - $ref: '#/components/schemas/FonteTrimestral'
+            - type: 'null'
+      allOf:
+        - if:
+            properties:
+              situacao: {const: DECLARADO}
+          then:
+            properties:
+              versao: {type: integer}
+              valores:
+                $ref: '#/components/schemas/ValoresTrimestrais'
+              fonte:
+                $ref: '#/components/schemas/FonteTrimestral'
+          else:
+            properties:
+              valores: {type: 'null'}
+              fonte: {type: 'null'}
+        - if:
+            properties:
+              situacao: {const: SEM_INFORME}
+          then:
+            properties:
+              versao: {type: 'null'}
+          else:
+            properties:
+              versao: {type: integer}
+    SerieTrimestral:
+      type: object
+      required: [ticker, unidade, trimestres]
+      properties:
+        ticker:
+          $ref: '#/components/schemas/Ticker'
+        unidade: {const: BRL}
+        trimestres:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items:
+            $ref: '#/components/schemas/Trimestre'

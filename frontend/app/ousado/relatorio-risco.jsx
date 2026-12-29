@@ -25,7 +25,7 @@ const Doc = ({ fonte }) => <Q href={fonte.url} rotulo={localizador(fonte) + ': a
 
 export function CabecalhoRiscoZ() {
   return <>
-    <Corrido dados={'cartas até ' + competencia(baseDosCasos)} />
+    <Corrido dados={'posições de ' + competencia(baseDosCasos) + ' · atualização pontual em novembro'} />
     <header className="z-titulo">
       <h1>Painel de crédito <span>RURA11 · monitoramento de crédito</span></h1>
       <p className="z-lede">Onde está a exposição do fundo, isto é, quanto o fundo tem aplicado em cada devedor; o que
@@ -58,7 +58,7 @@ function CasoPiloto({ c }) {
           <span key={i.codigo} className="z-informe"><span className={'zs zs-' + nivelDoInforme(i)}>{i.rotulo || i.tipo}</span>
             <small>Informe de {competencia(i.dataBase.slice(0, 7))}, {i.codigo} · <Doc fonte={i.fonte} /></small></span>)
           : 'Nenhum Informe Mensal com o código nos documentos lidos'}</dd></div>
-        <div className="z-par-largo"><dt>Último evento fora do Informe</dt><dd>{c.evento ? <>
+        <div className="z-par-largo"><dt>Último evento nos documentos do dossiê</dt><dd>{c.evento ? <>
           {c.evento.rotulo || c.evento.tipo} · <time dateTime={c.evento.dataBase}>{data(c.evento.dataBase)}</time>
           <blockquote className="z-trecho" data-origem="api">{c.evento.trecho}</blockquote>
           {c.evento.observacao && <small data-origem="api">{c.evento.observacao}</small>}
@@ -67,6 +67,8 @@ function CasoPiloto({ c }) {
         </> : 'Nenhum outro evento nos documentos lidos até a data de revisão'}</dd></div>
         <div className="z-par-largo"><dt>O que checar</dt><dd>{c.verificar}</dd></div>
       </dl>}
+    {c.atualizacaoGestora && <p className="z-nota-caso"><Q href={c.atualizacaoGestora.fonte}>Carta de novembro, p. 4</Q>{' '}
+      {c.atualizacaoGestora.texto} {c.atualizacaoGestora.limite}</p>}
     <p className="z-mais"><a href={c.href + '#titulo-dossie'}>Abrir dossiê de {c.nome}</a></p>
   </article>;
 }
@@ -75,8 +77,8 @@ export function PilotoZ({ casos: piloto, corte }) {
   return <Secao id="piloto-credito" titulo={TITULOS_RISCO_Z.piloto} canto={<>Piloto · consulta de <time dateTime={corte}>{data(corte)}</time></>}>
     <p className="z-texto">Exposição é o valor aplicado pelo fundo, não a dívida total. O mês da posição, a situação
       informada e a data do evento são referências diferentes. A situação vem do Informe Mensal, formulário que o fundo
-      entrega todo mês. Quem confirma o pagamento é a securitizadora, empresa que emite o título. Os três casos não são um
-      ranking de risco.</p>
+      entrega todo mês. A securitizadora é a empresa que emite o título. A gestora pode confirmar o que o fundo recebeu.
+      Provisão é o valor que o fundo separa na contabilidade porque pode não receber tudo. Os três casos não são um ranking de risco.</p>
     {piloto.map(c => <CasoPiloto key={c.chave} c={c} />)}
     <Fonte partes={[{ texto: 'Relatório Gerencial, Informe Mensal e documentos dos eventos no Fundos.NET, um link em cada valor' }]} />
   </Secao>;
@@ -99,15 +101,15 @@ const FatosDoCaso = ({ c }) => <ol className="z-fatos-carta">{c.fatos.map(f => <
 export function CasosZ() {
   const fonteOutubro = linkPagina({ documentoId: relatorios[baseDosCasos], pagina: 4 });
   const fonteSetembro = linkPagina({ documentoId: relatorios['2026-09'], pagina: 4 });
-  return <Secao id="casos-credito" titulo={TITULOS_RISCO_Z.casos} canto={'carta de ' + competencia(baseDosCasos)}>
+  return <Secao id="casos-credito" titulo={TITULOS_RISCO_Z.casos} canto={'exposição de ' + competencia(baseDosCasos)}>
     <p className="z-texto">Provisão é uma estimativa contábil do que o fundo pode não receber, não uma perda já realizada.
       A gestora informou, na carta de outubro, que os casos marcados com provisão somam 9,3% de valor bruto e que a
-      provisão marcada é de 3,0%. A carta de setembro contava seis casos com provisão e nomeava quatro (Leal, Dacalda, Lot
+      provisão marcada é de 3,0%. A atualização da Dacalda é de novembro. A carta de setembro contava seis casos com provisão e nomeava quatro (Leal, Dacalda, Lot
       e Portal Agro); a Consentini aparece na mesma página, pela recuperação da garantia. A tabela traz os casos que a
       carta detalha, não a relação completa.</p>
     <div className="z-so-largo z-tabela-casos"><TabelaDados rotulo="Casos em acompanhamento nas cartas da gestora">
       <thead><tr><th scope="col">Caso</th><th scope="col">Situação</th><th scope="col">Exposição em {competencia(baseDosCasos)}</th>
-        <th scope="col">Garantia indicada</th><th scope="col">O que as cartas informam</th><th scope="col">Próximo ponto de controle</th></tr></thead>
+        <th scope="col">Garantia indicada</th><th scope="col">O que as cartas informam</th><th scope="col">O que falta na fonte ou vale acompanhar</th></tr></thead>
       <tbody>{casos.map(c => <tr key={c.id}>
         <th scope="row">{c.nome}<small>{c.instrumento} · {c.uf}</small></th>
         <td><SituacaoDoCaso c={c} /></td><td><ExposicaoDoCaso c={c} /></td><td>{c.garantia}</td>
@@ -122,7 +124,7 @@ export function CasosZ() {
         <div><dt>Exposição em {competencia(baseDosCasos)}</dt><dd><ExposicaoDoCaso c={c} /></dd></div>
         <div className="z-par-largo"><dt>Garantia indicada</dt><dd>{c.garantia}</dd></div>
         <div className="z-par-largo"><dt>O que as cartas informam</dt><dd><FatosDoCaso c={c} /></dd></div>
-        <div className="z-par-largo"><dt>Próximo ponto de controle</dt><dd>{c.acompanhar}</dd></div>
+        <div className="z-par-largo"><dt>{c.situacao === 'encerrado' ? 'Limite da fonte' : 'Próximo ponto de controle'}</dt><dd>{c.acompanhar}</dd></div>
       </dl>
     </div>)}</div>
     <p className="z-legenda">O andamento vem das cartas da gestora. Não é consulta judicial em tempo real. A localização é a

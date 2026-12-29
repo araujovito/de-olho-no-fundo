@@ -2,7 +2,23 @@
 
 Projeto de portfólio independente: entender de onde vem o risco de um fundo, com fontes públicas, data de referência e distinção entre preço negociado e valor patrimonial. O primeiro recorte é o FIAGRO RURA11. Não é recomendação de investimento.
 
-## Situação em 09/12/2026
+**Stack:** Java 21 · Spring Boot · PostgreSQL · Flyway · Next.js · Docker · GitHub Actions · AWS.
+
+**Demo publicada (versão anterior):** <https://dtzljvdhpfcyx.cloudfront.net> · **Case técnico:** [/sobre](https://dtzljvdhpfcyx.cloudfront.net/sobre).
+
+## Candidato de release — expansão de FIIs de papel (29/12/2026)
+
+Em revisão no [PR #3](https://github.com/araujovito/de-olho-no-fundo/pull/3), ainda sem merge ou deploy. A demonstração acima se refere à versão publicada anteriormente, não às funcionalidades desta seção.
+
+- **Produto:** catálogo, ficha, comparador e histórico de nove FIIs de papel no recorte auditado; ingestão de informes públicos, conciliação por competência, radar documental de CRI/CRA e qualidade da distribuição.
+- **Engenharia:** versionamento e proveniência das fontes, reprocessamento idempotente, migrações Flyway V21–V36, filtros e paginação com totais explícitos e testes de integração com PostgreSQL.
+- **QA:** o [fechamento técnico](docs/fechamento-etapas-fiis-papel-2026-12-29.md) registra 1.449 testes locais aprovados (896 Java, 499 frontend e 54 Python); testes opcionais abortados ou ignorados aparecem separadamente. O [CI do commit ce28e921](https://github.com/araujovito/de-olho-no-fundo/actions/runs/52500359851) aprovou backend, frontend, acessibilidade e scripts de deploy. O teste de mutação é exclusivo da main e não rodou nessa execução.
+- **Reprodução:** [auditoria operacional e gates](docs/qa-etapa7-fiis-papel.md), [catálogo e API](docs/api-fiis-papel.md), [histórico](docs/api-carteira-historica-fiis-papel.md), [radar](docs/api-radar-credito-fiis-papel.md) e [distribuição](docs/api-dividendos-fiis-papel.md).
+- **Limites:** cobertura documental não significa probabilidade de calote; ausência de dados não equivale a zero. Os nove fundos e os testes descrevem o recorte auditado, não todo o mercado. Ainda é necessário validar o upgrade e a restauração em ambiente autorizado.
+
+**English summary:** independent financial-data engineering project for traceable fund portfolio analysis. The previous RURA11 demo is deployed on AWS; the candidate release expands the audited scope to nine paper real-estate funds, with documented data provenance, versioned ingestion, reconciliation and credit-event evidence. The candidate is under review and not deployed.
+
+## Situação da produção — registro de 09/12/2026
 
 - **No ar:** <https://dtzljvdhpfcyx.cloudfront.net> (AWS, us-east-2: uma t3.small com o Compose atrás do CloudFront;
   só `/api/saude` da API é exposta, as páginas consultam a API pelo servidor Next). Último deploy em 09/12/2026, com

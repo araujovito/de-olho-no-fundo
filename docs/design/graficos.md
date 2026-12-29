@@ -481,3 +481,21 @@ As amostras saíram de uma base local carregada pelos scripts de importação em
 que os gráficos usam. Posição com prazo de confidencialidade não aparece nelas: a API já não a identifica (fica
 agregada no não detalhado, V9) e o recorte nem guarda o não detalhado por motivo. Para renovar as amostras, suba o
 Compose, rode as importações do README e salve as mesmas rotas.
+
+### Lacunas na comparação trimestral
+
+O bloco de mudanças na home (padrão e Relatório Z) conferia o ranking após o adaptador
+`devedoresDaExposicao` descartar linhas sem percentual do PL. Isso podia transformar
+uma linha ainda presente em falsa entrada ou saída. O aceite reproduz a situação com
+uma cópia em memória da amostra de setembro de 2026: retirar apenas o percentual de
+Fiagro Quatro Gerações (5,0%, antes 4,8%) preservava a linha, mas o comparador antigo
+classificava como saída. Não é afirmação de lacuna no relatório publicado.
+
+A comparação valida a lista original dos dois relatórios, antes do filtro. Se uma linha
+tiver percentual ausente, não finito ou negativo, o bloco retém as competências e as
+fontes, informa quantas linhas por mês estão incompletas e oferece links às carteiras;
+não desenha ranking, mudanças nem contagem de entradas/saídas. Um zero informado é
+válido. A ausência efetiva de uma chave em um relatório completo continua podendo
+ser classificada como entrada/saída da lista, não como confirmação de venda ou baixa.
+A regra não recalcula percentuais pelos valores monetários nem corrige o documento.
+Teste: `cd frontend && npm test`; após build, `CHROME_PATH=/caminho/chrome node scripts/comparacao-trimestral-navegador.mjs`.

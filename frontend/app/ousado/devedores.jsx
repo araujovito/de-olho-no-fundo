@@ -5,7 +5,7 @@
 //   Y (Dossiê): faixa marinho com os números; antes da lista, os devedores com situação informada em cartões (o cartão
 //     existe porque carrega um fato de crédito com data e fonte); depois, todos em linhas de razão.
 import Aviso from '../componentes/Aviso';
-import { TabelaDeDevedores } from '../devedores';
+import { TabelaDeDevedores } from '../devedores.jsx';
 import { competencia, linkPagina, milhoes, ordenar, pontos } from '../devedores.mjs';
 import { LegendaDaLista, ListaDeDevedores, ListaDeNotas, Ref, SeloSituacao } from './pecas';
 

@@ -1,0 +1,122 @@
+/* Ficha de um FII de papel (/fundos-papel/[ticker]), sobre a base de papel.css. Página de anuário: números em destaque
+   só por tamanho (a Plex Mono tem um peso só), colunas separadas por fio, tabelas com régua, hachura para o que não foi
+   identificado. Nenhuma cor fora dos tokens de site.css; nenhum cartão, sombra ou canto redondo. Tudo sob .papel. */
+
+/* Cabeçalho: carimbos dos dois informes lado a lado e a chamada para o comparador, como remissão de rodapé de jornal. */
+.papel .expediente .data-base{font:inherit;color:inherit;letter-spacing:inherit}
+.papel .expediente a{display:inline-block;min-height:24px;line-height:24px}
+.papel .carimbos{display:flex;flex-wrap:wrap;gap:var(--esp-2);margin:var(--esp-4) 0 var(--esp-3)}
+.papel .acoes-ficha{margin:var(--esp-4) 0 0;font-family:var(--fonte-mono);font-size:var(--tam-13);letter-spacing:.05em;text-transform:uppercase}
+.papel .acoes-ficha a{display:inline-block;min-height:44px;line-height:44px;padding:0 var(--esp-4);border:1px solid var(--papel-fio);
+  background:var(--cor-superficie);color:var(--cor-texto);text-decoration:none}
+.papel .acoes-ficha a::after{content:" \2192"}
+.papel .acoes-ficha a:hover{background:var(--cor-marca-claro)}
+.papel .caderno h3{margin:0 0 var(--esp-2)}
+
+/* Números do informe mensal: faixa entre dois fios, colunas separadas por fio vertical. O primeiro é o maior. */
+.papel .destaques{display:grid;grid-template-columns:1.5fr 1.25fr 1fr 1fr;margin:var(--esp-4) 0 var(--esp-5);border-block:1px solid var(--papel-fio)}
+.papel .destaques>div{min-width:0;padding:var(--esp-3) var(--esp-4);border-left:1px solid var(--papel-fio)}
+.papel .destaques>div:first-child{border-left:0;padding-left:0}
+.papel .destaques dt{font-family:var(--fonte-mono);font-size:var(--tam-12);font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--cor-texto)}
+.papel .destaques dd{margin:var(--esp-2) 0 0;font-family:var(--fonte-mono);font-size:clamp(1.25rem,.85rem + 1.1vw,1.75rem);line-height:1.1;
+  font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere}
+.papel .destaques .principal dd{font-size:clamp(1.75rem,1rem + 2vw,2.5rem)}
+.papel .destaques .un{font-size:.5em;letter-spacing:.04em;color:var(--cor-texto-2)}
+.papel .destaques dd small{display:block;margin-top:var(--esp-2);font-family:var(--papel-serifa);font-style:italic;font-size:var(--tam-13);line-height:1.3;color:var(--cor-texto-2)}
+.papel .destaques .nd{font-size:var(--tam-17)}
+
+/* Duas colunas de página impressa: fio entre elas, nunca caixa. */
+.papel .colunas-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:var(--esp-4) 0}
+.papel .colunas-2>*{min-width:0;padding-right:var(--esp-5)}
+.papel .colunas-2>*+*{padding:0 0 0 var(--esp-5);border-left:1px solid var(--cor-borda-controle)}
+.papel .colunas-2.composicao{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+.papel .colunas-2.vencimentos{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.papel .colunas-2 .table-wrap{margin-top:var(--esp-3)}
+.papel .colunas-2 .barra{margin-top:var(--esp-3)}
+
+/* Linha de livro-razão com nota embaixo do número: rótulo e número na mesma linha de base, a nota desce sozinha. */
+.papel.ficha-papel .pontilhada>div{align-items:baseline}
+/* O rótulo cobre o pontilhado na altura inteira da linha, também quando a direção Z muda a entrelinha. */
+.papel.ficha-papel .pontilhada dt>span,.papel.ficha-papel .pontilhada .calculo dt::after{display:inline-block}
+/* A direção Z limita a largura de todo parágrafo do main; expediente e carimbos são régua de página, não texto corrido. */
+.papel .expediente,.papel .carimbos{max-width:none}
+/* Tabela curta por tipo: cabe em 346 px sem rolar (cabeçalho quebra, tipo sem largura mínima). */
+.papel .composicao thead th{white-space:normal}
+.papel .composicao .densa .quebra{min-width:0}
+@media(max-width:760px){.papel .composicao table{font-size:var(--tam-13)}.papel .composicao :is(th,td){padding-inline:4px}.papel .composicao thead th{letter-spacing:0}}
+
+/* Figuras: título em serifa, como legenda de gravura; o resto vem de graficos/figura.mjs. */
+.papel .gf{margin:var(--esp-4) 0 0}
+.papel .colunas-2 .gf{margin-top:0}
+.papel .gf .gf-tit{font-family:var(--papel-serifa);font-size:var(--tam-17);font-weight:600}
+.papel .gf summary{min-height:24px;line-height:24px}
+
+.papel .gf svg{max-width:760px}
+.papel .pontilhada dd a{display:inline-block;min-height:24px;line-height:24px}
+.papel #identidade .pontilhada{max-width:52em}
+
+/* Principais títulos: tabela com régua; a última coluna é a barra de proporção (hachurada quando falta o código). */
+.papel .principais .ordem{color:var(--cor-texto-2)}
+.papel .principais .celula-barra{width:20%;min-width:96px;vertical-align:middle}
+.papel .principais tbody th{font-weight:var(--peso-normal)}
+.papel .sem-codigo{font-family:var(--papel-serifa);font-style:italic;font-weight:400;color:var(--cor-texto);
+  text-decoration:underline dashed var(--cor-borda-controle);text-underline-offset:.25em}
+.papel .contagem-carteira a{display:inline-block;min-height:24px;line-height:24px}
+.papel #carteira tbody th small{font-family:var(--fonte-mono);letter-spacing:.03em;text-transform:uppercase}
+.papel #carteira .tools .botao{min-height:44px}
+.papel #carteira .tools input,.papel #carteira .tools select{min-height:44px}
+
+@media(max-width:1000px){
+  .papel .colunas-2,.papel .colunas-2.composicao,.papel .colunas-2.vencimentos{grid-template-columns:minmax(0,1fr);row-gap:var(--esp-5)}
+  .papel .colunas-2>*{padding-right:0}
+  .papel .colunas-2>*+*{padding:var(--esp-4) 0 0;border-left:0;border-top:1px solid var(--cor-borda-controle)}
+}
+@media(max-width:760px){
+  .papel .destaques{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .papel .destaques>div{padding:var(--esp-3) 0;border-left:0;border-top:1px solid var(--cor-borda-controle)}
+  .papel .destaques>div:nth-child(even){padding-left:var(--esp-3);border-left:1px solid var(--cor-borda-controle)}
+  .papel .destaques>.principal{grid-column:1/-1;border-top:0}
+  .papel .destaques>.principal+div{padding-left:0;border-left:0}
+  .papel .destaques>.principal+div+div{padding-left:var(--esp-3);border-left:1px solid var(--cor-borda-controle)}
+  .papel .destaques>.principal+div+div+div{grid-column:1/-1;padding-left:0;border-left:0}
+  .papel .acoes-ficha a{display:block;text-align:center}
+
+  /* No celular cada título vira um bloco de livro-razão: número de ordem, identificação e os campos com rótulo.
+     Os papéis de tabela estão no HTML (role), porque o Safari tira o papel de quem perde display:table. */
+  .papel .principais-wrap{overflow:visible;background:transparent}
+  .papel .principais,.papel .principais tbody{display:block;width:auto}
+  .papel .principais thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .papel .principais tbody tr{display:grid;grid-template-columns:2.25em minmax(0,1fr) minmax(0,1fr);gap:var(--esp-2) var(--esp-3);
+    padding:var(--esp-3) 0;border-bottom:1px dotted var(--cor-borda-controle);background:transparent}
+  .papel .principais tbody tr:last-child{border-bottom:0}
+  .papel .principais tbody :is(td,th){display:block;padding:0;border:0;white-space:normal;text-align:left;min-width:0}
+  .papel .principais .ordem{grid-row:1/span 5;font-size:var(--tam-17)}
+  .papel .principais tbody th{grid-column:2/-1;font-size:var(--tam-16)}
+  .papel .principais td[data-rotulo]::before{content:attr(data-rotulo);display:block;font-family:var(--fonte-mono);font-size:var(--tam-12);
+    letter-spacing:.05em;text-transform:uppercase;color:var(--cor-texto-2)}
+  .papel .principais .celula-barra{grid-column:2/-1;width:auto}
+}
+@media print{.papel .acoes-ficha{display:none}}
+
+/* Histórico trimestral (componentes/papel/HistoricoCarteira.mjs): lista de informes por data e versão, gráfico do valor
+   declarado e o informe aberto pela URL. Divisão por fio duplo, como entre cadernos; a data aberta é marcada por
+   palavra e por fio, não por cor. A série mensal, que não é servida, fica num bloco próprio no fim. */
+.papel .peca-historico{margin-top:var(--esp-4)}
+.papel .peca-historico .gf{max-width:760px;margin:var(--esp-5) 0 0}
+.papel .peca-historico .gf text{font-family:var(--fonte-mono)}
+.papel .peca-historico :is(.numero,.mono-dado,.nd,.unidade-inline){font-size:max(.92em,var(--tam-12))}
+.papel .peca-historico time{font-family:var(--fonte-mono);font-size:max(.92em,var(--tam-12))}
+.papel .peca-historico .table-wrap{margin-top:var(--esp-3)}
+.papel .historico-informes a{display:inline-block;min-height:24px;line-height:24px}
+.papel .historico-informes a[aria-current]{text-decoration:none;border-bottom:3px double var(--papel-fio)}
+.papel .historico-informes .historico-aberta{font-family:var(--fonte-sans);font-size:var(--tam-12);font-weight:400;color:var(--cor-texto-2);white-space:nowrap}
+.papel .historico-informes .peca-selo{text-transform:none;letter-spacing:0;font-family:var(--fonte-sans)}
+.papel .historico-titulo-informe,.papel .historico-mensal{margin-top:var(--esp-6);padding-top:var(--esp-3);border-top:3px double var(--papel-fio)}
+.papel .caderno .historico-titulo-informe{font-size:var(--tam-21);margin-bottom:var(--esp-2)}
+.papel .historico-informe>p,.papel .historico-mensal>p{max-width:60em}
+/* Subtítulo sem caixa alta por CSS: o leitor de tela recebe o texto como está no HTML. */
+.papel .peca-historico .historico-subtitulo{margin:0 0 var(--esp-2);font-family:var(--papel-serifa);font-size:var(--tam-15);font-weight:600}
+.papel .peca-historico .peca-lacunas p{margin:0}
+.papel .historico-colunas .pontilhada dd{white-space:normal}
+.papel .historico-colunas .densa th.fixa{white-space:normal;min-width:0}
+@media(max-width:760px){.papel .historico-colunas table{font-size:var(--tam-13)}.papel .historico-colunas :is(th,td){padding-inline:4px}.papel .historico-colunas thead th{letter-spacing:0}}

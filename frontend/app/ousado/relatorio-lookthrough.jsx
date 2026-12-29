@@ -11,14 +11,17 @@ import { competencia, devedoresLookThroughValidos, emMilhoes, linhasDeEmissores,
 import { FichaDaLigacao, TabelaDevedoresLT, TabelaEmissores, TabelaEvidencias, TabelaMotivos, TabelaNaoDetalhada, TabelaResumo,
   dataSimples } from '../lookthrough/tabelas';
 import { respostaDoPl } from '../narrativa.mjs';
+import CadeiaIndireta from '../lookthrough/CadeiaIndireta';
+import { mostrarCadeia, tituloCadeia } from '../lookthrough-cadeia.mjs';
 import { Corrido, Fonte, Q, Secao } from './relatorio';
 
 const pct1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const PARCELAS_VISIVEIS = 12;
 
 /** Índice "Nesta página" sob Z, com o mesmo número que o CSS põe no título. */
-export function secoesZ(comDevedores) {
+export function secoesZ(comDevedores, selecionada) {
   return [['#informacoes', 'Informações gerais'], ['#divisao', 'Composição do PL'], ['#resumo', 'Resumo em três parcelas'],
+    ...(mostrarCadeia(selecionada) ? [['#cadeia-indireta', tituloCadeia]] : []),
     ...(comDevedores ? [['#devedores-lookthrough', 'Exposição por devedor']] : []),
     ['#emissores', 'Por emissor declarado'], ['#nao-detalhado', 'Parcelas não detalhadas'], ['#recuperacao', 'Casos de recuperação']]
     .map(([h, r], i) => [h, i + 1 + ' ' + r]);
@@ -70,10 +73,9 @@ function Divisao({ respostas, selecionada }) {
             competencia: escolhida.competencia },
         ]} />} /></div>
       {r?.indiretaParaNoEmissor && <p className="z-nota" role="note"><strong>Por que &quot;Indireta, com devedor&quot; é R$ 0,00.</strong>{' '}
-        A CDA dos fundos investidos pode identificar o emissor do título, não o devedor final. O devedor aparece no
-        Relatório Gerencial, relatório mensal da gestora, e nenhum fundo investido o publica no Fundos.NET, sistema em
-        que os fundos publicam os documentos. Nesta competência, a parte indireta chegou só ao emissor declarado (quem
-        a CDA aponta como emissor). R$ 0,00 de devedor identificado não significa que não exista exposição indireta.</p>}
+        O emissor declarado é quem a CDA aponta como emissor do título. Num CRA (certificado de recebíveis do agronegócio), o emissor é a securitizadora, empresa que emite o título.
+        {' '}O cálculo usa o Relatório Gerencial, relatório mensal da gestora, publicado no Fundos.NET, sistema da B3.
+        {' '}Neste mês, o cálculo não ligou títulos indiretos a devedores. R$ 0,00 no cálculo não significa ausência de exposição indireta.</p>}
     </>}
   </Secao>;
 }
@@ -198,6 +200,7 @@ export function LookThroughZ({ meses, selecionada, vigente, divisoes, r, estadoR
     {r ? <Resumo r={r} fonte={fonte} /> : <Secao id="resumo" titulo="Resumo em três parcelas">
       <Aviso>{estadoResumo === 'ausente' ? 'Não há carteira aberta publicada nesta competência; nenhum valor foi estimado.'
         : 'Não foi possível consultar o resumo agora.'}</Aviso></Secao>}
+    <CadeiaIndireta selecionada={selecionada} z />
     {devedores?.modo === 'api' && devedoresLookThroughValidos(devedores.dados) && <Devedores resposta={devedores.dados} fonte={fonte} />}
     <Emissores resposta={emissores?.modo === 'api' ? emissores.dados : null} estado={emissores?.modo} fonte={fonte} limite={limiteEmissores} />
     <NaoDetalhado resposta={nd} estado={naoDetalhado?.modo} nomes={nomes} />

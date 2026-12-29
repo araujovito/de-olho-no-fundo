@@ -1,13 +1,34 @@
 // 3. O que mudou entre dois trimestres: slope dos maiores devedores, com quem entrou, saiu, subiu ou caiu escrito
 // em palavra. Quem não está num dos lados não ganha ponto nesse lado (ausência não é zero).
 import { h, Acerto, Figura, Tabela, Texto, dica, useIdGrafico } from './figura.mjs';
+import { devedoresDaExposicao } from './adaptadores.mjs';
 import { afastarRotulos, competencia, encurtar, larguraTexto, linear, passoRedondo, pct, pp } from './base.mjs';
+
+/** Um valor ausente, inválido ou negativo não significa que o devedor saiu.
+ * Zero explícito é válido. A seleção dos maiores exige todos os percentuais.
+ */
+export function contarLacunasPercentual(itens) {
+  return (itens ?? []).filter(d => !Number.isFinite(d?.percentualPl) || d.percentualPl < 0).length;
+}
+
+/** Validar antes do adaptador, que filtra linhas sem percentual para desenhar outros gráficos. */
+export function prepararComparacaoExposicoes(antes, depois) {
+  if (!Array.isArray(antes?.devedores) || !Array.isArray(depois?.devedores)) {
+    return { estado: 'ausente', lacunas: [], itensA: [], itensD: [], linhas: [] };
+  }
+  const lacunas = [antes, depois].map(e => ({ competencia: e.competencia,
+    quantidade: contarLacunasPercentual(e.devedores) })).filter(l => l.quantidade > 0);
+  if (lacunas.length) return { estado: 'incompleta', lacunas, itensA: [], itensD: [], linhas: [] };
+  const itensA = devedoresDaExposicao(antes), itensD = devedoresDaExposicao(depois);
+  return { estado: 'completa', lacunas: [], itensA, itensD, linhas: compararTrimestres(itensA, itensD) };
+}
 
 /**
  * Junta os dois lados pela chave: os `limite` maiores de cada lado, com a classe da mudança. Diferença menor que
  * `empate` p.p. (o arredondamento do relatório, uma casa) é "igual".
  */
 export function compararTrimestres(antes, depois, limite = 10, empate = 0.05) {
+  if (contarLacunasPercentual(antes) || contarLacunasPercentual(depois)) return [];
   const top = l => [...(l ?? [])].filter(d => d && Number.isFinite(d.percentualPl))
     .sort((a, b) => b.percentualPl - a.percentualPl || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
   const mapa = l => new Map(top(l).map(d => [d.chave, d]));

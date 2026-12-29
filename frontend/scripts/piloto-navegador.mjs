@@ -38,7 +38,11 @@ try {
       }));
       assert(origem && larguraOk, `${chave}: falta fonte ou o cartão não cabe em ${width}px`);
       assert.match(texto, /O que checar/);
-      if (process.env.PILOTO_AMOSTRA === '1' && chave === 'dacalda') assert.match(texto, /efetivação não foi localizada/);
+      if (process.env.PILOTO_AMOSTRA === '1' && chave === 'dacalda') {
+        assert.match(texto, /efetivação não foi localizada/); // anúncio preservado
+        assert.match(texto, /recebimento integral/); // carta exibida separadamente
+        assert.ok(await p.$(card + ' a[href*="id=1407698#page=4"]'));
+      }
       await clicar(p, `${card} a[href="/devedor/${chave}#titulo-dossie"]`, '/devedor/' + chave);
       await p.waitForSelector('[data-dossie="disponivel"] #dossie-eventos', { visible: true, timeout: 8000 });
       assert(await p.$('[data-dossie="disponivel"] a[href^="https://fnet.bmfbovespa.com.br/"]'),

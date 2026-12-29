@@ -1,0 +1,337 @@
+openapi: 3.1.0
+info:
+  title: Carteira Aberta | Carteira trimestral de FIIs de papel
+  version: 1.0.0
+  description: Consultas sobre as posições trimestrais e versões de informes CVM importadas.
+paths:
+  /api/v1/fundos/papel/{ticker}/carteira/competencias:
+    get:
+      operationId: listarCompetenciasCarteiraFiiPapel
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Tamanho'
+      responses:
+        '200':
+          description: Datas e versões importadas em ordem decrescente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Competencias'
+        '400':
+          description: Parâmetro de paginação inválido
+        '404':
+          description: Ticker fora do catálogo
+  /api/v1/fundos/papel/{ticker}/carteira:
+    get:
+      operationId: consultarCarteiraHistoricaFiiPapel
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+        - $ref: '#/components/parameters/DataReferencia'
+        - in: query
+          name: versao
+          description: A omissão seleciona a maior versão importada da data de referência.
+          schema: {type: integer, minimum: 1}
+        - in: query
+          name: tipo
+          description: Tipo declarado exato. O filtro afeta somente a listagem de ativos.
+          schema: {type: string}
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Tamanho'
+      responses:
+        '200':
+          description: A carteira da data pedida ou a lacuna de cobertura para a seleção exata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Carteira'
+        '400':
+          description: Data, versão, tipo ou paginação inválidos
+        '404':
+          description: Ticker fora do catálogo
+  /api/v1/fundos/papel/comparacao-carteira:
+    get:
+      operationId: compararCarteiraFiiPapel
+      parameters:
+        - $ref: '#/components/parameters/DataReferencia'
+        - in: query
+          name: tickers
+          required: true
+          description: De dois a nove tickers distintos do catálogo, separados por vírgula.
+          schema: {type: string}
+          example: KNCR11,KNSC11
+      responses:
+        '200':
+          description: Métricas trimestrais na mesma data-base, fontes e lacunas de cada fundo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comparacao'
+              examples:
+                coberturaParcialSintetica:
+                  summary: Saldos, fontes e datas ilustrativos para um recorte com uma lacuna
+                  value:
+                    dataReferencia: '2026-06-30'
+                    moeda: BRL
+                    comparacaoDisponivel: false
+                    fundosComparaveis: 1
+                    fundos:
+                      - ticker: KNCR11
+                        cnpjClasse: '16706958000132'
+                        informe:
+                          dataReferencia: '2026-06-30'
+                          versao: 1
+                          dataEntrega: '2026-08-01'
+                          nomeInformado: Exemplo sintético
+                          posicoes: 2
+                          valorTotal: 1100
+                          fonteUrl: https://example.invalid/arquivo-sintetico.zip
+                          arquivosCsv: exemplo.csv
+                          arquivoSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+                          coletadoEm: '2026-08-02T00:00:00Z'
+                          conteudoSha256: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+                        metricas:
+                          posicoesDeclaradas: 2
+                          valorDeclaradoReais: 1100
+                          totaisPorTipo:
+                            - {tipo: CRI, posicoes: 2, valorReais: 1100}
+                          coberturaCriCra:
+                            posicoes: 2
+                            posicoesComCodigo: 1
+                            posicoesSemCodigo: 1
+                            valorReais: 1100
+                            valorComCodigoReais: 700
+                            valorSemCodigoReais: 400
+                        lacunas: [CRI_CRA_SEM_CODIGO_IDENTIFICADO]
+                      - ticker: KNSC11
+                        cnpjClasse: '35864448000138'
+                        informe: null
+                        metricas: null
+                        lacunas: [SEM_INFORME_TRIMESTRAL_NO_RECORTE]
+        '400':
+          description: Seleção de tickers ou data inválida
+components:
+  parameters:
+    Ticker:
+      in: path
+      name: ticker
+      required: true
+      description: Ticker do catálogo de FIIs de papel, em maiúsculas ou minúsculas.
+      schema: {type: string}
+    DataReferencia:
+      in: query
+      name: dataReferencia
+      required: true
+      description: Data de referência exata do informe trimestral, em AAAA-MM-DD.
+      schema: {type: string, format: date}
+    Pagina:
+      in: query
+      name: pagina
+      schema: {type: integer, minimum: 0, default: 0}
+    Tamanho:
+      in: query
+      name: tamanho
+      schema: {type: integer, minimum: 1, maximum: 200, default: 50}
+  schemas:
+    Lacunas:
+      type: array
+      items:
+        type: string
+        enum:
+          - SEM_INFORMES_TRIMESTRAIS
+          - SEM_INFORME_TRIMESTRAL_NO_RECORTE
+          - INFORME_TRIMESTRAL_SEM_POSICOES
+          - POSICOES_DIVERGENTES_DO_INFORME
+          - CRI_CRA_SEM_CODIGO_IDENTIFICADO
+          - POSICOES_SEM_REGISTRO_CSV
+          - FONTE_TRIMESTRAL_CONTESTADA
+    InformeTrimestral:
+      type: object
+      required:
+        - dataReferencia
+        - versao
+        - dataEntrega
+        - nomeInformado
+        - posicoes
+        - valorTotal
+        - fonteUrl
+        - arquivosCsv
+        - arquivoSha256
+        - coletadoEm
+        - conteudoSha256
+      properties:
+        dataReferencia: {type: string, format: date}
+        versao: {type: integer, minimum: 1}
+        dataEntrega: {type: string, format: date}
+        nomeInformado: {type: string}
+        posicoes: {type: integer, minimum: 0}
+        valorTotal: {type: number, description: Valor informado em reais}
+        fonteUrl: {type: string, format: uri}
+        arquivosCsv: {type: string}
+        arquivoSha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+        coletadoEm: {type: string, format: date-time}
+        conteudoSha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+        fonteContestada: {type: boolean, description: Divergência ou versão posterior observada para o recorte; não implica carteira vazia nem perda comprovada}
+    InformeOpcional:
+      anyOf:
+        - $ref: '#/components/schemas/InformeTrimestral'
+        - type: 'null'
+    Ativo:
+      type: object
+      required:
+        - ordem
+        - tipo
+        - emissor
+        - cnpjEmissorInformado
+        - cnpjEmissor
+        - emissao
+        - serie
+        - codigoAcao
+        - nomeAtivo
+        - dataVencimento
+        - quantidade
+        - valor
+        - codigoTitulo
+        - registroCsv
+      properties:
+        ordem: {type: integer, minimum: 1}
+        tipo: {type: string}
+        emissor: {type: [string, 'null']}
+        cnpjEmissorInformado: {type: [string, 'null']}
+        cnpjEmissor: {type: [string, 'null']}
+        emissao: {type: [string, 'null']}
+        serie: {type: [string, 'null']}
+        codigoAcao: {type: [string, 'null']}
+        nomeAtivo: {type: [string, 'null']}
+        dataVencimento: {type: [string, 'null'], format: date}
+        quantidade: {type: [number, 'null']}
+        valor: {type: number, description: Saldo declarado em reais}
+        codigoTitulo: {type: [string, 'null']}
+        registroCsv: {type: [integer, 'null'], minimum: 2}
+    Pagina:
+      type: object
+      required: [pagina, tamanho, totalItens, temProxima, itens]
+      properties:
+        pagina: {type: integer, minimum: 0}
+        tamanho: {type: integer, minimum: 1, maximum: 200}
+        totalItens: {type: integer, minimum: 0}
+        temProxima: {type: boolean}
+        itens: {type: array}
+    Competencias:
+      type: object
+      required: [ticker, cnpjClasse, informes, lacunas]
+      properties:
+        ticker: {type: string}
+        cnpjClasse: {type: string, pattern: '^[0-9]{14}$'}
+        informes:
+          allOf:
+            - $ref: '#/components/schemas/Pagina'
+            - properties:
+                itens:
+                  items:
+                    $ref: '#/components/schemas/InformeTrimestral'
+        lacunas:
+          $ref: '#/components/schemas/Lacunas'
+    TotalTipo:
+      type: object
+      required: [tipo, posicoes, valorReais]
+      properties:
+        tipo: {type: string}
+        posicoes: {type: integer, minimum: 1}
+        valorReais: {type: number}
+    CoberturaCriCra:
+      type: object
+      required:
+        - posicoes
+        - posicoesComCodigo
+        - posicoesSemCodigo
+        - valorReais
+        - valorComCodigoReais
+        - valorSemCodigoReais
+      properties:
+        posicoes: {type: integer, minimum: 0}
+        posicoesComCodigo: {type: integer, minimum: 0}
+        posicoesSemCodigo: {type: integer, minimum: 0}
+        valorReais: {type: number}
+        valorComCodigoReais: {type: number}
+        valorSemCodigoReais: {type: number}
+    Carteira:
+      type: object
+      required:
+        - ticker
+        - cnpjClasse
+        - dataReferenciaSolicitada
+        - versaoSolicitada
+        - tipoSolicitado
+        - moeda
+        - informe
+        - totaisPorTipo
+        - coberturaCriCra
+        - ativos
+        - lacunas
+      properties:
+        ticker: {type: string}
+        cnpjClasse: {type: string, pattern: '^[0-9]{14}$'}
+        dataReferenciaSolicitada: {type: string, format: date}
+        versaoSolicitada: {type: [integer, 'null'], minimum: 1}
+        tipoSolicitado: {type: [string, 'null']}
+        moeda: {const: BRL}
+        informe:
+          $ref: '#/components/schemas/InformeOpcional'
+        totaisPorTipo:
+          type: array
+          items:
+            $ref: '#/components/schemas/TotalTipo'
+        coberturaCriCra:
+          anyOf:
+            - $ref: '#/components/schemas/CoberturaCriCra'
+            - type: 'null'
+        ativos:
+          allOf:
+            - $ref: '#/components/schemas/Pagina'
+            - properties:
+                itens:
+                  items:
+                    $ref: '#/components/schemas/Ativo'
+        lacunas:
+          $ref: '#/components/schemas/Lacunas'
+    MetricasComparacao:
+      type: object
+      required: [posicoesDeclaradas, valorDeclaradoReais, totaisPorTipo, coberturaCriCra]
+      properties:
+        posicoesDeclaradas: {type: integer, minimum: 1}
+        valorDeclaradoReais: {type: number}
+        totaisPorTipo:
+          type: array
+          items:
+            $ref: '#/components/schemas/TotalTipo'
+        coberturaCriCra:
+          $ref: '#/components/schemas/CoberturaCriCra'
+    LinhaComparacao:
+      type: object
+      required: [ticker, cnpjClasse, informe, metricas, lacunas]
+      properties:
+        ticker: {type: string}
+        cnpjClasse: {type: string, pattern: '^[0-9]{14}$'}
+        informe:
+          $ref: '#/components/schemas/InformeOpcional'
+        metricas:
+          anyOf:
+            - $ref: '#/components/schemas/MetricasComparacao'
+            - type: 'null'
+        lacunas:
+          $ref: '#/components/schemas/Lacunas'
+    Comparacao:
+      type: object
+      required: [dataReferencia, moeda, comparacaoDisponivel, fundosComparaveis, fundos]
+      properties:
+        dataReferencia: {type: string, format: date}
+        moeda: {const: BRL}
+        comparacaoDisponivel: {type: boolean, description: Pelo menos dois fundos têm métricas nessa data-base.}
+        fundosComparaveis: {type: integer, minimum: 0, maximum: 9}
+        fundos:
+          type: array
+          minItems: 2
+          maxItems: 9
+          items:
+            $ref: '#/components/schemas/LinhaComparacao'

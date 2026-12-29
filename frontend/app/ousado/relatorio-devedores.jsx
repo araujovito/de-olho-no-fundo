@@ -2,7 +2,7 @@
 // ordenável por link (sem JavaScript), com a barra de % do PL numa coluna e a situação em texto com um quadradinho. A tabela de conferência, com a origem de cada
 // linha no PDF e a ligação à CDA, fica num <details> logo abaixo.
 import Aviso from '../componentes/Aviso';
-import { TabelaDeDevedores } from '../devedores';
+import { TabelaDeDevedores } from '../devedores.jsx';
 import { competencia, linkPagina, milhoes, ordenar, pontos } from '../devedores.mjs';
 import { Corrido, Fonte, LegendaDosTipos, MapaUF, Numeros, Secao, TabelaZ } from './relatorio';
 

@@ -29,10 +29,11 @@ class VerificarAlertas implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         var r = verificador.verificar();
         log.info(
-                "Alertas: {} origem(ns), {} documentos listados, {} pendentes; baixados={}, do texto guardado={}, "
+                "Alertas: {} de {} origem(ns) listadas, {} documentos listados, {} pendentes; baixados={}, do texto guardado={}, "
                         + "adiados pelo limite={}, ilegíveis de antes={}, falhas={}; verificações gravadas={}, "
                         + "alertas novos={}, "
                         + "status atualizados={}",
+                r.origensListadas(),
                 r.origens(),
                 r.listados(),
                 r.pendentes(),
@@ -44,6 +45,16 @@ class VerificarAlertas implements ApplicationRunner {
                 r.verificacoes(),
                 r.alertasNovos(),
                 r.statusAtualizados());
+        if (r.coberturaParcial()) {
+            log.warn(
+                    "Alertas: cobertura PARCIAL na janela configurada; origens não listadas={},"
+                            + " pendências conhecidas={}. Alertas encontrados não eliminam as lacunas.",
+                    r.origens() - r.origensListadas(),
+                    r.pendenciasConhecidas());
+        } else {
+            log.info("Alertas: sem pendências conhecidas na janela e origens configuradas;"
+                    + " isso não prova ausência de menções fora da cobertura nem pagamento.");
+        }
         if (r.comFalhas())
             throw new IllegalStateException("verificação de alertas com " + r.falhas() + " falha(s); ver o log");
     }

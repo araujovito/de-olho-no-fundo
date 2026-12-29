@@ -2,14 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { baseDosCasos, casos, fonteDaPosicao, linhasDoPainel, relatorios, situacoes } from './app/risco.mjs';
 
-test('todo evento tem data e página da carta, sem projetar uma atualização mais recente', () => {
+test('evento posterior à base de outubro exige carta identificada e conferência explícita', () => {
   assert.equal(new Set(casos.map(c => c.id)).size, casos.length);
   for (const c of casos) {
     assert.ok(situacoes[c.situacao]);
     assert.ok(c.acompanhar);
     assert.deepEqual(c.fatos.map(f => f.mes), c.fatos.map(f => f.mes).sort());
     for (const f of c.fatos) {
-      assert.ok(f.mes <= baseDosCasos);
+      if (f.mes > baseDosCasos) {
+        assert.equal(c.id, 'dacalda');
+        assert.equal(f.mes, '2026-11');
+        assert.equal(f.conferidoEm, '2026-12-11');
+        assert.equal(f.documentoId, 1407698);
+      }
       assert.match(f.fonte, new RegExp('id=' + relatorios[f.mes] + '#page=4$'));
     }
   }

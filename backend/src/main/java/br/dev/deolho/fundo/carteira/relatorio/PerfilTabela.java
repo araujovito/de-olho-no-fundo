@@ -66,6 +66,44 @@ public sealed interface PerfilTabela permits PerfilTabela.PorFormato, PerfilTabe
             Map.of("IPCA+", "IPCA+", "CDI+", "CDI+", "%CDI", "%CDI", "Prefixado", "Pré"),
             List.of());
 
+    /** KNCR11: carteira de CRI, ordem impressa sem título antes de ATIVO e saldo MTM em milhões. */
+    PorColunas KINEA_CRI = new PorColunas(
+            "kinea-cri",
+            List.of("ATIVO", "DEVEDOR", "IMOBILIÁRIO"),
+            10f,
+            List.of(
+                    new Coluna(Campo.TIPO, 1, "ATIVO"),
+                    new Coluna(Campo.CODIGO, 1, "CÓDIGO", "DO"),
+                    new Coluna(Campo.DEVEDOR, 1, "DEVEDOR", "IMOBILIÁRIO"),
+                    new Coluna(Campo.OUTRA, 1, "EMISSOR"),
+                    new Coluna(Campo.INDEXADOR, 1, "INDEX."),
+                    new Coluna(Campo.TAXA, 1, "TAXA"),
+                    new Coluna(Campo.OUTRA, 2, "TAXA"),
+                    new Coluna(Campo.OUTRA, 1, "SALDO"),
+                    new Coluna(Campo.VALOR_MILHOES, 2, "SALDO", "MTM"),
+                    new Coluna(Campo.PERCENTUAL_PL, 1, "%", "DA")),
+            Optional.of("Total"),
+            Map.of("CRI", "CRI", "CRA", "CRA", "FII", "FII", "LCI", "LCI", "Cx.", "Cx."),
+            List.of(),
+            Set.of("LCI", "Cx."),
+            Map.of("IPCA+", "IPCA+", "CDI+", "CDI+", "%CDI", "%CDI", "Prefixado", "Pré"),
+            List.of(),
+            true);
+
+    /** KNUQ11: mesmas colunas da Kinea, com código e devedor impressos no mesmo trecho de texto. */
+    PorColunas KINEA_UNIQUE_CRI = new PorColunas(
+            "kinea-unique-cri",
+            KINEA_CRI.inicioCabecalho(),
+            KINEA_CRI.faixaCabecalho(),
+            KINEA_CRI.colunas(),
+            KINEA_CRI.marcadorTotal(),
+            KINEA_CRI.tipos(),
+            KINEA_CRI.tiposPeloCodigo(),
+            KINEA_CRI.semDevedor(),
+            KINEA_CRI.indexadores(),
+            KINEA_CRI.rodape(),
+            KINEA_CRI.ordemImpressa());
+
     /**
      * Relatório Gerencial do XPAG11 (XP Asset), tabela "Book de Crédito", conferida em set/2026 antes de ser
      * aplicada aos outros trimestres. Não há coluna de tipo: o tipo sai do código do ativo (código CETIP de CRA
@@ -183,8 +221,34 @@ public sealed interface PerfilTabela permits PerfilTabela.PorFormato, PerfilTabe
             List<TipoPeloCodigo> tiposPeloCodigo,
             Set<String> semDevedor,
             Map<String, String> indexadores,
-            List<String> rodape)
+            List<String> rodape,
+            boolean ordemImpressa)
             implements PerfilTabela {
+        public PorColunas(
+                String nome,
+                List<String> inicioCabecalho,
+                float faixaCabecalho,
+                List<Coluna> colunas,
+                Optional<String> marcadorTotal,
+                Map<String, String> tipos,
+                List<TipoPeloCodigo> tiposPeloCodigo,
+                Set<String> semDevedor,
+                Map<String, String> indexadores,
+                List<String> rodape) {
+            this(
+                    nome,
+                    inicioCabecalho,
+                    faixaCabecalho,
+                    colunas,
+                    marcadorTotal,
+                    tipos,
+                    tiposPeloCodigo,
+                    semDevedor,
+                    indexadores,
+                    rodape,
+                    false);
+        }
+
         public PorColunas {
             colunas = List.copyOf(colunas);
             for (var campo : List.of(Campo.DEVEDOR, Campo.VALOR_MILHOES, Campo.PERCENTUAL_PL))

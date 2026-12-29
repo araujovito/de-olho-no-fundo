@@ -8,7 +8,7 @@ import { eventosPiloto } from '../app/risco-agenda.mjs';
 
 const curl = promisify(execFile);
 const hosts = new Set(['fnet.bmfbovespa.com.br', 'dados.cvm.gov.br', 'www.rad.cvm.gov.br', 'rad.cvm.gov.br',
-  'ecoagro.agr.br', 'portal.inmet.gov.br', 'www.gov.br', 'thedocs.worldbank.org', 'fertz.com.br', 'www.fertz.com.br']);
+  'ecoagro.agr.br', 'app.opea.com.br', 'portal.inmet.gov.br', 'www.gov.br', 'thedocs.worldbank.org', 'fertz.com.br', 'www.fertz.com.br']);
 
 export const fontes = [
   ...casos.flatMap(c => [...c.fatos.map(f => f.fonte), c.notaPosicao?.fonte]),

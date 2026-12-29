@@ -420,7 +420,11 @@ cartões de situação e pares rótulo/valor) valem para qualquer uma.
   ("primeiros N" e "ver todos") muda conteúdo: decisão do dono.
 - **Folga da primeira tela:** na home a 375×812 a primeira barra da tabela de devedores fica a 1 px do limite do
   `leitura.mjs`; qualquer linha acima da seção Devedores derruba a regra.
-- **Mapa por UF** em grade de quadrados, aproximada.
+- **Mapa por UF** em grade de quadrados, aproximada. Desde a correção de 24/12, mapa e tabela usam
+  a mesma agregação: soma só quando todos os percentuais do grupo existem. N/D e contagem de
+  percentuais ausentes distinguem soma incompleta de zero informado. Regiões múltiplas e desconhecidas
+  seguem separadas, sem rateio. `mapa-uf.test.mjs` e `scripts/mapa-uf-navegador.mjs` verificam a
+  regra e as telas Z da home e de Devedores a 375 e 1366 px com API de amostras modificada em memória.
 - **Direções X e Y** não ganharam a estrutura das páginas novas (só Z).
 - **Site padrão, fora do Z:** tabelas que rolam de lado no celular; foco que fica escondido sob a coluna fixa
   (`th.fixa`) nessas tabelas (exceção 1 do `teclado.mjs`; uma saída é `scroll-padding-left` no `.table-wrap`);

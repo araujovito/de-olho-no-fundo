@@ -1,0 +1,90 @@
+/* FIIs de papel: "boletim impresso". Catálogo, ficha e comparador (tudo sob .papel) leem como caderno de cotações de
+   jornal e livro-razão: título em serifa, fio duplo, linha pontilhada ligando rótulo e número, algarismos e códigos em
+   monoespaçada, seções numeradas, hachura no lugar de cor. Sem cartão, sombra, gradiente, canto redondo ou ícone.
+   Só os tokens de app/site.css (nenhuma cor nova) e fontes que o projeto já serve: Source Serif 4 (títulos),
+   IBM Plex Mono (números e códigos, só peso 400: destaque de número é por tamanho, não por negrito).
+   Este arquivo é a base comum; cada tela tem o seu (catalogo.css, ficha.css, comparar.css) e os blocos reutilizáveis
+   ficam em pecas.css. Decisão e medidas em docs/design/experiencia-fiis-papel.md. */
+.papel{--papel-serifa:'Source Serif 4',Georgia,'Times New Roman',serif;--papel-fio:var(--cor-texto);
+  --papel-pontos:radial-gradient(circle,var(--cor-borda-controle) 1px,transparent 1.2px) left bottom/6px 4px repeat-x}
+
+/* Cabeçalho do boletim: linha de expediente em caixa-alta, título em serifa, fio duplo embaixo. */
+.papel .boletim-cab{padding:var(--esp-5) 0 var(--esp-4);border-bottom:3px double var(--papel-fio);margin-bottom:var(--esp-5)}
+.papel .expediente{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px var(--esp-4);margin:0 0 var(--esp-3);
+  padding-bottom:var(--esp-2);border-bottom:1px solid var(--papel-fio);font-family:var(--fonte-mono);font-size:var(--tam-12);
+  letter-spacing:.06em;text-transform:uppercase;color:var(--cor-texto)}
+.papel .expediente a{color:inherit;display:inline-block;min-height:24px}
+.papel h1{font-family:var(--papel-serifa);font-weight:600;font-size:clamp(2rem,1.2rem + 3.2vw,3.25rem);line-height:1.05;letter-spacing:-.015em}
+.papel h1 small{font-family:var(--fonte-sans);font-size:var(--tam-17);margin-top:var(--esp-2)}
+.papel .olho{font-family:var(--papel-serifa);font-size:var(--tam-21);line-height:1.35;max-width:38em;margin:var(--esp-3) 0 0}
+.papel .boletim-cab .legenda{max-width:60em}
+
+/* Seção do caderno: sem caixa; fio duplo em cima, número da seção em monoespaçada, título em serifa. */
+.papel{counter-reset:caderno}
+.papel .caderno{counter-increment:caderno;margin:var(--esp-6) 0 0;padding:var(--esp-3) 0 0;border-top:3px double var(--papel-fio)}
+.papel .caderno>.caderno-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--esp-1) var(--esp-4);margin-bottom:var(--esp-4)}
+.papel .caderno h2{font-family:var(--papel-serifa);font-weight:600;font-size:var(--tam-24);line-height:1.2}
+/* "/ ''": o número é enfeite de página; o leitor de tela lê só o título (scripts/teclado.mjs confere) */
+.papel .caderno h2::before{content:counter(caderno,decimal-leading-zero) / "";font-family:var(--fonte-mono);font-weight:400;font-size:var(--tam-13);
+  letter-spacing:.06em;color:var(--cor-texto-2);margin-right:var(--esp-3);vertical-align:.25em}
+.papel .caderno h3{font-family:var(--papel-serifa);font-size:var(--tam-17)}
+.papel .caderno>p{max-width:60em}
+
+/* Carimbo: data de referência e versão do documento, como carimbo de protocolo. Sempre texto, nunca só forma. */
+.papel .carimbo{display:inline-block;font-family:var(--fonte-mono);font-size:var(--tam-12);letter-spacing:.04em;text-transform:uppercase;
+  line-height:1.5;padding:1px 6px;border:1px solid var(--cor-borda-controle);color:var(--cor-texto);background:var(--cor-superficie);white-space:nowrap}
+.papel .carimbo-ausente{border-style:dashed;color:var(--cor-texto-2)}
+
+/* Não divulgado: palavra, em itálico da serifa e sublinhado tracejado; nunca traço solto nem zero. */
+.papel .nd{font-family:var(--papel-serifa);font-style:italic;font-size:max(.95em,var(--tam-12));color:var(--cor-texto-2);
+  text-decoration:underline dashed var(--cor-borda-controle);text-underline-offset:.25em;font-variant-numeric:normal;white-space:nowrap}
+
+/* Linha pontilhada (livro-razão): rótulo ........ número. O pontilhado é fundo do rótulo; o número fica na base. */
+.papel .pontilhada{margin:0;display:grid;gap:var(--esp-1)}
+.papel .pontilhada>div{display:flex;align-items:baseline;gap:var(--esp-2);min-height:28px}
+.papel .pontilhada dt{flex:1;min-width:0;font-size:var(--tam-13);font-weight:var(--peso-normal);color:var(--cor-texto);background:var(--papel-pontos)}
+.papel .pontilhada dt>span{display:inline-block;background:var(--cor-fundo);padding-right:var(--esp-2)}
+.papel .pontilhada dd{margin:0;text-align:right;font-family:var(--fonte-mono);font-size:var(--tam-15);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.papel .pontilhada dd small{display:block;font-family:var(--fonte-sans);font-size:var(--tam-12);color:var(--cor-texto-2)}
+.papel .pontilhada .calculo dt::after{display:inline-block;content:" (cálculo)";color:var(--cor-texto-2);background:var(--cor-fundo)}
+
+/* Números e códigos em monoespaçada nas tabelas do boletim; cabeçalho de tabela com fio, sem fundo cinza. */
+.papel .numero,.papel .mono-dado{font-family:var(--fonte-mono);font-size:max(.92em,var(--tam-12));font-weight:400}
+.papel .ticker{font-family:var(--fonte-mono);font-weight:400;letter-spacing:.04em}
+.papel .table-wrap{border:0;border-top:2px solid var(--papel-fio);border-bottom:1px solid var(--papel-fio);background:var(--cor-superficie)}
+.papel thead th{background:var(--cor-superficie);color:var(--cor-texto);text-transform:uppercase;letter-spacing:.05em;font-weight:var(--peso-forte);border-bottom:1px solid var(--papel-fio)}
+.papel thead .fixa{background:var(--cor-superficie)}
+.papel tbody tr:nth-child(even),.papel tbody tr:nth-child(even) .fixa{background:var(--cor-superficie)}
+.papel tbody tr:hover,.papel tbody tr:hover .fixa{background:var(--cor-marca-claro)}
+.papel tbody th,.papel tbody td{border-bottom:1px dotted var(--cor-borda-controle)}
+.papel tfoot td,.papel tfoot th{background:var(--cor-superficie);border-top:3px double var(--papel-fio)}
+
+/* Formulário de filtros: régua em cima e embaixo, rótulos em caixa-alta pequena. */
+.papel .tools{border-block:1px solid var(--papel-fio);padding:var(--esp-3) 0;margin:var(--esp-4) 0}
+.papel .tools label{font-family:var(--fonte-mono);font-size:var(--tam-12);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
+.papel .tools input,.papel .tools select{border-radius:0;border-color:var(--papel-fio)}
+.papel .botao,.papel .botao-secundario{border-radius:0;font-family:var(--fonte-mono);font-size:var(--tam-13);font-weight:400;letter-spacing:.05em;text-transform:uppercase}
+
+/* Barra de proporção (CSS, para tabelas e listas): trilho, parte cheia e parte hachurada ("sem código", "não identificado"). */
+.papel .barra{display:block;height:10px;min-width:60px;background:var(--cor-dado-fundo);position:relative}
+.papel .barra>span{display:block;height:100%;background:var(--cor-dado-1)}
+.papel .barra>span.hachurada{background:var(--cor-dado-fundo) var(--hachura);outline:1px solid var(--cor-borda-controle);outline-offset:-1px}
+
+/* Nota de rodapé de seção, como em balanço publicado. */
+.papel .nota-rodape{font-size:var(--tam-12);color:var(--cor-texto-2);border-top:1px solid var(--cor-filete);padding-top:var(--esp-2);margin-top:var(--esp-4);max-width:70em}
+.papel .aviso{border-radius:0;border:1px solid var(--papel-fio);border-left:3px solid var(--papel-fio);background:var(--cor-superficie)}
+
+/* Layout Z (app/ousado/relatorio.css): o Z limita a largura de todo parágrafo e afina o h1. O expediente é uma régua de
+   ponta a ponta e o título do boletim segue em serifa de peso 600 nos dois layouts. */
+[data-direcao="z"] .papel .expediente{max-width:none}
+[data-direcao="z"] main .papel h1,[data-direcao="z"] main.papel h1{font-weight:600}
+
+@media(max-width:760px){
+  .papel .boletim-cab{padding-top:var(--esp-3)}
+  .papel .olho{font-size:var(--tam-17)}
+  .papel .caderno{margin-top:var(--esp-5)}
+  .papel .caderno h2{font-size:var(--tam-21)}
+  .papel .pontilhada>div{min-height:32px}
+}
+@media(forced-colors:active){.papel .barra>span{forced-color-adjust:none}}
+@media print{.papel .tools{display:none}}

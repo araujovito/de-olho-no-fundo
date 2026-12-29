@@ -77,9 +77,12 @@ test('Dacalda mantém a posição de junho separada dos relatos posteriores', ()
   assert.match(r.linha.fonte, /id=1329258#page=23$/);
   assert.match(r.garantia.fonte, /id=1329258#page=28$/);
   assert.deepEqual(r.garantia.tipos, ['Fiança', 'Cessão fiduciária', 'Alienação fiduciária']);
-  assert.deepEqual(r.cartas.map(c => c.competenciaCarta), ['2026-09', '2026-10']);
+  assert.deepEqual(r.cartas.map(c => c.competenciaCarta), ['2026-09', '2026-10', '2026-11']);
   assert.match(r.cartas[0].fonte, /id=1350030#page=4$/);
   assert.match(r.cartas[1].fonte, /id=1385016#page=4$/);
+  assert.match(r.cartas[2].fonte, /id=1407698#page=4$/);
+  assert.match(r.cartas[2].texto, /recebimento integral/);
+  assert.doesNotMatch(r.cartas[2].texto, /8,3|0,8/);
   assert.equal(conciliarEvidencia('CRA021005QS').cartas.length, 0);
   assert.deepEqual(conciliarEvidencia('CRA02200AYH', '2026-09-30'), { estado: 'NAO_CONFIRMADO' });
   const outraDf = { ...r.linha, documento: 'outro documento' };

@@ -1,0 +1,10 @@
+/* Link isolado no layout padrão, com área clicável maior sem virar botão. */
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--esp-6);
+}
+
+@media (max-width: 640px) {
+  .voltar { min-block-size: 44px; }
+}
