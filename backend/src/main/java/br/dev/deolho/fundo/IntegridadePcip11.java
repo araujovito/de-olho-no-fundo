@@ -116,8 +116,11 @@ final class IntegridadePcip11 {
             var porChave = registros.stream().collect(Collectors.groupingBy(Registro::chave));
             if (!"PCIP11".equals(auditado.required("ticker").asText())
                     || !cnpj.equals(auditado.required("cnpj").asText())
-                    || !data.toString().equals(auditado.required("referencia_fii").asText())
-                    || !data.withDayOfMonth(1).toString().equals(auditado.required("competencia_cri").asText())
+                    || !data.toString()
+                            .equals(auditado.required("referencia_fii").asText())
+                    || !data.withDayOfMonth(1)
+                            .toString()
+                            .equals(auditado.required("competencia_cri").asText())
                     || versao != auditado.required("versao_fii").intValue()) return false;
             for (var g : auditado.required("grupos")) {
                 String codigo = g.required("codigo").asText(null);
@@ -125,13 +128,26 @@ final class IntegridadePcip11 {
                 Chave chave = null;
                 for (var p : g.required("lotes")) {
                     var a = porRegistro.remove(p.required("registro").intValue());
-                    if (a == null || !Objects.equals(a.codigoTitulo().orElse(null), codigo)
-                            || !Objects.equals(a.cnpjEmissorInformado(), p.required("cnpj_informado").asText(null))
-                            || a.valor().compareTo(new BigDecimal(p.required("valor").asText())) != 0) return false;
+                    if (a == null
+                            || !Objects.equals(a.codigoTitulo().orElse(null), codigo)
+                            || !Objects.equals(
+                                    a.cnpjEmissorInformado(),
+                                    p.required("cnpj_informado").asText(null))
+                            || a.valor()
+                                            .compareTo(new BigDecimal(
+                                                    p.required("valor").asText()))
+                                    != 0) return false;
                     var k = p.required("chave");
-                    var atual = a.cnpjEmissor() == null || "0".equals(numero(a.emissao())) || "0".equals(numero(a.serie()))
-                            ? null : new Chave(a.cnpjEmissor(), numero(a.emissao()), numero(a.serie()));
-                    var esperado = k.isNull() ? null : new Chave(k.required(0).asText(), k.required(1).asText(), k.required(2).asText());
+                    var atual =
+                            a.cnpjEmissor() == null || "0".equals(numero(a.emissao())) || "0".equals(numero(a.serie()))
+                                    ? null
+                                    : new Chave(a.cnpjEmissor(), numero(a.emissao()), numero(a.serie()));
+                    var esperado = k.isNull()
+                            ? null
+                            : new Chave(
+                                    k.required(0).asText(),
+                                    k.required(1).asText(),
+                                    k.required(2).asText());
                     if (!Objects.equals(atual, esperado)) return false;
                     if ("candidato_estrito".equals(g.required("estado").asText())) {
                         if (atual == null || (chave != null && !chave.equals(atual))) return false;
@@ -142,21 +158,39 @@ final class IntegridadePcip11 {
                 if (soma.compareTo(new BigDecimal(g.required("valor_fii_reais").asText())) != 0) return false;
                 if (!"candidato_estrito".equals(g.required("estado").asText())) continue;
                 var rel = g.required("relatorio");
-                if (chave == null || codigo == null || rel.size() != 1 || !codigo.equals(rel.required(0).required("codigo").asText())
+                if (chave == null
+                        || codigo == null
+                        || rel.size() != 1
+                        || !codigo.equals(rel.required(0).required("codigo").asText())
                         || !g.required("problemas").isEmpty()
-                        || soma.subtract(new BigDecimal(rel.required(0).required("valor_milhoes").asText())
-                            .multiply(new BigDecimal("1000000"))).abs().compareTo(new BigDecimal("50000")) > 0) return false;
+                        || soma.subtract(new BigDecimal(rel.required(0)
+                                                        .required("valor_milhoes")
+                                                        .asText())
+                                                .multiply(new BigDecimal("1000000")))
+                                        .abs()
+                                        .compareTo(new BigDecimal("50000"))
+                                > 0) return false;
                 var linhas = porCodigo.getOrDefault(codigo, List.of());
                 if (linhas.size() != 1
-                        || !linhas.stream().map(Registro::chave).collect(Collectors.toSet()).equals(Set.of(chave))
-                        || !porChave.getOrDefault(chave, List.of()).stream().map(Registro::codigo)
-                            .collect(Collectors.toSet()).equals(Set.of(codigo))) return false;
+                        || !linhas.stream()
+                                .map(Registro::chave)
+                                .collect(Collectors.toSet())
+                                .equals(Set.of(chave))
+                        || !porChave.getOrDefault(chave, List.of()).stream()
+                                .map(Registro::codigo)
+                                .collect(Collectors.toSet())
+                                .equals(Set.of(codigo))) return false;
                 var esperadas = new HashSet<Prova>();
-                for (var prova : g.required("provas_cri_chave_codigo")) esperadas.add(new Prova(
-                        prova.required("registro_geral").intValue(), prova.required("registro_classe").intValue(),
-                        prova.required("versao").intValue(), prova.required("certificado").asText()));
-                if (g.required("provas_cri_chave_codigo").size() != 1 || esperadas.size() != 1 || !esperadas.equals(linhas.stream().map(Registro::prova).collect(Collectors.toSet())))
-                    return false;
+                for (var prova : g.required("provas_cri_chave_codigo"))
+                    esperadas.add(new Prova(
+                            prova.required("registro_geral").intValue(),
+                                    prova.required("registro_classe").intValue(),
+                            prova.required("versao").intValue(),
+                                    prova.required("certificado").asText()));
+                if (g.required("provas_cri_chave_codigo").size() != 1
+                        || esperadas.size() != 1
+                        || !esperadas.equals(
+                                linhas.stream().map(Registro::prova).collect(Collectors.toSet()))) return false;
             }
             return porRegistro.isEmpty();
         } catch (IllegalArgumentException | IllegalStateException | IncorrectResultSizeDataAccessException e) {

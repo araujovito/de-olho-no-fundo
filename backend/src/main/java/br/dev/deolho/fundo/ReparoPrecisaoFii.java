@@ -207,7 +207,13 @@ class ReparoPrecisaoFii {
                 Boolean.class,
                 cnpj,
                 referencia,
-                versao, cnpj, referencia, versao, cnpj, referencia, versao)))
+                versao,
+                cnpj,
+                referencia,
+                versao,
+                cnpj,
+                referencia,
+                versao)))
             throw new IllegalStateException("Há conciliação desta versão; exige revisão independente antes do reparo");
 
         var ajustes = JSON.createArrayNode();

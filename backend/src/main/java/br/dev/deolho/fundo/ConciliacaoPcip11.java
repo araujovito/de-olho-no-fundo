@@ -97,7 +97,8 @@ class ConciliacaoPcip11 {
                 utc(agora));
     }
 
-    static void exigirRevisao(ConciliacaoPcipAmostra a, String snapshot, String fii, String pdf, String cri, String parecer) {
+    static void exigirRevisao(
+            ConciliacaoPcipAmostra a, String snapshot, String fii, String pdf, String cri, String parecer) {
         a.exigirRegistrada();
         if (!a.shaSnapshot().equals(snapshot)
                 || !ConciliacaoPcipAmostra.SHA_FII.equals(fii)
@@ -130,7 +131,8 @@ class ConciliacaoPcip11 {
     public void invalidarRelatorio(ConciliacaoPcipAmostra amostra, Instant agora) {
         amostra.exigirRegistrada();
         // Não há fundo/snapshot se a primeira coleta falhar; não registrar revisão nem invalidar outra classe.
-        var ticker = banco.queryForList("select ticker from fundo where cnpj=? for update", String.class, ConciliacaoPcipAmostra.CNPJ);
+        var ticker = banco.queryForList(
+                "select ticker from fundo where cnpj=? for update", String.class, ConciliacaoPcipAmostra.CNPJ);
         if (ticker.isEmpty()) return;
         if (!ticker.equals(List.of("PCIP11"))) throw new IllegalStateException("Identidade PCIP11 divergente");
         banco.update(
@@ -151,10 +153,13 @@ class ConciliacaoPcip11 {
     }
 
     private Consulta consultar(ConciliacaoPcipAmostra a, Snapshot s) {
-        String estado = s == null ? "SEM_CONCILIACAO"
-                : !conferido(a, s) ? "FONTES_DIVERGENTES_OU_DESATUALIZADAS"
-                : s.revogadoEm() != null ? "REVOGADO"
-                : s.revisadoEm() == null ? "PENDENTE_REVISAO" : "REVISADO";
+        String estado = s == null
+                ? "SEM_CONCILIACAO"
+                : !conferido(a, s)
+                        ? "FONTES_DIVERGENTES_OU_DESATUALIZADAS"
+                        : s.revogadoEm() != null
+                                ? "REVOGADO"
+                                : s.revisadoEm() == null ? "PENDENTE_REVISAO" : "REVISADO";
         return new Consulta("PCIP11", a.referencia(), estado, s == null ? null : s.sha());
     }
 
@@ -205,8 +210,11 @@ class ConciliacaoPcip11 {
                                 rs.getBytes("arquivo"),
                                 rs.getObject("revisado_em", OffsetDateTime.class),
                                 rs.getObject("revogado_em", OffsetDateTime.class)),
-                        ConciliacaoPcipAmostra.SHA_CRI, ConciliacaoPcipAmostra.SHA_FII,
-                        a.shaRelatorio(), a.idRelatorio(), a.referencia())
+                        ConciliacaoPcipAmostra.SHA_CRI,
+                        ConciliacaoPcipAmostra.SHA_FII,
+                        a.shaRelatorio(),
+                        a.idRelatorio(),
+                        a.referencia())
                 .stream()
                 .findFirst()
                 .orElse(null);
@@ -221,8 +229,9 @@ class ConciliacaoPcip11 {
     }
 
     private void travar() {
-        if (!banco.queryForList("select ticker from fundo where cnpj=? for update", String.class, ConciliacaoPcipAmostra.CNPJ).equals(List.of("PCIP11")))
-            throw new IllegalStateException("Identidade PCIP11 divergente");
+        if (!banco.queryForList(
+                        "select ticker from fundo where cnpj=? for update", String.class, ConciliacaoPcipAmostra.CNPJ)
+                .equals(List.of("PCIP11"))) throw new IllegalStateException("Identidade PCIP11 divergente");
     }
 
     private static OffsetDateTime utc(Instant agora) {

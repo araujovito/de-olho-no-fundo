@@ -44,7 +44,8 @@ class ConciliacaoPcipVigenciaQaTest {
         String url = System.getenv("FUNDO_PG_TEST_URL");
         String pasta = System.getenv("FUNDO_FIXTURE_PCIP_DIR");
         String resultados = System.getenv("FUNDO_FIXTURE_PCIP_RESULTADOS_DIR");
-        assumeTrue(url != null && pasta != null && resultados != null,
+        assumeTrue(
+                url != null && pasta != null && resultados != null,
                 "PostgreSQL local, três fontes oficiais e resultados auditados opcionais");
         assertThat(url).matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/carteira_teste");
         var schema = "pcip_vigencia_qa_" + Long.toUnsignedString(System.nanoTime());
@@ -52,7 +53,12 @@ class ConciliacaoPcipVigenciaQaTest {
         admin.execute("create schema " + schema);
         try {
             var ds = new DriverManagerDataSource(url + "?currentSchema=" + schema, "testador", "");
-            Flyway.configure().dataSource(ds).schemas(schema).defaultSchema(schema).load().migrate();
+            Flyway.configure()
+                    .dataSource(ds)
+                    .schemas(schema)
+                    .defaultSchema(schema)
+                    .load()
+                    .migrate();
             var banco = new JdbcTemplate(ds);
             var tm = new DataSourceTransactionManager(ds);
             var tx = new TransactionTemplate(tm);
@@ -71,8 +77,10 @@ class ConciliacaoPcipVigenciaQaTest {
             var pdfS = Files.readAllBytes(fontes.resolve(setembro.idRelatorio() + ".pdf"));
             var docs = List.of(documento(junho), documento(setembro));
             when(fnet.listar(CNPJ)).thenReturn(docs);
-            when(fnet.baixar(junho.idRelatorio())).thenReturn(ColetarRelatoriosFiiPapelTest.arquivo(junho.idRelatorio(), pdfJ));
-            when(fnet.baixar(setembro.idRelatorio())).thenReturn(ColetarRelatoriosFiiPapelTest.arquivo(setembro.idRelatorio(), pdfS));
+            when(fnet.baixar(junho.idRelatorio()))
+                    .thenReturn(ColetarRelatoriosFiiPapelTest.arquivo(junho.idRelatorio(), pdfJ));
+            when(fnet.baixar(setembro.idRelatorio()))
+                    .thenReturn(ColetarRelatoriosFiiPapelTest.arquivo(setembro.idRelatorio(), pdfS));
 
             byte[] zip = Files.readAllBytes(fontes.resolve("inf_trimestral_fii_2026.zip"));
             Path zipLocal = dir.resolve("inf_trimestral_fii_2026.zip");
@@ -83,16 +91,23 @@ class ConciliacaoPcipVigenciaQaTest {
                 var lote = new InformeCriCvm().ler(criZip, a.competencia().atDay(1), AGORA);
                 tx.executeWithoutResult(s -> cri.gravar(lote));
                 assertThat(gate.consultar(a).situacao()).isEqualTo("SEM_CONCILIACAO");
-                cli.run(args(a, "importar", "--pcip.resultado=" + jsons.resolve(
-                        "pcip-" + String.format("%02d", a.competencia().getMonthValue()) + ".json")));
+                cli.run(args(
+                        a,
+                        "importar",
+                        "--pcip.resultado="
+                                + jsons.resolve("pcip-"
+                                        + String.format("%02d", a.competencia().getMonthValue()) + ".json")));
                 assertThat(gate.consultar(a).situacao()).isEqualTo("PENDENTE_REVISAO");
                 assertThat(gate.consultar(a).snapshotSha256()).isEqualTo(a.shaSnapshot());
             }
-            assertThat(banco.queryForObject("select count(*) from conciliacao_pcip_snapshot", Integer.class)).isEqualTo(2);
+            assertThat(banco.queryForObject("select count(*) from conciliacao_pcip_snapshot", Integer.class))
+                    .isEqualTo(2);
             // Replay é idempotente e ainda pendente; não altera a outra competência.
             cli.run(args(junho, "importar", "--pcip.resultado=" + jsons.resolve("pcip-06.json")));
-            assertThat(banco.queryForObject("select count(*) from conciliacao_pcip_snapshot", Integer.class)).isEqualTo(2);
-            assertThatThrownBy(() -> aprovar(cli, setembro, junho.shaSnapshot())).isInstanceOf(IllegalArgumentException.class);
+            assertThat(banco.queryForObject("select count(*) from conciliacao_pcip_snapshot", Integer.class))
+                    .isEqualTo(2);
+            assertThatThrownBy(() -> aprovar(cli, setembro, junho.shaSnapshot()))
+                    .isInstanceOf(IllegalArgumentException.class);
             aprovar(cli, junho, junho.shaSnapshot());
             assertThat(gate.consultar(junho).situacao()).isEqualTo("REVISADO");
             assertThat(gate.consultar(setembro).situacao()).isEqualTo("PENDENTE_REVISAO");
@@ -110,19 +125,31 @@ class ConciliacaoPcipVigenciaQaTest {
             assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
 
             // A posição do FII foi guardada; uma alteração de 1 centavo não pode passar pelo gate.
-            int registro = banco.queryForObject("""
+            int registro = banco.queryForObject(
+                    """
                     select min(registro_csv) from ativo_trimestral_fii
                     where cnpj_classe=? and data_referencia=? and tipo='CRI/CRA'
-                    """, Integer.class, CNPJ, ref);
-            banco.update("""
+                    """,
+                    Integer.class,
+                    CNPJ,
+                    ref);
+            banco.update(
+                    """
                     update ativo_trimestral_fii set valor=valor+0.01
                     where cnpj_classe=? and data_referencia=? and registro_csv=?
-                    """, CNPJ, ref, registro);
+                    """,
+                    CNPJ,
+                    ref,
+                    registro);
             assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
-            banco.update("""
+            banco.update(
+                    """
                     update ativo_trimestral_fii set valor=valor-0.01
                     where cnpj_classe=? and data_referencia=? and registro_csv=?
-                    """, CNPJ, ref, registro);
+                    """,
+                    CNPJ,
+                    ref,
+                    registro);
             assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
 
             // O hash não substitui os metadados da fonte armazenados.
@@ -130,8 +157,8 @@ class ConciliacaoPcipVigenciaQaTest {
             var argsMeta = new Object[] {CNPJ, ref};
             String sqlMeta = " where cnpj_classe=? and data_referencia=? and versao=1";
             for (String campo : List.of("fonte_url", "arquivos_csv")) {
-                String original = banco.queryForObject("select " + campo + " from " + tab + sqlMeta,
-                        String.class, argsMeta);
+                String original =
+                        banco.queryForObject("select " + campo + " from " + tab + sqlMeta, String.class, argsMeta);
                 banco.update("update " + tab + " set " + campo + "='fonte alterada'" + sqlMeta, argsMeta);
                 assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
                 banco.update("update " + tab + " set " + campo + "=?" + sqlMeta, original, CNPJ, ref);
@@ -141,24 +168,39 @@ class ConciliacaoPcipVigenciaQaTest {
             assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
             banco.update("update " + tab + " set valor_total=valor_total-0.01" + sqlMeta, argsMeta);
             assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
-            banco.update("update radar_cri_lote set fonte_url='fonte alterada' where competencia=?", ref.withDayOfMonth(1));
+            banco.update(
+                    "update radar_cri_lote set fonte_url='fonte alterada' where competencia=?", ref.withDayOfMonth(1));
             assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
-            banco.update("update radar_cri_lote set fonte_url=? where competencia=?",
-                    InformeCriCvm.fonte(2026).toString(), ref.withDayOfMonth(1));
+            banco.update(
+                    "update radar_cri_lote set fonte_url=? where competencia=?",
+                    InformeCriCvm.fonte(2026).toString(),
+                    ref.withDayOfMonth(1));
             assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
 
             // A prova CRI usada por um grupo candidato precisa permanecer exata.
             var json = new ObjectMapper().readTree(Files.readAllBytes(jsons.resolve("pcip-09.json")));
             var grupos = json.required("grupos");
             var candidato = new ArrayList<com.fasterxml.jackson.databind.JsonNode>();
-            grupos.forEach(g -> { if ("candidato_estrito".equals(g.required("estado").asText())) candidato.add(g); });
+            grupos.forEach(g -> {
+                if ("candidato_estrito".equals(g.required("estado").asText())) candidato.add(g);
+            });
             assertThat(candidato).hasSize(72);
             var g = candidato.getFirst();
-            int classe = g.required("provas_cri_chave_codigo").required(0).required("registro_classe").intValue();
+            int classe = g.required("provas_cri_chave_codigo")
+                    .required(0)
+                    .required("registro_classe")
+                    .intValue();
             String codigo = g.required("codigo").asText();
-            banco.update("update radar_cri_classe set codigo_cetip='99A0000000' where competencia=? and registro_classe=?", ref.withDayOfMonth(1), classe);
+            banco.update(
+                    "update radar_cri_classe set codigo_cetip='99A0000000' where competencia=? and registro_classe=?",
+                    ref.withDayOfMonth(1),
+                    classe);
             assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
-            banco.update("update radar_cri_classe set codigo_cetip=? where competencia=? and registro_classe=?", codigo, ref.withDayOfMonth(1), classe);
+            banco.update(
+                    "update radar_cri_classe set codigo_cetip=? where competencia=? and registro_classe=?",
+                    codigo,
+                    ref.withDayOfMonth(1),
+                    classe);
             assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
 
             // A v2 observada é rejeitada por recorte incompleto, mas a evidência impede revisão/replay antigos.
@@ -170,13 +212,13 @@ class ConciliacaoPcipVigenciaQaTest {
             Files.write(zipLocal, zip);
             importador.run(recorte(dir, "2026-09"));
             assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
-            assertThatThrownBy(() -> aprovar(cli, setembro, setembro.shaSnapshot())).isInstanceOf(IllegalStateException.class);
+            assertThatThrownBy(() -> aprovar(cli, setembro, setembro.shaSnapshot()))
+                    .isInstanceOf(IllegalStateException.class);
 
             // Reset somente no schema descartável: conflito independente de mesma versão.
             banco.update("delete from manifesto_coleta_fii where resultado='PAR_INCOMPLETO'");
             Files.write(zipLocal, alterar(zip, ref, false));
-            assertThatThrownBy(() -> importador.run(recorte(dir, "2026-09")))
-                    .hasMessageContaining("PCIP11 2026");
+            assertThatThrownBy(() -> importador.run(recorte(dir, "2026-09"))).hasMessageContaining("PCIP11 2026");
             assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
             Files.write(zipLocal, zip);
             importador.run(recorte(dir, "2026-09"));
@@ -184,7 +226,8 @@ class ConciliacaoPcipVigenciaQaTest {
 
             cli.run(args(junho, "revogar", "--pcip.sha256-snapshot=" + junho.shaSnapshot()));
             assertThat(gate.consultar(junho).situacao()).isEqualTo("REVOGADO");
-            assertThatThrownBy(() -> aprovar(cli, junho, junho.shaSnapshot())).isInstanceOf(IllegalStateException.class);
+            assertThatThrownBy(() -> aprovar(cli, junho, junho.shaSnapshot()))
+                    .isInstanceOf(IllegalStateException.class);
             cli.run(args(junho, "importar", "--pcip.resultado=" + jsons.resolve("pcip-06.json")));
             assertThat(gate.consultar(junho).situacao()).isEqualTo("REVOGADO");
         } finally {
@@ -200,8 +243,13 @@ class ConciliacaoPcipVigenciaQaTest {
     }
 
     private static DocumentoListado documento(ConciliacaoPcipAmostra a) {
-        return ColetarRelatoriosFiiPapelTest.documento(a.idRelatorio(), 1, "AC",
-                a.referencia().format(DateTimeFormatter.ofPattern("dd/MM/uuuu")), a.competencia(), "PATRIA");
+        return ColetarRelatoriosFiiPapelTest.documento(
+                a.idRelatorio(),
+                1,
+                "AC",
+                a.referencia().format(DateTimeFormatter.ofPattern("dd/MM/uuuu")),
+                a.competencia(),
+                "PATRIA");
     }
 
     private static DefaultApplicationArguments args(ConciliacaoPcipAmostra a, String acao, String... extra) {
@@ -211,15 +259,19 @@ class ConciliacaoPcipVigenciaQaTest {
     }
 
     private static void aprovar(OperarConciliacaoPcip11 cli, ConciliacaoPcipAmostra a, String sha) throws Exception {
-        cli.run(args(a, "aprovar", "--pcip.sha256-snapshot=" + sha,
+        cli.run(args(
+                a,
+                "aprovar",
+                "--pcip.sha256-snapshot=" + sha,
                 "--pcip.sha256-informe=" + ConciliacaoPcipAmostra.SHA_FII,
-                "--pcip.sha256-relatorio=" + a.shaRelatorio(), "--pcip.sha256-cri=" + ConciliacaoPcipAmostra.SHA_CRI,
+                "--pcip.sha256-relatorio=" + a.shaRelatorio(),
+                "--pcip.sha256-cri=" + ConciliacaoPcipAmostra.SHA_CRI,
                 "--pcip.parecer=" + PARECER));
     }
 
     private static DefaultApplicationArguments recorte(Path dir, String... competencias) {
-        var args = new ArrayList<>(List.of("--fiis-papel.ticker=PCIP11", "--fiis-papel.periodicidade=trimestral",
-                "--fiis-papel.dir=" + dir));
+        var args = new ArrayList<>(List.of(
+                "--fiis-papel.ticker=PCIP11", "--fiis-papel.periodicidade=trimestral", "--fiis-papel.dir=" + dir));
         for (var c : competencias) args.add("--fiis-papel.competencia=" + c);
         return new DefaultApplicationArguments(args.toArray(String[]::new));
     }
@@ -227,8 +279,9 @@ class ConciliacaoPcipVigenciaQaTest {
     private static byte[] alterar(byte[] zip, LocalDate ref, boolean retificar) throws Exception {
         var out = new ByteArrayOutputStream();
         boolean alterado = false;
-        try (var in = new ZipInputStream(new ByteArrayInputStream(zip)); var novo = new ZipOutputStream(out)) {
-            for (ZipEntry e; (e = in.getNextEntry()) != null;) {
+        try (var in = new ZipInputStream(new ByteArrayInputStream(zip));
+                var novo = new ZipOutputStream(out)) {
+            for (ZipEntry e; (e = in.getNextEntry()) != null; ) {
                 byte[] dados = in.readAllBytes();
                 if (e.getName().equals("inf_trimestral_fii_ativo_2026.csv")
                         || (retificar && e.getName().equals("inf_trimestral_fii_geral_2026.csv"))) {
@@ -240,9 +293,14 @@ class ConciliacaoPcipVigenciaQaTest {
                     int valor = colunas.indexOf("Valor");
                     for (int i = 1; i < linhas.length; i++) {
                         var c = linhas[i].split(";", -1);
-                        if (c.length == colunas.size() && CsvCvm.digitos(c[cnpj]).equals(CNPJ) && ref.toString().equals(c[data])) {
+                        if (c.length == colunas.size()
+                                && CsvCvm.digitos(c[cnpj]).equals(CNPJ)
+                                && ref.toString().equals(c[data])) {
                             if (retificar) c[versao] = "2";
-                            else c[valor] = new java.math.BigDecimal(c[valor]).add(new java.math.BigDecimal("0.01")).toPlainString();
+                            else
+                                c[valor] = new java.math.BigDecimal(c[valor])
+                                        .add(new java.math.BigDecimal("0.01"))
+                                        .toPlainString();
                             linhas[i] = String.join(";", c);
                             alterado = true;
                             if (!retificar) break;

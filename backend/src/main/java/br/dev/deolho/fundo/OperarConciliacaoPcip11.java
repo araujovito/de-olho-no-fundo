@@ -60,7 +60,8 @@ class OperarConciliacaoPcip11 implements ApplicationRunner {
             }
             case "verificar-fontes" -> conferirRelatorio(amostra);
             case "situacao" -> log.info("PCIP11 {} {}", amostra.competencia(), conciliacao.consultar(amostra));
-            default -> throw new IllegalArgumentException("Use importar, aprovar, revogar, verificar-fontes ou situacao");
+            default ->
+                throw new IllegalArgumentException("Use importar, aprovar, revogar, verificar-fontes ou situacao");
         }
     }
 

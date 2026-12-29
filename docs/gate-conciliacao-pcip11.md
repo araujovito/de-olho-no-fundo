@@ -34,3 +34,11 @@ A decisão de revisão exige nova ação explícita `--pcip.acao=aprovar` com os
 Reparo de precisão deve recusar versões com qualquer snapshot Kinea/MXRF/PCIP. Não reparar e manter certificado antigo; revisar de forma independente.
 
 **Limite de implantação:** manter V34 e o runner exclusivamente interno e sem ativação em produção até teste PostgreSQL fresco/migrado e revisão independente; nenhuma aprovação ou alteração de publicação faz parte desta rodada.
+
+## Validação da implementação
+
+- Audit Python: 9 testes reais e sintéticos aprovados, ambos PDFs e ZIPs oficiais e novo bloqueio de classe duplicada (sem skips).
+- PostgreSQL **16.16 descartável**: validação independente das 33 migrações V1–34 existentes (sem V5) e 13 rejeições de constraints/FKs do gate; nenhum dado de produção.
+- Compilação integral das fontes Java do backend em Java 21 com Eclipse Compiler for Java 3.41.0, dependências obtidas da fonte Maven Central com SHA-1 conferido e versões do BOM Spring Boot 3.5.16. As classes de testes do gate e reparo também compiladas. O ambiente tinha apenas JRE; Maven regular não concluiu restauração das dependências e não foi declarado aprovado.
+- Após formatação Palantir Java Format 2.75.0 dos arquivos alterados, nova compilação e execução via JUnit Platform Console: **7 testes, 7 aprovados, nenhum skip**, incluindo os quatro negativos do runner, a integração completa usando a CLI e PostgreSQL real e dois testes de reparo de precisão. Na integração somente o transporte Fundos.NET foi simulado com os bytes originais; o importador CVM, cadastro CRI, migrações Flyway, serviços transacionais e runner real foram exercitados. Replays, dois períodos independentes, revisão por quatro hashes, adulterações de arquivo/posição/prova/URL/CSV/total, versão posterior observada, conflito de mesma versão e revogação sem reativação foram verificados. As aprovações da suíte foram sintéticas, exclusivamente no schema de teste, descartado ao fim.
+- Não se afirma suíte Maven/CI integral, teste de coleta remota do runner ou migração/ativação em produção. Gate continua interno, sem link automático, sem publicação.
