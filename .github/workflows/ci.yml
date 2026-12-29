@@ -31,6 +31,17 @@ jobs:
       - name: Testes da triagem e auditorias documentais de FIIs (sem rede)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: mvn -B -ntp -f backend/pom.xml verify
+      # Inventário local: lockfile npm, metadados de build e bibliotecas do JAR produzido.
+      # Não envia código nem conteúdo de configuração; o artefato é apenas metadata/hashes.
+      - name: Inventariar cadeia de dependências
+        run: python3 scripts/inventario_supply_chain.py --jar backend/target/de-olho-no-fundo.jar --saida inventario-supply-chain.json
+      - name: Guardar inventário da execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: inventario-supply-chain
+          path: inventario-supply-chain.json
+          if-no-files-found: error
+          retention-days: 30
       - run: docker compose config --quiet
       # A imagem do backend reaproveita o ~/.m2 do passo anterior (ver backend/Dockerfile): sem isso, o build
       # baixava tudo do Maven Central de novo e falhava com HTTP 429. O nome é o que o Compose daria à imagem.
