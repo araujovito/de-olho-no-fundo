@@ -104,8 +104,8 @@ export function validarDistribuicao(dados, ticker, modo) {
   const semDados = dados.competenciasSemDados.filter(competenciaValida);
   const intervalo = { de: dados.de, ate: dados.ate, semDados };
   if (dados.meses.length === 0) return { estado: 'sem-serie', ...intervalo };
-  const base = BASES[dados.baseResultado];
-  // Há meses e a base não é uma das duas conhecidas: a tela não sabe em que unidade os números estão.
+  const base = typeof dados.baseResultado === 'string' && Object.hasOwn(BASES, dados.baseResultado) ? BASES[dados.baseResultado] : null;
+  // Há meses e a base não é uma das bases conhecidas: a tela não sabe em que unidade os números estão.
   if (!base) return { estado: 'invalido', motivo: 'base' };
   const conferidos = dados.meses.map(m => conferirMes(m, base, dados.de, dados.ate));
   const meses = conferidos.filter(Boolean).sort((a, b) => a.competencia.localeCompare(b.competencia));

@@ -87,3 +87,10 @@ test('MXRF: fonte de cotas contestada mantém rubricas históricas, mas cobertur
   assert.equal(m.diferenca, null);
   assert.match(render(ticker, dados), /cálculos derivados suspensos/);
 });
+
+test('base herdada ou desconhecida não pode ser interpretada como base de distribuição', () => {
+  for (const baseResultado of ['constructor', 'toString', '__proto__', 'DESCONHECIDA']) {
+    const dados = { ...serie('PCIP11'), baseResultado };
+    assert.deepEqual(validarDistribuicao(dados, 'PCIP11', 'api'), { estado: 'invalido', motivo: 'base' });
+  }
+});
