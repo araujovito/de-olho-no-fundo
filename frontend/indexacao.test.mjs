@@ -35,8 +35,9 @@ test('robots inclui sitemap e desestimula rastreamento de rotas de detalhe/pesso
 test('sitemap somente URLs públicas canônicas, sem filtros nem datas inventadas', () => {
   const mapa = mapaPublico(publico);
   const urls = mapa.map(v => v.url);
-  assert.equal(urls.length, 5 + FUNDOS_PAPEL.length);
+  assert.equal(urls.length, 6 + FUNDOS_PAPEL.length);
   assert.equal(new Set(urls).size, urls.length);
+  assert.ok(urls.includes(publico.FUNDO_SITE_URL + '/atualizacao-fontes'));
   for (const { ticker } of FUNDOS_PAPEL) assert.ok(urls.includes(publico.FUNDO_SITE_URL + '/fundos-papel/' + ticker));
   for (const e of mapa) {
     assert.deepEqual(Object.keys(e), ['url']);

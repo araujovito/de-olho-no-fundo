@@ -11,7 +11,7 @@ que algum buscador indexou o site. Não ativa a publicação.
 - Antes do lançamento, aprove a política de indexação e configure
   `FUNDO_INDEXACAO_PUBLICA=true` junto da origem HTTPS pública
   `FUNDO_SITE_URL`. Não use o host recebido na requisição.
-- O sitemap lista apenas home, catálogo, comparador, apresentação do
+- O sitemap lista apenas home, catálogo, comparador, atualização das fontes, apresentação do
   projeto e as nove fichas conferidas. Sem parâmetros, dados pessoais,
   aliases, páginas de dossiês, datas de atualização artificiais ou
   divulgação de novas identidades não conferidas.

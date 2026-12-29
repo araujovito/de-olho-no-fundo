@@ -2,7 +2,7 @@
 import { FUNDOS_PAPEL, paginaFundoPapel } from './fundos-papel.mjs';
 
 const ROTAS_EDITORIAIS = Object.freeze([
-  '/', '/fundos-papel', '/fundos-papel/comparar', '/sobre', '/en/about',
+  '/', '/fundos-papel', '/fundos-papel/comparar', '/atualizacao-fontes', '/sobre', '/en/about',
 ]);
 
 /** Exige a origem HTTPS pública configurada, sem inferir domínio pelo Host da requisição. */
