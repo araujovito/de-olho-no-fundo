@@ -123,7 +123,10 @@ class UpgradeAwsV20IT {
             var projecao = tabela.equals("ativo_trimestral_fii")
                     ? "to_jsonb(t) - 'codigo_titulo' - 'registro_csv'"
                     : "to_jsonb(t)";
-            linhas.put(tabela, banco.queryForList("select (" + projecao + ")::text from " + tabela + " t order by 1", String.class));
+            linhas.put(
+                    tabela,
+                    banco.queryForList(
+                            "select (" + projecao + ")::text from " + tabela + " t order by 1", String.class));
         }
         return linhas;
     }
