@@ -111,6 +111,10 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Transparência das fontes — contrato, falhas e navegação
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node scripts/qualidade-fontes-navegador.mjs
       - name: axe nas rotas, com a API de amostras
         env:
           FUNDO_API_URL: http://127.0.0.1:8797
