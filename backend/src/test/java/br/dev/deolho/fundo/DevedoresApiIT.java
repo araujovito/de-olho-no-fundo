@@ -563,7 +563,14 @@ class DevedoresApiIT {
                 .getBytes(WINDOWS_1252);
         guardar(509, CDA, "XML", "2026-09", 2, "AC", restrita);
         assertThat(processadorCda.processar(arquivos.carregar(509)).aceito()).isTrue();
-        guardar(510, RG, "PDF", "2026-09", 2, "AC", new PdfDeTeste().em(40, 100, 8, "Carta do gestor").bytes());
+        guardar(
+                510,
+                RG,
+                "PDF",
+                "2026-09",
+                2,
+                "AC",
+                new PdfDeTeste().em(40, 100, 8, "Carta do gestor").bytes());
         var execucao = processarRelatorios();
         assertThat(relatorios.lido(510)).isEmpty();
         assertThat(execucao.puladas()).anyMatch(p -> p.motivo().contains("confidencialidade"));
