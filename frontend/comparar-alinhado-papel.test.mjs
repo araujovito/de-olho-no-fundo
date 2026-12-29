@@ -190,14 +190,6 @@ test('mesma data-base: lacuna desconhecida é dita como não reconhecida; métri
   assert.match(v.motivo, /não mandou as métricas deste fundo nem o motivo/);
 });
 
-test('consultas que não respondem: 400 da API (um fundo só, fundo fora do catálogo) vira texto, não número', () => {
-  for (const tickers of [['KNCR11'], ['KNCR11', 'FICT11'], ['KNCR11', 'KNCR11']]) {
-    assert.equal(amostraPapelComparar('/api/v1/fundos/papel/comparacao-carteira', new URLSearchParams({ tickers: tickers.join(','), dataReferencia: SET })).status, 400);
-    assert.equal(amostraPapelComparar('/api/v1/fundos/papel/comparacao-dividendos', new URLSearchParams({ tickers: tickers.join(','), competencia: '2026-09' })).status, 400);
-    assert.deepEqual(naData(tickers, SET), { estado: 'erro-consulta' });
-    assert.deepEqual(noMes(tickers, '2026-09'), { estado: 'erro-consulta' });
-  }
-  assert.equal(amostraPapelComparar('/api/v1/fundos/papel/comparacao-carteira', new URLSearchParams({ tickers: 'KNCR11,MXRF11', dataReferencia: 'ontem' })).status, 400);
 test('mesma data-base: tipos são comparados pelo texto cru, como o backend agrupa; só o tipo repetido é recusado', () => {
   const com = mexer => { const r = consulta(rotaComparacaoCarteira(TRES, JUN)); mexer(r.dados.fundos.find(f => f.metricas).metricas.totaisPorTipo); return validarComparacaoCarteira(r, TRES, JUN); };
   const original = com(() => {});
@@ -214,6 +206,14 @@ test('mesma data-base: tipos são comparados pelo texto cru, como o backend agru
   assert.equal(com(t => { t[0].tipo = null; }).estado, 'invalido');
 });
 
+test('consultas que não respondem: 400 da API (um fundo só, fundo fora do catálogo) vira texto, não número', () => {
+  for (const tickers of [['KNCR11'], ['KNCR11', 'FICT11'], ['KNCR11', 'KNCR11']]) {
+    assert.equal(amostraPapelComparar('/api/v1/fundos/papel/comparacao-carteira', new URLSearchParams({ tickers: tickers.join(','), dataReferencia: SET })).status, 400);
+    assert.equal(amostraPapelComparar('/api/v1/fundos/papel/comparacao-dividendos', new URLSearchParams({ tickers: tickers.join(','), competencia: '2026-09' })).status, 400);
+    assert.deepEqual(naData(tickers, SET), { estado: 'erro-consulta' });
+    assert.deepEqual(noMes(tickers, '2026-09'), { estado: 'erro-consulta' });
+  }
+  assert.equal(amostraPapelComparar('/api/v1/fundos/papel/comparacao-carteira', new URLSearchParams({ tickers: 'KNCR11,MXRF11', dataReferencia: 'ontem' })).status, 400);
   assert.equal(amostraPapelComparar('/api/v1/fundos/papel/FICT11/carteira/competencias').status, 404);
   assert.equal(amostraPapelComparar('/api/fundos/papel'), undefined, 'rota de outra amostra passa adiante');
   for (const [modo, estado] of [['erro', 'erro-consulta'], ['sem-api', 'sem-api'], ['ausente', 'nao-disponivel'], ['outro', 'invalido']]) {
@@ -321,7 +321,8 @@ test('meses para escolher: o intervalo que a série de cada fundo cobre, do mais
 test('nenhum ticker literal nas comparações alinhadas, e nenhuma palavra de mérito', () => {
   for (const nome of ['./app/fundos-papel/comparar-alinhado.mjs', './app/fundos-papel/comparar/alinhado.jsx']) {
     const fonte = readFileSync(new URL(nome, import.meta.url), 'utf8');
-    assert.doesNotMatch(fonte, /\b[A-Z]{4}11\b/, 'ticker literal em ' + nome);
+    // o formato geral de ticker do projeto (tickerBemFormado de app/componentes/papel/fontes.mjs), e não só os terminados em 11
+    assert.doesNotMatch(fonte, /\b[A-Z]{4}\d{2}\b/, 'ticker literal em ' + nome);
     assert.doesNotMatch(fonte, /melhor|pior|ranking|rentabilidade|recomendad/i, 'palavra de mérito em ' + nome);
   }
 });

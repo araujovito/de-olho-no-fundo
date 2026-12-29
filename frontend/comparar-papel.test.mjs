@@ -266,14 +266,6 @@ test('gráficos: fundo sem dado fica com a palavra e sem barra; outra competênc
   assert.match(conc, /não por devedor/);
 });
 
-test('nenhum ticker literal no código do comparador: a tela só conhece o que a API serve', () => {
-  const pasta = new URL('./app/graficos/papel/', import.meta.url);
-  const arquivos = [new URL('./app/fundos-papel/comparar/page.jsx', import.meta.url), new URL('./app/fundos-papel/comparar.mjs', import.meta.url),
-    new URL('./app/fundos-papel/comparar.css', import.meta.url),
-    ...readdirSync(pasta).filter(n => n.startsWith('Comparar')).map(n => new URL(n, pasta))];
-  assert.ok(arquivos.length >= 6);
-  for (const a of arquivos) assert.doesNotMatch(readFileSync(a, 'utf8'), /\b[A-Z]{4}11\b/, 'ticker literal em ' + a.pathname);
-});
 test('texto dos gráficos: os tamanhos de tela estreita e de coluna apertada dão 12 px ou mais depois da escala do SVG', () => {
   // tela de 320 px: o contêiner da figura tem 288 px e a versão compacta (COMPACTO unidades) encolhe até lá
   for (const [tam, maior] of Object.entries(TEXTO_ESTREITO)) {
@@ -307,3 +299,12 @@ test('gráfico de barras compacto: a data do fundo de outra competência fica nu
   assert.equal(y('FICT11') - y('KNSC11'), 48);
 });
 
+test('nenhum ticker literal no código do comparador: a tela só conhece o que a API serve', () => {
+  const pasta = new URL('./app/graficos/papel/', import.meta.url);
+  const arquivos = [new URL('./app/fundos-papel/comparar/page.jsx', import.meta.url), new URL('./app/fundos-papel/comparar/tabela.jsx', import.meta.url),
+    new URL('./app/fundos-papel/comparar.mjs', import.meta.url), new URL('./app/fundos-papel/comparar.css', import.meta.url),
+    ...readdirSync(pasta).filter(n => n.startsWith('Comparar')).map(n => new URL(n, pasta))];
+  assert.ok(arquivos.length >= 7);
+  // o formato geral de ticker do projeto (tickerValido de app/fundos-papel.mjs), e não só os terminados em 11
+  for (const a of arquivos) assert.doesNotMatch(readFileSync(a, 'utf8'), /\b[A-Z]{4}\d{2}\b/, 'ticker literal em ' + a.pathname);
+});
