@@ -112,7 +112,8 @@ export function conferirConsulta(dados, ticker, modo) {
 export function lacunasEmFrase(lista, tabela, desconhecida) {
   return (Array.isArray(lista) ? lista : []).map((l, i) => {
     const codigo = typeof l === 'string' && /^[A-Za-z0-9_]{1,80}$/.test(l) ? l : null;
-    return { codigo: codigo ?? 'nao-reconhecida-' + i, reconhecida: Boolean(codigo && tabela[codigo]), frase: (codigo && tabela[codigo]) ?? desconhecida(codigo) };
+    const reconhecida = Boolean(codigo && Object.hasOwn(tabela, codigo) && typeof tabela[codigo] === 'string');
+    return { codigo: codigo ?? 'nao-reconhecida-' + i, reconhecida, frase: reconhecida ? tabela[codigo] : desconhecida(codigo) };
   });
 }
 
