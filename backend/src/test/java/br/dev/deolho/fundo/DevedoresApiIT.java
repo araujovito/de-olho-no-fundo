@@ -511,6 +511,85 @@ class DevedoresApiIT {
                 .andExpect(jsonPath("$.devedores[*].ativosNaCda[*]", hasSize(0)));
     }
 
+    private void importarComHistoricoDeSetembro() throws Exception {
+        importar();
+        byte[] outubro = new String(cda(), WINDOWS_1252)
+                .replace("<DT_COMPT>09/2026</DT_COMPT>", "<DT_COMPT>10/2026</DT_COMPT>")
+                .replace("<DT_GERAC_ARQ>09/10/2026</DT_GERAC_ARQ>", "<DT_GERAC_ARQ>09/11/2026</DT_GERAC_ARQ>")
+                .getBytes(WINDOWS_1252);
+        guardar(506, CDA, "XML", "2026-10", 1, "AC", outubro);
+        assertThat(processadorCda.processar(arquivos.carregar(506)).aceito()).isTrue();
+        processarRelatorios();
+        assertThat(banco.queryForObject(
+                        """
+                        select count(*) from conciliacao_versao
+                        where competencia='2026-10-01' and versao=1 and apto_publicacao
+                            and jsonb_exists(historico, '2026-09')
+                        """,
+                        Long.class))
+                .isEqualTo(1);
+        http.perform(get("/api/fundos/rura11/conciliacoes/2026-10").param("versao", "1"))
+                .andExpect(status().isOk());
+    }
+
+    private void conferirHistoricoRevogado() throws Exception {
+        http.perform(get("/api/fundos/rura11/conciliacoes/2026-09").param("versao", "1"))
+                .andExpect(status().isNotFound());
+        http.perform(get("/api/fundos/rura11/conciliacoes/2026-10").param("versao", "1"))
+                .andExpect(status().isNotFound());
+        http.perform(get("/api/fundos/rura11/conciliacoes/2026-10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resumo.versao.versao").value(2))
+                .andExpect(jsonPath("$.resumo.versoes", hasSize(1)));
+        assertThat(banco.queryForObject(
+                        """
+                        select count(*) from conciliacao_versao
+                        where apto_publicacao and jsonb_exists(historico, '2026-09')
+                        """,
+                        Long.class))
+                .isZero();
+        var repetida = processarRelatorios();
+        assertThat(repetida.gravadas()).singleElement().satisfies(g -> {
+            assertThat(g.nova()).isFalse();
+            assertThat(g.versao()).isEqualTo(2);
+        });
+    }
+
+    @Test
+    void sigiloDaCdaRevogaHistoricoMesmoComRelatorioVigenteRecusado() throws Exception {
+        importarComHistoricoDeSetembro();
+        byte[] restrita = new String(cda(), WINDOWS_1252)
+                .replaceFirst("<QTDE_DIAS_CONFID>0</QTDE_DIAS_CONFID>", "<QTDE_DIAS_CONFID>90</QTDE_DIAS_CONFID>")
+                .getBytes(WINDOWS_1252);
+        guardar(509, CDA, "XML", "2026-09", 2, "AC", restrita);
+        assertThat(processadorCda.processar(arquivos.carregar(509)).aceito()).isTrue();
+        guardar(
+                510,
+                RG,
+                "PDF",
+                "2026-09",
+                2,
+                "AC",
+                new PdfDeTeste().em(40, 100, 8, "Carta do gestor").bytes());
+        var execucao = processarRelatorios();
+        assertThat(relatorios.lido(510)).isEmpty();
+        assertThat(execucao.puladas()).anyMatch(p -> p.motivo().contains("confidencialidade"));
+        conferirHistoricoRevogado();
+    }
+
+    @Test
+    void cdaVigenteRecusadaRevogaVersoesQueUsaramSeuHistorico() throws Exception {
+        importarComHistoricoDeSetembro();
+        byte[] competenciaErrada = new String(cda(), WINDOWS_1252)
+                .replace("<DT_COMPT>09/2026</DT_COMPT>", "<DT_COMPT>08/2026</DT_COMPT>")
+                .getBytes(WINDOWS_1252);
+        guardar(509, CDA, "XML", "2026-09", 2, "AC", competenciaErrada);
+        assertThat(processadorCda.processar(arquivos.carregar(509)).aceito()).isFalse();
+        var execucao = processarRelatorios();
+        assertThat(execucao.puladas()).anyMatch(p -> p.motivo().contains("não foi aceita"));
+        conferirHistoricoRevogado();
+    }
+
     @Test
     void divergenciasComOsDoisLadosEOLinkParaODocumentoEAPagina() throws Exception {
         importar();

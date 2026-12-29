@@ -12,6 +12,15 @@ o número da versão não as libera. Reexecutar a conciliação gera novas vers�
 documentos elegíveis; a exposição consolidada exige tanto conciliação quanto look-through aptos.
 A conciliação de fundos investidos e o comparador também ignoram CDAs restritas.
 
+Na reexecução da conciliação, a CDA vigente é verificada antes do relatório gerencial.
+Uma CDA restrita, recusada na importação ou que o leitor atual não consegue interpretar
+revoga as versões publicáveis daquela competência e as que a usaram como histórico.
+Isso vale mesmo quando o relatório gerencial vigente está ausente ou foi recusado.
+Os trimestres seguintes são recalculados sem essa evidência; a versão histórica
+revogada não reaparece por uma consulta explícita de versão ou por replay.
+O teste `DevedoresApiIT` cobre dois meses consecutivos e a recusa ou sigilo superveniente.
+A reexecução continua sendo necessária após alterações nas fontes.
+
 ## Validação antes de publicar
 
 1. Fazer backup e testar a restauração em banco isolado. Aplicar V12 fora de produção.
