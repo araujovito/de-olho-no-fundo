@@ -3,12 +3,13 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import shutil
 import sys
 import tempfile
 import unittest
 import zipfile
 
-from inventario_supply_chain import (ROOT, InventarioInvalido, inventory, jar_inventory, npm_inventory)
+from inventario_supply_chain import (FILES, ROOT, InventarioInvalido, inventory, jar_inventory, npm_inventory)
 
 
 class SupplyChainTest(unittest.TestCase):
@@ -36,9 +37,29 @@ class SupplyChainTest(unittest.TestCase):
         self.assertTrue(a["actions_declaradas"])
         dest = self.root / "inventory.json"
         result = subprocess.run([sys.executable, str(ROOT / "scripts/inventario_supply_chain.py"),
-                                 "--saida", str(dest)], capture_output=True, check=True, text=True)
+                                 "--exigir-actions-fixas", "--saida", str(dest)],
+                                capture_output=True, check=True, text=True)
         self.assertIn("Inventário gerado:", result.stdout)
         self.assertEqual(json.loads(dest.read_text()), a)
+
+    def test_entrypoint_recusa_action_mutavel(self):
+        # Reproduz o checkout mínimo no temporário, sem editar o workflow real.
+        for name in (*FILES, "scripts/inventario_supply_chain.py"):
+            dest = self.root / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, dest)
+        workflow = self.root / ".github/workflows/ci.yml"
+        workflow.write_text("jobs:\n  teste:\n    steps:\n"
+                            "      - uses: actions/checkout@v6\n")
+        cli = [sys.executable, str(self.root / "scripts/inventario_supply_chain.py")]
+        result = subprocess.run([*cli, "--exigir-actions-fixas"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Actions sem SHA", result.stderr)
+        self.assertEqual(result.stdout, "")
+        # Inventário sem a regra continua útil na auditoria de um checkout antigo.
+        result = subprocess.run(cli, capture_output=True, text=True, check=True)
+        self.assertFalse(json.loads(result.stdout)["actions_declaradas"][0]["commit_fixo"])
 
     def test_lock_base(self):
         self.write_npm()

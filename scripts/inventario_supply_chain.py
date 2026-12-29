@@ -190,6 +190,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jar", type=Path, help="JAR empacotado (opcional, obrigatório na CI)")
     parser.add_argument("--saida", type=Path, help="destino JSON; padrão stdout")
+    parser.add_argument("--exigir-actions-fixas", action="store_true",
+                        help="rejeitar referências externas mutáveis nos workflows inventariados")
     args = parser.parse_args()
     try:
         # O entrypoint só permite JAR no target do checkout, nunca arquivos externos.
@@ -197,6 +199,9 @@ def main():
         if jar and (not jar.is_relative_to(ROOT / "backend/target") or jar.suffix != ".jar"):
             raise InventarioInvalido("JAR deve estar em backend/target")
         report = inventory(ROOT, jar)
+        if args.exigir_actions_fixas and (not report["actions_declaradas"] or
+                                       not all(x["commit_fixo"] for x in report["actions_declaradas"])):
+            raise InventarioInvalido("há Actions sem SHA de commit fixo nos workflows inventariados")
         payload = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
         if args.saida:
             args.saida.write_text(payload, encoding="utf-8")
