@@ -42,11 +42,15 @@ final class FiisPapelAmostra {
     }
 
     static byte[] trimestral(int ano, List<String> tickers, boolean conflitoKncr) throws IOException {
+        return trimestral(ano, tickers, conflitoKncr, 1);
+    }
+
+    static byte[] trimestral(int ano, List<String> tickers, boolean conflitoKncr, int versao) throws IOException {
         var geral = new StringBuilder(TG);
         var ativo = new StringBuilder(TA);
         for (String ticker : tickers) {
             String cnpj = InformesFiiPapel.CLASSES.get(ticker);
-            String chave = cnpj + ";" + ano + "-03-31;1;";
+            String chave = cnpj + ";" + ano + "-03-31;" + versao + ";";
             geral.append(chave)
                     .append(ano)
                     .append("-04-30;Teste ")

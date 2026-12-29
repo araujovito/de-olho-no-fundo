@@ -59,4 +59,63 @@ FUNDO_FIXTURE_CVM_PAPEL_DIR=/caminho/fii \
   python -m unittest discover -s scripts -p 'test_auditar_chave_mxrf11.py'
 ```
 
-Requer Python 3 e `pdftotext` (Poppler). A validação com os 3 arquivos oficiais foi executada e os demais testes cobrem lacunas, colisões, código repetido, versão/competência e ausência de prova. Para evoluir a outros períodos, obter documentos correspondentes e validar formato, identidade e resultado novamente antes de criar um processo genérico. Nenhum código foi adicionado ao importador Java ou ao painel nesta rodada.
+Requer Python 3 e `pdftotext` (Poppler). A validação com os 3 arquivos oficiais foi executada e os demais testes cobrem lacunas, colisões, código repetido, versão/competência e ausência de prova. Junho foi validado em uma amostra independente, descrita abaixo. Para adicionar outro período, conferir formato, identidade e resultado antes de habilitá-lo. Nenhum código foi adicionado ao importador Java ou ao painel nesta rodada.
+
+## Validação independente em 30/06/2026
+
+Foi usado o mesmo CNPJ do MXRF11. A listagem Fundos.NET por CNPJ, consultada em
+28/12/2026, confirmou os documentos da classe, ambos ativos (AC), versão 1 e
+com referência em 30/06/2026. O informe CRI usa 01/06/2026 para representar
+o mês de junho.
+
+| Fonte oficial | Documento e entrega | SHA-256 |
+|---|---|---|
+| Informe trimestral do FII | [ZIP CVM](https://dados.cvm.gov.br/dados/FII/DOC/INF_TRIMESTRAL/DADOS/inf_trimestral_fii_2026.zip), [Fundos.NET 1290586](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarDocumento?id=1290586), 13/08/2026 20:15 | `7da4019cd15f285e1ce58b94cabc38ef83fc86e5c612061e64a00e57f09a0cfe` |
+| Relatório gerencial XP | [Fundos.NET 1277999](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1277999), 05/08/2026 19:57, páginas 11–12 | `29cd9dde08e25931bd8fcf64b2fb17e3538d8a505e71d475354073e31617f63f` |
+| Informe mensal CRI | [ZIP CVM](https://dados.cvm.gov.br/dados/SECURIT/DOC/INF_MENSAL_CRI/DADOS/inf_mensal_cri_2026.zip), registros gerais e de classe na mesma competência e versão | `46358651f34e60f41ddeea6e5c32707f96a57edda5f3b3a6748a1ded9a832b0a` |
+
+O PDF tem 77 linhas com código. Seus valores arredondados somam R$ 3.082,68
+milhões, frente a R$ 3.082,65 milhões impressos. Os valores da tabela
+abaixo vêm do informe do FII. Os oito aliases de securitizadoras foram
+corroborados por códigos do próprio mês. Por exemplo, a linha do relatório
+com código `24L2170982` coincide com o CNPJ 10.608.405/0001-60, emissão 43,
+série 1 no cadastro de junho.
+
+| Estado | Posições FII | Valor FII (R$) |
+|---|---:|---:|
+| Associação inequívoca pelas três fontes | 47 | 2.052.969.465,23 |
+| Chave FII incompleta | 10 | 352.453.533,77 |
+| Sem linha no relatório com a chave | 10 | 152.635.486,53 |
+| Colisão de códigos no cadastro CRI | 9 | 241.143.781,24 |
+| Colisão no relatório | 3 | 211.254.906,90 |
+| Divergência entre o cadastro e o relatório | 2 | 33.427.378,52 |
+| Chave sem registro oficial CRI encontrado | 1 | 38.762.850,30 |
+| **Total** | **82** | **3.082.647.402,49** |
+
+A cobertura foi de **57,32% das posições e 66,60% do valor CRI/CRA**
+declarado pelo FII. As 35 posições restantes ficaram sem código atribuído.
+Do lado do relatório, 30 linhas ficaram sem vínculo, incluindo duas da
+Bari cuja série está em branco. As colisões de chave completa no relatório
+voltaram a ocorrer em Opea 286/1, Riza 148/1 e Bari 1/84. Para cada lacuna,
+o JSON mantém o registro do informe, o estado, as linhas candidatas e os
+códigos encontrados, quando disponíveis. A associação documenta a identidade
+da posição. A cobertura mede o alcance dessas fontes naquela competência.
+
+O seletor aceita as duas amostras verificadas e usa setembro por padrão.
+PDF de outra competência ou bytes diferentes dos hashes documentados
+interrompem a auditoria. A ferramenta segue local e isolada do importador e
+da API. Os 14 testes passaram com as duas amostras oficiais, incluindo a
+regressão dos 46 vínculos de setembro.
+
+```sh
+python3 scripts/auditar_chave_mxrf11.py \
+  --competencia 2026-06 \
+  --fii /caminho/inf_trimestral_fii_2026.zip \
+  --cri /caminho/inf_mensal_cri_2026.zip \
+  --pdf /caminho/1277999.pdf > auditoria-mxrf11-junho.json
+
+FUNDO_FIXTURE_MXRF_DIR=/caminho/setembro \
+FUNDO_FIXTURE_MXRF_JUN_DIR=/caminho/junho \
+FUNDO_FIXTURE_CVM_PAPEL_DIR=/caminho/fii \
+  python3 -m unittest discover -s scripts -p 'test_auditar_chave_mxrf11.py'
+```

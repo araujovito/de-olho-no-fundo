@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Experimento fechado para MXRF11/set-2026. Não altera o catálogo nem o banco."""
+"""Auditoria documental MXRF11 para as amostras revisadas de junho e setembro de 2026."""
 import argparse
 import collections
 import csv
@@ -14,13 +14,38 @@ import subprocess
 import zipfile
 
 FII_CNPJ = "97521225000125"
-DATA_FII = "2026-09-30"
-COMPETENCIA_CRI = "2026-09-01"  # mês de referência, não posição em 01/09
-HASHES = {
-    "fii": "7da4019cd15f285e1ce58b94cabc38ef83fc86e5c612061e64a00e57f09a0cfe",
-    "cri": "46358651f34e60f41ddeea6e5c32707f96a57edda5f3b3a6748a1ded9a832b0a",
-    "pdf": "35da3201d08eca98cadca1c158af67d9aba8be2f7e868ee7f7db943f925ce3a4",
+HASH_FII = "7da4019cd15f285e1ce58b94cabc38ef83fc86e5c612061e64a00e57f09a0cfe"
+HASH_CRI = "46358651f34e60f41ddeea6e5c32707f96a57edda5f3b3a6748a1ded9a832b0a"
+
+
+@dataclasses.dataclass(frozen=True)
+class Amostra:
+    data_fii: str
+    competencia_cri: str
+    titulo_pdf: str
+    id_informe: int
+    id_relatorio: int
+    hash_pdf: str
+    lotes_fii: int
+    total_fii: Decimal
+    linhas_pdf: int
+    total_linhas_pdf: Decimal
+    total_impresso_pdf: Decimal
+
+
+AMOSTRAS = {
+    "2026-06": Amostra(
+        "2026-06-30", "2026-06-01", "Junho de 2026", 1290586, 1277999,
+        "29cd9dde08e25931bd8fcf64b2fb17e3538d8a505e71d475354073e31617f63f",
+        82, Decimal("3082647402.49"), 77, Decimal("3082.68"), Decimal("3082.65"),
+    ),
+    "2026-09": Amostra(
+        "2026-09-30", "2026-09-01", "Setembro de 2026", 1384720, 1367646,
+        "35da3201d08eca98cadca1c158af67d9aba8be2f7e868ee7f7db943f925ce3a4",
+        98, Decimal("3892924050.08"), 91, Decimal("3892.95"), Decimal("3892.92"),
+    ),
 }
+
 # Alias exato do relatório, conferido pela associação código/CNPJ no informe da securitizadora.
 # Nunca prova um vínculo sozinho; serve para validar a identidade e detectar colisões no relatório.
 ALIASES = {
@@ -83,28 +108,28 @@ def linhas_zip(z, nome, literal=False):
             yield registro, dict(zip(header, linha))
 
 
-def posicoes_fii(path):
+def posicoes_fii(path, amostra):
     with zipfile.ZipFile(path) as z:
         geral = [r for _, r in linhas_zip(z, "inf_trimestral_fii_geral_2026.csv")
-                 if cnpj(r["CNPJ_Fundo_Classe"]) == FII_CNPJ and r["Data_Referencia"] == DATA_FII]
+                 if cnpj(r["CNPJ_Fundo_Classe"]) == FII_CNPJ and r["Data_Referencia"] == amostra.data_fii]
         if len(geral) != 1 or geral[0]["Versao"] != "1":
             raise ValueError("versão trimestral não conferida")
         pos = [Posicao(i, (cnpj(r["CNPJ_Emissor"]), numero(r["Emissao"]), numero(r["Serie"])),
                        Decimal(r["Valor"]))
                for i, r in linhas_zip(z, "inf_trimestral_fii_ativo_2026.csv")
-               if cnpj(r["CNPJ_Fundo_Classe"]) == FII_CNPJ and r["Data_Referencia"] == DATA_FII
+               if cnpj(r["CNPJ_Fundo_Classe"]) == FII_CNPJ and r["Data_Referencia"] == amostra.data_fii
                and r["Versao"] == "1" and r["Tipo"] == "CRI/CRA"]
-    if len(pos) != 98 or sum(p.valor for p in pos) != Decimal("3892924050.08"):
+    if len(pos) != amostra.lotes_fii or sum(p.valor for p in pos) != amostra.total_fii:
         raise ValueError("total de posições CRI/CRA fora da amostra conferida")
     return pos
 
 
-def registro_cri(path):
+def registro_cri(path, competencia=AMOSTRAS["2026-09"].competencia_cri):
     with zipfile.ZipFile(path) as z:
         # Vínculo entre geral e classe, incluindo competência e versão, nunca só por emissão.
         vigentes = {}
         for i, r in linhas_zip(z, "inf_mensal_cri_geral_2026.csv", literal=True):
-            if r["Data_Referencia"] != COMPETENCIA_CRI:
+            if r["Data_Referencia"] != competencia:
                 continue
             k = cnpj(r["CNPJ_Emissora"]), r["Codigo_Identificacao_Certificado"]
             v = numero(r["Versao"])
@@ -115,7 +140,7 @@ def registro_cri(path):
         por_codigo, por_chave = collections.defaultdict(set), collections.defaultdict(set)
         provas = collections.defaultdict(list)
         for i, r in linhas_zip(z, "inf_mensal_cri_classe_2026.csv", literal=True):
-            if r["Data_Referencia"] != COMPETENCIA_CRI:
+            if r["Data_Referencia"] != competencia:
                 continue
             k = cnpj(r["CNPJ_Emissora"]), r["Codigo_Identificacao_Certificado"]
             v = numero(r["Versao"])
@@ -138,7 +163,7 @@ def registro_cri(path):
     return por_codigo, por_chave, provas
 
 
-def relatorio_pdf(path):
+def relatorio_pdf(path, amostra):
     bruto = subprocess.run(["pdftotext", "-f", "11", "-l", "12", "-layout", str(path), "-"],
                            capture_output=True, check=True).stdout.decode("utf-8")
     paginas = bruto.split("\f")
@@ -146,7 +171,7 @@ def relatorio_pdf(path):
         raise ValueError("numeração de páginas incompatível com o perfil revisado")
     linhas = []
     for pagina, texto in enumerate(paginas[:-1], 11):
-        if not all(t in texto for t in ["MXRF11", "Setembro de 2026", "Securitizadora", "Emissão/"]):
+        if not all(t in texto for t in ["MXRF11", amostra.titulo_pdf, "Securitizadora", "Emissão/"]):
             raise ValueError("cabeçalho da carteira MXRF não conferido")
         for i, linha in enumerate(texto.splitlines(), 1):
             if not CODIGO_CRI.match(linha.strip()):
@@ -160,9 +185,9 @@ def relatorio_pdf(path):
             linhas.append(Declaracao(pagina, i, codigo,
                           (ALIASES[alias], numero(emissao), numero(serie) if serie else 0),
                           Decimal(valor.replace(".", "").replace(",", "."))))
-    if len(linhas) != 91 or len({x.codigo for x in linhas}) != 91:
+    if len(linhas) != amostra.linhas_pdf or len({x.codigo for x in linhas}) != amostra.linhas_pdf:
         raise ValueError("quantidade/códigos da tabela divergem da amostra")
-    if sum(x.valor_milhoes for x in linhas) != Decimal("3892.95"):
+    if sum(x.valor_milhoes for x in linhas) != amostra.total_linhas_pdf:
         raise ValueError("soma do volume das linhas diverge da conferência")
     return linhas
 
@@ -212,12 +237,22 @@ def associar(posicoes, linhas, por_codigo, por_chave, provas):
     return resultado
 
 
-def auditar(fii, cri, pdf):
+def auditar(fii, cri, pdf, competencia="2026-09"):
+    amostra = AMOSTRAS[competencia]
+    hashes = {"fii": HASH_FII, "cri": HASH_CRI, "pdf": amostra.hash_pdf}
     for k, p in (("fii", fii), ("cri", cri), ("pdf", pdf)):
-        if hashlib.sha256(p.read_bytes()).hexdigest() != HASHES[k]:
+        if hashlib.sha256(p.read_bytes()).hexdigest() != hashes[k]:
             raise ValueError(f"fonte {k} diferente da amostra revisada, revalidar antes de associar")
-    pos, rel = posicoes_fii(fii), relatorio_pdf(pdf)
-    por_codigo, por_chave, provas = registro_cri(cri)
+    pos, rel = posicoes_fii(fii, amostra), relatorio_pdf(pdf, amostra)
+    por_codigo, por_chave, provas = registro_cri(cri, amostra.competencia_cri)
+    alias_por_cnpj = {cnpj_emissora: alias for alias, cnpj_emissora in ALIASES.items()}
+    aliases_corroborados = collections.defaultdict(list)
+    for linha in rel:
+        if (chave_completa(linha.chave) and por_codigo.get(linha.codigo) == {linha.chave}
+                and provas.get((linha.chave, linha.codigo))):
+            aliases_corroborados[alias_por_cnpj[linha.chave[0]]].append(linha.codigo)
+    if {alias_por_cnpj[l.chave[0]] for l in rel} - aliases_corroborados.keys():
+        raise ValueError("alias do relatório sem corroboração no mês da amostra")
     dados = associar(pos, rel, por_codigo, por_chave, provas)
     contagem = collections.Counter(x["estado"] for x in dados)
     valores = collections.Counter()
@@ -229,25 +264,31 @@ def auditar(fii, cri, pdf):
     grupos_rel = collections.defaultdict(list)
     for l in rel:
         grupos_rel[l.chave].append(l.codigo)
-    return {"cnpj_classe": FII_CNPJ, "data_referencia_fii": DATA_FII,
-            "competencia_registro": COMPETENCIA_CRI, "id_relatorio": 1367646,
-            "sha256": HASHES, "lotes": len(pos), "linhas_relatorio": len(rel),
+    return {"cnpj_classe": FII_CNPJ, "data_referencia_fii": amostra.data_fii,
+            "competencia_registro": amostra.competencia_cri,
+            "id_informe": amostra.id_informe, "id_relatorio": amostra.id_relatorio,
+            "sha256": hashes, "lotes": len(pos), "linhas_relatorio": len(rel),
+            "aliases_corroborados": dict(aliases_corroborados),
+            "soma_linhas_relatorio_milhoes": amostra.total_linhas_pdf,
+            "total_impresso_relatorio_milhoes": amostra.total_impresso_pdf,
             "contagem": dict(contagem), "valores_reais": dict(valores),
             "fracao_valor_fii_ligado": associado / total if total else None,
             "linhas_relatorio_sem_serie": [dataclasses.asdict(l) for l in rel if not chave_completa(l.chave)],
             "colisoes_relatorio": [{"chave": list(k), "codigos": v} for k, v in grupos_rel.items()
                                    if chave_completa(k) and len(v) > 1],
             "codigos_relatorio_sem_ligacao": sorted(l.codigo for l in rel if l.codigo not in ligados),
+            "linhas_relatorio_sem_ligacao": [dataclasses.asdict(l) for l in rel if l.codigo not in ligados],
             "posicoes": dados}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--competencia", choices=AMOSTRAS, default="2026-09")
     parser.add_argument("--fii", type=pathlib.Path, required=True)
     parser.add_argument("--cri", type=pathlib.Path, required=True)
     parser.add_argument("--pdf", type=pathlib.Path, required=True)
     args = parser.parse_args()
-    print(json.dumps(auditar(args.fii, args.cri, args.pdf), default=str, ensure_ascii=False, indent=2))
+    print(json.dumps(auditar(args.fii, args.cri, args.pdf, args.competencia), default=str, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

@@ -134,5 +134,37 @@ class ChaveTeste(unittest.TestCase):
         self.assertEqual(len(r["codigos_relatorio_sem_ligacao"]), 45)
 
 
+    @unittest.skipUnless(os.getenv("FUNDO_FIXTURE_MXRF_JUN_DIR") and os.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR"),
+                         "Fontes oficiais de junho opcionais")
+    def test_junho_oficial_e_recusa_pdf_de_outra_competencia(self):
+        mxrf = Path(os.environ["FUNDO_FIXTURE_MXRF_JUN_DIR"])
+        fii = Path(os.environ["FUNDO_FIXTURE_CVM_PAPEL_DIR"]) / "inf_trimestral_fii_2026.zip"
+        cri = mxrf / "inf_mensal_cri_2026.zip"
+        r = auditar(fii, cri, mxrf / "1277999.pdf", "2026-06")
+        self.assertEqual(r["data_referencia_fii"], "2026-06-30")
+        self.assertEqual(r["competencia_registro"], "2026-06-01")
+        self.assertEqual(r["id_relatorio"], 1277999)
+        self.assertEqual(r["lotes"], 82)
+        self.assertEqual(r["linhas_relatorio"], 77)
+        self.assertEqual(r["soma_linhas_relatorio_milhoes"], Decimal("3082.68"))
+        self.assertEqual(r["total_impresso_relatorio_milhoes"], Decimal("3082.65"))
+        self.assertEqual(len(r["aliases_corroborados"]), 8)
+        self.assertEqual(r["contagem"], {
+            "associacao_inequivoca": 47, "sem_linha_relatorio": 10, "chave_fii_incompleta": 10,
+            "colisao_registro": 9, "colisao_relatorio": 3, "divergencia_registro": 2, "sem_chave_registro": 1,
+        })
+        self.assertEqual(r["valores_reais"]["associacao_inequivoca"], Decimal("2052969465.23"))
+        self.assertEqual(sum(r["valores_reais"].values()), Decimal("3082647402.49"))
+        self.assertEqual(len(r["linhas_relatorio_sem_ligacao"]), 30)
+        self.assertEqual(len(r["linhas_relatorio_sem_serie"]), 2)
+        for posicao in r["posicoes"]:
+            if posicao["estado"] == "associacao_inequivoca":
+                self.assertTrue(posicao["provas_registro"])
+            else:
+                self.assertIsNone(posicao["codigo_associado"])
+        with self.assertRaisesRegex(ValueError, "fonte pdf diferente"):
+            auditar(fii, cri, mxrf / "1277999.pdf", "2026-09")
+
+
 if __name__ == "__main__":
     unittest.main()
