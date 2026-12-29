@@ -84,7 +84,13 @@ class ImportarRadarCri implements ApplicationRunner {
                     http, fonte, Duration.ofSeconds(90), InformeCriCvm.LIMITE_ZIP, Duration.ofSeconds(2));
             coleta = Instant.now();
         }
-        var lote = new InformeCriCvm().ler(tipo, zip, p.competencia(), coleta);
+        InformeCriCvm.Lote lote;
+        try {
+            lote = new InformeCriCvm().ler(tipo, zip, p.competencia(), coleta);
+        } catch (java.io.IOException | IllegalArgumentException e) {
+            banco.observarFalha(tipo, p.competencia(), fonte, CsvCvm.sha256(zip), coleta);
+            throw e;
+        }
         boolean nova = banco.gravar(lote);
         log.info(
                 "Radar {} {}: {} emissões, {} classes, lote {}",

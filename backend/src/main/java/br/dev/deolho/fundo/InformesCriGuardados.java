@@ -14,13 +14,22 @@ class InformesCriGuardados {
         this.banco = banco;
     }
 
+    void observarFalha(
+            InformeCriCvm.Tipo tipo,
+            java.time.LocalDate competencia,
+            java.net.URI fonte,
+            String sha,
+            java.time.Instant coleta) {
+        VigenciaSecuritizacao.observarFalha(banco, tipo, competencia, fonte, sha, coleta);
+    }
+
     /** Snapshot integral de uma competência; a troca silenciosa de uma versão do ZIP é barrada. */
     @Transactional
     public boolean gravar(InformeCriCvm.Lote lote) {
         int novas = banco.update(
                 """
-                insert into %s(competencia,fonte_url,arquivo_sha256,coletado_em,emissoes,classes)
-                values (?,?,?,?,?,?) on conflict (competencia) do nothing
+                insert into %s(competencia,fonte_url,arquivo_sha256,coletado_em,emissoes,classes,sha_recorte)
+                values (?,?,?,?,?,?,?) on conflict (competencia) do nothing
                 """
                         .formatted(lote.tipo().tabela("lote")),
                 lote.competencia(),
@@ -28,15 +37,18 @@ class InformesCriGuardados {
                 lote.sha256(),
                 OffsetDateTime.ofInstant(lote.coleta(), ZoneOffset.UTC),
                 lote.emissoes().size(),
-                lote.classes().size());
+                lote.classes().size(),
+                RecorteSecuritizacao.hash(lote));
         if (novas == 0) {
             String sha = banco.queryForObject(
                     "select arquivo_sha256 from " + lote.tipo().tabela("lote") + " where competencia=? for update",
                     String.class,
                     lote.competencia());
-            if (!lote.sha256().equals(sha))
+            if (!lote.sha256().equals(sha)) {
+                VigenciaSecuritizacao.observar(banco, lote);
                 throw new IllegalStateException(
                         "Competência " + lote.tipo() + " já carregada com outro ZIP: revisão explícita necessária");
+            }
             return false;
         }
         banco.batchUpdate(
