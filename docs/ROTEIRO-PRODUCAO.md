@@ -209,3 +209,13 @@ As frentes técnicas independentes podem avançar em paralelo em branches
 isoladas. A integração depende de testes, verificação do SHA e revisão;
 um plano/changelog nunca substitui a evidência. Este arquivo será atualizado
 por item comprovado, sem assinalar implantação ou acesso ainda inexistentes.
+
+## Progresso — primeira entrega
+
+- [x] Ferramenta local de backup e ensaio de recuperação, com manifesto
+  SHA-256, verificação de dados e criação de destino novo sem sobrescrever.
+  [Procedimento e limites](ensaio-backup-recuperacao.md). 3/3 testes (inclui
+  PostgreSQL real), restore V36 com 35 migrações validadas; não certifica
+  cópia externa, autenticação, ACLs, capacidade real nem RPO/RTO.
+- [ ] Homologar recuperação com volume realista, papéis separados e cópia
+  independente aprovada; estabelecer RPO/RTO. O portão de produção segue aberto.
