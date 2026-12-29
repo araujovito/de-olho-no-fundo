@@ -12,7 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -28,6 +30,7 @@ class DividendosFiiPapel {
     private final Map<YearMonth, Declaracao> mxrf;
     private final Map<String, EdicaoKinea> kinea;
     private final Map<String, PerfilGestor> multigestor;
+    private final JdbcTemplate banco;
 
     record FonteRelatorio(
             long documentoId,
@@ -149,6 +152,12 @@ class DividendosFiiPapel {
     }
 
     DividendosFiiPapel(ObjectMapper json) throws IOException {
+        this(json, null); // perfil editorial fixado; uso unitário sem observações de banco
+    }
+
+    @Autowired
+    DividendosFiiPapel(ObjectMapper json, JdbcTemplate banco) throws IOException {
+        this.banco = banco;
         try (var entrada = new ClassPathResource("dividendos/mxrf11-2026-jun-set.json").getInputStream()) {
             List<Declaracao> registros = json.readValue(entrada, new TypeReference<>() {});
             mxrf = registros.stream().collect(Collectors.toUnmodifiableMap(Declaracao::competencia, d -> d));
@@ -184,7 +193,7 @@ class DividendosFiiPapel {
             var mes = de.plusMonths(i);
             var declaracao = declaracoes.get(mes);
             var declaracaoKinea = declaracoesKinea.get(mes);
-            if (declaracao != null) meses.add(avaliar(declaracao));
+            if (declaracao != null) meses.add(avaliar(declaracao, cotasContestadas(declaracao)));
             else if (declaracaoKinea != null) meses.add(avaliarKinea(declaracaoKinea, edicao.fonte()));
             else if (demonstrativos.containsKey(mes))
                 meses.add(avaliarGestor(demonstrativos.get(mes), perfilGestor.baseResultado()));
@@ -198,9 +207,35 @@ class DividendosFiiPapel {
         return new Serie(ticker, de, ate, base, List.copyOf(meses), List.copyOf(ausentes));
     }
 
-    private static Mes avaliar(Declaracao d) {
+    private boolean cotasContestadas(Declaracao d) {
+        if (banco == null) return false;
+        var cnpj = InformesFiiPapel.CLASSES.get("MXRF11");
+        var mes = d.competencia().atDay(1);
+        int versaoFixada = d.fonteCotasCvm().versao();
+        // Consulta a versão da prova editorial, não a versão máxima do banco: permite detectar sucessora
+        // observada, mas não aplicada, mesmo quando ainda não existe linha no banco.
+        if (VigenciaInformeFii.evidenciaMensalDivergente(banco, cnpj, mes, versaoFixada)) return true;
+        return Boolean.TRUE.equals(banco.queryForObject(
+                """
+                select exists (
+                    select 1 from informe_mensal_fii
+                    where cnpj_classe=? and competencia=?
+                      and (versao>? or (versao=? and cotas_emitidas<>?))
+                )
+                """,
+                Boolean.class,
+                cnpj,
+                mes,
+                versaoFixada,
+                versaoFixada,
+                d.cotasEncerramento()));
+        // Não comparamos SHA de ZIP anual: uma alteração de outro mês não revoga as cotas deste mês.
+        // Ausência de linha no banco não invalida a prova editorial histórica do PDF + CSV já revisados.
+    }
+
+    private static Mes avaliar(Declaracao d, boolean fonteContestada) {
         var lacunas = new ArrayList<>(LACUNAS);
-        var resultadoPorCota = d.cotasEncerramento().signum() > 0
+        var resultadoPorCota = !fonteContestada && d.cotasEncerramento().signum() > 0
                 ? d.resultadoFinanceiroReais().divide(d.cotasEncerramento(), 8, RoundingMode.HALF_UP)
                 : null;
         // Os totais da tabela estão em reais inteiros e podem diferir em até R$ 1 do evento multiplicado pelas cotas.
@@ -214,11 +249,14 @@ class DividendosFiiPapel {
                         <= 0;
         BigDecimal cobertura = null;
         BigDecimal diferenca = null;
+        if (fonteContestada) {
+            lacunas.add("FONTE_COTAS_CVM_CONTESTADA");
+        }
         if (!basesCompativeis) {
             lacunas.add("BASE_DISTRIBUICAO_DIVERGENTE");
         } else if (d.distribuicaoTabelaReais().signum() <= 0) {
             lacunas.add("SEM_DISTRIBUICAO_POSITIVA");
-        } else {
+        } else if (!fonteContestada) {
             cobertura = d.resultadoFinanceiroReais().divide(d.distribuicaoTabelaReais(), 8, RoundingMode.HALF_UP);
             diferenca = d.resultadoFinanceiroReais().subtract(d.distribuicaoTabelaReais());
         }

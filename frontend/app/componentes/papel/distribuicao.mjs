@@ -28,6 +28,7 @@ export const LACUNAS_DA_DISTRIBUICAO = Object.freeze({
   BASE_DISTRIBUICAO_DIVERGENTE: 'o total distribuído da tabela não bate com o pagamento descrito',
   SEM_DISTRIBUICAO_POSITIVA: 'sem distribuição positiva no mês',
   SEM_EVENTO_DE_PAGAMENTO_VERIFICADO: 'sem evento de pagamento verificado independentemente do gestor',
+  FONTE_COTAS_CVM_CONTESTADA: 'fonte de cotas da CVM contestada ou superada; cálculos derivados suspensos',
   SEM_RESULTADO_GERENCIAL_COMPARAVEL: 'sem resultado gerado separado e comparável à distribuição',
   DISTRIBUICAO_COM_GRUPO_DE_COTISTAS_ESPECIFICO: 'a distribuição publicada vale só para um grupo de cotistas',
 });
@@ -76,7 +77,9 @@ function conferirMes(m, perfil, de, ate) {
     if (!d || d.competencia !== m.competencia || !origem || numero(d.resultadoFinanceiroReais) === null || numero(d.distribuicaoTabelaReais) === null) return null;
     return { ...comum, resultado: d.resultadoFinanceiroReais, distribuicao: d.distribuicaoTabelaReais,
       pagamentoPorCota: numero(d.pagamentoReportadoPorCota), dataPagamento: dataValida(d.dataPagamentoReportado) ? d.dataPagamentoReportado : null,
-      cobertura: numero(m.coberturaFinanceira), diferenca: numero(m.diferencaFinanceiraReais), reserva: null, restrita: false, fonte: origem };
+      cobertura: comum.lacunas.some(l => l.codigo === 'FONTE_COTAS_CVM_CONTESTADA') ? null : numero(m.coberturaFinanceira),
+      diferenca: comum.lacunas.some(l => l.codigo === 'FONTE_COTAS_CVM_CONTESTADA') ? null : numero(m.diferencaFinanceiraReais),
+      reserva: null, restrita: false, fonte: origem };
   }
   const k = m.porCotaKinea, p = k?.publicado;
   const origem = fonte(k?.fonte, k?.fonte?.pagina);

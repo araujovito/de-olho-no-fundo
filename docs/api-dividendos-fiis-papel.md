@@ -234,3 +234,14 @@ FUNDO_FIXTURE_DIVIDENDOS_MULTIGESTOR_DIRS=/pasta/com/pdfs/patria:/pasta/outros/p
 
 Os arquivos brutos não entram no Git. O contrato OpenAPI v1 é aditivo; o
 novo objeto só é preenchido nesses perfis.
+
+Para MXRF11, a cobertura gerencial exige corroboração de cotas da versão
+da CVM fixada no recorte. Se houver manifesto que observe conflito na versão
+fixada ou uma versão superior, ou se a carga já tiver versão superior ou
+quantidade diferente na versão fixada, a lacuna
+`FONTE_COTAS_CVM_CONTESTADA` suspende cobertura, diferença e resultado
+normalizado por cota. Os valores do relatório histórico e a prova original
+continuam identificados: não os reclassificamos como vigentes. Outra
+competência e alteração do hash anual sem observação de conflito não revogam
+a prova. A reimportação da mesma versão não apaga a observação. A ausência
+de carga no banco, isoladamente, não invalida a prova editorial já conferida.

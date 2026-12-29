@@ -273,6 +273,7 @@ components:
         - SEM_EVENTO_DE_PAGAMENTO_VERIFICADO
         - DISTRIBUICAO_COM_GRUPO_DE_COTISTAS_ESPECIFICO
         - SEM_RESULTADO_GERENCIAL_COMPARAVEL
+        - FONTE_COTAS_CVM_CONTESTADA
     FonteTabelaKinea:
       type: object
       required: [documentoId, versao, dataEntrega, sha256, pagina, url]

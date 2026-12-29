@@ -52,9 +52,72 @@ class DividendosMultigestorPgTest {
             var mapper =
                     new ObjectMapper().findAndRegisterModules().disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
             var mvc = MockMvcBuilders.standaloneSetup(
-                            new DividendosFiiPapelController(new DividendosFiiPapel(mapper), trimestrais))
+                            new DividendosFiiPapelController(new DividendosFiiPapel(mapper, banco), trimestrais))
                     .setMessageConverters(new MappingJackson2HttpMessageConverter(mapper))
                     .build();
+            var mensal = "/api/v1/fundos/papel/MXRF11/dividendos";
+            var mxrf = classes.get("MXRF11");
+            // Sem lote aplicado, a prova editorial permanece histórica e os cálculos ainda estão disponíveis.
+            mvc.perform(get(mensal).param("de", "2026-06").param("ate", "2026-06"))
+                    .andExpect(jsonPath("$.meses[0].coberturaFinanceira").isNumber());
+            // Uma tentativa observada pode contradizer a prova antes mesmo de a carga ser aplicada.
+            banco.update(
+                    """
+                    insert into manifesto_coleta_fii(ticker,cnpj_classe,ano,iniciado_em,resultado,detalhe)
+                    values ('MXRF11',?,2026,now(),'FALHA_GRAVACAO',?::jsonb)
+                    """,
+                    mxrf,
+                    "{\"conflitosMensais\":[{\"competencia\":\"2026-06-01\",\"versao\":2}]}");
+            mvc.perform(get(mensal).param("de", "2026-06").param("ate", "2026-06"))
+                    .andExpect(jsonPath("$.meses[0].coberturaFinanceira").isEmpty())
+                    .andExpect(jsonPath("$.meses[0].diferencaFinanceiraReais").isEmpty())
+                    .andExpect(jsonPath("$.meses[0].resultadoFinanceiroPorCotaEncerramento")
+                            .isEmpty())
+                    .andExpect(jsonPath("$.meses[0].declaradoNoRelatorio.resultadoFinanceiroReais")
+                            .value(50484717))
+                    .andExpect(jsonPath("$.meses[0].declaradoNoRelatorio.fonteCotasCvm.versao")
+                            .value(2))
+                    .andExpect(jsonPath("$.meses[0].lacunas")
+                            .value(org.hamcrest.Matchers.hasItem("FONTE_COTAS_CVM_CONTESTADA")));
+            var zipMensal = Files.readAllBytes(Path.of(pasta, "inf_mensal_fii_2026.zip"));
+            var loteMensal = parser.lerMensalFundo(zipMensal, 2026, coleta, mxrf);
+            informes.gravarMensal("MXRF11", loteMensal);
+            // Replay da mesma versão não apaga a observação; outras competências continuam independentes.
+            informes.gravarMensal("MXRF11", loteMensal);
+            mvc.perform(get(mensal).param("de", "2026-06").param("ate", "2026-06"))
+                    .andExpect(jsonPath("$.meses[0].coberturaFinanceira").isEmpty());
+            mvc.perform(get(mensal).param("de", "2026-08").param("ate", "2026-09"))
+                    .andExpect(jsonPath("$.meses[0].coberturaFinanceira").isNumber())
+                    .andExpect(jsonPath("$.meses[1].coberturaFinanceira").isNumber());
+            // Uma sucessora aplicada, ainda sem revisão editorial, não torna o relatório antigo atual novamente.
+            banco.update(
+                    """
+                    insert into informe_mensal_fii(cnpj_classe,competencia,versao,data_entrega,nome_informado,isin_informado,
+                       patrimonio_liquido,valor_patrimonial_cota,numero_cotistas,cotas_emitidas,valor_ativo,data_informacao_cotistas,
+                       fonte_url,arquivos_csv,arquivo_sha256,coletado_em)
+                    select cnpj_classe,competencia,versao+1,data_entrega,nome_informado,isin_informado,
+                       patrimonio_liquido,valor_patrimonial_cota,numero_cotistas,cotas_emitidas,valor_ativo,data_informacao_cotistas,
+                       fonte_url,arquivos_csv,arquivo_sha256,coletado_em
+                    from informe_mensal_fii where cnpj_classe=? and competencia=date '2026-09-01' and versao=1
+                    """,
+                    mxrf);
+            mvc.perform(get(mensal).param("de", "2026-08").param("ate", "2026-09"))
+                    .andExpect(jsonPath("$.meses[0].coberturaFinanceira").isNumber())
+                    .andExpect(jsonPath("$.meses[1].coberturaFinanceira").isEmpty())
+                    .andExpect(jsonPath("$.meses[1].declaradoNoRelatorio.distribuicaoTabelaReais")
+                            .value(56720627));
+            // Manifesto já viu uma versão superior de agosto que ainda não foi aplicada.
+            banco.update(
+                    """
+                    insert into manifesto_coleta_fii(ticker,cnpj_classe,ano,iniciado_em,resultado,detalhe)
+                    values ('MXRF11',?,2026,now(),'PAR_INCOMPLETO',?::jsonb)
+                    """,
+                    mxrf,
+                    "{\"coberturaMensal\":{\"informes\":[{\"competencia\":\"2026-08-01\",\"versao\":2}]}}");
+            mvc.perform(get(mensal).param("de", "2026-08").param("ate", "2026-08"))
+                    .andExpect(jsonPath("$.meses[0].coberturaFinanceira").isEmpty())
+                    .andExpect(jsonPath("$.meses[0].lacunas")
+                            .value(org.hamcrest.Matchers.hasItem("FONTE_COTAS_CVM_CONTESTADA")));
             // O campo distribuído pode cobrir outro período; a API trimestral não calcula razão.
             var base = "/api/v1/fundos/papel/MXRF11/dividendos/trimestral";
             mvc.perform(get(base).param("de", "2026-06").param("ate", "2026-09"))

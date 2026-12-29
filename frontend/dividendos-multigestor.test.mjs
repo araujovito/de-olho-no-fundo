@@ -72,3 +72,18 @@ test('resultado trimestral contestado não expõe o valor antigo', () => {
   assert.equal(t.lacunas[0].situacao, 'FONTE_TRIMESTRAL_CONTESTADA');
   assert.equal(t.lacunas[0].valores, undefined);
 });
+
+test('MXRF: fonte de cotas contestada mantém rubricas históricas, mas cobertura fica nula', () => {
+  const ticker = 'MXRF11', competencia = '2026-06';
+  const dados = { ticker, baseResultado: 'RESULTADO_FINANCEIRO_GERENCIAL_REPORTADO', de: competencia, ate: competencia,
+    competenciasSemDados: [], meses: [{
+      competencia, declaradoNoRelatorio: { competencia, resultadoFinanceiroReais: 50484717,
+        distribuicaoTabelaReais: 46026953, fonteRelatorio: { url: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1277999', paginaResultado: 4 } },
+      coberturaFinanceira: 1.1, diferencaFinanceiraReais: 4457764, lacunas: ['FONTE_COTAS_CVM_CONTESTADA'],
+    }] };
+  const m = validarDistribuicao(dados, ticker, 'api').meses[0];
+  assert.equal(m.resultado, 50484717);
+  assert.equal(m.cobertura, null);
+  assert.equal(m.diferenca, null);
+  assert.match(render(ticker, dados), /cálculos derivados suspensos/);
+});
