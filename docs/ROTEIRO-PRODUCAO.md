@@ -219,3 +219,10 @@ por item comprovado, sem assinalar implantação ou acesso ainda inexistentes.
   cópia externa, autenticação, ACLs, capacidade real nem RPO/RTO.
 - [ ] Homologar recuperação com volume realista, papéis separados e cópia
   independente aprovada; estabelecer RPO/RTO. O portão de produção segue aberto.
+- [x] Perfil público opt-in com guardas de privilégio do PostgreSQL e
+  separação de runners/migração; falha fechada se configuração for
+  incompatível. [Perfil e teste local](perfil-publico-leitura.md). Validação
+  HTTP via credencial de leitura e rejeição de configurações inseguras.
+- [ ] Homologar papel dedicado, credenciais separadas, permissões mínimas
+  específicas e processo de migração; nenhuma credencial de produção foi
+  criada ou trocada.
