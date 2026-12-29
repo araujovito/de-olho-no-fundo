@@ -4,7 +4,7 @@ import { CabecalhoBoletim, Caderno } from '../fundos-papel/pecas';
 import { consultar } from '../api.mjs';
 import { metadados } from '../metadados.mjs';
 import { paginaFundoPapel } from '../fundos-papel.mjs';
-import { ROTULOS_ESTADO, ROTA_QUALIDADE_FONTES, qualidadeDasFontes } from '../qualidade-fontes.mjs';
+import { ROTULOS_ESTADO, ROTULOS_EVIDENCIA_LOCAL, ROTULOS_VIGENCIA_LOCAL, ROTA_QUALIDADE_FONTES, qualidadeDasFontes } from '../qualidade-fontes.mjs';
 import './fontes.css';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,7 @@ const coleta = new Intl.DateTimeFormat('pt-BR', {
   hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
 });
 
-function Recorte({ titulo, indicador }) {
+function Recorte({ titulo, indicador, evidencia }) {
   const i = indicador;
   return <div className="recorte-fonte">
     <h4>{titulo}</h4>
@@ -30,10 +30,79 @@ function Recorte({ titulo, indicador }) {
         ? <time dateTime={i.coletadoEm}>{coleta.format(new Date(i.coletadoEm))}</time> : 'Não confirmada'}</dd></div>
       <div><dt>Competência-alvo</dt><dd>{mes(i.competenciaAlvo)}</dd></div>
     </dl>
+    {evidencia && <EvidenciaRadar e={evidencia} />}
   </div>;
 }
 
+const numero = new Intl.NumberFormat('pt-BR');
+function Contagens({ itens }) {
+  return <dl className="contagens-inventario">{itens.map(([rotulo, valor]) =>
+    <div key={rotulo}><dt>{rotulo}</dt><dd>{numero.format(valor)}</dd></div>)}</dl>;
+}
+function Ultimo({ titulo, data }) {
+  return <p className="legenda">{titulo}: {data ? <time dateTime={data}>{coleta.format(new Date(data))}</time> : 'Não confirmado'}</p>;
+}
+function EstadoLocal({ e }) {
+  return <p className="estado-fonte"><strong>{ROTULOS_EVIDENCIA_LOCAL[e.estado]}</strong></p>;
+}
+function EvidenciaRadar({ e }) {
+  return <div className="inventario-radar">
+    <p className="legenda">Inventário do lote local</p>
+    <EstadoLocal e={e} />
+    <p>{ROTULOS_VIGENCIA_LOCAL[e.vigenciaFonte]}</p>
+    {e.competencia === null ? <p>Não há lote local registrado para contar.</p> : <>
+      <Contagens itens={[
+        ['Emissões declaradas no lote local', e.emissoesDeclaradasNoLote],
+        ['Emissões armazenadas', e.emissoesPersistidas],
+        ['Emissões sem registro de ativos e passivos', e.emissoesSemRegistroAtivoPassivo],
+        ['Emissões sem registro de créditos', e.emissoesSemRegistroCreditos],
+        ['Classes declaradas no lote local', e.classesDeclaradasNoLote],
+        ['Classes armazenadas', e.classesPersistidas],
+        ['Classes sem código de identificação CETIP', e.classesSemCodigoCetip],
+      ]} />
+      <p className="legenda">Registro de impressão digital do conteúdo (hash): {e.hashSemanticoRegistrado ? 'Presente' : 'Ausente'}.</p>
+    </>}
+  </div>;
+}
+function Inventario({ e }) {
+  return <Caderno id="inventario-local" titulo="Inventário local de documentos">
+    <p>São contagens dos registros da plataforma, não do universo de publicações externas. Não identificam ativos ou devedores.</p>
+    <p>Falhas ocorridas antes de um registro não são medidas. As categorias podem se sobrepor: não some as contagens.</p>
+    <p>Zero registros não significa que nenhum evento ocorreu. Zero lacunas registradas não prova uma leitura completa.</p>
+    <div className="grade-inventario">
+      <section aria-labelledby="titulo-eventos-locais"><h3 id="titulo-eventos-locais">Eventos registrados</h3>
+        <EstadoLocal e={e.eventos} />
+        <Contagens itens={[
+          ['Todos os registros de eventos, inclusive cancelados', e.eventos.eventosRegistrados],
+          ['Eventos sem versão registrada', e.eventos.eventosSemVersao],
+          ['Eventos com última versão cancelada', e.eventos.eventosUltimaVersaoCancelada],
+          ['Eventos sem o mesmo arquivo mensal usado para identificar o registro', e.eventos.eventosSemMesmoArquivoDeIdentidade],
+          ['Eventos com fonte mensal bloqueada', e.eventos.eventosComFonteMensalBloqueada],
+          ['Eventos com PDF divergente da última versão', e.eventos.eventosComPdfFonteDivergente],
+          ['Versões de arquivos de origem', e.eventos.arquivosFonteVersionados],
+          ['Documentos com mais de uma impressão digital (hash)', e.eventos.documentosFonteComMultiplosHashes],
+        ]} />
+        <Ultimo titulo="Último registro de versão" data={e.eventos.ultimoRegistroEm} />
+      </section>
+      <section aria-labelledby="titulo-pdfs-locais"><h3 id="titulo-pdfs-locais">PDFs no cache de alertas</h3>
+        <EstadoLocal e={e.pdfsAlertas} />
+        <p>Somente documentos com último estado local ativo, não uma confirmação externa atual. Não inclui os PDFs de outros módulos.</p>
+        <Contagens itens={[
+          ['Registros de PDF com último estado ativo', e.pdfsAlertas.pdfsAtivosGuardados],
+          ['PDFs ilegíveis (texto não registrado)', e.pdfsAlertas.pdfsAtivosIlegiveis],
+          ['PDFs com texto extraído vazio', e.pdfsAlertas.pdfsAtivosSemTextoExtraido],
+          ['PDFs sem nenhuma verificação registrada', e.pdfsAlertas.pdfsAtivosSemNenhumaVerificacao],
+        ]} />
+        <Ultimo titulo="Último download registrado" data={e.pdfsAlertas.ultimoDownloadEm} />
+      </section>
+    </div>
+    <p>O inventário não mede cobertura externa, pagamento de títulos, perdas ou risco de crédito. Nenhum estado certifica a qualidade dos dados.</p>
+  </Caderno>;
+}
+
 function Indicadores({ dados: d }) {
+  const evidencia = d.evidenciasLocais;
+  const e = evidencia.modo === 'api' ? evidencia.dados : null;
   return <>
     <Caderno id="situacao-fontes" titulo="Situação da amostra">
       <p className="estado-amostra"><strong>{d.rotuloSituacao}</strong></p>
@@ -56,10 +125,13 @@ function Indicadores({ dados: d }) {
     </Caderno>
     <Caderno id="fontes-credito" titulo="CRI e CRA">
       <p>Recorte do último lote mensal importado, separado por tipo de certificado. Não verifica todas as emissões ou todos os títulos.</p>
+      {e && <p>As contagens são do lote importado, não do total publicado pela CVM. As lacunas podem se sobrepor e não indicam atraso de pagamento.</p>}
       <ul className="grade-fontes fundos-fontes"><li><h3>CRI</h3>
-        <Recorte titulo="Informe mensal de CRI" indicador={d.cri} /></li>
-        <li><h3>CRA</h3><Recorte titulo="Informe mensal de CRA" indicador={d.cra} /></li></ul>
+        <Recorte titulo="Informe mensal de CRI" indicador={d.cri} evidencia={e?.cri} /></li>
+        <li><h3>CRA</h3><Recorte titulo="Informe mensal de CRA" indicador={d.cra} evidencia={e?.cra} /></li></ul>
     </Caderno>
+    {e ? <Inventario e={e} /> : <Aviso titulo="Inventário local não confirmado.">
+      {evidencia.modo === 'ausente' ? 'A API não informou o inventário adicional.' : 'A resposta adicional tem campos incompatíveis.'} Nenhuma contagem foi estimada.</Aviso>}
   </>;
 }
 

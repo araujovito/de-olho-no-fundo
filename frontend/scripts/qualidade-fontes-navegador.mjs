@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import puppeteer from 'puppeteer-core';
 import { ROTA_QUALIDADE_FONTES } from '../app/qualidade-fontes.mjs';
 import { amostraQualidadeFontes } from './amostras-qualidade-fontes.mjs';
+import { amostraEvidenciasLocais } from './amostras-evidencias-locais.mjs';
 import { amostraFiisPapel } from './amostras-fiis-papel.mjs';
 
 const require = createRequire(import.meta.url);
@@ -23,7 +24,12 @@ const api = createServer((req, res) => {
       res.writeHead(503);
       return res.end(JSON.stringify({ estado: 'INDISPONIVEL', erro: 'ficticio-interno' }));
     }
-    const d = amostraQualidadeFontes(estado);
+    const d = estado.startsWith('inventario-')
+      ? amostraEvidenciasLocais(estado.slice('inventario-'.length)) : amostraQualidadeFontes(estado);
+    if (estado === 'inventario-invalido') {
+      d.evidenciasLocais.eventos.eventosRegistrados = '12';
+      d.evidenciasLocais.eventos.interno = 'ficticio-interno';
+    }
     if (estado === 'invalida') d.fundos[0].mensal.estado = 'DESCONHECIDO';
     return res.end(JSON.stringify(d));
   }
@@ -90,6 +96,37 @@ try {
     await ir('/atualizacao-fontes');
     assert.ok((await txt()).includes('Recortes na meta de competência'));
     assert.ok((await txt()).includes('não verificada'));
+    assert.ok((await txt()).includes('A API não informou o inventário adicional.'));
+    assert.equal(await p.$('.contagens-inventario'), null);
+    estado = 'inventario-mista';
+    await ir('/atualizacao-fontes');
+    const inventario = await txt();
+    for (const rotulo of ['Inventário do lote local', 'Registros locais inconsistentes', 'Leitura do arquivo pendente',
+      'Eventos registrados', 'PDFs no cache de alertas', 'Falhas ocorridas antes de um registro não são medidas',
+      'não do universo de publicações externas', 'Não identificam ativos ou devedores',
+      'Zero registros não significa que nenhum evento ocorreu', 'Cobertura de eventos de crédito: não medida',
+      'Cobertura de dividendos gerenciais: não medida']) assert.ok(inventario.includes(rotulo), rotulo);
+    assert.deepEqual(await p.$$eval('#fontes-credito .inventario-radar dd', els => els.map(e => e.innerText)),
+      ['150','148','5','7','225','225','8','150','150','5','7','225','225','8']);
+    assert.deepEqual(await p.$$eval('#inventario-local .contagens-inventario dd', els => els.map(e => e.innerText)),
+      ['12','1','2','3','2','1','18','1','24','2','3','5']);
+    await p.addScriptTag({ content: axe });
+    const violacoesInventario = await p.evaluate(async () => (await window.axe.run(document, { runOnly: {
+      type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } })).violations
+      .map(v => ({ id: v.id, impacto: v.impact, alvos: v.nodes.map(n => n.target) })));
+    console.log(JSON.stringify({ width, estado: 'inventario-mista', violacoes: violacoesInventario }));
+    assert.deepEqual(violacoesInventario.filter(v => ['serious','critical'].includes(v.impacto)), []);
+    estado = 'inventario-vazia';
+    await ir('/atualizacao-fontes');
+    assert.ok((await txt()).includes('Sem registro local'));
+    assert.equal(await p.$('#fontes-credito .contagens-inventario'), null);
+    assert.ok((await p.$$eval('#inventario-local .contagens-inventario dd', els => els.map(e => e.innerText))).every(n => n === '0'));
+    estado = 'inventario-invalido';
+    await ir('/atualizacao-fontes');
+    assert.ok((await txt()).includes('A resposta adicional tem campos incompatíveis.'));
+    assert.ok(!(await txt()).includes('ficticio-interno'));
+    assert.equal(await p.$('.contagens-inventario'), null);
+    assert.ok(await p.$('.recorte-fonte'));
     for (const falha of ['falha', 'invalida']) {
       estado = falha;
       await ir('/atualizacao-fontes');
@@ -100,7 +137,7 @@ try {
     }
     await p.close();
   }
-  console.log('Página real: desktop e celular; contratos válido, vazio, na meta, falha e inválido; uma consulta por visita.');
+  console.log('Página real: desktop e celular; contratos legados e inventário válido/vazio/inválido, falha e uma consulta por visita.');
 } finally {
   await navegador?.close();
   next.kill();

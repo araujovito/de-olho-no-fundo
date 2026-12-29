@@ -213,4 +213,5 @@ test('amostra HTTP de qualidade renderiza recortes de fontes na página pública
   assert.equal(r.modo, 'api');
   assert.equal(r.dados.situacao, 'ATENCAO');
   assert.equal(r.dados.fundos.length, 9);
+  assert.equal(r.dados.evidenciasLocais.modo, 'api');
 });

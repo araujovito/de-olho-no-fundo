@@ -11,6 +11,13 @@
 .qualidade-fontes .recorte-fonte dt { font-size: .9rem; }
 .qualidade-fontes .recorte-fonte dd { margin: 0 0 .65rem; overflow-wrap: anywhere; }
 .qualidade-fontes .estado-amostra { font-size: 1.25rem; margin: 1rem 0 .5rem; }
+.qualidade-fontes .inventario-radar { border-top: 1px solid currentColor; padding-top: .7rem; margin-top: 1rem; }
+.qualidade-fontes .grade-inventario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.qualidade-fontes .grade-inventario section { min-width: 0; }
+.qualidade-fontes .contagens-inventario { margin: .8rem 0; }
+.qualidade-fontes .contagens-inventario > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; margin-bottom: .5rem; align-items: baseline; }
+.qualidade-fontes .contagens-inventario dt { overflow-wrap: anywhere; }
+.qualidade-fontes .contagens-inventario dd { font-variant-numeric: tabular-nums; font-weight: 600; text-align: end; }
 @media (max-width: 760px) {
-  .qualidade-fontes .grade-fontes, .qualidade-fontes #fontes-credito .grade-fontes { grid-template-columns: 1fr; }
+  .qualidade-fontes .grade-fontes, .qualidade-fontes .grade-inventario, .qualidade-fontes #fontes-credito .grade-fontes { grid-template-columns: 1fr; }
 }

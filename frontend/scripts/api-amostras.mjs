@@ -21,7 +21,7 @@ import { amostraPecasPapel } from './amostras-fiis-papel-pecas.mjs';
 import { amostraPapelComparar } from './amostras-papel-comparar.mjs';
 import { amostraPecas2 } from './amostras-papel-pecas2.mjs';
 import { amostraHistoricoPapel } from './amostras-papel-historico.mjs';
-import { amostraQualidadeFontes } from './amostras-qualidade-fontes.mjs';
+import { amostraEvidenciasLocais } from './amostras-evidencias-locais.mjs';
 import { ROTA_QUALIDADE_FONTES } from '../app/qualidade-fontes.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
@@ -29,7 +29,7 @@ const arquivo = nome => join(aqui, 'amostras', nome + '.json');
 
 /** Nome da amostra (ou o objeto pronto) que responde a cada caminho da API; null é 404. Exportada para o teste. */
 export function responder(caminho, consulta = '') {
-  if (caminho === ROTA_QUALIDADE_FONTES) return amostraQualidadeFontes();
+  if (caminho === ROTA_QUALIDADE_FONTES) return amostraEvidenciasLocais();
   // carteira trimestral por data dos FIIs de papel: a resposta depende da consulta (?dataReferencia=...)
   const historico = amostraHistoricoPapel(caminho + consulta);
   if (historico !== undefined) return historico;
