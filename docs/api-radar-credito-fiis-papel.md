@@ -81,3 +81,19 @@ vínculo. A posição usada para provar o cruzamento positivo com esse CRA é
 sintética. No recorte trimestral oficial FII conferido não apareceu código CRA
 direto no campo emissor, então o teste não comprova exposição real de um FII
 àquele certificado. O estado do fundo permanece `NAO_VERIFICADO`.
+
+### MXRF11 com vínculo da conciliação revisada
+
+Quando a conciliação MXRF11 da referência trimestral tem revisão vigente,
+o radar pode usar os códigos comprovados pelas três fontes mesmo quando o
+CSV trimestral não imprime o código individual. O fallback exige o hash do ZIP
+trimestral, a versão e o número exato do registro. O cadastro mensal do radar
+precisa confirmar de novo a chave e a linha de classe usada na prova. Um código
+direto existente no CSV tem precedência.
+
+O campo opcional `conciliacaoRevisada` da posição ligada informa
+`codigo`, `snapshotSha256`, `relatorioUrl`, `pagina`, `linha` e
+`registrosClasseCri`. Sem revisão, depois de revogação ou com fonte divergente,
+o radar mantém as lacunas originais. O valor exibido continua sendo o da
+posição trimestral do fundo. A associação também habilita o cruzamento
+documental na consulta de eventos por fundo.

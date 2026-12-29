@@ -20,9 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class RadarCreditoFiiPapel {
     private final JdbcTemplate banco;
+    private final ConciliacaoMxrf11 conciliacaoMxrf;
 
-    RadarCreditoFiiPapel(JdbcTemplate banco) {
+    RadarCreditoFiiPapel(JdbcTemplate banco, ConciliacaoMxrf11 conciliacaoMxrf) {
         this.banco = banco;
+        this.conciliacaoMxrf = conciliacaoMxrf;
     }
 
     enum Vinculo {
@@ -108,7 +110,8 @@ class RadarCreditoFiiPapel {
             BigDecimal valorFii,
             Vinculo vinculo,
             Tipo tipoInforme,
-            Evidencia evidencia) {}
+            Evidencia evidencia,
+            ConciliacaoMxrf11.CodigoRevisado conciliacaoRevisada) {}
 
     record Cobertura(
             int posicoesCriCra,
@@ -201,7 +204,7 @@ class RadarCreditoFiiPapel {
     }
 
     static final String AVISO = "A posição do fundo é trimestral; a declaração da securitizadora é do mesmo mês. "
-            + "Vínculo documental exige código direto e chave confirmada. Classe e lastro têm escopos distintos. "
+            + "Vínculo documental exige código direto ou conciliação revisada e chave confirmada. Classe e lastro têm escopos distintos. "
             + "Valores do lastro não são exposição, atraso, pagamento ou perda do fundo. Sem sinal não significa ausência de risco.";
 
     record Ativo(
@@ -288,12 +291,18 @@ class RadarCreditoFiiPapel {
                 cnpj,
                 fii.dataReferencia(),
                 fii.versao());
-        var registrosCri = registros(Tipo.CRI, mes, cri, ativos);
-        var registrosCra = registros(Tipo.CRA, mes, cra, ativos);
+        Map<Integer, ConciliacaoMxrf11.CodigoRevisado> revisados = "MXRF11".equals(t)
+                ? conciliacaoMxrf.codigosParaRadar(fii.dataReferencia(), fii.versao(), fii.arquivoSha256())
+                : Map.of();
+        var registrosCri = registros(Tipo.CRI, mes, cri, ativos, revisados);
+        var registrosCra = registros(Tipo.CRA, mes, cra, ativos, Map.of());
         var posicoes = ativos.stream()
-                .map(a -> tipoCodigo(codigoDireto(a)) == Tipo.CRA
-                        ? associar(a, Tipo.CRA, cra != null, registrosCra)
-                        : associar(a, Tipo.CRI, cri != null, registrosCri))
+                .map(a -> {
+                    var revisado = revisado(a, revisados);
+                    return tipoCodigo(codigoDireto(a)) == Tipo.CRA
+                            ? associar(a, Tipo.CRA, cra != null, registrosCra)
+                            : associar(a, Tipo.CRI, cri != null, registrosCri, revisado);
+                })
                 .toList();
         if (cra == null
                 && ativos.stream()
@@ -345,10 +354,18 @@ class RadarCreditoFiiPapel {
                 .orElse(null);
     }
 
-    private Map<String, List<Registro>> registros(Tipo tipo, LocalDate mes, FonteMensal fonte, List<Ativo> ativos) {
+    private Map<String, List<Registro>> registros(
+            Tipo tipo,
+            LocalDate mes,
+            FonteMensal fonte,
+            List<Ativo> ativos,
+            Map<Integer, ConciliacaoMxrf11.CodigoRevisado> revisados) {
         if (fonte == null) return Map.of();
         var codigos = ativos.stream()
-                .map(RadarCreditoFiiPapel::codigoDireto)
+                .map(a -> {
+                    var revisado = revisado(a, revisados);
+                    return revisado == null ? codigoDireto(a) : revisado.codigo();
+                })
                 .filter(codigo -> tipoCodigo(codigo) == tipo)
                 .distinct()
                 .toArray(String[]::new);
@@ -383,8 +400,22 @@ class RadarCreditoFiiPapel {
                 : null;
     }
 
+    private static ConciliacaoMxrf11.CodigoRevisado revisado(
+            Ativo a, Map<Integer, ConciliacaoMxrf11.CodigoRevisado> revisados) {
+        return a.codigo() == null && a.registro() != null ? revisados.get(a.registro()) : null;
+    }
+
     static Posicao associar(Ativo a, Tipo tipo, boolean lote, Map<String, List<Registro>> registros) {
-        var codigo = codigoDireto(a);
+        return associar(a, tipo, lote, registros, null);
+    }
+
+    private static Posicao associar(
+            Ativo a,
+            Tipo tipo,
+            boolean lote,
+            Map<String, List<Registro>> registros,
+            ConciliacaoMxrf11.CodigoRevisado revisado) {
+        var codigo = revisado == null ? codigoDireto(a) : revisado.codigo();
         Vinculo v;
         Evidencia evidencia = null;
         if (codigo == null) v = Vinculo.SEM_CODIGO_DIRETO;
@@ -401,7 +432,10 @@ class RadarCreditoFiiPapel {
                 if (a.cnpj() == null
                         || !a.cnpj().equals(e.cnpjEmissora())
                         || !numeroIgual(a.emissao(), e.emissao())
-                        || !numeroIgual(a.serie(), e.serie())) v = Vinculo.IDENTIDADE_DIVERGENTE;
+                        || !numeroIgual(a.serie(), e.serie())
+                        || revisado != null
+                                && !revisado.registrosClasseCri()
+                                        .contains(e.classe().registroCsv())) v = Vinculo.IDENTIDADE_DIVERGENTE;
                 else {
                     v = Vinculo.CONFIRMADO_CODIGO_CHAVE;
                     evidencia = e;
@@ -411,7 +445,7 @@ class RadarCreditoFiiPapel {
         return new Posicao(
                 a.ordem(),
                 a.registro(),
-                codigo,
+                revisado != null && evidencia == null ? null : codigo,
                 a.tipo(),
                 a.emissor(),
                 a.cnpj(),
@@ -420,7 +454,8 @@ class RadarCreditoFiiPapel {
                 a.valor(),
                 v,
                 evidencia == null ? null : tipo,
-                evidencia);
+                evidencia,
+                evidencia == null ? null : revisado);
     }
 
     private static boolean numeroIgual(String a, String b) {

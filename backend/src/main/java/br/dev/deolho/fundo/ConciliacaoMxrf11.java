@@ -8,8 +8,11 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -171,6 +174,50 @@ class ConciliacaoMxrf11 {
                         consultaDe.resumo().totalInformeReais(),
                         consultaAte.resumo().totalInformeReais());
         return new Historico("MXRF11", consultaDe, consultaAte, comparacao);
+    }
+
+    record CodigoRevisado(
+            String codigo,
+            String snapshotSha256,
+            String relatorioUrl,
+            int pagina,
+            int linha,
+            List<Integer> registrosClasseCri) {}
+
+    @Transactional(readOnly = true)
+    public Map<Integer, CodigoRevisado> codigosParaRadar(LocalDate referencia, int versao, String shaFii) {
+        if (versao != 1 || !ConciliacaoMxrfAmostra.SHA_FII.equals(shaFii)) return Map.of();
+        ConciliacaoMxrfAmostra amostra;
+        try {
+            amostra = ConciliacaoMxrfAmostra.exigir(YearMonth.from(referencia));
+        } catch (IllegalArgumentException e) {
+            return Map.of();
+        }
+        if (!amostra.referencia().equals(referencia)) return Map.of();
+        var snapshot = vigente(referencia);
+        if (snapshot == null
+                || snapshot.revisadoEm() == null
+                || snapshot.revogadoEm() != null
+                || !conferido(amostra, snapshot)) return Map.of();
+        var codigos = new LinkedHashMap<Integer, CodigoRevisado>();
+        for (var posicao : dados(snapshot).required("posicoes")) {
+            if (!"associacao_inequivoca".equals(posicao.required("estado").asText())) continue;
+            var linha = posicao.required("linhas_relatorio").required(0);
+            var registros = new ArrayList<Integer>();
+            for (var prova : posicao.required("provas_registro"))
+                registros.add(prova.required("registro_classe").intValue());
+            int pagina = linha.required("pagina").intValue();
+            codigos.put(
+                    posicao.required("registro_fii").intValue(),
+                    new CodigoRevisado(
+                            posicao.required("codigo_associado").asText(),
+                            snapshot.sha(),
+                            amostra.fonteRelatorio() + "#page=" + pagina,
+                            pagina,
+                            linha.required("linha").intValue(),
+                            List.copyOf(registros)));
+        }
+        return Map.copyOf(codigos);
     }
 
     private Consulta consultar(ConciliacaoMxrfAmostra a, Snapshot s) {

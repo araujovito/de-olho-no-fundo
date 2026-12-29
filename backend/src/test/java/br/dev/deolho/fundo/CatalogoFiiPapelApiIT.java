@@ -163,6 +163,9 @@ class CatalogoFiiPapelApiIT {
         }
         assertThat(banco.queryForObject("select count(*) from conciliacao_mxrf_snapshot", Integer.class))
                 .isEqualTo(2);
+        var radarJunho = get(API + "/MXRF11/radar-credito").param("dataReferencia", "2026-06-30");
+        mvc.perform(radarJunho)
+                .andExpect(jsonPath("$.cobertura.posicoesLigadas").value(0));
         comando.run(new DefaultApplicationArguments(
                 "--mxrf.acao=aprovar",
                 "--mxrf.competencia=2026-06",
@@ -179,6 +182,12 @@ class CatalogoFiiPapelApiIT {
                 .andExpect(jsonPath("$.resumo.cadastroCri.competencia").value("2026-06-01"))
                 .andExpect(jsonPath("$.resumo.posicoes").doesNotExist())
                 .andExpect(jsonPath("$.resumo.parecer").doesNotExist());
+        mvc.perform(radarJunho)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cobertura.posicoesCriCra").value(82))
+                .andExpect(jsonPath("$.cobertura.posicoesLigadas").value(47))
+                .andExpect(
+                        jsonPath("$.posicoes[?(@.codigo == '24I1345178')].conciliacaoRevisada.pagina", contains(11)));
         mvc.perform(get(rotaMxrf(setembro)))
                 .andExpect(jsonPath("$.situacao").value("PENDENTE_REVISAO"))
                 .andExpect(jsonPath("$.resumo").isEmpty());
@@ -231,6 +240,8 @@ class CatalogoFiiPapelApiIT {
         comando.run(new DefaultApplicationArguments(
                 "--mxrf.acao=revogar", "--mxrf.competencia=2026-06", "--mxrf.sha256-snapshot=" + junho.shaSnapshot()));
         mvc.perform(get(rotaMxrf(junho))).andExpect(jsonPath("$.situacao").value("REVOGADO"));
+        mvc.perform(radarJunho)
+                .andExpect(jsonPath("$.cobertura.posicoesLigadas").value(0));
 
         mvc.perform(historico)
                 .andExpect(jsonPath("$.de.situacao").value("REVOGADO"))
