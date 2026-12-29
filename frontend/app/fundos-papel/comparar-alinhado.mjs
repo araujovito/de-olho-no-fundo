@@ -11,6 +11,7 @@
 // - resposta que não bate com o pedido (outra data, outro mês, outro conjunto de fundos) ou que se contradiz
 //   (diz "comparável" e não traz os números) é recusada inteira: antes nenhuma coluna do que uma coluna errada;
 // - nenhum fundo é citado aqui: as colunas são os fundos que a URL escolhe e a API aceita.
+import { lacunasEmFrase } from '../componentes/papel/fontes.mjs';
 import { competencia as mesCurto, dataCurta, numeroFixo } from '../componentes/formato.mjs';
 import { reaisEmMilhoes } from '../graficos/base.mjs';
 import { MODOS, competenciaValida, contagem, dataValida, naoNegativo, urlDe } from '../componentes/papel/fontes.mjs';
@@ -123,9 +124,9 @@ export const LACUNAS_DA_CARTEIRA = Object.freeze({
   CRI_CRA_SEM_CODIGO_IDENTIFICADO: { frase: 'há linha de CRI/CRA sem código identificado no informe', curto: null, impede: false },
   POSICOES_SEM_REGISTRO_CSV: { frase: 'há posição sem o número de registro do arquivo de origem', curto: null, impede: false },
 });
-const lacunasDaCarteira = lista => (Array.isArray(lista) ? lista : []).filter(l => typeof l === 'string' && /^[A-Z_]{3,80}$/.test(l))
-  .map(codigo => ({ codigo, frase: LACUNAS_DA_CARTEIRA[codigo]?.frase ?? 'lacuna não reconhecida pela tela (' + codigo + ')',
-    curto: LACUNAS_DA_CARTEIRA[codigo]?.curto ?? null, impede: LACUNAS_DA_CARTEIRA[codigo]?.impede === true }));
+const FRASES_DA_CARTEIRA = Object.fromEntries(Object.entries(LACUNAS_DA_CARTEIRA).map(([codigo, l]) => [codigo, l.frase]));
+const lacunasDaCarteira = lista => lacunasEmFrase(lista, FRASES_DA_CARTEIRA, c => 'lacuna não reconhecida pela tela' + (c ? ' (' + c + ')' : ''))
+  .map(l => ({ ...l, curto: LACUNAS_DA_CARTEIRA[l.codigo]?.curto ?? null, impede: LACUNAS_DA_CARTEIRA[l.codigo]?.impede === true }));
 
 function informeDaComparacao(i, data) {
   if (i === null || i === undefined) return null;

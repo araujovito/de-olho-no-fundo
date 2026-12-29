@@ -6,6 +6,7 @@
 //   não foi importado) e "indisponível agora" (a ficha não pôde ser confirmada nesta consulta);
 // - informe mensal e informe trimestral têm datas independentes; quando os fundos não estão na mesma data, o grupo
 //   avisa por escrito e marca quem está fora da data de referência. Não há diferença, variação nem ordem entre fundos.
+import { lacunasEmFrase } from '../componentes/papel/fontes.mjs';
 import { competencia, dataCurta, numeroFixo } from '../componentes/formato.mjs';
 import { pct, reais, reaisEmMilhoes } from '../graficos/base.mjs';
 import { competenciasDoGrupo } from '../papel-metricas.mjs';
@@ -70,11 +71,12 @@ export const LACUNAS_DO_INFORME = Object.freeze({
  */
 export function lacunasDoFundo(lista) {
   if (!Array.isArray(lista)) return null;
-  return [...new Set(lista)].filter(l => typeof l === 'string' && /^[A-Z_]{3,80}$/.test(l)).map(codigo => {
-    const conhecida = LACUNAS_DO_INFORME[codigo];
-    return { codigo, grupo: conhecida?.grupo ?? null, reconhecida: !!conhecida,
-      frase: conhecida?.frase ?? 'lacuna não reconhecida pela tela (' + codigo + ')' };
-  });
+  // nenhum item some: o que a tela não conhece, ou nem tem formato de código, é dito como não reconhecido
+  const frases = Object.fromEntries(Object.entries(LACUNAS_DO_INFORME).map(([codigo, l]) => [codigo, l.frase]));
+  return lacunasEmFrase([...new Set(lista)], frases, c => 'lacuna não reconhecida pela tela' + (c ? ' (' + c + ')' : ''))
+    // itens sem formato de código dão todos a mesma frase: um só basta para a tela dizer que há lacuna não reconhecida
+    .filter((l, i, todas) => todas.findIndex(o => o.frase === l.frase) === i)
+    .map(l => ({ ...l, grupo: LACUNAS_DO_INFORME[l.codigo]?.grupo ?? null }));
 }
 
 /**

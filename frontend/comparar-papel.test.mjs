@@ -79,7 +79,9 @@ test('lacunas da API: cada código do contrato vira frase no grupo do seu inform
   assert.equal(lacunasDoFundo('SEM_INFORME_MENSAL_IMPORTADO'), null);
   assert.deepEqual(lacunasDoFundo(['SEM_INFORME_MENSAL_IMPORTADO', 'LACUNA_NOVA', 'LACUNA_NOVA', 7, null, '<b>']), [
     { codigo: 'SEM_INFORME_MENSAL_IMPORTADO', grupo: 'mensal', reconhecida: true, frase: 'nenhum informe mensal importado' },
-    { codigo: 'LACUNA_NOVA', grupo: null, reconhecida: false, frase: 'lacuna não reconhecida pela tela (LACUNA_NOVA)' }]);
+    { codigo: 'LACUNA_NOVA', grupo: null, reconhecida: false, frase: 'lacuna não reconhecida pela tela (LACUNA_NOVA)' },
+    // item sem formato de código não some (a tela não pode dizer "nenhuma lacuna" tendo recebido uma) nem é repetido na tela
+    { codigo: 'nao-reconhecida-2', grupo: null, reconhecida: false, frase: 'lacuna não reconhecida pela tela' }]);
   const com = lacunas => ({ ticker: 'ABCD11', disponivel: true, lacunas: lacunasDoFundo(lacunas), metricas: metricasDoFundo({ ticker: 'ABCD11', mensal: null, trimestral: null }) });
   const de = (grupo, f) => apontamentosDoGrupo(grupo, [f])[0];
   const f = com(['SEM_INFORME_MENSAL_IMPORTADO', 'INFORME_TRIMESTRAL_SEM_POSICOES', 'LACUNA_NOVA']);

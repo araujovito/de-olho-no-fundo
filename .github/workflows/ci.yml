@@ -117,6 +117,7 @@ jobs:
           node scripts/papel-ficha-navegador.mjs http://127.0.0.1:3000
           # Comparador de FIIs de papel: seleção pela URL, até quatro fundos, competências diferentes e estados sem dado
           node scripts/papel-comparar-navegador.mjs http://127.0.0.1:3000
+          node scripts/papel-graficos-navegador.mjs http://127.0.0.1:3000
           PILOTO_AMOSTRA=1 node scripts/piloto-navegador.mjs http://127.0.0.1:3000
           # RURA11: diferenças contábeis por cota, fontes e navegação nos dois tamanhos e layouts.
           node scripts/painel-evidencias-navegador.mjs http://127.0.0.1:3000
