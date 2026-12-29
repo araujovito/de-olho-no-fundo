@@ -226,6 +226,125 @@ class VigenciaRadarConsumidoresPgTest {
         }
     }
 
+    @Test
+    void medeConsultasDeVigenciaEIdentidadeEmEventosDoMesmoPeriodo() throws Exception {
+        String url = System.getenv("FUNDO_PG_TEST_URL");
+        assumeTrue(url != null, "PG descartável opcional");
+        assertThat(url).matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/carteira_teste");
+        var admin = new JdbcTemplate(new DriverManagerDataSource(url, "testador", ""));
+        var schema = "radar_medicao_" + Long.toUnsignedString(System.nanoTime());
+        admin.execute("create schema " + schema);
+        try {
+            var ds = new DriverManagerDataSource(url + "?currentSchema=" + schema, "testador", "");
+            Flyway.configure()
+                    .dataSource(ds)
+                    .schemas(schema)
+                    .defaultSchema(schema)
+                    .load()
+                    .migrate();
+            var banco = new JdbcTemplate(ds);
+            var json = new ObjectMapper().findAndRegisterModules();
+            var codigos = List.of("CRA020001P7", "CRA020001P8", "CRA020001P9", "CRA020001P0");
+            var lote = new InformeCriCvm().ler(Tipo.CRA, multiplicarCra(zipCra(), codigos), MES, COLETA);
+            new InformesCriGuardados(banco).gravar(lote);
+            var data = MES.plusDays(29);
+            var cnpj = InformesFiiPapel.CLASSES.get("KNCR11");
+            var posicoes = new java.util.ArrayList<InformeFiiCvm.AtivoFii>();
+            for (int i = 0; i < codigos.size(); i++) posicoes.add(posicao(i + 1, codigos.get(i), "CRA", "10", "10"));
+            new InformesFiiPapel(banco)
+                    .gravarTrimestral(
+                            "KNCR11",
+                            new InformeFiiCvm.LoteTrimestral(
+                                    cnpj,
+                                    List.of(new InformeFiiCvm.TrimestreFii(
+                                            data, 1, data.plusDays(5), "Fictício", posicoes)),
+                                    InformeFiiCvm.fonteTrimestral(2026),
+                                    List.of("teste.csv"),
+                                    "ab".repeat(32),
+                                    COLETA));
+            var radar = new RadarCreditoFiiPapel(banco, new ConciliacaoMxrf11(banco, json));
+            var eventos = new EventosCreditoFiiPapel(banco, radar);
+            for (int i = 0; i < codigos.size(); i++)
+                for (int j = 0; j < 5; j++) {
+                    var codigo = codigos.get(i);
+                    String trecho = "Esta previsto o resgate dos certificados desta classe.";
+                    var doc = pdf(trecho, 1000L + i * 5 + j, codigo);
+                    eventos.arquivar(doc);
+                    eventos.registrar(
+                            codigo,
+                            MES,
+                            new Declaracao(Categoria.RESGATE, data.plusDays(j), Natureza.PREVISTO, Escopo.CLASSE, null),
+                            new Trecho(1, trecho),
+                            doc);
+                }
+            var medidor = new Medidor(ds);
+            var tm = new org.springframework.jdbc.datasource.DataSourceTransactionManager(ds);
+            var leitura = VigenciaSecuritizacaoPgTest.proxy(
+                    new EventosCreditoFiiPapel(medidor, radar), tm, EventosCreditoFiiPapel.class);
+            var mvc = MockMvcBuilders.standaloneSetup(new EventosCreditoFiiPapelController(leitura))
+                    .build();
+            var resultado = resposta(mvc, json, "/api/fundos/papel/KNCR11/radar-credito/eventos");
+            assertThat(resultado.at("/totalEventos").asInt()).isEqualTo(20);
+            assertThat(medidor.situacoes).isOne();
+            assertThat(medidor.identidades).isEqualTo(4);
+            // Medição cobre leituras SQL de revalidação de identidade, não consultas trimestrais.
+            System.out.printf(
+                    "20 eventos: %d consulta(s) de vigência, %d de identidade%n",
+                    medidor.situacoes, medidor.identidades);
+            VigenciaSecuritizacao.observarFalha(banco, Tipo.CRA, MES, lote.fonte(), "ff".repeat(32), COLETA);
+            medidor.situacoes = 0;
+            medidor.identidades = 0;
+            var suspenso =
+                    resposta(mvc, json, "/api/fundos/papel/radar-credito/ativos/" + codigos.getFirst() + "/eventos");
+            assertThat(suspenso.at("/totalEventos").asInt()).isEqualTo(5);
+            assertThat(suspenso.at("/eventos/0/evento/identidadeContestada").asBoolean())
+                    .isTrue();
+            assertThat(medidor.situacoes).isOne();
+            assertThat(medidor.identidades).isZero();
+        } finally {
+            admin.execute("drop schema " + schema + " cascade");
+        }
+    }
+
+    private static final class Medidor extends JdbcTemplate {
+        int situacoes;
+        int identidades;
+
+        Medidor(javax.sql.DataSource ds) {
+            super(ds);
+        }
+
+        @Override
+        public <T> T queryForObject(String sql, Class<T> tipo, Object... args) {
+            if (sql.contains("pendencias as (select o.estado")) situacoes++;
+            return super.queryForObject(sql, tipo, args);
+        }
+
+        @Override
+        public <T> List<T> query(String sql, org.springframework.jdbc.core.RowMapper<T> m, Object... args) {
+            if (sql.contains("where c.competencia=? and c.codigo_cetip=?")) identidades++;
+            return super.query(sql, m, args);
+        }
+    }
+
+    private static byte[] multiplicarCra(byte[] zip, List<String> codigos) throws Exception {
+        var arquivos = new java.util.HashMap<String, byte[]>();
+        try (var in = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(zip))) {
+            for (var e = in.getNextEntry(); e != null; e = in.getNextEntry()) {
+                var dados = in.readAllBytes();
+                if (e.getName().equals(Tipo.CRA.arquivo("classe", 2026))) {
+                    var linhas = new String(dados, java.nio.charset.StandardCharsets.UTF_8).split("\\R");
+                    var sb = new StringBuilder(linhas[0]).append("\n");
+                    for (var codigo : codigos)
+                        sb.append(linhas[1].replace(CRA, codigo)).append("\n");
+                    dados = sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                }
+                arquivos.put(e.getName(), dados);
+            }
+        }
+        return SerieFiiAmostra.zip(arquivos);
+    }
+
     private static byte[] alterarCra(byte[] zip) throws Exception {
         var arquivos = new java.util.HashMap<String, byte[]>();
         try (var in = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(zip))) {
@@ -278,6 +397,10 @@ class VigenciaRadarConsumidoresPgTest {
     }
 
     private static ArquivoBaixado pdf(String trecho) throws Exception {
+        return pdf(trecho, 123L, CRA);
+    }
+
+    private static ArquivoBaixado pdf(String trecho, long id, String codigo) throws Exception {
         try (var documento = new PDDocument();
                 var bytes = new ByteArrayOutputStream()) {
             var pagina = new PDPage();
@@ -286,7 +409,7 @@ class VigenciaRadarConsumidoresPgTest {
                 texto.beginText();
                 texto.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10);
                 texto.newLineAtOffset(45, 700);
-                texto.showText("Documento de teste para " + CRA + ", CNPJ 02.773.542/0001-22.");
+                texto.showText("Documento de teste para " + codigo + ", CNPJ 02.773.542/0001-22.");
                 texto.newLineAtOffset(0, -20);
                 texto.showText(trecho);
                 texto.endText();
@@ -294,8 +417,8 @@ class VigenciaRadarConsumidoresPgTest {
             documento.save(bytes);
             byte[] b = bytes.toByteArray();
             return new ArquivoBaixado(
-                    123L,
-                    URI.create("https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=123"),
+                    id,
+                    URI.create("https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=" + id),
                     b,
                     Formato.PDF,
                     CsvCvm.sha256(b),

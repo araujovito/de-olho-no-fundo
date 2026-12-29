@@ -299,12 +299,24 @@ class EventosCreditoFiiPapel {
 
     private record IdentidadeComProva(Identidade ativo, ProvaIdentidade prova) {}
 
+    private record ChaveFonte(Tipo tipo, LocalDate competencia) {}
+
+    private record ChaveIdentidade(String codigo, LocalDate competencia) {}
+
     private IdentidadeComProva confirmarIdentidade(String codigo, LocalDate competencia) {
+        return confirmarIdentidade(codigo, competencia, new HashMap<>());
+    }
+
+    private IdentidadeComProva confirmarIdentidade(
+            String codigo, LocalDate competencia, Map<ChaveFonte, VigenciaSecuritizacao.Situacao> situacoes) {
         if (!CodigoDoTitulo.valido(codigo) || competencia == null || competencia.getDayOfMonth() != 1)
             throw new IllegalArgumentException("Informe código válido e competência mensal");
         Tipo tipo = codigo.startsWith("CRA") ? Tipo.CRA : Tipo.CRI;
-        if (VigenciaSecuritizacao.situacao(banco, tipo, competencia).bloqueada())
-            throw new IllegalStateException("Fonte mensal da identidade contestada");
+        if (situacoes
+                .computeIfAbsent(
+                        new ChaveFonte(tipo, competencia),
+                        k -> VigenciaSecuritizacao.situacao(banco, k.tipo(), k.competencia()))
+                .bloqueada()) throw new IllegalStateException("Fonte mensal da identidade contestada");
         var resultados = banco.query(
                 """
                 select c.cnpj_emissora,c.certificado,e.emissao,c.serie,l.fonte_url,l.arquivo_sha256,
@@ -352,15 +364,17 @@ class EventosCreditoFiiPapel {
                     .filter(p -> p.evidencia() != null
                             && (filtro.codigo() == null || filtro.codigo().equals(p.codigo())))
                     .toList();
-            var codigos = posicoes.stream()
-                    .map(RadarCreditoFiiPapel.Posicao::codigo)
-                    .distinct()
-                    .toArray(String[]::new);
-            var cache = new HashMap<IdentidadeComProva, Boolean>();
+            var porCodigo = posicoes.stream()
+                    .collect(java.util.stream.Collectors.groupingBy(
+                            RadarCreditoFiiPapel.Posicao::codigo,
+                            java.util.LinkedHashMap::new,
+                            java.util.stream.Collectors.toList()));
+            var codigos = porCodigo.keySet().toArray(String[]::new);
+            var cache = new CacheLeituraIdentidade();
             var encontrados = recentes(codigos).stream()
                     .map(e -> new Linha(
                             publicavel(e, cache),
-                            posicoes.stream()
+                            porCodigo.getOrDefault(e.ativo().codigo(), List.of()).stream()
                                     .filter(p -> mesmaIdentidade(p, e.ativo()))
                                     .map(p -> new PosicaoTrimestral(p.ordem(), p.registroCsv(), p.valorFii()))
                                     .toList()))
@@ -381,7 +395,7 @@ class EventosCreditoFiiPapel {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Consulta consultarAtivo(Filtro filtro) {
         if (filtro.codigo() == null) throw new IllegalArgumentException("Informe o código");
-        var cache = new HashMap<IdentidadeComProva, Boolean>();
+        var cache = new CacheLeituraIdentidade();
         var linhas = recentes(new String[] {filtro.codigo()}).stream()
                 .map(e -> new Linha(publicavel(e, cache), List.of()))
                 .toList();
@@ -390,7 +404,7 @@ class EventosCreditoFiiPapel {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<Evento> historico(long id) {
-        var cache = new HashMap<IdentidadeComProva, Boolean>();
+        var cache = new CacheLeituraIdentidade();
         return banco
                 .query(
                         SELECAO
@@ -488,20 +502,34 @@ class EventosCreditoFiiPapel {
     }
 
     private boolean identidadeContestada(Evento e) {
-        try {
-            var atual =
-                    confirmarIdentidade(e.ativo().codigo(), e.provaIdentidade().competencia());
-            return !atual.ativo().equals(e.ativo()) || !atual.prova().equals(e.provaIdentidade());
-        } catch (IllegalArgumentException | IllegalStateException ex) {
-            // Sem registro único, fonte contestada ou origem divergente: não declarar uma identidade
-            // válida.
-            return true;
+        return new CacheLeituraIdentidade().contestada(e);
+    }
+
+    // Somente durante uma consulta REPEATABLE_READ: o estado do período e a identidade corrente são
+    // reutilizados, mas toda prova histórica continua comparada individualmente (SHA, chave e ordinais).
+    private final class CacheLeituraIdentidade {
+        private final Map<ChaveFonte, VigenciaSecuritizacao.Situacao> situacoes = new HashMap<>();
+        private final Map<ChaveIdentidade, Optional<IdentidadeComProva>> atuais = new HashMap<>();
+
+        boolean contestada(Evento e) {
+            var chave =
+                    new ChaveIdentidade(e.ativo().codigo(), e.provaIdentidade().competencia());
+            return atuais.computeIfAbsent(chave, k -> {
+                        try {
+                            return Optional.of(confirmarIdentidade(k.codigo(), k.competencia(), situacoes));
+                        } catch (IllegalArgumentException | IllegalStateException ex) {
+                            // Sem registro único, fonte contestada ou origem divergente: não declarar identidade.
+                            return Optional.empty();
+                        }
+                    })
+                    .filter(atual ->
+                            atual.ativo().equals(e.ativo()) && atual.prova().equals(e.provaIdentidade()))
+                    .isEmpty();
         }
     }
 
-    private Evento publicavel(Evento e, Map<IdentidadeComProva, Boolean> cache) {
-        boolean identidadeContestada = cache.computeIfAbsent(
-                new IdentidadeComProva(e.ativo(), e.provaIdentidade()), k -> identidadeContestada(e));
+    private Evento publicavel(Evento e, CacheLeituraIdentidade cache) {
+        boolean identidadeContestada = cache.contestada(e);
         if (!identidadeContestada && e.verificabilidade() == Verificabilidade.TRECHO_E_IDENTIDADE_CONFERIDOS) return e;
         var fonte = e.evidencia();
         var referencia = new Documento(
