@@ -14,7 +14,7 @@
 import { lacunasEmFrase } from '../componentes/papel/fontes.mjs';
 import { competencia as mesCurto, dataCurta, numeroFixo } from '../componentes/formato.mjs';
 import { reaisEmMilhoes } from '../graficos/base.mjs';
-import { MODOS, competenciaValida, contagem, dataValida, naoNegativo, urlDe } from '../componentes/papel/fontes.mjs';
+import { MODOS, competenciaValida, contagem, dataValida, naoNegativo, sha256Valido, urlDe } from '../componentes/papel/fontes.mjs';
 import { BASES, validarDistribuicao } from '../componentes/papel/distribuicao.mjs';
 import { ANCORA_DO_INFORME } from '../componentes/papel/HistoricoCarteira.mjs';
 import { fundoPapel, paginaFundoPapel } from '../fundos-papel.mjs';
@@ -178,7 +178,9 @@ export function validarComparacaoCarteira(resposta, tickers, data) {
     if (conhecido && conhecido.cnpjClasse !== f.cnpjClasse) return { estado: 'invalido', motivo: 'outra-classe' };
     const informe = informeDaComparacao(f.informe, data), metricas = metricasDaComparacao(f.metricas);
     if (informe === undefined || metricas === undefined) return { estado: 'invalido', motivo: 'formato' };
-    if (metricas && !informe?.url) return { estado: 'invalido', motivo: 'numero-sem-fonte' };
+    if (metricas && (!informe?.url || !sha256Valido(f.informe.arquivoSha256)
+      || !sha256Valido(f.informe.conteudoSha256))) return { estado: 'invalido', motivo: 'numero-sem-fonte' };
+    if (!Array.isArray(f.lacunas)) return { estado: 'invalido', motivo: 'formato' };
     const lacunas = lacunasDaCarteira(f.lacunas);
     const impede = lacunas.find(l => l.impede);
     if (metricas && (impede || f.informe?.fonteContestada === true)) return { estado: 'invalido', motivo: 'metricas-contestadas' };
@@ -286,9 +288,10 @@ function fundoNoMes(f, competencia) {
   const ticker = f.ticker;
   const semMes = f.mes === null || f.mes === undefined;
   if (!semMes && (!objeto(f.mes) || f.mes.competencia !== competencia)) return { ticker, estado: 'invalido', base: null, rotuloDaBase: null, mes: null, fato: null };
+  const base = typeof f.baseResultado === 'string' && Object.hasOwn(BASES, f.baseResultado) ? BASES[f.baseResultado] : null;
+  if (!semMes && !base) return { ticker, estado: 'invalido', base: null, rotuloDaBase: null, mes: null, fato: null };
   const r = validarDistribuicao({ ticker, de: competencia, ate: competencia, baseResultado: f.baseResultado,
     meses: semMes ? [] : [f.mes], competenciasSemDados: semMes ? [competencia] : [] }, ticker, 'api');
-  const base = BASES[f.baseResultado] ?? null;
   const comum = { ticker, base: base?.chave ?? null, rotuloDaBase: base?.rotulo ?? null, mes: null };
   if (r.estado === 'invalido') return { ...comum, estado: 'invalido', fato: null };
   if (r.estado === 'sem-serie') return r.descartados
@@ -322,7 +325,7 @@ export function validarComparacaoDividendos(resposta, tickers, competencia) {
   if (!SITUACOES_DE_DIVIDENDOS.includes(d.situacao)) return { estado: 'nao-reconhecida', situacao: d.situacao.slice(0, 60) };
   const fundos = d.fundos.map(f => fundoNoMes(f, competencia));
   if (fundos.some(f => f.estado === 'invalido')) return { estado: 'invalido', motivo: 'mes-de-fundo' };
-  const baseComum = BASES[d.baseComum] ?? null;
+  const baseComum = typeof d.baseComum === 'string' && Object.hasOwn(BASES, d.baseComum) ? BASES[d.baseComum] : null;
   if (d.baseComum !== null && d.baseComum !== undefined && !baseComum) return { estado: 'invalido', motivo: 'base' };
   const todosComCobertura = fundos.every(f => f.estado === 'com-cobertura');
   // bases dos fundos que a API mandou com mês (inclusive mês que esta tela descartou por falta de documento)

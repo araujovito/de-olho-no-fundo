@@ -175,6 +175,9 @@ test('mesma data-base: resposta que não bate com o pedido ou se contradiz é re
   recusa(d => { d.fundos[0].metricas.posicoesDeclaradas = 0; }, 'formato');
   recusa(d => { d.fundos[0].informe = null; }, 'numero-sem-fonte');
   recusa(d => { d.fundos[0].informe.fonteUrl = 'https://exemplo.invalid/x.zip'; }, 'numero-sem-fonte');
+  recusa(d => { delete d.fundos[0].informe.arquivoSha256; }, 'numero-sem-fonte');
+  recusa(d => { d.fundos[0].informe.conteudoSha256 = 'x'; }, 'numero-sem-fonte');
+  recusa(d => { delete d.fundos[0].lacunas; }, 'formato');
   recusa(d => { delete d.fundos; }, 'formato');
   assert.equal(validarComparacaoCarteira(api(null), TRES, JUN).estado, 'invalido');
   assert.equal(validarComparacaoCarteira(api([]), TRES, JUN).estado, 'invalido');
@@ -294,6 +297,10 @@ test('mesmo mês: situação desconhecida não vira estado bom; resposta contrad
     'número sem documento oficial não entra na comparação');
   assert.deepEqual(com(d => { d.baseComum = null; }), { estado: 'invalido', motivo: 'comparavel-sem-numeros' });
   assert.deepEqual(com(d => { d.baseComum = 'BASE_NOVA'; }), { estado: 'invalido', motivo: 'base' });
+  for (const base of ['constructor', 'toString', '__proto__']) {
+    assert.deepEqual(com(d => { d.baseComum = base; }), { estado: 'invalido', motivo: 'base' });
+    assert.deepEqual(com(d => { d.fundos[0].baseResultado = base; }), { estado: 'invalido', motivo: 'mes-de-fundo' });
+  }
   assert.deepEqual(com(d => { d.fundos[0].mes.competencia = '2026-08'; }), { estado: 'invalido', motivo: 'mes-de-fundo' });
   assert.deepEqual(com(d => { d.situacao = 'BASES_INCOMPATIVEIS'; d.baseComum = null; }), { estado: 'invalido', motivo: 'bases' });
   assert.deepEqual(com(d => { d.situacao = 'DADOS_INSUFICIENTES'; }), { estado: 'invalido', motivo: 'insuficiente-com-tudo' });
