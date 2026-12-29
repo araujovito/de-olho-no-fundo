@@ -88,3 +88,6 @@ Para repetir o teste oficial, inclua `1414602.pdf` e `inf_mensal_cra_2026.zip`
 no diretório `FUNDO_FIXTURE_CVM_CRA_DIR`. O PDF deve ter o SHA-256 acima.
 `RadarEventosCreditoApiIT` também testa retificação, cancelamento, repetição
 idempotente, fonte divergente e exposição sintética em PostgreSQL 16.
+
+## Contestação da prova de identidade
+Uma fonte mensal pendente ou divergente suspende a identidade dos eventos apoiados naquela competência/tipo. O histórico conserva identificador, fonte, hash e versão originais; retorna `FONTE_DIVERGENTE`, `identidadeContestada: true`, sem declaração ou trecho. A consulta do ativo/histórico não oferece esses dados como fatos confirmados; a consulta de fundo não associa evento com identidade contestada, mesmo quando outro mês tem posição com código igual. A lacuna `EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA` identifica a omissão. A cobertura de carteira continua documental e segue as regras de vigência do radar.

@@ -450,7 +450,7 @@ components:
     Vinculo:
       type: string
       enum: [CONFIRMADO_CODIGO_CHAVE, SEM_CODIGO_DIRETO, SEM_LOTE_CRI, SEM_REGISTRO_CRI, SEM_LOTE_CRA, SEM_REGISTRO_CRA,
-        CODIGO_AMBIGUO, IDENTIDADE_DIVERGENTE]
+        CODIGO_AMBIGUO, IDENTIDADE_DIVERGENTE, FONTE_CONTESTADA]
     EstadoClasse:
       type: string
       enum: [ADIMPLENTE_DECLARADO, EM_ATRASO_DECLARADO, NAO_VERIFICADO]
@@ -885,6 +885,9 @@ components:
             - {$ref: '#/components/schemas/DeclaracaoEvento'}
             - {type: 'null'}
         verificabilidade: {$ref: '#/components/schemas/Verificabilidade'}
+        identidadeContestada:
+          type: boolean
+          description: Prova mensal histórica contestada; a declaração, o trecho e a associação a fundo ficam suspensos.
         evidencia: {$ref: '#/components/schemas/EvidenciaEvento'}
         registradoEm: {type: string, format: date-time}
       additionalProperties: false

@@ -57,6 +57,7 @@ export const LACUNAS_DOS_EVENTOS = Object.freeze({
   ...LACUNAS_DO_RADAR,
   SEM_EVENTO_VIGENTE_VERIFICADO_NO_RECORTE: 'Não há evento vigente e verificado nesta consulta.',
   EVENTO_COM_FONTE_DIVERGENTE: 'Há evento cujo documento mudou depois da coleta: a declaração e o trecho ficam ocultos.',
+  EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA: 'Há evento com prova de identidade contestada. A declaração, o trecho e a ligação ao fundo ficam suspensos.',
 });
 
 const positivo = v => Number.isSafeInteger(v) && v > 0;
@@ -85,13 +86,16 @@ export function conferirEvento(e) {
     || !sha256Valido(v.sha256) || !instanteValido(v.coletadoEm) || !positivo(v.pagina) || v.pagina > 1000
     || !identidadeUrl || !sha256Valido(p.sha256) || !registroValido(p.registroGeral) || !registroValido(p.registroClasse)
     || !instanteValido(e.registradoEm)) return null;
+  const identidadeContestada = e.identidadeContestada === true;
+  if (identidadeContestada && e.verificabilidade === CONFERIDO) return null;
   const conferido = e.verificabilidade === CONFERIDO;
   const declaracao = conferido ? conferirDeclaracao(e.declaracao) : null, trecho = conferido ? textoOuNulo(v.trecho) : null;
   // Conferido tem de trazer a declaração e o trecho literal que a sustenta; sem um deles, não é mostrado.
   if (conferido && (!declaracao || !trecho)) return null;
   return {
     id: e.id, versao: e.versao, acao: enumOuNulo(ACOES, e.acao), cancelado: e.acao === 'CANCELAMENTO',
-    oculto: !conferido, motivoOculto: conferido ? null : e.verificabilidade === FONTE_DIVERGENTE ? 'fonte-divergente' : 'nao-reconhecida',
+    oculto: !conferido, identidadeContestada, motivoOculto: conferido ? null : identidadeContestada ? 'identidade-contestada'
+      : e.verificabilidade === FONTE_DIVERGENTE ? 'fonte-divergente' : 'nao-reconhecida',
     declaracao, trecho,
     ativo: { codigo, tipo: a.tipo === 'CRI' || a.tipo === 'CRA' ? a.tipo : null, cnpjEmissora: /^\d{14}$/.test(a.cnpjEmissora ?? '') ? a.cnpjEmissora : null,
       certificado: textoOuNulo(a.certificado), emissao: textoOuNulo(a.emissao), serie: textoOuNulo(a.serie) },
@@ -120,7 +124,7 @@ function mesmaIdentidade(posicao, evento, radar) {
 
 function conferirLinha(l, radar) {
   const evento = conferirEvento(l?.evento);
-  if (!evento || !Array.isArray(l.posicoesTrimestrais) || !l.posicoesTrimestrais.length
+  if (!evento || evento.identidadeContestada || !Array.isArray(l.posicoesTrimestrais) || !l.posicoesTrimestrais.length
     || !l.posicoesTrimestrais.every(p => p && positivo(p.ordem) && registroValido(p.registroCsv) && Number.isFinite(p.valorFii))) return null;
   const posicoes = l.posicoesTrimestrais.map(p => ({ ordem: p.ordem, registroCsv: p.registroCsv, valorFii: p.valorFii }))
     .sort((x, y) => x.ordem - y.ordem);
@@ -209,6 +213,9 @@ export function textosDosEventos(resultado) {
   if (resultado.estado === 'sem-eventos' && resultado.haNaoExibidos) return { carimbo: 'Nenhum evento exibível nesta consulta', paragrafos: [
     'A fonte informou eventos nesta consulta, mas nenhum pôde ser exibido com documento oficial conferido.',
     'Isso não quer dizer que nada ocorreu com os títulos.'] };
+  if (resultado.estado === 'sem-eventos' && resultado.lacunas.some(l => l.codigo === 'EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA' || /^FONTE_(TRIMESTRAL|CRI|CRA)_CONTESTADA$/.test(l.codigo))) return { carimbo: 'Vínculos suspensos nesta consulta', paragrafos: [
+    'Há fontes contestadas. O cadastro não permite afirmar que não houve eventos.',
+    'A carteira arquivada é histórica e não comprova exposição atual nem ausência de risco.'] };
   if (resultado.estado === 'sem-eventos') return { carimbo: 'Nenhum evento cadastrado nesta consulta', paragrafos: [
     'Nenhum ato ou comunicado está cadastrado para os títulos ligados desta carteira.',
     'Isso não quer dizer que nada ocorreu com os títulos.',

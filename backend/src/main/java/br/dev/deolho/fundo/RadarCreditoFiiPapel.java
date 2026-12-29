@@ -35,7 +35,8 @@ class RadarCreditoFiiPapel {
         SEM_LOTE_CRA,
         SEM_REGISTRO_CRA,
         CODIGO_AMBIGUO,
-        IDENTIDADE_DIVERGENTE
+        IDENTIDADE_DIVERGENTE,
+        FONTE_CONTESTADA
     }
 
     enum EstadoLastro {
@@ -203,9 +204,11 @@ class RadarCreditoFiiPapel {
         }
     }
 
-    static final String AVISO = "A posição do fundo é trimestral; a declaração da securitizadora é do mesmo mês. "
-            + "Vínculo documental exige código direto ou conciliação revisada e chave confirmada. Classe e lastro têm escopos distintos. "
-            + "Valores do lastro não são exposição, atraso, pagamento ou perda do fundo. Sem sinal não significa ausência de risco.";
+    static final String AVISO =
+            "A posição do fundo é trimestral; a declaração da securitizadora é do mesmo mês. Vínculo"
+                    + " documental exige código direto ou conciliação revisada e chave confirmada. Classe e"
+                    + " lastro têm escopos distintos. Valores do lastro não são exposição, atraso, pagamento"
+                    + " ou perda do fundo. Sem sinal não significa ausência de risco.";
 
     record Ativo(
             int ordem,
@@ -272,6 +275,18 @@ class RadarCreditoFiiPapel {
         FonteMensal cri = fonteMensal(Tipo.CRI, mes);
         FonteMensal cra = fonteMensal(Tipo.CRA, mes);
         if (cri == null) lacunas.add("SEM_LOTE_CRI_MES_CORRESPONDENTE");
+        // Mesmo sem substituir a fonte arquivada, a observação de conflito suspende o vínculo.
+        // Uma data posterior só invalida a consulta à última carteira; histórico explícito conserva sua
+        // data.
+        boolean fiiContestada = VigenciaInformeFii.evidenciaDivergente(
+                banco, cnpj, fii.dataReferencia(), fii.versao(), referencia == null);
+        boolean criContestada =
+                VigenciaSecuritizacao.situacao(banco, Tipo.CRI, mes).bloqueada();
+        boolean craContestada =
+                VigenciaSecuritizacao.situacao(banco, Tipo.CRA, mes).bloqueada();
+        if (fiiContestada) lacunas.add("FONTE_TRIMESTRAL_CONTESTADA");
+        if (criContestada) lacunas.add("FONTE_CRI_CONTESTADA");
+        if (craContestada) lacunas.add("FONTE_CRA_CONTESTADA");
         var ativos = banco.query(
                 """
                 select ordem,registro_csv,codigo_titulo,tipo,emissor,cnpj_emissor,emissao,serie,valor
@@ -291,15 +306,26 @@ class RadarCreditoFiiPapel {
                 cnpj,
                 fii.dataReferencia(),
                 fii.versao());
-        Map<Integer, ConciliacaoMxrf11.CodigoRevisado> revisados = "MXRF11".equals(t)
-                ? conciliacaoMxrf.codigosParaRadar(fii.dataReferencia(), fii.versao(), fii.arquivoSha256())
-                : Map.of();
-        var registrosCri = registros(Tipo.CRI, mes, cri, ativos, revisados);
-        var registrosCra = registros(Tipo.CRA, mes, cra, ativos, Map.of());
+        Map<Integer, ConciliacaoMxrf11.CodigoRevisado> revisados =
+                "MXRF11".equals(t) && !fiiContestada && !criContestada
+                        ? conciliacaoMxrf.codigosParaRadar(fii.dataReferencia(), fii.versao(), fii.arquivoSha256())
+                        : Map.of();
+        var registrosCri = fiiContestada || criContestada
+                ? Map.<String, List<Registro>>of()
+                : registros(Tipo.CRI, mes, cri, ativos, revisados);
+        var registrosCra = fiiContestada || craContestada
+                ? Map.<String, List<Registro>>of()
+                : registros(Tipo.CRA, mes, cra, ativos, Map.of());
         var posicoes = ativos.stream()
                 .map(a -> {
+                    var codigo = codigoDireto(a);
+                    var tipo = tipoCodigo(codigo);
+                    if (fiiContestada
+                            || tipo == Tipo.CRI && criContestada
+                            || tipo == Tipo.CRA && craContestada
+                            || codigo == null && "MXRF11".equals(t) && criContestada) return fonteContestada(a);
                     var revisado = revisado(a, revisados);
-                    return tipoCodigo(codigoDireto(a)) == Tipo.CRA
+                    return tipo == Tipo.CRA
                             ? associar(a, Tipo.CRA, cra != null, registrosCra)
                             : associar(a, Tipo.CRI, cri != null, registrosCri, revisado);
                 })
@@ -328,8 +354,30 @@ class RadarCreditoFiiPapel {
                 cobertura(posicoes),
                 posicoes,
                 List.copyOf(lacunas),
-                AVISO,
+                fiiContestada || criContestada || craContestada
+                        ? AVISO
+                                + " Fontes contestadas: posições e origem arquivadas são históricas. Não provam"
+                                + " exposição atual nem ausência de risco."
+                        : AVISO,
                 null));
+    }
+
+    private static Posicao fonteContestada(Ativo a) {
+        // Retém apenas o código literal do informe; jamais a atribuição pela conciliação revisada.
+        return new Posicao(
+                a.ordem(),
+                a.registro(),
+                codigoDireto(a),
+                a.tipo(),
+                a.emissor(),
+                a.cnpj(),
+                a.emissao(),
+                a.serie(),
+                a.valor(),
+                Vinculo.FONTE_CONTESTADA,
+                null,
+                null,
+                null);
     }
 
     private FonteMensal fonteMensal(Tipo tipo, LocalDate mes) {

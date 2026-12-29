@@ -93,10 +93,13 @@ function Evento({ e, referencia }) {
 function Oculto({ e }) {
   return h('div', { className: 'peca-evento', role: 'listitem', 'data-evento': e.id },
     h('p', { className: 'peca-evento-selos' }, h(Situacao, { textura: 'hachura' },
-      e.motivoOculto === 'fonte-divergente' ? 'Fonte divergente: declaração oculta' : 'Verificação não reconhecida: declaração oculta'), ' ', h(Revisao, { e })),
+      e.motivoOculto === 'identidade-contestada' ? 'Identidade contestada: declaração oculta'
+        : e.motivoOculto === 'fonte-divergente' ? 'Fonte divergente: declaração oculta' : 'Verificação não reconhecida: declaração oculta'), ' ', h(Revisao, { e })),
     h('dl', { className: 'peca-evento-dados' },
       h('div', null, h('dt', null, 'Título afetado'), h('dd', null, h(Titulo, { ativo: e.ativo })))),
-    h('p', null, e.motivoOculto === 'fonte-divergente'
+    h('p', null, e.motivoOculto === 'identidade-contestada'
+      ? 'A fonte da identidade do título está contestada. A data, a categoria e o trecho não são mostrados.'
+      : e.motivoOculto === 'fonte-divergente'
       ? 'O documento deste evento mudou depois da coleta. A data, a categoria e o trecho ficam ocultos até nova conferência.'
       : 'A tela não reconhece a situação de verificação deste evento. A data, a categoria e o trecho não são mostrados.'),
     h(Fontes, { e }));

@@ -130,7 +130,8 @@ class ConciliacaoPcip11 {
     @Transactional
     public void invalidarRelatorio(ConciliacaoPcipAmostra amostra, Instant agora) {
         amostra.exigirRegistrada();
-        // Não há fundo/snapshot se a primeira coleta falhar; não registrar revisão nem invalidar outra classe.
+        // Não há fundo/snapshot se a primeira coleta falhar; não registrar revisão nem invalidar outra
+        // classe.
         var ticker = banco.queryForList(
                 "select ticker from fundo where cnpj=? for update", String.class, ConciliacaoPcipAmostra.CNPJ);
         if (ticker.isEmpty()) return;
@@ -168,6 +169,9 @@ class ConciliacaoPcip11 {
                 || !a.shaSnapshot().equals(s.sha())
                 || !s.sha().equals(CsvCvm.sha256(s.resultado().getBytes(StandardCharsets.UTF_8)))
                 || !a.shaRelatorio().equals(CsvCvm.sha256(s.pdf()))
+                || VigenciaSecuritizacao.situacao(
+                                banco, InformeCriCvm.Tipo.CRI, a.referencia().withDayOfMonth(1))
+                        .bloqueada()
                 || VigenciaInformeFii.evidenciaDivergente(
                         banco, ConciliacaoPcipAmostra.CNPJ, a.referencia(), s.versaoInforme(), false)) return false;
         return IntegridadePcip11.conferir(banco, a.referencia(), s.versaoInforme(), s.conteudoInformeSha(), dados(s));

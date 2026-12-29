@@ -25,6 +25,7 @@ export const VINCULOS = Object.freeze({
   SEM_REGISTRO_CRA: { rotulo: 'Código sem registro nos informes de CRA', textura: 'tracejada' },
   CODIGO_AMBIGUO: { rotulo: 'Código em mais de um registro', textura: 'hachura' },
   IDENTIDADE_DIVERGENTE: { rotulo: 'Identidade divergente entre os documentos', textura: 'hachura' },
+  FONTE_CONTESTADA: { rotulo: 'Fonte contestada: vínculo suspenso', textura: 'hachura' },
 });
 export const VINCULO_NAO_RECONHECIDO = Object.freeze({ rotulo: 'Vínculo não reconhecido', textura: 'tracejada' });
 export const LIGADA = 'CONFIRMADO_CODIGO_CHAVE';
@@ -54,6 +55,9 @@ export const LACUNAS = Object.freeze({
   SEM_INFORME_TRIMESTRAL_NA_REFERENCIA: 'Não há informe trimestral importado para a data consultada.',
   SEM_LOTE_CRI_MES_CORRESPONDENTE: 'Os informes mensais de CRI desse mês não foram importados.',
   SEM_LOTE_CRA_MES_CORRESPONDENTE: 'Há posição em CRA, e os informes mensais de CRA desse mês não foram importados.',
+  FONTE_TRIMESTRAL_CONTESTADA: 'A fonte trimestral está contestada. A carteira arquivada é histórica e os vínculos ficam suspensos.',
+  FONTE_CRI_CONTESTADA: 'A fonte mensal de CRI está contestada. Não confirma a identidade ou declaração dos títulos.',
+  FONTE_CRA_CONTESTADA: 'A fonte mensal de CRA está contestada. Não confirma a identidade ou declaração dos títulos.',
   SEM_POSICOES_CRI_CRA_NO_INFORME: 'O informe trimestral não traz posições em CRI ou CRA.',
   POSICOES_SEM_VINCULO_CONFIRMADO: 'Há posições sem vínculo confirmado: sobre elas o radar não diz nada.',
   DECLARACOES_COM_DADOS_LIMITADOS_OU_DIVERGENTES: 'Há declarações com dados limitados ou divergentes, tratadas como não verificadas.',
@@ -149,6 +153,8 @@ function conferirPosicao(p, fonteCri, fonteCra, conciliacao) {
     return { ordem: p.ordem, registroCsv: p.registroCsv, codigo: p.codigo, tipo: p.tipo, emissor: textoOuNulo(p.emissor),
       cnpjEmissor: p.cnpjEmissor, emissao: p.emissao, serie: p.serie, valorFii: p.valorFii, vinculo, informe: tipo, evidencia: e, revisada };
   }
+  if (vinculo === 'FONTE_CONTESTADA' && (p.evidencia != null || p.conciliacaoRevisada != null
+    || p.tipoInforme != null || p.codigo != null && !codigoDireto(p))) return null;
   // tipoInforme é nulo no DTO vigente sem evidência; não inventar tipo nem exigir o lote nessas lacunas.
   return { ordem: p.ordem, registroCsv: registroValido(p.registroCsv) ? p.registroCsv : null,
     codigo: textoOuNulo(p.codigo), tipo: p.tipo, emissor: textoOuNulo(p.emissor), cnpjEmissor: textoOuNulo(p.cnpjEmissor),
@@ -214,6 +220,10 @@ export function validarRadar(dados, ticker, modo, ficha, conciliacao) {
   // O informe ausente não sustenta um vínculo. Diga essa lacuna antes de conferir os demais campos.
   if (dados.posicoes.some(p => p?.vinculo === LIGADA && !(p.tipoInforme === 'CRA' ? fonteCra : fonteCri)))
     return { estado: 'invalido', motivo: 'ligada-sem-fonte' };
+  const contestada = tipo => dados.lacunas.includes('FONTE_TRIMESTRAL_CONTESTADA')
+    || dados.lacunas.includes(tipo === 'CRA' ? 'FONTE_CRA_CONTESTADA' : 'FONTE_CRI_CONTESTADA');
+  if (dados.posicoes.some(p => p?.vinculo === LIGADA && contestada(p.tipoInforme ?? 'CRI')))
+    return { estado: 'invalido', motivo: 'ligada-fonte-contestada' };
   const posicoes = dados.posicoes.map(p => conferirPosicao(p, fonteCri, fonteCra, conciliacao));
   if (posicoes.includes(null) || new Set(posicoes.map(p => p.ordem)).size !== posicoes.length)
     return { estado: 'invalido', motivo: 'posicoes' };

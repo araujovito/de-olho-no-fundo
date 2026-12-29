@@ -12,7 +12,9 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -27,9 +29,10 @@ class EventosCreditoFiiPapel {
     private static final Pattern PREVISAO = Pattern.compile(
             "\\b(previst[oa]s?|programad[oa]s?|deverá|deverão|está em previsão)\\b",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-    private static final String AVISO = "Eventos declarados nas fontes, com classificação documental do operador. "
-            + "Previsão não demonstra execução. Exposição, quando disponível, é a posição trimestral do fundo. "
-            + "Ausência de evento no cadastro não indica ausência de risco.";
+    private static final String AVISO =
+            "Eventos declarados nas fontes, com classificação documental do operador. Previsão não"
+                    + " demonstra execução. Exposição, quando disponível, é a posição trimestral do fundo."
+                    + " Ausência de evento no cadastro não indica ausência de risco.";
     private final JdbcTemplate banco;
     private final RadarCreditoFiiPapel radar;
 
@@ -113,6 +116,7 @@ class EventosCreditoFiiPapel {
             ProvaIdentidade provaIdentidade,
             Declaracao declaracao,
             Verificabilidade verificabilidade,
+            boolean identidadeContestada,
             Documento evidencia,
             OffsetDateTime registradoEm) {}
 
@@ -218,6 +222,9 @@ class EventosCreditoFiiPapel {
         if (banco.query("select id from radar_evento_credito where id=? for update", (rs, i) -> rs.getLong(1), id)
                 .isEmpty()) throw new IllegalArgumentException("Evento não cadastrado");
         var vigente = versaoPrivada(id);
+        // Cancelar conserva a trilha de auditoria; uma nova afirmação exige identidade verificável.
+        if (acao != Acao.CANCELAMENTO && identidadeContestada(vigente))
+            throw new IllegalStateException("Fonte da identidade do evento contestada");
         var declaracao = acao == Acao.CANCELAMENTO ? vigente.declaracao() : Objects.requireNonNull(d);
         if (mesmaVersao(vigente, acao, declaracao, trecho, arquivo)) return new Gravacao(id, vigente.versao(), false);
         if (vigente.versao() != esperada || vigente.acao() == Acao.CANCELAMENTO)
@@ -293,6 +300,8 @@ class EventosCreditoFiiPapel {
         if (!CodigoDoTitulo.valido(codigo) || competencia == null || competencia.getDayOfMonth() != 1)
             throw new IllegalArgumentException("Informe código válido e competência mensal");
         Tipo tipo = codigo.startsWith("CRA") ? Tipo.CRA : Tipo.CRI;
+        if (VigenciaSecuritizacao.situacao(banco, tipo, competencia).bloqueada())
+            throw new IllegalStateException("Fonte mensal da identidade contestada");
         var resultados = banco.query(
                 """
                 select c.cnpj_emissora,c.certificado,e.emissao,c.serie,l.fonte_url,l.arquivo_sha256,
@@ -320,7 +329,11 @@ class EventosCreditoFiiPapel {
                 codigo);
         if (resultados.size() != 1)
             throw new IllegalArgumentException("Cadastro mensal não contém identidade única para o código");
-        return resultados.getFirst();
+        var identidade = resultados.getFirst();
+        if (!tipo.fonte(competencia.getYear())
+                .toString()
+                .equals(identidade.prova().url())) throw new IllegalStateException("Origem da identidade divergente");
+        return identidade;
     }
 
     private static String numero(String texto) {
@@ -340,39 +353,54 @@ class EventosCreditoFiiPapel {
                     .map(RadarCreditoFiiPapel.Posicao::codigo)
                     .distinct()
                     .toArray(String[]::new);
-            var eventos = recentes(codigos, filtro).stream()
+            var cache = new HashMap<IdentidadeComProva, Boolean>();
+            var encontrados = recentes(codigos, filtro).stream()
                     .map(e -> new Linha(
-                            publicavel(e),
+                            publicavel(e, cache),
                             posicoes.stream()
                                     .filter(p -> mesmaIdentidade(p, e.ativo()))
                                     .map(p -> new PosicaoTrimestral(p.ordem(), p.registroCsv(), p.valorFii()))
                                     .toList()))
                     .filter(l -> !l.posicoesTrimestrais().isEmpty())
                     .toList();
-            return paginar(r.ticker(), r.fonteFii(), r.cobertura(), filtro, eventos, r.lacunas());
+            // O código e a chave do evento contestado ficam no histórico por código, mas não sustentam
+            // uma atribuição ao fundo, mesmo que a posição em outro mês ainda tenha vínculo confirmado.
+            var lacunas = new ArrayList<>(r.lacunas());
+            if (encontrados.stream().anyMatch(l -> l.evento().identidadeContestada()))
+                lacunas.add("EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA");
+            var eventos = encontrados.stream()
+                    .filter(l -> !l.evento().identidadeContestada())
+                    .toList();
+            return paginar(r.ticker(), r.fonteFii(), r.cobertura(), filtro, eventos, lacunas);
         });
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Consulta consultarAtivo(Filtro filtro) {
         if (filtro.codigo() == null) throw new IllegalArgumentException("Informe o código");
+        var cache = new HashMap<IdentidadeComProva, Boolean>();
         var linhas = recentes(new String[] {filtro.codigo()}, filtro).stream()
-                .map(e -> new Linha(publicavel(e), List.of()))
+                .map(e -> new Linha(publicavel(e, cache), List.of()))
                 .toList();
         return paginar(null, null, null, filtro, linhas, List.of());
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<Evento> historico(long id) {
-        return banco.query(
-                SELECAO
-                        + """
+        var cache = new HashMap<IdentidadeComProva, Boolean>();
+        return banco
+                .query(
+                        SELECAO
+                                + """
                 join radar_evento_credito_versao v on v.evento_id=e.id
                 join radar_evento_fonte f on f.documento_id=v.documento_id and f.sha256=v.fonte_sha256
                 where e.id=? order by v.versao
                 """,
-                (rs, i) -> publicavel(evento(rs)),
-                id);
+                        (rs, i) -> evento(rs),
+                        id)
+                .stream()
+                .map(e -> publicavel(e, cache))
+                .toList();
     }
 
     private List<Evento> recentes(String[] codigos, Filtro filtro) {
@@ -404,11 +432,8 @@ class EventosCreditoFiiPapel {
             select e.*,v.versao,v.acao,v.categoria,v.natureza,v.escopo,v.data_evento,v.lastro,v.pagina,v.trecho,
                 v.registrado_em,f.documento_id,f.url,f.sha256,f.coletado_em,
                 exists(select 1 from radar_evento_fonte outra where outra.documento_id=f.documento_id
-                    and outra.sha256<>f.sha256) as fonte_divergente,
-                coalesce(cri.fonte_url,cra.fonte_url) as fonte_identidade
+                    and outra.sha256<>f.sha256) as fonte_divergente
             from radar_evento_credito e
-            left join radar_cri_lote cri on e.tipo='CRI' and cri.competencia=e.competencia_identidade
-            left join radar_cra_lote cra on e.tipo='CRA' and cra.competencia=e.competencia_identidade
             """;
 
     private static final String VERSAO_VIGENTE =
@@ -426,9 +451,10 @@ class EventosCreditoFiiPapel {
                 rs.getString("certificado"),
                 rs.getString("emissao"),
                 rs.getString("serie"));
+        var competencia = rs.getObject("competencia_identidade", LocalDate.class);
         var prova = new ProvaIdentidade(
-                rs.getObject("competencia_identidade", LocalDate.class),
-                rs.getString("fonte_identidade"),
+                competencia,
+                identidade.tipo().fonte(competencia.getYear()).toString(),
                 rs.getString("sha256_identidade"),
                 rs.getInt("registro_geral"),
                 rs.getInt("registro_classe"));
@@ -455,12 +481,27 @@ class EventosCreditoFiiPapel {
                 rs.getBoolean("fonte_divergente")
                         ? Verificabilidade.FONTE_DIVERGENTE
                         : Verificabilidade.TRECHO_E_IDENTIDADE_CONFERIDOS,
+                false,
                 documento,
                 rs.getObject("registrado_em", OffsetDateTime.class));
     }
 
-    private static Evento publicavel(Evento e) {
-        if (e.verificabilidade() == Verificabilidade.TRECHO_E_IDENTIDADE_CONFERIDOS) return e;
+    private boolean identidadeContestada(Evento e) {
+        try {
+            var atual =
+                    confirmarIdentidade(e.ativo().codigo(), e.provaIdentidade().competencia());
+            return !atual.ativo().equals(e.ativo()) || !atual.prova().equals(e.provaIdentidade());
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            // Sem registro único, fonte contestada ou origem divergente: não declarar uma identidade
+            // válida.
+            return true;
+        }
+    }
+
+    private Evento publicavel(Evento e, Map<IdentidadeComProva, Boolean> cache) {
+        boolean identidadeContestada = cache.computeIfAbsent(
+                new IdentidadeComProva(e.ativo(), e.provaIdentidade()), k -> identidadeContestada(e));
+        if (!identidadeContestada && e.verificabilidade() == Verificabilidade.TRECHO_E_IDENTIDADE_CONFERIDOS) return e;
         var fonte = e.evidencia();
         var referencia = new Documento(
                 fonte.documentoId(), fonte.url(), fonte.sha256(), fonte.coletadoEm(), fonte.pagina(), null);
@@ -471,7 +512,8 @@ class EventosCreditoFiiPapel {
                 e.ativo(),
                 e.provaIdentidade(),
                 null,
-                e.verificabilidade(),
+                Verificabilidade.FONTE_DIVERGENTE,
+                identidadeContestada,
                 referencia,
                 e.registradoEm());
     }
@@ -498,8 +540,12 @@ class EventosCreditoFiiPapel {
                 .noneMatch(l -> l.evento().verificabilidade() == Verificabilidade.TRECHO_E_IDENTIDADE_CONFERIDOS
                         && l.evento().acao() != Acao.CANCELAMENTO))
             lacunas.add("SEM_EVENTO_VIGENTE_VERIFICADO_NO_RECORTE");
-        if (eventos.stream().anyMatch(l -> l.evento().verificabilidade() == Verificabilidade.FONTE_DIVERGENTE))
-            lacunas.add("EVENTO_COM_FONTE_DIVERGENTE");
+        if (eventos.stream()
+                .anyMatch(l -> l.evento().verificabilidade() == Verificabilidade.FONTE_DIVERGENTE
+                        && !l.evento().identidadeContestada())) lacunas.add("EVENTO_COM_FONTE_DIVERGENTE");
+        if (!lacunas.contains("EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA")
+                && eventos.stream().anyMatch(l -> l.evento().identidadeContestada()))
+            lacunas.add("EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA");
         int inicio = (int) Math.min(eventos.size(), (filtro.pagina() - 1L) * filtro.tamanhoPagina());
         int fim = inicio + Math.min(filtro.tamanhoPagina(), eventos.size() - inicio);
         return new Consulta(

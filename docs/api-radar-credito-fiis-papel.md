@@ -100,3 +100,6 @@ documental na consulta de eventos por fundo.
 
 O [OpenAPI 3.1](openapi-radar-credito-fiis-papel.yaml) reúne os esquemas dos
 endpoints de radar mensal e de eventos com exemplos sintéticos.
+
+## Vigência da fonte
+Observação mensal divergente ou pendente de leitura suspende somente o vínculo do tipo (CRI ou CRA) e competência correspondentes; recorte idêntico não suspende. Uma divergência no informe trimestral suspende toda a carteira naquela referência. O estado `FONTE_CONTESTADA` preserva valores históricos, origem e código literal (não código inferido), sem classe, lastro ou conciliação revisada. As lacunas `FONTE_TRIMESTRAL_CONTESTADA`, `FONTE_CRI_CONTESTADA` e `FONTE_CRA_CONTESTADA` distinguem contestação de ausência de lote. A cobertura mede ligação documental, não exposição atual ou ausência de risco.

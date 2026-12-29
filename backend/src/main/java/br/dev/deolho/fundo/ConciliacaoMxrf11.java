@@ -240,6 +240,9 @@ class ConciliacaoMxrf11 {
                 || !a.shaSnapshot().equals(s.sha())
                 || !s.sha().equals(CsvCvm.sha256(s.resultado().getBytes(StandardCharsets.UTF_8)))
                 || !a.shaRelatorio().equals(CsvCvm.sha256(s.pdf()))
+                || VigenciaSecuritizacao.situacao(
+                                banco, InformeCriCvm.Tipo.CRI, a.referencia().withDayOfMonth(1))
+                        .bloqueada()
                 || VigenciaInformeFii.evidenciaDivergente(
                         banco, ConciliacaoMxrfAmostra.CNPJ, a.referencia(), s.versaoInforme(), false)) return false;
         return IntegridadeMxrf11.conferir(banco, a.referencia(), s.versaoInforme(), s.conteudoInformeSha(), dados(s));

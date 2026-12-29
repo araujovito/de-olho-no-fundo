@@ -66,6 +66,7 @@ export default function RadarCredito({ ticker, dados = null, modo, ficha, concil
     r.estado === 'sem-informe' ? h(Lacunas, { lacunas: r.lacunas }) : null);
   const { fonteFii: fii, fonteCri: cri, fonteCra: cra, cobertura: c } = r;
   const algumLote = Boolean(cri || cra);
+  const fontesContestadas = r.lacunas.some(l => /^FONTE_(TRIMESTRAL|CRI|CRA)_CONTESTADA$/.test(l.codigo));
   const lote = (f, sigla) => f ? ['Informes mensais de ' + sigla + ' de ', h('time', { key: 't', dateTime: f.competencia }, mes(f.competencia))]
     : h(NaoDivulgado, null, 'informes de ' + sigla + ' do mês não importados');
   return h('div', { className: 'peca-radar', 'data-estado': r.estado },
@@ -81,6 +82,7 @@ export default function RadarCredito({ ticker, dados = null, modo, ficha, concil
     h('p', { className: 'peca-limite' }, algumLote
       ? ['Os documentos são do mesmo mês, mas não são uma medição simultânea. ', 'A declaração do título não é a situação de hoje.']
       : 'As declarações dos títulos desse mês não foram importadas. Sem elas o radar não cruza nada, e nenhuma posição foi conferida.'),
+    fontesContestadas ? h('p', { className: 'peca-limite' }, 'Fontes contestadas: os dados arquivados são históricos. Vínculos suspensos não provam ausência de risco nem exposição atual.') : null,
     h(NotaDaFonte, { aviso: r.aviso }),
     h('div', { className: 'peca-radar-corpo' },
       h('div', { className: 'peca-conciliacao-medida' },
