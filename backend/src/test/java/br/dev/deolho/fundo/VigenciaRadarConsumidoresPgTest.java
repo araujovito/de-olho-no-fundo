@@ -45,7 +45,8 @@ class VigenciaRadarConsumidoresPgTest {
             var json = new ObjectMapper().findAndRegisterModules();
             var gravador = new InformesCriGuardados(banco);
             var cri = new InformeCriCvm().ler(Tipo.CRI, zip(false, false), MES, COLETA);
-            var cra = new InformeCriCvm().ler(Tipo.CRA, zipCra(), MES, COLETA);
+            var originalCra = zipCra();
+            var cra = new InformeCriCvm().ler(Tipo.CRA, originalCra, MES, COLETA);
             gravador.gravar(cri);
             gravador.gravar(cra);
             var junho = MES.minusMonths(3);
@@ -157,9 +158,88 @@ class VigenciaRadarConsumidoresPgTest {
                     cnpj,
                     "{\"conflitoTrimestral\":{\"dataReferencia\":\"2026-09-30\",\"versao\":1}}");
             assertThat(resposta(mvc, json, base).at("/lacunas").toString()).contains("FONTE_TRIMESTRAL_CONTESTADA");
+            banco.update("delete from manifesto_coleta_fii");
+            var tm = new org.springframework.jdbc.datasource.DataSourceTransactionManager(ds);
+            var gravadorTx = VigenciaSecuritizacaoPgTest.proxy(gravador, tm, InformesCriGuardados.class);
+            var revisao = VigenciaSecuritizacaoPgTest.proxy(
+                    new RevisaoFonteSecuritizacao(banco, gravadorTx), tm, RevisaoFonteSecuritizacao.class);
+            var original = originalCra;
+            // O mesmo arquivo reproduz a prova histórica só após a decisão explícita de revisão.
+            long pendente = revisao.ultima(Tipo.CRA, MES).id();
+            revisao.aplicar(
+                    new RevisaoFonteSecuritizacao.Pedido(
+                            RevisaoFonteSecuritizacao.Acao.REVALIDAR,
+                            Tipo.CRA,
+                            MES,
+                            pendente,
+                            cra.sha256(),
+                            cra.sha256(),
+                            "Validação explícita apenas da fixture."),
+                    original,
+                    COLETA);
+            assertThat(resposta(mvc, json, ativo)
+                            .at("/eventos/0/evento/declaracao")
+                            .isObject())
+                    .isTrue();
+            assertThat(resposta(mvc, json, fundo).at("/totalEventos").asInt()).isOne();
+            // Mesma chave declarada, mas novos bytes: o lote pode ser substituído, a prova de evento não.
+            var alterado = alterarCra(original);
+            var candidato = new InformeCriCvm().ler(Tipo.CRA, alterado, MES, COLETA);
+            assertThatThrownBy(() -> gravadorTx.gravar(candidato)).hasMessageContaining("outro ZIP");
+            long conflito = revisao.ultima(Tipo.CRA, MES).id();
+            revisao.aplicar(
+                    new RevisaoFonteSecuritizacao.Pedido(
+                            RevisaoFonteSecuritizacao.Acao.SUBSTITUIR,
+                            Tipo.CRA,
+                            MES,
+                            conflito,
+                            cra.sha256(),
+                            candidato.sha256(),
+                            "Substituição explícita apenas da fixture."),
+                    alterado,
+                    COLETA);
+            var publicado = resposta(mvc, json, base);
+            assertThat(publicado.at("/fonteCra/arquivoSha256").asText()).isEqualTo(candidato.sha256());
+            assertThat(publicado.at("/posicoes/1/vinculo").asText()).isEqualTo("CONFIRMADO_CODIGO_CHAVE");
+            assertThat(resposta(mvc, json, ativo)
+                            .at("/eventos/0/evento/identidadeContestada")
+                            .asBoolean())
+                    .isTrue();
+            assertThat(resposta(mvc, json, ativo)
+                            .at("/eventos/0/evento/declaracao")
+                            .isNull())
+                    .isTrue();
+            assertThat(resposta(mvc, json, fundo).at("/totalEventos").asInt()).isZero();
+            assertThatThrownBy(() -> eventos.registrar(
+                            CRA,
+                            MES,
+                            new Declaracao(Categoria.RESGATE, data, Natureza.PREVISTO, Escopo.CLASSE, null),
+                            new Trecho(1, trecho),
+                            doc))
+                    .hasMessageContaining("outra prova da identidade");
+            assertThat(resposta(mvc, json, "/api/fundos/papel/radar-credito/eventos/" + id + "/historico")
+                            .at("/0/identidadeContestada")
+                            .asBoolean())
+                    .isTrue();
         } finally {
             admin.execute("drop schema " + schema + " cascade");
         }
+    }
+
+    private static byte[] alterarCra(byte[] zip) throws Exception {
+        var arquivos = new java.util.HashMap<String, byte[]>();
+        try (var in = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(zip))) {
+            for (var e = in.getNextEntry(); e != null; e = in.getNextEntry()) {
+                var dados = in.readAllBytes();
+                if (e.getName().equals(Tipo.CRA.arquivo("classe", 2026))) {
+                    dados = new String(dados, java.nio.charset.StandardCharsets.UTF_8)
+                            .replace("Em atraso", "Adimplente")
+                            .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                }
+                arquivos.put(e.getName(), dados);
+            }
+        }
+        return SerieFiiAmostra.zip(arquivos);
     }
 
     private static byte[] outroMes(byte[] zip) throws Exception {

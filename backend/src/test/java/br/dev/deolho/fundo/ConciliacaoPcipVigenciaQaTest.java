@@ -246,6 +246,38 @@ class ConciliacaoPcipVigenciaQaTest {
                     .isInstanceOf(IllegalStateException.class);
             cli.run(args(junho, "importar", "--pcip.resultado=" + jsons.resolve("pcip-06.json")));
             assertThat(gate.consultar(junho).situacao()).isEqualTo("REVOGADO");
+            // Isolar o efeito da nova fonte CRI dos conflitos trimestrais anteriores da fixture.
+            banco.update("delete from manifesto_coleta_fii");
+            assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
+            var snapshots = banco.queryForList("select * from conciliacao_pcip_snapshot order by id");
+            var revisoes = banco.queryForList("select * from conciliacao_pcip_revisao order by snapshot_id");
+            byte[] substituto = VigenciaSecuritizacaoPgTest.alterar(criZip, InformeCriCvm.Tipo.CRI, mes);
+            var novoLote = new InformeCriCvm().ler(substituto, mes, AGORA);
+            assertThatThrownBy(() -> tx.executeWithoutResult(st -> cri.gravar(novoLote)))
+                    .hasMessageContaining("outro ZIP");
+            var revisarFonte =
+                    transacional(new RevisaoFonteSecuritizacao(banco, cri), tm, RevisaoFonteSecuritizacao.class);
+            long observacao = revisarFonte.ultima(InformeCriCvm.Tipo.CRI, mes).id();
+            revisarFonte.aplicar(
+                    new RevisaoFonteSecuritizacao.Pedido(
+                            RevisaoFonteSecuritizacao.Acao.SUBSTITUIR,
+                            InformeCriCvm.Tipo.CRI,
+                            mes,
+                            observacao,
+                            CsvCvm.sha256(criZip),
+                            novoLote.sha256(),
+                            PARECER),
+                    substituto,
+                    AGORA);
+            assertThat(VigenciaSecuritizacao.situacao(banco, InformeCriCvm.Tipo.CRI, mes))
+                    .isEqualTo(VigenciaSecuritizacao.Situacao.VIGENTE);
+            assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
+            assertThat(gate.consultar(junho).situacao()).isEqualTo("REVOGADO");
+            assertThat(banco.queryForList("select * from conciliacao_pcip_snapshot order by id"))
+                    .isEqualTo(snapshots);
+            assertThat(banco.queryForList("select * from conciliacao_pcip_revisao order by snapshot_id"))
+                    .isEqualTo(revisoes);
+
         } finally {
             admin.execute("drop schema " + schema + " cascade");
         }

@@ -51,6 +51,36 @@ class InformesCriGuardados {
             }
             return false;
         }
+        inserirDetalhes(lote);
+        return true;
+    }
+
+    /** Exclusivamente para a revisão já validada e arquivada, dentro da mesma transação. */
+    void substituirRevisado(InformeCriCvm.Lote lote, String shaAnterior) {
+        if (!org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
+            throw new IllegalStateException("Substituição exige transação de revisão");
+        // Preserve a PK da competência: snapshots PCIP/MXRF têm FK para o lote, mas conservam o SHA anterior.
+        int alteradas = banco.update(
+                """
+                update %s set fonte_url=?,arquivo_sha256=?,coletado_em=?,emissoes=?,classes=?,sha_recorte=?
+                where competencia=? and arquivo_sha256=?
+                """
+                        .formatted(lote.tipo().tabela("lote")),
+                lote.fonte().toString(),
+                lote.sha256(),
+                OffsetDateTime.ofInstant(lote.coleta(), ZoneOffset.UTC),
+                lote.emissoes().size(),
+                lote.classes().size(),
+                RecorteSecuritizacao.hash(lote),
+                lote.competencia(),
+                shaAnterior);
+        if (alteradas != 1) throw new IllegalStateException("Versão anterior mudou durante revisão");
+        for (var parte : java.util.List.of("classe", "emissao"))
+            banco.update("delete from " + lote.tipo().tabela(parte) + " where competencia=?", lote.competencia());
+        inserirDetalhes(lote);
+    }
+
+    private void inserirDetalhes(InformeCriCvm.Lote lote) {
         banco.batchUpdate(
                 """
                 insert into %s(competencia,cnpj_emissora,certificado,versao,data_entrega,emissao,
@@ -101,6 +131,5 @@ class InformesCriGuardados {
                     ps.setString(8, c.classe());
                     ps.setString(9, c.situacao());
                 });
-        return true;
     }
 }

@@ -31,3 +31,43 @@ CHROME_PATH=/caminho/chromium node scripts/papel-vigencia-navegador.mjs
 ```
 
 Esta fatia não instala rotina automática, não substitui lote contestado, não infere perda ou risco e não publica em produção. Próxima melhoria: revisão explícita de uma versão substituta com identidade e evidências independentes, retendo a trilha anterior. Medir custo de revalidação por evento em carteiras grandes.
+
+## Revisão explícita e substituição (V36)
+
+A operação não é automática nem está disponível por HTTP. O importador original continua recusando um ZIP diferente; repetir o aceito nunca remove uma contestação. Em particular, uma alteração observada em outro mês não contesta este mês se a projeção semântica for igual. A revisão não declara pagamento, calote, perda, situação futura ou identidade do devedor.
+
+1. Identificar o tipo e a competência contestada e inspecionar a observação mais recente (inclusive as observações anteriores não resolvidas; o ID é o limite explícito da decisão).
+2. Conferir o arquivo ativo no endereço anual oficial da CVM, seus hashes e os registros do mês. Para substituir, primeiro executar o importador normal para registrar uma observação legível do novo arquivo. Se a leitura for pendente, não substituir por esse arquivo.
+3. Registrar parecer humano sobre as evidências examinadas. O operador deve confirmar o SHA atual, o novo SHA e o número da última observação. O runner baixa novamente da URL oficial fixa, sem redirecionamentos, com timeout, limite e retentativas: a comparação de hash detecta alteração ocorrida entre conferência e operação. **Não aceita arquivo local, URL arbitrária nem omissão de hashes.** Executar só em ambiente administrativo controlado; não é uma autorização automática para produção.
+
+Exemplo de consulta, com o artefato backend e credenciais de teste/desenvolvimento:
+
+```bash
+java -jar backend.jar --spring.main.web-application-type=none \
+  --fundo.operar-revisao-radar=true \
+  --radar-revisao.acao=situacao --radar-revisao.tipo=CRI \
+  --radar-revisao.competencia=2026-09
+```
+
+Exemplo de operação, **substituir os marcadores somente por dados efetivamente conferidos**:
+
+```bash
+java -jar backend.jar --spring.main.web-application-type=none \
+  --fundo.operar-revisao-radar=true \
+  --radar-revisao.acao=substituir --radar-revisao.tipo=CRI \
+  --radar-revisao.competencia=2026-09 \
+  --radar-revisao.observacao-id=ID_VERIFICADO \
+  --radar-revisao.sha256-anterior=SHA_ATIVO \
+  --radar-revisao.sha256-novo=SHA_CANDIDATO \
+  '--radar-revisao.parecer=PARECER_DOCUMENTADO'
+```
+
+- `substituir`: exige SHA distinto do ativo, candidato idêntico à última observação legível (hash do ZIP e recorte) e integridade do recorte anterior. Preserva o lote anterior integralmente em JSONB com manifesto, linhas, ordinais, nulos e valores, e guarda bytes do ZIP revisado deduplicados por SHA. A troca das linhas ativas, a trilha de revisão e os bytes são uma única transação PostgreSQL (a chave da competência do lote permanece para preservar FKs de snapshots PCIP/MXRF, sem alterar seus hashes); falha restaura tudo. Eventos e conciliações presos ao SHA anterior continuam suspensos; não revalidar por equivalência de código ou por certeza apenas da classe/lastro. O replay de um evento com prova diferente é recusado. O restauro de um SHA já substituído está bloqueado mesmo em operação explícita, para evitar reativar automaticamente provas históricas. Uma eventual restauração exigirá uma política independente de re-prova dos consumidores.
+- `revalidar`: mesmo comando, ação `revalidar` e SHA anterior igual ao novo; exige download atual oficial reproduzindo o mesmo recorte **e os mesmos ordinais físicos**, mesmo se houver pendência/observação divergente anterior. Não reescreve lote. Somente essa decisão explícita pode levantar a contestação e restaurar as provas intactas do SHA vigente. Nenhuma revisão válida para outra competência ou tipo é usada.
+- A revisão guarda ação, observação, competência/tipo, SHA anterior/novo, hashes semânticos, URL/arquivo, data de coleta/decisão e parecer. FK composta impede que uma decisão aponte para observação de outra competência, tipo ou SHA ativo; triggers impedem atualização/exclusão normal de revisões e bytes. Observações históricas não são eliminadas. Consultar SQL administrativo somente leitura `radar_fonte_observacao`, `radar_fonte_revisao` e `radar_fonte_zip_revisado`. Controle de acesso e backups continuam responsabilidade do operador; não é uma proteção contra o administrador do banco.
+- O limite de revisão é a **última observação exata** do mesmo tipo/mês. Qualquer observação não coberta posterior de recorte divergente ou leitura pendente suspende novamente. A trava por tipo/competência ordena revisor e observador, sem depender da trava de linha na transação independente de observação. O observador lê o lote depois da trava em READ COMMITTED. Outra competência/tipo não toma a mesma trava. O lote/recorte antigo, inclusive registros não disponíveis no ZIP novo, continua arquivado. Não inventamos bytes originais que nunca foram armazenados: no caso do primeiro lote anterior à V36, temos o SHA, a URL e o recorte integral carregado, mas não o ZIP bruto anterior no banco.
+- A promoção pode atualizar o vínculo direto determinístico do radar real com o lote corrente, mas **não aprova** um manifesto PCIP/MXRF com hash anterior, nem cria/revisa um evento, nem confirma uma declaração ligada a SHA substituído. O catálogo de eventos continua sendo uma trilha curada por documento/trecho oficial e não uma busca integral de todos os emissores. Faltando documento ou identidade única, manter pendência.
+
+### Verificação adicional
+
+No PG16 descartável, repetir o teste de CLI com recortes oficiais CRI e CRA de 2026, mantidos no acervo local, e versões **sintéticas marcadas como teste**. O runner de revisão recebe apenas a fonte oficial simulada pelo fixture para que não publique nem revalide dados reais. Cobrir observação stale, hash esperado incorreto, rollback atomicamente, arquivamento de manifesto/ordinais e ZIP, replay anterior, revisão explícita, adulteração dos ordinais e observação concorrente pós-revisão. As verificações PG dos gates acrescentam substituição com snapshot PCIP revisado e MXRF pendente (estado da fixture), conferindo que as linhas de snapshots/revisões permanecem intactas e o SHA anterior não volta a validar, mesmo com a fonte mensal corrente vigente. O teste de consumidores usa MockMVC com fixture sintética, verifica a suspensão e restauração por prova idêntica, a troca de SHA que preserva a suspensão do evento histórico e a recusa de replay com prova antiga. A regressão do fato relevante oficial do Fundos.NET 1414602 continua tratando resgate **previsto** como previsão, não pagamento confirmado. Nenhum evento foi inserido em ambiente externo.

@@ -248,6 +248,45 @@ class ConciliacaoMxrfVigenciaTest {
                             "Parecer sintético que não resolve conflito da fonte",
                             AGORA)))
                     .isInstanceOf(IllegalStateException.class);
+            // Reset da aprovação de junho exclusivamente nesta fixture, para provar que a FK de snapshot
+            // pendente também sobrevive à troca de fonte sem permitir futura aprovação automática.
+            banco.update(
+                    """
+                    delete from conciliacao_mxrf_revisao where snapshot_id in
+                      (select id from conciliacao_mxrf_snapshot where data_referencia=?)
+                    """,
+                    junho.referencia());
+            assertThat(mxrf.consultar(junho).situacao()).isEqualTo("PENDENTE_REVISAO");
+            var snapshots = banco.queryForList("select * from conciliacao_mxrf_snapshot order by id");
+            var revisoes = banco.queryForList("select * from conciliacao_mxrf_revisao order by snapshot_id");
+            var mesJunho = junho.referencia().withDayOfMonth(1);
+            var substituto = VigenciaSecuritizacaoPgTest.alterar(criZip, InformeCriCvm.Tipo.CRI, mesJunho);
+            var novoLote = new InformeCriCvm().ler(substituto, mesJunho, AGORA);
+            assertThatThrownBy(() -> tx.executeWithoutResult(st -> cri.gravar(novoLote)))
+                    .hasMessageContaining("outro ZIP");
+            var revisarFonte = VigenciaSecuritizacaoPgTest.proxy(
+                    new RevisaoFonteSecuritizacao(banco, cri), tm, RevisaoFonteSecuritizacao.class);
+            long observacao =
+                    revisarFonte.ultima(InformeCriCvm.Tipo.CRI, mesJunho).id();
+            revisarFonte.aplicar(
+                    new RevisaoFonteSecuritizacao.Pedido(
+                            RevisaoFonteSecuritizacao.Acao.SUBSTITUIR,
+                            InformeCriCvm.Tipo.CRI,
+                            mesJunho,
+                            observacao,
+                            CsvCvm.sha256(criZip),
+                            novoLote.sha256(),
+                            "Parecer sintético somente da fixture."),
+                    substituto,
+                    AGORA);
+            assertThat(VigenciaSecuritizacao.situacao(banco, InformeCriCvm.Tipo.CRI, mesJunho))
+                    .isEqualTo(VigenciaSecuritizacao.Situacao.VIGENTE);
+            assertThat(mxrf.consultar(junho).situacao()).isEqualTo(BLOQUEADO);
+            assertThat(mxrf.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
+            assertThat(banco.queryForList("select * from conciliacao_mxrf_snapshot order by id"))
+                    .isEqualTo(snapshots);
+            assertThat(banco.queryForList("select * from conciliacao_mxrf_revisao order by snapshot_id"))
+                    .isEqualTo(revisoes);
         } finally {
             admin.execute("drop schema " + schema + " cascade");
         }

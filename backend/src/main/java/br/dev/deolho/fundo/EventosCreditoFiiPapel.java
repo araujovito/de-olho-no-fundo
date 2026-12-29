@@ -207,6 +207,9 @@ class EventosCreditoFiiPapel {
                 d.escopo().name());
         if (inseriu == 0) {
             var vigente = versaoPrivada(id);
+            if (!prova.equals(vigente.provaIdentidade()))
+                throw new IllegalStateException(
+                        "Evento já cadastrado com outra prova da identidade; revisão documental necessária");
             if (mesmaVersao(vigente, Acao.REGISTRO, d, trecho, arquivo)) return new Gravacao(id, 1, false);
             throw new IllegalStateException("Evento já cadastrado: use revisão explícita");
         }

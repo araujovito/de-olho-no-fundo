@@ -30,12 +30,16 @@ final class VigenciaSecuritizacao {
             throw new IllegalArgumentException("Competência mensal obrigatória");
         return Situacao.valueOf(banco.queryForObject(
                 """
+                with lote as (select arquivo_sha256 from %s where competencia=?),
+                limite as (select coalesce(max(r.observacao_id),0) as id
+                    from radar_fonte_revisao r join lote l on l.arquivo_sha256=r.sha_novo
+                    where r.tipo=? and r.competencia=?),
+                pendencias as (select o.estado from radar_fonte_observacao o cross join limite
+                    where o.tipo=? and o.competencia=? and o.id>limite.id)
                 select case
-                    when not exists(select 1 from %s where competencia=?) then 'SEM_LOTE'
-                    when exists(select 1 from radar_fonte_observacao
-                        where tipo=? and competencia=? and estado='RECORTE_DIVERGENTE') then 'FONTE_DIVERGENTE'
-                    when exists(select 1 from radar_fonte_observacao
-                        where tipo=? and competencia=? and estado='PENDENTE_LEITURA') then 'FONTE_PENDENTE'
+                    when not exists(select 1 from lote) then 'SEM_LOTE'
+                    when exists(select 1 from pendencias where estado='RECORTE_DIVERGENTE') then 'FONTE_DIVERGENTE'
+                    when exists(select 1 from pendencias where estado='PENDENTE_LEITURA') then 'FONTE_PENDENTE'
                     else 'VIGENTE' end
                 """
                         .formatted(tipo.tabela("lote")),
@@ -45,6 +49,16 @@ final class VigenciaSecuritizacao {
                 competencia,
                 tipo.name(),
                 competencia));
+    }
+
+    /** Ordem: lote (se necessário), depois exclusão mútua por tipo/mês, também usada pelo observador. */
+    static void travarObservacao(JdbcTemplate banco, InformeCriCvm.Tipo tipo, LocalDate competencia) {
+        int periodo = Math.toIntExact(competencia.getYear() * 12L + competencia.getMonthValue());
+        banco.queryForObject(
+                "select pg_advisory_xact_lock(?,?)",
+                (r, i) -> true,
+                tipo == InformeCriCvm.Tipo.CRI ? 6023501 : 6023502,
+                periodo);
     }
 
     static boolean evidenciaDivergente(JdbcTemplate banco, InformeCriCvm.Tipo tipo, LocalDate competencia) {
@@ -86,8 +100,11 @@ final class VigenciaSecuritizacao {
         var tx = new TransactionTemplate(
                 new DataSourceTransactionManager(Objects.requireNonNull(banco.getDataSource())));
         tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        tx.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
+        tx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         tx.executeWithoutResult(s -> {
+            // Leia o lote comprometido somente depois da trava de observação. A troca explícita
+            // usa a mesma trava após obter o lote; o observador não espera um lock de linha.
+            travarObservacao(banco, tipo, mes);
             var aceitos = banco.query(
                     """
                     select arquivo_sha256,fonte_url,emissoes,classes,sha_recorte from %s where competencia=?

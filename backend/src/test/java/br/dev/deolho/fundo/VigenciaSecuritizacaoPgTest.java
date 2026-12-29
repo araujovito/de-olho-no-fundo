@@ -133,6 +133,214 @@ class VigenciaSecuritizacaoPgTest {
         }
     }
 
+    @Test
+    void revisaoExplicitaArquivaSubstituiRecusaReplayPreservaObservacoesNovas(@TempDir Path dir) throws Exception {
+        var url = System.getenv("FUNDO_PG_TEST_URL");
+        var fontes = System.getenv("FUNDO_FIXTURE_SECURIT_DIR");
+        assumeTrue(url != null && fontes != null, "PG local e fontes oficiais opcionais");
+        assertThat(url).matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/carteira_teste");
+        var admin = new JdbcTemplate(new DriverManagerDataSource(url, "testador", ""));
+        var schema = "radar_revisao_" + Long.toUnsignedString(System.nanoTime());
+        admin.execute("create schema " + schema);
+        try {
+            var ds = new DriverManagerDataSource(url + "?currentSchema=" + schema, "testador", "");
+            Flyway.configure()
+                    .dataSource(ds)
+                    .schemas(schema)
+                    .defaultSchema(schema)
+                    .load()
+                    .migrate();
+            var banco = new JdbcTemplate(ds);
+            var tm = new DataSourceTransactionManager(ds);
+            var gravador = proxy(new InformesCriGuardados(banco), tm, InformesCriGuardados.class);
+            var revisao = proxy(new RevisaoFonteSecuritizacao(banco, gravador), tm, RevisaoFonteSecuritizacao.class);
+            var antigo = Files.readAllBytes(Path.of(fontes, "inf_mensal_cri_2026.zip"));
+            var novo = alterar(antigo, CRI, SET);
+            var shaAntigo = CsvCvm.sha256(antigo);
+            var shaNovo = CsvCvm.sha256(novo);
+            var arquivo = dir.resolve("inf_mensal_cri_2026.zip");
+            Files.write(arquivo, antigo);
+            var importar = new ImportarRadarCri(gravador);
+            importar.run(args(CRI, SET, dir));
+            importar.run(args(CRI, JUN, dir));
+            var cra = Files.readAllBytes(Path.of(fontes, "inf_mensal_cra_2026.zip"));
+            Files.write(dir.resolve("inf_mensal_cra_2026.zip"), cra);
+            new ImportarRadarCra(gravador).run(args(CRA, SET, dir));
+            var recorteAntigo = banco.queryForObject(
+                    "select sha_recorte from radar_cri_lote where competencia=?", String.class, SET);
+            var classesAntigas =
+                    banco.queryForObject("select classes from radar_cri_lote where competencia=?", Integer.class, SET);
+            var emissoesAntigas =
+                    banco.queryForObject("select emissoes from radar_cri_lote where competencia=?", Integer.class, SET);
+            Files.write(arquivo, novo);
+            assertThatThrownBy(() -> importar.run(args(CRI, SET, dir))).hasMessageContaining("outro ZIP");
+            long obs = revisao.ultima(CRI, SET).id();
+            assertEstado(banco, CRI, SET, "FONTE_DIVERGENTE");
+            var fonte = new java.util.concurrent.atomic.AtomicReference<>(novo);
+            var downloads = new java.util.concurrent.atomic.AtomicInteger();
+            var cli = new OperarRevisaoSecuritizacao(revisao, origem -> {
+                assertThat(origem).isEqualTo(CRI.fonte(2026));
+                downloads.incrementAndGet();
+                return fonte.get();
+            });
+            cli.run(new DefaultApplicationArguments(
+                    "--radar-revisao.acao=situacao",
+                    "--radar-revisao.tipo=CRI",
+                    "--radar-revisao.competencia=2026-09"));
+            assertThat(downloads.get()).isZero();
+            assertThatThrownBy(() -> cli.run(revisaoArgs("substituir", obs + 1, shaAntigo, shaNovo)))
+                    .hasMessageContaining("Observação mudou");
+            fonte.set(antigo);
+            assertThatThrownBy(() -> cli.run(revisaoArgs("substituir", obs, shaAntigo, shaNovo)))
+                    .hasMessageContaining("Bytes oficiais diferem");
+            assertThat(banco.queryForObject("select count(*) from radar_fonte_revisao", Integer.class))
+                    .isZero();
+            fonte.set(novo);
+            var tx = new TransactionTemplate(tm);
+            assertThatThrownBy(() -> tx.executeWithoutResult(st -> {
+                        try {
+                            cli.run(revisaoArgs("substituir", obs, shaAntigo, shaNovo));
+                        } catch (Exception e) {
+                            throw new IllegalStateException(e);
+                        }
+                        throw new IllegalStateException("rollback proposital após substituição");
+                    }))
+                    .hasMessage("rollback proposital após substituição");
+            assertEstado(banco, CRI, SET, "FONTE_DIVERGENTE");
+            assertThat(banco.queryForObject("select count(*) from radar_fonte_revisao", Integer.class))
+                    .isZero();
+            assertThat(banco.queryForObject("select count(*) from radar_fonte_zip_revisado", Integer.class))
+                    .isZero();
+            assertThat(banco.queryForObject(
+                            "select arquivo_sha256 from radar_cri_lote where competencia=?", String.class, SET))
+                    .isEqualTo(shaAntigo);
+            cli.run(revisaoArgs("substituir", obs, shaAntigo, shaNovo));
+            assertEstado(banco, CRI, SET, "VIGENTE");
+            assertEstado(banco, CRI, JUN, "VIGENTE");
+            assertEstado(banco, CRA, SET, "VIGENTE");
+            assertThat(banco.queryForObject(
+                            "select arquivo_sha256 from radar_cri_lote where competencia=?", String.class, SET))
+                    .isEqualTo(shaNovo);
+            assertThat(banco.queryForObject(
+                            "select sha_recorte from radar_cri_lote where competencia=?", String.class, SET))
+                    .isEqualTo(RecorteSecuritizacao.hash(new InformeCriCvm().ler(CRI, novo, SET, Instant.now())));
+            assertThat(banco.queryForObject(
+                            "select lote_anterior->'lote'->>'arquivo_sha256' from radar_fonte_revisao", String.class))
+                    .isEqualTo(shaAntigo);
+            assertThat(banco.queryForObject("select recorte_anterior from radar_fonte_revisao", String.class))
+                    .isEqualTo(recorteAntigo);
+            assertThat(banco.queryForObject(
+                            "select jsonb_array_length(lote_anterior->'classes') from radar_fonte_revisao",
+                            Integer.class))
+                    .isEqualTo(classesAntigas);
+            assertThat(banco.queryForObject(
+                            "select jsonb_array_length(lote_anterior->'emissoes') from radar_fonte_revisao",
+                            Integer.class))
+                    .isEqualTo(emissoesAntigas);
+            assertThat(banco.queryForObject(
+                            "select arquivo from radar_fonte_zip_revisado where sha256=?", byte[].class, shaNovo))
+                    .isEqualTo(novo);
+            assertThatThrownBy(() -> banco.update("delete from radar_fonte_revisao"))
+                    .hasMessageContaining("imutável");
+            importar.run(args(CRI, SET, dir));
+            assertEstado(banco, CRI, SET, "VIGENTE");
+            // Replay histórico não pode restaurar uma versão anterior nem suas provas.
+            Files.write(arquivo, antigo);
+            assertThatThrownBy(() -> importar.run(args(CRI, SET, dir))).hasMessageContaining("outro ZIP");
+            assertEstado(banco, CRI, SET, "FONTE_DIVERGENTE");
+            long obsReplay = revisao.ultima(CRI, SET).id();
+            fonte.set(antigo);
+            assertThatThrownBy(() -> cli.run(revisaoArgs("substituir", obsReplay, shaNovo, shaAntigo)))
+                    .hasMessageContaining("SHA já substituído");
+            fonte.set(novo);
+            Files.write(arquivo, novo);
+            importar.run(args(CRI, SET, dir));
+            assertEstado(banco, CRI, SET, "FONTE_DIVERGENTE");
+            // Trocar apenas ordinal deixa o hash semântico igual mas invalida a prova.
+            var reg = banco.queryForObject(
+                    "select min(registro_classe) from radar_cri_classe where competencia=?", Integer.class, SET);
+            var alterado = banco.queryForObject(
+                    "select max(registro_classe)+1 from radar_cri_classe where competencia=?", Integer.class, SET);
+            banco.update(
+                    "update radar_cri_classe set registro_classe=? where competencia=? and registro_classe=?",
+                    alterado,
+                    SET,
+                    reg);
+            assertThatThrownBy(() -> cli.run(revisaoArgs("revalidar", obsReplay, shaNovo, shaNovo)))
+                    .hasMessageContaining("ordinais");
+            banco.update(
+                    "update radar_cri_classe set registro_classe=? where competencia=? and registro_classe=?",
+                    reg,
+                    SET,
+                    alterado);
+            cli.run(revisaoArgs("revalidar", obsReplay, shaNovo, shaNovo));
+            assertEstado(banco, CRI, SET, "VIGENTE");
+            assertThat(banco.queryForObject("select count(*) from radar_fonte_observacao", Integer.class))
+                    .isEqualTo(2);
+            assertThat(banco.queryForObject("select count(*) from radar_fonte_revisao", Integer.class))
+                    .isEqualTo(2);
+            assertThat(banco.queryForObject("select count(*) from radar_fonte_zip_revisado", Integer.class))
+                    .isOne();
+            // Uma observação posterior à revisão volta a suspender, inclusive com mesmo arquivo antigo.
+            VigenciaSecuritizacao.observarFalha(banco, CRI, SET, CRI.fonte(2026), "aa".repeat(32), Instant.now());
+            assertEstado(banco, CRI, SET, "FONTE_PENDENTE");
+            assertThatThrownBy(() -> cli.run(revisaoArgs("revalidar", obsReplay, shaNovo, shaNovo)))
+                    .hasMessageContaining("Observação mudou");
+            assertEstado(banco, CRI, SET, "FONTE_PENDENTE");
+            assertThat(banco.queryForObject("select count(*) from radar_fonte_revisao", Integer.class))
+                    .isEqualTo(2);
+            long obsPendente = revisao.ultima(CRI, SET).id();
+            // Um observador que chega com revisão em andamento só lê o lote após commit,
+            // e sua observação recebe ID posterior ao limite da revisão.
+            var executor = Executors.newSingleThreadExecutor();
+            var futuro = new java.util.concurrent.atomic.AtomicReference<Future<?>>();
+            try {
+                tx.executeWithoutResult(st -> {
+                    try {
+                        cli.run(revisaoArgs("revalidar", obsPendente, shaNovo, shaNovo));
+                        var iniciado = new CountDownLatch(1);
+                        futuro.set(executor.submit(() -> {
+                            iniciado.countDown();
+                            VigenciaSecuritizacao.observarFalha(
+                                    banco, CRI, SET, CRI.fonte(2026), "bb".repeat(32), Instant.now());
+                        }));
+                        assertThat(iniciado.await(10, TimeUnit.SECONDS)).isTrue();
+                        assertThatThrownBy(() -> futuro.get().get(250, TimeUnit.MILLISECONDS))
+                                .isInstanceOf(TimeoutException.class);
+                    } catch (Exception e) {
+                        throw new IllegalStateException(e);
+                    }
+                });
+                futuro.get().get(15, TimeUnit.SECONDS);
+            } finally {
+                executor.shutdownNow();
+            }
+            assertEstado(banco, CRI, SET, "FONTE_PENDENTE");
+            assertThat(revisao.ultima(CRI, SET).id()).isGreaterThan(obsPendente);
+            assertThat(revisao.ultima(CRI, SET).anterior()).isEqualTo(shaNovo);
+        } finally {
+            admin.execute("drop schema " + schema + " cascade");
+        }
+    }
+
+    private static DefaultApplicationArguments revisaoArgs(String acao, long id, String anterior, String novo) {
+        return new DefaultApplicationArguments(
+                "--radar-revisao.acao=" + acao,
+                "--radar-revisao.tipo=CRI",
+                "--radar-revisao.competencia=2026-09",
+                "--radar-revisao.observacao-id=" + id,
+                "--radar-revisao.sha256-anterior=" + anterior,
+                "--radar-revisao.sha256-novo=" + novo,
+                "--radar-revisao.parecer=Revisão de fixture isolada; sem alcance público.");
+    }
+
+    static <T> T proxy(T alvo, DataSourceTransactionManager tm, Class<T> tipo) {
+        var pf = new ProxyFactory(alvo);
+        pf.setProxyTargetClass(true);
+        pf.addAdvice(new TransactionInterceptor(tm, new AnnotationTransactionAttributeSource()));
+        return tipo.cast(pf.getProxy());
+    }
+
     private static void assertEstado(JdbcTemplate banco, InformeCriCvm.Tipo tipo, LocalDate mes, String esperado) {
         assertThat(VigenciaSecuritizacao.situacao(banco, tipo, mes).name()).isEqualTo(esperado);
     }
@@ -143,7 +351,7 @@ class VigenciaSecuritizacaoPgTest {
                 "--radar-" + tipo.sigla + ".dir=" + dir);
     }
 
-    private static byte[] alterar(byte[] zip, InformeCriCvm.Tipo tipo, LocalDate mes) throws IOException {
+    static byte[] alterar(byte[] zip, InformeCriCvm.Tipo tipo, LocalDate mes) throws IOException {
         var out = new ByteArrayOutputStream();
         int modificadas = 0;
         try (var in = new ZipInputStream(new ByteArrayInputStream(zip));
