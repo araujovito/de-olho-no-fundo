@@ -195,7 +195,7 @@ test('eventos: contrato aceito; ordem cronológica; revisão, natureza e fonte d
   assert.deepEqual(r.datados.map(e => [e.id, e.declaracao.data, e.acao, e.declaracao.natureza]),
     [[4, '2026-12-16', 'REGISTRO', 'PREVISTO'], [3, '2026-11-05', 'RETIFICACAO', 'OCORRIDO'], [2, '2026-10-20', 'CANCELAMENTO', 'OCORRIDO']]);
   assert.deepEqual(r.ocultos.map(e => [e.id, e.motivoOculto, e.declaracao, e.trecho]), [[1, 'fonte-divergente', null, null]]);
-  assert.deepEqual(r.cobertura, { posicoes: 40, ligadas: 31 });
+  assert.deepEqual(r.cobertura, { posicoes: 40, ligadas: 20 });
   assert.equal(r.datados[1].posicoes.length, 2);
 
   const html = render(EventosCredito, { ticker: 'KNCR11', dados: eventos('KNCR11'), modo: 'api' }), t = texto(html);
@@ -319,9 +319,13 @@ test('conciliação por competência: contrato aceito; revisado mostra o resumo 
   assert.doesNotMatch(t, ALARME);
   semEnfeite(html);
   // estado que a tela não conhece continua à vista, dito como não reconhecido
-  const novo = mudar(conciliacao('MXRF11', '2026-06'), d => { d.resumo.lotesPorEstado.estado_novo = 1; d.resumo.lotesPorEstado.divergencia_registro = 0; });
-  assert.deepEqual(validarConciliacaoDaCompetencia(novo, 'MXRF11', '2026-06').resumo.estados.at(-1), { estado: 'estado_novo', lotes: 1, valor: null, rotulo: 'Estado não reconhecido pela tela' });
-  assert.match(texto(render(ConciliacaoCompetencia, { ticker: 'MXRF11', competencia: '2026-06', dados: novo })), /Estado não reconhecido pela tela 1 valor não informado/);
+  const novo = mudar(conciliacao('MXRF11', '2026-06'), d => {
+    d.resumo.lotesPorEstado.estado_novo = d.resumo.lotesPorEstado.divergencia_registro;
+    d.resumo.valorInformePorEstadoReais.estado_novo = d.resumo.valorInformePorEstadoReais.divergencia_registro;
+    delete d.resumo.lotesPorEstado.divergencia_registro; delete d.resumo.valorInformePorEstadoReais.divergencia_registro;
+  });
+  assert.deepEqual(validarConciliacaoDaCompetencia(novo, 'MXRF11', '2026-06').resumo.estados.at(-1), { estado: 'estado_novo', lotes: 1, valor: 25000000, rotulo: 'Estado não reconhecido pela tela' });
+  assert.match(texto(render(ConciliacaoCompetencia, { ticker: 'MXRF11', competencia: '2026-06', dados: novo })), /Estado não reconhecido pela tela 1 R\$ 25\.000\.000,00/);
 });
 
 test('conciliação por competência: fora de "revisado", a situação por palavra e nenhum número além das datas', () => {

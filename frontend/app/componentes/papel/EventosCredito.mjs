@@ -107,8 +107,8 @@ function Oculto({ e }) {
  *   é a resposta do endpoint; `modo` é o de consultar() (app/api.mjs). `nivel` é o nível dos subtítulos internos: 3
  *   quando a peça ocupa um caderno inteiro, 4 quando entra sob um h3 de outro caderno.
  */
-export default function EventosCredito({ ticker, dados = null, modo, nivel = 3 }) {
-  const r = validarEventos(dados, ticker, modo);
+export default function EventosCredito({ ticker, dados = null, modo, nivel = 3, ficha, radar }) {
+  const r = validarEventos(dados, ticker, modo, ficha, radar);
   const intro = 'Evento é um ato ou comunicado oficial sobre um título da carteira, cadastrado com o documento que o prova.';
   if (r.estado !== 'com-dados' && r.estado !== 'sem-eventos') return h(EstadoSemDados, { estado: r.estado, textos: textosDosEventos(r), intro },
     r.estado === 'sem-informe' ? h(NotaDaFonte, { aviso: r.aviso }) : null,

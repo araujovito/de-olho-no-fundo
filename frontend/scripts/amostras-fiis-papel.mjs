@@ -74,7 +74,7 @@ function ficha(f) {
   const trimestral = lista.length === 0 ? null : { dataReferencia: '2026-09-30', versao: 1, dataEntrega: '2026-10-01',
     posicoes: lista.length, valorTotal: lista.reduce((s, a) => s + a.valor, 0),
     fonteUrl: fonte + 'TRIMESTRAL/DADOS/inf_trimestral_fii_2026.zip',
-    arquivoSha256: fakeSha, arquivosCsv: 'amostra-ficticia-ativo.csv', coletadoEm };
+    arquivoSha256: fakeSha, conteudoSha256: 'b'.repeat(64), arquivosCsv: 'amostra-ficticia-ativo.csv', coletadoEm };
   // Identidade no formato do contrato (docs/api-fiis-papel.md): o backend manda o campo em todo fundo do cadastro dele.
   // O fundo de fora do cadastro fica sem, para a tela ser testada nos dois casos. Só PCIP11 tem alias histórico de
   // verdade; o ISIN e as datas daqui são inventados.

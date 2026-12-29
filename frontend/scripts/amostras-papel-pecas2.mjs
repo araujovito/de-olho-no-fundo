@@ -13,6 +13,7 @@
 //   KNSC11 sem informe trimestral; os demais do cadastro, com informe e nenhum evento; fora do cadastro, 404 (null);
 // - conciliação por competência: MXRF11 REVISADO em 2026-06 e PENDENTE_REVISAO em 2026-09; qualquer outro fundo ou
 //   mês, 404 (null), como a API responde hoje.
+import { amostraPecasPapel } from './amostras-fiis-papel-pecas.mjs';
 import { FUNDOS_PAPEL } from '../app/fundos-papel.mjs';
 
 const sha = letra => letra.repeat(64);
@@ -93,10 +94,21 @@ function amostraEventos(ticker) {
   if (ticker === 'KNSC11') return { ticker, fontePosicoes: null, cobertura: null, filtro, totalEventos: 0, totalPaginas: 0, eventos: [],
     lacunas: ['SEM_INFORME_TRIMESTRAL_NA_REFERENCIA', 'SEM_EVENTO_VIGENTE_VERIFICADO_NO_RECORTE'], aviso: AVISO_EVENTOS };
   const comEventos = ticker === 'KNCR11';
+  const radar = amostraPecasPapel('/api/fundos/papel/' + ticker + '/radar-credito');
+  const eventos = structuredClone(EVENTOS_KNCR11);
+  if (comEventos) for (const [indice, ordens] of [[1, [1, 10]], [2, [4]], [3, [6]]]) {
+    const linhas = ordens.map(ordem => radar.posicoes.find(p => p.ordem === ordem)), p = linhas[0];
+    const e = eventos[indice].evento, ev = p.evidencia;
+    e.ativo = { codigo: p.codigo, tipo: 'CRI', cnpjEmissora: ev.cnpjEmissora, certificado: ev.certificado, emissao: ev.emissao, serie: ev.serie };
+    e.provaIdentidade = { competencia: '2026-09-01', url: radar.fonteCri.fonteUrl, sha256: radar.fonteCri.arquivoSha256,
+      registroGeral: ev.registroGeral, registroClasse: ev.classe.registroCsv };
+    eventos[indice].posicoesTrimestrais = linhas.map(l => ({ ordem: l.ordem, registroCsv: l.registroCsv, valorFii: l.valorFii }));
+  }
+  // O evento de CRA é um exemplo isolado que não consta da carteira vinculada: a ficha deve descartá-lo,
+  // mesmo que seu documento e prova próprios sejam válidos. As três linhas restantes têm vínculo demonstrável.
   return structuredClone({ ticker, fontePosicoes,
-    cobertura: comEventos ? { posicoesCriCra: 40, posicoesLigadas: 31, valorCriCra: 1500000000, valorLigado: 1230000000, fracaoValorLigado: 0.82 }
-      : { posicoesCriCra: 12, posicoesLigadas: 0, valorCriCra: 480000000, valorLigado: 0, fracaoValorLigado: 0 },
-    filtro, totalEventos: comEventos ? EVENTOS_KNCR11.length : 0, totalPaginas: comEventos ? 1 : 0, eventos: comEventos ? EVENTOS_KNCR11 : [],
+    cobertura: radar.cobertura,
+    filtro, totalEventos: comEventos ? EVENTOS_KNCR11.length : 0, totalPaginas: comEventos ? 1 : 0, eventos: comEventos ? eventos : [],
     lacunas: comEventos ? ['POSICOES_SEM_VINCULO_CONFIRMADO', 'EVENTO_COM_FONTE_DIVERGENTE']
       : ['POSICOES_SEM_VINCULO_CONFIRMADO', 'SEM_EVENTO_VIGENTE_VERIFICADO_NO_RECORTE'],
     aviso: AVISO_EVENTOS });

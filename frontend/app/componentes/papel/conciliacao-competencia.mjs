@@ -11,6 +11,7 @@
 // sem resumo; informe em reais e relatório em milhões de reais, sem somar nem comparar as duas unidades; a fração é
 // a do backend, só conferida contra as parcelas da mesma unidade; cobertura mede identificação documental, não risco.
 import { competenciaValida, conferirConsulta, contagem, dataValida, dia, instanteValido, mes, naoNegativo, sha256Valido, textosComuns, urlDe } from './fontes.mjs';
+import { documentoFnet, fonteMes, mesmaFonteFicha, reaisIguais, somaReais, textoFonteDiferente } from './prova-papel.mjs';
 import { SITUACOES_DA_CONCILIACAO, SITUACAO_NAO_RECONHECIDA } from './conciliacao.mjs';
 
 /** Estado de cada lote do informe na associação, na ordem em que o algoritmo decide. São descrições, não graus de risco. */
@@ -42,19 +43,23 @@ function conferirResumo(r, dataReferencia) {
   // Informe e relatório são da data de referência; o cadastro mensal de CRI, do primeiro dia do mesmo mês.
   const informe = conferirFonte(r.informe, 'dados.cvm.gov.br', dataReferencia), relatorio = conferirFonte(r.relatorio, 'fnet.bmfbovespa.com.br', dataReferencia);
   const cadastroCri = conferirFonte(r.cadastroCri, 'dados.cvm.gov.br', dataReferencia.slice(0, 7) + '-01');
-  if (!informe || !relatorio || !cadastroCri || !informe.versao || !relatorio.documentoId) return null;
+  if (!informe || !relatorio || !cadastroCri || !informe.versao || !relatorio.versao
+    || !documentoFnet(relatorio.url, relatorio.documentoId) || !fonteMes(cadastroCri.url, 'CRI', cadastroCri.competencia)) return null;
   if (![r.lotesInforme, r.lotesLigados, r.lotesSemVinculo, r.linhasRelatorio, r.linhasRelatorioSemVinculo].every(contagem)) return null;
   if (r.lotesLigados + r.lotesSemVinculo !== r.lotesInforme || r.linhasRelatorioSemVinculo > r.linhasRelatorio) return null;
   if (![r.totalInformeReais, r.valorInformeLigadoReais, r.valorInformeSemVinculoReais, r.totalRelatorioMilhoes].every(naoNegativo)) return null;
   if (!Number.isFinite(r.fracaoInformeLigada) || r.fracaoInformeLigada < 0 || r.fracaoInformeLigada > 1) return null;
   // Coerência dentro da mesma unidade (reais do informe): as parcelas fecham o total e a fração bate com elas.
-  if (Math.abs(r.valorInformeLigadoReais + r.valorInformeSemVinculoReais - r.totalInformeReais) > 0.01) return null;
-  if (r.totalInformeReais > 0 && Math.abs(r.valorInformeLigadoReais / r.totalInformeReais - r.fracaoInformeLigada) > 1e-6) return null;
+  if (!reaisIguais(r.valorInformeLigadoReais + r.valorInformeSemVinculoReais, r.totalInformeReais)) return null;
+  if (r.totalInformeReais <= 0 || Math.abs(r.valorInformeLigadoReais / r.totalInformeReais - r.fracaoInformeLigada) > 1e-6) return null;
   const lotes = r.lotesPorEstado, valores = r.valorInformePorEstadoReais;
-  if (!mapa(lotes, contagem) || !mapa(valores, Number.isFinite)) return null;
+  if (!mapa(lotes, positivo) || !mapa(valores, naoNegativo)) return null;
   // Os dois mapas descrevem os mesmos lotes: as contagens fecham o total, e o estado "ligado" é o número de ligados.
   if (Object.values(lotes).reduce((s, n) => s + n, 0) !== r.lotesInforme || (lotes[LIGADO] ?? 0) !== r.lotesLigados) return null;
-  if (Object.keys(valores).some(k => !Object.hasOwn(lotes, k)) || Math.abs((valores[LIGADO] ?? 0) - r.valorInformeLigadoReais) > 0.01) return null;
+  if (Object.keys(valores).length !== Object.keys(lotes).length || Object.keys(valores).some(k => !Object.hasOwn(lotes, k))
+    || !reaisIguais(valores[LIGADO] ?? 0, r.valorInformeLigadoReais)
+    || !reaisIguais(somaReais(Object.values(valores)), r.totalInformeReais)
+    || !reaisIguais(somaReais(Object.entries(valores).filter(([k]) => k !== LIGADO).map(([, v]) => v)), r.valorInformeSemVinculoReais)) return null;
   const linha = k => ({ estado: k, lotes: lotes[k], valor: Object.hasOwn(valores, k) ? valores[k] : null });
   const conhecidos = Object.keys(ESTADOS_DO_LOTE).filter(k => Object.hasOwn(lotes, k)).map(k => ({ ...linha(k), rotulo: ESTADOS_DO_LOTE[k] }));
   const outros = Object.keys(lotes).filter(k => !Object.hasOwn(ESTADOS_DO_LOTE, k)).sort()
@@ -77,12 +82,14 @@ function conferirResumo(r, dataReferencia) {
  * - { estado: 'com-dados', situacao: 'REVISADO', rotulo, textura, competencia, dataReferencia, resumo }.
  * Competência pedida malformada, resposta de outro mês, ou REVISADO com resumo fora do formato → 'invalido'.
  */
-export function validarConciliacaoDaCompetencia(dados, ticker, competencia, modo) {
+export function validarConciliacaoDaCompetencia(dados, ticker, competencia, modo, ficha) {
   if (!competenciaValida(competencia)) return { estado: 'invalido', motivo: 'competencia-malformada' };
   const semResposta = conferirConsulta(dados, ticker, modo);
   if (semResposta) return semResposta;
   const dataReferencia = dados.dataReferencia;
   if (!dataValida(dataReferencia)) return { estado: 'invalido', motivo: 'formato' };
+  if (ficha && (ficha.ticker !== ticker || ficha.trimestral?.dataReferencia !== dataReferencia))
+    return { estado: 'invalido', motivo: 'fonte-da-ficha' };
   // Conciliação de um mês nunca é apresentada como a de outro.
   if (dataReferencia.slice(0, 7) !== competencia) return { estado: 'invalido', motivo: 'outra-competencia' };
   const conhecida = typeof dados.situacao === 'string' && Object.hasOwn(SITUACOES_DA_CONCILIACAO, dados.situacao);
@@ -91,6 +98,8 @@ export function validarConciliacaoDaCompetencia(dados, ticker, competencia, modo
   if (dados.situacao !== 'REVISADO') return { estado: 'sem-resumo', situacao: dados.situacao, ...s, competencia, dataReferencia };
   const resumo = conferirResumo(dados.resumo, dataReferencia);
   if (!resumo) return { estado: 'invalido', motivo: 'resumo-fora-do-contrato' };
+  if (!mesmaFonteFicha({ ...resumo.informe, dataReferencia }, ficha, ticker))
+    return { estado: 'invalido', motivo: 'fonte-da-ficha' };
   return { estado: 'com-dados', situacao: 'REVISADO', ...s, competencia, dataReferencia, resumo };
 }
 
@@ -108,6 +117,7 @@ const EXPLICACAO = Object.freeze({
 
 /** Texto dos estados sem números: { carimbo, paragrafos }. O mês pedido não entra no texto do 404 nem dos erros. */
 export function textosDaConciliacaoDaCompetencia(resultado) {
+  if (resultado.motivo === 'fonte-da-ficha') return textoFonteDiferente();
   if (resultado.estado === 'nao-disponivel') return { carimbo: 'Conciliação não disponível para este mês', paragrafos: [
     'Não há conciliação deste fundo para o mês consultado.',
     'Ela depende de fontes validadas mês a mês e de um leitor próprio para o relatório de cada gestor.',

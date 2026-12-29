@@ -59,8 +59,8 @@ function NotaDaFonte({ aviso }) {
  * @param {{ ticker: string, dados?: object|null, modo?: 'api'|'ausente'|'erro'|'sem-api' }} props `dados` é a resposta
  *   do endpoint; `modo` é o de consultar() (app/api.mjs). Sem `modo`, dados nulos valem como 'ausente' (404).
  */
-export default function RadarCredito({ ticker, dados = null, modo }) {
-  const r = validarRadar(dados, ticker, modo);
+export default function RadarCredito({ ticker, dados = null, modo, ficha, conciliacao }) {
+  const r = validarRadar(dados, ticker, modo, ficha, conciliacao);
   if (r.estado !== 'com-dados') return h(EstadoSemDados, { estado: r.estado, textos: textosDoRadar(r) },
     r.estado === 'sem-informe' ? h(NotaDaFonte, { aviso: r.aviso }) : null,
     r.estado === 'sem-informe' ? h(Lacunas, { lacunas: r.lacunas }) : null);
@@ -98,9 +98,9 @@ export default function RadarCredito({ ticker, dados = null, modo }) {
             h(Proporcao, { key: 'b', fracao: c.fracao, ligada: 'com vínculo confirmado', resto: 'sem vínculo confirmado' })]),
       h('dl', { className: 'pontilhada peca-conciliacao-numeros' },
         h(Linha, { rotulo: 'Posições em CRI e CRA', valor: inteiro(c.posicoes) }),
-        h(Linha, { rotulo: 'Posições com vínculo confirmado', valor: inteiro(c.ligadas) }),
+        h(Linha, { rotulo: 'Posições com vínculo confirmado', valor: algumLote ? inteiro(c.ligadas) : h(NaoDivulgado, null, 'não medido') }),
         h(Linha, { rotulo: 'Valor das posições no fundo', valor: reais(c.valorCriCra) }),
-        h(Linha, { rotulo: 'Valor com vínculo confirmado', valor: reais(c.valorLigado) }))),
+        h(Linha, { rotulo: 'Valor com vínculo confirmado', valor: algumLote ? reais(c.valorLigado) : h(NaoDivulgado, null, 'não medido') }))),
     h('div', { className: 'peca-contagens' },
       h(Contagem, { titulo: 'Vínculo documental', linhas: r.porVinculo, vazio: 'nenhuma posição em CRI ou CRA no informe',
         nota: 'Contagem de posições do informe, não de títulos únicos nem de devedores.' }),

@@ -9,6 +9,10 @@
 // desconhecido vira "não verificado" ou "não reconhecido", nunca um estado bom.
 import { conferirConsulta, contagem, dataValida, instanteValido, lacunasEmFrase, sha256Valido, textoOuNulo, textosComuns, urlDe } from './fontes.mjs';
 
+import { cnpjValido } from '../../minha-lista.mjs';
+import { codigoDireto, tipoCodigo, numeroIdentico, registroValido, reaisIguais, somaReais, fonteTrimestral,
+  mesmaFonteFicha, fonteMes, semFragmento, textoFonteDiferente } from './prova-papel.mjs';
+
 const NAO_RECONHECIDA = c => 'Lacuna não reconhecida pela tela' + (c ? ', informada pela fonte como ' + c : '') + '.';
 
 /** Vínculo documental da posição com um registro de CRI ou de CRA. Só o primeiro é ligação confirmada. */
@@ -69,31 +73,43 @@ export const CAMPOS_DO_LASTRO = Object.freeze([
 const numeroOuNulo = v => Number.isFinite(v) ? v : null;
 const versao = v => Number.isSafeInteger(v) && v > 0;
 
-function conferirFonteFii(f) {
-  const url = urlDe(f?.fonteUrl, 'dados.cvm.gov.br');
-  if (!url || !dataValida(f.dataReferencia) || !versao(f.versao)) return null;
-  return { url, dataReferencia: f.dataReferencia, versao: f.versao, dataEntrega: dataValida(f.dataEntrega) ? f.dataEntrega : null,
-    sha256: sha256Valido(f.arquivoSha256) ? f.arquivoSha256 : null, coletadoEm: instanteValido(f.coletadoEm) ? f.coletadoEm : null,
-    arquivosCsv: textoOuNulo(f.arquivosCsv) };
-}
-// Lote mensal de declarações (FonteMensal no backend): o de CRI e o de CRA têm o mesmo formato.
-function conferirFonteMensal(f) {
-  const url = urlDe(f?.fonteUrl, 'dados.cvm.gov.br');
-  if (!url || !dataValida(f.competencia)) return null;
-  return { url, competencia: f.competencia.slice(0, 7), sha256: sha256Valido(f.arquivoSha256) ? f.arquivoSha256 : null,
-    coletadoEm: instanteValido(f.coletadoEm) ? f.coletadoEm : null,
-    emissoes: contagem(f.emissoes) ? f.emissoes : null, classes: contagem(f.classes) ? f.classes : null };
+// Lote mensal de CRI ou de CRA: são fontes distintas e do primeiro dia da competência.
+function conferirFonteMensal(f, tipo) {
+  const url = fonteMes(f?.fonteUrl, tipo, f?.competencia);
+  if (!url || !sha256Valido(f.arquivoSha256) || !instanteValido(f.coletadoEm) || !versao(f.emissoes) || !versao(f.classes)
+    || !Array.isArray(f.arquivosCsv) || f.arquivosCsv.length < 4 || !f.arquivosCsv.every(textoOuNulo)) return null;
+  return { url, competencia: f.competencia.slice(0, 7), sha256: f.arquivoSha256, coletadoEm: f.coletadoEm,
+    emissoes: f.emissoes, classes: f.classes };
 }
 
-function conferirEvidencia(e) {
-  const classe = e?.classe ?? {}, lastro = e?.lastro ?? {};
+function conferirEvidencia(e, p, fonte) {
+  if (!fonte || !e || !registroValido(p.registroCsv) || !cnpjValido(p.cnpjEmissor) || p.cnpjEmissor !== e.cnpjEmissora
+    || !numeroIdentico(p.emissao, e.emissao) || !numeroIdentico(p.serie, e.serie) || !textoOuNulo(e.certificado)
+    || !versao(e.versao) || !registroValido(e.registroGeral) || !dataValida(e.dataEntrega) || e.dataEntrega < fonte.competencia + '-01'
+    || !e.classe || !registroValido(e.classe.registroCsv) || !e.lastro) return null;
+  const classe = e.classe, lastro = e.lastro;
+  const classeReconhecida = Object.hasOwn(ESTADOS_DA_CLASSE, classe.estado ?? '') ? classe.estado : 'NAO_VERIFICADO';
+  const classeEsperada = { Adimplente: 'ADIMPLENTE_DECLARADO', 'Em atraso': 'EM_ATRASO_DECLARADO' }[classe.situacaoDeclarada] ?? 'NAO_VERIFICADO';
+  const estadoClasse = classeReconhecida === classeEsperada ? classeReconhecida : 'NAO_VERIFICADO';
+  const apCampos = ['creditos', 'creditosAVencerSemAtraso', 'creditosAVencerComAtraso', 'creditosVencidos'];
+  const crCampos = ['parcelasAtraso', 'naoPagos'];
+  const estado = Object.hasOwn(ESTADOS_DO_LASTRO, lastro.estado ?? '') ? lastro.estado : 'NAO_VERIFICADO';
+  const completo = registroValido(lastro.registroAtivoPassivo) && registroValido(lastro.registroCreditos)
+    && [...apCampos, ...crCampos].every(k => Number.isFinite(lastro[k]) && lastro[k] >= 0);
+  const ap = lastro.creditosAVencerComAtraso > 0 || lastro.creditosVencidos > 0;
+  const cr = lastro.parcelasAtraso > 0 || lastro.naoPagos > 0;
+  const coerente = completo && Math.abs(lastro.creditos - (lastro.creditosAVencerSemAtraso + lastro.creditosAVencerComAtraso + lastro.creditosVencidos))
+    <= 0.02 + 8 * Number.EPSILON * Math.abs(lastro.creditos);
+  const estadoLastro = (estado === 'SINAL_DECLARADO' && !(coerente && ap && cr)
+    || estado === 'SEM_SINAL_NOS_CAMPOS' && !(coerente && !ap && !cr && lastro.creditos > 0 && lastro.creditosAVencerSemAtraso > 0))
+    ? 'NAO_VERIFICADO' : estado;
   return {
-    cnpjEmissora: textoOuNulo(e?.cnpjEmissora), certificado: textoOuNulo(e?.certificado), emissao: textoOuNulo(e?.emissao), serie: textoOuNulo(e?.serie),
-    versao: versao(e?.versao) ? e.versao : null, dataEntrega: dataValida(e?.dataEntrega) ? e.dataEntrega : null,
-    classe: { estado: Object.hasOwn(ESTADOS_DA_CLASSE, classe.estado ?? '') ? classe.estado : 'NAO_VERIFICADO',
-      situacaoDeclarada: textoOuNulo(classe.situacaoDeclarada), codigoIsin: textoOuNulo(classe.codigoIsin), nome: textoOuNulo(classe.classe) },
-    lastro: { estado: Object.hasOwn(ESTADOS_DO_LASTRO, lastro.estado ?? '') ? lastro.estado : 'NAO_VERIFICADO',
-      ...Object.fromEntries(CAMPOS_DO_LASTRO.map(([chave]) => [chave, numeroOuNulo(lastro[chave])])) },
+    cnpjEmissora: e.cnpjEmissora, certificado: e.certificado, emissao: e.emissao, serie: e.serie,
+    versao: e.versao, dataEntrega: e.dataEntrega, registroGeral: e.registroGeral,
+    classe: { estado: estadoClasse, registroCsv: classe.registroCsv, situacaoDeclarada: textoOuNulo(classe.situacaoDeclarada),
+      codigoIsin: textoOuNulo(classe.codigoIsin), nome: textoOuNulo(classe.classe) },
+    lastro: { estado: estadoLastro, ...Object.fromEntries(CAMPOS_DO_LASTRO.map(([chave]) => [chave,
+      registroValido(crCampos.includes(chave) ? lastro.registroCreditos : lastro.registroAtivoPassivo) ? numeroOuNulo(lastro[chave]) : null])) },
   };
 }
 
@@ -101,30 +117,54 @@ function conferirEvidencia(e) {
  * Posição ligada pelo código que a conciliação revisada do fundo comprovou, quando o informe trimestral não imprime
  * o código (campo opcional conciliacaoRevisada). Só o que a tela mostra: página e linha do relatório, e o link https.
  */
-function conferirRevisada(c) {
-  if (!c || typeof c !== 'object') return null;
-  return { url: urlDe(c.relatorioUrl, 'fnet.bmfbovespa.com.br'), pagina: contagem(c.pagina) && c.pagina > 0 ? c.pagina : null,
-    linha: contagem(c.linha) && c.linha > 0 ? c.linha : null };
+function conferirRevisada(c, p, e, fonte, conciliacao) {
+  const url = urlDe(c?.relatorioUrl, 'fnet.bmfbovespa.com.br');
+  if (!url || p.tipoInforme !== 'CRI' || c.codigo !== p.codigo || tipoCodigo(c.codigo) !== 'CRI'
+    || !sha256Valido(c.snapshotSha256) || !versao(c.pagina) || !versao(c.linha)
+    || new URL(url).hash !== '#page=' + c.pagina || !Array.isArray(c.registrosClasseCri)
+    || !c.registrosClasseCri.every(registroValido) || !c.registrosClasseCri.includes(e.classe.registroCsv)) return null;
+  // Na ficha, o endpoint de revisão deve confirmar o MESMO snapshot e lote, não apenas a competência.
+  if (conciliacao !== undefined) {
+    const r = conciliacao?.resumo;
+    const urlRevisada = urlDe(r?.relatorio?.url, 'fnet.bmfbovespa.com.br');
+    if (conciliacao?.estado !== 'com-dados' || c.snapshotSha256 !== r?.conteudoSha256 || !urlRevisada || !r?.cadastroCri
+      || semFragmento(url) !== semFragmento(urlRevisada)
+      || fonte.sha256 !== r.cadastroCri.sha256 || fonte.url !== r.cadastroCri.url
+      || fonte.competencia + '-01' !== r.cadastroCri.competencia) return null;
+  }
+  return { url, pagina: c.pagina, linha: c.linha };
 }
 
-function conferirPosicao(p) {
-  if (!p || !Number.isSafeInteger(p.ordem) || p.ordem < 1 || !Number.isFinite(p.valorFii) || typeof p.vinculo !== 'string') return null;
+function conferirPosicao(p, fonteCri, fonteCra, conciliacao) {
+  if (!p || !Number.isSafeInteger(p.ordem) || p.ordem < 1 || !Number.isFinite(p.valorFii) || typeof p.vinculo !== 'string'
+    || typeof p.tipo !== 'string' || !['CRI', 'CRA', 'CRI/CRA'].includes(p.tipo.toUpperCase())) return null;
   const vinculo = Object.hasOwn(VINCULOS, p.vinculo) ? p.vinculo : null;
-  return { ordem: p.ordem, codigo: textoOuNulo(p.codigo), tipo: textoOuNulo(p.tipo), emissor: textoOuNulo(p.emissor),
-    cnpjEmissor: textoOuNulo(p.cnpjEmissor), emissao: textoOuNulo(p.emissao), serie: textoOuNulo(p.serie), valorFii: p.valorFii, vinculo,
-    // De qual lote mensal veio a declaração: 'CRI' ou 'CRA'. Resposta do contrato anterior não traz o campo (só havia CRI).
-    informe: p.tipoInforme === 'CRA' ? 'CRA' : p.tipoInforme === 'CRI' || p.tipoInforme === null || p.tipoInforme === undefined ? 'CRI' : null,
-    // Evidência só vale para a posição ligada; em qualquer outro vínculo é descartada, mesmo que venha.
-    evidencia: vinculo === LIGADA ? conferirEvidencia(p.evidencia) : null,
-    revisada: vinculo === LIGADA ? conferirRevisada(p.conciliacaoRevisada) : null };
+  if (vinculo === LIGADA) {
+    const tipo = p.tipoInforme ?? 'CRI'; // compatibilidade com o contrato anterior, quando só havia CRI
+    const fonte = tipo === 'CRA' ? fonteCra : tipo === 'CRI' ? fonteCri : null;
+    const e = conferirEvidencia(p.evidencia, p, fonte);
+    if (!e || tipoCodigo(p.codigo) !== tipo || !['CRI/CRA', tipo].includes(p.tipo.toUpperCase())) return null;
+    const revisada = p.conciliacaoRevisada == null ? null : conferirRevisada(p.conciliacaoRevisada, { ...p, tipoInforme: tipo }, e, fonte, conciliacao);
+    if (p.conciliacaoRevisada != null ? !revisada : !codigoDireto(p)) return null;
+    return { ordem: p.ordem, registroCsv: p.registroCsv, codigo: p.codigo, tipo: p.tipo, emissor: textoOuNulo(p.emissor),
+      cnpjEmissor: p.cnpjEmissor, emissao: p.emissao, serie: p.serie, valorFii: p.valorFii, vinculo, informe: tipo, evidencia: e, revisada };
+  }
+  // tipoInforme é nulo no DTO vigente sem evidência; não inventar tipo nem exigir o lote nessas lacunas.
+  return { ordem: p.ordem, registroCsv: registroValido(p.registroCsv) ? p.registroCsv : null,
+    codigo: textoOuNulo(p.codigo), tipo: p.tipo, emissor: textoOuNulo(p.emissor), cnpjEmissor: textoOuNulo(p.cnpjEmissor),
+    emissao: textoOuNulo(p.emissao), serie: textoOuNulo(p.serie), valorFii: p.valorFii, vinculo,
+    informe: null, evidencia: null, revisada: null };
 }
 
 function conferirCobertura(c, posicoes) {
   if (!c || !contagem(c.posicoesCriCra) || !contagem(c.posicoesLigadas) || !Number.isFinite(c.valorCriCra) || !Number.isFinite(c.valorLigado)) return null;
-  const ligadas = posicoes.filter(p => p.vinculo === LIGADA).length;
-  if (c.posicoesCriCra !== posicoes.length || c.posicoesLigadas !== ligadas) return null;
+  const ligadas = posicoes.filter(p => p.vinculo === LIGADA);
+  if (c.posicoesCriCra !== posicoes.length || c.posicoesLigadas !== ligadas.length
+    || !reaisIguais(c.valorCriCra, somaReais(posicoes.map(p => p.valorFii)))
+    || !reaisIguais(c.valorLigado, somaReais(ligadas.map(p => p.valorFii)))) return null;
   const fracao = c.fracaoValorLigado === null || c.fracaoValorLigado === undefined ? null : c.fracaoValorLigado;
-  if (fracao !== null && (!Number.isFinite(fracao) || fracao < 0 || fracao > 1)) return null;
+  if (fracao !== null && (!Number.isFinite(fracao) || fracao < 0 || fracao > 1 || c.valorCriCra <= 0
+    || posicoes.some(p => p.valorFii < 0) || Math.abs(fracao - c.valorLigado / c.valorCriCra) > 1e-8)) return null;
   return { posicoes: c.posicoesCriCra, ligadas: c.posicoesLigadas, valorCriCra: c.valorCriCra, valorLigado: c.valorLigado, fracao };
 }
 
@@ -145,32 +185,38 @@ const contarPor = (itens, chave, tabela, naoReconhecido) => {
  *   a lista servida; porClasse e porLastro contam só as ligadas. Nenhum valor é somado aqui.
  * Sem `aviso`, com fonte fora do domínio oficial, posição malformada ou cobertura que não bate com a lista → 'invalido'.
  */
-export function validarRadar(dados, ticker, modo) {
+export function validarRadar(dados, ticker, modo, ficha, conciliacao) {
   const semResposta = conferirConsulta(dados, ticker, modo);
   if (semResposta) return semResposta;
+  if (!cnpjValido(dados.cnpjClasse) || ficha && ficha.cnpjClasse !== dados.cnpjClasse)
+    return { estado: 'invalido', motivo: 'outro-fundo' };
   const aviso = textoOuNulo(dados.aviso);
-  if (!aviso || !Array.isArray(dados.posicoes) || !Array.isArray(dados.lacunas)) return { estado: 'invalido', motivo: 'formato' };
+  if (!aviso || !Array.isArray(dados.posicoes) || !Array.isArray(dados.lacunas) || (dados.dataReferenciaSolicitada != null && !dataValida(dados.dataReferenciaSolicitada))) return { estado: 'invalido', motivo: 'formato' };
   const lacunas = lacunasEmFrase(dados.lacunas, LACUNAS, NAO_RECONHECIDA);
   if (dados.fonteFii === null || dados.fonteFii === undefined) {
     // Sem informe não há posição, cobertura nem fonte de CRI: qualquer um deles aqui é resposta fora do contrato.
     if (dados.posicoes.length || dados.cobertura || dados.fonteCri || dados.fonteCra) return { estado: 'invalido', motivo: 'formato' };
+    if (!mesmaFonteFicha(null, ficha, ticker)) return { estado: 'invalido', motivo: 'fonte-da-ficha' };
     return { estado: 'sem-informe', aviso, lacunas };
   }
-  const fonteFii = conferirFonteFii(dados.fonteFii);
+  const fonteFii = fonteTrimestral(dados.fonteFii);
   // A resposta paginada ou filtrada (campo paginacao) traz só um recorte das posições: a peça mostra o informe
   // inteiro e não pede recorte; se vier um, as contagens da tela não valeriam.
   if (dados.paginacao !== null && dados.paginacao !== undefined) return { estado: 'invalido', motivo: 'recorte' };
-  const mensal = f => (f === null || f === undefined ? null : conferirFonteMensal(f));
-  const fonteCri = mensal(dados.fonteCri), fonteCra = mensal(dados.fonteCra);
+  const mensal = (f, tipo) => f == null ? null : conferirFonteMensal(f, tipo);
+  const fonteCri = mensal(dados.fonteCri, 'CRI'), fonteCra = mensal(dados.fonteCra, 'CRA');
   if (!fonteFii || (dados.fonteCri && !fonteCri) || (dados.fonteCra && !fonteCra)) return { estado: 'invalido', motivo: 'fonte' };
+  if (dados.dataReferenciaSolicitada != null && dados.dataReferenciaSolicitada !== fonteFii.dataReferencia) return { estado: 'invalido', motivo: 'datas' };
+  if (!mesmaFonteFicha(fonteFii, ficha, ticker)) return { estado: 'invalido', motivo: 'fonte-da-ficha' };
   // O contrato liga o trimestre aos informes de CRI e de CRA do mesmo mês; outro mês é resposta fora do contrato.
   for (const f of [fonteCri, fonteCra])
     if (f && f.competencia !== fonteFii.dataReferencia.slice(0, 7)) return { estado: 'invalido', motivo: 'datas' };
-  const posicoes = dados.posicoes.map(conferirPosicao);
-  if (posicoes.includes(null) || new Set(posicoes.map(p => p.ordem)).size !== posicoes.length) return { estado: 'invalido', motivo: 'posicoes' };
-  // Posição ligada exige o lote mensal de onde a declaração saiu (o de CRI ou o de CRA).
-  if (posicoes.some(p => p.informe === null)) return { estado: 'invalido', motivo: 'posicoes' };
-  if (posicoes.some(p => p.vinculo === LIGADA && !(p.informe === 'CRA' ? fonteCra : fonteCri))) return { estado: 'invalido', motivo: 'ligada-sem-fonte' };
+  // O informe ausente não sustenta um vínculo. Diga essa lacuna antes de conferir os demais campos.
+  if (dados.posicoes.some(p => p?.vinculo === LIGADA && !(p.tipoInforme === 'CRA' ? fonteCra : fonteCri)))
+    return { estado: 'invalido', motivo: 'ligada-sem-fonte' };
+  const posicoes = dados.posicoes.map(p => conferirPosicao(p, fonteCri, fonteCra, conciliacao));
+  if (posicoes.includes(null) || new Set(posicoes.map(p => p.ordem)).size !== posicoes.length)
+    return { estado: 'invalido', motivo: 'posicoes' };
   const cobertura = conferirCobertura(dados.cobertura, posicoes);
   if (!cobertura) return { estado: 'invalido', motivo: 'cobertura' };
   posicoes.sort((a, b) => a.ordem - b.ordem);
@@ -183,6 +229,7 @@ export function validarRadar(dados, ticker, modo) {
 
 /** Texto dos estados sem posições: { carimbo, paragrafos }. Nenhum afirma que o fundo está "sem problemas". */
 export function textosDoRadar(resultado) {
+  if (resultado.motivo === 'fonte-da-ficha') return textoFonteDiferente();
   if (resultado.estado === 'nao-disponivel') return { carimbo: 'Radar não disponível para este fundo', paragrafos: [
     'O radar documental de crédito não está disponível para este fundo.',
     'Ele cruza a carteira que o fundo declara à Comissão de Valores Mobiliários (CVM) com as declarações mensais dos títulos.',

@@ -13,8 +13,8 @@ import { O_QUE_E_NA_COMPETENCIA, textosDaConciliacaoDaCompetencia, validarConcil
  *   `competencia` é o mês pedido ("AAAA-MM"); `dados` é a resposta do endpoint; `modo` é o de consultar()
  *   (app/api.mjs). `nivel` é o nível dos subtítulos internos (3 num caderno próprio, 4 sob um h3).
  */
-export default function ConciliacaoCompetencia({ ticker, competencia, dados = null, modo, nivel = 3 }) {
-  const r = validarConciliacaoDaCompetencia(dados, ticker, competencia, modo);
+export default function ConciliacaoCompetencia({ ticker, competencia, dados = null, modo, nivel = 3, ficha }) {
+  const r = validarConciliacaoDaCompetencia(dados, ticker, competencia, modo, ficha);
   if (r.estado !== 'com-dados') return h(EstadoSemDados, { estado: r.estado, textos: textosDaConciliacaoDaCompetencia(r), textura: r.textura,
     intro: O_QUE_E_NA_COMPETENCIA });
   const c = r.resumo, H = 'h' + nivel;

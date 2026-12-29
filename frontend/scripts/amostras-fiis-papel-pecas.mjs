@@ -62,7 +62,7 @@ const LASTROS = {
 const SITUACAO_DECLARADA = { ADIMPLENTE_DECLARADO: 'Adimplente', EM_ATRASO_DECLARADO: 'Em atraso', NAO_VERIFICADO: null };
 
 function posicao(ordem, vinculo, valorFii, { classe = null, lastro = null, tipo = 'CRI/CRA', semCodigo = false } = {}) {
-  const codigo = semCodigo ? null : (tipo === 'CRA' ? 'CRA0990' : '99B') + String(1000000 + ordem).slice(1) + (tipo === 'CRA' ? '' : 'X');
+  const codigo = semCodigo ? null : tipo === 'CRA' ? 'CRA99' + String(ordem).padStart(6, '0') : '99B' + String(ordem).padStart(7, '0');
   const [nome, cnpj] = SECURITIZADORA;
   return { ordem, registroCsv: ordem + 1, codigo, tipo, emissor: codigo ? `${nome} (${codigo})` : nome, cnpjEmissor: cnpj,
     emissao: String(100 + ordem), serie: '1', valorFii, vinculo, tipoInforme: tipo === 'CRA' ? 'CRA' : 'CRI', conciliacaoRevisada: null,
@@ -101,10 +101,15 @@ const MISTURA = [
   ['CONFIRMADO_CODIGO_CHAVE', 310e6, { classe: 'ADIMPLENTE_DECLARADO', lastro: 'SEM_SINAL_NOS_CAMPOS' }],
 ];
 // O caso misto repetido com valores decrescentes, para a lista passar de uma tela (40 posições).
-const posicoesMistas = () => Array.from({ length: 40 }, (_, i) => {
+const posicoesMistas = () => { const posicoes = Array.from({ length: 40 }, (_, i) => {
   const [vinculo, valor, extra] = MISTURA[i % MISTURA.length];
   return posicao(i + 1, vinculo, Math.round(valor / (1 + Math.floor(i / MISTURA.length)) * 100) / 100, extra);
 });
+  // Duas posições distintas do mesmo título para testar eventos sem confundir lote e emissão.
+  const a = posicoes[0], b = posicoes[9];
+  Object.assign(b, { codigo: a.codigo, emissor: a.emissor, emissao: a.emissao, serie: a.serie, evidencia: structuredClone(a.evidencia) });
+  return posicoes;
+};
 const posicoesSemCodigo = () => [90e6, 210e6, 64e6, 120e6, 33e6, 18.5e6].map((v, i) => posicao(i + 1, 'SEM_CODIGO_DIRETO', v, { semCodigo: true }));
 const posicoesSemLote = () => [150e6, 80e6, 45e6].map((v, i) => posicao(i + 1, 'SEM_LOTE_CRI', v));
 

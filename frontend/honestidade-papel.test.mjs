@@ -81,16 +81,17 @@ test('radar: posição ligada por informe de CRA exige o lote de CRA, e a tela d
   const dados = structuredClone(amostraPecasPapel('/api/fundos/papel/KNCR11/radar-credito'));
   const ligada = dados.posicoes.find(p => p.vinculo === 'CONFIRMADO_CODIGO_CHAVE');
   ligada.tipoInforme = 'CRA';
+  ligada.codigo = 'CRA099000F4'; ligada.emissor = 'Emissor fictício - ' + ligada.codigo;
   assert.deepEqual(validarRadar(dados, 'KNCR11', 'api'), { estado: 'invalido', motivo: 'ligada-sem-fonte' });
   dados.fonteCra = { ...dados.fonteCri, fonteUrl: dados.fonteCri.fonteUrl.replace(/CRI/gi, m => (m === 'CRI' ? 'CRA' : 'cra')) };
-  ligada.conciliacaoRevisada = { codigo: ligada.codigo, snapshotSha256: 'a'.repeat(64),
-    relatorioUrl: 'https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=0', pagina: 7, linha: 12, registrosClasseCri: [3] };
+  // A conciliação revisada de MXRF é só de CRI. Não simular prova impossível em CRA.
+  ligada.conciliacaoRevisada = null;
   const r = validarRadar(dados, 'KNCR11', 'api');
   assert.equal(r.estado, 'com-dados');
   assert.equal(r.fonteCra.competencia, '2026-09');
   const html = texto(renderToStaticMarkup(h(RadarCredito, { ticker: 'KNCR11', dados, modo: 'api' })));
   assert.match(html, /Declarações dos CRA Informes mensais de CRA de 09\/2026/);
-  assert.match(html, /Informe de CRA\s*código da conciliação revisada \(página 7, linha 12 do relatório\)/);
+  assert.match(html, /Informe de CRA/);
   assert.match(html, /Informe de CRI/);
 });
 
