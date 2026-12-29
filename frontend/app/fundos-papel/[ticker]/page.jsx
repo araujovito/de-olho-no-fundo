@@ -22,6 +22,8 @@ import { SerieMensal } from '../../graficos/papel/SerieMensal.mjs';
 import RadarCredito from '../../componentes/papel/RadarCredito.mjs';
 import ConciliacaoCarteira from '../../componentes/papel/ConciliacaoCarteira.mjs';
 import DistribuicaoMensal from '../../componentes/papel/DistribuicaoMensal.mjs';
+import HistoricoCarteira from '../../componentes/papel/HistoricoCarteira.mjs';
+import { dataDoParametro, escolherData, rotaDaData, rotaDasDatas, validarCompetencias } from '../../componentes/papel/historicoCarteira.mjs';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { CabecalhoBoletim, Caderno, Carimbo, FonteInforme, NaoDivulgado, Pontilhada, mensagemModo } from '../pecas';
 
@@ -97,11 +99,21 @@ export default async function Ficha({ params, searchParams }) {
 
   // Radar e conciliação só são consultados quando a ficha veio da API: sem ela, a página não tem cadernos.
   const pecas = modo === 'api';
-  const [radar, conciliacao, distribuicao, direcao] = await Promise.all([
+  // Histórico trimestral: a lista de datas e o informe de uma delas saem juntos com as outras consultas. A data do
+  // palpite é a pedida em ?historico= ou, sem pedido, a do informe da ficha (a mais recente). Só há segunda consulta
+  // quando o palpite não é a data que a lista manda detalhar: data pedida sem informe, ou lista mais nova que a ficha.
+  const parametroHistorico = (await searchParams)?.historico;
+  const palpite = dataDoParametro(parametroHistorico) ?? t?.dataReferencia ?? null;
+  const [radar, conciliacao, distribuicao, datasHistorico, informePalpite, direcao] = await Promise.all([
     pecas ? consultar('/api/fundos/papel/' + ticker + '/radar-credito') : null,
     pecas ? consultar('/api/fundos/papel/' + ticker + '/conciliacao') : null,
     pecas ? consultar('/api/v1/fundos/papel/' + ticker + '/dividendos') : null,
+    pecas ? consultar(rotaDasDatas(ticker)) : null,
+    pecas && palpite ? consultar(rotaDaData(ticker, palpite)) : null,
     direcaoDaPagina(await searchParams)]);
+  const datasTrimestrais = pecas ? validarCompetencias(datasHistorico.dados ?? null, ticker, datasHistorico.modo) : null;
+  const dataAberta = datasTrimestrais?.estado === 'com-dados' ? escolherData(parametroHistorico, datasTrimestrais.datas).data : null;
+  const informeHistorico = dataAberta && dataAberta !== palpite ? await consultar(rotaDaData(ticker, dataAberta)) : informePalpite;
   return <Moldura pagina="fundos-papel" direcao={direcao} atualizacao={ultimaColeta(m?.coletadoEm, t?.coletadoEm)}
     secoes={secoesDaFicha({ carteira, vencimentos: temVencimentos, identidade: Boolean(identidade), pecas })}>
     <div className="papel ficha-papel">
@@ -259,26 +271,39 @@ export default async function Ficha({ params, searchParams }) {
         </Caderno>
       </>}
 
-      {carteira !== 'indisponivel' && <Caderno id="historico" titulo="Histórico" lado={historico
-        ? <span className="carimbo">Série mensal · {historico.meses.length} meses</span> : <span className="carimbo carimbo-ausente">Série mensal não servida</span>}>
-        {historico ? <>
-          <p>Números do informe mensal, mês a mês. Mês sem informe interrompe a linha; nada é estimado entre dois pontos.</p>
-          <div className="colunas-2 historico">
-            {historico.campos.includes('patrimonioLiquido') && <SerieMensal meses={historico.meses} campo="patrimonioLiquido" formato="reais"
-              rotulo="patrimônio líquido" titulo={'Patrimônio líquido de ' + ticker + ', mês a mês'} />}
-            {historico.campos.includes('numeroCotistas') && <SerieMensal meses={historico.meses} campo="numeroCotistas" formato="contagem"
-              rotulo="cotistas" titulo={'Cotistas de ' + ticker + ', mês a mês'} />}
-          </div>
-          <p className="nota-rodape">Fonte: informes mensais do fundo no Portal de Dados Abertos da CVM, uma versão por competência.</p>
-        </> : <>
-          <p>Esta base guarda, por enquanto, um retrato de cada informe: o mais recente. A série mês a mês ainda não é servida.</p>
-          <Pontilhada itens={[
-            { rotulo: 'Informe mensal disponível', valor: m ? competencia(m.competencia) + ' · v' + m.versao : <NaoDivulgado>nenhum importado</NaoDivulgado> },
-            { rotulo: 'Informe trimestral disponível', valor: t ? dataT + ' · v' + t.versao : <NaoDivulgado>nenhum importado</NaoDivulgado> },
-            { rotulo: 'Série mês a mês de patrimônio e cotistas', valor: <NaoDivulgado>ainda não servida</NaoDivulgado> },
-          ]} />
-          <p className="nota-rodape">Um ponto só não é série: por isso não há gráfico aqui. Quando a base servir os meses anteriores, a linha aparece nesta seção.</p>
-        </>}
+      {carteira !== 'indisponivel' && <Caderno id="historico" titulo="Histórico" lado={datasTrimestrais?.estado === 'com-dados'
+        ? <span className="carimbo">{plural(datasTrimestrais.datas.length, 'data trimestral', 'datas trimestrais')}</span>
+        : <span className="carimbo carimbo-ausente">Sem histórico trimestral</span>}>
+        <p>O que existe aqui: os totais da carteira que o fundo declarou em cada informe trimestral importado, por data de referência e versão.
+          O que não existe: a série mês a mês de patrimônio e de cotistas.</p>
+        {/* Carteira trimestral por data e versão (/api/v1/fundos/papel/{ticker}/carteira): a peça diz o próprio estado. */}
+        <HistoricoCarteira ticker={ticker} competencias={datasHistorico} carteira={informeHistorico} parametro={parametroHistorico} pagina={pagina} />
+
+        {/* Série mensal de patrimônio e cotistas: o endpoint não existe. O caminho antigo continua desligado
+            (FUNDO_PAPEL_HISTORICO=1) e, sem ele, a seção diz o que falta. */}
+        <div className="historico-mensal">
+          <h3>Série mensal de patrimônio e cotistas</h3>
+          {historico ? <>
+            <p>Números do informe mensal, mês a mês. Mês sem informe interrompe a linha; nada é estimado entre dois pontos.</p>
+            <div className="colunas-2 historico">
+              {historico.campos.includes('patrimonioLiquido') && <SerieMensal meses={historico.meses} campo="patrimonioLiquido" formato="reais"
+                rotulo="patrimônio líquido" titulo={'Patrimônio líquido de ' + ticker + ', mês a mês'} />}
+              {historico.campos.includes('numeroCotistas') && <SerieMensal meses={historico.meses} campo="numeroCotistas" formato="contagem"
+                rotulo="cotistas" titulo={'Cotistas de ' + ticker + ', mês a mês'} />}
+            </div>
+            <p className="nota-rodape">Fonte: informes mensais do fundo no Portal de Dados Abertos da CVM, uma versão por competência.</p>
+          </> : <>
+            <p>Do informe mensal, esta base guarda um retrato só: o mais recente. A série mês a mês ainda não é servida.</p>
+            <Pontilhada itens={[
+              { rotulo: 'Informe mensal disponível', valor: m ? competencia(m.competencia) + ' · v' + m.versao : <NaoDivulgado>nenhum importado</NaoDivulgado> },
+              { rotulo: 'Informe trimestral disponível', valor: t ? dataT + ' · v' + t.versao : <NaoDivulgado>nenhum importado</NaoDivulgado>,
+                nota: t && dataAberta ? 'o mais recente; as outras datas estão na tabela acima' : null },
+              { rotulo: 'Série mês a mês de patrimônio e cotistas', valor: <NaoDivulgado>ainda não servida</NaoDivulgado> },
+            ]} />
+            <p className="nota-rodape">Um ponto só não é série: por isso não há gráfico de patrimônio nem de cotistas aqui.
+              O gráfico acima, quando existe, é da carteira trimestral, não do patrimônio.</p>
+          </>}
+        </div>
       </Caderno>}
 
       {carteira !== 'indisponivel' && <Caderno id="carteira" titulo="Carteira declarada" lado={<Carimbo informe={t} trimestral />}>

@@ -97,3 +97,26 @@
   .papel .principais .celula-barra{grid-column:2/-1;width:auto}
 }
 @media print{.papel .acoes-ficha{display:none}}
+
+/* Histórico trimestral (componentes/papel/HistoricoCarteira.mjs): lista de informes por data e versão, gráfico do valor
+   declarado e o informe aberto pela URL. Divisão por fio duplo, como entre cadernos; a data aberta é marcada por
+   palavra e por fio, não por cor. A série mensal, que não é servida, fica num bloco próprio no fim. */
+.papel .peca-historico{margin-top:var(--esp-4)}
+.papel .peca-historico .gf{max-width:760px;margin:var(--esp-5) 0 0}
+.papel .peca-historico .gf text{font-family:var(--fonte-mono)}
+.papel .peca-historico :is(.numero,.mono-dado,.nd,.unidade-inline){font-size:max(.92em,var(--tam-12))}
+.papel .peca-historico time{font-family:var(--fonte-mono);font-size:max(.92em,var(--tam-12))}
+.papel .peca-historico .table-wrap{margin-top:var(--esp-3)}
+.papel .historico-informes a{display:inline-block;min-height:24px;line-height:24px}
+.papel .historico-informes a[aria-current]{text-decoration:none;border-bottom:3px double var(--papel-fio)}
+.papel .historico-informes .historico-aberta{font-family:var(--fonte-sans);font-size:var(--tam-12);font-weight:400;color:var(--cor-texto-2);white-space:nowrap}
+.papel .historico-informes .peca-selo{text-transform:none;letter-spacing:0;font-family:var(--fonte-sans)}
+.papel .historico-titulo-informe,.papel .historico-mensal{margin-top:var(--esp-6);padding-top:var(--esp-3);border-top:3px double var(--papel-fio)}
+.papel .caderno .historico-titulo-informe{font-size:var(--tam-21);margin-bottom:var(--esp-2)}
+.papel .historico-informe>p,.papel .historico-mensal>p{max-width:60em}
+/* Subtítulo sem caixa alta por CSS: o leitor de tela recebe o texto como está no HTML. */
+.papel .peca-historico .historico-subtitulo{margin:0 0 var(--esp-2);font-family:var(--papel-serifa);font-size:var(--tam-15);font-weight:600}
+.papel .peca-historico .peca-lacunas p{margin:0}
+.papel .historico-colunas .pontilhada dd{white-space:normal}
+.papel .historico-colunas .densa th.fixa{white-space:normal;min-width:0}
+@media(max-width:760px){.papel .historico-colunas table{font-size:var(--tam-13)}.papel .historico-colunas :is(th,td){padding-inline:4px}.papel .historico-colunas thead th{letter-spacing:0}}
