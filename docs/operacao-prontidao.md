@@ -55,3 +55,17 @@ Os PDFs de dividendos editoriais não estão contemplados por esse cache: uma s�
 O endpoint continua somente leitura em snapshot repeatable read (timeout transacional de 5s, limites do perfil público); consulta metadados/agregações SQL de tamanho de resposta fixo, não traz PDFs, texto, hashes, nomes de documentos, URLs ou mensagens de exceção. O CRI/CRA usa somente a competência do último lote, enquanto o inventário de eventos/cache agrega o histórico local. Estes últimos ainda exigem varrer os registros pertinentes e devem ser medidos em homologação com maior acervo; caso a consulta falhe/expire, qualidade retorna 503, não um sucesso parcial inventado. Prontidão verifica as tabelas de alerta existentes sem varrer linhas. Não há migração nova nem mudança nos privilégios; a conta de leitura com SELECT nas tabelas existentes é suficiente no ensaio, não prova do papel remoto de produção.
 
 `OperacaoLeituraPgTest` usa PostgreSQL descartável com ZIPs oficiais FII/CRI/CRA, cenários negativos sintéticos de PDF/observação/contagem e conta de leitura dedicada. `RadarEventosCreditoApiIT` verifica via rotas reais do Spring os eventos/PDFs versionados, inclusive cancelados, PDF contestado e acervo sem evento registrado. Nenhuma coleta externa, verificação de todos os PDFs de produção ou medição de SLO foi realizada.
+
+### Custo observado do inventário (laboratório)
+
+Com os nove FIIs de 2026, informes/resultados trimestrais e lotes CRI/CRA
+oficiais de setembro, perfil público e papel leitor, foi ensaiada a
+mesma base descartável antes/depois: três aquecimentos e vinte GETs
+sequenciais por versão. As 40 respostas foram válidas. Resposta
+anterior: 6.582 bytes, p50 29,16 ms, p95 46,87 ms; resposta com
+inventário: 7.853 bytes, p50 24,12 ms, p95 38,12 ms. A ordem dos ensaios,
+cache aquecido, amostra pequena e tabelas de eventos/PDF vazias não
+permitem afirmar melhoria de velocidade ou capacidade produtiva.
+A evidência demonstra apenas ausência de degradação grosseira nesta
+amostra local; medir com histórico de eventos/PDF e concorrência na
+homologação. Nenhum teste de carga em serviço externo.
