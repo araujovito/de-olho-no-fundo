@@ -104,6 +104,16 @@ Capturas: [antes](design/capturas/experiencia-fiis-papel/antes/) e
 [depois](design/capturas/experiencia-fiis-papel/depois/) (1366 e 390 px; sufixo `-z` é o layout Z; `rura11-*` são
 as telas antigas no estado final). São PNG reduzidos a 64 cores: servem para ler a página, não para comparar pixel a pixel.
 
+### Segunda rodada (28/12/2026), depois da junção com `feat/backend-fiis-papel-evolucao`
+
+- Radar de crédito no contrato novo (CRA cruzado como o CRI) e situação do fundo lida da API.
+- Ficha: série mensal de resultado e distribuição, resultado trimestral declarado à CVM, eventos de crédito com
+  documento, conciliação do mês do informe e histórico trimestral da carteira (lista de informes e versões).
+- Comparador: carteiras na mesma data-base e resultado e distribuição no mesmo mês.
+
+O detalhe, o que ficou de fora e as divergências achadas nos contratos estão no
+[roteiro](ROTEIRO-experiencia-fiis-papel.md). Tudo continua verificado só com a API de amostras.
+
 ## 5. Como foi verificado
 
 - `npm test`: 416 testes, 416 passam. `npm run build`: compila.
@@ -126,9 +136,10 @@ as telas antigas no estado final). São PNG reduzidos a 64 cores: servem para le
   Os validadores de radar e conciliação são estritos; a revisão não achou resposta legítima que eles recusariam, mas
   isso foi lido no código, não exercitado.
 - Histórico mensal: a tela existe e fica desligada (`FUNDO_PAPEL_HISTORICO=1`) até haver endpoint (seção 2).
-- Qualidade do dividendo: sem endpoint, a peça nunca mostra número.
-- O catálogo e o comparador não leem o campo `lacunas` da API; o caso "trimestral sem posições" é deduzido de
-  `posicoes === 0`. A situação do fundo no radar é escrita fixa ("Não verificado"), único valor do contrato hoje.
+- Resultado e distribuição: a ficha lê a série mensal e o resultado trimestral que a API serve. A peça
+  `QualidadeDividendo`, feita antes do contrato real, continua no repositório sem uso.
+- O comparador de informe mais recente não lê o campo `lacunas` da API; o caso "trimestral sem posições" é deduzido
+  de `posicoes === 0`. O catálogo e o radar já leem os campos da API.
 - Um item fora do formato na lista da API (ticker ou URL de fonte inválidos) faz o catálogo inteiro cair para o cadastro
   conferido sem números. É a regra de identidade da seção 1.1, com esse alcance.
 - Comparador no celular: cabem dois fundos por vez; os outros aparecem rolando a região da tabela.

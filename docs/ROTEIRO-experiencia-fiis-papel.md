@@ -13,18 +13,42 @@ verificação de navegador (axe, leitura, teclado, navegação), commit e push n
 - Radar de crédito no contrato novo: CRA cruzado como o CRI, lote mensal próprio, origem da ligação.
 - Seção "Resultado e distribuição" da ficha ligada a `/api/v1/fundos/papel/{ticker}/dividendos`.
 
-## Etapa 1: ligar as telas aos endpoints que já existem
+## Etapa 1: ligar as telas aos endpoints que já existem (feita em 28/12/2026)
 
-Cada item usa um contrato já servido pelo backend. Podem ser feitos em paralelo, porque tocam arquivos diferentes.
+Verificada só com a API de amostras (dados fictícios no formato do contrato).
 
-| Item | Endpoint | Tela | Observação |
-|---|---|---|---|
-| 1.1 Histórico da carteira na ficha | `/api/v1/fundos/papel/{ticker}/carteira/competencias` e `/carteira` | caderno "Histórico" | Hoje a ficha diz "série ainda não servida". O contrato novo é a carteira trimestral por data e versão, não a série mensal de patrimônio: o caderno passa a listar as datas disponíveis e a abrir a carteira de cada uma. A série mensal de patrimônio e cotistas continua sem endpoint |
-| 1.2 Comparador na mesma data-base | `/api/v1/fundos/papel/comparacao-carteira` | `/fundos-papel/comparar` | Hoje o comparador usa o informe mais recente de cada fundo e avisa quando as datas diferem. Com o endpoint, o leitor pode escolher uma data comum |
-| 1.3 Comparação de distribuição | `/api/v1/fundos/papel/comparacao-dividendos` | `/fundos-papel/comparar` | Só quando a situação é `COMPARAVEL`; `BASES_INCOMPATIVEIS` e `DADOS_INSUFICIENTES` viram texto, sem número lado a lado |
-| 1.4 Resultado trimestral | `/api/v1/fundos/papel/{ticker}/dividendos/trimestral` | caderno "Resultado e distribuição" | Complementa a série mensal, que só existe para parte dos fundos |
-| 1.5 Eventos de crédito | `/api/fundos/papel/{ticker}/radar-credito/eventos` | caderno "Radar de crédito" | Atos e comunicados com prova documental, separados do estado declarado no informe |
-| 1.6 Conciliação por competência | `/api/fundos/papel/{ticker}/conciliacao/{competencia}` | caderno "Conciliação" | Existe para o MXRF11; a peça atual só lê o resumo da maior data |
+| Item | Endpoint | Onde ficou |
+|---|---|---|
+| 1.1 Histórico da carteira | `/api/v1/fundos/papel/{ticker}/carteira/competencias` e `/carteira` | caderno "Histórico" da ficha: lista de informes, versões e o informe de uma data por `?historico=AAAA-MM-DD` |
+| 1.2 Comparador na mesma data-base | `/api/v1/fundos/papel/comparacao-carteira` | `/fundos-papel/comparar`, seção "Carteiras na mesma data-base" (`?data=`) |
+| 1.3 Comparação de distribuição | `/api/v1/fundos/papel/comparacao-dividendos` | `/fundos-papel/comparar`, seção "Resultado e distribuição no mesmo mês" (`?mes=`) |
+| 1.4 Resultado trimestral | `/api/v1/fundos/papel/{ticker}/dividendos/trimestral` | caderno "Resultado e distribuição" |
+| 1.5 Eventos de crédito | `/api/fundos/papel/{ticker}/radar-credito/eventos` | caderno "Radar de crédito" |
+| 1.6 Conciliação por competência | `/api/fundos/papel/{ticker}/conciliacao/{competencia}` | caderno "Conciliação", para o mês do informe trimestral da ficha |
+
+O que ficou de fora dentro da etapa:
+
+- posições linha a linha de uma data antiga, e abrir uma versão substituída de um informe;
+- escolher o mês da conciliação (o backend não lista os meses disponíveis);
+- telas para os eventos de um título (`/radar-credito/ativos/{codigo}/eventos`) e para o histórico de um evento;
+- a tela não distingue pedido recusado (400) de falha de consulta: `consultar()` devolve o mesmo estado para os dois;
+- os filtros da carteira e o parâmetro `?historico=` não se preservam um ao outro;
+- a lista de datas trimestrais tem duas amostras de teste com datas diferentes (a do comparador e a da ficha); o
+  servidor de teste as separa pelo parâmetro de página. Falta unificar;
+- na amostra, o KNUQ11 tem série de distribuição na comparação mensal e não tem na ficha.
+
+Divergências entre a prosa dos contratos e o código do backend, achadas na leitura (para a outra frente):
+
+- `comparacao-dividendos`: `baseComum` vem preenchida em `DADOS_INSUFICIENTES` quando só há uma base; a prosa só fala
+  de `BASES_INCOMPATIVEIS`;
+- `dividendos/trimestral`: a resposta não traz `de` nem `ate`;
+- eventos: o aviso do exemplo do OpenAPI é mais curto que o do código, e duas lacunas só existem no código
+  (`SEM_EVENTO_VIGENTE_VERIFICADO_NO_RECORTE`, `EVENTO_COM_FONTE_DIVERGENTE`);
+- conciliação: `/conciliacao` sem mês responde 404 para o MXRF11, que só tem a rota por mês;
+- carteira histórica: informe sem posições vem com `coberturaCriCra` em zeros e `totaisPorTipo` vazio; a prosa não diz.
+
+Os validadores da conciliação do mês exigem que os lotes por estado somem o total e que a fração bata com a divisão
+(tolerância de um milionésimo). Se a resposta real divergir por arredondamento, a tela recusa: conferir na etapa 2.
 
 ## Etapa 2: conferir contra o backend real
 
@@ -41,9 +65,8 @@ Depende de dados oficiais baixados e de um banco local; é a etapa com mais ince
 
 - 3.1 Comparador no celular: hoje cabem dois fundos por vez. Avaliar blocos por fundo abaixo de 480 px.
 - 3.2 Rótulos de gráfico abaixo de 12 px a 320 px de largura.
-- 3.3 Impressão: abrir os `<details>` no papel e tirar a faixa de navegação.
-- 3.4 `lacunas` da API no catálogo e no comparador (hoje o caso "sem posições" é deduzido de `posicoes === 0`).
-- 3.5 Situação do fundo no radar lida do campo `situacaoFundo`, não escrita fixa.
+- 3.3 Impressão: abrir os `<details>` no papel (a faixa de navegação já não sai).
+- 3.4 `lacunas` da API no comparador de informe mais recente (no catálogo já é usada).
 - 3.6 Alinhar a amostra do radar à carteira da mesma ficha (contagens diferentes hoje).
 - 3.7 Retirar ou reaproveitar `QualidadeDividendo` (formato proposto antes do contrato real; sem uso na ficha).
 
@@ -65,7 +88,6 @@ Os itens 4.1 e 4.2 em Safari precisam de uma pessoa e de outro aparelho.
 
 ## Ordem sugerida
 
-1. Etapa 1 (itens 1.1, 1.2 e 1.4 primeiro: são os que mais mudam o que o leitor vê).
-2. Etapa 3, em paralelo, nos itens que não tocam os mesmos arquivos.
-3. Etapa 2, quando houver backend com dados locais.
-4. Etapa 4 e as decisões da etapa 5.
+1. Etapa 2, quando houver backend com dados locais: é o que falta para dizer que as telas leem a API real.
+2. Etapa 3, nos itens restantes.
+3. Etapa 4 e as decisões da etapa 5.
