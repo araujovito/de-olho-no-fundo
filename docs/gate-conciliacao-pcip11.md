@@ -2,7 +2,7 @@
 
 A integração é operacional e **não pública**. Não adiciona endpoint, menu, resumo publicado, evento ou vínculo automático de radar. Não aprova automaticamente nenhum snapshot. Utiliza apenas os dois perfis documentais conferidos: junho e setembro/2026, CNPJ 28.729.197/0001-13, FII v1, relatório FNET v1 e cadastro CRI da mesma competência. A revisão de cada data é independente.
 
-A revisão adicional dos CSVs identificou dois registros de classe para 24D3314338 no mesmo certificado/chave/versão, com valores/rendimentos contraditórios. O adaptador agora recusa o grupo inteiro, sem escolher registro. O resultado inicialmente candidato não foi publicado. Os hashes do gate são **os novos**:
+A revisão adicional dos CSVs identificou dois registros de classe para 24D3314338 no mesmo certificado/chave/versão, com valores/rendimentos contraditórios. O adaptador agora recusa o grupo inteiro, sem escolher registro. O resultado inicialmente candidato não foi publicado no radar/API; a auditoria offline anterior está na branch autorizada. Os hashes do gate são **os novos**:
 
 | Competência | JSON auditado SHA-256 | PDF FNET | Candidatos / lotes | Valor direto candidato |
 |---|---|---:|---:|---:|

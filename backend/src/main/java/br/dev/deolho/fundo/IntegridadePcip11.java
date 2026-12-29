@@ -6,6 +6,7 @@ import java.math.BigInteger;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Revalida as posições e as provas do JSON auditado antes de liberar a leitura ou a derivação para o radar. */
@@ -158,7 +159,7 @@ final class IntegridadePcip11 {
                     return false;
             }
             return porRegistro.isEmpty();
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalArgumentException | IllegalStateException | IncorrectResultSizeDataAccessException e) {
             return false;
         }
     }
