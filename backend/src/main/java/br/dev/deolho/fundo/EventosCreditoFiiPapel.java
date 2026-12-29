@@ -354,7 +354,7 @@ class EventosCreditoFiiPapel {
                     .distinct()
                     .toArray(String[]::new);
             var cache = new HashMap<IdentidadeComProva, Boolean>();
-            var encontrados = recentes(codigos, filtro).stream()
+            var encontrados = recentes(codigos).stream()
                     .map(e -> new Linha(
                             publicavel(e, cache),
                             posicoes.stream()
@@ -379,7 +379,7 @@ class EventosCreditoFiiPapel {
     public Consulta consultarAtivo(Filtro filtro) {
         if (filtro.codigo() == null) throw new IllegalArgumentException("Informe o código");
         var cache = new HashMap<IdentidadeComProva, Boolean>();
-        var linhas = recentes(new String[] {filtro.codigo()}, filtro).stream()
+        var linhas = recentes(new String[] {filtro.codigo()}).stream()
                 .map(e -> new Linha(publicavel(e, cache), List.of()))
                 .toList();
         return paginar(null, null, null, filtro, linhas, List.of());
@@ -403,24 +403,22 @@ class EventosCreditoFiiPapel {
                 .toList();
     }
 
-    private List<Evento> recentes(String[] codigos, Filtro filtro) {
+    private List<Evento> recentes(String[] codigos) {
         if (codigos.length == 0) return List.of();
-        var sql = SELECAO + VERSAO_VIGENTE + " where e.codigo=any(?)";
-        var parametros = new ArrayList<Object>();
-        parametros.add(codigos);
-        if (filtro.categoria() != null) {
-            sql += " and v.categoria=?";
-            parametros.add(filtro.categoria().name());
-        }
-        if (filtro.de() != null) {
-            sql += " and v.data_evento>=?";
-            parametros.add(filtro.de());
-        }
-        if (filtro.ate() != null) {
-            sql += " and v.data_evento<=?";
-            parametros.add(filtro.ate());
-        }
-        return banco.query(sql + " order by v.data_evento desc,e.id desc", (rs, i) -> evento(rs), parametros.toArray());
+        // Categoria e data só podem filtrar declarações depois de publicavel(), senão o total
+        // ou ordenação revela parte de uma declaração suprimida.
+        return banco.query(
+                SELECAO + VERSAO_VIGENTE + " where e.codigo=any(?) order by e.id desc", (rs, i) -> evento(rs), (Object)
+                        codigos);
+    }
+
+    private static boolean passaFiltroPublico(Evento e, Filtro f) {
+        if (f.categoria() == null && f.de() == null && f.ate() == null) return true;
+        var d = e.declaracao();
+        return d != null
+                && (f.categoria() == null || d.categoria() == f.categoria())
+                && (f.de() == null || !d.data().isBefore(f.de()))
+                && (f.ate() == null || !d.data().isAfter(f.ate()));
     }
 
     private Evento versaoPrivada(long id) {
@@ -537,15 +535,27 @@ class EventosCreditoFiiPapel {
             List<String> lacunasOrigem) {
         var lacunas = new ArrayList<>(lacunasOrigem);
         if (eventos.stream()
-                .noneMatch(l -> l.evento().verificabilidade() == Verificabilidade.TRECHO_E_IDENTIDADE_CONFERIDOS
-                        && l.evento().acao() != Acao.CANCELAMENTO))
-            lacunas.add("SEM_EVENTO_VIGENTE_VERIFICADO_NO_RECORTE");
-        if (eventos.stream()
                 .anyMatch(l -> l.evento().verificabilidade() == Verificabilidade.FONTE_DIVERGENTE
                         && !l.evento().identidadeContestada())) lacunas.add("EVENTO_COM_FONTE_DIVERGENTE");
         if (!lacunas.contains("EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA")
                 && eventos.stream().anyMatch(l -> l.evento().identidadeContestada()))
             lacunas.add("EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA");
+        // Redação de declaração é anterior a ordenação e filtro.
+        eventos = eventos.stream()
+                .filter(l -> passaFiltroPublico(l.evento(), filtro))
+                .sorted(java.util.Comparator.<Linha, LocalDate>comparing(
+                                l -> l.evento().declaracao() == null
+                                        ? null
+                                        : l.evento().declaracao().data(),
+                                java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder()))
+                        .thenComparing(java.util.Comparator.comparingLong(
+                                        (Linha l) -> l.evento().id())
+                                .reversed()))
+                .toList();
+        if (eventos.stream()
+                .noneMatch(l -> l.evento().verificabilidade() == Verificabilidade.TRECHO_E_IDENTIDADE_CONFERIDOS
+                        && l.evento().acao() != Acao.CANCELAMENTO))
+            lacunas.add("SEM_EVENTO_VIGENTE_VERIFICADO_NO_RECORTE");
         int inicio = (int) Math.min(eventos.size(), (filtro.pagina() - 1L) * filtro.tamanhoPagina());
         int fim = inicio + Math.min(filtro.tamanhoPagina(), eventos.size() - inicio);
         return new Consulta(

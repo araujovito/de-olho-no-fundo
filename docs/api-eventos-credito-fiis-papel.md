@@ -91,3 +91,5 @@ idempotente, fonte divergente e exposição sintética em PostgreSQL 16.
 
 ## Contestação da prova de identidade
 Uma fonte mensal pendente ou divergente suspende a identidade dos eventos apoiados naquela competência/tipo. O histórico conserva identificador, fonte, hash e versão originais; retorna `FONTE_DIVERGENTE`, `identidadeContestada: true`, sem declaração ou trecho. A consulta do ativo/histórico não oferece esses dados como fatos confirmados; a consulta de fundo não associa evento com identidade contestada, mesmo quando outro mês tem posição com código igual. A lacuna `EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA` identifica a omissão. A cobertura de carteira continua documental e segue as regras de vigência do radar.
+
+Filtros de data e categoria operam após a conferência de fonte. Eventos ocultos não contam nos totais filtrados nem têm sua data privada usada para ordenar a resposta. A lacuna documental permanece, independentemente do filtro.

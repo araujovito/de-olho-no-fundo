@@ -48,6 +48,10 @@ class VigenciaRadarConsumidoresPgTest {
             var cra = new InformeCriCvm().ler(Tipo.CRA, zipCra(), MES, COLETA);
             gravador.gravar(cri);
             gravador.gravar(cra);
+            var junho = MES.minusMonths(3);
+            var dataJunho = junho.plusDays(29);
+            gravador.gravar(new InformeCriCvm().ler(Tipo.CRI, outroMes(zip(false, false)), junho, COLETA));
+            gravador.gravar(new InformeCriCvm().ler(Tipo.CRA, outroMes(zipCra()), junho, COLETA));
             var data = MES.plusDays(29);
             var cnpj = InformesFiiPapel.CLASSES.get("KNCR11");
             new InformesFiiPapel(banco)
@@ -55,14 +59,23 @@ class VigenciaRadarConsumidoresPgTest {
                             "KNCR11",
                             new InformeFiiCvm.LoteTrimestral(
                                     cnpj,
-                                    List.of(new InformeFiiCvm.TrimestreFii(
-                                            data,
-                                            1,
-                                            data.plusDays(5),
-                                            "Fictício",
-                                            List.of(
-                                                    posicao(1, CODIGO, "CRI", "2", "60"),
-                                                    posicao(2, CRA, "CRA", "10", "40")))),
+                                    List.of(
+                                            new InformeFiiCvm.TrimestreFii(
+                                                    data,
+                                                    1,
+                                                    data.plusDays(5),
+                                                    "Fictício",
+                                                    List.of(
+                                                            posicao(1, CODIGO, "CRI", "2", "60"),
+                                                            posicao(2, CRA, "CRA", "10", "40"))),
+                                            new InformeFiiCvm.TrimestreFii(
+                                                    dataJunho,
+                                                    1,
+                                                    dataJunho.plusDays(5),
+                                                    "Fictício",
+                                                    List.of(
+                                                            posicao(1, CODIGO, "CRI", "2", "60"),
+                                                            posicao(2, CRA, "CRA", "10", "40")))),
                                     InformeFiiCvm.fonteTrimestral(2026),
                                     List.of("teste.csv"),
                                     "ab".repeat(32),
@@ -90,6 +103,20 @@ class VigenciaRadarConsumidoresPgTest {
                             .asInt())
                     .isEqualTo(2);
             assertThat(resposta(mvc, json, ativo).at("/totalEventos").asInt()).isOne();
+            // Manifesto com versão conflitante deve impedir ligações mesmo com fontes mensais vigentes.
+            banco.update(
+                    "insert into manifesto_coleta_fii(ticker,cnpj_classe,ano,iniciado_em,resultado,detalhe) values"
+                            + " ('KNCR11',?,2026,now(),'FALHA_GRAVACAO',?::jsonb)",
+                    cnpj,
+                    "{\"conflitoTrimestral\":{\"dataReferencia\":\"2026-09-30\",\"versao\":1}}");
+            var conflitoFii = resposta(mvc, json, base);
+            assertThat(conflitoFii.at("/cobertura/posicoesLigadas").asInt()).isZero();
+            assertThat(conflitoFii.at("/lacunas").toString()).contains("FONTE_TRIMESTRAL_CONTESTADA");
+            assertThat(resposta(mvc, json, base + "?dataReferencia=" + dataJunho)
+                            .at("/cobertura/posicoesLigadas")
+                            .asInt())
+                    .isEqualTo(2);
+            banco.update("delete from manifesto_coleta_fii"); // apenas a fixture isolada, não ação operacional.
             VigenciaSecuritizacao.observarFalha(banco, Tipo.CRI, MES, cri.fonte(), "ff".repeat(32), COLETA);
             var somenteCri = resposta(mvc, json, base);
             assertThat(somenteCri.at("/posicoes/0/vinculo").asText()).isEqualTo("FONTE_CONTESTADA");
@@ -115,6 +142,15 @@ class VigenciaRadarConsumidoresPgTest {
                             .asBoolean())
                     .isTrue();
             assertThat(resposta(mvc, json, fundo).at("/totalEventos").asInt()).isZero();
+            var fundoJunho = resposta(mvc, json, fundo + "?dataReferencia=" + dataJunho);
+            assertThat(fundoJunho.at("/cobertura/posicoesLigadas").asInt()).isEqualTo(2);
+            assertThat(fundoJunho.at("/totalEventos").asInt()).isZero();
+            assertThat(fundoJunho.at("/lacunas").toString()).contains("EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA");
+            for (String categoria : List.of("RESGATE", "ATRASO")) {
+                var filtrado = resposta(mvc, json, ativo + "?categoria=" + categoria);
+                assertThat(filtrado.at("/totalEventos").asInt()).isZero();
+                assertThat(filtrado.at("/lacunas").toString()).contains("EVENTO_COM_FONTE_IDENTIDADE_CONTESTADA");
+            }
             banco.update(
                     "insert into manifesto_coleta_fii(ticker,cnpj_classe,ano,iniciado_em,resultado,detalhe)"
                             + " values ('KNCR11',?,2026,now(),'FALHA_GRAVACAO',?::jsonb)",
@@ -124,6 +160,18 @@ class VigenciaRadarConsumidoresPgTest {
         } finally {
             admin.execute("drop schema " + schema + " cascade");
         }
+    }
+
+    private static byte[] outroMes(byte[] zip) throws Exception {
+        var arquivos = new java.util.HashMap<String, byte[]>();
+        try (var in = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(zip))) {
+            for (var e = in.getNextEntry(); e != null; e = in.getNextEntry()) {
+                var conteudo = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                        .replace("2026-09-01", "2026-06-01");
+                arquivos.put(e.getName(), conteudo.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        }
+        return SerieFiiAmostra.zip(arquivos);
     }
 
     private static JsonNode resposta(MockMvc mvc, ObjectMapper json, String rota) throws Exception {
