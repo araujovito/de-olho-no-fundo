@@ -16,6 +16,7 @@ import { linhasDoPainel } from './app/risco.mjs';
 import { fichaValida, historico, listaValida, montarFicha } from './app/ficha-credito.mjs';
 import { dossieValido } from './app/dossie.mjs';
 import { catalogoPapel, fichaPapel } from './app/fundos-papel.mjs';
+import { qualidadeDasFontes, ROTA_QUALIDADE_FONTES } from './app/qualidade-fontes.mjs';
 
 const amostra = nome => JSON.parse(readFileSync(new URL('./scripts/amostras/' + nome + '.json', import.meta.url), 'utf8'));
 const nomes = readdirSync(new URL('./scripts/amostras/', import.meta.url)).filter(n => n.endsWith('.json'))
@@ -204,4 +205,12 @@ test('a API de amostras dos FIIs serve o catálogo, fichas e lacunas sem inventa
     else assert.equal(f.ficha.trimestral.valorTotal, f.ficha.ativos.reduce((s, a) => s + a.valor, 0));
   }
   assert.equal((await consultar('/api/fundos/papel/KNIP11')).modo, 'ausente');
+});
+
+// As suítes de leitura/axe/teclado precisam renderizar os indicadores, não apenas o aviso de falha.
+test('amostra HTTP de qualidade renderiza recortes de fontes na página pública', async () => {
+  const r = qualidadeDasFontes(await consultar(ROTA_QUALIDADE_FONTES));
+  assert.equal(r.modo, 'api');
+  assert.equal(r.dados.situacao, 'ATENCAO');
+  assert.equal(r.dados.fundos.length, 9);
 });
