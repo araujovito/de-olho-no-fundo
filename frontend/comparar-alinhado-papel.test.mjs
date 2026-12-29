@@ -190,6 +190,22 @@ test('consultas que não respondem: 400 da API (um fundo só, fundo fora do cat�
     assert.deepEqual(noMes(tickers, '2026-09'), { estado: 'erro-consulta' });
   }
   assert.equal(amostraPapelComparar('/api/v1/fundos/papel/comparacao-carteira', new URLSearchParams({ tickers: 'KNCR11,MXRF11', dataReferencia: 'ontem' })).status, 400);
+test('mesma data-base: tipos são comparados pelo texto cru, como o backend agrupa; só o tipo repetido é recusado', () => {
+  const com = mexer => { const r = consulta(rotaComparacaoCarteira(TRES, JUN)); mexer(r.dados.fundos.find(f => f.metricas).metricas.totaisPorTipo); return validarComparacaoCarteira(r, TRES, JUN); };
+  const original = com(() => {});
+  // "CRI" e "CRI " são dois grupos do GROUP BY do backend: a resposta é legítima e os dois ficam, cada um na sua linha
+  const comEspaco = com(t => { t.push({ ...t[0], tipo: t[0].tipo + ' ' }); });
+  assert.equal(comEspaco.estado, 'com-resposta');
+  assert.equal(comEspaco.tipos.length, original.tipos.length + 1);
+  // tipo em branco também é um grupo; a linha diz que está em branco, em vez de ficar sem nome
+  const emBranco = com(t => { t.push({ ...t[0], tipo: '' }); });
+  assert.equal(emBranco.estado, 'com-resposta');
+  assert.ok(linhasDaCarteira(emBranco).some(l => l.rotulo === 'Tipo: em branco no informe'));
+  // o mesmo texto duas vezes não sai de um GROUP BY, e tipo que não é texto não é do contrato
+  assert.equal(com(t => { t.push({ ...t[0] }); }).estado, 'invalido');
+  assert.equal(com(t => { t[0].tipo = null; }).estado, 'invalido');
+});
+
   assert.equal(amostraPapelComparar('/api/v1/fundos/papel/FICT11/carteira/competencias').status, 404);
   assert.equal(amostraPapelComparar('/api/fundos/papel'), undefined, 'rota de outra amostra passa adiante');
   for (const [modo, estado] of [['erro', 'erro-consulta'], ['sem-api', 'sem-api'], ['ausente', 'nao-disponivel'], ['outro', 'invalido']]) {

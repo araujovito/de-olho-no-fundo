@@ -129,7 +129,9 @@ function metricasDaComparacao(m) {
   const c = m?.coberturaCriCra;
   const tipos = Array.isArray(m?.totaisPorTipo) ? m.totaisPorTipo : null;
   const ok = objeto(m) && contagem(m.posicoesDeclaradas) && m.posicoesDeclaradas > 0 && naoNegativo(m.valorDeclaradoReais) && tipos
-    && tipos.every(t => typeof t?.tipo === 'string' && t.tipo.trim() && contagem(t.posicoes) && Number.isFinite(t.valorReais))
+    // o backend agrupa pelo texto do tipo como veio no informe: "CRI" e "CRI " são dois grupos legítimos e um tipo em
+    // branco também é um grupo; a unicidade é pelo texto cru
+    && tipos.every(t => typeof t?.tipo === 'string' && contagem(t.posicoes) && Number.isFinite(t.valorReais))
     && new Set(tipos.map(t => t.tipo)).size === tipos.length
     && objeto(c) && [c.posicoes, c.posicoesComCodigo, c.posicoesSemCodigo].every(contagem)
     && [c.valorReais, c.valorComCodigoReais, c.valorSemCodigoReais].every(Number.isFinite);
@@ -192,7 +194,7 @@ export function linhasDaCarteira(r) {
   return [
     linha('posicoes', 'Posições declaradas', 'linhas do informe', m => valorCelula(numeroFixo(m.posicoes, 0))),
     linha('valor', 'Valor declarado', 'soma dos saldos do informe', m => valorCelula(reaisEmMilhoes(m.valor))),
-    ...r.tipos.map((tipo, i) => linha('tipo-' + i, 'Tipo: ' + tipo, 'como o informe declara', m => {
+    ...r.tipos.map((tipo, i) => linha('tipo-' + i, 'Tipo: ' + (tipo.trim() ? tipo : 'em branco no informe'), 'como o informe declara', m => {
       const t = m.tipos.find(x => x.tipo === tipo);
       return t ? valorCelula(reaisEmMilhoes(t.valor), posicoes(t.posicoes)) : { estado: 'sem-tipo', texto: 'nenhuma posição deste tipo', detalhe: null };
     })),
