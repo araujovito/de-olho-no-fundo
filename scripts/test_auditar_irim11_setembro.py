@@ -47,5 +47,14 @@ class TestIrim11Audit(unittest.TestCase):
         self.assertTrue(all(p["codigo_candidato"] is None for p in r["posicoes"] if p["estado"] != "candidato_documental"))
 
 
+    @unittest.skipUnless(os.getenv("FUNDO_FIXTURE_IRIM_DIR"), "fontes oficiais opcionais")
+    def test_junho_com_data_base_29_nao_passa_perfil_setembro(self):
+        d = pathlib.Path(os.environ["FUNDO_FIXTURE_IRIM_DIR"])
+        if not (d / "1246365.pdf").is_file():
+            self.skipTest("relatório excepcional de junho não disponível")
+        with self.assertRaisesRegex(ValueError, "hash de pdf"):
+            auditar(d/"inf_trimestral_fii_2026.zip", d/"inf_mensal_fii_2026.zip", d/"inf_mensal_cri_2026.zip",
+                    d/"inf_mensal_cra_2026.zip", d/"1246365.pdf")
+
 if __name__ == "__main__":
     unittest.main()
