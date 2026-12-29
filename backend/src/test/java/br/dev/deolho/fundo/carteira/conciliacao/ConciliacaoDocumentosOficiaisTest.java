@@ -28,6 +28,7 @@ class ConciliacaoDocumentosOficiaisTest {
         var todos = DocumentosOficiais.todos(dir.get());
         for (var t : todos.values())
             md.append(DocumentosOficiais.emMarkdown(t.mes(), new MotorConciliacao().conciliar(t.cda(), t.relatorio())));
+        Files.createDirectories(Path.of("target"));
         Files.writeString(Path.of("target", "conciliacao-oficial.md"), md);
         for (var t : todos.values()) {
             var r = new MotorConciliacao().conciliar(t.cda(), t.relatorio());
@@ -218,6 +219,7 @@ class ConciliacaoDocumentosOficiaisTest {
                                 .toList()))
                 .append(" |\n"));
         md.append('\n').append(secoes);
+        Files.createDirectories(Path.of("target"));
         Files.writeString(Path.of("target", "ligacao-trimestres.md"), md);
 
         assertThat(mudancas)
@@ -295,6 +297,7 @@ class ConciliacaoDocumentosOficiaisTest {
         }
         md.append("\nMotivos:\n\n");
         motivos.forEach(m -> md.append("- ").append(m).append('\n'));
+        Files.createDirectories(Path.of("target"));
         Files.writeString(Path.of("target", "continuidade-credito.md"), md);
 
         assertThat(mudaram)

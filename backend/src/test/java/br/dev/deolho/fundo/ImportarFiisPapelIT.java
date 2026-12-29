@@ -112,7 +112,8 @@ class ImportarFiisPapelIT {
                             KNCR))
                     .isEqualByComparingTo("200");
             assertThat(banco.queryForList(
-                            "select * from ativo_trimestral_fii where cnpj_classe=? order by data_referencia,versao,ordem",
+                            "select * from ativo_trimestral_fii where cnpj_classe=? order by"
+                                    + " data_referencia,versao,ordem",
                             InformeCvm.CNPJ))
                     .isEqualTo(ruraAntes);
         } finally {
@@ -278,17 +279,21 @@ class ImportarFiisPapelIT {
     @Test
     @Transactional
     void carregaAmostraHistoricaOficialComLacunaDeCompetencias() throws Exception {
-        String caminho = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
-        assumeTrue(caminho != null && !caminho.isBlank(), "ZIPs históricos de 2021 opcionais");
-        Path dir = Path.of(caminho);
-        assumeTrue(
-                Files.isRegularFile(dir.resolve("inf_mensal_fii_2021.zip"))
-                        && Files.isRegularFile(dir.resolve("inf_trimestral_fii_2021.zip")),
-                "Par de ZIPs históricos de 2021 opcional");
+        // O acervo anual histórico costuma ficar separado do recorte de papel de 2026.
+        // Procura o par completo em uma única pasta; não mistura ZIPs de coletas diferentes.
+        var caminho = java.util.stream.Stream.of(
+                        System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR"), System.getenv("FUNDO_FIXTURE_CVM_FII_DIR"))
+                .filter(pasta -> pasta != null && !pasta.isBlank())
+                .filter(pasta -> Files.isRegularFile(Path.of(pasta, "inf_mensal_fii_2021.zip"))
+                        && Files.isRegularFile(Path.of(pasta, "inf_trimestral_fii_2021.zip")))
+                .findFirst();
+        assumeTrue(caminho.isPresent(), "Par de ZIPs históricos de 2021 opcional");
         String irim = InformesFiiPapel.CLASSES.get("IRIM11");
         var comando = new ImportarFiisPapel(parser, gravador);
         var argumentos = new DefaultApplicationArguments(
-                "--fiis-papel.ano=2021", "--fiis-papel.ticker=IRIM11,KNUQ11", "--fiis-papel.dir=" + caminho);
+                "--fiis-papel.ano=2021",
+                "--fiis-papel.ticker=IRIM11,KNUQ11",
+                "--fiis-papel.dir=" + caminho.orElseThrow());
         comando.run(argumentos);
         comando.run(argumentos);
 

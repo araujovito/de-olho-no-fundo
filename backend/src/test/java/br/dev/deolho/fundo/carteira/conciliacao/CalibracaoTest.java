@@ -56,6 +56,7 @@ class CalibracaoTest {
         var antigas = calibrar(todos.get("2025-12"), relatorio);
         resumo(todos, antigas, "2025-12", relatorio);
 
+        Files.createDirectories(Path.of("target"));
         Files.writeString(Path.of("target", "calibracao.md"), relatorio);
         assertThat(escolhidas.soValorMilhoes()).isEqualByComparingTo(Tolerancias.CALIBRADAS.soValorMilhoes());
         assertThat(escolhidas.cotaRelativa()).isEqualByComparingTo(Tolerancias.CALIBRADAS.cotaRelativa());
