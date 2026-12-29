@@ -249,3 +249,45 @@ por item comprovado, sem assinalar implantação ou acesso ainda inexistentes.
 - [ ] Decidir e homologar política de publicação com aprovação humana,
   observabilidade, recuperação e separação de privilégios reais; nenhuma
   mudança de produção autorizada nesta etapa.
+
+## Progresso — segunda entrega
+
+- [x] Cabeçalhos defensivos iniciais do navegador em todas as rotas Next.js:
+  bloquear framing, objetos e recursos de câmera/microfone/localização;
+  política de referência e proteção contra MIME sniffing.
+  [Validação e limites](cabecalhos-seguranca-frontend.md). CSP de scripts
+  completa e HSTS no proxy TLS ainda pendentes.
+- [x] [Limites locais configuráveis](limites-perfil-publico.md) no perfil
+  público: capacidade de leituras simultâneas por processo, recusa sem fila,
+  timeout de aquisição de conexão/statement, liberação em exceção e
+  sondas isentas. Não é limitação por IP, nem protege a borda.
+- [x] [Métricas agregadas](metricas-operacionais.md) por família/status,
+  distinguindo 503 de sobrecarga de outros erros, com JMX exclusivamente
+  local e opt-in. Sem cardinalidade de visitantes ou exposição HTTP.
+  Armazenamento e alertas persistentes, histogramas e SLOs ainda pendentes.
+- [x] [Triagem dos manifestos de coleta FII](monitor-manifestos-fii.md):
+  exportação somente-leitura, última tentativa vs última aplicação com
+  informe por ticker/competência, idade e conflitos históricos.
+  Não equivale a monitor contínuo, não altera fonte, nem declara vigência
+  ou cobertura integral. Runner global, retenção e alertas por origem
+  continuam pendentes.
+- [ ] Homologar configurações de carga/timeout e capacidade real do
+  ambiente; medir p95/p99 e saturação em janela representativa, preservar
+  disponibilidade de sondas, definir política de limitação na borda.
+- [ ] Criar agregação persistente privada e alertas, com objetivos
+  operacionais aprovados; validar backup externo e intervalo de
+  atualização de dados antes de habilitar rotina real.
+
+**Prova integrada da segunda entrega:** PostgreSQL descartável com os 22 ZIPs
+históricos, CRI/CRA e processo público com papel leitor + perfil de
+métricas. 288/288 GETs válidos em 1, 4 e 8 clientes (p95 global 28,92,
+40,29 e 66,97 ms). No ensaio curto com 12 clientes e teto de oito leituras
+por processo, 36/48 GETs atendidos e 12 recusas HTTP 503, sem falha de
+contrato adicional; a navegação/smoke voltou a funcionar logo após.
+A saturação foi reproduzida de propósito em laboratório, não representa
+tráfego de produção. Prontidão 503 e liveness 200 após parada intencional
+do banco descartável. Exportação real de manifestos KNCR11 e PCIP11,
+trimestre de setembro/2026, submetida à triagem sem pendência nesse
+recorte. Endpoint JMX não disponível via HTTP (404). Testes de cabeçalho,
+Node, Python e backend são registrados nesta rodada; nenhum critério de
+implantação foi promovido automaticamente.
