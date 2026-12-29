@@ -198,12 +198,16 @@ class ReparoPrecisaoFii {
         if (Boolean.TRUE.equals(banco.queryForObject(
                 """
                 select exists(select 1 from conciliacao_fii_papel_versao
+                where cnpj_classe=? and data_referencia=? and versao_informe=?
+                union all select 1 from conciliacao_pcip_snapshot
+                where cnpj_classe=? and data_referencia=? and versao_informe=?
+                union all select 1 from conciliacao_mxrf_snapshot
                 where cnpj_classe=? and data_referencia=? and versao_informe=?)
                 """,
                 Boolean.class,
                 cnpj,
                 referencia,
-                versao)))
+                versao, cnpj, referencia, versao, cnpj, referencia, versao)))
             throw new IllegalStateException("Há conciliação desta versão; exige revisão independente antes do reparo");
 
         var ajustes = JSON.createArrayNode();
