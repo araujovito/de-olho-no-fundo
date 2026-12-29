@@ -266,3 +266,109 @@ NAVEGADOR=firefox CHROME_PATH=/usr/bin/firefox node scripts/papel-pecas-estatico
 - As tabelas do radar não têm filtro por texto: a separação é por grupo (ligadas, montantes, sem vínculo), sem
   JavaScript.
 - A peça de dividendo nunca recebeu dado real.
+
+## Três peças sobre contratos já servidos (rodada 2)
+
+Resultado trimestral, eventos de crédito e conciliação por competência. As três recebem `{ ticker, dados, modo }`
+como as outras, devolvem o conteúdo de uma seção e aceitam `nivel` (3 ou 4), o nível dos subtítulos internos: 3 num
+caderno próprio, 4 quando entram sob um `h3` de outro caderno. Nenhuma fixa ticker. A verdade do formato é o record
+Java citado em cada uma.
+
+### Resultado trimestral (`ResultadoTrimestral.mjs` + `resultado-trimestral.mjs`)
+
+`GET /api/v1/fundos/papel/{ticker}/dividendos/trimestral?de=AAAA-MM&ate=AAAA-MM`
+(`ResultadosTrimestraisFii.Serie`). `de` e `ate` são obrigatórios, em meses de fechamento, até 12 trimestres. A
+resposta não repete o intervalo: `caminhoDoResultadoTrimestral(ticker, referencia, quantos = 8)` monta a consulta sem
+relógio, a partir de uma data que a ficha já tem (a do informe trimestral).
+
+| Campo | Uso na tela |
+|---|---|
+| `ticker` | conferido contra o ticker pedido; outro fundo → "Dados recusados" |
+| `unidade` | tem de ser `BRL`; outra unidade → "Dados recusados" |
+| `trimestres[].dataReferencia` | linha da tabela; tem de ser fim de trimestre e não pode repetir |
+| `trimestres[].versao` | "versão N" ao lado do documento e na lacuna |
+| `trimestres[].situacao` | `DECLARADO` entra na tabela; `SEM_INFORME` e `SEM_RESULTADO_NA_VERSAO_VIGENTE` vão para "Trimestres sem resultado", por extenso; valor desconhecido → "situação não reconhecida", sem número |
+| `trimestres[].valores.*` (sete rubricas) | uma coluna cada, em reais; nulo é "em branco no informe"; o sinal publicado é mantido |
+| `trimestres[].fonte.url` | link do documento (só `dados.cvm.gov.br`); sem ele o trimestre é descartado e contado |
+| `trimestres[].fonte.registro`, `.arquivo`, `.sha256`, `.coletadoEm` | registro ao lado do link; arquivo, SHA-256 e coleta na lista de fontes |
+
+Descarta: `valores` e `fonte` que venham junto de situação sem resultado. Não calcula cobertura, soma entre
+trimestres nem valor por cota. O texto diz que esta tabela e a série mensal (`DistribuicaoMensal`) vêm de documentos
+diferentes e que os números de uma não se somam nem se comparam com os da outra.
+
+| Estado | Quando | O que aparece |
+|---|---|---|
+| `com-dados` | ao menos um trimestre declarado com arquivo oficial | tabela, lacunas por trimestre, descartados, arquivo com SHA-256 |
+| `sem-resultado` | nenhum trimestre declarado | "Sem resultado trimestral declarado" e a lista de trimestres com o motivo; nenhum valor |
+| `nao-disponivel` | 404 | "Sem resultado trimestral" |
+| `invalido`, `erro-consulta`, `sem-api` | como nas outras peças | texto comum, sem número |
+
+### Eventos de crédito (`EventosCredito.mjs` + `eventos.mjs`)
+
+`GET /api/fundos/papel/{ticker}/radar-credito/eventos` (`EventosCreditoFiiPapel.Consulta`). A peça pede a consulta
+sem filtro: página 1, 50 eventos.
+
+| Campo | Uso na tela |
+|---|---|
+| `aviso` | obrigatório; reproduzido como veio, com a linha do site que explica "exposição" |
+| `fontePosicoes` | "Carteira considerada: informe trimestral de DD/MM/AAAA, versão N" e a proveniência; nulo → estado `sem-informe` |
+| `cobertura.posicoesCriCra`, `.posicoesLigadas` | "N de M posições com vínculo confirmado": só essas entram na busca |
+| `filtro`, `totalEventos` | ditos quando há filtro ou quando a página traz menos eventos que o total |
+| `eventos[].evento.declaracao` | data, categoria, natureza (ocorrido ou previsto), alcance e lastro como o documento o escreve |
+| `eventos[].evento.acao`, `.versao` | "Registro original", "Retificado" ou "Cancelado", com a versão, em carimbo com textura |
+| `eventos[].evento.verificabilidade` | `FONTE_DIVERGENTE` (ou valor desconhecido) esconde data, categoria e trecho, mesmo que venham |
+| `eventos[].evento.ativo` | código, tipo, emissão, série e registro da securitizadora na Receita Federal |
+| `eventos[].evento.evidencia` | link do documento (só `fnet.bmfbovespa.com.br`), página, coleta, SHA-256 e o trecho literal |
+| `eventos[].evento.provaIdentidade` | link do lote mensal que deu a identidade do título, com a competência |
+| `eventos[].posicoesTrimestrais` | ordem e valor da posição do fundo no informe; foto daquela data |
+| `lacunas[]` | em frase; código desconhecido aparece como veio |
+
+Descarta: `cobertura.valor*` e `fracaoValorLigado` (ficam no radar), `registroCsv`, `registroGeral`, `registroClasse`,
+`certificado`, `registradoEm`, `totalPaginas`. Evento sem documento oficial, sem identidade, sem posição do fundo ou
+conferido sem trecho é descartado e contado. Não há cor de alerta, ordenação por gravidade, contagem por categoria nem
+soma de posições. As rotas por ativo e de histórico de versões não têm tela: `conferirEvento` é exportada para elas.
+
+| Estado | Quando | O que aparece |
+|---|---|---|
+| `com-dados` | ao menos um evento exibível | eventos do mais recente para o mais antigo; os de declaração oculta, à parte |
+| `sem-eventos` | há informe e nenhum evento | "Nenhum evento cadastrado nesta consulta" e "Isso não quer dizer que nada ocorreu com os títulos" |
+| `sem-informe` | `fontePosicoes` nulo | "Sem informe trimestral importado", o aviso e as lacunas |
+| `nao-disponivel` | 404 | "Eventos não disponíveis para este fundo" |
+| `invalido`, `erro-consulta`, `sem-api` | como nas outras peças | texto comum, sem número |
+
+### Conciliação por competência (`ConciliacaoCompetencia.mjs` + `conciliacao-competencia.mjs`)
+
+`GET /api/fundos/papel/{ticker}/conciliacao/{competencia}` (`ConciliacaoMxrf11.Consulta`). Peça irmã da
+`ConciliacaoCarteira`, que continua lendo `/conciliacao`: o resumo desta rota tem outro formato. Recebe também
+`competencia` ("AAAA-MM"), o mês pedido.
+
+| Campo | Uso na tela |
+|---|---|
+| `ticker`, `dataReferencia` | conferidos contra o ticker e o mês pedidos; outro fundo ou outro mês → "Dados recusados" |
+| `situacao` | carimbo por palavra; só `REVISADO` desenha número; valor desconhecido → "não reconhecida" |
+| `resumo.fracaoInformeLigada` | o percentual em destaque e a barra; é o do backend, conferido contra as parcelas em reais |
+| `resumo.totalInformeReais`, `.valorInformeLigadoReais`, `.valorInformeSemVinculoReais`, `.lotes*` | bloco "No informe trimestral, em reais" |
+| `resumo.totalRelatorioMilhoes`, `.linhasRelatorio`, `.linhasRelatorioSemVinculo` | bloco "No relatório do gestor"; milhões de reais, sem comparar com o informe |
+| `resumo.lotesPorEstado`, `.valorInformePorEstadoReais` | tabela por estado da ligação; estado desconhecido fica à vista como "não reconhecido" |
+| `resumo.informe`, `.relatorio`, `.cadastroCri` | três linhas de proveniência com link, versão ou documento e SHA-256 |
+| `resumo.conteudoSha256`, `.revisadoEm` | hash do resultado conferido e data da revisão |
+
+Descarta: um `resumo` que venha fora de `REVISADO`. O detalhe por posição e o parecer não são servidos.
+
+| Estado | Quando | O que aparece |
+|---|---|---|
+| `com-dados` | `REVISADO` com resumo no formato | resumo completo |
+| `sem-resumo` | qualquer outra situação | carimbo com a situação, o mês, a data e o que a situação quer dizer; nenhum número |
+| `nao-disponivel` | 404: fundo fora do contrato ou mês sem fontes validadas (a API não distingue) | "Conciliação não disponível para este mês" |
+| `invalido`, `erro-consulta`, `sem-api` | como nas outras peças | texto comum, sem número |
+
+### Testes e conferência visual destas três
+
+- `frontend/pecas2-papel.test.mjs`: contrato aceito, resposta malformada recusada, estado sem dado sem número, enum
+  desconhecido, leitura (frases e glossário) em todos os estados.
+- `frontend/scripts/amostras-papel-pecas2.mjs`: respostas **fictícias** das três rotas (`amostraPecas2(caminho)`),
+  ligadas em `api-amostras.mjs`.
+- `node scripts/papel-pecas-estatico.mjs <pasta> --navegador --so=trimestral,eventos,mes`: só os quinze casos destas
+  peças na página estática (sem `--so`, os 34 casos de todas).
+
+Limitações: nenhuma das três foi conferida contra a API real, e nenhuma está montada na ficha.
