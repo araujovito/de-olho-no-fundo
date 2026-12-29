@@ -203,6 +203,22 @@ class ConciliacaoPcipVigenciaQaTest {
                     classe);
             assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
 
+            // Observação de fonte CRI diferente e não legível: mesmo com hashes do snapshot intactos,
+            // bloqueia somente setembro. Reprocessar o lote original não resolve a contestação.
+            var mes = ref.withDayOfMonth(1);
+            cri.observarFalha(InformeCriCvm.Tipo.CRI, mes, InformeCriCvm.fonte(2026), "fe".repeat(32), AGORA);
+            assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
+            assertThat(gate.consultar(junho).situacao()).isEqualTo("REVISADO");
+            assertThatThrownBy(() -> aprovar(cli, setembro, setembro.shaSnapshot()))
+                    .isInstanceOf(IllegalStateException.class);
+            var replay = new InformeCriCvm().ler(criZip, mes, AGORA);
+            Boolean novaCarga = tx.execute(s -> cri.gravar(replay));
+            assertThat(novaCarga).isFalse();
+            assertThat(gate.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
+            // Limpeza EXCLUSIVAMENTE no schema de teste para o caso independente de conflito FII abaixo.
+            banco.update("delete from radar_fonte_observacao where tipo='CRI' and competencia=?", mes);
+            assertThat(gate.consultar(setembro).situacao()).isEqualTo("REVISADO");
+
             // A v2 observada é rejeitada por recorte incompleto, mas a evidência impede revisão/replay antigos.
             Files.write(zipLocal, alterar(zip, ref, true));
             assertThatThrownBy(() -> importador.run(recorte(dir, "2026-09", "2026-12")))

@@ -152,22 +152,26 @@ class ConciliacaoMxrfVigenciaTest {
             assertThat(mxrf.consultar(setembro).situacao()).isEqualTo("REVISADO");
             // Troca de registro CSV ou valor adulterado não pode alimentar radar.
             banco.update(
-                    "update ativo_trimestral_fii set registro_csv=999999 where cnpj_classe=? and data_referencia=? and registro_csv=38594",
+                    "update ativo_trimestral_fii set registro_csv=999999 where cnpj_classe=? and data_referencia=? and"
+                            + " registro_csv=38594",
                     CNPJ,
                     SET);
             assertThat(mxrf.codigosParaRadar(SET, 1, ConciliacaoMxrfAmostra.SHA_FII))
                     .isEmpty();
             banco.update(
-                    "update ativo_trimestral_fii set registro_csv=38594 where cnpj_classe=? and data_referencia=? and registro_csv=999999",
+                    "update ativo_trimestral_fii set registro_csv=38594 where cnpj_classe=? and data_referencia=? and"
+                            + " registro_csv=999999",
                     CNPJ,
                     SET);
             banco.update(
-                    "update ativo_trimestral_fii set valor=valor+1 where cnpj_classe=? and data_referencia=? and registro_csv=38594",
+                    "update ativo_trimestral_fii set valor=valor+1 where cnpj_classe=? and data_referencia=? and"
+                            + " registro_csv=38594",
                     CNPJ,
                     SET);
             assertThat(mxrf.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
             banco.update(
-                    "update ativo_trimestral_fii set valor=valor-1 where cnpj_classe=? and data_referencia=? and registro_csv=38594",
+                    "update ativo_trimestral_fii set valor=valor-1 where cnpj_classe=? and data_referencia=? and"
+                            + " registro_csv=38594",
                     CNPJ,
                     SET);
             var urlCri = InformeCriCvm.fonte(2026).toString();
@@ -178,12 +182,35 @@ class ConciliacaoMxrfVigenciaTest {
             banco.update("update radar_cri_lote set fonte_url=? where competencia=?", urlCri, SET.withDayOfMonth(1));
             // Registro de prova CRI alterado, sem trocar metadados de hash do lote.
             banco.update(
-                    "update radar_cri_classe set codigo_cetip='24F2269310' where competencia=? and registro_classe=27467",
+                    "update radar_cri_classe set codigo_cetip='24F2269310' where competencia=? and"
+                            + " registro_classe=27467",
                     SET.withDayOfMonth(1));
             assertThat(mxrf.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
             banco.update(
-                    "update radar_cri_classe set codigo_cetip='24F2269312' where competencia=? and registro_classe=27467",
+                    "update radar_cri_classe set codigo_cetip='24F2269312' where competencia=? and"
+                            + " registro_classe=27467",
                     SET.withDayOfMonth(1));
+            assertThat(mxrf.consultar(setembro).situacao()).isEqualTo("REVISADO");
+            // Observação de fonte CRI sem alterar o ZIP arquivado: a aprovação de setembro se torna
+            // indisponível e o evento conserva apenas a referência documental, sem o trecho ou declaração.
+            var mes = SET.withDayOfMonth(1);
+            cri.observarFalha(InformeCriCvm.Tipo.CRI, mes, InformeCriCvm.fonte(2026), "fe".repeat(32), AGORA);
+            assertThat(mxrf.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
+            assertThat(mxrf.consultar(junho).situacao()).isEqualTo("REVISADO");
+            assertThat(mxrf.codigosParaRadar(SET, 1, ConciliacaoMxrfAmostra.SHA_FII))
+                    .isEmpty();
+            mvc.perform(get(ROTA + "/radar-credito").param("dataReferencia", SET.toString()))
+                    .andExpect(jsonPath("$.cobertura.posicoesLigadas").value(0));
+            mvc.perform(eventoAtivo)
+                    .andExpect(
+                            jsonPath("$.eventos[0].evento.identidadeContestada").value(true))
+                    .andExpect(jsonPath("$.eventos[0].evento.declaracao").doesNotExist());
+            var replay = new InformeCriCvm().ler(criZip, mes, AGORA);
+            Boolean novaCarga = tx.execute(s -> cri.gravar(replay));
+            assertThat(novaCarga).isFalse();
+            assertThat(mxrf.consultar(setembro).situacao()).isEqualTo(BLOQUEADO);
+            // Limpeza EXCLUSIVAMENTE no schema de teste para o caso independente de conflito FII abaixo.
+            banco.update("delete from radar_fonte_observacao where tipo='CRI' and competencia=?", mes);
             assertThat(mxrf.consultar(setembro).situacao()).isEqualTo("REVISADO");
             var antes = banco.queryForList("select * from informe_trimestral_fii order by data_referencia,versao");
             // A versão v2 observada não entra porque dezembro está ausente no arquivo.
