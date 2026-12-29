@@ -1,5 +1,6 @@
 package br.dev.deolho.fundo;
 
+import java.time.Instant;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -32,19 +33,51 @@ class ImportarResultadosFii implements ApplicationRunner {
         var fonte = new ImportarFiisPapel.FonteCvm();
         var falhas = new ArrayList<String>();
         for (int ano : pedido.anos()) {
+            var inicio = Instant.now();
             var arquivo = fonte.obter(InformeFiiCvm.fonteTrimestral(ano), pedido.diretorio());
-            var lote = ResultadoFiiCvm.ler(arquivo.bytes(), ano, arquivo.coleta(), cnpjs);
+            ResultadoFiiCvm.Lote lote = null;
+            String erroResultados = null;
+            try {
+                lote = ResultadoFiiCvm.ler(arquivo.bytes(), ano, arquivo.coleta(), cnpjs);
+            } catch (java.io.IOException | RuntimeException e) {
+                // CSV de resultados ilegível não impede documentar um informe geral efetivamente lido.
+                erroResultados = e.getMessage();
+            }
             for (String ticker : pedido.tickers()) {
                 String cnpj = InformesFiiPapel.CLASSES.get(ticker);
+                var manifesto = new ManifestoColetaFii(
+                        ticker,
+                        ano,
+                        inicio,
+                        inicio.atZone(ZoneId.of("America/Sao_Paulo")).toLocalDate(),
+                        ManifestoColetaFii.Fonte.de(InformeFiiCvm.fonteMensal(ano), null, pedido.diretorio() != null),
+                        ManifestoColetaFii.Fonte.de(
+                                InformeFiiCvm.fonteTrimestral(ano), arquivo, pedido.diretorio() != null),
+                        null);
+                InformeFiiCvm.LoteTrimestral informe = null;
+                boolean trimestralLido = false;
+                String estado = "FALHA_LEITURA";
                 try {
-                    var informe = parser.lerTrimestralFundo(arquivo.bytes(), ano, arquivo.coleta(), cnpj);
+                    informe = parser.lerTrimestralFundo(arquivo.bytes(), ano, arquivo.coleta(), cnpj);
+                    trimestralLido = true;
+                    if (lote == null) throw new IllegalStateException("CSV de resultados não lido: " + erroResultados);
+                    estado = "FALHA_GRAVACAO";
                     int novos = resultados.gravar(ticker, informe, lote);
                     log.info("Resultados FII {} {}: {} novas versões", ticker, ano, novos);
                 } catch (InformeFiiCvm.ClasseAusente e) {
-                    if (lote.classes().containsKey(cnpj)) falhas.add(ticker + " " + ano);
+                    if (lote == null || lote.classes().containsKey(cnpj)) {
+                        falhas.add(ticker + " " + ano);
+                        resultados.registrarFalha(
+                                manifesto.comLotes(null, null, false, true),
+                                lote,
+                                "PAR_INCOMPLETO",
+                                "Informe geral ou CSV de resultado ausente");
+                    }
                     log.info("Informe geral ausente em {} {}", ticker, ano);
                 } catch (java.io.IOException | RuntimeException e) {
                     log.error("Resultados FII {} {}: {}", ticker, ano, e.getMessage());
+                    resultados.registrarFalha(
+                            manifesto.comLotes(null, informe, false, trimestralLido), lote, estado, e.getMessage());
                     falhas.add(ticker + " " + ano);
                 }
             }

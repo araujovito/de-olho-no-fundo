@@ -60,6 +60,7 @@ record ManifestoColetaFii(
                 lt,
                 List.of(),
                 lm,
+                List.of(),
                 List.of());
     }
 
@@ -92,6 +93,8 @@ record ManifestoColetaFii(
 
     record ConflitoMensal(String competencia, int versao, String sha256ArquivoAnterior, String motivo) {}
 
+    record ConflitoResultado(String dataReferencia, int versao, String sha256ArquivoAnterior, String motivo) {}
+
     record Resultado(
             ManifestoColetaFii coleta,
             Cobertura coberturaMensal,
@@ -99,7 +102,8 @@ record ManifestoColetaFii(
             InformeFiiCvm.LoteTrimestral loteTrimestral,
             List<ConflitoTrimestral> conflitosTrimestrais,
             InformeFiiCvm.LoteMensal loteMensal,
-            List<ConflitoMensal> conflitosMensais) {
+            List<ConflitoMensal> conflitosMensais,
+            List<ConflitoResultado> conflitosResultados) {
         Resultado comConflito(GravadorInformeFii.ConflitoTrimestral conflito) {
             var lista = new ArrayList<>(conflitosTrimestrais);
             lista.add(new ConflitoTrimestral(
@@ -111,7 +115,8 @@ record ManifestoColetaFii(
                     loteTrimestral,
                     List.copyOf(lista),
                     loteMensal,
-                    conflitosMensais);
+                    conflitosMensais,
+                    conflitosResultados);
         }
 
         Resultado comConflitos(List<GravadorInformeFii.ConflitoObservado> observados) {
@@ -136,7 +141,8 @@ record ManifestoColetaFii(
                     loteTrimestral,
                     List.copyOf(lista),
                     loteMensal,
-                    conflitosMensais);
+                    conflitosMensais,
+                    conflitosResultados);
         }
 
         Resultado comConflitosMensais(List<GravadorInformeFii.ConflitoMensal> observados) {
@@ -153,7 +159,20 @@ record ManifestoColetaFii(
                     loteTrimestral,
                     conflitosTrimestrais,
                     loteMensal,
-                    lista);
+                    lista,
+                    conflitosResultados);
+        }
+
+        Resultado comConflitosResultados(List<ConflitoResultado> observados) {
+            return new Resultado(
+                    coleta,
+                    coberturaMensal,
+                    coberturaTrimestral,
+                    loteTrimestral,
+                    conflitosTrimestrais,
+                    loteMensal,
+                    conflitosMensais,
+                    List.copyOf(observados));
         }
 
         boolean temLacuna() {
@@ -185,6 +204,8 @@ record ManifestoColetaFii(
                 detalhe.set("conflitosTrimestrais", JSON.valueToTree(conflitosTrimestrais));
             }
             if (!conflitosMensais.isEmpty()) detalhe.set("conflitosMensais", JSON.valueToTree(conflitosMensais));
+            if (!conflitosResultados.isEmpty())
+                detalhe.set("conflitosResultados", JSON.valueToTree(conflitosResultados));
             return detalhe.toString();
         }
     }

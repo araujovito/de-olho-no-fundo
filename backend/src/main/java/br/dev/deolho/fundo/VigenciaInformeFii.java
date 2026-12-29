@@ -57,6 +57,28 @@ final class VigenciaInformeFii {
                 data.toString()));
     }
 
+    /** Conflito só nas rubricas de resultado; não contamina automaticamente posições de carteira. */
+    static boolean evidenciaResultadoDivergente(JdbcTemplate banco, String cnpj, LocalDate data, int versao) {
+        return Boolean.TRUE.equals(banco.queryForObject(
+                """
+                select exists (
+                    select 1 from manifesto_coleta_fii m
+                    where m.cnpj_classe=? and m.ano=?
+                      and exists (
+                          select 1 from jsonb_array_elements(
+                              coalesce(nullif(m.detalhe->'conflitosResultados', 'null'::jsonb), '[]'::jsonb)
+                          ) c
+                          where c->>'dataReferencia'=? and (c->>'versao')::int>=?
+                      )
+                )
+                """,
+                Boolean.class,
+                cnpj,
+                data.getYear(),
+                data.toString(),
+                versao));
+    }
+
     record RecorteTrimestral(LocalDate data, int versao) {}
 
     static boolean evidenciaDivergente(

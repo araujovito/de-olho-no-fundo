@@ -7,10 +7,12 @@ import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -49,6 +51,48 @@ class ResultadosTrimestraisFii {
         for (var linha : resultados) novos += gravarLinha(linha, lote);
         return novos;
     }
+
+    /** Chamado pelo runner após rollback. Compara apenas linhas realmente lidas sob a trava da classe. */
+    @Transactional
+    public void registrarFalha(
+            ManifestoColetaFii.Resultado manifesto, ResultadoFiiCvm.Lote lote, String estado, String erro) {
+        var coleta = manifesto.coleta();
+        var cnpj = InformesFiiPapel.CLASSES.get(coleta.ticker());
+        if (cnpj == null
+                || (lote != null
+                        && (!lote.sha256().equals(coleta.trimestral().sha256())
+                                || !lote.url()
+                                        .toString()
+                                        .equals(coleta.trimestral().url()))))
+            throw new IllegalArgumentException("Fonte de resultados divergente");
+        var conflitos = new ArrayList<ManifestoColetaFii.ConflitoResultado>();
+        if (lote != null
+                && !banco.queryForList("select ticker from fundo where cnpj=? for update", String.class, cnpj)
+                        .isEmpty()) {
+            for (var linha : lote.classes().getOrDefault(cnpj, List.of())) {
+                var chave = linha.chave();
+                var atuais = banco.query(
+                        "select * from resultado_trimestral_fii where cnpj_classe=? "
+                                + "and data_referencia=? and versao=?",
+                        (r, n) -> new ResultadoGuardado(valores(r), r.getString("arquivo_sha256")),
+                        cnpj,
+                        chave.dataReferencia(),
+                        chave.versao());
+                if (!atuais.isEmpty()
+                        && !linha.valores().equals(atuais.getFirst().valores())) {
+                    conflitos.add(new ManifestoColetaFii.ConflitoResultado(
+                            chave.dataReferencia().toString(),
+                            chave.versao(),
+                            atuais.getFirst().sha(),
+                            "RESULTADO_FINANCEIRO_DIVERGENTE"));
+                }
+            }
+        }
+        // Mesmo manifesto de cobertura e de conflitos da carteira. Conflito apenas de resultado não invalida radar.
+        informes.registrarColeta(manifesto.comConflitosResultados(conflitos), estado, erro, null);
+    }
+
+    private record ResultadoGuardado(ResultadoFiiCvm.Valores valores, String sha) {}
 
     private int gravarLinha(ResultadoFiiCvm.Linha linha, ResultadoFiiCvm.Lote lote) {
         var chave = linha.chave();
@@ -91,7 +135,8 @@ class ResultadosTrimestraisFii {
         return novos;
     }
 
-    Serie consultar(String ticker, YearMonth de, YearMonth ate) {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Serie consultar(String ticker, YearMonth de, YearMonth ate) {
         long meses = ChronoUnit.MONTHS.between(de, ate);
         if (de.getMonthValue() % 3 != 0 || ate.getMonthValue() % 3 != 0 || meses < 0 || meses >= 36)
             throw new IllegalArgumentException("Use um intervalo de até 12 trimestres fechados");
@@ -138,7 +183,9 @@ class ResultadosTrimestraisFii {
                         var t = candidatos.getFirst();
                         // Contradição da fonte do informe já observada: não publicar resultados antigos como vigentes.
                         // Outra competência não revoga esta, e a nova versão sem resultado continua uma lacuna.
-                        if (VigenciaInformeFii.evidenciaDivergente(banco, cnpj, t.dataReferencia(), t.versao(), false))
+                        if (VigenciaInformeFii.evidenciaDivergente(banco, cnpj, t.dataReferencia(), t.versao(), false)
+                                || VigenciaInformeFii.evidenciaResultadoDivergente(
+                                        banco, cnpj, t.dataReferencia(), t.versao()))
                             return new Trimestre(
                                     t.dataReferencia(), t.versao(), "FONTE_TRIMESTRAL_CONTESTADA", null, null);
                         return t;

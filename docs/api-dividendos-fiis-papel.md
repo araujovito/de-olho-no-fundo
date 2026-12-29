@@ -245,3 +245,18 @@ continuam identificados: não os reclassificamos como vigentes. Outra
 competência e alteração do hash anual sem observação de conflito não revogam
 a prova. A reimportação da mesma versão não apaga a observação. A ausência
 de carga no banco, isoladamente, não invalida a prova editorial já conferida.
+
+### Vigência no importador de resultados
+
+A CLI anual de resultados também preserva a evidência de tentativas não aplicadas.
+Após o rollback, compara as linhas efetivamente lidas com os resultados
+de mesma classe, data e versão já gravados, sob a trava da classe, e registra
+no manifesto `conflitosResultados` com o hash anterior e a origem observada.
+A consulta trimestral suspende o resultado correspondente, mesmo após replay,
+com `FONTE_TRIMESTRAL_CONTESTADA`. Se apenas as rubricas de resultado divergirem,
+não são suspensas automaticamente as métricas da carteira ou do radar.
+O informe trimestral geral lido na mesma tentativa registra separadamente
+cobertura, versões superiores observadas e conflitos de carteira; ausência
+ou erro de leitura sem linha verificável não comprova uma divergência.
+Uma mudança de embalagem ZIP com mesmos valores numéricos também não
+constitui conflito. A transação de consulta usa snapshot consistente.
