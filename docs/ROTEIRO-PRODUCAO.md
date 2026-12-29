@@ -1,0 +1,211 @@
+# Carteira Aberta — roteiro para produção
+
+**Objetivo:** transformar a expansão dos FIIs de papel em um produto
+disponível, sustentável e confiável para investidores reais, preservando
+RURA11, rastreabilidade e dados públicos. Não basta compilar, passar no CI
+ou abrir uma página de piloto.
+
+Base inicial: revisão publicada `f35a54d3945ea3922284cee23bdcfeade8e8021d`
+([auditoria](revisao-prontidao-piloto-2026-12-29.md)).
+Nove fundos, 22 ZIPs da CVM (2016–2026), 1.451 testes aprovados, 22 navegações
+reais e smoke de piloto. CI da entrega anterior verde, CI da revisão deve
+ser confirmado. A recuperação in-place comprovadamente falhou; recuperação
+em banco novo foi verificada em laboratório com dados sintéticos.
+O projeto não está certificado para produção. Nenhum merge/deploy automatico,
+provisionamento ou gasto faz parte desse roteiro técnico.
+
+**Método:** etapas sem calendário artificial. Cada tarefa tem critério de
+aceite que pode ser demonstrado; commit pequeno, revisão independente,
+teste negativo e positivo e CI do SHA final. Separar implementação validada
+localmente de homologação e produção. Só promover quando as dependências
+do portão forem satisfeitas. Prioridades P0 (bloqueia publicação),
+P1 (primeira versão de produção), P2 (estabilização/evolução).
+
+## 1. P0 — recuperação e release seguro
+
+- [ ] Eliminar o rollback destrutivo no mesmo banco migrado. Ensaiar
+  restauração em banco novo, validar Flyway correspondente, fingerprint de
+  dados, sequência e evidências, e preservar a base anterior. Falha deve
+  abortar sem troca.
+- [ ] Backup verificável: manifesto/hash, teste de leitura e recuperação,
+  retenção definida, cópia criptografada fora do disco original, verificação
+  periódica e alarme de backup atrasado. Definir destino e custo com aprovação.
+- [ ] Definir RPO/RTO aprovados por Vitor (perda tolerada de dados e tempo
+  de recuperação); medir restore de base representativa, não só sintética.
+- [ ] Migrar homologação populada antes de produção, testar upgrade
+  V33→V36 e posteriores, comportamento da versão anterior, snapshot e
+  procedimento de retorno. Sem alteração de migrations já aplicadas.
+- [ ] Separar promoção de código e atualização de dados. Merge não deve ser
+  confundido com autorização de deploy; verificar gatilho existente e
+  adotar gate explícito de release antes de ativar qualquer publicação.
+- [ ] Smoke do release precisa testar conteúdo esperado, não apenas HTTP200:
+  catálogo, ficha, carteira, radar, eventos, dividendos, comparador, RURA11.
+  O script opt-in do piloto já existe; conectar à validação de release em
+  homologação e decidir o que bloqueia a promoção. Nenhum deploy aqui.
+- [ ] Aprovar política de versionamento/tag, release notes, CI verde da
+  branch, revisão/PR e janela de manutenção. Executar rollback ensaiado com
+  ação autorizada e plano de comunicação de falha.
+
+**Aceite:** restaurar backup em banco separado e provar identidade;
+zero falha silenciosa de migração/smoke; autorização explícita para
+publicar, nenhuma credencial ou identificador operacional no Git.
+
+## 2. P0/P1 — segurança, privacidade e limites de abuso
+
+- [ ] Separar papéis PostgreSQL: proprietário/migração, ingestão
+  administrativa e leitura da aplicação. Provar que leitor não altera,
+  exclui ou lê documentos internos desnecessários; rotacionar credenciais
+  por canal seguro e sem interromper operação; validar privilégios antes
+  de mudar produção.
+- [ ] Inventariar endpoints públicos vs administrativos. Manter catálogo/
+  ficha públicos; revisão de fonte, importação, configurações e dado cru
+  restritos a operação autorizada. Teste negativo de rotas administrativas,
+  métodos de escrita e tentativa de acesso cruzado entre fundos.
+- [ ] Validar entrada/intervalos/tickers/limites de paginação e corpo,
+  impedir consultas sem limite e exposição de stacktrace, mensagens SQL,
+  headers de segredo ou dados pessoais. Testes regressão e abuso somente local.
+- [ ] Rever CORS/CSRF quando aplicável, cabeçalhos de segurança, redirecionamentos,
+  cache com dados públicos, TLS, proteção contra scraping abusivo/DoS e
+  limitação de requisições na borda. Sem criar conta obrigatória para leitura.
+- [ ] Lint/análise estática e verificação de dependências do Java/Node/imagens;
+  SBOM e verificação de segredos no CI. Tratar vulnerabilidades pela
+  exploração real, não ignorar achados. Atualizações isoladas e reversíveis.
+- [ ] Minimizar dados pessoais, logs e analytics; política de privacidade
+  compatível com o que realmente é coletado. Não divulgar due diligence
+  privada, PII ou atribuir devedor a partir de emissora.
+
+**Aceite:** leituras públicas e fontes legítimas funcionam; operações
+privilegiadas negadas aos papéis indevidos; zero achado crítico não
+resolvido; controle de acesso e registros de auditoria verificados.
+
+## 3. P1 — qualidade, atualidade e automação dos dados
+
+- [ ] Calendário operacional por fonte/competência (CVM mensais/trimestrais,
+  FNET, relatórios, CRI/CRA e eventos), última tentativa, última ingestão
+  válida, idade, lacunas de cobertura, versão/retificação e fallback
+  explícito. Separar fonte ausente, pendente, velha e conflitante.
+- [ ] Job de ingestão com execução idempotente, lock, timeout, retries,
+  backoff, tamanho máximo, limites de downloads e orçamento de chamadas.
+  Não prometer atualização em tempo real de documentos mensais.
+- [ ] Separar staging/validação/ativação; preservar fonte original e
+  hashes, trilha append-only das contestações e revisões. Falhas não
+  apagam evidência nem reativam associação por replay.
+- [ ] Expandir adaptadores por layout com PDF oficial e fontes
+  independentes; revisão humana de cada perfil e competência antes de
+  expor vínculos; conflitos, classes duplicadas e campos contraditórios
+  devem bloquear associação automática.
+- [ ] Completar recortes de dividendos e eventos só onde houver evidência.
+  HCTR não tem série gerencial validada; RECR previsão não comprova
+  distribuição; IRIM/MCCI/RECR conciliações candidatas, não aprovações.
+  Não usar OCR/semelhança de nome como confirmação; teste de texto ilegível.
+- [ ] Atuar sobre alertas de ingestão e documentos não lidos; fila de
+  revalidação/triagem e runbook para origem indisponível, dados atrasados,
+  conflito de versão, erro de parsing ou mudança de esquema.
+
+**Aceite:** o usuário consegue saber exatamente a competência, a fonte,
+o que falta e a data da última atualização bem-sucedida. Resultado ou
+posição contestados não podem ser apresentados como vigentes.
+
+## 4. P1 — disponibilidade e observabilidade
+
+- [ ] Distinguir liveness (processo vivo), readiness (API/DB/schema
+  utilizáveis), qualidade de fonte (cobertura/freshness). HTTP503 deve
+  bloquear readiness sem vazar exceções; qualidade parcial pode coexistir
+  com HTTP200 quando dados incompletos são explicitados.
+- [ ] Healthcheck de cada processo, logs estruturados/tipo de falha/
+  correlation ID, métricas técnicas (latência, erros 4xx/5xx, conexões,
+  consultas, CPU/memória/disco) e métricas de dados (atraso, carga,
+  divergências, filas, PDFs não lidos).
+- [ ] Definir SLO de disponibilidade, p95 e erro com Vitor a partir do
+  orçamento e tráfego esperado; alarmes acionáveis, deduplicação,
+  manutenção e runbook de incidente. Nenhuma métrica sintética vendida
+  como disponibilidade real.
+- [ ] Logging sem conteúdo sensível, retenção e rotação. Controle de
+  saúde/saturação sem expor tabela interna, caminhos, stacktraces ou segredos.
+- [ ] Ensaiar falhas locais: indisponibilidade do banco, fonte lenta,
+  conteúdo incoerente, restart durante carga, falta de espaço, falha
+  de backup e retorno ao estado recuperado.
+
+**Aceite:** identificar falha e distinguir API saudável com dados parciais
+de falha técnica; monitoramento aponta ação e nunca fabrica verde.
+
+## 5. P1 — desempenho e capacidade
+
+- [ ] Baseline com os 22 arquivos oficiais, tráfego concorrente local
+  (catálogo, fichas, radar, resultados, comparação, RURA): p50/p95/p99,
+  throughput, erros, CPU/memória, conexões, disco e tempos de carga.
+  Documentar tamanho da amostra e configuração. Não testar agressivamente
+  produção ou sites de terceiros.
+- [ ] Identificar queries redundantes/N+1 e paginação em memória, EXPLAIN
+  com dados representativos, índices somente com evidência e migrations
+  reversíveis/seguras. Medir antes/depois e comparar resultado exato.
+- [ ] Política de cache por competência/versão e invalidação de
+  retificação; nunca servir fonte contestada como vigente. Limitar
+  concorrência/número de consultas e tamanho de resposta.
+- [ ] Medir geração/restore de backups, espaço ocupado por ZIPs V36,
+  ingestão incremental e pressão sobre o banco. Definir limites e
+  alarmes com margem; externalizar configuração e escolher capacidade
+  antes de contratar recursos.
+- [ ] Medir navegação no celular/desktop, tempo até conteúdo, tamanho de
+  página, carga de JS, SSR/cache e interação. Não simplificar retirando
+  a proveniência ou mascarando lacuna.
+
+**Aceite:** metas de capacidade explícitas, acordadas depois da medição;
+zero falha na carga nominal e degradação honesta sob saturação.
+Registrar limites (não confundir teste local com SLA de produção).
+
+## 6. P1/P2 — experiência pública, confiança e adoção
+
+- [ ] Catálogo e busca rápida de tickers, identidade canônica, URLs
+  compartilháveis, fichas que respondem rapidamente: onde está exposto,
+  quando foi atualizado, o que não se sabe e fonte original. Histórico
+  e comparação por recortes compatíveis. Layout mobile acessível.
+- [ ] Estados explícitos de carregamento, lacuna, erro, fonte contestada
+  e dados defasados em todas rotas. Não preencher com valores fictícios.
+  Testes com API real e sintética, teclado, contraste, leitores de tela,
+  responsividade e falhas de rede.
+- [ ] Explicação de metodologia e limites: exposição do fundo ≠ lastro
+  ≠ calote/perda; provento previsto ≠ pago; resultado ≠ caixa; cobertura
+  documental não é recomendação. Dicionário e links citáveis.
+- [ ] Melhorar conteúdo compartilhável, metadados e SEO para fichas
+  públicas com informações oficiais; sem páginas duplicadas/spam.
+  Feedback voluntário sem cadastro, analytics mínimos/privacidade.
+- [ ] Medir uso real e retenção, referências abertas, erros de busca e
+  feedback. Objetivo inicial de produto: usuários recorrentes, não
+  quantidade de features. Só ampliar novos fundos/módulos após rigor
+  e capacidade comprovados.
+- [ ] README/arquitetura/ADRs, documentação do modo local, dados de
+  exemplo claramente sintéticos, demo e relato técnico para portfólio.
+  Nunca incluir detalhes sensíveis de operação.
+
+**Aceite:** alguém que não conhece o projeto entende as nove fichas,
+reproduz a metodologia e consegue usar/comparar sem suporte manual;
+privacidade e acessibilidade testadas, valor medido sem inventar usuários.
+
+## 7. P0 — checklist de promoção e operação real
+
+- [ ] Código revisado e CI do SHA final aprovado, dependências verificadas.
+- [ ] Homologação representativa com dados oficiais, carga/replay, restauração
+  isolada e entradas negativas confirmadas; relatório e responsáveis claros.
+- [ ] Acesso/segredos, capacidade, alertas, cópia de backup independente e
+  procedimento de recuperação aprovados. Definir quem atende incidente.
+- [ ] Aprovação explícita de Vitor para orçamento, ambiente e publicação
+  em produção; não fazer merge que acione deploy por engano.
+- [ ] Implantação controlada, verificação de saúde/conteúdo e latência, rollback
+  ou correção para frente conforme plano. Só declarar produção disponível
+  após confirmação real e registro de versão.
+- [ ] Revisar resultados após lançamento, fontes defasadas, erros e
+  utilização. Todo novo dado ou mudança passa pelos mesmos gates.
+
+## Ordem inicial
+
+1. Recuperação, smoke e portão de release.
+2. Privilégios e segurança da superfície pública.
+3. Readiness e rastreabilidade da atualidade/qualidade.
+4. Capacidade e regressões concorrentes; somente otimizações demonstradas.
+5. Automação de dados, experiência e adoção; homologação final.
+
+As frentes técnicas independentes podem avançar em paralelo em branches
+isoladas. A integração depende de testes, verificação do SHA e revisão;
+um plano/changelog nunca substitui a evidência. Este arquivo será atualizado
+por item comprovado, sem assinalar implantação ou acesso ainda inexistentes.
