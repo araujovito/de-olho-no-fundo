@@ -40,7 +40,7 @@ class MetricasHttp extends OncePerRequestFilter {
             falhou = false;
         } finally {
             amostra.stop(registro.timer(
-                    NOME, "familia", familia, "resultado", falhou ? "5xx" : resultado(resposta.getStatus())));
+                    NOME, "familia", familia, "resultado", falhou ? "5xx" : resultado(pedido, resposta.getStatus())));
         }
     }
 
@@ -63,7 +63,10 @@ class MetricasHttp extends OncePerRequestFilter {
         return caminho.equals(base) || caminho.startsWith(base + "/");
     }
 
-    private static String resultado(int status) {
+    private static String resultado(HttpServletRequest pedido, int status) {
+        if (status == 503) {
+            return Boolean.TRUE.equals(pedido.getAttribute("carteira.sobrecarga")) ? "sobrecarga" : "503";
+        }
         if (status == 429) return "429";
         return switch (status / 100) {
             case 2 -> "2xx";

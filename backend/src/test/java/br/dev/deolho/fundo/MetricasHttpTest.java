@@ -31,6 +31,11 @@ class MetricasHttpTest {
                             ((jakarta.servlet.http.HttpServletResponse) resposta).setStatus(429);
                             return;
                         }
+                        if ("sim".equals(pedido.getParameter("saturar"))) {
+                            pedido.setAttribute("carteira.sobrecarga", Boolean.TRUE);
+                            ((jakarta.servlet.http.HttpServletResponse) resposta).setStatus(503);
+                            return;
+                        }
                         cadeia.doFilter(pedido, resposta);
                     })
                     .build();
@@ -39,6 +44,10 @@ class MetricasHttpTest {
                         .andExpect(status().isOk());
             }
             mvc.perform(get("/api/v1/fundos/papel/ABC/carteira?rejeitar=sim")).andExpect(status().isTooManyRequests());
+            mvc.perform(get("/api/v1/fundos/papel/ABC/carteira?saturar=sim"))
+                    .andExpect(status().isServiceUnavailable());
+            mvc.perform(get("/api/credito/indisponivel").header("carteira.sobrecarga", "true"))
+                    .andExpect(status().isServiceUnavailable());
             mvc.perform(get("/api/credito/identificador-malicioso")).andExpect(status().isInternalServerError());
             mvc.perform(get("/api/xyz-identificador")).andExpect(status().isNotFound());
             mvc.perform(get("/actuator/health")).andExpect(status().isNotFound());
@@ -49,7 +58,12 @@ class MetricasHttpTest {
             assertThat(sucesso.count()).isEqualTo(3);
             assertThat(sucesso.totalTime(TimeUnit.MILLISECONDS)).isEqualTo(30);
             assertThat(new MetricasOperacionais(registro).ler())
-                    .hasSize(4)
+                    .hasSize(6)
+                    .anyMatch(t -> t.familia().equals("fundos-papel")
+                            && t.resultado().equals("sobrecarga")
+                            && t.contagem() == 1)
+                    .anyMatch(
+                            t -> t.familia().equals("credito") && t.resultado().equals("503") && t.contagem() == 1)
                     .anyMatch(t ->
                             t.familia().equals("fundos-papel") && t.resultado().equals("429") && t.contagem() == 1)
                     .anyMatch(
@@ -94,6 +108,11 @@ class MetricasHttpTest {
         String carteira() {
             relogio.add(Duration.ofMillis(10));
             return "ok";
+        }
+
+        @GetMapping("/api/credito/indisponivel")
+        ResponseEntity<Void> indisponivel() {
+            return ResponseEntity.status(503).build();
         }
 
         @GetMapping("/api/credito/{codigo}")

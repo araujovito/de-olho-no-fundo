@@ -19,10 +19,10 @@ adicionados por este filtro.
 | operacao | /api/v1/operacao |
 | outras | demais /api |
 
-Os resultados são `2xx`, `3xx`, `4xx` (exceto 429), `429`, `5xx` e `outro`.
+Os resultados são `2xx`, `3xx`, `4xx` (exceto 429), `429`, `5xx` (exceto 503), `503`, `sobrecarga` (503 recusado pelo limitador) e `outro`.
 Uma exceção não tratada que sai da cadeia conta como 5xx; as exceções já traduzidas
 em resposta usam o status dessa resposta. A cardinalidade das duas etiquetas
-é limitada a 60 combinações, independentemente de tickers, códigos, competência,
+é limitada a 80 combinações, independentemente de tickers, códigos, competência,
 URLs, queries, cabeçalhos, IPs ou payloads. Nenhum desses identificadores é usado
 como etiqueta. Tráfego fora de /api (incluindo health) não entra nessa métrica.
 A medição não abrange rejeições no balanceador/proxy antes de chegar à aplicação
@@ -62,7 +62,8 @@ contornar isso. Desative o perfil ao concluir se a inspeção local não for nec
   `ΣΔtotalMs / N`. Separe as respostas 2xx das rejeições para que respostas
   rápidas de erro não escondam lentidão do atendimento real.
 - Erros do servidor na janela: `Δcontagem_5xx / N`; acompanhe separadamente
-  `Δcontagem_429 / N` para saturação. 4xx podem indicar requisição inválida ou
+  `Δcontagem_429 / N` e `Δcontagem_sobrecarga / N` para saturação; inclua
+  também 503 e sobrecarga no numerador de erros totais do servidor. 4xx podem indicar requisição inválida ou
   rota ausente, não necessariamente falha do servidor.
 - `maxMs` é o máximo recente da janela interna de Micrometer (não o máximo
   histórico nem p95/p99). O agregado não permite reconstruir percentis.
@@ -81,7 +82,7 @@ depois.
 ## Verificação
 
 `MetricasHttpTest` exercita MockMvc (sucesso, 429 antes do controller, 404,
-500 e exceção), verifica a soma da duração por relógio controlado e que valores
+500, 503, 503 por sobrecarga e exceção), verifica a soma da duração por relógio controlado e que valores
 de rota e query não viram etiquetas. `MetricasExposicaoTest` sobe Tomcat real em
 loopback e porta aleatória, confere health 200 e métricas HTTP 404 com e sem perfil
 local, e executa de fato a operação do MBean no perfil habilitado.
