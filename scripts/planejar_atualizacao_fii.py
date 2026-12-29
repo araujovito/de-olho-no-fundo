@@ -16,6 +16,14 @@ LIMITE_ZIP = 16 * 1024 * 1024  # Igual ao limite do importador Java.
 LIMITE_CATALOGO = 1024 * 1024
 
 
+def url_cvm(nome):
+    match = NOME.fullmatch(nome)
+    if not match:
+        raise ValueError("Nome de ZIP CVM inválido")
+    tipo = match.group(1).upper()
+    return f"https://dados.cvm.gov.br/dados/FII/DOC/INF_{tipo}/DADOS/{nome}"
+
+
 def ler_catalogo(path):
     with path.open("rb") as f:
         raw = f.read(LIMITE_CATALOGO + 1)
@@ -50,8 +58,11 @@ def ler_conferencia(path, catalogo_verificado, agora):
         nome, sha = item["nome"], item["sha256"]
         observado = instante(item["conferido_em"])
         if (not NOME.fullmatch(nome) or nome in registros or not SHA.fullmatch(sha)
-                or item["origem"] != "DOWNLOAD_MANUAL" or not catalogo_verificado <= observado <= agora):
+                or item["origem"] not in {"DOWNLOAD_MANUAL", "DOWNLOAD_CVM_HTTPS"}
+                or not catalogo_verificado <= observado <= agora):
             raise ValueError("Registro de conferência inválido")
+        if item["origem"] == "DOWNLOAD_CVM_HTTPS" and item.get("url") != url_cvm(nome):
+            raise ValueError("URL da conferência incompatível com a fonte CVM")
         registros[nome] = {"sha256": sha, "conferido_em": observado.isoformat()}
     return registros
 
