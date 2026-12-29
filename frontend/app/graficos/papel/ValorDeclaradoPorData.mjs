@@ -3,8 +3,8 @@
 // mede resultado: a carteira muda de tamanho por compra, venda, vencimento e emissão de cotas. Trimestre do
 // intervalo sem informe importado fica sem coluna, com faixa hachurada; nada é interpolado. Com uma data só, não há
 // gráfico. Quando a data tem mais de uma versão, a coluna é a da maior versão importada.
-import { h, Acerto, Figura, Hachura, Tabela, Texto, dica, useIdGrafico } from '../figura.mjs';
-import { arred, casasDoPasso, linear, numero, reaisEmMilhoes, ticks } from '../base.mjs';
+import { h, Acerto, Figura, Hachura, Tabela, Texto, dica, tamanhoMaximo, useIdGrafico } from '../figura.mjs';
+import { arred, casasDoPasso, larguraTexto, linear, numero, reaisEmMilhoes, ticks } from '../base.mjs';
 import { dataCurta } from '../../componentes/formato.mjs';
 
 const posicoes = n => numero(n, 0) + (n === 1 ? ' posição' : ' posições');
@@ -34,20 +34,23 @@ export function ValorDeclaradoPorData({ pontos, titulo, fonte, nota, mostrarTitu
 
   const desenho = (largura, ids) => {
     const compacto = largura < 500;
-    const esquerda = compacto ? 44 : 54, topo = 20, altura = compacto ? 130 : 160, base = topo + altura;
+    // T12: o maior tamanho com que o texto de 12 aparece nesta versão; as folgas de rótulo são medidas com ele
+    const T12 = tamanhoMaximo(12, largura), folga = T12 / 12;
+    const topo = compacto ? 26 : 22, altura = compacto ? 130 : 160, base = topo + altura;
     const t = ticks(0, Math.max(...comColuna.map(p => p.informe.valorTotal)) / 1e6, 3);
+    const casas = casasDoPasso(t[1] - t[0]);
+    const esquerda = Math.max(compacto ? 44 : 54, Math.ceil(Math.max(...t.map(v => larguraTexto(numero(v, casas), T12)))) + 10);
     const sy = linear([0, t.at(-1)], [base, topo]);
     const passo = (largura - esquerda) / lista.length;
     const largCol = Math.min(64, passo * 0.62);
-    const casas = casasDoPasso(t[1] - t[0]);
     const conteudo = [h('defs', { key: 'd' }, h(Hachura, { id: ids.padrao + '-h', angulo: 45 }))];
     t.forEach((v, k) => {
       conteudo.push(h('line', { key: 'g' + k, x1: esquerda, x2: largura, y1: arred(sy(v)), y2: arred(sy(v)),
         stroke: k === 0 ? 'var(--cor-texto-2)' : 'var(--cor-filete)', strokeWidth: 1 }));
       conteudo.push(h(Texto, { key: 'y' + k, x: esquerda - 6, y: arred(sy(v)), tam: 12, ancora: 'end', classe: 'gf-t2' }, numero(v, casas)));
     });
-    conteudo.push(h(Texto, { key: 'u', x: 0, y: 6, tam: 12, classe: 'gf-t2' }, 'R$ mi'));
-    const curto = passo < 66, salto = passo < 44 ? Math.ceil(44 / passo) : 1;
+    conteudo.push(h(Texto, { key: 'u', x: 0, y: 7, tam: 12, classe: 'gf-t2' }, 'R$ mi'));
+    const curto = passo < 66 * folga, salto = passo < 44 * folga ? Math.ceil(44 * folga / passo) : 1;
     const acertos = [];
     lista.forEach((p, i) => {
       const x0 = esquerda + i * passo, cx = x0 + passo / 2, grupo = 'd' + i;
@@ -58,11 +61,11 @@ export function ValorDeclaradoPorData({ pontos, titulo, fonte, nota, mostrarTitu
         const y = sy(p.informe.valorTotal / 1e6);
         conteudo.push(h('rect', { key: 'c' + i, x: arred(cx - largCol / 2), y: arred(y), width: arred(largCol), height: arred(base - y),
           fill: 'var(--cor-dado-1)', 'data-marca': 'informe', 'data-dica-grupo': grupo }));
-        if (passo >= 60) conteudo.push(h(Texto, { key: 'r' + i, x: arred(cx), y: arred(y - 8), tam: 12, ancora: 'middle' },
+        if (passo >= 60 * folga) conteudo.push(h(Texto, { key: 'r' + i, x: arred(cx), y: arred(y - 8), tam: 12, ancora: 'middle' },
           numero(p.informe.valorTotal / 1e6, 0)));
       }
       // a última data sempre tem rótulo; as outras, uma sim e outras não quando o espaço aperta
-      if ((lista.length - 1 - i) % salto === 0) conteudo.push(h(Texto, { key: 'a' + i, x: arred(cx), y: base + 14, tam: 12, ancora: 'middle', classe: 'gf-t2' },
+      if ((lista.length - 1 - i) % salto === 0) conteudo.push(h(Texto, { key: 'a' + i, x: arred(cx), y: base + 15, tam: 12, ancora: 'middle', classe: 'gf-t2' },
         rotuloDaData(p.dataReferencia, curto)));
       acertos.push(h(Acerto, { key: 'h' + i, x: x0, y: topo - 12, largura: passo, altura: altura + 34, minLargura: 0,
         dados: dica(grupo, 'Informe de ' + dataCurta(p.dataReferencia), estado(p) ? [[estado(p), !p.informe ? 'nenhum valor é estimado' : 'não prova carteira vazia']]
@@ -70,13 +73,13 @@ export function ValorDeclaradoPorData({ pontos, titulo, fonte, nota, mostrarTitu
             ['versão ' + p.informe.versao, (p.versoes ?? 1) > 1 ? 'a maior das ' + p.versoes + ' importadas' : 'única importada']]) }));
     });
     conteudo.push(...acertos);
-    return { altura: base + 26, conteudo };
+    return { altura: base + 27, conteudo };
   };
 
   const notas = [nota,
     vazios.length ? 'Faixa hachurada: trimestre sem informe importado. Nenhum valor é estimado ali.' : null,
     semPosicoes.length ? 'Data sem coluna e sem hachura: informe importado sem posições, o que não prova carteira vazia.' : null];
-  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, fonte, nota: notas.filter(Boolean).join(' ') || null,
+  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, estreito: true, fonte, nota: notas.filter(Boolean).join(' ') || null,
     cabecalho: `Informes trimestrais de ${dataCurta(lista[0].dataReferencia)} a ${dataCurta(lista.at(-1).dataReferencia)} · soma das posições declaradas, não é o patrimônio líquido`,
     tabela: h(Tabela, { legenda: titulo,
       colunas: [{ titulo: 'Data de referência' }, { titulo: 'Versão', numero: true }, { titulo: 'Posições declaradas', numero: true },

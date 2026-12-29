@@ -3,8 +3,8 @@
 // É concentração por linha do informe, não por devedor. Faixa maior que a carteira aparece como "não se aplica", com
 // o motivo; fundo sem informe trimestral aparece com a palavra e sem barra.
 import { h, Acerto, Figura, useIdGrafico, Tabela, Texto, dica } from '../figura.mjs';
-import { linear } from '../base.mjs';
-import { Codigo, SemNumero, HachuraOutraData, estadoPorExtenso, larguraMono, preenchimento, textoOutraData } from './CompararBase.mjs';
+import { larguraTexto, linear } from '../base.mjs';
+import { Codigo, SemNumero, HachuraOutraData, estadoPorExtenso, larguraMono, preenchimento, tamanhoMaximo, textoOutraData } from './CompararBase.mjs';
 
 const CURTO = { 1: 'maior', 5: '5 maiores', 10: '10 maiores' };
 const curto = f => CURTO[f.n] ?? f.n + ' maiores';
@@ -25,7 +25,10 @@ export function CompararConcentracao({ titulo, itens, cabecalho, fonte, nota, mo
 
   const desenho = (largura, ids) => {
     const compacto = largura < 500;
-    const colRotulo = compacto ? 82 : 96, reserva = compacto ? 58 : 64;
+    const T = tam => tamanhoMaximo(tam, largura);
+    // colunas medidas pelo texto no maior tamanho em que ele aparece: o rótulo mais longo e "100,0%"
+    const colRotulo = Math.ceil(Math.max(...Object.values(CURTO).map(r => larguraTexto(r, T(12))))) + 12;
+    const reserva = Math.ceil(larguraTexto('100,0%', T(13))) + 14;
     const s = linear([0, 1], [colRotulo, largura - reserva]);
     const marcas = compacto ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
     const linha = 22, altBarra = 12, cab = 22, vao = 12;
@@ -35,7 +38,7 @@ export function CompararConcentracao({ titulo, itens, cabecalho, fonte, nota, mo
     itens.forEach((it, i) => {
       const outra = textoOutraData(it);
       conteudo.push(h(Codigo, { key: 'n' + i, x: 0, y: y + 10 }, it.ticker));
-      if (outra) conteudo.push(h(Texto, { key: 'o' + i, x: larguraMono(it.ticker) + 10, y: y + 10, tam: 12, classe: 'gf-t2' },
+      if (outra) conteudo.push(h(Texto, { key: 'o' + i, x: larguraMono(it.ticker, T(13)) + 10, y: y + 10, tam: 12, classe: 'gf-t2' },
         compacto ? outra : 'carteira de ' + outra));
       y += cab;
       if (it.estado !== 'valor') {
@@ -69,7 +72,7 @@ export function CompararConcentracao({ titulo, itens, cabecalho, fonte, nota, mo
     if (grades.length) {
       marcas.forEach((m, k) => conteudo.push(h(Texto, { key: 'x' + k, x: s(m), y: y + 4, tam: 12, classe: 'gf-t2',
         ancora: k === 0 ? 'start' : 'middle' }, Math.round(m * 100) + '%')));
-      conteudo.push(h(Texto, { key: 'u', x: s(0), y: y + 22, tam: 12, classe: 'gf-t2' }, '% da soma das posições declaradas'));
+      conteudo.push(h(Texto, { key: 'u', x: compacto ? 0 : s(0), y: y + 23, tam: 12, classe: 'gf-t2' }, '% da soma das posições declaradas'));
       y += 32;
     }
     conteudo.push(...acertos);
@@ -79,7 +82,7 @@ export function CompararConcentracao({ titulo, itens, cabecalho, fonte, nota, mo
   const faixas = itens.find(i => i.faixas.length)?.faixas ?? [];
   const linhas = itens.map(i => [i.ticker, ...(i.estado === 'valor' ? i.faixas.map(f => (f.estado === 'valor' ? f.texto : estadoPorExtenso(f)))
     : faixas.map(() => i.texto)), i.data ? i.data + (i.outra ? ' (outra competência)' : '') : 'sem informe']);
-  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, fonte, nota, cabecalho,
+  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, estreito: true, fonte, nota, cabecalho,
     tabela: h(Tabela, { legenda: titulo, linhas,
       colunas: [{ titulo: 'Fundo' }, ...faixas.map(f => ({ titulo: f.rotulo, numero: true })), { titulo: 'Data da carteira' }] }) });
 }

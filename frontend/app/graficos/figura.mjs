@@ -14,11 +14,34 @@ export const LARGO = 720;
 export const COMPACTO = 340;
 /** Abaixo disto (largura do contêiner da figura) entra a versão compacta. */
 export const PONTO_DE_TROCA = 560;
+/**
+ * Texto da figura que pede `estreito`, quando o contêiner tem menos que a largura da versão compacta. Numa tela de
+ * 320 px o contêiner tem cerca de 288 px, o SVG compacto encolhe para 85% e o texto de 12 unidades chegaria à tela com
+ * 10 px. Nessa faixa o texto cresce (em unidades do desenho) o bastante para nunca ficar abaixo de 12 px de tela em
+ * 320 px ou mais: 14,5 × 288 / 340 = 12,3. O desenho compacto de quem pede tem de ter folga para o texto maior
+ * (ver tamanhoMaximo).
+ */
+export const TEXTO_ESTREITO = Object.freeze({ 12: 14.5, 13: 15, 15: 16 });
+/**
+ * O mesmo para a versão larga num contêiner de 640 a 719 px (duas colunas da ficha no computador: 684 px), em que ela
+ * encolhe para até 89%: 13,5 × 640 / 720 = 12. De 560 a 639 px a versão larga ainda encolhe mais e não é tratada aqui.
+ */
+export const TEXTO_APERTADO = Object.freeze({ 12: 13.5, 13: 14.5, 15: 16 });
+export const PONTO_APERTADO = 640;
+/**
+ * O maior tamanho (em unidades do desenho) com que um texto de `tam` pode aparecer na versão de `largura`: é com ele
+ * que o desenho de quem pede `estreito` mede se um rótulo cabe.
+ */
+export const tamanhoMaximo = (tam, largura) => (largura < PONTO_DE_TROCA ? TEXTO_ESTREITO : TEXTO_APERTADO)[tam] ?? tam;
+
+const variaveis = tamanhos => Object.entries(tamanhos).map(([t, v]) => `--gf-tam-${t}:${v}px`).join(';');
 
 // Uma regra por figura, repetida em cada uma (o componente não depende do CSS global). Seletores com prefixo gf-.
 const CSS = `.gf{container-type:inline-size;margin:0;color:var(--cor-texto);font-family:var(--fonte-sans)}
 .gf .gf-c{display:none}
 @container (max-width:${PONTO_DE_TROCA - 1}px){.gf .gf-l{display:none}.gf .gf-c{display:block}}
+@container (max-width:${COMPACTO - 1}px){.gf[data-estreito] svg{${variaveis(TEXTO_ESTREITO)}}}
+@container (min-width:${PONTO_APERTADO}px) and (max-width:${LARGO - 1}px){.gf[data-estreito] svg{${variaveis(TEXTO_APERTADO)}}}
 .gf svg{display:block;width:100%;height:auto;overflow:visible}
 .gf text{font-family:var(--fonte-sans);font-variant-numeric:tabular-nums lining-nums;fill:var(--cor-texto)}
 .gf .gf-t2{fill:var(--cor-texto-2)}
@@ -78,11 +101,12 @@ export function useIdGrafico(prefixo) {
  * linha de fonte (o nó que o cargo de Páginas passa, ex.: <LinhaDeFonte …/>).
  *
  * desenho(largura, ids) → { altura, conteudo } desenha uma versão; ids.titulo e ids.desc já estão no <svg>.
+ * estreito: o texto não cai abaixo de 12 px de tela em 320 px de largura (ver TEXTO_ESTREITO).
  */
 export function Figura({ id, titulo, mostrarTitulo = true, cabecalho, descricao, desenho, tabela, nota, fonte,
-  compacto = true, rotuloTabela = 'Ver os números em tabela' }) {
+  compacto = true, estreito = false, rotuloTabela = 'Ver os números em tabela' }) {
   const versoes = compacto ? [['l', LARGO], ['c', COMPACTO]] : [['l', LARGO]];
-  return h('figure', { className: 'gf', 'data-grafico': id.split('-')[0] },
+  return h('figure', { className: 'gf', 'data-grafico': id.split('-')[0], 'data-estreito': compacto && estreito ? '' : undefined },
     h('style', null, CSS),
     mostrarTitulo && titulo ? h('p', { className: 'gf-tit' }, titulo) : null,
     cabecalho ? h('p', { className: 'gf-cab' }, cabecalho) : null,

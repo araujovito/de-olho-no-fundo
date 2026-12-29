@@ -2,7 +2,7 @@
 // informe trimestral (não é o patrimônio líquido). Cada segmento leva uma letra, a mesma da tabela que a página mostra
 // logo abaixo: a identidade nunca depende só da cor. "Tipo não informado" é hachura sobre o fundo de dado, como todo
 // "não detalhado" do site. Cantos retos e régua de dez em dez por cento: é figura de boletim impresso.
-import { h, Acerto, Figura, Hachura, Texto, dica, useIdGrafico } from '../figura.mjs';
+import { h, Acerto, Figura, Hachura, Texto, dica, tamanhoMaximo, useIdGrafico } from '../figura.mjs';
 import { afastarRotulos, arred, larguraTexto, numero, reaisEmMilhoes } from '../base.mjs';
 import { dataCurta } from '../../componentes/formato.mjs';
 import { rotuloTipo } from '../../papel-metricas.mjs';
@@ -62,7 +62,8 @@ export function ComposicaoDaCarteira({ grupos, dataReferencia, titulo, fonte, no
       return { x0, x1: Math.min(largura, acumulado * largura) };
     });
     const centros = segmentos.map(s => (s.x0 + s.x1) / 2);
-    const xLetras = afastarRotulos(centros, 13, 5, largura - 5);
+    const T12 = tamanhoMaximo(12, largura);
+    const xLetras = afastarRotulos(centros, Math.ceil(T12 * 1.1), 6, largura - 6);
     const acertos = [];
     lista.forEach((g, i) => {
       const { x0, x1 } = segmentos[i], e = estilos[i], w = x1 - x0, grupo = 'c' + i;
@@ -73,7 +74,7 @@ export function ComposicaoDaCarteira({ grupos, dataReferencia, titulo, fonte, no
         fill: 'none', stroke: 'var(--cor-texto-2)', strokeWidth: 1 }));
       conteudo.push(h(Texto, { key: 't' + i, x: arred(xLetras[i]), y: yLetra, tam: 12, ancora: 'middle', peso: 600 }, e.letra));
       const dentro = `${g.tipo} ${pct(g.fracao)}`;
-      if (e.tipo === 'cheia' && larguraTexto(dentro, 14) + 16 <= w)
+      if (e.tipo === 'cheia' && larguraTexto(dentro, T12 + 2) + 16 <= w)
         conteudo.push(h(Texto, { key: 'd' + i, x: arred(x0 + 8), y: yBarra + altBarra / 2 + 1, tam: 12, fill: CHEIAS[e.indice].tinta }, dentro));
       acertos.push(h(Acerto, { key: 'a' + i, x: x0, y: 0, largura: w, altura: base + 6, minLargura: 0, dados: dica(grupo, `${e.letra} · ${g.tipo}`, [
         [pct(g.fracao), 'da soma das posições'], [reaisEmMilhoes(g.valor), posicoes(g)]]) }));
@@ -89,6 +90,6 @@ export function ComposicaoDaCarteira({ grupos, dataReferencia, titulo, fonte, no
     return { altura: base + 28, conteudo };
   };
 
-  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, fonte, nota: nota ?? null,
+  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, estreito: true, fonte, nota: nota ?? null,
     cabecalho: `Informe trimestral de ${dataCurta(dataReferencia)} · 100% = soma das posições declaradas, ${reaisEmMilhoes(total)}` });
 }

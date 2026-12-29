@@ -2,7 +2,7 @@
 // competência, na mesma escala em reais por cota. Resultado contábil em barra cheia; provento declarado em hachura.
 // Valor na ponta da barra; competência sem um dos números traz "não divulgado" no lugar da barra, nunca barra zero.
 // Barras de canto reto (boletim impresso). O caixa gerado fica só na tabela da peça: é outra medida.
-import { h, Figura, Tabela, Hachura, Texto, useIdGrafico } from '../figura.mjs';
+import { h, Figura, Tabela, Hachura, Texto, tamanhoMaximo, useIdGrafico } from '../figura.mjs';
 import { casasDoPasso, competencia, linear, numero, ticks } from '../base.mjs';
 
 const porCota = v => 'R$ ' + numero(v, 3);
@@ -24,19 +24,26 @@ export function PecasGeradoDistribuido({ serie, titulo = 'Gerado e distribuído 
 
   const desenho = (largura, ids) => {
     const compacto = largura < 500;
-    const colRotulo = compacto ? 64 : 84, reserva = 78, altBarra = compacto ? 11 : 13, vao = 3, linha = 2 * altBarra + vao + 16;
+    // texto em monoespaçada (pecas.css): 0,6 em por caractere, medido no maior tamanho em que aparece nesta versão
+    const mono = texto => String(texto).length * 0.6 * tamanhoMaximo(12, largura);
+    const colRotulo = Math.max(compacto ? 64 : 84, Math.ceil(mono('00/0000')) + 8), reserva = Math.max(78, Math.ceil(mono(porCota(0))) + 12);
+    const altBarra = 13, vao = compacto ? 5 : 3, linha = 2 * altBarra + vao + 16;
     const t = ticks(Math.min(0, ...valores), Math.max(0, ...valores), compacto ? 3 : 4);
     const s = linear([t[0], t.at(-1)], [colRotulo, largura - reserva]);
-    const chave = 22, topo = chave + 6, base = topo + linhas.length * linha;
+    // chave: uma entrada ao lado da outra quando cabem; senão, uma por linha
+    const larguraDaChave = nome => 24 + mono(nome) + 20;
+    const emLinha = colRotulo + SERIES.reduce((soma, [, nome]) => soma + larguraDaChave(nome), 0) - 20 <= largura;
+    const chave = emLinha ? 22 : 20 * SERIES.length + 2, topo = chave + 6, base = topo + linhas.length * linha;
     const conteudo = [h('defs', { key: 'd' }, h(Hachura, { id: ids.padrao + '-h', angulo: 45, passo: 5 }))];
     const pintura = k => k === 'resultado' ? { fill: 'var(--cor-dado-1)' }
       : { fill: `url(#${ids.padrao}-h)`, stroke: 'var(--cor-texto-2)', strokeWidth: 1 };
     // Chave dentro do gráfico, alinhada ao início das barras: amostra e nome de cada série.
-    let x = colRotulo;
-    SERIES.forEach(([k, nome]) => {
-      conteudo.push(h('rect', { key: 'c' + k, x, y: 4, width: 18, height: 10, ...pintura(k) }));
-      conteudo.push(h(Texto, { key: 'cn' + k, x: x + 24, y: 10, tam: 12 }, nome));
-      x += 24 + nome.length * 12 * 0.62 + 20; // monoespaçada (pecas.css): 0,6 em por caractere, com folga
+    let x = emLinha ? colRotulo : 0;
+    SERIES.forEach(([k, nome], j) => {
+      const y = emLinha ? 4 : 4 + 20 * j;
+      conteudo.push(h('rect', { key: 'c' + k, x, y, width: 18, height: 10, ...pintura(k) }));
+      conteudo.push(h(Texto, { key: 'cn' + k, x: x + 24, y: y + 6, tam: 12 }, nome));
+      if (emLinha) x += larguraDaChave(nome);
     });
     t.forEach((v, k) => conteudo.push(h('line', { key: 'g' + k, x1: s(v), x2: s(v), y1: topo, y2: base,
       stroke: v === 0 ? 'var(--cor-texto-2)' : 'var(--cor-filete)', strokeWidth: 1 })));
@@ -54,15 +61,15 @@ export function PecasGeradoDistribuido({ serie, titulo = 'Gerado e distribuído 
         conteudo.push(h(Texto, { key: 'v' + k + i, x: Math.max(s(0), s(v)) + 6, y: meio, tam: 12 }, porCota(v)));
       });
     });
-    t.forEach((v, k) => conteudo.push(h(Texto, { key: 'x' + k, x: s(v), y: base + 12, tam: 12, classe: 'gf-t2',
+    t.forEach((v, k) => conteudo.push(h(Texto, { key: 'x' + k, x: s(v), y: base + 14, tam: 12, classe: 'gf-t2',
       ancora: k === 0 ? 'start' : 'middle' }, numero(v, Math.max(2, casasDoPasso(t[1] - t[0]))))));
-    return { altura: base + 24, conteudo };
+    return { altura: base + 26, conteudo };
   };
 
   const tabela = h(Tabela, { legenda: 'Resultado contábil e provento declarado por competência',
     colunas: [{ titulo: 'Competência' }, { titulo: 'Resultado contábil', numero: true, unidade: 'R$ por cota' },
       { titulo: 'Provento declarado', numero: true, unidade: 'R$ por cota' }],
     linhas: linhas.map(p => [competencia(p.competencia), dizer(p.resultado), dizer(p.provento)]) });
-  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, tabela, fonte,
+  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, estreito: true, tabela, fonte,
     cabecalho: 'Reais por cota, como publicados. O caixa gerado não entra neste gráfico.' });
 }

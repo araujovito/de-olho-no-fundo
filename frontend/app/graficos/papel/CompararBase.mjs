@@ -1,7 +1,7 @@
 // Peças comuns dos gráficos do comparador de FIIs de papel: texto em monoespaçada para o código do fundo, texto de
 // estado sem número (palavra, nunca barra) e a marca de "outra competência" (hachura + a data escrita no rótulo).
 // Nenhum fundo é citado aqui: os gráficos desenham os itens que recebem.
-import { h, Hachura, Texto } from '../figura.mjs';
+import { h, Hachura, Texto, tamanhoMaximo } from '../figura.mjs';
 import { larguraTexto } from '../base.mjs';
 
 /** Largura aproximada de um texto em monoespaçada (0,6 em por caractere). */
@@ -29,4 +29,4 @@ export const preenchimento = (item, padrao) => (item.outra ? `url(#${padrao}-o)`
 /** Frase de estado para a descrição e a tabela: "sem informe trimestral", "não se aplica (motivo)". */
 export const estadoPorExtenso = item => item.texto + (item.motivo ? ' (' + item.motivo + ')' : '');
 
-export { larguraTexto };
+export { larguraTexto, tamanhoMaximo };

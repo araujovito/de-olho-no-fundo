@@ -12,6 +12,7 @@ import { GRUPOS, TIPOS_COM_TEXTURA, DEMAIS_TIPOS, avisoDeCompetencias, barrasDaM
 import { CompararBarras } from './app/graficos/papel/CompararBarras.mjs';
 import { CompararComposicao } from './app/graficos/papel/CompararComposicao.mjs';
 import { CompararConcentracao } from './app/graficos/papel/CompararConcentracao.mjs';
+import { TEXTO_APERTADO, TEXTO_ESTREITO, COMPACTO, LARGO, PONTO_APERTADO, tamanhoMaximo } from './app/graficos/figura.mjs';
 
 const fundo = ticker => {
   const ficha = amostraFiisPapel('/api/fundos/papel/' + ticker);
@@ -225,3 +226,36 @@ test('nenhum ticker literal no código do comparador: a tela só conhece o que a
   assert.ok(arquivos.length >= 6);
   for (const a of arquivos) assert.doesNotMatch(readFileSync(a, 'utf8'), /\b[A-Z]{4}11\b/, 'ticker literal em ' + a.pathname);
 });
+test('texto dos gráficos: os tamanhos de tela estreita e de coluna apertada dão 12 px ou mais depois da escala do SVG', () => {
+  // tela de 320 px: o contêiner da figura tem 288 px e a versão compacta (COMPACTO unidades) encolhe até lá
+  for (const [tam, maior] of Object.entries(TEXTO_ESTREITO)) {
+    assert.ok(maior * 288 / COMPACTO >= 12, `texto de ${tam} a 320 px`);
+    assert.ok(maior >= Number(tam));
+    assert.equal(tamanhoMaximo(Number(tam), COMPACTO), maior);
+  }
+  // versão larga num contêiner entre PONTO_APERTADO e LARGO
+  for (const [tam, maior] of Object.entries(TEXTO_APERTADO)) {
+    assert.ok(maior * PONTO_APERTADO / LARGO >= 12, `texto de ${tam} na coluna apertada`);
+    assert.equal(tamanhoMaximo(Number(tam), LARGO), maior);
+  }
+  assert.equal(tamanhoMaximo(17, LARGO), 17, 'tamanho sem regra fica como está');
+  const barras = renderToStaticMarkup(graficos(QUATRO).barras);
+  assert.match(barras, /<figure class="gf" data-grafico="compararbarras" data-estreito="">/);
+  assert.match(barras, /@container \(max-width:339px\)\{\.gf\[data-estreito\] svg\{--gf-tam-12:14\.5px;--gf-tam-13:15px;--gf-tam-15:16px\}\}/);
+  assert.match(barras, /@container \(min-width:640px\) and \(max-width:719px\)\{\.gf\[data-estreito\] svg\{--gf-tam-12:13\.5px/);
+});
+
+test('gráfico de barras compacto: a data do fundo de outra competência fica numa linha própria, sob a barra', () => {
+  const barras = renderToStaticMarkup(graficos(QUATRO).barras);
+  const compacta = barras.slice(barras.indexOf('class="gf-c"'));
+  const texto = (svg, conteudo) => new RegExp('<text x="([\\d.]+)" y="([\\d.]+)"[^>]*>' + conteudo + '</text>').exec(svg);
+  const codigo = texto(compacta, 'FICT11'), data = texto(compacta, '10/2026, outra competência');
+  assert.ok(codigo && data);
+  assert.equal(data[1], '0', 'começa na margem, e não ao lado do código');
+  assert.ok(Number(data[2]) - Number(codigo[2]) >= 30, 'duas linhas abaixo do código');
+  // e o fundo seguinte não existe aqui (é o último); os anteriores, sem a marca, ocupam 48 unidades cada
+  const y = t => Number(texto(compacta, t)[2]);
+  assert.equal(y('MXRF11') - y('KNCR11'), 48);
+  assert.equal(y('FICT11') - y('KNSC11'), 48);
+});
+

@@ -5,7 +5,7 @@
 //   o mês vai escrito ao lado de cada valor;
 // - a ordem é a recebida (a da lista da página): o gráfico não reclassifica por conta própria.
 // Nenhum ticker fixo: serve para qualquer lista que a API passe a servir.
-import { h, Acerto, Figura, Tabela, Texto, dica, useIdGrafico } from '../figura.mjs';
+import { h, Acerto, Figura, Tabela, Texto, dica, tamanhoMaximo, useIdGrafico } from '../figura.mjs';
 import { arred, competencia, encurtar, larguraTexto, linear, milhoes, numero } from '../base.mjs';
 
 const finito = v => typeof v === 'number' && Number.isFinite(v);
@@ -48,24 +48,26 @@ export function PatrimonioDosFundos({ fundos, titulo, fonte, nota, limite = 16, 
   const desenho = largura => {
     const compacto = largura < 500;
     const colTicker = compacto ? 0 : 84;
-    const linha = compacto ? 42 : 30;
+    const linha = compacto ? 44 : 30;
     const altBarra = compacto ? 10 : 12;
     const maior = Math.max(...lista.map(f => (finito(f.patrimonioLiquido) ? f.patrimonioLiquido : 0)), 0);
-    const reserva = compacto ? 0 : Math.max(...lista.map(f => larguraTexto(rotulo(f), 13))) + 16;
+    // código e valor em monoespaçada (0,6 em por caractere), medidos no maior tamanho em que o texto aparece
+    const mono = texto => String(texto).length * 0.6 * tamanhoMaximo(13, largura);
+    const reserva = compacto ? 0 : Math.max(...lista.map(f => Math.max(mono(rotulo(f)), larguraTexto(rotulo(f), 13)))) + 16;
     const s = linear([0, maior || 1], [colTicker, largura - reserva]);
     const topo = 4, base = topo + lista.length * linha;
     const conteudo = [], acertos = [];
     lista.forEach((f, i) => {
       const yl = topo + i * linha;
-      const yb = compacto ? yl + 24 : yl + (linha - altBarra) / 2;
+      const yb = compacto ? yl + 26 : yl + (linha - altBarra) / 2;
       const meio = yb + altBarra / 2;
       const tem = finito(f.patrimonioLiquido);
       const grupo = 'f' + i;
       const fim = tem ? s(Math.max(0, f.patrimonioLiquido)) : s(0);
       if (compacto) {
-        conteudo.push(h(Texto, { key: 't' + i, x: 0, y: yl + 11, tam: 13, classe: 'gf-mono' }, f.ticker));
-        conteudo.push(h(Texto, { key: 'v' + i, x: largura, y: yl + 11, tam: 13, ancora: 'end', classe: tem ? 'gf-mono' : 'gf-t2' },
-          encurtar(rotulo(f), largura - 70, 13)));
+        conteudo.push(h(Texto, { key: 't' + i, x: 0, y: yl + 12, tam: 13, classe: 'gf-mono' }, f.ticker));
+        conteudo.push(h(Texto, { key: 'v' + i, x: largura, y: yl + 12, tam: 13, ancora: 'end', classe: tem ? 'gf-mono' : 'gf-t2' },
+          encurtar(rotulo(f), largura - mono(f.ticker) - 12, tamanhoMaximo(13, largura) * 1.12)));
       } else {
         conteudo.push(h(Texto, { key: 't' + i, x: 0, y: meio + 1, tam: 13, classe: 'gf-mono' }, f.ticker));
         conteudo.push(h(Texto, { key: 'v' + i, x: fim + 8, y: meio + 1, tam: 13, classe: tem ? 'gf-mono' : 'gf-t2' }, rotulo(f)));
@@ -97,7 +99,7 @@ export function PatrimonioDosFundos({ fundos, titulo, fonte, nota, limite = 16, 
     : `Meses diferentes: ${meses.datas.map(d => competencia(d)).reverse().join(', ')}`) + ' · R$ milhões';
   const linhas = todos.map(f => [f.ticker, f.semInforme ? 'sem informe mensal' : competencia(f.competencia),
     finito(f.patrimonioLiquido) ? numero(f.patrimonioLiquido / 1e6, 2) : 'não divulgado']);
-  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, fonte, nota: notaFinal || null, cabecalho,
+  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, estreito: true, fonte, nota: notaFinal || null, cabecalho,
     tabela: h(Tabela, { legenda: titulo, linhas,
       colunas: [{ titulo: 'Fundo' }, { titulo: 'Mês do informe' }, { titulo: 'Patrimônio líquido', numero: true, unidade: 'R$ mi' }] }) });
 }

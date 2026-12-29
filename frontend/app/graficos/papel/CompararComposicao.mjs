@@ -5,7 +5,7 @@
 // A tabela equivalente traz todos os tipos, sem agrupar. Fundo sem carteira aparece com a palavra e sem barra.
 import { h, Acerto, Figura, useIdGrafico, Tabela, Hachura, Texto, dica } from '../figura.mjs';
 import { numero, pct, reaisEmMilhoes } from '../base.mjs';
-import { Codigo, SemNumero, larguraMono, larguraTexto, textoOutraData } from './CompararBase.mjs';
+import { Codigo, SemNumero, larguraMono, larguraTexto, tamanhoMaximo, textoOutraData } from './CompararBase.mjs';
 
 // Textura de cada posição na ordem dos tipos; a última serve ao agrupamento "Demais tipos".
 const TEXTURAS = [
@@ -37,7 +37,7 @@ export function CompararComposicao({ titulo, dados, cabecalho, fonte, nota, most
     + '. Percentuais sobre a soma das posições declaradas, que não é o patrimônio líquido.';
 
   const desenho = (largura, ids) => {
-    const altBarra = 20;
+    const altBarra = 20, T = tam => tamanhoMaximo(tam, largura);
     const conteudo = [h('defs', { key: 'd' },
       h(Hachura, { id: ids.padrao + '-t1', angulo: 45, fundo: 'var(--cor-superficie)', traco: 'var(--cor-dado-1)', passo: 5, espessura: 2 }),
       h(Hachura, { id: ids.padrao + '-t3', angulo: 135, fundo: 'var(--cor-superficie)', traco: 'var(--cor-texto-2)', passo: 6, espessura: 1.5 }))];
@@ -47,7 +47,7 @@ export function CompararComposicao({ titulo, dados, cabecalho, fonte, nota, most
     let x = 0, y = 10;
     chave.forEach((nome, i) => {
       const indice = i < comTextura.length ? i : TEXTURAS.length - 1;
-      const w = 22 + larguraTexto(nome, 13) + 18;
+      const w = 22 + larguraTexto(nome, T(13)) + 18;
       if (x > 0 && x + w - 18 > largura) { x = 0; y += 22; }
       conteudo.push(amostra('ka' + i, indice, x, y), h(Texto, { key: 'kt' + i, x: x + 22, y: y + 1, tam: 13 }, nome));
       x += w;
@@ -57,7 +57,7 @@ export function CompararComposicao({ titulo, dados, cabecalho, fonte, nota, most
     fundos.forEach((f, i) => {
       const outra = textoOutraData(f);
       conteudo.push(h(Codigo, { key: 'n' + i, x: 0, y: y + 8 }, f.ticker));
-      if (outra) conteudo.push(h(Texto, { key: 'o' + i, x: larguraMono(f.ticker) + 10, y: y + 8, tam: 12, classe: 'gf-t2' }, outra));
+      if (outra) conteudo.push(h(Texto, { key: 'o' + i, x: larguraMono(f.ticker, T(13)) + 10, y: y + 8, tam: 12, classe: 'gf-t2' }, outra));
       y += 20;
       if (f.estado !== 'valor') {
         conteudo.push(h(SemNumero, { key: 's' + i, x: 0, y: y + 8 }, f.texto));
@@ -76,7 +76,8 @@ export function CompararComposicao({ titulo, dados, cabecalho, fonte, nota, most
         h('rect', { key: `c${i}-${k}`, x: x0, y, width: w, height: altBarra, fill: 'none', stroke: 'var(--cor-texto)', strokeWidth: 1,
           strokeDasharray: f.outra ? '4 3' : undefined }));
         const rotulo = fracao(p.fracao);
-        if (w >= larguraTexto(rotulo, 12) + 8) conteudo.push(h(Texto, { key: `p${i}-${k}`, x: x0 + w / 2, y: y + altBarra + 11, tam: 12,
+        // na versão larga a medida é a do texto normal: o aumento da coluna apertada é pequeno e o rótulo é centrado
+        if (w >= larguraTexto(rotulo, largura < 500 ? T(12) : 12) + 8) conteudo.push(h(Texto, { key: `p${i}-${k}`, x: x0 + w / 2, y: y + altBarra + 11, tam: 12,
           ancora: 'middle', classe: 'gf-t2' }, rotulo));
         acertos.push(h(Acerto, { key: `a${i}-${k}`, x: x0, y, largura: w, altura: altBarra, minLargura: 0, dados: dica(grupo, f.ticker, [
           [rotulo, p.tipo + ', da soma das posições'], [reaisEmMilhoes(p.valor), numero(p.posicoes, 0) + (p.posicoes === 1 ? ' posição' : ' posições')],
@@ -97,7 +98,7 @@ export function CompararComposicao({ titulo, dados, cabecalho, fonte, nota, most
   const linhas = [...tipos.map((tipo, i) => [`${tipo} (${i < comTextura.length ? textura(i).nome : 'em branco, em "Demais tipos"'})`,
     ...fundos.map(f => celula(f, tipo))]),
   ['Data da carteira', ...fundos.map(f => (f.data ? f.data + (f.outra ? ' (outra competência)' : '') : 'sem informe'))]];
-  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, fonte, nota, cabecalho,
+  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, estreito: true, fonte, nota, cabecalho,
     tabela: h(Tabela, { legenda: titulo + ': % da soma das posições, valor e número de posições', linhas,
       colunas: [{ titulo: 'Tipo de ativo (textura na barra)' }, ...fundos.map(f => ({ titulo: f.ticker }))] }) });
 }

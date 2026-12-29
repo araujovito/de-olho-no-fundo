@@ -2,8 +2,8 @@
 // nunca eixo duplo). Mês sem informe quebra a linha e ganha faixa hachurada: nada é interpolado. Ponto isolado entre
 // duas lacunas aparece como ponto. O eixo vertical pode não começar no zero, e o cabeçalho da figura diz quando.
 // Depende do endpoint de série mensal, que a API ainda não serve: a página só desenha com ao menos dois meses.
-import { h, Acerto, Figura, Tabela, Hachura, Texto, dica, mira, useIdGrafico } from '../figura.mjs';
-import { arred, caminhoLinha, casasDoPasso, competencia, competenciaCurta, lacunas, linear, numero, passoRedondo,
+import { h, Acerto, Figura, Tabela, Hachura, Texto, dica, mira, tamanhoMaximo, useIdGrafico } from '../figura.mjs';
+import { arred, caminhoLinha, casasDoPasso, competencia, competenciaCurta, lacunas, larguraTexto, linear, numero, passoRedondo,
   reaisEmMilhoes, trechos } from '../base.mjs';
 import { valorDoMes } from '../../fundos-papel/ficha.mjs';
 
@@ -45,17 +45,22 @@ export function SerieMensal({ meses, campo, formato = 'reais', rotulo, titulo, f
 
   const desenho = (largura, ids) => {
     const compacto = largura < 500;
-    const esquerda = compacto ? 44 : 54, direita = 10, topo = 20, altura = compacto ? 130 : 170, base = topo + altura;
+    // T12: o maior tamanho com que o texto de 12 aparece nesta versão; as folgas de rótulo são medidas com ele
+    const T12 = tamanhoMaximo(12, largura), folga = T12 / 12;
+    const casas = casasDoPasso(passo);
+    const marcas = [];
+    for (let v = d0; v <= d1 + passo / 1e6; v += passo) marcas.push(numero(v, casas));
+    const esquerda = Math.max(compacto ? 44 : 54, Math.ceil(Math.max(...marcas.map(m => larguraTexto(m, T12)))) + 10);
+    const direita = 10, topo = compacto ? 26 : 22, altura = compacto ? 130 : 170, base = topo + altura;
     const sx = linear([0, Math.max(1, n - 1)], [esquerda, largura - direita]);
     const sy = linear([d0, d1], [base, topo]);
-    const casas = casasDoPasso(passo);
     const conteudo = [h('defs', { key: 'd' }, h(Hachura, { id: ids.padrao + '-h', angulo: 45 }))];
     for (let v = d0, k = 0; v <= d1 + passo / 1e6; v += passo, k++) {
       conteudo.push(h('line', { key: 'g' + k, x1: esquerda, x2: largura - direita, y1: arred(sy(v)), y2: arred(sy(v)),
         stroke: k === 0 ? 'var(--cor-texto-2)' : 'var(--cor-filete)', strokeWidth: 1 }));
       conteudo.push(h(Texto, { key: 'y' + k, x: esquerda - 6, y: arred(sy(v)), tam: 12, ancora: 'end', classe: 'gf-t2' }, numero(v, casas)));
     }
-    if (f.eixo) conteudo.push(h(Texto, { key: 'u', x: 0, y: 6, tam: 12, classe: 'gf-t2' }, f.eixo));
+    if (f.eixo) conteudo.push(h(Texto, { key: 'u', x: 0, y: 7, tam: 12, classe: 'gf-t2' }, f.eixo));
     const meioPasso = (sx(1) - sx(0)) / 2;
     buracos.forEach((b, k) => conteudo.push(h('rect', { key: 'l' + k, x: arred(sx(b.de) - meioPasso), y: topo,
       width: arred(sx(b.ate) - sx(b.de) + 2 * meioPasso), height: altura, fill: `url(#${ids.padrao}-h)`, opacity: 0.7, 'data-marca': 'lacuna' })));
@@ -72,12 +77,12 @@ export function SerieMensal({ meses, campo, formato = 'reais', rotulo, titulo, f
       halo: 'var(--cor-superficie)' }, f.valor(ultimo.valor)));
     // eixo do tempo: primeiro e último mês; janeiros no meio quando há espaço
     const rotulos = new Map([[0, 'start'], [n - 1, 'end']]);
-    const minimo = compacto ? 64 : 76;
+    const minimo = (compacto ? 64 : 76) * folga;
     serie.forEach((m, i) => { if (m.mes.endsWith('-01') && sx(i) - sx(0) > minimo && sx(n - 1) - sx(i) > minimo
       && [...rotulos.keys()].every(j => Math.abs(sx(j) - sx(i)) > minimo)) rotulos.set(i, 'middle'); });
     for (const [i, ancora] of rotulos) {
       conteudo.push(h('line', { key: 'm' + i, x1: arred(sx(i)), x2: arred(sx(i)), y1: base, y2: base + 5, stroke: 'var(--cor-texto-2)', strokeWidth: 1 }));
-      conteudo.push(h(Texto, { key: 'x' + i, x: arred(sx(i)), y: base + 16, tam: 12, ancora, classe: 'gf-t2' }, competenciaCurta(serie[i].mes)));
+      conteudo.push(h(Texto, { key: 'x' + i, x: arred(sx(i)), y: base + 17, tam: 12, ancora, classe: 'gf-t2' }, competenciaCurta(serie[i].mes)));
     }
     serie.forEach((m, i) => {
       const grupo = 'm' + i;
@@ -89,10 +94,10 @@ export function SerieMensal({ meses, campo, formato = 'reais', rotulo, titulo, f
           ? [[f.valor(m.valor), rotulo], m.ponto?.versao ? ['versão ' + m.ponto.versao, 'do informe mensal'] : null]
           : [[m.ponto ? 'não divulgado' : 'sem informe', m.ponto ? rotulo + ' neste informe' : 'neste mês da série']]) }));
     });
-    return { altura: base + 28, conteudo };
+    return { altura: base + 29, conteudo };
   };
 
-  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, fonte,
+  return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, estreito: true, fonte,
     nota: [nota, buracos.length ? 'Faixa hachurada: mês sem informe na série. A linha não é interpolada.' : null].filter(Boolean).join(' ') || null,
     cabecalho: `Informe mensal, ${competencia(serie[0].mes)} a ${competencia(serie.at(-1).mes)}` + (d0 > 0 ? ' · o eixo vertical não começa no zero' : ''),
     tabela: h(Tabela, { legenda: titulo,
