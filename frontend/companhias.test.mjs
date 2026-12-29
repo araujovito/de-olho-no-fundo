@@ -119,10 +119,15 @@ test('entrega indexada mais nova que os números: a página avisa; a mesma entre
   assert.equal(entregaSemNumeros(undefined), null);
 });
 
-test('links: só documentos da CVM viram href', () => {
-  assert.ok(linkCvm('https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2025.zip'));
-  assert.ok(linkCvm('http://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?NumeroSequencialDocumento=1'));
-  for (const ruim of ['javascript:alert(1)', 'https://dados.cvm.gov.br.exemplo.com/x', 'https://exemplo.com/', null])
+test('links: só documentos da CVM viram href, sempre HTTPS', () => {
+  const dados = 'https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2025.zip';
+  const documento = 'www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?NumeroSequencialDocumento=1';
+  assert.equal(linkCvm(dados), dados);
+  assert.equal(linkCvm('http://' + documento), 'https://' + documento);
+  assert.equal(linkCvm('http://rad.cvm.gov.br/documento'), 'https://rad.cvm.gov.br/documento');
+  for (const ruim of ['javascript:alert(1)', 'https://dados.cvm.gov.br.exemplo.com/x', 'https://exemplo.com/',
+    'https://dados.cvm.gov.br@exemplo.com/x', 'https://usuario:senha@dados.cvm.gov.br/x',
+    'https://dados.cvm.gov.br:443/x', 'http://www.rad.cvm.gov.br:8080/x', null])
     assert.equal(linkCvm(ruim), null, String(ruim));
 });
 
@@ -141,7 +146,7 @@ test('painéis da Minha lista: um por companhia do universo, mesma entrega citad
     if (!e) { assert.deepEqual(painel.dados, []); assert.equal(painel.fonte, null); continue; }
     assert.deepEqual(painel.dados.map(d => d.rotulo), ['Ativo total', 'Caixa e equivalentes', 'Patrimônio líquido', 'Receita',
       'Lucro ou prejuízo', 'Dívida líquida (cálculo)']);
-    assert.equal(painel.fonte.url, e.linkDocumento);
+    assert.equal(painel.fonte.url, e.linkDocumento.replace(/^http:/, 'https:'));
     assert.match(painel.fonte.data, /^Exercício encerrado em \d{2}\/\d{2}\/\d{4}$/);
     for (const d of painel.dados) assert.ok(d.tipo === 'milhoes' ? Number.isFinite(d.valor) : typeof d.valor === 'string');
   }
