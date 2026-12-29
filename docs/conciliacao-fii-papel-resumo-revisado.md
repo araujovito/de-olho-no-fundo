@@ -1,9 +1,9 @@
 # Conciliação Kinea: coleta, revisão explícita e contrato de resumo
 
-O conjunto conciliável é fixo: KNCR11 (16.706.958/0001-32) e KNSC11 (35.864.448/0001-38).
-Não é a lista de fundos do catálogo. A V23 amplia a identidade admitida na persistência e mantém
-`conciliacao_fii_papel_versao.apto_publicacao=false` com a restrição da V22: **o JSON cru permanece
-interno**. Uma tabela separada registra revisão para o resumo factual, sem devedores, parecer,
+A conciliação Kinea cobre KNCR11 (16.706.958/0001-32), KNSC11 (35.864.448/0001-38)
+e [KNUQ11](conciliacao-knuq11.md) (42.754.362/0001-18). A V23 admite KNSC11 e a V30 admite
+KNUQ11. A restrição da V22 mantém `conciliacao_fii_papel_versao.apto_publicacao=false` e
+o JSON integral permanece interno. Uma tabela separada registra revisão para o resumo factual, sem devedores, parecer,
 texto de relatório ou outras inferências. Não há publicação automática em coleta/atualização,
 não há inferência de risco, e não há endpoint de escrita.
 
@@ -15,6 +15,7 @@ A coleta manual exige ticker e data de fechamento trimestral exata:
 ```sh
 ./scripts/importar-relatorios-fii-papel.sh --ticker=KNCR11 --conciliar 2026-03-31 2026-06-30 2026-09-30
 ./scripts/importar-relatorios-fii-papel.sh --ticker=KNSC11 --conciliar 2026-03-31 2026-06-30 2026-09-30
+./scripts/importar-relatorios-fii-papel.sh --ticker=KNUQ11 --conciliar 2026-03-31 2026-09-30
 ```
 
 Sem `--conciliar`, guarda apenas o PDF. A ausência de `--ticker` no wrapper preserva o piloto KNCR11
@@ -63,7 +64,7 @@ reativada automaticamente.
 
 ## Contrato de API para o frontend
 
-`GET /api/fundos/papel/{ticker}/conciliacao`: KNCR11/KNSC11; 404 para fundo fora deste escopo.
+`GET /api/fundos/papel/{ticker}/conciliacao` atende KNCR11, KNSC11 e KNUQ11. Retorna 404 para os outros tickers.
 HTTP 200 tem `{ticker, dataReferencia, situacao, resumo}`. `dataReferencia` é a maior data
 trimestral conhecida, ou null na ausência do informe. `resumo` é null salvo quando
 `situacao=REVISADO`.

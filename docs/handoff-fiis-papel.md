@@ -14,9 +14,12 @@
 |---|---|
 | Catálogo, identidade, fontes e nove classes | [API](api-fiis-papel.md), [ampliação](expansao-fiis-papel-nove.md) |
 | Ingestão CVM | [operacional](importacao-fiis-papel.md) |
-| Coleta FNET e resumo de conciliação | [gate e API](conciliacao-fii-papel-resumo-revisado.md) |
+| Coleta FNET e resumo de conciliação | [gate e API](conciliacao-fii-papel-resumo-revisado.md), [fontes KNUQ11](conciliacao-knuq11.md) |
 | Radar CRI mensal | [contrato e casos documentais](api-radar-credito-fiis-papel.md) |
-| MXRF11: auditoria experimental | [três fontes](fiis-de-papel-mxrf11.md) |
+| MXRF11: conciliação por competência | [contrato e revisão](conciliacao-mxrf-por-competencia.md), [fontes auditadas](fiis-de-papel-mxrf11.md) |
+| MXRF11: comparação histórica | [contrato, saldos e lacunas](comparacao-carteira-mxrf11.md) |
+| FIIs de papel: qualidade da distribuição | [série mensal piloto e contrato](api-dividendos-fiis-papel.md) |
+| QA operacional | [carga histórica, migração e desempenho](qa-fiis-papel.md) |
 
 As migrations V23 (conciliação), V24 (radar CRI) e V25 (cotas FII) precisam coexistir em ordem. Novas migrations devem partir da última versão efetivamente presente na branch de desenvolvimento; não altere migrations já aplicadas. O teste de operação é feito em banco descartável. Não aplique alterações em produção por este handoff.
 
@@ -25,7 +28,7 @@ As migrations V23 (conciliação), V24 (radar CRI) e V25 (cotas FII) precisam co
 - Implementação de backend em branch de desenvolvimento própria, a partir do tip confirmado de `feat/catalogo-fiis-papel`.
 - Frontend em `feat/experiencia-fiis-papel`: usar contratos acima, distinguir estados sem dado, revisão pendente e fonte divergente. Não inferir código de título ou devedor por nome; não apresentar cobertura como risco.
 - Revisão independente: auditoria de documentos, versões, competências, acurácia, valores e testes; PR/revisão sem alterar branches simultâneas.
-- Prioridades: ingestão histórica/incremental com retificações de CRI sem sobrescrever silenciosamente; novos adaptadores de relatório gerencial e validação MXRF11 fora da amostra original; CRA, dossiês e alertas com evidência independente; qualidade da distribuição e histórico comparável.
+- Prioridades: ingestão histórica/incremental com retificações de CRI sem sobrescrever silenciosamente; novos perfis de conciliação e adaptadores de relatório gerencial; CRA, dossiês e alertas com evidência independente; qualidade da distribuição e histórico comparável.
 - Não confundir PL mensal e composição trimestral; não agregar posição de fundos predecessores sem evidência de continuidade; não somar classes ou montantes de lastro como perda do FII.
 
 As amostras oficiais são obtidas das fontes indicadas, com hashes documentados. Os ZIPs e PDFs não entram no Git. Os testes de interface usam amostras explicitamente fictícias. Main e ambiente de produção não são destinos deste desenvolvimento.

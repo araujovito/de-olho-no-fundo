@@ -10,7 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
- * Entrada manual, opt-in; exige ticker KNCR11 ou KNSC11 e de 1 a 12 datas de fechamento trimestral.
+ * Entrada manual, opt-in; exige ticker KNCR11, KNSC11 ou KNUQ11 e de 1 a 12 datas de fechamento trimestral.
  * Uma opção separada solicita conciliação interna, que exige o informe CVM vigente na mesma data.
  */
 @Component
@@ -26,7 +26,7 @@ class ImportarRelatoriosFiiPapel implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         var tickers = args.getOptionValues("fundo.ticker");
         if (tickers == null || tickers.size() != 1)
-            throw new IllegalArgumentException("O piloto exige um único --fundo.ticker=KNCR11 ou KNSC11");
+            throw new IllegalArgumentException("O piloto exige um único --fundo.ticker=KNCR11, KNSC11 ou KNUQ11");
         var fundo = FundoConciliavel.exigir(tickers.getFirst());
         var raw = args.getOptionValues("fundo.data-referencia");
         if (raw == null || raw.isEmpty())

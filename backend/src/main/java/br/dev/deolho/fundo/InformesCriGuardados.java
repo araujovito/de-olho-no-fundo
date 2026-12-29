@@ -19,9 +19,10 @@ class InformesCriGuardados {
     public boolean gravar(InformeCriCvm.Lote lote) {
         int novas = banco.update(
                 """
-                insert into radar_cri_lote(competencia,fonte_url,arquivo_sha256,coletado_em,emissoes,classes)
+                insert into %s(competencia,fonte_url,arquivo_sha256,coletado_em,emissoes,classes)
                 values (?,?,?,?,?,?) on conflict (competencia) do nothing
-                """,
+                """
+                        .formatted(lote.tipo().tabela("lote")),
                 lote.competencia(),
                 lote.fonte().toString(),
                 lote.sha256(),
@@ -30,21 +31,22 @@ class InformesCriGuardados {
                 lote.classes().size());
         if (novas == 0) {
             String sha = banco.queryForObject(
-                    "select arquivo_sha256 from radar_cri_lote where competencia=? for update",
+                    "select arquivo_sha256 from " + lote.tipo().tabela("lote") + " where competencia=? for update",
                     String.class,
                     lote.competencia());
             if (!lote.sha256().equals(sha))
                 throw new IllegalStateException(
-                        "Competência CRI já carregada com outro ZIP: revisão explícita necessária");
+                        "Competência " + lote.tipo() + " já carregada com outro ZIP: revisão explícita necessária");
             return false;
         }
         banco.batchUpdate(
                 """
-                insert into radar_cri_emissao(competencia,cnpj_emissora,certificado,versao,data_entrega,emissao,
+                insert into %s(competencia,cnpj_emissora,certificado,versao,data_entrega,emissao,
                     registro_geral,registro_ativo_passivo,registro_creditos,creditos,creditos_a_vencer_sem_atraso,
                     creditos_a_vencer_com_atraso,creditos_vencidos,reducao_valor_recuperacao,parcelas_atraso,nao_pagos)
                 values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                """,
+                """
+                        .formatted(lote.tipo().tabela("emissao")),
                 lote.emissoes(),
                 500,
                 (ps, e) -> {
@@ -70,9 +72,10 @@ class InformesCriGuardados {
                 });
         banco.batchUpdate(
                 """
-                insert into radar_cri_classe(competencia,cnpj_emissora,certificado,registro_classe,codigo_cetip,
+                insert into %s(competencia,cnpj_emissora,certificado,registro_classe,codigo_cetip,
                     codigo_isin,serie,classe,situacao) values (?,?,?,?,?,?,?,?,?)
-                """,
+                """
+                        .formatted(lote.tipo().tabela("classe")),
                 lote.classes(),
                 500,
                 (ps, c) -> {

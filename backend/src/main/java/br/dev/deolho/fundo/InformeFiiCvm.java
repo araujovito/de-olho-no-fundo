@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.*;
 import org.springframework.stereotype.Component;
 
@@ -26,6 +27,8 @@ class InformeFiiCvm {
     static final int LIMITE_ZIP = 16 * 1024 * 1024;
 
     static final int LIMITE_EXPANDIDO = 96 * 1024 * 1024;
+
+    private static final int ULTIMO_ANO_CABECALHO_LEGADO = 2020;
 
     record MesFii(
             LocalDate competencia,
@@ -115,6 +118,12 @@ class InformeFiiCvm {
             String sha256,
             Instant coleta) {}
 
+    static final class ClasseAusente extends IOException {
+        ClasseAusente(String mensagem) {
+            super(mensagem);
+        }
+    }
+
     static URI fonteMensal(int ano) {
         return URI.create("https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_" + ano + ".zip");
     }
@@ -129,6 +138,11 @@ class InformeFiiCvm {
     }
 
     LoteMensal lerMensalFundo(byte[] zip, int ano, Instant coleta, String cnpjInformado) throws IOException {
+        return lerMensalFundo(zip, ano, coleta, cnpjInformado, List.of());
+    }
+
+    LoteMensal lerMensalFundo(byte[] zip, int ano, Instant coleta, String cnpjInformado, List<YearMonth> competencias)
+            throws IOException {
         String cnpj = validarClasse(cnpjInformado);
         var geralNome = "inf_mensal_fii_geral_" + ano + ".csv";
         var complNome = "inf_mensal_fii_complemento_" + ano + ".csv";
@@ -136,7 +150,9 @@ class InformeFiiCvm {
         var geral = Tabela.ler(
                 csv.get(geralNome),
                 geralNome,
+                ano,
                 cnpj,
+                competencias,
                 List.of(
                         "CNPJ_Fundo_Classe",
                         "Data_Referencia",
@@ -147,7 +163,9 @@ class InformeFiiCvm {
         var compl = Tabela.ler(
                 csv.get(complNome),
                 complNome,
+                ano,
                 cnpj,
+                competencias,
                 List.of(
                         "CNPJ_Fundo_Classe",
                         "Data_Referencia",
@@ -198,7 +216,7 @@ class InformeFiiCvm {
             }
         }
         if (!complementos.isEmpty()) throw new IOException("Complemento sem linha no geral: " + complementos.keySet());
-        if (meses.isEmpty()) throw new IOException(cnpj + " não consta no informe mensal FII de " + ano);
+        if (meses.isEmpty()) throw new ClasseAusente(cnpj + " não consta no informe mensal FII de " + ano);
         return new LoteMensal(
                 cnpj,
                 List.copyOf(meses.values()),
@@ -213,6 +231,12 @@ class InformeFiiCvm {
     }
 
     LoteTrimestral lerTrimestralFundo(byte[] zip, int ano, Instant coleta, String cnpjInformado) throws IOException {
+        return lerTrimestralFundo(zip, ano, coleta, cnpjInformado, List.of());
+    }
+
+    LoteTrimestral lerTrimestralFundo(
+            byte[] zip, int ano, Instant coleta, String cnpjInformado, List<YearMonth> competencias)
+            throws IOException {
         String cnpj = validarClasse(cnpjInformado);
         var geralNome = "inf_trimestral_fii_geral_" + ano + ".csv";
         var ativoNome = "inf_trimestral_fii_ativo_" + ano + ".csv";
@@ -220,12 +244,16 @@ class InformeFiiCvm {
         var geral = Tabela.ler(
                 csv.get(geralNome),
                 geralNome,
+                ano,
                 cnpj,
+                competencias,
                 List.of("CNPJ_Fundo_Classe", "Data_Referencia", "Versao", "Data_Entrega", "Nome_Fundo_Classe"));
         var ativo = Tabela.ler(
                 csv.get(ativoNome),
                 ativoNome,
+                ano,
                 cnpj,
+                competencias,
                 List.of(
                         "CNPJ_Fundo_Classe",
                         "Data_Referencia",
@@ -292,7 +320,7 @@ class InformeFiiCvm {
             }
         }
         if (!ativos.isEmpty()) throw new IOException("Ativos sem informe geral correspondente: " + ativos.keySet());
-        if (trimestres.isEmpty()) throw new IOException(cnpj + " não consta no informe trimestral FII de " + ano);
+        if (trimestres.isEmpty()) throw new ClasseAusente(cnpj + " não consta no informe trimestral FII de " + ano);
         return new LoteTrimestral(
                 cnpj,
                 List.copyOf(trimestres.values()),
@@ -347,26 +375,47 @@ class InformeFiiCvm {
 
     /** CSV filtrado para uma única classe. O registro é a posição lógica no CSV completo (cabeçalho = 1). */
     private record Tabela(String nome, List<Map<String, String>> linhas) {
-        static Tabela ler(byte[] bytes, String nome, String cnpj, List<String> campos) throws IOException {
+        static Tabela ler(
+                byte[] bytes, String nome, int ano, String cnpj, List<YearMonth> competencias, List<String> campos)
+                throws IOException {
             var registros = CsvCvm.separar(CsvCvm.texto(bytes));
-            if (registros.isEmpty()) throw new IOException("CSV vazio: " + nome);
+            if (registros.isEmpty() || (registros.size() == 1 && nome.contains("_geral_")))
+                throw new IOException("CSV sem registros: " + nome);
+            var posicoesColunas = new HashMap<String, Integer>();
             var header = registros.getFirst();
-            if (!header.containsAll(campos) || new HashSet<>(header).size() != header.size())
-                throw new IOException("Cabeçalho incompatível: " + nome);
-            int iCnpj = header.indexOf("CNPJ_Fundo_Classe");
+            for (int i = 0; i < header.size(); i++) {
+                var coluna = normalizarColuna(header.get(i), ano);
+                if (posicoesColunas.putIfAbsent(coluna, i) != null)
+                    throw new IOException("Coluna repetida ou ambígua no cabeçalho: " + nome + " / " + coluna);
+            }
+            if (!posicoesColunas.keySet().containsAll(campos)) throw new IOException("Cabeçalho incompatível: " + nome);
+            int iCnpj = posicoesColunas.get("CNPJ_Fundo_Classe");
+            int iData = posicoesColunas.get("Data_Referencia");
+            var meses = competencias.stream().map(YearMonth::toString).collect(java.util.stream.Collectors.toSet());
             var linhas = new ArrayList<Map<String, String>>();
             for (int i = 1; i < registros.size(); i++) {
                 var registro = registros.get(i);
                 if (registro.size() != header.size())
                     throw new IOException("Linha com número inesperado de colunas em " + nome);
                 if (!cnpj.equals(CsvCvm.digitos(registro.get(iCnpj)))) continue;
+                String ref = registro.get(iData).strip();
+                if (!meses.isEmpty() && ref.length() >= 7 && !meses.contains(ref.substring(0, 7))) continue;
                 var m = new HashMap<String, String>();
                 for (var campo : campos)
-                    m.put(campo, registro.get(header.indexOf(campo)).strip());
+                    m.put(campo, registro.get(posicoesColunas.get(campo)).strip());
                 m.put("__registroCsv", Integer.toString(i + 1));
                 linhas.add(m);
             }
             return new Tabela(nome, linhas);
+        }
+
+        private static String normalizarColuna(String coluna, int ano) {
+            if (ano > ULTIMO_ANO_CABECALHO_LEGADO) return coluna;
+            return switch (coluna) {
+                case "CNPJ_Fundo" -> "CNPJ_Fundo_Classe";
+                case "Nome_Fundo" -> "Nome_Fundo_Classe";
+                default -> coluna;
+            };
         }
 
         /** Chave "data vN"; duas linhas com a mesma chave recusam o arquivo, mesmo que iguais. */

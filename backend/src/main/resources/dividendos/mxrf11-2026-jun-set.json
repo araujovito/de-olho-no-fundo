@@ -1,0 +1,102 @@
+[
+  {
+    "competencia": "2026-06",
+    "resultadoFinanceiroReais": "50484717",
+    "distribuicaoTabelaReais": "46026953",
+    "distribuicaoMediaTabelaPorCota": "0.1000",
+    "pagamentoReportadoPorCota": "0.100",
+    "dataBaseCotas": "2026-06-30",
+    "dataPagamentoReportado": "2026-07-14",
+    "cotasEncerramento": "460269531",
+    "fonteRelatorio": {
+      "documentoId": 1277999,
+      "versao": 1,
+      "dataEntrega": "2026-08-05",
+      "sha256": "29cd9dde08e25931bd8fcf64b2fb17e3538d8a505e71d475354073e31617f63f",
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1277999#page=4",
+      "paginaResultado": 4,
+      "paginaCotas": 2
+    },
+    "fonteCotasCvm": {
+      "versao": 2,
+      "sha256": "560adc15b4ac316057b70ec9200816fb4ffcc244004582e5ad9707fafd81c91d",
+      "url": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2026.zip",
+      "arquivo": "inf_mensal_fii_complemento_2026.csv"
+    }
+  },
+  {
+    "competencia": "2026-07",
+    "resultadoFinanceiroReais": "42295763",
+    "distribuicaoTabelaReais": "46478894",
+    "distribuicaoMediaTabelaPorCota": "0.1010",
+    "pagamentoReportadoPorCota": "0.100",
+    "dataBaseCotas": "2026-07-31",
+    "dataPagamentoReportado": "2026-08-14",
+    "cotasEncerramento": "567206273",
+    "fonteRelatorio": {
+      "documentoId": 1307338,
+      "versao": 2,
+      "dataEntrega": "2026-09-01",
+      "sha256": "0d46e5a680951e430f1747830a1be5aab1701d47dce8d76970d9a6c9402dd454",
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1307338#page=4",
+      "paginaResultado": 4,
+      "paginaCotas": 2
+    },
+    "fonteCotasCvm": {
+      "versao": 1,
+      "sha256": "560adc15b4ac316057b70ec9200816fb4ffcc244004582e5ad9707fafd81c91d",
+      "url": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2026.zip",
+      "arquivo": "inf_mensal_fii_complemento_2026.csv"
+    }
+  },
+  {
+    "competencia": "2026-08",
+    "resultadoFinanceiroReais": "53197849",
+    "distribuicaoTabelaReais": "56720627",
+    "distribuicaoMediaTabelaPorCota": "0.1000",
+    "pagamentoReportadoPorCota": "0.100",
+    "dataBaseCotas": "2026-08-31",
+    "dataPagamentoReportado": "2026-09-15",
+    "cotasEncerramento": "567206273",
+    "fonteRelatorio": {
+      "documentoId": 1339341,
+      "versao": 1,
+      "dataEntrega": "2026-10-02",
+      "sha256": "37ab36cdd0a8b990943299056bd4348f93232966db4ac2cf4172710c99704dcd",
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1339341#page=4",
+      "paginaResultado": 4,
+      "paginaCotas": 2
+    },
+    "fonteCotasCvm": {
+      "versao": 1,
+      "sha256": "560adc15b4ac316057b70ec9200816fb4ffcc244004582e5ad9707fafd81c91d",
+      "url": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2026.zip",
+      "arquivo": "inf_mensal_fii_complemento_2026.csv"
+    }
+  },
+  {
+    "competencia": "2026-09",
+    "resultadoFinanceiroReais": "56371759",
+    "distribuicaoTabelaReais": "56720627",
+    "distribuicaoMediaTabelaPorCota": "0.1000",
+    "pagamentoReportadoPorCota": "0.100",
+    "dataBaseCotas": "2026-09-30",
+    "dataPagamentoReportado": "2026-10-15",
+    "cotasEncerramento": "567206273",
+    "fonteRelatorio": {
+      "documentoId": 1367646,
+      "versao": 1,
+      "dataEntrega": "2026-11-03",
+      "sha256": "35da3201d08eca98cadca1c158af67d9aba8be2f7e868ee7f7db943f925ce3a4",
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1367646#page=4",
+      "paginaResultado": 4,
+      "paginaCotas": 2
+    },
+    "fonteCotasCvm": {
+      "versao": 1,
+      "sha256": "560adc15b4ac316057b70ec9200816fb4ffcc244004582e5ad9707fafd81c91d",
+      "url": "https://dados.cvm.gov.br/dados/FII/DOC/INF_MENSAL/DADOS/inf_mensal_fii_2026.zip",
+      "arquivo": "inf_mensal_fii_complemento_2026.csv"
+    }
+  }
+]

@@ -26,17 +26,21 @@ class ImportarRadarCri implements ApplicationRunner {
 
     record Pedido(LocalDate competencia, Path dir) {
         static Pedido ler(ApplicationArguments args, LocalDate hoje) {
+            return ler(args, hoje, InformeCriCvm.Tipo.CRI);
+        }
+
+        static Pedido ler(ApplicationArguments args, LocalDate hoje, InformeCriCvm.Tipo tipo) {
+            String prefixo = "radar-" + tipo.sigla + ".";
+            String opCompetencia = prefixo + "competencia";
+            String opDir = prefixo + "dir";
             for (String opt : args.getOptionNames())
-                if (opt.startsWith("radar-cri.")
-                        && !Set.of("radar-cri.competencia", "radar-cri.dir").contains(opt))
-                    throw new IllegalArgumentException("Opção CRI desconhecida: " + opt);
-            String mes = unico(args, "radar-cri.competencia");
-            var competencia = YearMonth.parse(mes).atDay(1);
-            // Formato conferido no período piloto; não assume compatibilidade histórica.
+                if (opt.startsWith(prefixo) && !Set.of(opCompetencia, opDir).contains(opt))
+                    throw new IllegalArgumentException("Opção " + tipo + " desconhecida: " + opt);
+            var competencia = YearMonth.parse(unico(args, opCompetencia)).atDay(1);
+            // Formato conferido no período piloto.
             if (competencia.getYear() < 2026 || competencia.isAfter(hoje))
-                throw new IllegalArgumentException("Competência CRI fora do período piloto");
-            return new Pedido(
-                    competencia, args.containsOption("radar-cri.dir") ? Path.of(unico(args, "radar-cri.dir")) : null);
+                throw new IllegalArgumentException("Competência " + tipo + " fora do período piloto");
+            return new Pedido(competencia, args.containsOption(opDir) ? Path.of(unico(args, opDir)) : null);
         }
 
         private static String unico(ApplicationArguments args, String nome) {
@@ -52,13 +56,19 @@ class ImportarRadarCri implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        var p = Pedido.ler(args, LocalDate.now(ZoneId.of("America/Sao_Paulo")));
-        var fonte = InformeCriCvm.fonte(p.competencia().getYear());
+        importar(args, InformeCriCvm.Tipo.CRI, banco);
+    }
+
+    static void importar(ApplicationArguments args, InformeCriCvm.Tipo tipo, InformesCriGuardados banco)
+            throws Exception {
+        var p = Pedido.ler(args, LocalDate.now(ZoneId.of("America/Sao_Paulo")), tipo);
+        var fonte = tipo.fonte(p.competencia().getYear());
         byte[] zip;
         Instant coleta;
         if (p.dir() != null) {
-            var arquivo = p.dir().resolve("inf_mensal_cri_" + p.competencia().getYear() + ".zip");
-            if (!Files.isRegularFile(arquivo)) throw new IllegalArgumentException("ZIP CRI local ausente");
+            var arquivo = p.dir()
+                    .resolve("inf_mensal_" + tipo.sigla + "_" + p.competencia().getYear() + ".zip");
+            if (!Files.isRegularFile(arquivo)) throw new IllegalArgumentException("ZIP " + tipo + " local ausente");
             coleta = Files.getLastModifiedTime(arquivo).toInstant();
             try (var in = Files.newInputStream(arquivo)) {
                 zip = ImportarFiisPapel.lerLimitado(in, InformeCriCvm.LIMITE_ZIP);
@@ -70,13 +80,15 @@ class ImportarRadarCri implements ApplicationRunner {
                     .connectTimeout(Duration.ofSeconds(12))
                     .followRedirects(HttpClient.Redirect.NEVER)
                     .build();
-            zip = ImportarFiisPapel.baixar(http, fonte, Duration.ofSeconds(90), InformeCriCvm.LIMITE_ZIP);
+            zip = ImportarFiisPapel.baixarComRetentativas(
+                    http, fonte, Duration.ofSeconds(90), InformeCriCvm.LIMITE_ZIP, Duration.ofSeconds(2));
             coleta = Instant.now();
         }
-        var lote = new InformeCriCvm().ler(zip, p.competencia(), coleta);
+        var lote = new InformeCriCvm().ler(tipo, zip, p.competencia(), coleta);
         boolean nova = banco.gravar(lote);
         log.info(
-                "Radar CRI {}: {} emissões, {} classes, lote {}",
+                "Radar {} {}: {} emissões, {} classes, lote {}",
+                tipo,
                 p.competencia(),
                 lote.emissoes().size(),
                 lote.classes().size(),

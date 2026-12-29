@@ -1,0 +1,497 @@
+openapi: 3.1.0
+info:
+  title: Carteira Aberta | Conciliação e comparação histórica do MXRF11
+  version: 1.0.0
+  description: >
+    Resumos revisados de conciliação e comparação de saldos CRI/CRA declarados
+    em junho e setembro de 2026. A comparação exige dois snapshots revisados
+    e fontes conferidas para as competências pedidas.
+paths:
+  /api/fundos/papel/{ticker}/conciliacao/{competencia}:
+    get:
+      operationId: consultarConciliacaoMxrf11
+      summary: Consultar situação e resumo da conciliação por competência
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+        - in: path
+          name: competencia
+          required: true
+          description: Competência no formato AAAA-MM. O recorte disponível cobre junho e setembro de 2026.
+          schema:
+            $ref: '#/components/schemas/MesCalendario'
+          example: '2026-06'
+      responses:
+        '200':
+          description: Situação de publicação e resumo quando revisado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Consulta'
+              examples:
+                pendenteSintetico:
+                  summary: Exemplo sintético de competência pendente
+                  value: &consultaPendente
+                    ticker: MXRF11
+                    dataReferencia: '2026-09-30'
+                    situacao: PENDENTE_REVISAO
+                    resumo: null
+                revisadoSintetico:
+                  summary: Exemplo sintético de resumo revisado
+                  value: &consultaJunho
+                    ticker: MXRF11
+                    dataReferencia: '2026-06-30'
+                    situacao: REVISADO
+                    resumo:
+                      conteudoSha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+                      revisadoEm: '2026-12-01T00:00:00Z'
+                      informe:
+                        url: https://example.invalid/junho-informe.zip
+                        sha256: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+                        documentoId: null
+                        versao: 1
+                        competencia: '2026-06-30'
+                      relatorio:
+                        url: https://example.invalid/junho-relatorio.pdf
+                        sha256: 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'
+                        documentoId: 1
+                        versao: 1
+                        competencia: '2026-06-30'
+                      cadastroCri:
+                        url: https://example.invalid/junho-cadastro-cri.zip
+                        sha256: 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'
+                        documentoId: null
+                        versao: null
+                        competencia: '2026-06-01'
+                      lotesInforme: 2
+                      lotesLigados: 2
+                      lotesSemVinculo: 0
+                      linhasRelatorio: 2
+                      linhasRelatorioSemVinculo: 0
+                      totalInformeReais: 140
+                      valorInformeLigadoReais: 140
+                      valorInformeSemVinculoReais: 0
+                      fracaoInformeLigada: 1
+                      totalRelatorioMilhoes: 0.00014
+                      lotesPorEstado: {associacao_inequivoca: 2}
+                      valorInformePorEstadoReais: {associacao_inequivoca: 140}
+        '400':
+          description: Competência malformada
+        '404':
+          description: Ticker ou competência fora do recorte do MXRF11
+  /api/fundos/papel/{ticker}/carteira/comparacao:
+    get:
+      operationId: compararSaldosHistoricosMxrf11
+      summary: Comparar saldos CRI e CRA declarados em duas competências revisadas
+      description: >
+        Compara saldos de fechamento para códigos com a mesma chave documental
+        em ambas as competências. As variações representam diferenças de saldo.
+      parameters:
+        - $ref: '#/components/parameters/Ticker'
+        - in: query
+          name: de
+          required: true
+          schema:
+            $ref: '#/components/schemas/MesCalendario'
+          example: '2026-06'
+        - in: query
+          name: ate
+          required: true
+          schema:
+            $ref: '#/components/schemas/MesCalendario'
+          example: '2026-09'
+      responses:
+        '200':
+          description: Situação dos dois snapshots e comparação quando ambos estão revisados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Historico'
+              examples:
+                aguardandoRevisaoSintetico:
+                  summary: Exemplo sintético de comparação indisponível
+                  value:
+                    ticker: MXRF11
+                    de: *consultaJunho
+                    ate: *consultaPendente
+                    comparacao: null
+                comparacaoSintetica:
+                  summary: Saldos ilustrativos com redução verificada e lacuna de identificação
+                  value:
+                    ticker: MXRF11
+                    de: *consultaJunho
+                    ate:
+                      ticker: MXRF11
+                      dataReferencia: '2026-09-30'
+                      situacao: REVISADO
+                      resumo:
+                        conteudoSha256: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'
+                        revisadoEm: '2026-12-01T00:00:00Z'
+                        informe:
+                          url: https://example.invalid/setembro-informe.zip
+                          sha256: 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'
+                          documentoId: null
+                          versao: 1
+                          competencia: '2026-09-30'
+                        relatorio:
+                          url: https://example.invalid/setembro-relatorio.pdf
+                          sha256: '1111111111111111111111111111111111111111111111111111111111111111'
+                          documentoId: 2
+                          versao: 1
+                          competencia: '2026-09-30'
+                        cadastroCri:
+                          url: https://example.invalid/setembro-cadastro-cri.zip
+                          sha256: '2222222222222222222222222222222222222222222222222222222222222222'
+                          documentoId: null
+                          versao: null
+                          competencia: '2026-09-01'
+                        lotesInforme: 2
+                        lotesLigados: 1
+                        lotesSemVinculo: 1
+                        linhasRelatorio: 2
+                        linhasRelatorioSemVinculo: 1
+                        totalInformeReais: 110
+                        valorInformeLigadoReais: 80
+                        valorInformeSemVinculoReais: 30
+                        fracaoInformeLigada: 0.72727273
+                        totalRelatorioMilhoes: 0.00011
+                        lotesPorEstado: {associacao_inequivoca: 1, sem_chave_registro: 1}
+                        valorInformePorEstadoReais: {associacao_inequivoca: 80, sem_chave_registro: 30}
+                    comparacao:
+                      unidadeSaldo: BRL
+                      variacaoTotalCriCraReais: -30
+                      variacaoComparavelReais: -20
+                      saldoComparavelDeReais: 100
+                      saldoComparavelAteReais: 80
+                      codigosComparaveis: 1
+                      contagem:
+                        ENTRADA_DE_SALDO: 0
+                        SAIDA_DE_SALDO: 0
+                        AUMENTO: 0
+                        REDUCAO: 1
+                        SEM_VARIACAO: 0
+                        ENTRADA_NO_CONJUNTO_IDENTIFICADO: 0
+                        SAIDA_NO_CONJUNTO_IDENTIFICADO: 0
+                        LACUNA_DE_IDENTIFICACAO: 1
+                        CHAVE_DIVERGENTE: 0
+                      linhas:
+                        - codigo: 26A1111111
+                          estado: REDUCAO
+                          de:
+                            saldoReais: 100
+                            chave: &chaveA {cnpjEmissora: '00000000000000', emissao: 1, serie: 1}
+                            registroInforme: 10
+                            relatorio: {pagina: 10, linha: 1}
+                            registrosCri:
+                              - {registroGeral: 3, registroClasse: 4, versao: 1, certificado: FICTICIO-A}
+                          ate:
+                            saldoReais: 80
+                            chave: *chaveA
+                            registroInforme: 15
+                            relatorio: {pagina: 11, linha: 1}
+                            registrosCri:
+                              - {registroGeral: 5, registroClasse: 6, versao: 1, certificado: FICTICIO-A}
+                          variacaoSaldoReais: -20
+                          indiciosDe: null
+                          indiciosAte: null
+                        - codigo: 26B2222222
+                          estado: LACUNA_DE_IDENTIFICACAO
+                          de:
+                            saldoReais: 40
+                            chave: &chaveB {cnpjEmissora: '00000000000000', emissao: 2, serie: 1}
+                            registroInforme: 11
+                            relatorio: {pagina: 10, linha: 2}
+                            registrosCri:
+                              - {registroGeral: 7, registroClasse: 8, versao: 1, certificado: FICTICIO-B}
+                          ate: null
+                          variacaoSaldoReais: null
+                          indiciosDe: null
+                          indiciosAte:
+                            registrosInforme:
+                              - chave: *chaveB
+                                registroInforme: 16
+                                saldoReais: 30
+                                estadoConciliacao: sem_chave_registro
+                            mencoesRelatorio:
+                              - {pagina: 11, linha: 2}
+        '400':
+          description: Competência malformada ou intervalo sem ordem cronológica estrita
+        '404':
+          description: Ticker ou uma das competências fora do recorte do MXRF11
+components:
+  parameters:
+    Ticker:
+      name: ticker
+      in: path
+      required: true
+      description: MXRF11, em maiúsculas ou minúsculas.
+      schema: {type: string, pattern: '^[Mm][Xx][Rr][Ff]11$'}
+  schemas:
+    MesCalendario:
+      type: string
+      pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'
+    Sha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    EstadoConciliacao:
+      type: string
+      enum:
+        - chave_fii_incompleta
+        - colisao_fii
+        - colisao_relatorio
+        - sem_linha_relatorio
+        - sem_chave_registro
+        - colisao_registro
+        - divergencia_registro
+        - associacao_inequivoca
+    Fonte:
+      type: object
+      required: [url, sha256, documentoId, versao, competencia]
+      properties:
+        url: {type: string, format: uri}
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        documentoId: {type: [integer, 'null'], format: int64, minimum: 1}
+        versao: {type: [integer, 'null'], minimum: 1}
+        competencia:
+          type: string
+          format: date
+          description: Data de referência trimestral no informe e no relatório, ou primeiro dia do mês no cadastro CRI.
+    Resumo:
+      type: object
+      required:
+        - conteudoSha256
+        - revisadoEm
+        - informe
+        - relatorio
+        - cadastroCri
+        - lotesInforme
+        - lotesLigados
+        - lotesSemVinculo
+        - linhasRelatorio
+        - linhasRelatorioSemVinculo
+        - totalInformeReais
+        - valorInformeLigadoReais
+        - valorInformeSemVinculoReais
+        - fracaoInformeLigada
+        - totalRelatorioMilhoes
+        - lotesPorEstado
+        - valorInformePorEstadoReais
+      properties:
+        conteudoSha256:
+          $ref: '#/components/schemas/Sha256'
+        revisadoEm: {type: string, format: date-time}
+        informe:
+          $ref: '#/components/schemas/Fonte'
+        relatorio:
+          $ref: '#/components/schemas/Fonte'
+        cadastroCri:
+          $ref: '#/components/schemas/Fonte'
+        lotesInforme: {type: integer, minimum: 0}
+        lotesLigados: {type: integer, minimum: 0}
+        lotesSemVinculo: {type: integer, minimum: 0}
+        linhasRelatorio: {type: integer, minimum: 0}
+        linhasRelatorioSemVinculo: {type: integer, minimum: 0}
+        totalInformeReais: {type: number}
+        valorInformeLigadoReais: {type: number}
+        valorInformeSemVinculoReais: {type: number}
+        fracaoInformeLigada: {type: number, minimum: 0, maximum: 1}
+        totalRelatorioMilhoes: {type: number, description: Total impresso no PDF em milhões de reais.}
+        lotesPorEstado:
+          type: object
+          propertyNames:
+            $ref: '#/components/schemas/EstadoConciliacao'
+          additionalProperties: {type: integer, minimum: 0}
+        valorInformePorEstadoReais:
+          type: object
+          propertyNames:
+            $ref: '#/components/schemas/EstadoConciliacao'
+          additionalProperties: {type: number}
+    Consulta:
+      type: object
+      required: [ticker, dataReferencia, situacao, resumo]
+      properties:
+        ticker: {const: MXRF11}
+        dataReferencia: {type: string, format: date}
+        situacao:
+          type: string
+          enum: [SEM_CONCILIACAO, PENDENTE_REVISAO, REVOGADO, FONTES_DIVERGENTES_OU_DESATUALIZADAS, REVISADO]
+        resumo:
+          anyOf:
+            - $ref: '#/components/schemas/Resumo'
+            - type: 'null'
+      if:
+        properties:
+          situacao: {const: REVISADO}
+      then:
+        properties:
+          resumo:
+            $ref: '#/components/schemas/Resumo'
+      else:
+        properties:
+          resumo: {type: 'null'}
+    Chave:
+      type: object
+      required: [cnpjEmissora, emissao, serie]
+      properties:
+        cnpjEmissora: {type: string, pattern: '^[0-9]{14}$'}
+        emissao: {type: integer, minimum: 0}
+        serie: {type: integer, minimum: 0}
+    LocalRelatorio:
+      type: object
+      required: [pagina, linha]
+      properties:
+        pagina: {type: integer, minimum: 1}
+        linha: {type: integer, minimum: 1}
+    RegistroCri:
+      type: object
+      required: [registroGeral, registroClasse, versao, certificado]
+      properties:
+        registroGeral: {type: integer, minimum: 2}
+        registroClasse: {type: integer, minimum: 2}
+        versao: {type: integer, minimum: 1}
+        certificado: {type: string}
+    Observacao:
+      type: object
+      required: [saldoReais, chave, registroInforme, relatorio, registrosCri]
+      properties:
+        saldoReais: {type: number}
+        chave:
+          $ref: '#/components/schemas/Chave'
+        registroInforme: {type: integer, minimum: 2}
+        relatorio:
+          $ref: '#/components/schemas/LocalRelatorio'
+        registrosCri:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/RegistroCri'
+    Candidato:
+      type: object
+      required: [chave, registroInforme, saldoReais, estadoConciliacao]
+      properties:
+        chave:
+          $ref: '#/components/schemas/Chave'
+        registroInforme: {type: integer, minimum: 2}
+        saldoReais: {type: number, description: Saldo daquele registro candidato no informe.}
+        estadoConciliacao:
+          $ref: '#/components/schemas/EstadoConciliacao'
+    Indicios:
+      type: object
+      required: [registrosInforme, mencoesRelatorio]
+      properties:
+        registrosInforme:
+          type: array
+          items:
+            $ref: '#/components/schemas/Candidato'
+        mencoesRelatorio:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalRelatorio'
+    EstadoSaldo:
+      type: string
+      enum:
+        - ENTRADA_DE_SALDO
+        - SAIDA_DE_SALDO
+        - AUMENTO
+        - REDUCAO
+        - SEM_VARIACAO
+        - ENTRADA_NO_CONJUNTO_IDENTIFICADO
+        - SAIDA_NO_CONJUNTO_IDENTIFICADO
+        - LACUNA_DE_IDENTIFICACAO
+        - CHAVE_DIVERGENTE
+    Linha:
+      type: object
+      required: [codigo, estado, de, ate, variacaoSaldoReais, indiciosDe, indiciosAte]
+      properties:
+        codigo: {type: string}
+        estado:
+          $ref: '#/components/schemas/EstadoSaldo'
+        de:
+          anyOf:
+            - $ref: '#/components/schemas/Observacao'
+            - type: 'null'
+        ate:
+          anyOf:
+            - $ref: '#/components/schemas/Observacao'
+            - type: 'null'
+        variacaoSaldoReais:
+          type: [number, 'null']
+          description: Diferença de saldo quando há identificação com a mesma chave nas duas competências.
+        indiciosDe:
+          anyOf:
+            - $ref: '#/components/schemas/Indicios'
+            - type: 'null'
+        indiciosAte:
+          anyOf:
+            - $ref: '#/components/schemas/Indicios'
+            - type: 'null'
+    Comparacao:
+      type: object
+      required:
+        - unidadeSaldo
+        - variacaoTotalCriCraReais
+        - variacaoComparavelReais
+        - saldoComparavelDeReais
+        - saldoComparavelAteReais
+        - codigosComparaveis
+        - contagem
+        - linhas
+      properties:
+        unidadeSaldo: {const: BRL}
+        variacaoTotalCriCraReais: {type: number}
+        variacaoComparavelReais: {type: [number, 'null']}
+        saldoComparavelDeReais: {type: [number, 'null']}
+        saldoComparavelAteReais: {type: [number, 'null']}
+        codigosComparaveis: {type: integer, minimum: 0}
+        contagem:
+          type: object
+          minProperties: 9
+          propertyNames:
+            $ref: '#/components/schemas/EstadoSaldo'
+          additionalProperties: {type: integer, minimum: 0}
+        linhas:
+          type: array
+          description: Linhas ordenadas por código.
+          items:
+            $ref: '#/components/schemas/Linha'
+      if:
+        properties:
+          codigosComparaveis: {const: 0}
+      then:
+        properties:
+          variacaoComparavelReais: {type: 'null'}
+          saldoComparavelDeReais: {type: 'null'}
+          saldoComparavelAteReais: {type: 'null'}
+      else:
+        properties:
+          variacaoComparavelReais: {type: number}
+          saldoComparavelDeReais: {type: number}
+          saldoComparavelAteReais: {type: number}
+    Historico:
+      type: object
+      required: [ticker, de, ate, comparacao]
+      properties:
+        ticker: {const: MXRF11}
+        de:
+          $ref: '#/components/schemas/Consulta'
+        ate:
+          $ref: '#/components/schemas/Consulta'
+        comparacao:
+          anyOf:
+            - $ref: '#/components/schemas/Comparacao'
+            - type: 'null'
+      if:
+        properties:
+          de:
+            properties:
+              situacao: {const: REVISADO}
+          ate:
+            properties:
+              situacao: {const: REVISADO}
+      then:
+        properties:
+          comparacao:
+            $ref: '#/components/schemas/Comparacao'
+      else:
+        properties:
+          comparacao: {type: 'null'}

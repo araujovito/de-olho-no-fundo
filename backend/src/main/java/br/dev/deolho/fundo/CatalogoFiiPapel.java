@@ -1,6 +1,8 @@
 package br.dev.deolho.fundo;
 
 import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -135,21 +137,7 @@ class CatalogoFiiPapel {
                 from ativo_trimestral_fii
                 where cnpj_classe=? and data_referencia=? and versao=? order by ordem
                 """,
-                        (rs, i) -> new Ativo(
-                                rs.getInt("ordem"),
-                                rs.getString("tipo"),
-                                rs.getString("emissor"),
-                                rs.getString("cnpj_emissor_informado"),
-                                rs.getString("cnpj_emissor"),
-                                rs.getString("emissao"),
-                                rs.getString("serie"),
-                                rs.getString("codigo_acao"),
-                                rs.getString("nome_ativo"),
-                                rs.getObject("data_vencimento", LocalDate.class),
-                                rs.getBigDecimal("quantidade"),
-                                rs.getBigDecimal("valor"),
-                                rs.getString("codigo_titulo"),
-                                rs.getObject("registro_csv", Integer.class)),
+                        (rs, i) -> lerAtivo(rs),
                         resumo.cnpjClasse(),
                         trimestre.dataReferencia(),
                         trimestre.versao());
@@ -220,21 +208,43 @@ class CatalogoFiiPapel {
                 from informe_trimestral_fii where cnpj_classe=?
                 order by data_referencia desc, versao desc limit 1
                 """,
-                        (rs, i) -> new Trimestral(
-                                rs.getObject("data_referencia", LocalDate.class),
-                                rs.getInt("versao"),
-                                rs.getObject("data_entrega", LocalDate.class),
-                                rs.getString("nome_informado"),
-                                rs.getInt("posicoes"),
-                                rs.getBigDecimal("valor_total"),
-                                rs.getString("fonte_url"),
-                                rs.getString("arquivos_csv"),
-                                rs.getString("arquivo_sha256"),
-                                rs.getObject("coletado_em", OffsetDateTime.class),
-                                rs.getString("conteudo_sha256")),
+                        (rs, i) -> lerTrimestral(rs),
                         cnpj)
                 .stream()
                 .findFirst()
                 .orElse(null);
+    }
+
+    static Trimestral lerTrimestral(ResultSet rs) throws SQLException {
+        return new Trimestral(
+                rs.getObject("data_referencia", LocalDate.class),
+                rs.getInt("versao"),
+                rs.getObject("data_entrega", LocalDate.class),
+                rs.getString("nome_informado"),
+                rs.getInt("posicoes"),
+                rs.getBigDecimal("valor_total"),
+                rs.getString("fonte_url"),
+                rs.getString("arquivos_csv"),
+                rs.getString("arquivo_sha256"),
+                rs.getObject("coletado_em", OffsetDateTime.class),
+                rs.getString("conteudo_sha256"));
+    }
+
+    static Ativo lerAtivo(ResultSet rs) throws SQLException {
+        return new Ativo(
+                rs.getInt("ordem"),
+                rs.getString("tipo"),
+                rs.getString("emissor"),
+                rs.getString("cnpj_emissor_informado"),
+                rs.getString("cnpj_emissor"),
+                rs.getString("emissao"),
+                rs.getString("serie"),
+                rs.getString("codigo_acao"),
+                rs.getString("nome_ativo"),
+                rs.getObject("data_vencimento", LocalDate.class),
+                rs.getBigDecimal("quantidade"),
+                rs.getBigDecimal("valor"),
+                rs.getString("codigo_titulo"),
+                rs.getObject("registro_csv", Integer.class));
     }
 }

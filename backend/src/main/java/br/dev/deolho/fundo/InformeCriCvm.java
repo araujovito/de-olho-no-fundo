@@ -8,10 +8,47 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
 
-/** Leitor do informe mensal aberto CRI. Não atribui devedores, pagamentos ou riscos aos FIIs. */
+/** Leitor dos informes mensais abertos CRI e CRA. Não atribui devedores, pagamentos ou riscos aos FIIs. */
 final class InformeCriCvm {
     static final int LIMITE_ZIP = 50_000_000;
     private static final int LIMITE_EXPANDIDO = 180_000_000;
+
+    enum Tipo {
+        CRI("cri", "creditos", "Creditos"),
+        CRA("cra", "direitos_creditorios", "Direitos_Creditorios");
+
+        final String sigla;
+        final String abaCreditos;
+        final String campoTotalCreditos;
+
+        Tipo(String sigla, String abaCreditos, String campoTotalCreditos) {
+            this.sigla = sigla;
+            this.abaCreditos = abaCreditos;
+            this.campoTotalCreditos = campoTotalCreditos;
+        }
+
+        URI fonte(int ano) {
+            String pasta = name();
+            return URI.create("https://dados.cvm.gov.br/dados/SECURIT/DOC/INF_MENSAL_" + pasta + "/DADOS/inf_mensal_"
+                    + sigla + "_" + ano + ".zip");
+        }
+
+        String arquivo(String aba, int ano) {
+            return "inf_mensal_" + sigla + "_" + aba + "_" + ano + ".csv";
+        }
+
+        List<String> arquivosCsv(int ano) {
+            return List.of(
+                    arquivo("geral", ano),
+                    arquivo("classe", ano),
+                    arquivo("ativo_passivo", ano),
+                    arquivo(abaCreditos, ano));
+        }
+
+        String tabela(String parte) {
+            return "radar_" + sigla + "_" + parte;
+        }
+    }
 
     record Chave(String cnpj, String certificado) {}
 
@@ -33,6 +70,7 @@ final class InformeCriCvm {
     record Emissao(Geral geral, AtivoPassivo ativoPassivo, Creditos creditos) {}
 
     record Lote(
+            Tipo tipo,
             LocalDate competencia,
             URI fonte,
             String sha256,
@@ -46,25 +84,28 @@ final class InformeCriCvm {
     }
 
     static URI fonte(int ano) {
-        return URI.create(
-                "https://dados.cvm.gov.br/dados/SECURIT/DOC/INF_MENSAL_CRI/DADOS/inf_mensal_cri_" + ano + ".zip");
+        return Tipo.CRI.fonte(ano);
     }
 
     static String arquivo(String tipo, int ano) {
-        return "inf_mensal_cri_" + tipo + "_" + ano + ".csv";
+        return Tipo.CRI.arquivo(tipo, ano);
     }
 
     Lote ler(byte[] zip, LocalDate competencia, Instant coleta) throws IOException {
+        return ler(Tipo.CRI, zip, competencia, coleta);
+    }
+
+    Lote ler(Tipo tipo, byte[] zip, LocalDate competencia, Instant coleta) throws IOException {
         if (competencia == null || competencia.getDayOfMonth() != 1 || coleta == null || zip.length > LIMITE_ZIP)
             throw new IllegalArgumentException("Competência mensal, coleta e ZIP limitado são obrigatórios");
         var ano = competencia.getYear();
-        String geral = arquivo("geral", ano),
-                classe = arquivo("classe", ano),
-                ap = arquivo("ativo_passivo", ano),
-                cr = arquivo("creditos", ano);
+        String geral = tipo.arquivo("geral", ano),
+                classe = tipo.arquivo("classe", ano),
+                ap = tipo.arquivo("ativo_passivo", ano),
+                cr = tipo.arquivo(tipo.abaCreditos, ano);
         var nomes = Set.of(geral, classe, ap, cr);
         var csvs = CsvCvm.entradas(zip, nomes, LIMITE_EXPANDIDO);
-        if (!csvs.keySet().equals(nomes)) throw new IOException("Faltam CSVs obrigatórios do informe de CRI");
+        if (!csvs.keySet().equals(nomes)) throw new IOException("Faltam CSVs obrigatórios do informe de " + tipo);
         var gs = new LinkedHashMap<Chave, Geral>();
         var versoes = new HashSet<List<Object>>();
         for (var r : linhas(csvs.get(geral), competencia, "Data_Entrega", "Numero_Emissao")) {
@@ -77,7 +118,7 @@ final class InformeCriCvm {
         for (var r : linhas(
                 csvs.get(ap),
                 competencia,
-                "Creditos",
+                tipo.campoTotalCreditos,
                 "Creditos_A_Vencer_Sem_Parcelas_Atraso",
                 "Creditos_A_Vencer_Com_Parcelas_Atraso",
                 "Creditos_Vencidos",
@@ -87,7 +128,7 @@ final class InformeCriCvm {
                             r.chave(),
                             new AtivoPassivo(
                                     r.registro(),
-                                    r.numero("Creditos"),
+                                    r.numero(tipo.campoTotalCreditos),
                                     r.numero("Creditos_A_Vencer_Sem_Parcelas_Atraso"),
                                     r.numero("Creditos_A_Vencer_Com_Parcelas_Atraso"),
                                     r.numero("Creditos_Vencidos"),
@@ -119,7 +160,7 @@ final class InformeCriCvm {
         var emissoes = gs.values().stream()
                 .map(g -> new Emissao(g, aps.get(g.chave()), cs.get(g.chave())))
                 .toList();
-        return new Lote(competencia, fonte(ano), CsvCvm.sha256(zip), coleta, emissoes, classes);
+        return new Lote(tipo, competencia, tipo.fonte(ano), CsvCvm.sha256(zip), coleta, emissoes, classes);
     }
 
     private static boolean vigente(Linha r, Map<Chave, Geral> gs, Set<List<Object>> versoes) throws IOException {
@@ -153,7 +194,7 @@ final class InformeCriCvm {
         }
     }
 
-    // Os CSVs mensais CRI conferidos contêm aspas literais. Não use interpretação de aspas que engole linhas.
+    // Os CSVs mensais CRI e CRA conferidos contêm aspas literais. Não use interpretação de aspas que engole linhas.
     // Falha se qualquer linha mudar de largura, inclusive fora da competência escolhida.
     private static List<Linha> linhas(byte[] bytes, LocalDate competencia, String... campos) throws IOException {
         var linhas = CsvCvm.texto(bytes).lines().iterator();
@@ -162,7 +203,7 @@ final class InformeCriCvm {
         var requeridos = new HashSet<>(List.of(campos));
         requeridos.addAll(List.of("CNPJ_Emissora", "Codigo_Identificacao_Certificado", "Data_Referencia", "Versao"));
         if (new HashSet<>(header).size() != header.size() || !header.containsAll(requeridos))
-            throw new IOException("Cabeçalho do CSV CRI não reconhecido");
+            throw new IOException("Cabeçalho do CSV de securitização não reconhecido");
         var resultado = new ArrayList<Linha>();
         int registro = 1;
         while (linhas.hasNext()) {
