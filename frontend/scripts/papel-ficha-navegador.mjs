@@ -47,8 +47,10 @@ try {
     assert.match(await texto('#credito'), /Não verificado/i);
     assert.match(await texto('#credito'), /não conclui nada sobre o fundo/);
     assert.match(await texto('#conciliacao'), /Resumo revisado das fontes coletadas/);
-    assert.match(await texto('#dividendos'), /Sem acompanhamento.*nada foi estimado/s);
-    assert.equal(await existe('#dividendos svg'), false, 'sem dado, a peça de dividendo não desenha gráfico');
+    // resultado e distribuição: este fundo tem série por cota na amostra; a base e os meses sem fonte ficam escritos
+    assert.match(await texto('#dividendos'), /resultado por cota publicado na tabela da gestora/);
+    assert.match(await texto('#dividendos'), /Meses do intervalo sem fonte validada: 06\/2026/);
+    assert.equal(await p.$$eval('#dividendos table tbody tr', l => l.length), 3);
     assert.match(await texto('.boletim-cab'), /16\.706\.958\/0001-32/);
     assert.match(await texto('.boletim-cab'), /não demonstram pagamento nem risco de calote/);
     assert.match(await texto('.boletim-cab'), /Emissor não é necessariamente o devedor/);
@@ -124,6 +126,8 @@ try {
     assert.deepEqual(await cadernos(), ['patrimonio', 'credito', 'conciliacao', 'dividendos', 'historico', 'carteira', 'identidade']);
     assert.match(await texto('#credito'), /Sem informe trimestral importado.*nada foi estimado/s);
     assert.match(await texto('#conciliacao'), /Sem informe trimestral importado/);
+    assert.match(await texto('#dividendos'), /Sem série validada.*nada foi estimado/s);
+    assert.equal(await existe('#dividendos table'), false, 'sem série, nenhuma tabela');
     assert.equal(await existe('#credito svg, #conciliacao svg'), false, 'estado sem dado não desenha barra');
     assert.match(await texto('#carteira'), /Sem informe trimestral importado.*Não é possível afirmar que a carteira esteja vazia/s);
     assert.equal(await p.$$eval('.papel .aviso', l => l.length), 1, 'um aviso, não cinco');

@@ -107,3 +107,41 @@ test('radar: vínculos e lacuna de CRA do contrato têm texto próprio', async (
   assert.equal(VINCULOS.FORA_ESCOPO_CRA, undefined, 'o backend não manda mais este vínculo');
   assert.ok(LACUNAS.SEM_LOTE_CRA_MES_CORRESPONDENTE);
 });
+
+// Série mensal de resultado e distribuição, no contrato de /api/v1/fundos/papel/{ticker}/dividendos.
+test('distribuição: duas bases que não se misturam; cobertura só a que a fonte calculou', async () => {
+  const { validarDistribuicao } = await import('./app/componentes/papel/distribuicao.mjs');
+  const { default: DistribuicaoMensal } = await import('./app/componentes/papel/DistribuicaoMensal.mjs');
+  const api = t => structuredClone(amostraPecasPapel('/api/v1/fundos/papel/' + t + '/dividendos'));
+  const reais = validarDistribuicao(api('MXRF11'), 'MXRF11', 'api');
+  assert.deepEqual([reais.estado, reais.base, reais.meses.length], ['com-dados', 'reais', 4]);
+  assert.equal(reais.meses[1].cobertura, null, 'mês em que a fonte não sustenta a cobertura continua sem cobertura');
+  const html = texto(renderToStaticMarkup(h(DistribuicaoMensal, { ticker: 'MXRF11', dados: api('MXRF11'), modo: 'api' })));
+  assert.match(html, /07\/2026 R\$ 42\.000\.000,00 R\$ 46\.500\.000,00 não calculada pela fonte/);
+  assert.match(html, /o total distribuído da tabela não bate com o pagamento descrito/);
+  assert.doesNotMatch(html, /por cota/);
+  const cota = validarDistribuicao(api('KNCR11'), 'KNCR11', 'api');
+  assert.deepEqual([cota.base, cota.meses.length, cota.semDados], ['cota', 3, ['2026-06']]);
+  const htmlCota = texto(renderToStaticMarkup(h(DistribuicaoMensal, { ticker: 'KNCR11', dados: api('KNCR11'), modo: 'api' })));
+  assert.match(htmlCota, /Meses do intervalo sem fonte validada: 06\/2026\. Eles não aparecem como zero/);
+  assert.match(htmlCota, /Reserva publicada/);
+});
+
+test('distribuição: sem série, sem fonte ou com base desconhecida, nenhum número aparece', async () => {
+  const { validarDistribuicao } = await import('./app/componentes/papel/distribuicao.mjs');
+  const { default: DistribuicaoMensal } = await import('./app/componentes/papel/DistribuicaoMensal.mjs');
+  const api = t => structuredClone(amostraPecasPapel('/api/v1/fundos/papel/' + t + '/dividendos'));
+  assert.equal(validarDistribuicao(api('HCTR11'), 'HCTR11', 'api').estado, 'sem-serie');
+  assert.equal(amostraPecasPapel('/api/v1/fundos/papel/FICT11/dividendos'), null);
+  for (const [dados, modo] of [[api('HCTR11'), 'api'], [null, 'ausente'], [null, 'erro']]) {
+    const html = texto(renderToStaticMarkup(h(DistribuicaoMensal, { ticker: 'HCTR11', dados, modo })));
+    assert.doesNotMatch(html.replace(/\d{2}\/\d{4}/g, ''), /\d|R\$|%/, html);
+    assert.match(html, /estimado/);
+  }
+  const semFonte = api('MXRF11');
+  for (const m of semFonte.meses) m.declaradoNoRelatorio.fonteRelatorio.url = 'https://exemplo.invalid/x';
+  assert.equal(validarDistribuicao(semFonte, 'MXRF11', 'api').estado, 'sem-serie', 'número sem documento oficial não entra');
+  const outraBase = api('MXRF11'); outraBase.baseResultado = 'BASE_NOVA';
+  assert.deepEqual(validarDistribuicao(outraBase, 'MXRF11', 'api'), { estado: 'invalido', motivo: 'base' });
+  assert.equal(validarDistribuicao(api('KNCR11'), 'MXRF11', 'api').estado, 'invalido', 'resposta de outro fundo');
+});

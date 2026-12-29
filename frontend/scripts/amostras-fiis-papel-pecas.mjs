@@ -122,6 +122,8 @@ function amostraRadar(fundo) {
  * confira `!== undefined`).
  */
 export function amostraPecasPapel(caminho) {
+  const d = /^\/api\/v1\/fundos\/papel\/([A-Za-z0-9]{6})\/dividendos(?:\?.*)?$/.exec(caminho ?? '');
+  if (d) return amostraDistribuicao(d[1].toUpperCase());
   const m = /^\/api\/fundos\/papel\/([A-Za-z0-9]{6})\/(conciliacao|radar-credito)(?:\?.*)?$/.exec(caminho ?? '');
   if (!m) return undefined;
   const ticker = m[1].toUpperCase(), fundo = FUNDOS_PAPEL.find(f => f.ticker === ticker);
@@ -151,3 +153,40 @@ export const DIVIDENDO_FICTICIO = { ...ENVELOPE_FICTICIO, competencias: [
   { competencia: '2026-08', proventoDeclarado: { valor: 0.98, fonte: { titulo: 'Site fictício', url: 'https://exemplo.invalid/aviso' } } },
 ] };
 
+
+/* ------------------------------------------------------------------ distribuição mensal: contrato real */
+// Formato de GET /api/v1/fundos/papel/{ticker}/dividendos (docs/api-dividendos-fiis-papel.md). Números inventados.
+// MXRF11: base em reais, com um mês em que a fonte não sustenta a cobertura. KNCR11: base por cota, com reserva.
+// Os demais fundos do cadastro respondem sem meses (todos em competenciasSemDados); fora do cadastro, 404.
+const MESES_DA_SERIE = ['2026-06', '2026-07', '2026-08', '2026-09'];
+const LACUNAS_FIXAS = ['SEM_RESULTADO_CONTABIL_MENSAL', 'SEM_DECLARACAO_SEPARADA_VERIFICADA', 'SEM_CAIXA_OPERACIONAL_DFC', 'SEM_RESERVAS_VERIFICADAS',
+  'SEM_ITENS_NAO_RECORRENTES_ISOLADOS'];
+function mesEmReais(competencia, i) {
+  const resultado = [50e6, 42e6, 53e6, 56e6][i], distribuicao = [46e6, 46.5e6, 56.5e6, 56.7e6][i], divergente = i === 1;
+  const declaradoNoRelatorio = { competencia, resultadoFinanceiroReais: resultado, distribuicaoTabelaReais: distribuicao,
+    distribuicaoMediaTabelaPorCota: 0.1, pagamentoReportadoPorCota: 0.1, dataBaseCotas: competencia + '-28', dataPagamentoReportado: null,
+    cotasEncerramento: 460e6, fonteRelatorio: { documentoId: 900 + i, versao: 1, dataEntrega: '2026-10-1' + i, sha256: sha('b'),
+      url: fnet(900 + i), paginaResultado: 4, paginaCotas: 2 },
+    fonteCotasCvm: { versao: 1, sha256: sha('c'), url: URL_FII, arquivo: 'inf_mensal_fii_geral_2026.csv' } };
+  return { competencia, declaradoNoRelatorio, resultadoFinanceiroPorCotaEncerramento: Math.round(resultado / 460e6 * 1e8) / 1e8,
+    coberturaFinanceira: divergente ? null : Math.round(resultado / distribuicao * 1e8) / 1e8,
+    diferencaFinanceiraReais: divergente ? null : resultado - distribuicao, porCotaKinea: null,
+    lacunas: [...LACUNAS_FIXAS, ...(divergente ? ['BASE_DISTRIBUICAO_DIVERGENTE'] : [])] };
+}
+function mesPorCota(competencia, i) {
+  const publicado = { competencia, resultadoPublicadoPorCota: [1.21, 1.18, 1.25, 1.3][i], distribuicaoPublicadaPorCota: [1.2, 1.2, 1.22, 1.25][i],
+    distribuicaoRestritaAoGrupoDaNota: false, reservaAcumuladaPublicadaPorCota: [0.31, 0.29, 0.32, 0.37][i] };
+  return { competencia, declaradoNoRelatorio: null, resultadoFinanceiroPorCotaEncerramento: null, coberturaFinanceira: null, diferencaFinanceiraReais: null,
+    porCotaKinea: { publicado, fonte: { documentoId: 950, versao: 1, dataEntrega: '2026-10-15', sha256: sha('d'), pagina: 3, url: fnet(950) },
+      coberturaPorCotaPublicada: Math.round(publicado.resultadoPublicadoPorCota / publicado.distribuicaoPublicadaPorCota * 1e8) / 1e8,
+      diferencaPorCotaPublicada: Math.round((publicado.resultadoPublicadoPorCota - publicado.distribuicaoPublicadaPorCota) * 100) / 100 },
+    lacunas: [...LACUNAS_FIXAS.filter(l => l !== 'SEM_RESERVAS_VERIFICADAS'), 'SEM_EVENTO_DE_PAGAMENTO_VERIFICADO'] };
+}
+export function amostraDistribuicao(ticker) {
+  if (!FUNDOS_PAPEL.some(f => f.ticker === ticker)) return null;
+  const serie = (baseResultado, meses) => ({ ticker, de: MESES_DA_SERIE[0], ate: MESES_DA_SERIE.at(-1), baseResultado, meses,
+    competenciasSemDados: MESES_DA_SERIE.filter(c => !meses.some(m => m.competencia === c)) });
+  if (ticker === 'MXRF11') return serie('RESULTADO_FINANCEIRO_GERENCIAL_REPORTADO', MESES_DA_SERIE.map(mesEmReais));
+  if (ticker === 'KNCR11') return serie('RESULTADO_GERENCIAL_KINEA_POR_COTA', MESES_DA_SERIE.slice(1).map((c, i) => mesPorCota(c, i + 1)));
+  return serie(null, []);
+}

@@ -21,7 +21,7 @@ import { VencimentosPorAno } from '../../graficos/papel/VencimentosPorAno.mjs';
 import { SerieMensal } from '../../graficos/papel/SerieMensal.mjs';
 import RadarCredito from '../../componentes/papel/RadarCredito.mjs';
 import ConciliacaoCarteira from '../../componentes/papel/ConciliacaoCarteira.mjs';
-import QualidadeDividendo from '../../componentes/papel/QualidadeDividendo.mjs';
+import DistribuicaoMensal from '../../componentes/papel/DistribuicaoMensal.mjs';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import { CabecalhoBoletim, Caderno, Carimbo, FonteInforme, NaoDivulgado, Pontilhada, mensagemModo } from '../pecas';
 
@@ -97,9 +97,10 @@ export default async function Ficha({ params, searchParams }) {
 
   // Radar e conciliação só são consultados quando a ficha veio da API: sem ela, a página não tem cadernos.
   const pecas = modo === 'api';
-  const [radar, conciliacao, direcao] = await Promise.all([
+  const [radar, conciliacao, distribuicao, direcao] = await Promise.all([
     pecas ? consultar('/api/fundos/papel/' + ticker + '/radar-credito') : null,
     pecas ? consultar('/api/fundos/papel/' + ticker + '/conciliacao') : null,
+    pecas ? consultar('/api/v1/fundos/papel/' + ticker + '/dividendos') : null,
     direcaoDaPagina(await searchParams)]);
   return <Moldura pagina="fundos-papel" direcao={direcao} atualizacao={ultimaColeta(m?.coletadoEm, t?.coletadoEm)}
     secoes={secoesDaFicha({ carteira, vencimentos: temVencimentos, identidade: Boolean(identidade), pecas })}>
@@ -245,7 +246,7 @@ export default async function Ficha({ params, searchParams }) {
 
       {/* Acompanhamentos por fundo (app/componentes/papel). Radar e conciliação leem a resposta dos endpoints do
           backend como ela vem e dizem o próprio estado (sem dados, pendente de revisão, não disponível para o fundo);
-          a qualidade do dividendo ainda não tem endpoint e mostra só o estado sem acompanhamento. */}
+          resultado e distribuição vêm de /api/v1/.../dividendos; fundo sem série validada diz isso, sem número. */}
       {pecas && <>
         <Caderno id="credito" titulo="Radar de crédito">
           <RadarCredito ticker={ticker} dados={radar.dados ?? null} modo={radar.modo} />
@@ -253,8 +254,8 @@ export default async function Ficha({ params, searchParams }) {
         <Caderno id="conciliacao" titulo="Conciliação de carteira">
           <ConciliacaoCarteira ticker={ticker} dados={conciliacao.dados ?? null} modo={conciliacao.modo} />
         </Caderno>
-        <Caderno id="dividendos" titulo="Qualidade do dividendo">
-          <QualidadeDividendo ticker={ticker} dados={null} />
+        <Caderno id="dividendos" titulo="Resultado e distribuição">
+          <DistribuicaoMensal ticker={ticker} dados={distribuicao.dados ?? null} modo={distribuicao.modo} />
         </Caderno>
       </>}
 
