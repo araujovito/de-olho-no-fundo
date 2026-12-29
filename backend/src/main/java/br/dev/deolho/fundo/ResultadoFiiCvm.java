@@ -77,9 +77,8 @@ final class ResultadoFiiCvm {
             try {
                 var data = LocalDate.parse(linha.get(indices[1]).strip());
                 int versao = Integer.parseInt(linha.get(indices[2]).strip());
-                if (data.getYear() != ano
-                        || data.getMonthValue() % 3 != 0
-                        || versao < 1) throw new IllegalArgumentException("Competência ou versão inválida");
+                if (data.getYear() != ano || data.getMonthValue() % 3 != 0 || versao < 1)
+                    throw new IllegalArgumentException("Competência ou versão inválida");
                 var chave = new Chave(cnpj, data, versao);
                 if (!chaves.add(chave)) throw new IllegalArgumentException("Chave repetida");
                 var valores = new Valores(

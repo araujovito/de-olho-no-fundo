@@ -11,8 +11,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Set;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
 
 class ResultadoFiiCvmTest {
     private static final String CNPJ = "97521225000125";
@@ -54,12 +54,14 @@ class ResultadoFiiCvmTest {
 
     @Test
     void preservaDatasLiteraisNoMesDeFechamento() throws Exception {
-        var dados = zip("""
+        var dados = zip(
+                """
                 97.521.225/0001-25;2026-06-29;1;1.1;1.2;1.3;;0;-1.4;2.1
                 97.521.225/0001-25;2026-06-30;1;1.1;1.2;1.3;;0;-1.4;2.1
                 """);
         var l = ResultadoFiiCvm.ler(dados, 2026, Instant.EPOCH, Set.of(CNPJ));
-        assertThat(l.classes().get(CNPJ)).extracting(r -> r.chave().dataReferencia())
+        assertThat(l.classes().get(CNPJ))
+                .extracting(r -> r.chave().dataReferencia())
                 .containsExactly(LocalDate.parse("2026-06-29"), LocalDate.parse("2026-06-30"));
     }
 
@@ -70,7 +72,10 @@ class ResultadoFiiCvmTest {
         var cnpj = "16706958000132";
         var bytes = Files.readAllBytes(Path.of(caminho));
         var lote = ResultadoFiiCvm.ler(bytes, 2017, Instant.EPOCH, Set.of(cnpj));
-        var linha = lote.classes().get(cnpj).stream().filter(r -> r.registro() == 644).findFirst().orElseThrow();
+        var linha = lote.classes().get(cnpj).stream()
+                .filter(r -> r.registro() == 644)
+                .findFirst()
+                .orElseThrow();
         assertThat(linha.chave()).isEqualTo(new ResultadoFiiCvm.Chave(cnpj, LocalDate.parse("2017-12-29"), 1));
         assertThat(linha.valores().resultadoFinanceiroTrimestralReais()).isEqualByComparingTo("66333922.0296004");
         assertThat(linha.valores().parcelaRendimentoRetidoReais()).isNull();
