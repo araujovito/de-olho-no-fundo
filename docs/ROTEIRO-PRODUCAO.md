@@ -343,3 +343,39 @@ implantação foi promovido automaticamente.
   aceita. Navegador local desktop/celular, estado vazio, erro HTTP e
   JSON inválido testados, sem violações encontradas pelo axe nas telas
   avaliadas. Não equivale a monitoramento em tempo real de toda a CVM.
+
+## Progresso — quarta entrega
+
+- [x] [Aquisição controlada dos ZIPs CVM](aquisicao-zip-fii.md):
+  staging novo, limite de anos/bytes/tempo/retentativas, origem HTTPS fixa
+  sem redirect, validação estrutural e CRC sem extrair. A confirmação de
+  bytes integra o planejador sem afirmar competência ou ativar dados.
+  Transporte injetado e 22 ZIPs oficiais congelados de 2016–2026 testados:
+  cerca de 26 MB comprimidos e 192 MB expandidos; o ensaio fixture não
+  registra prova de download externo. Coleta HTTPS ao vivo, agendamento
+  e operação fim a fim em ambiente-alvo ainda pendentes.
+- [x] [Equivalência funcional após backup/restore](ensaio-backup-recuperacao.md):
+  base descartável com os nove FIIs e resultados trimestrais oficiais
+  2016–26; banco novo com fingerprint de dados igual e validação Flyway
+  das 35 migrations. Perfil público pronto nos dois bancos; 167 consultas
+  distintas com hash de JSON e status iguais (corpo dos erros esperados
+  não comparado). Backup ~884 kB, 0,6 s; restauração 0,8 s no laboratório,
+  sem inferir RTO de produção. Cópia independente, criptografia,
+  recuperação temporal, reconstituição de ACL e troca real continuam
+  portões específicos.
+- [x] [Fixação das Actions](supply-chain-producao.md): 11 referências
+  flutuantes da CI substituídas pelos commits das mesmas versões
+  oficiais confirmadas; 14/14 referências inventariadas fixas.
+  Gate local/CI detecta referência mutável no escopo dos dois workflows.
+  Inventário real JAR passou na CI anterior. Verificação de imagens,
+  dependências transitivas, vulnerabilidades, SBOM e proveniência
+  completa ainda necessárias.
+- [x] [Triagem de incidentes](triagem-incidentes.md): matriz de sinais
+  e evidências mínimas; separa disponibilidade, qualidade documental,
+  falha do coletor, saturação e recuperação. Não define SLA, responsável,
+  notificação nem intervenção de produção.
+- [x] Correção da primeira ocorrência de termos técnicos na página de
+  catálogo: a CI anterior detectou quatro falhas de legibilidade.
+  O teste completo foi repetido sem flexibilizar nenhuma regra; página
+  de atualização adicionada às suítes gerais de leitura, teclado e axe
+  com amostra válida. Build e 511 testes frontend aprovados no integrado.
