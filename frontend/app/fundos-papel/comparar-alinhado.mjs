@@ -17,7 +17,7 @@ import { reaisEmMilhoes } from '../graficos/base.mjs';
 import { MODOS, competenciaValida, contagem, dataValida, naoNegativo, urlDe } from '../componentes/papel/fontes.mjs';
 import { BASES, validarDistribuicao } from '../componentes/papel/distribuicao.mjs';
 import { ANCORA_DO_INFORME } from '../componentes/papel/HistoricoCarteira.mjs';
-import { paginaFundoPapel } from '../fundos-papel.mjs';
+import { fundoPapel, paginaFundoPapel } from '../fundos-papel.mjs';
 
 const objeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const tickerBemFormado = t => typeof t === 'string' && /^[A-Z]{4}\d{2}$/.test(t);
@@ -122,6 +122,7 @@ export const LACUNAS_DA_CARTEIRA = Object.freeze({
   POSICOES_DIVERGENTES_DO_INFORME: { frase: 'as posições importadas divergem da contagem ou do valor do próprio informe',
     curto: 'posições divergem do informe', impede: true },
   CRI_CRA_SEM_CODIGO_IDENTIFICADO: { frase: 'há linha de CRI/CRA sem código identificado no informe', curto: null, impede: false },
+  FONTE_TRIMESTRAL_CONTESTADA: { frase: 'há divergência ou versão posterior observada para esta fonte; os totais comparáveis estão suspensos', curto: 'fonte contestada', impede: true },
   POSICOES_SEM_REGISTRO_CSV: { frase: 'há posição sem o número de registro do arquivo de origem', curto: null, impede: false },
 });
 const FRASES_DA_CARTEIRA = Object.fromEntries(Object.entries(LACUNAS_DA_CARTEIRA).map(([codigo, l]) => [codigo, l.frase]));
@@ -173,11 +174,24 @@ export function validarComparacaoCarteira(resposta, tickers, data) {
   if (!vindos.every(tickerBemFormado) || [...vindos].sort().join() !== pedidos.join()) return { estado: 'invalido', motivo: 'outros-fundos' };
   const fundos = [];
   for (const f of d.fundos) {
+    const conhecido = fundoPapel(f.ticker);
+    if (conhecido && conhecido.cnpjClasse !== f.cnpjClasse) return { estado: 'invalido', motivo: 'outra-classe' };
     const informe = informeDaComparacao(f.informe, data), metricas = metricasDaComparacao(f.metricas);
     if (informe === undefined || metricas === undefined) return { estado: 'invalido', motivo: 'formato' };
     if (metricas && !informe?.url) return { estado: 'invalido', motivo: 'numero-sem-fonte' };
     const lacunas = lacunasDaCarteira(f.lacunas);
     const impede = lacunas.find(l => l.impede);
+    if (metricas && (impede || f.informe?.fonteContestada === true)) return { estado: 'invalido', motivo: 'metricas-contestadas' };
+    if (metricas) {
+      const perto = (a, b) => Number.isFinite(a) && Number.isFinite(b)
+        && Math.abs(a - b) <= Math.max(0.01, Number.EPSILON * Math.max(Math.abs(a), Math.abs(b)) * 8);
+      const c = metricas.credito;
+      if (metricas.posicoes !== f.informe.posicoes || !perto(metricas.valor, f.informe.valorTotal)
+        || metricas.tipos.reduce((n, t) => n + t.posicoes, 0) !== metricas.posicoes
+        || !perto(metricas.tipos.reduce((n, t) => n + t.valor, 0), metricas.valor)
+        || c.comCodigo + c.semCodigo !== c.posicoes || c.posicoes > metricas.posicoes
+        || !perto(c.valorComCodigo + c.valorSemCodigo, c.valor)) return { estado: 'invalido', motivo: 'totais-incoerentes' };
+    }
     fundos.push({ ticker: f.ticker, informe, metricas, lacunas,
       motivo: metricas ? null : impede?.frase ?? 'a API não mandou as métricas deste fundo nem o motivo',
       curto: metricas ? null : impede?.curto ?? 'métricas não enviadas' });
@@ -257,7 +271,7 @@ export function mesesDosFundos(tickers, respostas) {
 
 export const SITUACOES_DE_DIVIDENDOS = Object.freeze(['COMPARAVEL', 'BASES_INCOMPATIVEIS', 'DADOS_INSUFICIENTES']);
 // Lacunas pelas quais a fonte deixa de calcular a cobertura do mês (as demais são avisos de contexto).
-const SEM_COBERTURA_POR = ['BASE_DISTRIBUICAO_DIVERGENTE', 'SEM_DISTRIBUICAO_POSITIVA', 'DISTRIBUICAO_COM_GRUPO_DE_COTISTAS_ESPECIFICO'];
+const SEM_COBERTURA_POR = ['BASE_DISTRIBUICAO_DIVERGENTE', 'SEM_DISTRIBUICAO_POSITIVA', 'DISTRIBUICAO_COM_GRUPO_DE_COTISTAS_ESPECIFICO', 'FONTE_COTAS_CVM_CONTESTADA'];
 
 /**
  * O que a API diz de UM fundo no mês, conferido pela mesma regra da ficha (validarDistribuicao sobre uma série de um
@@ -314,7 +328,7 @@ export function validarComparacaoDividendos(resposta, tickers, competencia) {
   // bases dos fundos que a API mandou com mês (inclusive mês que esta tela descartou por falta de documento)
   const basesComMes = new Set(d.fundos.filter(f => f.mes).map(f => f.baseResultado));
   if (d.situacao === 'COMPARAVEL') {
-    if (!baseComum || !todosComCobertura || fundos.some(f => f.base !== baseComum.chave)) return { estado: 'invalido', motivo: 'comparavel-sem-numeros' };
+    if (!baseComum || !todosComCobertura || d.fundos.some(f => f.baseResultado !== d.baseComum)) return { estado: 'invalido', motivo: 'comparavel-sem-numeros' };
     return { estado: 'comparavel', competencia, base: baseComum.chave, rotuloDaBase: baseComum.rotulo, fundos };
   }
   if (d.situacao === 'BASES_INCOMPATIVEIS') {
@@ -330,7 +344,7 @@ export function textosDoMes(r) {
   const mes = r.competencia ? mesCurto(r.competencia) : null;
   if (r.estado === 'bases-incompativeis') return { carimbo: 'Bases diferentes', paragrafos: [
     'Não há comparação em ' + mes + ': os fundos publicam o resultado em bases diferentes.',
-    'Um valor em reais do fundo inteiro e um valor por cota não são postos lado a lado, e nada é convertido.'] };
+    'Mesmo quando usam a mesma unidade, bases de resultado diferentes não são postas lado a lado. Nada é convertido.'] };
   if (r.estado === 'dados-insuficientes') return { carimbo: 'Dados insuficientes', paragrafos: [
     'Não há comparação em ' + mes + ': falta o mês validado ou a cobertura de pelo menos um fundo.',
     'Nenhum número aparece lado a lado, e nada foi estimado no lugar do que falta.'] };

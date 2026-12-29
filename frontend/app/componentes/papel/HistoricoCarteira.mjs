@@ -42,6 +42,7 @@ function Lacunas({ lacunas, vazio }) {
 }
 
 function situacaoDaVersao(i) {
+  if (i.fonteContestada) return h(Situacao, { textura: 'tracejada' }, 'fonte contestada');
   if (!i.vigente) return h(Situacao, { textura: 'tracejada' }, 'substituída pela versão ' + i.substituidaPor);
   return i.versoesDaData > 1 ? h(Situacao, null, 'mais recente das ' + i.versoesDaData) : 'única versão';
 }
@@ -86,6 +87,7 @@ function Informe({ ticker, r, versoes }) {
   totais.push(['Total gravado no informe', inteiro(i.posicoes), milhoes(i.valorTotal)]);
   if (r.divergente) totais.push(['Soma das linhas disponíveis (cálculo)', inteiro(r.linhas.posicoes), milhoes(r.linhas.valor)]);
   return h('div', { className: 'historico-informe', 'data-estado': r.estado, 'data-referencia': i.dataReferencia, 'data-versao': i.versao },
+    i.fonteContestada ? h('p', { className: 'legenda' }, 'Fonte contestada. Valores da declaração importada, não confirmação atual.') : null,
     h('p', null, 'Versão ' + i.versao + ', ', versoes > 1 ? 'a mais recente das ' + versoes + ' importadas desta data' : 'a única importada desta data',
       '. Entregue em ', h('time', { dateTime: i.dataEntrega }, dia(i.dataEntrega)), '.'),
     r.semPosicoes ? h('p', null, 'Este informe foi importado sem linhas de posições. Isso não prova que a carteira estivesse vazia. ',
@@ -131,7 +133,7 @@ export default function HistoricoCarteira({ ticker, competencias = null, carteir
       retificadas ? plural(retificadas, 'data tem', 'datas têm') + ' mais de uma versão. ' : 'Nenhuma data tem mais de uma versão. ',
       'Quando o fundo entrega de novo o informe de uma data, a versão sobe.'),
     h('p', { className: 'legenda' }, 'A maior versão é a mais recente e é a que abre ao escolher a data. ',
-      'As versões anteriores continuam na lista, marcadas como substituídas.'),
+      'As versões anteriores continuam na lista, marcadas como substituídas. Fonte contestada sinaliza divergência ou versão posterior observada, não confirmação atual.'),
     h(TabelaDeInformes, { ticker, lista, pagina, aberta: escolha.data }),
     lista.temMais ? h('p', { className: 'legenda' }, 'A lista mostra os ', inteiro(lista.informes.length), ' informes mais recentes de ',
       inteiro(lista.totalItens), ' importados.') : null,

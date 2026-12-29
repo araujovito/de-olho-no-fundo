@@ -22,11 +22,11 @@ export function ValorDeclaradoPorData({ pontos, titulo, fonte, nota, mostrarTitu
   const comInforme = lista.filter(p => p.informe);
   // um ponto só não é série; valor negativo não cabe em coluna que parte do zero
   if (comInforme.length < 2 || comInforme.some(p => !(p.informe.valorTotal >= 0))) return null;
-  const comColuna = comInforme.filter(p => p.informe.posicoes > 0);
+  const comColuna = comInforme.filter(p => p.informe.posicoes > 0 && !p.informe.fonteContestada);
   const vazios = lista.filter(p => !p.informe);
   const semPosicoes = comInforme.filter(p => p.informe.posicoes === 0);
   if (comColuna.length === 0) return null;
-  const estado = p => (!p.informe ? 'sem informe importado' : p.informe.posicoes === 0 ? 'informe sem posições' : null);
+  const estado = p => (!p.informe ? 'sem informe importado' : p.informe.fonteContestada ? 'fonte contestada' : p.informe.posicoes === 0 ? 'informe sem posições' : null);
   const descricao = `Valor total declarado por ${comInforme.length} informes trimestrais, de ${dataCurta(lista[0].dataReferencia)} a `
     + `${dataCurta(lista.at(-1).dataReferencia)}: `
     + lista.map(p => `${dataCurta(p.dataReferencia)}, ` + (estado(p) ?? `${reaisEmMilhoes(p.informe.valorTotal)} em ${posicoes(p.informe.posicoes)}`)).join('; ')
@@ -54,7 +54,7 @@ export function ValorDeclaradoPorData({ pontos, titulo, fonte, nota, mostrarTitu
     const acertos = [];
     lista.forEach((p, i) => {
       const x0 = esquerda + i * passo, cx = x0 + passo / 2, grupo = 'd' + i;
-      if (!p.informe) {
+      if (!p.informe || p.informe.fonteContestada) {
         conteudo.push(h('rect', { key: 'l' + i, x: arred(x0 + passo * 0.12), y: topo, width: arred(passo * 0.76), height: altura,
           fill: `url(#${ids.padrao}-h)`, opacity: 0.7, 'data-marca': 'lacuna' }));
       } else if (p.informe.posicoes > 0) {
@@ -68,7 +68,7 @@ export function ValorDeclaradoPorData({ pontos, titulo, fonte, nota, mostrarTitu
       if ((lista.length - 1 - i) % salto === 0) conteudo.push(h(Texto, { key: 'a' + i, x: arred(cx), y: base + 15, tam: 12, ancora: 'middle', classe: 'gf-t2' },
         rotuloDaData(p.dataReferencia, curto)));
       acertos.push(h(Acerto, { key: 'h' + i, x: x0, y: topo - 12, largura: passo, altura: altura + 34, minLargura: 0,
-        dados: dica(grupo, 'Informe de ' + dataCurta(p.dataReferencia), estado(p) ? [[estado(p), !p.informe ? 'nenhum valor é estimado' : 'não prova carteira vazia']]
+        dados: dica(grupo, 'Informe de ' + dataCurta(p.dataReferencia), estado(p) ? [[estado(p), !p.informe ? 'nenhum valor é estimado' : p.informe.fonteContestada ? 'comparação suspensa' : 'não prova carteira vazia']]
           : [[reaisEmMilhoes(p.informe.valorTotal), 'valor total declarado'], [posicoes(p.informe.posicoes), 'no informe'],
             ['versão ' + p.informe.versao, (p.versoes ?? 1) > 1 ? 'a maior das ' + p.versoes + ' importadas' : 'única importada']]) }));
     });
@@ -78,6 +78,7 @@ export function ValorDeclaradoPorData({ pontos, titulo, fonte, nota, mostrarTitu
 
   const notas = [nota,
     vazios.length ? 'Faixa hachurada: trimestre sem informe importado. Nenhum valor é estimado ali.' : null,
+    comInforme.some(p => p.informe.fonteContestada) ? 'Faixa hachurada: fonte contestada, sem coluna de valor comparável.' : null,
     semPosicoes.length ? 'Data sem coluna e sem hachura: informe importado sem posições, o que não prova carteira vazia.' : null];
   return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, estreito: true, fonte, nota: notas.filter(Boolean).join(' ') || null,
     cabecalho: `Informes trimestrais de ${dataCurta(lista[0].dataReferencia)} a ${dataCurta(lista.at(-1).dataReferencia)} · soma das posições declaradas, não é o patrimônio líquido`,
@@ -86,6 +87,6 @@ export function ValorDeclaradoPorData({ pontos, titulo, fonte, nota, mostrarTitu
         { titulo: 'Valor total declarado', unidade: 'R$ mi', numero: true }],
       linhas: lista.map(p => (p.informe
         ? [dataCurta(p.dataReferencia), String(p.informe.versao), numero(p.informe.posicoes, 0),
-          p.informe.posicoes === 0 ? 'informe sem posições' : numero(p.informe.valorTotal / 1e6, 2)]
+          p.informe.fonteContestada ? 'fonte contestada' : p.informe.posicoes === 0 ? 'informe sem posições' : numero(p.informe.valorTotal / 1e6, 2)]
         : [dataCurta(p.dataReferencia), 'sem informe', 'sem informe', 'sem informe'])) }) });
 }

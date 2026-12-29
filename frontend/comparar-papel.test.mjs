@@ -73,7 +73,7 @@ test('célula: carteira sem CRI/CRA e informe sem posições não viram "não di
 
 test('lacunas da API: cada código do contrato vira frase no grupo do seu informe; o desconhecido é dito como não reconhecido', () => {
   assert.deepEqual(Object.keys(LACUNAS_DO_INFORME).sort(),
-    ['INFORME_TRIMESTRAL_SEM_POSICOES', 'SEM_INFORME_MENSAL_IMPORTADO', 'SEM_INFORME_TRIMESTRAL_IMPORTADO'], 'o enum Lacuna de CatalogoFiiPapel.java');
+    ['FONTE_MENSAL_CONTESTADA', 'FONTE_TRIMESTRAL_CONTESTADA', 'INFORME_TRIMESTRAL_SEM_POSICOES', 'SEM_INFORME_MENSAL_IMPORTADO', 'SEM_INFORME_TRIMESTRAL_IMPORTADO'], 'o enum Lacuna de CatalogoFiiPapel.java');
   assert.deepEqual(lacunasDoFundo([]), []);
   assert.equal(lacunasDoFundo(undefined), null, 'campo ausente não é "nenhuma lacuna"');
   assert.equal(lacunasDoFundo('SEM_INFORME_MENSAL_IMPORTADO'), null);
@@ -309,4 +309,17 @@ test('nenhum ticker literal no código do comparador: a tela só conhece o que a
   assert.ok(arquivos.length >= 7);
   // o formato geral de ticker do projeto (tickerValido de app/fundos-papel.mjs), e não só os terminados em 11
   for (const a of arquivos) assert.doesNotMatch(readFileSync(a, 'utf8'), /\b[A-Z]{4}\d{2}\b/, 'ticker literal em ' + a.pathname);
+});
+
+test('fonte contestada do catálogo não participa de células, gráficos de barras ou composição comparativa', () => {
+  const f = structuredClone(QUATRO[0]);
+  f.ficha.lacunas.push('FONTE_MENSAL_CONTESTADA', 'FONTE_TRIMESTRAL_CONTESTADA');
+  f.lacunas = lacunasDoFundo(f.ficha.lacunas);
+  assert.equal(cel(GRUPOS.mensal, 'patrimonioLiquido', f).texto, 'fonte contestada');
+  assert.equal(cel(GRUPOS.trimestral, 'valorTotal', f).texto, 'fonte contestada');
+  const aviso = avisoDeCompetencias(GRUPOS.trimestral, [f, QUATRO[1]]);
+  assert.equal(barrasDaMetrica(GRUPOS.trimestral, 'valorTotal', [f], aviso)[0].valor, null);
+  assert.equal(carteirasDosFundos([f], aviso, composicaoPorTipo)[0].composicao, null);
+  assert.deepEqual(concentracaoDosFundos([f], aviso)[0].faixas, []);
+  assert.equal(cel(GRUPOS.mensal, 'patrimonioLiquido', QUATRO[0]).estado, 'valor');
 });

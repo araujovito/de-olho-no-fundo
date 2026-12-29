@@ -194,11 +194,12 @@ test('mesma data-base: tipos são comparados pelo texto cru, como o backend agru
   const com = mexer => { const r = consulta(rotaComparacaoCarteira(TRES, JUN)); mexer(r.dados.fundos.find(f => f.metricas).metricas.totaisPorTipo); return validarComparacaoCarteira(r, TRES, JUN); };
   const original = com(() => {});
   // "CRI" e "CRI " são dois grupos do GROUP BY do backend: a resposta é legítima e os dois ficam, cada um na sua linha
-  const comEspaco = com(t => { t.push({ ...t[0], tipo: t[0].tipo + ' ' }); });
+  const dividir = (t, tipo) => { const g = t.find(t => t.posicoes > 1); const valor = g.valorReais / 2; g.posicoes--; g.valorReais -= valor; t.push({ tipo: tipo(g.tipo), posicoes: 1, valorReais: valor }); };
+  const comEspaco = com(t => dividir(t, tipo => tipo + ' '));
   assert.equal(comEspaco.estado, 'com-resposta');
   assert.equal(comEspaco.tipos.length, original.tipos.length + 1);
   // tipo em branco também é um grupo; a linha diz que está em branco, em vez de ficar sem nome
-  const emBranco = com(t => { t.push({ ...t[0], tipo: '' }); });
+  const emBranco = com(t => dividir(t, () => ''));
   assert.equal(emBranco.estado, 'com-resposta');
   assert.ok(linhasDaCarteira(emBranco).some(l => l.rotulo === 'Tipo: em branco no informe'));
   // o mesmo texto duas vezes não sai de um GROUP BY, e tipo que não é texto não é do contrato
@@ -325,4 +326,32 @@ test('nenhum ticker literal nas comparações alinhadas, e nenhuma palavra de m�
     assert.doesNotMatch(fonte, /\b[A-Z]{4}\d{2}\b/, 'ticker literal em ' + nome);
     assert.doesNotMatch(fonte, /melhor|pior|ranking|rentabilidade|recomendad/i, 'palavra de mérito em ' + nome);
   }
+});
+
+test('comparador com fontes contestadas mantém a fonte e não coloca valor lado a lado; recusa resposta contraditória', () => {
+  const bruto = comparacaoCarteira(TRES, SET);
+  const f = bruto.fundos[0];
+  f.lacunas.push('FONTE_TRIMESTRAL_CONTESTADA');
+  f.informe.fonteContestada = true;
+  assert.equal(validarComparacaoCarteira(api(bruto), TRES, SET).motivo, 'metricas-contestadas');
+  f.metricas = null;
+  bruto.fundosComparaveis--;
+  const r = validarComparacaoCarteira(api(bruto), TRES, SET);
+  assert.equal(r.estado, 'com-resposta');
+  assert.equal(r.fundos[0].curto, 'fonte contestada');
+  assert.equal(r.fundos[0].metricas, null);
+  assert.ok(r.fundos[0].informe.url);
+  assert.equal(barrasDaDataBase(r, 'valor')[0].valor, null);
+});
+
+test('comparador rejeita métricas de outra classe e agregações incoerentes', () => {
+  let bruto = comparacaoCarteira(TRES, SET);
+  bruto.fundos[0].cnpjClasse = bruto.fundos[1].cnpjClasse;
+  assert.equal(validarComparacaoCarteira(api(bruto), TRES, SET).motivo, 'outra-classe');
+  bruto = comparacaoCarteira(TRES, SET);
+  bruto.fundos[0].metricas.totaisPorTipo[0].valorReais += 1;
+  assert.equal(validarComparacaoCarteira(api(bruto), TRES, SET).motivo, 'totais-incoerentes');
+  bruto = comparacaoCarteira(TRES, SET);
+  bruto.fundos[0].metricas.coberturaCriCra.posicoesSemCodigo++;
+  assert.equal(validarComparacaoCarteira(api(bruto), TRES, SET).motivo, 'totais-incoerentes');
 });

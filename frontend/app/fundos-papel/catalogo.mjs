@@ -4,7 +4,7 @@
 import { numeroFixo } from '../componentes/formato.mjs';
 import { reaisEmMilhoes } from '../graficos/base.mjs';
 import { filtrarFundosPapel, tickerValido } from '../fundos-papel.mjs';
-import { FILTROS_CATALOGO, ORDENS_CATALOGO, classificarCatalogo, metricasDoFundo } from '../papel-metricas.mjs';
+import { FILTROS_CATALOGO, ORDENS_CATALOGO, classificarCatalogo, fonteContestada, metricasDoFundo } from '../papel-metricas.mjs';
 
 export const FILTRO_PADRAO = 'todos';
 export const ORDEM_PADRAO = 'ticker';
@@ -76,10 +76,10 @@ export function verbeteDoFundo(fundo, comDados = true) {
   if (!comDados) return { ...identidade, grupos: null };
   const { mensal: m, trimestral: t } = metricasDoFundo(fundo);
   return { ...identidade, grupos: [
-    { tipo: 'mensal', informe: fundo.mensal ?? null, itens: [
+    { tipo: 'mensal', informe: fundo.mensal ?? null, ...(fonteContestada(fundo, 'mensal') && { contestada: true }), itens: [
       { rotulo: 'Patrimônio líquido', valor: milhoes(m?.patrimonioLiquido ?? null) },
       { rotulo: 'Cotistas', valor: inteiro(m?.numeroCotistas ?? null) }] },
-    { tipo: 'trimestral', informe: fundo.trimestral ?? null, itens: [
+    { tipo: 'trimestral', informe: fundo.trimestral ?? null, ...(fonteContestada(fundo, 'trimestral') && { contestada: true }), itens: [
       { rotulo: 'Posições declaradas', valor: inteiro(t?.posicoes ?? null),
         // a API diz isso no campo lacunas; a contagem zero é a mesma informação quando o campo não vem
         ...((t?.posicoes === 0 || (Array.isArray(fundo.lacunas) && fundo.lacunas.includes('INFORME_TRIMESTRAL_SEM_POSICOES')))
@@ -93,6 +93,7 @@ export function patrimoniosDosFundos(fundos) {
   return fundos.map(f => {
     const m = metricasDoFundo(f).mensal;
     return { ticker: f.ticker, nome: texto(f.nome).trim() || null, competencia: m?.competencia ?? null,
-      patrimonioLiquido: m?.patrimonioLiquido ?? null, semInforme: !m };
+      patrimonioLiquido: fonteContestada(f, 'mensal') ? null : m?.patrimonioLiquido ?? null, semInforme: !m,
+      ...(fonteContestada(f, 'mensal') && { contestada: true }) };
   });
 }

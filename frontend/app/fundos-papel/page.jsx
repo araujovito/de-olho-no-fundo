@@ -31,6 +31,7 @@ function Verbete({ fundo, comDados }) {
     {v.antigos.length > 0 && <p className="verbete-cnpj">Antes negociado como <span className="mono-dado">{v.antigos.join(', ')}</span></p>}
     {v.grupos ? v.grupos.map(g => <div className="verbete-grupo" key={g.tipo}>
       <p className="verbete-data"><Carimbo informe={g.informe} trimestral={g.tipo === 'trimestral'} /></p>
+      {g.contestada && <p className="legenda">Fonte contestada; valores antigos preservados como declaração histórica, fora das classificações numéricas.</p>}
       <Pontilhada itens={g.itens} />
     </div>) : <p className="verbete-sem"><NaoDivulgado>informes não confirmados agora</NaoDivulgado></p>}
   </li>;

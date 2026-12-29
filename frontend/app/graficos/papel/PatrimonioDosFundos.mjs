@@ -10,7 +10,7 @@ import { arred, competencia, encurtar, larguraTexto, linear, milhoes, numero } f
 
 const finito = v => typeof v === 'number' && Number.isFinite(v);
 /** Palavra que ocupa o lugar do número quando ele não existe. */
-export const palavraDaAusencia = f => (f.semInforme ? 'sem informe mensal' : 'patrimônio não divulgado');
+export const palavraDaAusencia = f => (f.contestada ? 'fonte contestada' : f.semInforme ? 'sem informe mensal' : 'patrimônio não divulgado');
 
 /**
  * Meses dos informes das linhas: { datas: distintas (da mais recente para a mais antiga), iguais, semInforme,
@@ -19,8 +19,8 @@ export const palavraDaAusencia = f => (f.semInforme ? 'sem informe mensal' : 'pa
 export function mesesDasBarras(fundos) {
   const datas = [...new Set(fundos.map(f => f.competencia).filter(Boolean))].sort().reverse();
   const semInforme = fundos.filter(f => f.semInforme).length;
-  const semValor = fundos.filter(f => !f.semInforme && !finito(f.patrimonioLiquido)).length;
-  return { datas, semInforme, semValor, iguais: datas.length === 1 && semInforme === 0 && semValor === 0 };
+  const semValor = fundos.filter(f => !f.semInforme && !f.contestada && !finito(f.patrimonioLiquido)).length;
+  return { datas, semInforme, semValor, iguais: datas.length === 1 && semInforme === 0 && semValor === 0 && fundos.every(f => !f.contestada) };
 }
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -86,6 +86,7 @@ export function PatrimonioDosFundos({ fundos, titulo, fonte, nota, limite = 16, 
   };
 
   const faltas = [
+    todos.some(f => f.contestada) ? 'Fonte contestada: comparação suspensa, sem barra de patrimônio.' : null,
     meses.semInforme ? plural(meses.semInforme, 'fundo sem informe mensal importado aparece', 'fundos sem informe mensal importado aparecem') + ' na lista sem barra.' : null,
     meses.semValor ? plural(meses.semValor, 'informe não traz', 'informes não trazem') + ' o patrimônio: o fundo fica na lista, sem barra.' : null,
   ];
@@ -98,7 +99,7 @@ export function PatrimonioDosFundos({ fundos, titulo, fonte, nota, limite = 16, 
   const cabecalho = (mesmoMes ? `Informe mensal de ${competencia(meses.datas[0])}`
     : `Meses diferentes: ${meses.datas.map(d => competencia(d)).reverse().join(', ')}`) + ' · R$ milhões';
   const linhas = todos.map(f => [f.ticker, f.semInforme ? 'sem informe mensal' : competencia(f.competencia),
-    finito(f.patrimonioLiquido) ? numero(f.patrimonioLiquido / 1e6, 2) : 'não divulgado']);
+    finito(f.patrimonioLiquido) ? numero(f.patrimonioLiquido / 1e6, 2) : f.contestada ? 'fonte contestada' : 'não divulgado']);
   return h(Figura, { id, titulo, mostrarTitulo, descricao, desenho, estreito: true, fonte, nota: notaFinal || null, cabecalho,
     tabela: h(Tabela, { legenda: titulo, linhas,
       colunas: [{ titulo: 'Fundo' }, { titulo: 'Mês do informe' }, { titulo: 'Patrimônio líquido', numero: true, unidade: 'R$ mi' }] }) });

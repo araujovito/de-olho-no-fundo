@@ -207,3 +207,18 @@ test('página e gráfico do catálogo não fixam ticker nem falam em quantidade 
     assert.doesNotMatch(fonteDoArquivo, /pilotos?|três fundos/i, arquivo);
   }
 });
+
+test('catálogo preserva declaração contestada em verbete, sem números comparáveis no gráfico ou ranking', () => {
+  const todos = structuredClone(itens);
+  const f = todos.find(f => f.ticker === 'KNCR11');
+  f.lacunas.push('FONTE_MENSAL_CONTESTADA', 'FONTE_TRIMESTRAL_CONTESTADA');
+  const verbete = verbeteDoFundo(f);
+  assert.equal(verbete.grupos[0].contestada, true);
+  assert.equal(verbete.grupos[1].contestada, true);
+  assert.ok(verbete.grupos[0].itens[0].valor, 'a declaração histórica continua visível');
+  const linhas = patrimoniosDosFundos(todos);
+  const linha = linhas.find(l => l.ticker === f.ticker);
+  assert.equal(linha.patrimonioLiquido, null);
+  assert.equal(linha.contestada, true);
+  assert.match(grafico(linhas), /fonte contestada/i);
+});

@@ -11,7 +11,7 @@ import { competencia, dataCurta, numeroFixo } from '../../componentes/formato.mj
 import { consultar } from '../../api.mjs';
 import { metadados } from '../../metadados.mjs';
 import { fichaPapel, fichaExiste, fonteCvm, tickerDaRota, resumoPosicoes, filtrarPosicoesPapel } from '../../fundos-papel.mjs';
-import { composicaoPorTipo, concentracaoPorPosicao, historicoPapel, maioresPosicoes, metricasDoFundo, paginaComparador,
+import { composicaoPorTipo, concentracaoPorPosicao, historicoPapel, maioresPosicoes, metricasDoFundo, fonteContestada, paginaComparador,
   vencimentosPorAno } from '../../papel-metricas.mjs';
 import { cnpjFormatado, cotasEmitidas, estadoDaCarteira, filtrosDaCarteira, historicoDaFicha, historicoHabilitado, identidadeDaFicha, identificacaoDaPosicao,
   percentual, secoesDaFicha } from '../ficha.mjs';
@@ -86,15 +86,18 @@ export default async function Ficha({ params, searchParams }) {
   const ativos = f.ativos ?? [];
   const carteira = estadoDaCarteira(modo, f);
   const comPosicoes = carteira === 'com-posicoes';
+  const trimestralContestada = fonteContestada(f, 'trimestral');
+  const mensalContestada = fonteContestada(f, 'mensal');
+  const comPosicoesAptas = comPosicoes && !trimestralContestada;
   const metricas = metricasDoFundo(f).mensal;
   const filtros = filtrosDaCarteira(await searchParams);
   const visiveis = filtrarPosicoesPapel(ativos, filtros);
   const r = resumoPosicoes(ativos);
-  const grupos = comPosicoes ? composicaoPorTipo(ativos) : [];
+  const grupos = comPosicoesAptas ? composicaoPorTipo(ativos) : [];
   const letras = estilosDaComposicao(grupos.filter(g => finito(g.fracao) && g.valor > 0));
-  const concentracao = comPosicoes ? concentracaoPorPosicao(ativos) : null;
-  const maiores = comPosicoes ? maioresPosicoes(ativos, 10) : [];
-  const vencimentos = comPosicoes ? vencimentosPorAno(ativos) : null;
+  const concentracao = comPosicoesAptas ? concentracaoPorPosicao(ativos) : null;
+  const maiores = comPosicoesAptas ? maioresPosicoes(ativos, 10) : [];
+  const vencimentos = comPosicoesAptas ? vencimentosPorAno(ativos) : null;
   const temVencimentos = (vencimentos?.anos.length ?? 0) > 0;
   // A série mensal ainda não existe na API: só é consultada com FUNDO_PAPEL_HISTORICO=1 (contrato em historicoPapel).
   const historico = modo === 'api' && historicoHabilitado()
@@ -133,7 +136,7 @@ export default async function Ficha({ params, searchParams }) {
   const dataAberta = datasTrimestrais?.estado === 'com-dados' ? escolherData(parametroHistorico, datasTrimestrais.datas).data : null;
   const informeHistorico = dataAberta && dataAberta !== palpite ? await consultar(rotaDaData(ticker, dataAberta)) : informePalpite;
   return <Moldura pagina="fundos-papel" direcao={direcao} atualizacao={ultimaColeta(m?.coletadoEm, t?.coletadoEm)}
-    secoes={secoesDaFicha({ carteira, vencimentos: temVencimentos, identidade: Boolean(identidade), pecas })}>
+    secoes={secoesDaFicha({ carteira, contestada: trimestralContestada, vencimentos: temVencimentos, identidade: Boolean(identidade), pecas })}>
     <div className="papel ficha-papel">
       <CabecalhoBoletim expediente={<a href="/fundos-papel">← Catálogo de fundos de papel</a>}
         direita={<span className="data-base">CNPJ da classe {cnpjFormatado(f.cnpjClasse)}</span>}
@@ -146,6 +149,12 @@ export default async function Ficha({ params, searchParams }) {
         <p className="acoes-ficha"><a href={paginaComparador([ticker])}>Comparar com outros fundos</a></p>
       </CabecalhoBoletim>
 
+      {mensalContestada && <Aviso bloco titulo="Fonte mensal contestada.">
+        <p>Uma divergência ou versão posterior foi observada. Os dados do informe importado ficam visíveis como histórico, não como valor atualizado ou comparável.</p>
+      </Aviso>}
+      {trimestralContestada && <Aviso bloco titulo="Fonte trimestral contestada.">
+        <p>Uma divergência ou versão posterior foi observada. As posições importadas ficam visíveis como histórico; a comparação está suspensa.</p>
+      </Aviso>}
       {carteira === 'indisponivel' && <Aviso bloco titulo="Ficha sem números.">
         <p>{mensagemModo(modo)}</p>
         <p>A identidade do fundo foi conferida no cadastro do site. Patrimônio, cotistas e carteira só aparecem com a resposta da fonte.</p>
@@ -186,7 +195,7 @@ export default async function Ficha({ params, searchParams }) {
         </> : <Aviso>Sem informe mensal importado. O patrimônio e o número de cotistas não são conhecidos nesta base.</Aviso>}
       </Caderno>}
 
-      {comPosicoes && <Caderno id="composicao" titulo="Composição da carteira" lado={<Carimbo informe={t} trimestral />}>
+      {comPosicoesAptas && <Caderno id="composicao" titulo="Composição da carteira" lado={<Carimbo informe={t} trimestral />}>
         <p>O informe trimestral lista as posições do fundo, linha por linha.
           Certificados de recebíveis imobiliários (CRI) e certificados de recebíveis do agronegócio (CRA) são títulos de dívida.</p>
         <p>Todo percentual desta ficha usa como base a soma das posições desse informe. Essa soma não é o PL.</p>
@@ -223,14 +232,14 @@ export default async function Ficha({ params, searchParams }) {
         <FonteInforme informe={t} trimestral />
       </Caderno>}
 
-      {comPosicoes && <Caderno id="concentracao" titulo="Concentração" lado={<Carimbo informe={t} trimestral />}>
+      {comPosicoesAptas && <Caderno id="concentracao" titulo="Concentração" lado={<Carimbo informe={t} trimestral />}>
         <p>Quanto da soma das posições está nas maiores linhas do informe. A conta é por posição declarada, não por devedor.</p>
         <p>O informe não diz quem deve cada título. Duas linhas podem ter o mesmo devedor, e o site não as soma.</p>
         <ConcentracaoPorPosicao concentracao={concentracao} dataReferencia={t.dataReferencia}
           titulo={'Peso das maiores posições de ' + ticker} fonte={<FonteFigura informe={t} trimestral />} />
       </Caderno>}
 
-      {comPosicoes && <Caderno id="principais" titulo="Principais títulos" lado={<Carimbo informe={t} trimestral />}>
+      {comPosicoesAptas && <Caderno id="principais" titulo="Principais títulos" lado={<Carimbo informe={t} trimestral />}>
         <p>{maiores.length === 1 ? 'A única posição declarada' : 'As ' + maiores.length + ' maiores posições declaradas'}, pelo valor informado.
           O emissor informado é quem emitiu o título; não é necessariamente quem deve.</p>
         <div className="table-wrap principais-wrap" tabIndex={0} role="region" aria-label={'Maiores posições declaradas de ' + ticker}>
@@ -255,7 +264,7 @@ export default async function Ficha({ params, searchParams }) {
         <FonteInforme informe={t} trimestral />
       </Caderno>}
 
-      {comPosicoes && temVencimentos && <Caderno id="vencimentos" titulo="Vencimentos declarados" lado={<Carimbo informe={t} trimestral />}>
+      {comPosicoesAptas && temVencimentos && <Caderno id="vencimentos" titulo="Vencimentos declarados" lado={<Carimbo informe={t} trimestral />}>
         <p>Valor das posições pelo ano da data de vencimento que o fundo escreveu no informe. Só entram as linhas com data.</p>
         <div className="colunas-2 vencimentos">
           <VencimentosPorAno vencimentos={vencimentos} dataReferencia={t.dataReferencia}
@@ -347,6 +356,7 @@ export default async function Ficha({ params, searchParams }) {
           <FonteInforme informe={t} trimestral />
         </>}
         {comPosicoes && <>
+          {trimestralContestada && <p className="legenda">Linhas históricas da fonte contestada; métricas derivadas da carteira foram suspensas.</p>}
           <p>Todas as linhas do informe trimestral, como o fundo as declarou. O filtro muda só as linhas à vista.</p>
           <form action={pagina + '#carteira'} method="get" className="tools">
             <div><label htmlFor="busca-titulo">Buscar por código, nome do ativo ou emissor informado</label>

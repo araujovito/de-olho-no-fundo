@@ -165,7 +165,7 @@ test('informe de uma data: outra data, outra moeda ou contagem que não fecha é
   nova.lacunas.push('LACUNA_AINDA_SEM_TEXTO');
   assert.match(validarCarteiraDaData(nova, 'KNCR11', 'api', '2026-06-30').lacunas[0].frase, /não reconhecida pela tela \(LACUNA_AINDA_SEM_TEXTO\)/);
   assert.deepEqual(Object.keys(LACUNAS_DO_HISTORICO), ['SEM_INFORMES_TRIMESTRAIS', 'SEM_INFORME_TRIMESTRAL_NO_RECORTE', 'INFORME_TRIMESTRAL_SEM_POSICOES',
-    'POSICOES_DIVERGENTES_DO_INFORME', 'CRI_CRA_SEM_CODIGO_IDENTIFICADO', 'POSICOES_SEM_REGISTRO_CSV'], 'os seis valores do enum Lacuna do backend');
+    'POSICOES_DIVERGENTES_DO_INFORME', 'CRI_CRA_SEM_CODIGO_IDENTIFICADO', 'FONTE_TRIMESTRAL_CONTESTADA', 'POSICOES_SEM_REGISTRO_CSV'], 'os sete valores do enum Lacuna do backend');
 });
 
 test('gráfico: trimestre sem informe fica vazio, e uma data só não é série', () => {
@@ -272,4 +272,17 @@ test('peça: lacunas por extenso (sem código, sem posições, divergência) e e
   const umaData = peca('KNUQ11');
   assert.doesNotMatch(umaData, /<figure/);
   assert.match(texto(umaData), /1 data de referência em 1 informe\. Nenhuma data tem mais de uma versão.*Com uma data só não há gráfico/);
+});
+
+test('histórico mantém declaração antiga mas identifica fonte contestada na lista e no recorte', () => {
+  const bruto = datas('KNCR11');
+  bruto.informes.itens[0].fonteContestada = true;
+  const lista = validarCompetencias(bruto, 'KNCR11', 'api');
+  assert.equal(lista.informes[0].fonteContestada, true);
+  const r = informe('KNCR11', '2026-06-30');
+  r.informe.fonteContestada = true;
+  const resposta = validarCarteiraDaData(r, 'KNCR11', 'api', '2026-06-30');
+  assert.equal(resposta.estado, 'com-dados');
+  assert.ok(resposta.lacunas.some(l => l.codigo === 'FONTE_TRIMESTRAL_CONTESTADA'));
+  assert.equal(resposta.informe.valorTotal, r.informe.valorTotal);
 });

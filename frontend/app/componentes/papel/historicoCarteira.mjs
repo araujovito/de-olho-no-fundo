@@ -23,6 +23,7 @@ export const LACUNAS_DO_HISTORICO = Object.freeze({
   INFORME_TRIMESTRAL_SEM_POSICOES: 'o informe foi importado, mas não traz linhas de posições; isso não prova carteira vazia',
   POSICOES_DIVERGENTES_DO_INFORME: 'a quantidade ou a soma das linhas disponíveis difere do total gravado no informe; os dois ficam à vista',
   CRI_CRA_SEM_CODIGO_IDENTIFICADO: 'ao menos uma linha de CRI ou CRA está sem código identificado no informe',
+  FONTE_TRIMESTRAL_CONTESTADA: 'há divergência ou versão posterior observada para esta fonte; os números são somente uma declaração histórica, sem comparação vigente',
   POSICOES_SEM_REGISTRO_CSV: 'ao menos uma linha está sem o número de registro do arquivo de origem',
 });
 
@@ -41,7 +42,7 @@ export function conferirInforme(i) {
   return { dataReferencia: i.dataReferencia, versao: i.versao, dataEntrega: i.dataEntrega, nomeInformado: textoOuNulo(i.nomeInformado),
     posicoes: i.posicoes, valorTotal: i.valorTotal, fonteUrl: cvm(i.fonteUrl), arquivosCsv: textoOuNulo(i.arquivosCsv),
     arquivoSha256: sha256Valido(i.arquivoSha256) ? i.arquivoSha256 : null, conteudoSha256: sha256Valido(i.conteudoSha256) ? i.conteudoSha256 : null,
-    coletadoEm: instanteValido(i.coletadoEm) ? i.coletadoEm : null };
+    coletadoEm: instanteValido(i.coletadoEm) ? i.coletadoEm : null, ...(i.fonteContestada === true && { fonteContestada: true }) };
 }
 
 /**
@@ -122,6 +123,8 @@ export function validarCarteiraDaData(dados, ticker, modo, data) {
   if (!dataValida(data) || dados.dataReferenciaSolicitada !== data) return { estado: 'invalido', motivo: 'outra-data' };
   if (dados.moeda !== 'BRL' || !Array.isArray(dados.totaisPorTipo) || !Array.isArray(dados.lacunas)) return { estado: 'invalido', motivo: 'formato' };
   const faltas = lacunas(dados.lacunas);
+  if (dados.informe?.fonteContestada === true && !faltas.some(l => l.codigo === 'FONTE_TRIMESTRAL_CONTESTADA'))
+    faltas.push(...lacunas(['FONTE_TRIMESTRAL_CONTESTADA']));
   const tem = codigo => faltas.some(l => l.codigo === codigo);
   if (dados.informe === null || dados.informe === undefined)
     return tem('SEM_INFORME_TRIMESTRAL_NO_RECORTE') ? { estado: 'sem-informe-na-data', lacunas: faltas } : { estado: 'invalido', motivo: 'sem-informe-sem-lacuna' };

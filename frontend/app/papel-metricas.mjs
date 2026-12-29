@@ -75,6 +75,10 @@ export function vencimentosPorAno(ativos) {
     semData: { ...semData, fracao: razao(semData.valor, total) }, anos: lista };
 }
 
+// Sem alterações no acervo: um informe contestado continua consultável, mas não disputa métricas/rankings.
+export const fonteContestada = (fundo, grupo) => fundo?.[grupo]?.fonteContestada === true
+  || (Array.isArray(fundo?.lacunas) && fundo.lacunas.includes('FONTE_' + grupo.toUpperCase() + '_CONTESTADA'));
+
 /**
  * Métricas padronizadas de um fundo, as mesmas para todos (catálogo, ficha e comparador). Cada grupo leva a sua data:
  * o informe mensal e o trimestral têm calendários independentes e não são alinhados à força.
@@ -166,8 +170,10 @@ export const ORDENS_CATALOGO = Object.freeze({ ticker: 'Ticker (A a Z)', patrimo
 export function classificarCatalogo(itens, { filtro = 'todos', ordem = 'ticker' } = {}) {
   const passa = { todos: () => true, 'com-carteira': f => !!f.trimestral, 'sem-carteira': f => !f.trimestral,
     'sem-mensal': f => !f.mensal }[filtro] ?? (() => true);
-  const chave = { patrimonio: f => f.mensal?.patrimonioLiquido, cotistas: f => f.mensal?.numeroCotistas,
-    posicoes: f => f.trimestral?.posicoes, recente: f => (f.mensal?.competencia ? Date.parse(f.mensal.competencia) : null) }[ordem];
+  const chave = { patrimonio: f => fonteContestada(f, 'mensal') ? null : f.mensal?.patrimonioLiquido,
+    cotistas: f => fonteContestada(f, 'mensal') ? null : f.mensal?.numeroCotistas,
+    posicoes: f => fonteContestada(f, 'trimestral') ? null : f.trimestral?.posicoes,
+    recente: f => (f.mensal?.competencia ? Date.parse(f.mensal.competencia) : null) }[ordem];
   const lista = itens.filter(passa).sort((a, b) => a.ticker.localeCompare(b.ticker));
   if (!chave) return lista;
   const com = lista.filter(f => finito(chave(f))), sem = lista.filter(f => !finito(chave(f)));

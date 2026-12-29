@@ -9,7 +9,7 @@
 import { lacunasEmFrase } from '../componentes/papel/fontes.mjs';
 import { competencia, dataCurta, numeroFixo } from '../componentes/formato.mjs';
 import { pct, reais, reaisEmMilhoes } from '../graficos/base.mjs';
-import { competenciasDoGrupo } from '../papel-metricas.mjs';
+import { competenciasDoGrupo, fonteContestada } from '../papel-metricas.mjs';
 
 const finito = v => typeof v === 'number' && Number.isFinite(v);
 const percentual = casas => v => pct(100 * v, casas);
@@ -61,6 +61,8 @@ export const SEM_POSICOES = 'INFORME_TRIMESTRAL_SEM_POSICOES';
 export const LACUNAS_DO_INFORME = Object.freeze({
   SEM_INFORME_MENSAL_IMPORTADO: { grupo: 'mensal', frase: 'nenhum informe mensal importado' },
   SEM_INFORME_TRIMESTRAL_IMPORTADO: { grupo: 'trimestral', frase: 'nenhum informe trimestral importado' },
+  FONTE_TRIMESTRAL_CONTESTADA: { grupo: 'trimestral', frase: 'fonte trimestral contestada: comparação suspensa até revisão documental' },
+  FONTE_MENSAL_CONTESTADA: { grupo: 'mensal', frase: 'fonte mensal contestada: comparação suspensa até revisão documental' },
   [SEM_POSICOES]: { grupo: 'trimestral', frase: 'informe importado sem linhas de posição: isso não prova carteira vazia' },
 });
 
@@ -111,6 +113,9 @@ export function celula(grupo, linha, fundo) {
   if (!fundo?.disponivel || !fundo.metricas) return { estado: 'indisponivel', texto: TEXTO_ESTADO.indisponivel, motivo: null };
   const g = fundo.metricas[grupo.chave];
   if (!g) return { estado: 'sem-informe', texto: 'sem ' + grupo.documento, motivo: null };
+  if (fonteContestada(fundo.ficha, grupo.chave)
+    || (fundo.lacunas ?? []).some(l => l.codigo === 'FONTE_' + grupo.chave.toUpperCase() + '_CONTESTADA'))
+    return { estado: 'indisponivel', texto: 'fonte contestada', motivo: 'comparação suspensa até revisão documental' };
   const v = g[linha.chave];
   const na = motivo => ({ estado: 'nao-se-aplica', texto: TEXTO_ESTADO['nao-se-aplica'], motivo });
   // Informe trimestral sem posições não prova carteira vazia (docs/api-fiis-papel.md): as contas do site sobre a

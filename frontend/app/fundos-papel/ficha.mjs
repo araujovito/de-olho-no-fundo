@@ -52,9 +52,9 @@ export function estadoDaCarteira(modo, ficha) {
  * concentração, principais títulos e vencimentos não existem; vencimentos só existe com ao menos uma data declarada;
  * identidade só existe quando a API manda o campo; pecas liga os três cadernos de acompanhamento.
  */
-export function secoesDaFicha({ carteira, vencimentos = false, identidade = false, pecas = false }) {
+export function secoesDaFicha({ carteira, vencimentos = false, identidade = false, pecas = false, contestada = false }) {
   if (carteira === 'indisponivel') return [];
-  const comPosicoes = carteira === 'com-posicoes';
+  const comPosicoes = carteira === 'com-posicoes' && !contestada;
   return [
     ['#patrimonio', 'Patrimônio'],
     comPosicoes && ['#composicao', 'Composição'],
