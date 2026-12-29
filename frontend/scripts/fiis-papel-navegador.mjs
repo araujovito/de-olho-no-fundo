@@ -36,7 +36,15 @@ try {
       assert.equal(await ir('/fundos-papel/'+ticker),200);
       assert.ok(await p.$eval('h1',(e,t)=>e.textContent.includes(t),ticker));
       assert.ok(await p.$eval('#patrimonio',e=>e.textContent.includes('11/2026')));
-      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      const largura = await p.evaluate(()=>document.documentElement.scrollWidth);
+      assert.ok(largura<=width+1, `${ticker}: página com ${largura}px em viewport de ${width}px`);
+      // Sem lote de CRI, a explicação é texto corrido: deve quebrar no celular sem perder conteúdo.
+      const medidaAusente = await p.$eval('#credito .peca-radar p > .nd', e=>({
+        texto: e.textContent, quebra: getComputedStyle(e).whiteSpace, direita:e.getBoundingClientRect().right,
+      }));
+      assert.match(medidaAusente.texto,/não medida: os informes de CRI do mês não foram importados/);
+      assert.equal(medidaAusente.quebra,'normal');
+      assert.ok(medidaAusente.direita<=width+1, `${ticker}: explicação sem medição fora da tela`);
     }
     for (const ticker of ['KNIP11','KNHY11','CVBI11']) assert.equal(await ir('/fundos-papel/'+ticker),404);
     await p.close();

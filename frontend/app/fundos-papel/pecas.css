@@ -29,6 +29,8 @@
 
 /* Radar: as duas datas lado a lado, o aviso da fonte, a cobertura e três contagens em colunas com fio; tabelas recolhidas. */
 .papel .peca-intro{max-width:60em}
+/* Ausência de medição é explicação, não um valor curto de tabela; pode quebrar linha no celular. */
+.papel .peca-radar p>.nd{white-space:normal;overflow-wrap:anywhere}
 .papel .peca-aviso{margin:var(--esp-3) 0;padding:var(--esp-2) 0 var(--esp-2) var(--esp-4);border-left:3px double var(--papel-fio);
   font-family:var(--papel-serifa);font-size:var(--tam-15);line-height:1.45;max-width:52em}
 .papel .peca-datas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:var(--esp-4) 0 var(--esp-2);border-block:1px solid var(--papel-fio)}
