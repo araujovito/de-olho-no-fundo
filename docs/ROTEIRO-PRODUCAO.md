@@ -226,3 +226,26 @@ por item comprovado, sem assinalar implantação ou acesso ainda inexistentes.
 - [ ] Homologar papel dedicado, credenciais separadas, permissões mínimas
   específicas e processo de migração; nenhuma credencial de produção foi
   criada ou trocada.
+- [x] Sondas separadas para liveness, prontidão técnica e qualidade das
+  fontes, incluindo sonda do frontend. [Contrato](operacao-prontidao.md).
+  Schema antigo/DB indisponível retorna 503 sem detalhes de erro;
+  falta de dados pode manter API disponível e qualidade em atenção.
+- [x] Prova conjunta: perfil público de leitura em PostgreSQL com carga
+  oficial 2016–2026 dos nove FIIs, CRI/CRA, smoke do frontend e respostas
+  de prontidão e liveness após desligamento do banco **descartável**.
+- [x] Benchmark HTTP loopback com 1, 4 e 8 clientes. Redução estrutural das
+  consultas do comparador completo, 27→11; [dados e ressalvas](capacidade-fiis-papel.md).
+  288 GETs por rodada, zero falhas. Nova repetição no perfil leitor:
+  p95 global 23,62/36,44/63,96 ms, throughput 73/207/226 GET/s;
+  comparador de nove fundos p95 15,4/35,41/44,57 ms. A amostragem pequena
+  e o ambiente local não certificam tráfego ou SLA de produção.
+- [x] Proposta de portão de release: opt-in para automático, SHA da ponta
+  atual da main, CI oficial correspondente e mais recente; testes offline.
+  [Política proposta](portao-release-producao.md). **Não entrou em vigor**;
+  depende de aprovação, lint/CI e integração autorizada.
+- [ ] Fazer instrumentação e alarmes acionáveis (latência, erros, pool,
+  filas, backup, atualidade), definir limites de conexão/consulta
+  em perfil público e medir degradação sob carga e falha.
+- [ ] Decidir e homologar política de publicação com aprovação humana,
+  observabilidade, recuperação e separação de privilégios reais; nenhuma
+  mudança de produção autorizada nesta etapa.
