@@ -9,7 +9,7 @@ import { EstadoSemDados } from '../../componentes/papel/comum.mjs';
 import { dia, porcento, reais, reaisPorCota } from '../../componentes/papel/fontes.mjs';
 import { paginaFundoPapel } from '../../fundos-papel.mjs';
 import { Caderno, NaoDivulgado } from '../pecas';
-import { barrasDaDataBase, enumerar, linhasDaCarteira, rotuloDaData, textosDaConsulta, textosDoMes } from '../comparar-alinhado.mjs';
+import { barrasDaDataBase, enderecoDoInformeNaFicha, enumerar, linhasDaCarteira, rotuloDaData, textosDaConsulta, textosDoMes } from '../comparar-alinhado.mjs';
 import { CompararBarras } from '../../graficos/papel/CompararBarras.mjs';
 import { Cabecalho, Celula, Corpo, Linha, TabelaLadoALado } from './tabela';
 
@@ -40,7 +40,7 @@ const Estado = ({ textos, estado, children }) => <EstadoSemDados estado={estado}
 
 /** Lista "fundo: o que a API diz", para os estados em que não há números lado a lado. */
 function Fatos({ itens }) {
-  return <ul className="comparar-fatos">{itens.map(i => <li key={i.ticker}><Ticker t={i.ticker} /><span>{i.texto}{i.extra}</span></li>)}</ul>;
+  return <ul className="comparar-fatos">{itens.map(i => <li key={i.ticker}><Ticker t={i.ticker} /><span>{i.texto}{i.antes}{i.extra}</span></li>)}</ul>;
 }
 
 function InformeDaData({ fundo }) {
@@ -114,7 +114,8 @@ export function CarteirasNaMesmaData({ escolhidos, datas, data, r, mes }) {
     {r?.estado === 'com-resposta' && !r.disponivel && <Estado estado="sem-comparacao" textos={{ carimbo: 'Sem comparação nesta data', paragrafos: [
       'Não há comparação em ' + dataCurta(r.data) + ': ' + (r.comparaveis === 0 ? 'nenhum fundo tem' : 'só um fundo tem') + ' carteira comparável nessa data.',
       'Com menos de dois fundos, nenhum número é posto lado a lado e nenhum gráfico é desenhado.'] }}>
-      <Fatos itens={r.fundos.map(f => ({ ticker: f.ticker, texto: f.metricas ? 'tem carteira nesta data; os números estão na ficha do fundo' : f.motivo,
+      <Fatos itens={r.fundos.map(f => ({ ticker: f.ticker, texto: f.metricas ? 'tem carteira nesta data' : f.motivo,
+        antes: f.metricas ? <> · <a href={enderecoDoInformeNaFicha(f.ticker, r.data)}>informe desta data na ficha<span className="so-leitor"> de {f.ticker}</span></a></> : null,
         extra: f.informe?.url ? <> · <a href={f.informe.url}>arquivo na CVM<span className="so-leitor">: informe trimestral de {f.ticker}</span></a></> : null }))} />
     </Estado>}
     {r?.estado === 'com-resposta' && r.disponivel && <>
@@ -191,7 +192,7 @@ export function ResultadoNoMesmoMes({ escolhidos, participantes, meses, mes, r, 
     {r && !semNumeros && r.estado !== 'comparavel' && <Estado estado={r.estado} textos={textosDoMes(r)} />}
     {semNumeros && <Estado estado={r.estado} textos={textosDoMes(r)}>
       <Fatos itens={r.fundos.map(f => ({ ticker: f.ticker, texto: f.fato + (f.mes && f.rotuloDaBase ? '; base: ' + f.rotuloDaBase : '') }))} />
-      <p className="legenda">Os números de cada fundo, com o documento, estão na ficha dele.</p>
+      <p className="legenda">A ficha de cada fundo traz os meses que a fonte dos dados publica para ele, com o documento. Este mês pode não estar entre eles.</p>
     </Estado>}
     {r?.estado === 'comparavel' && <>
       <p className="comparar-datas" role="note">Mesmo mês: {mesCurto(r.competencia)}. Base comum: {r.rotuloDaBase}.</p>

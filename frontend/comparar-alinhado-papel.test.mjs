@@ -9,6 +9,7 @@ import { amostraDistribuicao } from './scripts/amostras-fiis-papel-pecas.mjs';
 import { MAXIMO_DE_MESES, barrasDaDataBase, dataDaUrl, datasDosFundos, enderecoDoComparador, linhasDaCarteira, mesDaUrl, mesesDosFundos, rotaComparacaoCarteira,
   rotaComparacaoDividendos, rotaDatasDaCarteira, rotuloDaData, textosDaConsulta, textosDoMes, validarComparacaoCarteira,
   validarComparacaoDividendos } from './app/fundos-papel/comparar-alinhado.mjs';
+import { enderecoDoInformeNaFicha } from './app/fundos-papel/comparar-alinhado.mjs';
 
 // A amostra respondendo como consultar() devolve: 200 → api, 404 → ausente, 400 → erro (consultar não distingue).
 function consulta(rota) {
@@ -42,6 +43,13 @@ test('endereço do comparador: a data e o mês convivem com os fundos, e sem ele
   assert.equal(enderecoDoComparador([], { data: null, mes: null }), '/fundos-papel/comparar');
   assert.equal(rotaComparacaoCarteira(['KNCR11', 'MXRF11'], SET), '/api/v1/fundos/papel/comparacao-carteira?dataReferencia=2026-09-30&tickers=KNCR11,MXRF11');
   assert.equal(rotaComparacaoDividendos(['KNCR11', 'MXRF11'], '2026-09'), '/api/v1/fundos/papel/comparacao-dividendos?competencia=2026-09&tickers=KNCR11,MXRF11');
+});
+
+test('endereço do informe de uma data na ficha: o caderno Histórico aberto nessa data, e não a ficha do informe mais recente', () => {
+  assert.equal(enderecoDoInformeNaFicha('KNCR11', '2026-06-30'), '/fundos-papel/KNCR11?historico=2026-06-30#historico-informe');
+  const tela = readFileSync(new URL('./app/fundos-papel/comparar/alinhado.jsx', import.meta.url), 'utf8');
+  assert.match(tela, /enderecoDoInformeNaFicha\(f\.ticker, r\.data\)/);
+  assert.doesNotMatch(tela, /estão na ficha/, 'a tela não promete números que a ficha pode não mostrar');
 });
 
 test('datas disponíveis: união das datas dos fundos, marcando em quais todos têm informe', () => {

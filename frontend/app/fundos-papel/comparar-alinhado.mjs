@@ -15,12 +15,20 @@ import { competencia as mesCurto, dataCurta, numeroFixo } from '../componentes/f
 import { reaisEmMilhoes } from '../graficos/base.mjs';
 import { MODOS, competenciaValida, contagem, dataValida, naoNegativo, urlDe } from '../componentes/papel/fontes.mjs';
 import { BASES, validarDistribuicao } from '../componentes/papel/distribuicao.mjs';
+import { ANCORA_DO_INFORME } from '../componentes/papel/HistoricoCarteira.mjs';
+import { paginaFundoPapel } from '../fundos-papel.mjs';
 
 const objeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const tickerBemFormado = t => typeof t === 'string' && /^[A-Z]{4}\d{2}$/.test(t);
 const cvm = url => urlDe(url, 'dados.cvm.gov.br');
 const plural = (n, um, varios) => numeroFixo(n, 0) + ' ' + (n === 1 ? um : varios);
 export const enumerar = itens => (itens.length <= 1 ? itens.join('') : itens.slice(0, -1).join(', ') + ' e ' + itens.at(-1));
+
+/**
+ * Onde a ficha do fundo mostra o informe trimestral de UMA data: o caderno "Histórico", aberto nessa data. A ficha
+ * sem o parâmetro mostra o informe mais recente, que pode ser de outra data.
+ */
+export const enderecoDoInformeNaFicha = (ticker, data) => paginaFundoPapel(ticker) + '?historico=' + data + '#' + ANCORA_DO_INFORME;
 
 /** Rotas consultadas. Os tickers vão na ordem pedida; a data e o mês já passaram por lerParametro. */
 export const rotaDatasDaCarteira = ticker => '/api/v1/fundos/papel/' + ticker + '/carteira/competencias?tamanho=200';
@@ -217,6 +225,9 @@ export function barrasDaDataBase(r, chave) {
 
 /* ------------------------------------------------------------------ resultado e distribuição no mesmo mês */
 
+/** Quantos meses a lista de escolha oferece, no máximo. */
+export const MAXIMO_DE_MESES = 36;
+/** Os meses de `de` a `ate`, em ordem; de um intervalo maior que o máximo ficam os mais recentes, contados de `ate`. */
 const mesesDoIntervalo = (de, ate) => {
   const lista = [];
   let [a, m] = ate.split('-').map(Number);
@@ -227,9 +238,6 @@ const mesesDoIntervalo = (de, ate) => {
     if (--m < 1) { m = 12; a--; }
   }
   return lista;
-/** Quantos meses a lista de escolha oferece, no máximo. */
-export const MAXIMO_DE_MESES = 36;
-/** Os meses de `de` a `ate`, em ordem; de um intervalo maior que o máximo ficam os mais recentes, contados de `ate`. */
 };
 
 /**
