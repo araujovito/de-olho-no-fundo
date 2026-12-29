@@ -14,6 +14,8 @@ paths:
         outubro de 2025 a setembro de 2026 e publicam uma série por cota.
         Informe de e ate juntos para selecionar até 36 meses inclusivos.
         Quando ambos são omitidos, o recorte padrão é junho a setembro de 2026.
+        PCIP11 (jun/set), IRIM11 (set), MCCI11 (jul/ago/set) e RECR11 (set) têm recortes editoriais de demonstrativos.
+        O RECR11 tem apenas distribuição prevista, sem cobertura. As bases não são intercambiáveis.
         Cada mês sem dados validados permanece em competenciasSemDados.
       parameters:
         - $ref: '#/components/parameters/Ticker'
@@ -270,6 +272,7 @@ components:
         - SEM_DISTRIBUICAO_POSITIVA
         - SEM_EVENTO_DE_PAGAMENTO_VERIFICADO
         - DISTRIBUICAO_COM_GRUPO_DE_COTISTAS_ESPECIFICO
+        - SEM_RESULTADO_GERENCIAL_COMPARAVEL
     FonteTabelaKinea:
       type: object
       required: [documentoId, versao, dataEntrega, sha256, pagina, url]
@@ -310,6 +313,47 @@ components:
         diferencaPorCotaPublicada:
           type: [number, 'null']
           description: Resultado por cota menos distribuição por cota, com o mesmo critério da cobertura.
+    FonteGestor:
+      type: object
+      required: [documentoId, versao, dataEntrega, dataReferenciaDocumento, sha256, pagina, paginaContexto, url, urlContexto]
+      properties:
+        documentoId: {type: integer, minimum: 1}
+        versao: {type: integer, minimum: 1}
+        dataEntrega: {type: string, format: date}
+        dataReferenciaDocumento: {type: string, format: date}
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        pagina: {type: integer, minimum: 1}
+        paginaContexto: {type: integer, minimum: 1}
+        url: {type: string, format: uri}
+        urlContexto: {type: string, format: uri}
+    DemonstrativoGestor:
+      type: object
+      required: [competencia, resultado, distribuicao, situacaoDistribuicao, saldoResultadoPublicadoPorCota, pagamentoReportadoEm, pagamentoReportadoPorCota, receitaExtraordinariaReais, ganhoCapitalCreditoReais, ganhoCapitalFiiReais, contexto, fonte]
+      properties:
+        competencia:
+          $ref: '#/components/schemas/MesCalendario'
+        resultado: {type: [number, 'null']}
+        distribuicao: {type: number, minimum: 0}
+        situacaoDistribuicao:
+          enum: [PAGAMENTO_REPORTADO_GESTOR, DISTRIBUICAO_REPORTADA_GESTOR, DISTRIBUICAO_TABELA, DISTRIBUICAO_PREVISTA]
+        saldoResultadoPublicadoPorCota: {type: [number, 'null']}
+        pagamentoReportadoEm: {type: [string, 'null'], format: date}
+        pagamentoReportadoPorCota: {type: [number, 'null']}
+        receitaExtraordinariaReais: {type: [number, 'null']}
+        ganhoCapitalCreditoReais: {type: [number, 'null']}
+        ganhoCapitalFiiReais: {type: [number, 'null']}
+        contexto: {type: [string, 'null']}
+        fonte:
+          $ref: '#/components/schemas/FonteGestor'
+    AvaliacaoGestor:
+      type: object
+      required: [publicado, cobertura, diferenca]
+      properties:
+        publicado:
+          $ref: '#/components/schemas/DemonstrativoGestor'
+        cobertura: {type: [number, 'null']}
+        diferenca: {type: [number, 'null']}
     Mes:
       type: object
       required:
@@ -340,23 +384,37 @@ components:
           anyOf:
             - $ref: '#/components/schemas/AvaliacaoKinea'
             - type: 'null'
+        demonstrativoGestor:
+          anyOf:
+            - $ref: '#/components/schemas/AvaliacaoGestor'
+            - type: 'null'
         lacunas:
           type: array
           items:
             $ref: '#/components/schemas/LacunaMensal'
-      if:
-        properties:
-          declaradoNoRelatorio: {type: 'null'}
-      then:
-        properties:
-          porCotaKinea:
-            $ref: '#/components/schemas/AvaliacaoKinea'
-          resultadoFinanceiroPorCotaEncerramento: {type: 'null'}
-          coberturaFinanceira: {type: 'null'}
-          diferencaFinanceiraReais: {type: 'null'}
-      else:
-        properties:
-          porCotaKinea: {type: 'null'}
+      oneOf:
+        - properties:
+            declaradoNoRelatorio:
+              $ref: '#/components/schemas/DeclaracaoMensal'
+            porCotaKinea: {type: 'null'}
+            demonstrativoGestor: {type: 'null'}
+        - properties:
+            declaradoNoRelatorio: {type: 'null'}
+            porCotaKinea:
+              $ref: '#/components/schemas/AvaliacaoKinea'
+            demonstrativoGestor: {type: 'null'}
+            resultadoFinanceiroPorCotaEncerramento: {type: 'null'}
+            coberturaFinanceira: {type: 'null'}
+            diferencaFinanceiraReais: {type: 'null'}
+        - required: [demonstrativoGestor]
+          properties:
+            declaradoNoRelatorio: {type: 'null'}
+            porCotaKinea: {type: 'null'}
+            demonstrativoGestor:
+              $ref: '#/components/schemas/AvaliacaoGestor'
+            resultadoFinanceiroPorCotaEncerramento: {type: 'null'}
+            coberturaFinanceira: {type: 'null'}
+            diferencaFinanceiraReais: {type: 'null'}
     SerieMensal:
       type: object
       required: [ticker, de, ate, baseResultado, meses, competenciasSemDados]
@@ -369,7 +427,7 @@ components:
           $ref: '#/components/schemas/MesCalendario'
         baseResultado:
           type: [string, 'null']
-          enum: [RESULTADO_FINANCEIRO_GERENCIAL_REPORTADO, RESULTADO_GERENCIAL_KINEA_POR_COTA, null]
+          enum: [RESULTADO_FINANCEIRO_GERENCIAL_REPORTADO, RESULTADO_GERENCIAL_KINEA_POR_COTA, RESULTADO_DISTRIBUIVEL_PATRIA_REAIS, RESULTADO_DISTRIBUIVEL_IRIDIUM_POR_COTA, RENDIMENTO_FINAL_MAUA_REAIS, DISTRIBUICAO_PREVISTA_REC_POR_COTA, null]
           description: Base gerencial selecionada para o fundo, ou nulo quando não há perfil documental.
         meses:
           type: array
@@ -417,7 +475,7 @@ components:
         versao: {type: [integer, 'null'], minimum: 1}
         situacao:
           type: string
-          enum: [DECLARADO, SEM_INFORME, SEM_RESULTADO_NA_VERSAO_VIGENTE]
+          enum: [DECLARADO, SEM_INFORME, SEM_RESULTADO_NA_VERSAO_VIGENTE, DATAS_DIVERGENTES_NO_MES, FONTE_TRIMESTRAL_CONTESTADA]
         valores:
           anyOf:
             - $ref: '#/components/schemas/ValoresTrimestrais'

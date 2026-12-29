@@ -25,6 +25,7 @@ export const DECLARADO = 'DECLARADO';
 /** Situações sem número, em frase. Situação que a tela não conhece nunca é tratada como declarada. */
 export const LACUNAS_DO_TRIMESTRE = Object.freeze({
   SEM_INFORME: 'sem informe trimestral importado',
+  FONTE_TRIMESTRAL_CONTESTADA: 'fonte do informe contestada; resultados da versão antiga suspensos',
   DATAS_DIVERGENTES_NO_MES: 'mais de uma data de referência no mês; nenhum resultado foi escolhido ou somado',
   SEM_RESULTADO_NA_VERSAO_VIGENTE: 'a versão vigente do informe não traz o resultado, e o de versão anterior não é reaproveitado',
 });

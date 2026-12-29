@@ -134,7 +134,15 @@ class ResultadosTrimestraisFii {
                 .mapToObj(i -> de.plusMonths(i * 3))
                 .map(mes -> {
                     var candidatos = periodos.getOrDefault(mes, List.of());
-                    if (candidatos.size() == 1) return candidatos.getFirst();
+                    if (candidatos.size() == 1) {
+                        var t = candidatos.getFirst();
+                        // Contradição da fonte do informe já observada: não publicar resultados antigos como vigentes.
+                        // Outra competência não revoga esta, e a nova versão sem resultado continua uma lacuna.
+                        if (VigenciaInformeFii.evidenciaDivergente(banco, cnpj, t.dataReferencia(), t.versao(), false))
+                            return new Trimestre(
+                                    t.dataReferencia(), t.versao(), "FONTE_TRIMESTRAL_CONTESTADA", null, null);
+                        return t;
+                    }
                     var situacao = candidatos.isEmpty() ? "SEM_INFORME" : "DATAS_DIVERGENTES_NO_MES";
                     // Data civil é só o marcador do mês da lacuna, não uma data oficial.
                     return new Trimestre(mes.atEndOfMonth(), null, situacao, null, null);

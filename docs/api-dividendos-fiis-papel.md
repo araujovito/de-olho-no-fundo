@@ -162,3 +162,75 @@ fica nula. Ausência de dados, nota de grupo de cotistas ou base de distribuiç�
 divergente resulta em `DADOS_INSUFICIENTES`. Os fatos individuais continuam
 disponíveis para explicar a recusa. O cliente só deve ordenar coberturas
 como comparação quando a situação for `COMPARAVEL`.
+
+## Recortes dos demais gestores (etapa 5)
+
+O mesmo endpoint mensal agora retorna sete competências adicionais, com
+`meses[].demonstrativoGestor` (os campos específicos MXRF/Kinea são nulos).
+Os cinco PDFs oficiais foram conferidos localmente, com hashes fixados e
+reprodução independente por página/coluna. São recortes editoriais da edição
+indicada, não uma coleta contínua de todas as retificações ou avisos de pagamento.
+
+| Fundo | Competência | Base literal | Resultado | Distribuição | Cobertura da própria base |
+|---|---|---|---:|---:|---:|
+| PCIP11 | jun/2026 | resultado distribuível, R$ | 18.903.779 | 18.202.526 | 103,85% |
+| PCIP11 | set/2026 | resultado distribuível, R$ | 11.071.213 | 11.057.610 | 100,12% |
+| IRIM11 | set/2026 | resultado distribuível, R$/cota | 0,66 | 0,75 | 88,00% |
+| MCCI11 | jul/2026 | rendimento final, R$ | 16.204.180 | 16.960.024 | 95,54% |
+| MCCI11 | ago/2026 | rendimento final, R$ | 20.619.158 | 16.960.024 | 121,58% |
+| MCCI11 | set/2026 | rendimento final, R$ | 16.868.810 | 16.960.024 | 99,46% |
+| RECR11 | set/2026 | distribuição prevista, R$/cota | não identificado | 0,6182 | não calculada |
+
+Provas (a primeira página de cada enlace é a da rubrica; os dados do contexto
+têm página própria no JSON):
+
+- PCIP11: [junho, documento 1261593, pp. 8 e 5](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1261593#page=8)
+  e [setembro, documento 1356052, pp. 10 e 8](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1356052#page=10).
+  Valores totais do mês, reservas publicadas por cota R$ 0,61 e R$ 0,72,
+  pagamentos reportados pelo gestor em 15/07 (R$ 1,07) e 16/10 (R$ 0,65),
+  respectivamente. Receita extraordinária publicada -R$ 1.125.945 e R$ 4.470.
+  Não confundimos o resultado financeiro líquido da tabela com o distribuível.
+- IRIM11: [setembro, documento 1349876, p. 2](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1349876#page=2).
+  O saldo de resultado acumulado no semestre, R$ 0,10/cota, não é caixa bancário.
+  O gestor relata uso do ganho de capital não recorrente de agosto para
+  distribuir em setembro; o montante usado não é isolado. A edição junho
+  informa corte em 29/06 e permanece fora da série de fechamento.
+- MCCI11: [documento 1360873, p. 7](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360873#page=7).
+  A referência no protocolo é 28/10, e a tabela da edição outubro
+  identifica explicitamente as colunas Jul26, Ago26 e Set26; não são dados
+  de outubro nem uma conciliação de carteira em 30/09. O resultado caixa
+  acumulado reportado em setembro de R$ 0,25/cota é registrado sem inferir
+  saldo bancário. Ganhos de capital de crédito e de FIIs são rubricas
+  independentes; o traço de julho no crédito vira nulo, não zero.
+- RECR11: [documento 1342523, p. 2](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1342523#page=2),
+  provento **previsto** pelo relatório, não confirmação de pagamento nem
+  resultado gerado comparável nessa página. A cobertura permanece nula.
+
+As bases gerenciais têm identificadores distintos mesmo quando suas unidades
+coincidem. Não ranqueamos coberturas de bases diferentes. A cobertura
+`resultado / distribuicao` e a diferença só existem para duas rubricas
+comparáveis no mesmo mês com denominador positivo. Não anualizamos, não
+somamos períodos descontínuos e não deduzimos a qualidade futura. O estado
+`situacaoDistribuicao` informa se há pagamento relatado, distribuição
+relatada/tabela ou somente previsão. Nenhuma é confirmação bancária.
+
+As novas fontes não validam resultado contábil mensal, distribuição em aviso
+separado, fluxo de caixa operacional da DFC ou isolamento completo de
+itens não recorrentes. As lacunas continuam explícitas, inclusive para
+HCTR11, ainda sem série mensal revisada. A série trimestral preserva os
+números CVM sem cobertura entre rubricas que podem cobrir janelas diferentes.
+Se a fonte trimestral já teve conflito observado para a competência,
+`FONTE_TRIMESTRAL_CONTESTADA` suprime números e fonte vigentes, sem apagar
+o histórico e sem revogar outro trimestre.
+
+Reprodução:
+
+```sh
+python scripts/extrair_dividendos_multigestor.py --relatorios /pasta/com/pdfs/patria /pasta/outros/pdfs > /tmp/multigestor.json
+cmp /tmp/multigestor.json backend/src/main/resources/dividendos/multigestor-2026.json
+FUNDO_FIXTURE_DIVIDENDOS_MULTIGESTOR_DIRS=/pasta/com/pdfs/patria:/pasta/outros/pdfs \
+  python -m unittest discover -s scripts -p test_extrair_dividendos_multigestor.py
+```
+
+Os arquivos brutos não entram no Git. O contrato OpenAPI v1 é aditivo; o
+novo objeto só é preenchido nesses perfis.

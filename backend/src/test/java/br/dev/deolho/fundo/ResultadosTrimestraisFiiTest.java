@@ -63,4 +63,42 @@ class ResultadosTrimestraisFiiTest {
                 .containsExactly(new ResultadosTrimestraisFii.Trimestre(
                         LocalDate.parse("2017-12-31"), null, "DATAS_DIVERGENTES_NO_MES", null, null));
     }
+
+    @Test
+    void manifestosContestadosSuspendemApenasACompetenciaObservada() {
+        var banco = mock(JdbcTemplate.class);
+        var servico = new ResultadosTrimestraisFii(banco, mock(InformesFiiPapel.class));
+        var cnpj = InformesFiiPapel.CLASSES.get("KNCR11");
+        var junho = LocalDate.parse("2026-06-30");
+        var setembro = LocalDate.parse("2026-09-30");
+        var original = new ResultadosTrimestraisFii.Trimestre(junho, 1, "DECLARADO", null, null);
+        var contestado = new ResultadosTrimestraisFii.Trimestre(setembro, 2, "DECLARADO", null, null);
+        when(banco.query(
+                        anyString(),
+                        org.mockito.ArgumentMatchers.<RowMapper<ResultadosTrimestraisFii.Trimestre>>any(),
+                        eq(cnpj),
+                        any(LocalDate.class),
+                        any(LocalDate.class),
+                        eq(cnpj)))
+                .thenReturn(List.of(original, contestado));
+        when(banco.queryForObject(
+                        anyString(),
+                        eq(Boolean.class),
+                        eq(cnpj),
+                        eq(2026),
+                        eq(setembro.toString()),
+                        eq(2),
+                        eq(setembro.toString()),
+                        eq(2),
+                        eq(setembro.toString()),
+                        eq(2),
+                        eq(false),
+                        eq(setembro.toString())))
+                .thenReturn(true);
+        var serie = servico.consultar("KNCR11", YearMonth.parse("2026-06"), YearMonth.parse("2026-09"));
+        assertThat(serie.trimestres())
+                .containsExactly(
+                        original,
+                        new ResultadosTrimestraisFii.Trimestre(setembro, 2, "FONTE_TRIMESTRAL_CONTESTADA", null, null));
+    }
 }
