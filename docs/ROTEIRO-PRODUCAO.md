@@ -379,3 +379,19 @@ implantação foi promovido automaticamente.
   O teste completo foi repetido sem flexibilizar nenhuma regra; página
   de atualização adicionada às suítes gerais de leitura, teclado e axe
   com amostra válida. Build e 511 testes frontend aprovados no integrado.
+- [x] [Inventário de evidências locais](operacao-prontidao.md):
+  contagens agregadas de emissões/classes CRI/CRA por último recorte,
+  versões de eventos com evidências conflitantes ou sem identidade
+  confirmada e PDFs de alertas sem leitura/verificação. O contrato
+  preserva cobertura externa e falhas anteriores ao registro como
+  não medidas. Zero evidências locais não prova zero eventos ou risco.
+  Oito testes com PostgreSQL descartável, amostra oficial, papel leitor
+  e cenários de contestação/ausência; falta validar carga histórica
+  e limites no ambiente-alvo.
+- [x] [Reprodução dos testes documentais](qa-documentos-oficiais.md):
+  14 dos 21 antes abortados reexecutados com sucesso, incluindo
+  FIAGRO de outubro, FII histórico 2021 e CDA, relatórios e demonstração
+  financeira oficiais de RURA11. Correções na busca do par histórico e
+  no diretório de evidências de testes; não alteram cálculos. Sete
+  pendências explícitas (quatro por acervo incompleto, três testes
+  opt-in de coleta ao vivo), não consideradas aprovadas.
