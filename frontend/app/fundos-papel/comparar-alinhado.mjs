@@ -217,14 +217,17 @@ export function barrasDaDataBase(r, chave) {
 
 const mesesDoIntervalo = (de, ate) => {
   const lista = [];
-  let [a, m] = de.split('-').map(Number);
-  for (let i = 0; i < 36; i++) {
+  let [a, m] = ate.split('-').map(Number);
+  for (let i = 0; i < MAXIMO_DE_MESES; i++) {
     const c = a + '-' + String(m).padStart(2, '0');
-    if (c > ate) break;
-    lista.push(c);
-    if (++m > 12) { m = 1; a++; }
+    if (c < de) break;
+    lista.unshift(c);
+    if (--m < 1) { m = 12; a--; }
   }
   return lista;
+/** Quantos meses a lista de escolha oferece, no máximo. */
+export const MAXIMO_DE_MESES = 36;
+/** Os meses de `de` a `ate`, em ordem; de um intervalo maior que o máximo ficam os mais recentes, contados de `ate`. */
 };
 
 /**

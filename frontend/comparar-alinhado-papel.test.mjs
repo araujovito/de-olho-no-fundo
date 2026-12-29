@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DATAS_DA_AMOSTRA, amostraPapelComparar, comparacaoCarteira, comparacaoDividendos } from './scripts/amostras-papel-comparar.mjs';
 import { amostraDistribuicao } from './scripts/amostras-fiis-papel-pecas.mjs';
-import { barrasDaDataBase, dataDaUrl, datasDosFundos, enderecoDoComparador, linhasDaCarteira, mesDaUrl, mesesDosFundos, rotaComparacaoCarteira,
+import { MAXIMO_DE_MESES, barrasDaDataBase, dataDaUrl, datasDosFundos, enderecoDoComparador, linhasDaCarteira, mesDaUrl, mesesDosFundos, rotaComparacaoCarteira,
   rotaComparacaoDividendos, rotaDatasDaCarteira, rotuloDaData, textosDaConsulta, textosDoMes, validarComparacaoCarteira,
   validarComparacaoDividendos } from './app/fundos-papel/comparar-alinhado.mjs';
 
@@ -281,8 +281,17 @@ test('meses para escolher: o intervalo que a série de cada fundo cobre, do mais
   assert.deepEqual(mesesDosFundos(tickers, respostas), ['2026-09', '2026-08', '2026-07', '2026-06']);
   assert.deepEqual(mesesDosFundos(['KNCR11'], [{ modo: 'erro' }]), []);
   assert.deepEqual(mesesDosFundos(['KNCR11'], [undefined]), []);
-  assert.deepEqual(mesesDosFundos(['KNCR11'], [api({ ticker: 'KNCR11', de: '2020-01', ate: '2026-12', meses: [], competenciasSemDados: [] })]).length, 36,
-    'intervalo absurdo não vira lista sem fim');
+  // intervalo maior que o máximo: a lista não cresce sem fim e ficam os meses MAIS RECENTES, que são os que o leitor procura
+  const longos = mesesDosFundos(['KNCR11'], [api({ ticker: 'KNCR11', de: '2020-01', ate: '2026-12', meses: [], competenciasSemDados: [] })]);
+  assert.equal(MAXIMO_DE_MESES, 36);
+  assert.equal(longos.length, 36, 'intervalo absurdo não vira lista sem fim');
+  assert.equal(longos[0], '2026-12');
+  assert.equal(longos.at(-1), '2024-01');
+  assert.deepEqual(longos.slice(11, 14), ['2026-01', '2025-12', '2025-11'], 'a virada de ano não pula nem repete mês');
+  // intervalo que cabe: do primeiro ao último mês, os dois inclusive
+  assert.deepEqual(mesesDosFundos(['KNCR11'], [api({ ticker: 'KNCR11', de: '2025-11', ate: '2026-02', meses: [], competenciasSemDados: [] })]),
+    ['2026-02', '2026-01', '2025-12', '2025-11']);
+  assert.deepEqual(mesesDosFundos(['KNCR11'], [api({ ticker: 'KNCR11', de: '2026-05', ate: '2026-05', meses: [], competenciasSemDados: [] })]), ['2026-05']);
 });
 
 test('nenhum ticker literal nas comparações alinhadas, e nenhuma palavra de mérito', () => {
