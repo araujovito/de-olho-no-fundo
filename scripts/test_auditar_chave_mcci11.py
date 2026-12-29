@@ -91,6 +91,8 @@ class AuditoriaMcciTeste(unittest.TestCase):
     def test_amostra_oficial_sem_publicacao(self):
         result = auditar(*(Path(os.environ["MCCI_AUDIT_" + f]) for f in ("FII", "CRI", "CRA", "PDF")))
         self.assertEqual(result["status"], "AUDITORIA_CANDIDATOS_NAO_PUBLICADOS")
+        self.assertFalse(result["metadados_relatorio"]["referencia_fnet_coincidente"])
+        self.assertEqual(result["metadados_relatorio"]["referencia_fnet"], "2026-10-28")
         self.assertEqual(result["contagem"], {"CANDIDATO_REVISAO_HUMANA": 14, "CHAVE_FII_INCOMPLETA": 6,
                                             "SEM_CORROBORACAO_RELATORIO": 1, "COLISAO_CRI_CRA": 7})
         self.assertEqual(result["total_cri_cra_fii_reais"], Decimal("1268164768.73"))

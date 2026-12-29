@@ -13,7 +13,7 @@ Este recorte não mede inadimplência, risco, perdas, retorno ou pagamentos.
 | [Informe mensal CRA CVM](https://dados.cvm.gov.br/dados/SECURIT/DOC/INF_MENSAL_CRA/DADOS/inf_mensal_cra_2026.zip) | 01/09/2026, versões vigentes por certificado em geral/classe | `f298d747f265f87db6dcd5f9aaf5e5063ca20fc266d8729ce06dd61b3fe0a96b` |
 | [Relatório FNET 1360873](https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360873) | capa Outubro/2026; p.2 informa setembro/26; p.8 carteira no fechamento do mês; p.9–10 tabela de CRI | `d9e63792d5053d5ffbdbc8117a8fc62b8f535f1506b1183cd236f159c2e6f1bf` |
 
-A capa identifica a edição, não a competência da carteira. A p.3 descreve
+**Divergência de data documental:** o [protocolo oficial FNET](https://fnet.bmfbovespa.com.br/fnet/publico/visualizarProtocoloDocumentoCVM?idDocumento=1360873) identifica a versão 1, referência **28/10/2026**, entrega 28/10/2026 18:53. A tabela interna indica setembro, mas isso não torna os metadados do documento coincidentes com o trimestre 30/09. A auditoria offline registra ambos; não habilitar um perfil de gate vigente até resolver ou documentar e revisar uma política explícita de exceção para a competência de carteira. A capa identifica a edição, não a competência da carteira. A p.3 descreve
 separadamente fato subsequente de outubro. A tabela p.9–10 tem 26 grupos e
 28 códigos CETIP, com valores em milhões, arredondados a uma casa decimal.
 A informação de que a gestão considerava os CRIs adimplentes na data de

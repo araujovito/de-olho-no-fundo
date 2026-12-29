@@ -229,7 +229,12 @@ def auditar(fii, cri, cra, pdf):
     return {"status": "AUDITORIA_CANDIDATOS_NAO_PUBLICADOS", "ticker": "MCCI11",
             "cnpj_classe": CNPJ, "data_referencia_fii": DATA_FII,
             "competencia_cri_cra": DATA_CRI_CRA, "registro_geral_fii": geral,
-            "versao_fii": 1, "fontes": {k: {"url": v[0], "sha256": v[1]} for k, v in FONTES.items()},
+            "versao_fii": 1,
+            "metadados_relatorio": {"documento_id": 1360873, "versao_fnet": 1,
+                "referencia_fnet": "2026-10-28", "entrega_fnet": "2026-10-28T18:53:00-03:00",
+                "competencia_indicada_no_pdf": "2026-09", "referencia_fnet_coincidente": False,
+                "protocolo_url": "https://fnet.bmfbovespa.com.br/fnet/publico/visualizarProtocoloDocumentoCVM?idDocumento=1360873"},
+            "fontes": {k: {"url": v[0], "sha256": v[1]} for k, v in FONTES.items()},
             "contagem": dict(contagem), "valores_fii_reais": dict(valores),
             "total_cri_cra_fii_reais": sum(valores.values()), "posicoes": dados, "relatorio": relatorio}
 
