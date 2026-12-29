@@ -1,11 +1,12 @@
 import os
+import dataclasses
 import pathlib
 import tempfile
 import unittest
 from decimal import Decimal
 
 from auditar_conciliacao_pcip11 import (
-    ALIASES, Declaracao, Lote, associar, auditar, chave_fii, cnpj_validado, ler_paginas
+    ALIASES, PERFIS, Declaracao, Lote, associar, auditar, chave_fii, cnpj_validado, ler_paginas
 )
 
 
@@ -63,6 +64,42 @@ class AuditoriaPCIPTest(unittest.TestCase):
                 auditar(falso, falso, falso)
         with self.assertRaisesRegex(ValueError, "seis páginas"):
             ler_paginas("Detalhamento de Ativos\f")
+
+    def test_perfil_junho_separa_linhas_estruturadas_com_codigo_nao_cri(self):
+        perfil = dataclasses.replace(PERFIS["2026-06"], primeira_pagina=11, ultima_pagina=11,
+                                     codigos_pdf=1, estruturadas_pdf=1,
+                                     mtm_cri_milhoes=Decimal("3.2"),
+                                     mtm_estruturadas_milhoes=Decimal("5.0"))
+        tabela = ("Detalhamento de Ativos Código B3 Montante MTM\n"
+                  "1 CRI fictício        3,2  0,2% Riza 24L1786760\n"
+                  "2 FII fictício        5,0  0,3% n/a 6532725UN1\f")
+        linhas, outros = ler_paginas(tabela, perfil)
+        self.assertEqual((linhas[0].codigo, linhas[0].pagina), ("24L1786760", 11))
+        self.assertEqual(outros, [{"numero_tabela": 2,"pagina": 11,"valor_milhoes": Decimal("5.0")}])
+        with self.assertRaisesRegex(ValueError,"operação estruturada"):
+            ler_paginas(tabela.replace("6532725UN1","24L1786760"), perfil)
+        with self.assertRaisesRegex(ValueError,"seis páginas"):
+            ler_paginas(tabela, PERFIS["2026-09"])
+
+    def test_fonte_oficial_junho_se_disponivel(self):
+        fii, cri, pdf = (os.getenv(f"PCIP11_{k}") for k in ("FII","CRI","PDF_JUNHO"))
+        if not all((fii, cri, pdf)):
+            self.skipTest("configure PCIP11_FII, PCIP11_CRI e PCIP11_PDF_JUNHO com as três fontes")
+        r = auditar(*map(pathlib.Path,(fii,cri,pdf)),competencia="2026-06")
+        self.assertEqual((r["referencia_fii"],r["competencia_cri"],r["relatorio_fnet"]),
+                         ("2026-06-30","2026-06-01",1261593))
+        self.assertEqual((r["lotes_cri_cra"],r["grupos_fii"],r["codigos_relatorio_cri"]), (144,83,81))
+        self.assertEqual((r["quantidade_codigos_candidatos_estritos"],r["quantidade_lotes_candidatos_estritos"]),
+                         (68,123))
+        self.assertEqual(r["valor_candidato_estrito_reais"],Decimal("1011146235.84"))
+        g = {x["codigo"]: x for x in r["grupos"]}
+        self.assertEqual(g["24L1786760"]["problemas"], ["divergencia_valor"])
+        self.assertIn("divergencia_emissor_relatorio",g["24K1726028"]["problemas"])
+        self.assertIn("divergencia_ou_colisao_registro",g["25H3737685"]["problemas"])
+        self.assertIn("chave_ou_codigo_registro_ausente",g["25H3737686"]["problemas"])
+        # A carta de junho não pode ser aceita no perfil de setembro, mesmo que a tabela seja parecida.
+        with self.assertRaisesRegex(ValueError,"hash da fonte pdf"):
+            auditar(*map(pathlib.Path,(fii,cri,pdf)),competencia="2026-09")
 
     def test_fonte_oficial_se_disponivel(self):
         fii, cri, pdf = (os.getenv(f"PCIP11_{k}") for k in ("FII","CRI","PDF"))
