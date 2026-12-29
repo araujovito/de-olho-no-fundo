@@ -104,6 +104,18 @@ export function conferirConsulta(dados, ticker, modo) {
   return null;
 }
 
+/**
+ * Lista de lacunas da API em frase. Nenhum item some: código que a tela não conhece, ou que nem tem formato de
+ * código, vira "lacuna não reconhecida" (com o código só quando ele é texto simples). Assim a tela nunca afirma
+ * "nenhuma lacuna" tendo recebido uma. `desconhecida(codigo|null)` monta a frase do caso não reconhecido.
+ */
+export function lacunasEmFrase(lista, tabela, desconhecida) {
+  return (Array.isArray(lista) ? lista : []).map((l, i) => {
+    const codigo = typeof l === 'string' && /^[A-Za-z0-9_]{1,80}$/.test(l) ? l : null;
+    return { codigo: codigo ?? 'nao-reconhecida-' + i, reconhecida: Boolean(codigo && tabela[codigo]), frase: (codigo && tabela[codigo]) ?? desconhecida(codigo) };
+  });
+}
+
 /* ---------- Formatação (só apresenta; nada é recalculado) ---------- */
 const formatos = new Map();
 const formato = (minimo, maximo = minimo) => {

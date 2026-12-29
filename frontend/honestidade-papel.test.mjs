@@ -164,3 +164,50 @@ test('catálogo: a lacuna "informe sem posições" da API vira ressalva no verbe
   const semLacuna = verbeteDoFundo({ ...f, trimestral, lacunas: [] }, true);
   assert.equal(semLacuna.grupos.find(g => g.tipo === 'trimestral').itens[0].nota, undefined);
 });
+
+// Achados da revisão independente de 28/12/2026.
+test('lacuna com formato inesperado não some: vira "não reconhecida"', async () => {
+  const { validarDistribuicao } = await import('./app/componentes/papel/distribuicao.mjs');
+  const { default: DistribuicaoMensal } = await import('./app/componentes/papel/DistribuicaoMensal.mjs');
+  const dados = structuredClone(amostraPecasPapel('/api/v1/fundos/papel/MXRF11/dividendos'));
+  dados.meses[0].lacunas = ['SEM_CAIXA_DFC_2T', 'texto <b>solto</b>', 42];
+  const r = validarDistribuicao(dados, 'MXRF11', 'api');
+  assert.deepEqual(r.meses[0].lacunas.map(l => l.frase), ['lacuna não reconhecida pela tela (SEM_CAIXA_DFC_2T)',
+    'lacuna não reconhecida pela tela', 'lacuna não reconhecida pela tela']);
+  const html = texto(renderToStaticMarkup(h(DistribuicaoMensal, { ticker: 'MXRF11', dados, modo: 'api' })));
+  assert.doesNotMatch(html, /Nenhuma lacuna informada|solto/);
+  const radar = structuredClone(amostraPecasPapel('/api/fundos/papel/KNCR11/radar-credito'));
+  radar.lacunas = ['LACUNA_2027'];
+  assert.match(texto(renderToStaticMarkup(h(RadarCredito, { ticker: 'KNCR11', dados: radar, modo: 'api' }))), /Lacuna não reconhecida pela tela, informada pela fonte como LACUNA_2027\./);
+});
+
+test('distribuição: a que vale só para um grupo de cotistas leva a ressalva na própria linha', async () => {
+  const { default: DistribuicaoMensal } = await import('./app/componentes/papel/DistribuicaoMensal.mjs');
+  const dados = structuredClone(amostraPecasPapel('/api/v1/fundos/papel/KNCR11/dividendos'));
+  const m = dados.meses.at(-1);
+  m.porCotaKinea.publicado.distribuicaoRestritaAoGrupoDaNota = true;
+  m.porCotaKinea.coberturaPorCotaPublicada = null; m.porCotaKinea.diferencaPorCotaPublicada = null;
+  const html = texto(renderToStaticMarkup(h(DistribuicaoMensal, { ticker: 'KNCR11', dados, modo: 'api' })));
+  assert.match(html, /09\/2026 R\$ 1,30 R\$ 1,25\s*só para um grupo de cotistas\s*não calculada pela fonte/);
+});
+
+test('distribuição: mês fora do intervalo, de outra competência por dentro ou listado como sem dados é recusado', async () => {
+  const { validarDistribuicao } = await import('./app/componentes/papel/distribuicao.mjs');
+  const api = () => structuredClone(amostraPecasPapel('/api/v1/fundos/papel/KNCR11/dividendos'));
+  const fora = api(); fora.meses[0].competencia = '2031-01'; fora.meses[0].porCotaKinea.publicado.competencia = '2031-01';
+  assert.deepEqual([validarDistribuicao(fora, 'KNCR11', 'api').meses.length, validarDistribuicao(fora, 'KNCR11', 'api').descartados], [2, 1]);
+  const trocado = api(); trocado.meses[0].porCotaKinea.publicado.competencia = '2025-10';
+  assert.equal(validarDistribuicao(trocado, 'KNCR11', 'api').descartados, 1);
+  const contraditorio = api(); contraditorio.competenciasSemDados.push(contraditorio.meses[0].competencia);
+  assert.deepEqual(validarDistribuicao(contraditorio, 'KNCR11', 'api'), { estado: 'invalido', motivo: 'meses' });
+});
+
+test('eventos: todos descartados pela conferência não vira "nenhum evento cadastrado"', async () => {
+  const { amostraPecas2 } = await import('./scripts/amostras-papel-pecas2.mjs');
+  const { default: EventosCredito } = await import('./app/componentes/papel/EventosCredito.mjs');
+  const dados = structuredClone(amostraPecas2('/api/fundos/papel/KNCR11/radar-credito/eventos'));
+  for (const e of dados.eventos) e.evento.evidencia.url = 'https://exemplo.invalid/doc';
+  const html = texto(renderToStaticMarkup(h(EventosCredito, { ticker: 'KNCR11', dados, modo: 'api' })));
+  assert.match(html, /Nenhum evento exibível nesta consulta/);
+  assert.doesNotMatch(html, /Nenhum ato ou comunicado está cadastrado/);
+});

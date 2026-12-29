@@ -8,7 +8,9 @@
 // ocorrido; a posição do fundo é a do informe trimestral, foto histórica; lista vazia não diz que nada ocorreu;
 // evento cujo documento mudou depois da coleta (FONTE_DIVERGENTE) vem sem declaração e sem trecho, e assim fica;
 // versão cancelada é dita como cancelada; `aviso` é obrigatório; enum desconhecido vira "não reconhecido".
-import { conferirConsulta, contagem, dataValida, instanteValido, sha256Valido, textoOuNulo, textosComuns, urlDe } from './fontes.mjs';
+import { conferirConsulta, contagem, dataValida, instanteValido, lacunasEmFrase, sha256Valido, textoOuNulo, textosComuns, urlDe } from './fontes.mjs';
+
+const NAO_RECONHECIDA = c => 'Lacuna não reconhecida pela tela' + (c ? ', informada pela fonte como ' + c : '') + '.';
 import { LACUNAS as LACUNAS_DO_RADAR } from './radar.mjs';
 
 /** Categoria que o cadastro atribuiu ao que o documento descreve. É classificação documental, não grau de risco. */
@@ -130,8 +132,7 @@ export function validarEventos(dados, ticker, modo) {
   const aviso = textoOuNulo(dados.aviso), filtro = conferirFiltro(dados.filtro);
   if (!aviso || !filtro || !Array.isArray(dados.eventos) || !Array.isArray(dados.lacunas) || !contagem(dados.totalEventos)
     || dados.eventos.length > dados.totalEventos) return { estado: 'invalido', motivo: 'formato' };
-  const lacunas = dados.lacunas.filter(l => typeof l === 'string' && /^[A-Z_]{3,80}$/.test(l))
-    .map(l => ({ codigo: l, frase: LACUNAS_DOS_EVENTOS[l] ?? 'Lacuna não reconhecida pela tela, informada pela fonte como ' + l + '.' }));
+  const lacunas = lacunasEmFrase(dados.lacunas, LACUNAS_DOS_EVENTOS, NAO_RECONHECIDA);
   if (dados.fontePosicoes === null || dados.fontePosicoes === undefined) {
     // Sem informe não há posição: evento ou cobertura aqui é resposta fora do contrato.
     if (dados.eventos.length || dados.cobertura) return { estado: 'invalido', motivo: 'formato' };
@@ -144,7 +145,8 @@ export function validarEventos(dados, ticker, modo) {
   if (new Set(validas.map(e => e.id)).size !== validas.length) return { estado: 'invalido', motivo: 'eventos' };
   const comum = { aviso, lacunas, fonte, cobertura: { posicoes: c.posicoesCriCra, ligadas: c.posicoesLigadas }, filtro,
     descartados: linhas.length - validas.length };
-  if (validas.length === 0) return { estado: 'sem-eventos', ...comum };
+  // a API mandou eventos (ou diz que há) e nenhum passou na conferência: não é o mesmo que não haver evento cadastrado
+  if (validas.length === 0) return { estado: 'sem-eventos', ...comum, haNaoExibidos: linhas.length > 0 || dados.totalEventos > 0 };
   const datados = validas.filter(e => !e.oculto).sort((x, y) => y.declaracao.data.localeCompare(x.declaracao.data) || y.id - x.id);
   return { estado: 'com-dados', ...comum, total: dados.totalEventos, datados, ocultos: validas.filter(e => e.oculto) };
 }
@@ -158,6 +160,9 @@ export function textosDosEventos(resultado) {
     'Não há informe trimestral importado para este fundo, por isso não há posições a que ligar eventos.',
     'O informe trimestral é a carteira que o fundo declara à Comissão de Valores Mobiliários (CVM).',
     'Nenhum evento é exibido, e nada foi presumido.'] };
+  if (resultado.estado === 'sem-eventos' && resultado.haNaoExibidos) return { carimbo: 'Nenhum evento exibível nesta consulta', paragrafos: [
+    'A fonte informou eventos nesta consulta, mas nenhum pôde ser exibido com documento oficial conferido.',
+    'Isso não quer dizer que nada ocorreu com os títulos.'] };
   if (resultado.estado === 'sem-eventos') return { carimbo: 'Nenhum evento cadastrado nesta consulta', paragrafos: [
     'Nenhum ato ou comunicado está cadastrado para os títulos ligados desta carteira.',
     'Isso não quer dizer que nada ocorreu com os títulos.',

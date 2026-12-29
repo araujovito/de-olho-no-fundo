@@ -138,3 +138,4 @@
 .papel .peca-conciliacao-mes tbody th{white-space:normal;min-width:11em}
 /* Nome de arquivo da CVM não tem espaço: quebra em qualquer ponto para não empurrar a página a 320 px. */
 .papel .peca-trimestral .peca-fonte a{max-width:100%;overflow-wrap:anywhere}
+.papel .peca-dividendo td small{display:block;font-family:var(--fonte-texto);font-size:var(--tam-12);color:var(--cor-texto-2)}

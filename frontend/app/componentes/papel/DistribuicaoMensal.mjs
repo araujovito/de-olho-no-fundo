@@ -40,7 +40,9 @@ export default function DistribuicaoMensal({ ticker, dados = null, modo }) {
     h(TabelaPeca, { legenda: 'Resultado e distribuição de ' + ticker + ', por mês (' + unidade + ')',
       colunas: [{ titulo: 'Mês' }, { titulo: 'Resultado (' + unidade + ')', numero: true }, { titulo: 'Distribuição (' + unidade + ')', numero: true },
         { titulo: 'Cobertura', numero: true }, ...(porCota ? [{ titulo: 'Reserva publicada (R$ por cota)', numero: true }] : []), { titulo: 'Documento' }],
-      linhas: r.meses.map(m => [h('time', { dateTime: m.competencia }, mes(m.competencia)), valor(m.resultado), valor(m.distribuicao), cobertura(m),
+      // distribuição que vale só para um grupo de cotistas leva a ressalva na própria célula, não só na lista de lacunas
+      linhas: r.meses.map(m => [h('time', { dateTime: m.competencia }, mes(m.competencia)), valor(m.resultado),
+        m.restrita ? h('span', null, valor(m.distribuicao), h('small', null, 'só para um grupo de cotistas')) : valor(m.distribuicao), cobertura(m),
         ...(porCota ? [m.reserva === null ? h(NaoDivulgado) : reaisPorCota(m.reserva)] : []), h(Documento, { fonte: m.fonte })]) }),
     h('h3', null, 'O que a fonte diz que falta'),
     // uma lacuna por item: numa frase só, a lista de um mês passa do limite de leitura do site (30 palavras)

@@ -7,7 +7,9 @@
 // é obrigatório; montantes do lastro são da EMISSÃO e nunca são somados nem viram percentual; "sem sinal" não é
 // adimplência; a situação do fundo vem do campo da API e só é escrita se for a do contrato ("não verificado"); nada é agregado por emissor ou devedor; enum
 // desconhecido vira "não verificado" ou "não reconhecido", nunca um estado bom.
-import { conferirConsulta, contagem, dataValida, instanteValido, sha256Valido, textoOuNulo, textosComuns, urlDe } from './fontes.mjs';
+import { conferirConsulta, contagem, dataValida, instanteValido, lacunasEmFrase, sha256Valido, textoOuNulo, textosComuns, urlDe } from './fontes.mjs';
+
+const NAO_RECONHECIDA = c => 'Lacuna não reconhecida pela tela' + (c ? ', informada pela fonte como ' + c : '') + '.';
 
 /** Vínculo documental da posição com um registro de CRI ou de CRA. Só o primeiro é ligação confirmada. */
 export const VINCULOS = Object.freeze({
@@ -148,8 +150,7 @@ export function validarRadar(dados, ticker, modo) {
   if (semResposta) return semResposta;
   const aviso = textoOuNulo(dados.aviso);
   if (!aviso || !Array.isArray(dados.posicoes) || !Array.isArray(dados.lacunas)) return { estado: 'invalido', motivo: 'formato' };
-  const lacunas = dados.lacunas.filter(l => typeof l === 'string' && /^[A-Z_]{3,80}$/.test(l))
-    .map(l => ({ codigo: l, frase: LACUNAS[l] ?? 'Lacuna não reconhecida pela tela, informada pela fonte como ' + l + '.' }));
+  const lacunas = lacunasEmFrase(dados.lacunas, LACUNAS, NAO_RECONHECIDA);
   if (dados.fonteFii === null || dados.fonteFii === undefined) {
     // Sem informe não há posição, cobertura nem fonte de CRI: qualquer um deles aqui é resposta fora do contrato.
     if (dados.posicoes.length || dados.cobertura || dados.fonteCri || dados.fonteCra) return { estado: 'invalido', motivo: 'formato' };

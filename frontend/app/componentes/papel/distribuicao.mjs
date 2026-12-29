@@ -6,7 +6,7 @@
 // por cota publicado na tabela da gestora. A cobertura e a diferença são calculadas pelo backend e vêm nulas quando
 // ele não as sustenta: aqui nada é recalculado, somado entre meses nem convertido de uma base para a outra. Não há
 // preço de bolsa, rendimento percentual nem projeção.
-import { competenciaValida, conferirConsulta, dataValida, urlDe } from './fontes.mjs';
+import { competenciaValida, conferirConsulta, dataValida, lacunasEmFrase, urlDe } from './fontes.mjs';
 
 export const BASES = Object.freeze({
   RESULTADO_FINANCEIRO_GERENCIAL_REPORTADO: { chave: 'reais', rotulo: 'resultado financeiro do relatório do gestor, em reais' },
@@ -30,24 +30,24 @@ const numero = v => (Number.isFinite(v) ? v : null);
 const fnet = url => urlDe(url, 'fnet.bmfbovespa.com.br');
 const fonte = (f, pagina) => (f && fnet(f.url) ? { url: fnet(f.url), versao: Number.isSafeInteger(f.versao) && f.versao > 0 ? f.versao : null,
   dataEntrega: dataValida(f.dataEntrega) ? f.dataEntrega : null, pagina: Number.isSafeInteger(pagina) && pagina > 0 ? pagina : null } : null);
-const lacunas = lista => (Array.isArray(lista) ? lista : []).filter(l => typeof l === 'string' && /^[A-Z_]{3,80}$/.test(l))
-  .map(l => ({ codigo: l, frase: LACUNAS_DA_DISTRIBUICAO[l] ?? 'lacuna não reconhecida pela tela (' + l + ')' }));
+const lacunas = lista => lacunasEmFrase(lista, LACUNAS_DA_DISTRIBUICAO, c => 'lacuna não reconhecida pela tela' + (c ? ' (' + c + ')' : ''));
 
-function conferirMes(m, base) {
-  if (!competenciaValida(m?.competencia)) return null;
+function conferirMes(m, base, de, ate) {
+  // o mês precisa estar no intervalo da resposta; os números de dentro, ser desse mesmo mês
+  if (!competenciaValida(m?.competencia) || m.competencia < de || m.competencia > ate) return null;
   const comum = { competencia: m.competencia, lacunas: lacunas(m.lacunas) };
   if (base === 'reais') {
     const d = m.declaradoNoRelatorio;
     const origem = fonte(d?.fonteRelatorio, d?.fonteRelatorio?.paginaResultado);
     // Sem o relatório oficial de onde o número saiu, o mês não é mostrado: número sem fonte não entra na tela.
-    if (!d || !origem || numero(d.resultadoFinanceiroReais) === null || numero(d.distribuicaoTabelaReais) === null) return null;
+    if (!d || d.competencia !== m.competencia || !origem || numero(d.resultadoFinanceiroReais) === null || numero(d.distribuicaoTabelaReais) === null) return null;
     return { ...comum, resultado: d.resultadoFinanceiroReais, distribuicao: d.distribuicaoTabelaReais,
       pagamentoPorCota: numero(d.pagamentoReportadoPorCota), dataPagamento: dataValida(d.dataPagamentoReportado) ? d.dataPagamentoReportado : null,
-      cobertura: numero(m.coberturaFinanceira), diferenca: numero(m.diferencaFinanceiraReais), reserva: null, fonte: origem };
+      cobertura: numero(m.coberturaFinanceira), diferenca: numero(m.diferencaFinanceiraReais), reserva: null, restrita: false, fonte: origem };
   }
   const k = m.porCotaKinea, p = k?.publicado;
   const origem = fonte(k?.fonte, k?.fonte?.pagina);
-  if (!p || !origem || numero(p.resultadoPublicadoPorCota) === null || numero(p.distribuicaoPublicadaPorCota) === null) return null;
+  if (!p || p.competencia !== m.competencia || !origem || numero(p.resultadoPublicadoPorCota) === null || numero(p.distribuicaoPublicadaPorCota) === null) return null;
   return { ...comum, resultado: p.resultadoPublicadoPorCota, distribuicao: p.distribuicaoPublicadaPorCota, pagamentoPorCota: null, dataPagamento: null,
     cobertura: numero(k.coberturaPorCotaPublicada), diferenca: numero(k.diferencaPorCotaPublicada),
     reserva: numero(p.reservaAcumuladaPublicadaPorCota), restrita: p.distribuicaoRestritaAoGrupoDaNota === true, fonte: origem };
@@ -71,9 +71,11 @@ export function validarDistribuicao(dados, ticker, modo) {
   const base = BASES[dados.baseResultado];
   // Há meses e a base não é uma das duas conhecidas: a tela não sabe em que unidade os números estão.
   if (!base) return { estado: 'invalido', motivo: 'base' };
-  const conferidos = dados.meses.map(m => conferirMes(m, base.chave));
+  const conferidos = dados.meses.map(m => conferirMes(m, base.chave, dados.de, dados.ate));
   const meses = conferidos.filter(Boolean).sort((a, b) => a.competencia.localeCompare(b.competencia));
-  if (new Set(meses.map(m => m.competencia)).size !== meses.length) return { estado: 'invalido', motivo: 'meses' };
+  // mês repetido, ou mês que a própria resposta lista como sem dados: a resposta se contradiz
+  if (new Set(meses.map(m => m.competencia)).size !== meses.length || meses.some(m => semDados.includes(m.competencia)))
+    return { estado: 'invalido', motivo: 'meses' };
   const descartados = conferidos.length - meses.length;
   if (meses.length === 0) return { estado: 'sem-serie', ...intervalo, descartados };
   return { estado: 'com-dados', base: base.chave, rotuloDaBase: base.rotulo, ...intervalo, meses, descartados };
