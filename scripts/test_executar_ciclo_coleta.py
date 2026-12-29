@@ -167,6 +167,53 @@ class CicloLocalTest(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertEqual(self.status()["ultimo_sucesso"], fim)
 
+    def rejeita_privacidade(self):
+        for resultado in (self.monitorar(), self.resultado(self.executar("pass"))):
+            self.assertEqual(resultado, (2, {"estado": "ERRO_OPERACIONAL"}, ""))
+
+    def test_diretorio_publico_ou_symlink_recusado(self):
+        for mode in (0o755, 0o777):
+            self.estado.mkdir(mode=0o700)
+            self.estado.chmod(mode)
+            self.rejeita_privacidade()
+            self.estado.rmdir()
+        alvo = self.base / "alvo"
+        alvo.mkdir(mode=0o700)
+        self.estado.symlink_to(alvo, target_is_directory=True)
+        self.rejeita_privacidade()
+        self.assertEqual(list(alvo.iterdir()), [])
+
+    def test_status_e_lock_nao_seguem_symlink_fifo_ou_hardlink_ou_permissao_publica(self):
+        self.estado.mkdir(mode=0o700)
+        alvo = self.base / "credencial"
+        alvo.write_text("segredo sintético")
+        alvo.chmod(0o600)
+        for nome in ("status.json", "ciclo.lock"):
+            path = self.estado / nome
+            path.unlink(missing_ok=True)
+            for tipo in ("symlink", "fifo", "hardlink", "publico"):
+                with self.subTest(nome=nome, tipo=tipo):
+                    if tipo == "symlink":
+                        path.symlink_to(alvo)
+                    elif tipo == "fifo":
+                        os.mkfifo(path, mode=0o600)
+                    elif tipo == "hardlink":
+                        os.link(alvo, path)
+                    else:
+                        path.touch(mode=0o644)
+                        path.chmod(0o644)
+                    self.rejeita_privacidade()
+                    self.assertEqual(alvo.read_text(), "segredo sintético")
+                    path.unlink()
+
+    def test_fim_anterior_ao_inicio_nao_pode_ser_sucesso(self):
+        rc, _, _ = self.resultado(self.executar("pass"))
+        self.assertEqual(rc, 0)
+        status = self.status()
+        status["ultima_tentativa"]["fim"] = "2026-01-01T00:00:00Z"
+        (self.estado / "status.json").write_text(json.dumps(status))
+        self.rejeita_privacidade()
+
     def test_falha_ao_criar_processo_e_estado_corrompido_sao_fechados(self):
         rc, relatorio, stderr = self.resultado(self.comando("executar") + [
             "--timeout-segundos", "1", "--", "/comando-inexistente-credencial"])

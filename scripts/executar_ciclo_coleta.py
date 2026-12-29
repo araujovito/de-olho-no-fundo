@@ -9,7 +9,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
-import tempfile
+import stat
 import uuid
 
 VERSAO = 1
@@ -44,9 +44,38 @@ def inteiro_positivo(texto):
     return valor
 
 
+def conferir_privado(info, tipo):
+    if (not tipo(info.st_mode) or info.st_uid != os.geteuid()
+            or info.st_mode & 0o077):
+        raise ValueError("Estado operacional deve ser privado")
+    if tipo is stat.S_ISREG and info.st_nlink != 1:
+        raise ValueError("Arquivo de estado não pode ter aliases")
+
+
+def abrir_diretorio(diretorio):
+    fd = os.open(diretorio, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        conferir_privado(os.fstat(fd), stat.S_ISDIR)
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def abrir_arquivo(diretorio, nome, flags):
+    # O_NONBLOCK evita bloquear ao abrir um FIFO indevido; fstat exige arquivo regular.
+    fd = os.open(nome, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600, dir_fd=diretorio)
+    try:
+        conferir_privado(os.fstat(fd), stat.S_ISREG)
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
 def lock(diretorio, operacao):
     # Não remover o arquivo de lock: processos concorrentes precisam do mesmo inode.
-    fd = os.open(diretorio / "ciclo.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    fd = abrir_arquivo(diretorio, "ciclo.lock", os.O_RDWR | os.O_CREAT)
     try:
         fcntl.flock(fd, operacao | fcntl.LOCK_NB)
     except BlockingIOError:
@@ -59,31 +88,37 @@ def lock(diretorio, operacao):
 
 
 def gravar(diretorio, nome, dados):
-    # O temporário está no mesmo sistema de arquivos; leitores veem versão antiga ou nova.
-    fd, tmp = tempfile.mkstemp(prefix=".ciclo-", dir=diretorio)
+    # O temporário está no mesmo sistema de arquivos; o dirfd fixa o diretório já validado.
+    try:
+        existente = os.stat(nome, dir_fd=diretorio, follow_symlinks=False)
+    except FileNotFoundError:
+        pass
+    else:
+        conferir_privado(existente, stat.S_ISREG)
+    tmp = ".ciclo-" + str(uuid.uuid4())
+    fd = abrir_arquivo(diretorio, tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as arquivo:
             json.dump(dados, arquivo, ensure_ascii=True, sort_keys=True)
             arquivo.write("\n")
             arquivo.flush()
             os.fsync(arquivo.fileno())
-        os.replace(tmp, diretorio / nome)
-        dirfd = os.open(diretorio, os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            os.fsync(dirfd)
-        finally:
-            os.close(dirfd)
+        os.replace(tmp, nome, src_dir_fd=diretorio, dst_dir_fd=diretorio)
+        os.fsync(diretorio)
     finally:
-        if os.path.exists(tmp):
-            os.unlink(tmp)
+        try:
+            os.unlink(tmp, dir_fd=diretorio)
+        except FileNotFoundError:
+            pass
 
 
 def ler(diretorio, nome):
     try:
-        with (diretorio / nome).open("rb") as f:
-            conteudo = f.read(MAX_STATUS_BYTES + 1)
+        fd = abrir_arquivo(diretorio, nome, os.O_RDONLY)
     except FileNotFoundError:
         return None
+    with os.fdopen(fd, "rb") as f:
+        conteudo = f.read(MAX_STATUS_BYTES + 1)
     if len(conteudo) > MAX_STATUS_BYTES:
         raise ValueError("Manifesto excede limite")
     return json.loads(conteudo)
@@ -102,7 +137,8 @@ def validar_registro(registro, estados):
     if esperado > inicio or prazo <= inicio:
         raise ValueError("Intervalos inválidos")
     if registro["estado"] != "EM_EXECUCAO":
-        instante(registro["fim"])
+        if instante(registro["fim"]) < inicio:
+            raise ValueError("Conclusão anterior ao início")
         codigo = registro["codigo_processo"]
         if codigo is not None and type(codigo) is not int:
             raise ValueError("Código inválido")
@@ -163,6 +199,14 @@ def interromper(_sinal, _frame):
 
 def executar(diretorio, previsto, timeout, tolerancia, comando):
     diretorio.mkdir(mode=0o700, parents=True, exist_ok=True)
+    dirfd = abrir_diretorio(diretorio)
+    try:
+        return executar_no_diretorio(dirfd, previsto, timeout, tolerancia, comando)
+    finally:
+        os.close(dirfd)
+
+
+def executar_no_diretorio(diretorio, previsto, timeout, tolerancia, comando):
     fd = lock(diretorio, fcntl.LOCK_EX)
     if fd is None:
         return COD_CONCORRENTE, {"estado": "CONCORRENTE_RECUSADO"}
@@ -211,6 +255,7 @@ def executar(diretorio, previsto, timeout, tolerancia, comando):
                 if resultado in {"TIMEOUT", "INTERROMPIDO"}:
                     codigo = processo.returncode
         fim = {**tentativa, "estado": resultado, "fim": iso(agora_utc()), "codigo_processo": codigo}
+        validar_registro(fim, RESULTADOS)
         gravar(diretorio, tentativa["id"] + ".fim.json", fim)
         status["ultima_tentativa"] = fim
         if resultado == "SUCESSO_PROCESSO":
@@ -225,16 +270,21 @@ def executar(diretorio, previsto, timeout, tolerancia, comando):
 
 
 def monitorar(diretorio, previsto, tolerancia, agora):
-    fd = None
     bloqueado = False
+    fd = None
     try:
-        if diretorio.exists():
-            fd = lock(diretorio, fcntl.LOCK_SH)
+        dirfd = abrir_diretorio(diretorio)
+    except FileNotFoundError:
+        dados = {"versao": VERSAO, "ultima_tentativa": None, "ultimo_sucesso": None}
+    else:
+        try:
+            fd = lock(dirfd, fcntl.LOCK_SH)
             bloqueado = fd is None
-        dados = estado(diretorio)
-    finally:
-        if fd is not None:
-            os.close(fd)
+            dados = estado(dirfd)
+        finally:
+            if fd is not None:
+                os.close(fd)
+            os.close(dirfd)
     tentativa = dados["ultima_tentativa"]
     limite = previsto + timedelta(seconds=tolerancia)
     if tentativa is None or instante(tentativa["previsto"]) < previsto:
