@@ -31,6 +31,18 @@ class ConciliacaoPcipGateTest {
     }
 
     @Test
+    void perfilFabricadoNaoPassaPeloServicoNemMesmoComHashCompativel() {
+        var jdbc = mock(org.springframework.jdbc.core.JdbcTemplate.class);
+        var gate = new ConciliacaoPcip11(jdbc, new com.fasterxml.jackson.databind.ObjectMapper());
+        byte[] bytes = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        var fabricado = new ConciliacaoPcipAmostra(junho.competencia(), junho.idRelatorio(),
+                junho.shaRelatorio(), CsvCvm.sha256(bytes));
+        assertThatThrownBy(() -> gate.importar(fabricado, bytes, Instant.EPOCH))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("não registrado");
+        verifyNoInteractions(jdbc);
+    }
+
+    @Test
     void cliRecusaJsonNaoAuditadoAntesDeContatoOuGravacao(@TempDir Path dir) throws Exception {
         var banco = mock(ConciliacaoPcip11.class);
         var fnet = mock(ClienteFundosNet.class);
