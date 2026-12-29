@@ -61,6 +61,28 @@
 .papel .gf text.gf-mono{font-family:var(--fonte-mono);letter-spacing:.02em}
 .papel .gf text.gf-nd{font-family:var(--papel-serifa);font-style:italic}
 
+/* Comparações alinhadas (mesma data-base, mesmo mês): formulário GET de uma escolha, em linha de expediente. */
+.papel .comparar-escolha{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--esp-3) var(--esp-4);margin:var(--esp-3) 0 var(--esp-2);
+  padding:var(--esp-3) 0;border-block:1px solid var(--papel-fio)}
+.papel .comparar-escolha .campo{display:grid;gap:var(--esp-1);min-width:0;flex:0 1 30em}
+.papel .comparar-escolha label{font-family:var(--fonte-mono);font-size:var(--tam-12);letter-spacing:.05em;text-transform:uppercase;color:var(--cor-texto-2)}
+.papel .comparar-escolha :is(select,input[type=text]){min-height:44px;width:100%;max-width:100%;padding:0 var(--esp-3);border:1px solid var(--papel-fio);border-radius:0;
+  background:var(--cor-superficie);color:var(--cor-texto);font-family:var(--fonte-mono);font-size:var(--tam-13)}
+.papel .comparar-escolha .botao{min-height:44px;padding-inline:var(--esp-5)}
+.papel.comparar .caderno>.legenda{max-width:60em;margin:0 0 var(--esp-4)}
+/* Seção ainda sem escolha: frase em itálico entre fios tracejados; nenhum número, nenhuma tabela vazia. */
+.papel .comparar-espera{margin:var(--esp-4) 0 0;padding:var(--esp-3) 0;border-block:1px dashed var(--cor-borda-controle);font-family:var(--papel-serifa);
+  font-style:italic;font-size:var(--tam-15);color:var(--cor-texto-2);max-width:60em}
+/* "Fundo: o que a fonte diz", nos estados sem número lado a lado. */
+.papel .comparar-fatos{list-style:none;margin:var(--esp-3) 0;padding:0;border-top:1px solid var(--papel-fio)}
+.papel .comparar-fatos li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:var(--esp-1) var(--esp-3);align-items:baseline;padding:var(--esp-2) 0;
+  border-bottom:1px dotted var(--cor-borda-controle);font-size:var(--tam-13)}
+.papel .comparar-fatos a{display:inline-block;min-height:24px;line-height:24px}
+/* Célula de texto corrido (lacunas apontadas): quebra linha, alinhada à esquerda, uma frase por linha. */
+.papel .comparar-tabela td.prosa{white-space:normal;min-width:13em;max-width:22em;text-align:left;font-size:var(--tam-12);color:var(--cor-texto-2);vertical-align:top}
+.papel .comparar-tabela td.prosa span{display:block}
+.papel .comparar-tabela td.prosa span+span{margin-top:var(--esp-1)}
+
 @media(max-width:760px){
   .papel .comparar-escolhidos li{grid-template-columns:minmax(0,1fr) auto auto}
   .papel .comparar-escolhidos .nome{grid-column:1/-1;grid-row:2}
@@ -74,8 +96,12 @@
   .papel .comparar-tabela .carimbo{white-space:normal;max-width:8.5em;text-align:center}
   .papel .comparar-tabela .selo-outra{width:auto;max-width:8.5em;white-space:normal;text-align:center}
   .papel .comparar-tabela td.outra-comp{padding-left:calc(var(--esp-2) + 8px)}
+  .papel .comparar-escolha .campo{flex-basis:100%}
+  .papel .comparar-escolha .botao{width:100%}
+  .papel .comparar-fatos li{grid-template-columns:minmax(0,1fr)}
+  .papel .comparar-tabela td.prosa{min-width:11em}
 }
-@media print{.papel .comparar-seletor,.papel .comparar-escolhidos a{display:none}}
+@media print{.papel .comparar-seletor,.papel .comparar-escolhidos a,.papel .comparar-escolha{display:none}}
 
 /* Alvo de toque de 24 px também nos links soltos da tela (expediente, linha de fonte, tabela, rodapé). */
 .papel.comparar :is(.expediente,.linha-fonte,.nota-rodape,table) a{display:inline-block;min-height:24px;line-height:24px}

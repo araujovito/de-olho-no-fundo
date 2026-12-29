@@ -2,6 +2,9 @@
 // A seleção é a URL (?fundos=...), o seletor é um formulário GET sem JavaScript e a lista de opções é o catálogo que a
 // API serve: nenhum fundo é citado neste arquivo. Não há ordem de mérito, variação entre fundos nem destaque de
 // "melhor": só o que cada fundo declarou, com a data de cada fonte e o aviso quando as datas não coincidem.
+// Há duas leituras na tela, e o texto diz qual é qual: "Informe mensal" e "Carteira declarada" usam o informe MAIS
+// RECENTE de cada fundo (datas podem diferir); "Carteiras na mesma data-base" e "Resultado e distribuição no mesmo
+// mês" (./alinhado.jsx) usam as comparações alinhadas do backend, para a data (?data=) e o mês (?mes=) escolhidos.
 import Moldura, { ultimaColeta } from '../../moldura';
 import { direcaoDaPagina } from '../../ousado/direcao.mjs';
 import Aviso from '../../componentes/Aviso';
@@ -10,13 +13,16 @@ import { numero } from '../../graficos/base.mjs';
 import { consultar } from '../../api.mjs';
 import { metadados } from '../../metadados.mjs';
 import { catalogoPapel, fichaPapel, fonteCvm, paginaFundoPapel } from '../../fundos-papel.mjs';
-import { MAXIMO_COMPARADOS, composicaoPorTipo, metricasDoFundo, paginaComparador, selecaoDoComparador } from '../../papel-metricas.mjs';
+import { MAXIMO_COMPARADOS, composicaoPorTipo, metricasDoFundo, selecaoDoComparador } from '../../papel-metricas.mjs';
 import { CabecalhoBoletim, Caderno, Carimbo, NaoDivulgado, mensagemModo } from '../pecas';
 import { GRUPOS, avisoDeCompetencias, barrasDaMetrica, carteirasDosFundos, composicaoEntreFundos, concentracaoDosFundos,
   linhasDoGrupo, semOFundo } from '../comparar.mjs';
 import { CompararBarras } from '../../graficos/papel/CompararBarras.mjs';
 import { CompararComposicao } from '../../graficos/papel/CompararComposicao.mjs';
 import { CompararConcentracao } from '../../graficos/papel/CompararConcentracao.mjs';
+import { dataDaUrl, datasDosFundos, enderecoDoComparador, mesDaUrl, mesesDosFundos, rotaComparacaoCarteira, rotaComparacaoDividendos,
+  rotaDatasDaCarteira, rotaSerieDeDividendos, validarComparacaoCarteira, validarComparacaoDividendos } from '../comparar-alinhado.mjs';
+import { CarteirasNaMesmaData, ResultadoNoMesmoMes } from './alinhado';
 
 export const dynamic = 'force-dynamic';
 export const metadata = metadados({ titulo: 'Comparar FIIs de papel',
@@ -58,10 +64,12 @@ function Tabela({ grupo, fundos, aviso }) {
   </div>;
 }
 
-function Seletor({ itens, escolhidos, aberto }) {
+function Seletor({ itens, escolhidos, aberto, data, mes }) {
   return <details className="comparar-seletor" open={aberto}>
     <summary>{aberto ? 'Escolher os fundos' : 'Trocar os fundos da comparação'}</summary>
     <form action={ROTA} method="get">
+      {data && <input type="hidden" name="data" value={data} />}
+      {mes && <input type="hidden" name="mes" value={mes} />}
       <fieldset>
         <legend>Fundos do catálogo: {numeroFixo(itens.length, 0)}</legend>
         <ul className="comparar-opcoes">{itens.map(f => <li key={f.ticker}><label>
@@ -93,20 +101,36 @@ export default async function Comparar({ searchParams }) {
   // layout em avaliação (?direcao=z): o servidor marca o bloco, para valer também sem JavaScript
   const [{ modo, itens }, direcao] = await Promise.all([consultar('/api/fundos/papel').then(catalogoPapel), direcaoDaPagina(params)]);
   const { escolhidos, recusados, excedentes } = selecaoDoComparador(params.fundos, itens);
-  const respostas = await Promise.all(escolhidos.map(t => consultar('/api/fundos/papel/' + t)));
+  const comparando = escolhidos.length >= 2;
+  const data = dataDaUrl(params.data), mes = mesDaUrl(params.mes);
+  // As datas e os meses disponíveis só são lidos quando há comparação; cada fundo responde pelo seu.
+  const todas = lista => Promise.all(lista.map(rota => consultar(rota)));
+  const [respostas, respostasDatas, respostasSeries] = await Promise.all([todas(escolhidos.map(t => '/api/fundos/papel/' + t)),
+    comparando ? todas(escolhidos.map(rotaDatasDaCarteira)) : [], comparando ? todas(escolhidos.map(rotaSerieDeDividendos)) : []]);
+  const datas = datasDosFundos(escolhidos, respostasDatas);
+  // Só vão para as comparações alinhadas os fundos que a API delas conhece: com um de fora, ela recusa a seleção inteira.
+  const participantes = comparando ? datas.participantes : [];
+  const alinhavel = participantes.length >= 2;
+  const [respostaCarteira, respostaMes] = await Promise.all([
+    alinhavel && data.valor ? consultar(rotaComparacaoCarteira(participantes, data.valor)) : null,
+    alinhavel && mes.valor ? consultar(rotaComparacaoDividendos(participantes, mes.valor)) : null]);
+  const naData = respostaCarteira && validarComparacaoCarteira(respostaCarteira, participantes, data.valor);
+  const noMes = respostaMes && validarComparacaoDividendos(respostaMes, participantes, mes.valor);
+  const escolhas = { data: data.valor, mes: mes.valor };
   const fundos = escolhidos.map((ticker, i) => {
     const r = fichaPapel(ticker, respostas[i]);
     const disponivel = r.modo === 'api';
     return { ticker, disponivel, ficha: disponivel ? r.ficha : null, metricas: disponivel ? metricasDoFundo(r.ficha) : null,
       nome: (disponivel ? r.ficha.nome : null) ?? itens.find(f => f.ticker === ticker)?.nome ?? null };
   });
-  const comparando = fundos.length >= 2;
   const algumDisponivel = fundos.some(f => f.disponivel);
   const avisoM = avisoDeCompetencias(GRUPOS.mensal, fundos), avisoT = avisoDeCompetencias(GRUPOS.trimestral, fundos);
   const fonteMensal = <p className="linha-fonte">Fonte: informe mensal de cada fundo, no Portal de Dados Abertos da CVM. Arquivo e versão em <a href="#fontes">Fontes</a>.</p>;
   const fonteTrimestral = <p className="linha-fonte">Fonte: informe trimestral de cada fundo, no Portal de Dados Abertos da CVM. Arquivo e versão em <a href="#fontes">Fontes</a>.</p>;
-  const secoes = comparando && algumDisponivel
-    ? [['#selecao', 'Fundos escolhidos'], ['#mensal', 'Informe mensal'], ['#carteira', 'Carteira declarada'], ['#fontes', 'Fontes']] : undefined;
+  const alinhadas = [['#data-base', 'Mesma data-base'], ['#mesmo-mes', 'Mesmo mês']];
+  const secoes = !comparando ? undefined : algumDisponivel
+    ? [['#selecao', 'Fundos escolhidos'], ['#mensal', 'Informe mensal'], ['#carteira', 'Carteira declarada'], ...alinhadas, ['#fontes', 'Fontes']]
+    : [['#selecao', 'Fundos escolhidos'], ...alinhadas];
 
   return <Moldura pagina="fundos-papel" secoes={secoes} direcao={direcao}
     atualizacao={ultimaColeta(fundos.map(f => f.ficha?.mensal?.coletadoEm), fundos.map(f => f.ficha?.trimestral?.coletadoEm))}>
@@ -120,6 +144,8 @@ export default async function Comparar({ searchParams }) {
             A cota patrimonial é o patrimônio dividido pelo número de cotas. O informe trimestral traz a carteira, posição por posição.</p>
           <p>Competência é o mês a que os números se referem. Cada informe tem a sua data.
             A tela avisa quando os fundos não estão na mesma competência.</p>
+          <p>Há duas leituras. As primeiras seções usam o informe mais recente de cada fundo.
+            As duas últimas alinham os fundos na mesma data-base, o dia a que os números se referem, ou no mesmo mês.</p>
           <p>Não é recomendação de investimento. Aqui não há preço de bolsa, rentabilidade nem nota de risco.
             A concentração é por posição declarada, e não por devedor: o informe não diz quem deve.</p>
         </div>
@@ -135,18 +161,19 @@ export default async function Comparar({ searchParams }) {
           <span className="ticker">{f.ticker}</span>
           <span className="nome">{f.nome ?? 'nome não informado'}{!f.disponivel && <> · <NaoDivulgado>dados indisponíveis agora</NaoDivulgado></>}</span>
           <a href={paginaFundoPapel(f.ticker)}>Ver a ficha<span className="so-leitor"> de {f.ticker}</span></a>
-          <a href={paginaComparador(semOFundo(escolhidos, f.ticker))}>Remover<span className="so-leitor"> {f.ticker} da comparação</span></a>
+          <a href={enderecoDoComparador(semOFundo(escolhidos, f.ticker), escolhas)}>Remover<span className="so-leitor"> {f.ticker} da comparação</span></a>
         </li>)}</ol>}
         {!comparando && <Aviso>{fundos.length === 0
           ? 'Nenhum fundo escolhido ainda. Marque de dois a ' + MAXIMO_COMPARADOS + ' fundos na lista abaixo e use o botão Comparar.'
           : 'Só um fundo está escolhido. Marque pelo menos mais um na lista abaixo para comparar.'} O
           endereço da página guarda a escolha e pode ser compartilhado.</Aviso>}
         {comparando && !algumDisponivel && <Aviso>Os dados dos fundos escolhidos estão indisponíveis agora. Nenhum valor foi estimado.</Aviso>}
-        <Seletor itens={itens} escolhidos={escolhidos} aberto={!comparando} />
+        <Seletor itens={itens} escolhidos={escolhidos} aberto={!comparando} data={data.valor} mes={mes.valor} />
       </Caderno>
 
       {comparando && algumDisponivel && <>
         <Caderno id="mensal" titulo={GRUPOS.mensal.titulo}>
+          <p>Esta seção usa o informe mensal mais recente de cada fundo. O aviso abaixo diz se os meses coincidem.</p>
           <Datas aviso={avisoM} />
           <Tabela grupo={GRUPOS.mensal} fundos={fundos} aviso={avisoM} />
           <p className="nota-rodape">Cálculo do site: conta feita com dois campos do mesmo informe, e não um campo declarado.
@@ -164,6 +191,8 @@ export default async function Comparar({ searchParams }) {
         <Caderno id="carteira" titulo={GRUPOS.trimestral.titulo}>
           <p>Certificados de recebíveis imobiliários (CRI) e certificados de recebíveis do agronegócio (CRA) são títulos de dívida.
             A soma das posições do informe trimestral não é o patrimônio líquido.</p>
+          <p>Esta seção usa o informe trimestral mais recente de cada fundo, e as datas podem diferir.
+            Para ler todos no mesmo dia, use <a href="#data-base">Carteiras na mesma data-base</a>.</p>
           <Datas aviso={avisoT} />
           <Tabela grupo={GRUPOS.trimestral} fundos={fundos} aviso={avisoT} />
           <p className="nota-rodape">Os percentuais das maiores posições usam a soma das posições como denominador.
@@ -179,8 +208,17 @@ export default async function Comparar({ searchParams }) {
           </div>
         </Caderno>
 
+      </>}
+
+      {comparando && <>
+        <CarteirasNaMesmaData escolhidos={escolhidos} datas={datas} data={data} r={naData} mes={mes.valor} />
+        <ResultadoNoMesmoMes escolhidos={escolhidos} participantes={participantes} meses={mesesDosFundos(escolhidos, respostasSeries)}
+          mes={mes} r={noMes} data={data.valor} />
+      </>}
+
+      {comparando && algumDisponivel && <>
         <Caderno id="fontes" titulo="Fontes">
-          <p>Cada coluna vem de dois documentos do próprio fundo. A ficha de cada fundo traz o arquivo, a versão e as posições.</p>
+          <p>Nas seções do informe mais recente, cada coluna vem de dois documentos do próprio fundo. A ficha de cada fundo traz o arquivo, a versão e as posições.</p>
           <div className="table-wrap comparar-tabela" tabIndex={0} role="region" aria-label="Fontes de cada fundo">
             <table>
               <caption className="so-leitor">Documentos usados na comparação, por fundo</caption>
