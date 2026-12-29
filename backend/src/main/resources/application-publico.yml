@@ -8,3 +8,21 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD}
     hikari:
       read-only: true
+      # Defaults de laboratório; calibrar todos os limites conjuntamente na homologação.
+      maximum-pool-size: ${PUBLICO_POOL_MAX:10}
+      minimum-idle: ${PUBLICO_POOL_MIN:2}
+      connection-timeout: ${PUBLICO_POOL_ESPERA_MS:3000}
+      validation-timeout: ${PUBLICO_POOL_VALIDACAO_MS:1000}
+      data-source-properties:
+        connectTimeout: ${PUBLICO_PG_CONEXAO_S:3}
+        socketTimeout: ${PUBLICO_PG_SOCKET_S:10}
+        cancelSignalTimeout: ${PUBLICO_PG_CANCELAMENTO_S:2}
+        options: "-c statement_timeout=${PUBLICO_PG_STATEMENT_MS:5000}"
+  jdbc:
+    template:
+      query-timeout: ${PUBLICO_JDBC_QUERY_TIMEOUT:5s}
+  transaction:
+    default-timeout: ${PUBLICO_TRANSACAO_TIMEOUT:10s}
+carteira:
+  publico:
+    max-leituras-simultaneas: ${PUBLICO_MAX_LEITURAS:8}
