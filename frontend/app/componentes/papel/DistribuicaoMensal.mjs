@@ -43,9 +43,11 @@ export default function DistribuicaoMensal({ ticker, dados = null, modo }) {
       linhas: r.meses.map(m => [h('time', { dateTime: m.competencia }, mes(m.competencia)), valor(m.resultado), valor(m.distribuicao), cobertura(m),
         ...(porCota ? [m.reserva === null ? h(NaoDivulgado) : reaisPorCota(m.reserva)] : []), h(Documento, { fonte: m.fonte })]) }),
     h('h3', null, 'O que a fonte diz que falta'),
-    h('ul', { className: 'peca-lacunas-mes' }, r.meses.map(m => h('li', { key: m.competencia },
-      h('time', { dateTime: m.competencia }, mes(m.competencia)), ': ',
-      m.lacunas.length ? m.lacunas.map(l => l.frase).join('; ') + '.' : 'nenhuma lacuna informada.'))),
+    // uma lacuna por item: numa frase só, a lista de um mês passa do limite de leitura do site (30 palavras)
+    h('dl', { className: 'peca-lacunas-mes' }, r.meses.map(m => h('div', { key: m.competencia },
+      h('dt', null, h('time', { dateTime: m.competencia }, mes(m.competencia))),
+      m.lacunas.length ? m.lacunas.map(l => h('dd', { key: l.codigo }, l.frase.charAt(0).toUpperCase() + l.frase.slice(1) + '.'))
+        : h('dd', null, 'Nenhuma lacuna informada.')))),
     r.semDados.length ? h('p', { className: 'legenda' }, 'Meses do intervalo sem fonte validada: ', lista(r.semDados), '. Eles não aparecem como zero.') : null,
     r.descartados ? h('p', { className: 'legenda' }, plural(r.descartados, 'mês veio', 'meses vieram'), ' sem documento oficial ou sem os dois números e ',
       r.descartados === 1 ? 'não é mostrado.' : 'não são mostrados.') : null,

@@ -96,3 +96,6 @@
   .papel .peca-fontes-celula{min-width:13rem}
 }
 @media(forced-colors:active){.papel .peca-proporcao-ligada,.papel .peca-proporcao-resto,.papel .peca-amostra{forced-color-adjust:none}}
+.papel .peca-lacunas-mes{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:var(--esp-4)}
+.papel .peca-lacunas-mes dt{font-family:var(--fonte-mono);font-size:var(--tam-13);border-bottom:1px solid var(--papel-fio);padding-bottom:var(--esp-1);margin-bottom:var(--esp-1)}
+.papel .peca-lacunas-mes dd{margin:0;font-size:var(--tam-13);color:var(--cor-texto-2)}

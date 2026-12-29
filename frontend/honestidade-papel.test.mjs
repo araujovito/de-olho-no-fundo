@@ -118,7 +118,7 @@ test('distribuição: duas bases que não se misturam; cobertura só a que a fon
   assert.equal(reais.meses[1].cobertura, null, 'mês em que a fonte não sustenta a cobertura continua sem cobertura');
   const html = texto(renderToStaticMarkup(h(DistribuicaoMensal, { ticker: 'MXRF11', dados: api('MXRF11'), modo: 'api' })));
   assert.match(html, /07\/2026 R\$ 42\.000\.000,00 R\$ 46\.500\.000,00 não calculada pela fonte/);
-  assert.match(html, /o total distribuído da tabela não bate com o pagamento descrito/);
+  assert.match(html, /O total distribuído da tabela não bate com o pagamento descrito\./);
   assert.doesNotMatch(html, /por cota/);
   const cota = validarDistribuicao(api('KNCR11'), 'KNCR11', 'api');
   assert.deepEqual([cota.base, cota.meses.length, cota.semDados], ['cota', 3, ['2026-06']]);
