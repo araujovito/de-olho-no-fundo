@@ -395,3 +395,9 @@ implantação foi promovido automaticamente.
   no diretório de evidências de testes; não alteram cálculos. Sete
   pendências explícitas (quatro por acervo incompleto, três testes
   opt-in de coleta ao vivo), não consideradas aprovadas.
+- [x] Extensão opcional do painel de fontes: inventário local validado
+  e exibido sem perder compatibilidade com payload antigo. Dados extras
+  inválidos são omitidos com aviso, sem substituir contagens por zero.
+  Parser verificou JSON real com nove fundos; browser desktop/mobile,
+  teclado, axe, leitura e cenários legado/vazio/misto/inválido/503
+  exercitados. A cobertura de eventos e dividendos continua não medida.
