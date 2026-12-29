@@ -58,7 +58,15 @@ export const paginaDaCompanhia = cnpj => '/companhias/' + cnpj;
 
 /** Link para documento da CVM (portal de dados abertos ou sistema de consulta de documentos); outro → null. */
 export function linkCvm(url) {
-  return typeof url === 'string' && /^https?:\/\/(dados\.cvm\.gov\.br|www\.rad\.cvm\.gov\.br)\//.test(url) ? url : null;
+  // Valida a autoridade literal (sem credenciais ou portas) antes de normalizar para HTTPS.
+  if (typeof url !== 'string' || !/^https?:\/\/(dados\.cvm\.gov\.br|(?:www\.)?rad\.cvm\.gov\.br)\//i.test(url)) return null;
+  try {
+    const documento = new URL(url);
+    documento.protocol = 'https:';
+    return documento.toString();
+  } catch {
+    return null;
+  }
 }
 
 const semAcento = texto => String(texto ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
