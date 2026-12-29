@@ -255,7 +255,7 @@ def associar(posicoes, declaracoes, por_codigo, por_chave, provas):
             problemas.append("divergencia_emissor_relatorio")
         if not chaves_cri or not codigos_cri:
             problemas.append("chave_ou_codigo_registro_ausente")
-        elif chaves_cri != {chave} or codigos_cri != {codigo} or not prova:
+        elif chaves_cri != {chave} or codigos_cri != {codigo} or len(prova) != 1:
             problemas.append("divergencia_ou_colisao_registro")
         if diferenca is not None and abs(diferenca) > MARGEM:
             problemas.append("divergencia_valor")

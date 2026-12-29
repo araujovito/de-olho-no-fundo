@@ -43,6 +43,18 @@ class AuditoriaPCIPTest(unittest.TestCase):
             [linha], por_codigo={self.codigo: {("02773542000122", 171, 1)}})[0]["problemas"])
         self.assertIn("colisao_codigo_relatorio", self.combinar([linha], [self.rel(), self.rel()])[0]["problemas"])
 
+    def test_registros_classe_duplicados_mesma_chave_codigo_nao_sao_inequivocos(self):
+        # O conjunto codigo/chave é unitário, mas a fonte tem dois registros lógicos.
+        # Não escolher um nem interpretar duplicidade como igualdade de declarações.
+        r = associar([self.linha(2, "106600000")], [self.rel()],
+                     {self.codigo: {self.chave}}, {self.chave: {self.codigo}},
+                     {(self.chave, self.codigo): [
+                         {"registro_geral": 2, "registro_classe": 3},
+                         {"registro_geral": 2, "registro_classe": 4}]})[0]
+        self.assertEqual(r["estado"], "nao_conciliado")
+        self.assertEqual(r["problemas"], ["divergencia_ou_colisao_registro"])
+        self.assertEqual(len(r["provas_cri_chave_codigo"]), 2)
+
     def test_codigo_mesmo_com_chaves_diferentes_e_valor_fora_da_margem(self):
         r = self.combinar([self.linha(2, "106600000"), self.linha(3, "0", chave=("02773542000122",171,1))])[0]
         self.assertIn("chave_fii_incompleta_ou_divergente", r["problemas"])
@@ -90,13 +102,17 @@ class AuditoriaPCIPTest(unittest.TestCase):
                          ("2026-06-30","2026-06-01",1261593))
         self.assertEqual((r["lotes_cri_cra"],r["grupos_fii"],r["codigos_relatorio_cri"]), (144,83,81))
         self.assertEqual((r["quantidade_codigos_candidatos_estritos"],r["quantidade_lotes_candidatos_estritos"]),
-                         (68,123))
-        self.assertEqual(r["valor_candidato_estrito_reais"],Decimal("1011146235.84"))
+                         (67,116))
+        self.assertEqual(r["valor_candidato_estrito_reais"],Decimal("1003030993.57"))
         g = {x["codigo"]: x for x in r["grupos"]}
         self.assertEqual(g["24L1786760"]["problemas"], ["divergencia_valor"])
         self.assertIn("divergencia_emissor_relatorio",g["24K1726028"]["problemas"])
         self.assertIn("divergencia_ou_colisao_registro",g["25H3737685"]["problemas"])
         self.assertIn("chave_ou_codigo_registro_ausente",g["25H3737686"]["problemas"])
+        conflito = g["24D3314338"]
+        self.assertEqual(conflito["problemas"], ["divergencia_ou_colisao_registro"])
+        self.assertEqual([p["registro_classe"] for p in conflito["provas_cri_chave_codigo"]], [46428, 46429])
+        self.assertEqual(conflito["valor_fii_reais"], Decimal("8115242.27"))
         # A carta de junho não pode ser aceita no perfil de setembro, mesmo que a tabela seja parecida.
         with self.assertRaisesRegex(ValueError,"hash da fonte pdf"):
             auditar(*map(pathlib.Path,(fii,cri,pdf)),competencia="2026-09")
@@ -107,13 +123,17 @@ class AuditoriaPCIPTest(unittest.TestCase):
             self.skipTest("configure PCIP11_FII, PCIP11_CRI e PCIP11_PDF com as três fontes originais")
         r = auditar(*map(pathlib.Path, (fii, cri, pdf)))
         self.assertEqual((r["lotes_cri_cra"], r["grupos_fii"],r["codigos_relatorio_cri"]), (165,90,88))
-        self.assertEqual(r["quantidade_codigos_candidatos_estritos"],73)
-        self.assertEqual(r["quantidade_lotes_candidatos_estritos"],125)
-        self.assertEqual(r["valor_candidato_estrito_reais"],Decimal("1016509730.79"))
+        self.assertEqual(r["quantidade_codigos_candidatos_estritos"],72)
+        self.assertEqual(r["quantidade_lotes_candidatos_estritos"],118)
+        self.assertEqual(r["valor_candidato_estrito_reais"],Decimal("1009901235.97"))
         g = {x["codigo"]: x for x in r["grupos"]}
         self.assertEqual(g["24L1786760"]["problemas"],["divergencia_valor"])
         self.assertEqual(g["26F3683226"]["problemas"],["divergencia_emissor_relatorio"])
         self.assertIn("chave_fii_incompleta_ou_divergente",g["24J2922844"]["problemas"])
+        conflito = g["24D3314338"]
+        self.assertEqual(conflito["problemas"], ["divergencia_ou_colisao_registro"])
+        self.assertEqual([p["registro_classe"] for p in conflito["provas_cri_chave_codigo"]], [46437, 46438])
+        self.assertEqual(conflito["valor_fii_reais"], Decimal("6608494.82"))
 
 
 if __name__ == "__main__":
