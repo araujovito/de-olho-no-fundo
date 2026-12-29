@@ -148,8 +148,8 @@ class MigracaoFinalFiiPapelPgTest {
                     tabela,
                     banco.queryForList(
                             "select"
-                                + " jsonb_build_array(competencia,fonte_url,arquivo_sha256,coletado_em,emissoes,classes)::text"
-                                + " as linha from "
+                                    + " jsonb_build_array(competencia,fonte_url,arquivo_sha256,coletado_em,emissoes,classes)::text"
+                                    + " as linha from "
                                     + tabela + " order by linha",
                             String.class));
             for (String sufixo : List.of("_emissao", "_classe")) {
