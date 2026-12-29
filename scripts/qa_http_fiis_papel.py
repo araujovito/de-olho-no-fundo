@@ -6,6 +6,7 @@ Não usa aprovação sintética de conciliações/eventos. Não consulta interne
 """
 import argparse
 from decimal import Decimal
+import hashlib
 import json
 from math import ceil
 import re
@@ -37,14 +38,39 @@ def origem_local(url):
     return f"http://127.0.0.1:{origem.port}"
 
 
+def hash_resposta(valor):
+    """Preserva precisão decimal e tipos; ignora apenas ordem das chaves JSON."""
+    def tipar(v):
+        if isinstance(v, dict):
+            return ["objeto", [[k, tipar(v[k])] for k in sorted(v)]]
+        if isinstance(v, list):
+            return ["lista", [tipar(i) for i in v]]
+        if isinstance(v, Decimal):
+            return ["decimal", str(v)]
+        return ["escalar", v]
+    canonico = json.dumps(tipar(valor), ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(canonico.encode("ascii")).hexdigest()
+
+
+def comparar_respostas(esperado, obtido):
+    if not isinstance(esperado, dict) or not esperado or set(esperado) != set(obtido):
+        raise ValueError("Conjunto de consultas não coincide com o ensaio de origem")
+    if esperado != obtido:
+        # Não revelar conteúdo de resposta; somente consultas GET públicas da QA.
+        diferentes = sorted(k for k in obtido if obtido[k] != esperado[k])
+        raise ValueError(f"Respostas divergentes: {', '.join(diferentes)}")
+
+
 class Api:
-    def __init__(self, base):
+    def __init__(self, base, fingerprints=False):
         self.base = origem_local(base)
         self.opener = build_opener(ProxyHandler({}), SemRedirect())
         self.tempos = defaultdict(list)
+        self.fingerprints = {} if fingerprints else None
 
     def get(self, path, status=200, grupo=None, **params):
         url = self.base + path + ("?" + urlencode(params) if params else "")
+        chave = path + ("?" + urlencode(sorted(params.items())) if params else "")
         inicio = perf_counter()
         try:
             with self.opener.open(url, timeout=45) as response:
@@ -53,9 +79,20 @@ class Api:
                 assert len(bruto) <= 16 * 1024 * 1024, path
         except HTTPError as e:
             assert e.code == status, (path, e.code, status)
+            self.registrar(chave, status, None)
             return None
         self.tempos[grupo or path].append((perf_counter() - inicio) * 1000)
-        return json.loads(bruto, parse_float=Decimal)
+        valor = json.loads(bruto, parse_float=Decimal)
+        self.registrar(chave, status, valor)
+        return valor
+
+    def registrar(self, chave, status, valor):
+        if self.fingerprints is None:
+            return
+        fp = hash_resposta([status, valor])
+        if chave in self.fingerprints and self.fingerprints[chave] != fp:
+            raise ValueError(f"Resposta instável na mesma consulta: {chave}")
+        self.fingerprints[chave] = fp
 
     def resumo_tempos(self):
         return {k: {"amostras": len(v), "mediana_ms": round(median(v), 2),
@@ -195,5 +232,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api", required=True)
     parser.add_argument("--repeticoes", type=int, default=10, choices=range(1, 51))
+    parser.add_argument("--fingerprints", action="store_true",
+                        help="registra hashes de respostas para comparar recuperação local")
+    parser.add_argument("--comparar-com", type=argparse.FileType("r", encoding="utf-8"),
+                        help="relatório JSON gerado com --fingerprints no banco de origem")
     args = parser.parse_args()
-    print(json.dumps(validar(Api(args.api), args.repeticoes), ensure_ascii=False, indent=2))
+    api = Api(args.api, fingerprints=args.fingerprints or args.comparar_com is not None)
+    relatorio = validar(api, args.repeticoes)
+    if api.fingerprints is not None:
+        relatorio["fingerprints_respostas"] = api.fingerprints
+    if args.comparar_com is not None:
+        with args.comparar_com as arquivo:
+            anterior = json.load(arquivo)
+        comparar_respostas(anterior.get("fingerprints_respostas"), api.fingerprints)
+        relatorio["recuperacao_consultas_identicas"] = len(api.fingerprints)
+    print(json.dumps(relatorio, ensure_ascii=False, indent=2))

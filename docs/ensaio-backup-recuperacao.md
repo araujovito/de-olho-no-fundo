@@ -45,3 +45,70 @@ CARTEIRA_TEST_PG_CLIENT_BIN=/caminho/bin-do-cliente \
 5. Manter original preservado, congelar/reconciliar escritas e preparar troca controlada e retorno; nenhuma restauração in-place de base migrada. Autorizar intervenção separadamente. Complementar dump lógico com estratégia de recuperação temporal (WAL/PITR), quando o RPO exigir, testada e observável.
 
 A entrega é um mecanismo local verificável, não uma afirmação de backup remoto, criptografia em repouso, retenção ativa, RPO/RTO atendidos ou ambiente aprovado. Ver também [prontidão V36](prontidao-operacional-v36.md).
+
+## Portão adicional: equivalência funcional antes de promover
+
+Em banco descartável, carregue os nove fundos da amostra CVM congelada
+(documentada em [Etapa 2](etapa2-revisao-historico-fiis-2026-12-28.md)) com
+os importadores existentes. Execute a QA HTTP **com o perfil público** e
+banco de origem, antes do backup:
+
+```sh
+python scripts/qa_http_fiis_papel.py --api http://127.0.0.1:18080 \
+  --repeticoes 1 --fingerprints > /tmp/origem-http.json
+```
+
+Encerre o processo HTTP. Faça backup e restauração em banco novo pelas
+instruções anteriores, sem alterar a origem. Compare o histórico Flyway e
+valide as migrations com a versão da aplicação; restaure os grants
+mínimos (não são parte do dump). Inicie uma instância isolada do mesmo
+commit com o perfil público e a credencial de leitura, apontando
+exclusivamente para o banco restaurado. A prontidão deve responder com
+HTTP 200. Execute novamente:
+
+```sh
+python scripts/qa_http_fiis_papel.py --api http://127.0.0.1:18081 \
+  --repeticoes 1 --comparar-com /tmp/origem-http.json > /tmp/restore-http.json
+```
+
+A QA conserva as asserções existentes (fundos, fichas, fontes, somas de
+valores, paginação, radar, eventos, dividendos trimestrais, comparação
+histórica e erros esperados). O novo portão exige também igualdade do
+conjunto de consultas e dos SHA-256 de cada resposta JSON e status HTTP;
+não inclui latências, headers, nem corpos de erros esperados. A
+canonicalização ordena somente chaves de objetos, preservando a ordem de
+arrays, precisão decimal e tipos. A mesma consulta com duas respostas
+diferentes falha. Sem o relatório da origem, ou com consulta ausente ou
+divergente, a comparação falha. O relatório contém hashes, contagens e
+latências, não os corpos das respostas. Não comprova completude de
+determinados ativos, aprovação de documentos ou autenticidade do
+manifesto.
+
+A equivalência funcional mede somente o recorte congelado e pressupõe que
+não ocorram escritas concorrentes durante a obtenção do baseline ou a
+comparação. Não é uma troca real de serviço, teste de recuperação temporal,
+reconciliação de operações entre o backup e a indisponibilidade ou teste
+da capacidade produtiva. A promoção e eventual retorno exigem decisão
+operacional, com origem preservada.
+
+### Evidência do ensaio com dados oficiais
+
+- PostgreSQL 16.16 descartável; importadores reais, ZIPs públicos CVM
+  congelados de 2016–2026 (nove FIIs e resultados trimestrais).
+- Backup de 883.737 bytes em 0,6 s e restauração transacional em banco novo
+  em 0,8 s, incluindo a validação do hash data-only. Esses tempos são
+  locais, não RPO/RTO; não incluem o tempo de importação, inicialização da
+  aplicação, autorização, rede ou troca de serviço.
+- A aplicação real, com o perfil público e grants de leitura recriados,
+  respondeu PRONTO antes e depois. A QA HTTP aprovou os dois bancos e
+  comparou **167 consultas distintas**, com os mesmos hashes e status;
+  nove fundos comparáveis e 1.330 posições de crédito em 30/09/2026.
+  Histórico Flyway idêntico; o mesmo backup foi restaurado novamente
+  em outro cluster descartável e Flyway 11.7.2 validou 35 migrations.
+- Testes unitários da comparação rejeitam consulta ausente, alteração de
+  valor decimal, ordem de arrays e alteração de status/resposta repetida.
+  A integração existente testa adulteração e preservação de banco já
+  existente. Ambos os clusters foram encerrados.
+- Não foram ensaiados backups externos, acesso sob TLS, tráfego real,
+  recuperação de transações posteriores ao dump, troca de instância
+  produtiva, interface browser neste recorte ou tempos de indisponibilidade.
