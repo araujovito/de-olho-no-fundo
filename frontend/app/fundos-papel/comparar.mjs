@@ -53,8 +53,56 @@ export const TEXTO_ESTADO = Object.freeze({
 });
 
 /**
+ * Lacunas do contrato da ficha (docs/api-fiis-papel.md; enum Lacuna de CatalogoFiiPapel.java), em frase, e o grupo de
+ * métricas a que cada uma se refere.
+ */
+export const SEM_POSICOES = 'INFORME_TRIMESTRAL_SEM_POSICOES';
+export const LACUNAS_DO_INFORME = Object.freeze({
+  SEM_INFORME_MENSAL_IMPORTADO: { grupo: 'mensal', frase: 'nenhum informe mensal importado' },
+  SEM_INFORME_TRIMESTRAL_IMPORTADO: { grupo: 'trimestral', frase: 'nenhum informe trimestral importado' },
+  [SEM_POSICOES]: { grupo: 'trimestral', frase: 'informe importado sem linhas de posição: isso não prova carteira vazia' },
+});
+
+/**
+ * O campo `lacunas` da ficha, lido: [{ codigo, grupo, frase, reconhecida }], ou null quando a resposta não trouxe a
+ * lista (a tela diz isso; não supõe "nenhuma lacuna"). Código fora do contrato fica como não reconhecido, com
+ * grupo null: a tela não sabe a que informe ele se refere e o mostra nos dois. Item que não é código é descartado.
+ */
+export function lacunasDoFundo(lista) {
+  if (!Array.isArray(lista)) return null;
+  return [...new Set(lista)].filter(l => typeof l === 'string' && /^[A-Z_]{3,80}$/.test(l)).map(codigo => {
+    const conhecida = LACUNAS_DO_INFORME[codigo];
+    return { codigo, grupo: conhecida?.grupo ?? null, reconhecida: !!conhecida,
+      frase: conhecida?.frase ?? 'lacuna não reconhecida pela tela (' + codigo + ')' };
+  });
+}
+
+/**
+ * O informe trimestral do fundo veio sem posições? A API diz isso em `lacunas`; a contagem zero é a mesma informação
+ * e vale quando o campo não vem (ou vem sem o código), como no catálogo.
+ */
+export const informeSemPosicoes = fundo => fundo?.metricas?.trimestral?.posicoes === 0
+  || (fundo?.lacunas ?? []).some(l => l.codigo === SEM_POSICOES);
+
+/**
+ * A linha "O que a fonte dos dados aponta" de um grupo, uma célula por fundo: [{ ticker, estado, frases }].
+ * estado: 'lacunas' (frases: as do grupo e as não reconhecidas), 'nenhuma' (a lista veio e nada toca este grupo),
+ * 'sem-campo' (a resposta não trouxe a lista) ou 'indisponivel' (a ficha não pôde ser confirmada).
+ */
+export function apontamentosDoGrupo(grupo, fundos) {
+  return fundos.map(f => {
+    if (!f.disponivel) return { ticker: f.ticker, estado: 'indisponivel', frases: [TEXTO_ESTADO.indisponivel] };
+    if (!f.lacunas) return { ticker: f.ticker, estado: 'sem-campo', frases: ['a resposta não trouxe a lista de lacunas'] };
+    const frases = f.lacunas.filter(l => l.grupo === grupo.chave || !l.reconhecida).map(l => l.frase);
+    return frases.length ? { ticker: f.ticker, estado: 'lacunas', frases }
+      : { ticker: f.ticker, estado: 'nenhuma', frases: ['nenhuma lacuna apontada'] };
+  });
+}
+
+/**
  * Uma célula da tabela: { estado, texto, motivo }. estado: 'valor' | 'nao-divulgado' | 'nao-se-aplica' |
- * 'sem-informe' | 'indisponivel'. `fundo` é { ticker, disponivel, metricas } (metricas de metricasDoFundo).
+ * 'sem-informe' | 'indisponivel'. `fundo` é { ticker, disponivel, metricas, lacunas } (metricas de metricasDoFundo,
+ * lacunas de lacunasDoFundo).
  * "Não se aplica" tem motivo escrito, para não se confundir com campo que a fonte deixou em branco.
  */
 export function celula(grupo, linha, fundo) {
@@ -65,7 +113,7 @@ export function celula(grupo, linha, fundo) {
   const na = motivo => ({ estado: 'nao-se-aplica', texto: TEXTO_ESTADO['nao-se-aplica'], motivo });
   // Informe trimestral sem posições não prova carteira vazia (docs/api-fiis-papel.md): as contas do site sobre a
   // carteira não se aplicam, e os dois campos do informe saem com a ressalva escrita ao lado.
-  const vazio = grupo.chave === 'trimestral' && g.posicoes === 0;
+  const vazio = grupo.chave === 'trimestral' && informeSemPosicoes(fundo);
   if (linha.carteira && vazio) return na('informe sem posições');
   if (finito(v)) return { estado: 'valor', texto: linha.formato(v), motivo: vazio ? 'informe sem posições: não prova carteira vazia' : null };
   if (linha.faixa && finito(g.posicoes) && g.posicoes < linha.faixa)
@@ -209,6 +257,6 @@ export function carteirasDosFundos(fundos, aviso, porTipo) {
     const ativos = !semGrupo && Array.isArray(f.ficha?.ativos) ? f.ficha.ativos : [];
     return { ticker: f.ticker, estado: semGrupo ? base.estado : 'valor', texto: semGrupo ? base.texto : null,
       data: aviso.datas[f.ticker] ?? null, outra: aviso.fora.includes(f.ticker),
-      composicao: ativos.length ? porTipo(ativos) : null };
+      composicao: ativos.length && !informeSemPosicoes(f) ? porTipo(ativos) : null };
   });
 }

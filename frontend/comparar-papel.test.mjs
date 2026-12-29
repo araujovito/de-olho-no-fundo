@@ -7,8 +7,8 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { amostraFiisPapel } from './scripts/amostras-fiis-papel.mjs';
 import { MAXIMO_COMPARADOS, composicaoPorTipo, metricasDoFundo, paginaComparador, selecaoDoComparador } from './app/papel-metricas.mjs';
-import { GRUPOS, TIPOS_COM_TEXTURA, DEMAIS_TIPOS, avisoDeCompetencias, barrasDaMetrica, carteirasDosFundos, celula,
-  composicaoEntreFundos, concentracaoDosFundos, linhasDoGrupo, referenciaDoGrupo, semOFundo } from './app/fundos-papel/comparar.mjs';
+import { GRUPOS, LACUNAS_DO_INFORME, TIPOS_COM_TEXTURA, DEMAIS_TIPOS, apontamentosDoGrupo, avisoDeCompetencias, barrasDaMetrica, carteirasDosFundos, celula,
+  composicaoEntreFundos, concentracaoDosFundos, informeSemPosicoes, lacunasDoFundo, linhasDoGrupo, referenciaDoGrupo, semOFundo } from './app/fundos-papel/comparar.mjs';
 import { CompararBarras } from './app/graficos/papel/CompararBarras.mjs';
 import { CompararComposicao } from './app/graficos/papel/CompararComposicao.mjs';
 import { CompararConcentracao } from './app/graficos/papel/CompararConcentracao.mjs';
@@ -16,7 +16,7 @@ import { TEXTO_APERTADO, TEXTO_ESTREITO, COMPACTO, LARGO, PONTO_APERTADO, tamanh
 
 const fundo = ticker => {
   const ficha = amostraFiisPapel('/api/fundos/papel/' + ticker);
-  return { ticker, disponivel: true, ficha, metricas: metricasDoFundo(ficha), nome: ficha.nome };
+  return { ticker, disponivel: true, ficha, metricas: metricasDoFundo(ficha), lacunas: lacunasDoFundo(ficha.lacunas), nome: ficha.nome };
 };
 const fora = ticker => ({ ticker, disponivel: false, ficha: null, metricas: null, nome: null });
 const QUATRO = ['KNCR11', 'MXRF11', 'KNSC11', 'FICT11'].map(fundo);
@@ -69,6 +69,54 @@ test('célula: carteira sem CRI/CRA e informe sem posições não viram "não di
   assert.equal(cel(GRUPOS.trimestral, 'maiorPosicao', vazio).motivo, 'informe sem posições');
   assert.equal(cel(GRUPOS.trimestral, 'fracaoCredito', vazio).estado, 'nao-se-aplica');
   assert.equal(cel(GRUPOS.trimestral, 'posicoes', vazio).texto, '0');
+});
+
+test('lacunas da API: cada código do contrato vira frase no grupo do seu informe; o desconhecido é dito como não reconhecido', () => {
+  assert.deepEqual(Object.keys(LACUNAS_DO_INFORME).sort(),
+    ['INFORME_TRIMESTRAL_SEM_POSICOES', 'SEM_INFORME_MENSAL_IMPORTADO', 'SEM_INFORME_TRIMESTRAL_IMPORTADO'], 'o enum Lacuna de CatalogoFiiPapel.java');
+  assert.deepEqual(lacunasDoFundo([]), []);
+  assert.equal(lacunasDoFundo(undefined), null, 'campo ausente não é "nenhuma lacuna"');
+  assert.equal(lacunasDoFundo('SEM_INFORME_MENSAL_IMPORTADO'), null);
+  assert.deepEqual(lacunasDoFundo(['SEM_INFORME_MENSAL_IMPORTADO', 'LACUNA_NOVA', 'LACUNA_NOVA', 7, null, '<b>']), [
+    { codigo: 'SEM_INFORME_MENSAL_IMPORTADO', grupo: 'mensal', reconhecida: true, frase: 'nenhum informe mensal importado' },
+    { codigo: 'LACUNA_NOVA', grupo: null, reconhecida: false, frase: 'lacuna não reconhecida pela tela (LACUNA_NOVA)' }]);
+  const com = lacunas => ({ ticker: 'ABCD11', disponivel: true, lacunas: lacunasDoFundo(lacunas), metricas: metricasDoFundo({ ticker: 'ABCD11', mensal: null, trimestral: null }) });
+  const de = (grupo, f) => apontamentosDoGrupo(grupo, [f])[0];
+  const f = com(['SEM_INFORME_MENSAL_IMPORTADO', 'INFORME_TRIMESTRAL_SEM_POSICOES', 'LACUNA_NOVA']);
+  // a lacuna de um informe não aparece na tabela do outro; a desconhecida aparece nas duas, porque a tela não sabe de qual é
+  assert.deepEqual(de(GRUPOS.mensal, f), { ticker: 'ABCD11', estado: 'lacunas',
+    frases: ['nenhum informe mensal importado', 'lacuna não reconhecida pela tela (LACUNA_NOVA)'] });
+  assert.deepEqual(de(GRUPOS.trimestral, f).frases,
+    ['informe importado sem linhas de posição: isso não prova carteira vazia', 'lacuna não reconhecida pela tela (LACUNA_NOVA)']);
+  assert.deepEqual(de(GRUPOS.mensal, com(['SEM_INFORME_TRIMESTRAL_IMPORTADO'])), { ticker: 'ABCD11', estado: 'nenhuma', frases: ['nenhuma lacuna apontada'] });
+  assert.equal(de(GRUPOS.mensal, com(undefined)).estado, 'sem-campo');
+  assert.deepEqual(de(GRUPOS.trimestral, fora('ABCD11')), { ticker: 'ABCD11', estado: 'indisponivel', frases: ['indisponível agora'] });
+  // na amostra: o fundo sem carteira traz a lacuna do trimestral, e só na tabela da carteira
+  const [, , knsc] = QUATRO;
+  assert.deepEqual(de(GRUPOS.trimestral, knsc).frases, ['nenhum informe trimestral importado']);
+  assert.equal(de(GRUPOS.mensal, knsc).estado, 'nenhuma');
+});
+
+test('informe sem posições: vale o que a API diz em lacunas, e a contagem zero quando o campo não vem', () => {
+  const ficha = { ticker: 'ABCD11', mensal: null, trimestral: { dataReferencia: '2026-09-30', versao: 1, posicoes: 3, valorTotal: 30 },
+    ativos: [1, 2, 3].map(ordem => ({ ordem, tipo: 'CRI', valor: 10, codigoTitulo: 'X' + ordem })) };
+  const com = (lacunas, f = ficha) => ({ ticker: 'ABCD11', disponivel: true, ficha: f, lacunas: lacunasDoFundo(lacunas), metricas: metricasDoFundo(f) });
+  assert.equal(informeSemPosicoes(com([])), false);
+  assert.equal(cel(GRUPOS.trimestral, 'maiorPosicao', com([])).estado, 'valor');
+  // a API aponta a lacuna: as contas do site sobre a carteira não se aplicam, mesmo com contagem diferente de zero
+  const apontado = com(['INFORME_TRIMESTRAL_SEM_POSICOES']);
+  assert.equal(informeSemPosicoes(apontado), true);
+  assert.deepEqual(cel(GRUPOS.trimestral, 'maiorPosicao', apontado), { estado: 'nao-se-aplica', texto: 'não se aplica', motivo: 'informe sem posições' });
+  assert.equal(cel(GRUPOS.trimestral, 'posicoes', apontado).motivo, 'informe sem posições: não prova carteira vazia');
+  const aviso = avisoDeCompetencias(GRUPOS.trimestral, [apontado]);
+  assert.equal(carteirasDosFundos([apontado], aviso, composicaoPorTipo)[0].composicao, null, 'nenhuma barra de composição para o informe apontado');
+  assert.equal(concentracaoDosFundos([apontado], aviso)[0].faixas.every(x => x.estado === 'nao-se-aplica'), true);
+  // sem o campo (ou sem o código), a contagem zero diz o mesmo
+  const zero = { ...ficha, trimestral: { ...ficha.trimestral, posicoes: 0, valorTotal: 0 }, ativos: [] };
+  assert.equal(informeSemPosicoes(com(undefined, zero)), true);
+  assert.equal(informeSemPosicoes(com([], zero)), true);
+  assert.equal(informeSemPosicoes(com(undefined)), false);
+  assert.equal(informeSemPosicoes(fora('ABCD11')), false);
 });
 
 test('linhas: uma célula por fundo, na ordem pedida', () => {
