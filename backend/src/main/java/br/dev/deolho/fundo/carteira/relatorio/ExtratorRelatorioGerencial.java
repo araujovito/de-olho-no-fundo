@@ -61,7 +61,7 @@ public class ExtratorRelatorioGerencial {
                     .filter(l -> comeca(l, perfil.inicioCabecalho()))
                     .findFirst();
             if (cabecalho.isEmpty()) continue;
-            var colunas = Colunas.de(cabecalho.get(), perfil);
+            var colunas = Colunas.de(cabecalho.get(), perfil, documento);
             float fonteCabecalho = mediana(
                     cabecalho.get().stream().map(PalavraPdf::tamanhoFonte).toList());
             float fimCabecalho = (float) cabecalho.get().stream()
@@ -125,7 +125,7 @@ public class ExtratorRelatorioGerencial {
 
     /** Posição das colunas tirada do cabeçalho daquela página: o layout muda entre páginas e entre meses. */
     private record Colunas(Map<String, Float> inicio, Map<String, Float> centro, float inicioNumericas) {
-        static Colunas de(List<PalavraPdf> cabecalho, PerfilTabela.PorFormato perfil) {
+        static Colunas de(List<PalavraPdf> cabecalho, PerfilTabela.PorFormato perfil, String documento) {
             var inicio = new HashMap<String, Float>();
             var centro = new HashMap<String, Float>();
             for (var p : cabecalho) {
@@ -133,9 +133,9 @@ public class ExtratorRelatorioGerencial {
                 centro.putIfAbsent(p.texto(), p.centro());
             }
             for (var c : perfil.colunasTexto())
-                if (!inicio.containsKey(c)) throw new IllegalStateException("cabeçalho sem a coluna " + c);
+                if (!inicio.containsKey(c)) throw new DocumentoRecusado(documento, "cabeçalho sem a coluna " + c);
             if (!inicio.containsKey(perfil.primeiraNumerica()))
-                throw new IllegalStateException("cabeçalho sem a coluna " + perfil.primeiraNumerica());
+                throw new DocumentoRecusado(documento, "cabeçalho sem a coluna " + perfil.primeiraNumerica());
             return new Colunas(inicio, centro, inicio.get(perfil.primeiraNumerica()) - 12);
         }
 
