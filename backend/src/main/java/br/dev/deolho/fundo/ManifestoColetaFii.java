@@ -53,7 +53,10 @@ record ManifestoColetaFii(
                                 t.ativos().size()))
                         .toList();
         return new Resultado(
-                this, mensalLido ? cobertura(meses, false) : null, trimestralLido ? cobertura(trimestres, true) : null);
+                this,
+                mensalLido ? cobertura(meses, false) : null,
+                trimestralLido ? cobertura(trimestres, true) : null,
+                null);
     }
 
     private Cobertura cobertura(List<Informe> informes, boolean trimestre) {
@@ -75,7 +78,21 @@ record ManifestoColetaFii(
         return new Cobertura(informes, lacunas);
     }
 
-    record Resultado(ManifestoColetaFii coleta, Cobertura coberturaMensal, Cobertura coberturaTrimestral) {
+    record ConflitoTrimestral(String dataReferencia, int versao) {}
+
+    record Resultado(
+            ManifestoColetaFii coleta,
+            Cobertura coberturaMensal,
+            Cobertura coberturaTrimestral,
+            ConflitoTrimestral conflitoTrimestral) {
+        Resultado comConflito(GravadorInformeFii.ConflitoTrimestral conflito) {
+            return new Resultado(
+                    coleta,
+                    coberturaMensal,
+                    coberturaTrimestral,
+                    new ConflitoTrimestral(conflito.dataReferencia().toString(), conflito.versao()));
+        }
+
         boolean temLacuna() {
             return coberturaMensal != null && !coberturaMensal.lacunas().isEmpty()
                     || coberturaTrimestral != null
@@ -99,6 +116,7 @@ record ManifestoColetaFii(
             detalhe.set("coberturaTrimestral", JSON.valueToTree(coberturaTrimestral));
             detalhe.set("inseridos", JSON.valueToTree(carga));
             detalhe.put("inconsistencia", erro);
+            if (conflitoTrimestral != null) detalhe.set("conflitoTrimestral", JSON.valueToTree(conflitoTrimestral));
             return detalhe.toString();
         }
     }

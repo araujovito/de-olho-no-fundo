@@ -12,6 +12,26 @@ import org.springframework.jdbc.core.JdbcTemplate;
 final class GravadorInformeFii {
     private final JdbcTemplate banco;
 
+    /** Evidência tipada: a versão trimestral existente conflita com a fonte recém-lida. */
+    static final class ConflitoTrimestral extends IllegalStateException {
+        private final LocalDate dataReferencia;
+        private final int versao;
+
+        ConflitoTrimestral(LocalDate dataReferencia, int versao) {
+            super("Versão existente com valores diferentes: " + dataReferencia + " v" + versao);
+            this.dataReferencia = dataReferencia;
+            this.versao = versao;
+        }
+
+        LocalDate dataReferencia() {
+            return dataReferencia;
+        }
+
+        int versao() {
+            return versao;
+        }
+    }
+
     GravadorInformeFii(JdbcTemplate banco) {
         this.banco = banco;
     }
@@ -88,8 +108,7 @@ final class GravadorInformeFii {
                 if (!t.entrega().equals(data(a.get("data_entrega")))
                         || !Objects.equals(t.nome(), a.get("nome_informado"))
                         || (!conteudo.equals(a.get("conteudo_sha256")) && !mesmasPosicoes(cnpj, t)))
-                    throw new IllegalStateException(
-                            "Versão existente com valores diferentes: " + t.dataReferencia() + " v" + t.versao());
+                    throw new ConflitoTrimestral(t.dataReferencia(), t.versao());
                 continue;
             }
             banco.update(

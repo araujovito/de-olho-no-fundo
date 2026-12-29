@@ -319,6 +319,7 @@ class ImportarFiisPapel implements ApplicationRunner {
                 resultado.coleta().ticker(),
                 resultado.coleta().ano(),
                 erro.getMessage());
+        if (erro instanceof GravadorInformeFii.ConflitoTrimestral conflito) resultado = resultado.comConflito(conflito);
         banco.registrarColeta(resultado, estado, erro.getMessage(), null);
     }
 

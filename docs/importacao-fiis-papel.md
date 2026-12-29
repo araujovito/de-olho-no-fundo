@@ -222,3 +222,33 @@ O teste valida a inclusão de novembro do HCTR11, a preservação integral dos
 registros já gravados e o reprocessamento de setembro do PCIP11. O teste
 de retificação usa um fixture sintético com versões 1 e 2 para comprovar
 a coexistência das versões e a preservação das posições da versão 1.
+
+### Evidência observada e conciliações revisadas
+
+O manifesto conserva a referência e versão estruturadas em `conflitoTrimestral`
+quando o mesmo informe trimestral existente diverge. O rollback preserva o
+histórico financeiro, mas não elimina essa evidência. O resumo KNCR/KNSC não
+é servido nem re-aprovado se a fonte vigente conflita, ou se uma tentativa
+identificou versão mais nova (ou trimestre posterior) ainda não aplicada.
+Reimportar os bytes antigos não resolve um conflito. Apenas uma versão superior
+validada, com nova conciliação e revisão explícita, permite voltar ao resumo.
+Uma falha genérica de coleta ou mensal não equivale por si a contradição
+trimestral. Manifestos históricos anteriores a essa evidência estruturada
+exigem conferência manual dos conflitos já registrados; mensagens de texto
+não são convertidas retroativamente em fatos.
+
+Limite desta correção: se a carga anual falhar no mensal antes de comparar
+uma versão trimestral existente, uma divergência trimestral de mesma versão
+pode permanecer não identificada. Não se infere conflito de conteúdo apenas
+porque o SHA do ZIP anual mudou (a alteração pode estar em outra classe).
+É necessário estender a comparação de posições antes da aplicação do par
+e testar esse cenário separadamente.
+
+Integração futura MXRF11: o contrato por competência foi desenvolvido em outro
+branch, após a base aqui revisada. O seu gate também deve chamar
+`VigenciaInformeFii.evidenciaDivergente(banco, cnpj, dataReferencia,
+versaoInforme, false)` antes de aprovar/servir o resumo; o parâmetro `false`
+mantém consultas de competências históricas e ainda bloqueia conflito ou
+retificação da própria competência. Exigir teste adversarial independente
+via importação operacional e endpoint MXRF11 com as três fontes oficiais.
+A presença desta utilitária não comprova que o gate MXRF11 foi corrigido.

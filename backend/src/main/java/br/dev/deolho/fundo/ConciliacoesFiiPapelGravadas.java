@@ -192,6 +192,8 @@ class ConciliacoesFiiPapelGravadas {
         if (!ticker.equals(List.of(fundo.name())))
             throw new IllegalStateException("Identidade não cadastrada ou divergente");
         var informe = informeVigente(fundo, data);
+        if (VigenciaInformeFii.evidenciaDivergente(banco, fundo.cnpj, data, informe.versao(), true))
+            throw new IllegalStateException("Fonte CVM posterior ou conflitante observada na coleta");
         ativos(fundo, data, informe);
         var relatorio = relatorioVigente(fundo, documentoId, data);
         return new FontesAtuais(
@@ -238,6 +240,8 @@ class ConciliacoesFiiPapelGravadas {
         if (!informe.fonte().equals(InformeFiiCvm.fonteTrimestral(ano).toString())
                 || !Set.of(informe.arquivos().split(" \\+ ")).equals(arquivosEsperados))
             throw new IllegalStateException("Origem do informe trimestral não corresponde à CVM");
+        if (VigenciaInformeFii.evidenciaDivergente(banco, fundo.cnpj, data, informe.versao(), false))
+            throw new IllegalStateException("Versão CVM conflitante ou posterior observada na coleta");
         return informe;
     }
 

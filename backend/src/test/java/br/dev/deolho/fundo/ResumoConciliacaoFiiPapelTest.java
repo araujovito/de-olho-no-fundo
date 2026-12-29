@@ -7,16 +7,27 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import br.dev.deolho.fundo.carteira.relatorio.ExtratorRelatorioGerencial;
 import br.dev.deolho.fundo.fundosnet.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.*;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.aop.framework.ProxyFactory;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
+import org.springframework.transaction.interceptor.TransactionInterceptor;
 import org.springframework.transaction.support.TransactionTemplate;
 
 class ResumoConciliacaoFiiPapelTest {
@@ -172,5 +183,173 @@ class ResumoConciliacaoFiiPapelTest {
         } finally {
             admin.execute("drop schema " + schema + " cascade");
         }
+    }
+
+    @Test
+    void conflitoCvmObservadoPelaEntradaOperacionalNaoMantemResumoAprovado(@TempDir Path dir) throws Exception {
+        var url = System.getenv("FUNDO_PG_TEST_URL");
+        var cvmDir = System.getenv("FUNDO_FIXTURE_CVM_PAPEL_DIR");
+        var kncrDir = System.getenv("FUNDO_FIXTURE_KINEA_DIR");
+        assumeTrue(url != null && cvmDir != null && kncrDir != null, "PostgreSQL e fontes oficiais");
+        assertThat(url).matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/carteira_teste");
+        var schema = "fiis_conflito_cvm_teste_" + Long.toUnsignedString(System.nanoTime());
+        var admin = new JdbcTemplate(new DriverManagerDataSource(url, "testador", ""));
+        admin.execute("create schema " + schema);
+        try {
+            var ds = new DriverManagerDataSource(url + "?currentSchema=" + schema, "testador", "");
+            Flyway.configure()
+                    .dataSource(ds)
+                    .schemas(schema)
+                    .defaultSchema(schema)
+                    .load()
+                    .migrate();
+            var banco = new JdbcTemplate(ds);
+            var tm = new DataSourceTransactionManager(ds);
+            var tx = new TransactionTemplate(tm);
+            var factory = new ProxyFactory(new InformesFiiPapel(banco));
+            factory.addAdvice(new TransactionInterceptor(tm, new AnnotationTransactionAttributeSource()));
+            var informes = (InformesFiiPapel) factory.getProxy();
+            var comando = new ImportarFiisPapel(new InformeFiiCvm(), informes);
+            var gravador =
+                    new ConciliacoesFiiPapelGravadas(banco, new ConciliarFiiPapel(new ExtratorRelatorioGerencial()));
+            var gate = new ResumoConciliacaoFiiPapel(banco, gravador);
+            var arquivos = new ArquivosFundosNet(banco);
+            var fonte = dir.resolve("inf_trimestral_fii_2026.zip");
+            var zip = Files.readAllBytes(Path.of(cvmDir, fonte.getFileName().toString()));
+            Files.write(fonte, zip);
+            var args = new DefaultApplicationArguments(
+                    "--fiis-papel.ticker=KNCR11",
+                    "--fiis-papel.competencia=2026-09",
+                    "--fiis-papel.periodicidade=trimestral",
+                    "--fiis-papel.dir=" + dir);
+            comando.run(args);
+            var fundo = FundoConciliavel.KNCR11;
+            long id = 1345792;
+            var pdf = Files.readAllBytes(Path.of(kncrDir, id + ".pdf"));
+            var a = ColetarRelatoriosFiiPapelTest.arquivo(id, pdf);
+            var d = ColetarRelatoriosFiiPapelTest.documento(
+                    id, 1, "AC", "30/09/2026", YearMonth.from(DATA), fundo.nomeListagem);
+            tx.executeWithoutResult(status -> arquivos.guardar(fundo.cnpj, d, a));
+            var g = tx.execute(status -> gravador.gravar(fundo, DATA, id, AGORA));
+            tx.execute(status -> gate.revisar(
+                    fundo,
+                    DATA,
+                    g.conteudoSha256(),
+                    CsvCvm.sha256(zip),
+                    a.sha256(),
+                    "Parecer fictício: cobertura e diferenças conferidas",
+                    AGORA));
+            var mvc = MockMvcBuilders.standaloneSetup(new ConciliacaoFiiPapelController(gate))
+                    .build();
+            mvc.perform(get("/api/fundos/papel/KNCR11/conciliacao"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.situacao").value("REVISADO"));
+            var dadosOriginais = banco.queryForList("select * from informe_trimestral_fii");
+            var mensalAusente = new DefaultApplicationArguments(
+                    "--fiis-papel.ticker=KNCR11",
+                    "--fiis-papel.competencia=2026-09",
+                    "--fiis-papel.periodicidade=mensal",
+                    "--fiis-papel.dir=" + dir);
+            assertThatThrownBy(() -> comando.run(mensalAusente)).hasMessageContaining("Carga incompleta");
+            mvc.perform(get("/api/fundos/papel/KNCR11/conciliacao"))
+                    .andExpect(jsonPath("$.situacao").value("REVISADO"));
+            // Retificação observada e não aplicada por faltar outra competência do recorte.
+            Files.write(fonte, alterarZipKncr(zip, true));
+            var recorteLacuna = new DefaultApplicationArguments(
+                    "--fiis-papel.ticker=KNCR11",
+                    "--fiis-papel.competencia=2026-09",
+                    "--fiis-papel.competencia=2026-12",
+                    "--fiis-papel.periodicidade=trimestral",
+                    "--fiis-papel.dir=" + dir);
+            assertThatThrownBy(() -> comando.run(recorteLacuna)).hasMessageContaining("KNCR11 2026");
+            assertThat(banco.queryForList("select * from informe_trimestral_fii"))
+                    .isEqualTo(dadosOriginais);
+            assertThat(banco.queryForObject(
+                            "select detalhe #>> '{coberturaTrimestral,informes,0,versao}' from manifesto_coleta_fii where resultado='PAR_INCOMPLETO'",
+                            String.class))
+                    .isEqualTo("2");
+            mvc.perform(get("/api/fundos/papel/KNCR11/conciliacao"))
+                    .andExpect(jsonPath("$.situacao").value("FONTES_DIVERGENTES_OU_DESATUALIZADAS"))
+                    .andExpect(jsonPath("$.resumo").doesNotExist());
+            // Reset exclusivamente no schema descartável, para isolar o segundo contraexemplo.
+            banco.update("delete from manifesto_coleta_fii where resultado='PAR_INCOMPLETO'");
+            mvc.perform(get("/api/fundos/papel/KNCR11/conciliacao"))
+                    .andExpect(jsonPath("$.situacao").value("REVISADO"));
+            Files.write(fonte, alterarZipKncr(zip, false));
+            assertThatThrownBy(() -> comando.run(args))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining("KNCR11 2026");
+            assertThat(banco.queryForList("select * from informe_trimestral_fii"))
+                    .isEqualTo(dadosOriginais);
+            assertThat(banco.queryForList("select resultado from manifesto_coleta_fii order by id", String.class))
+                    .containsExactly("APLICADA", "FALHA_COLETA", "FALHA_GRAVACAO");
+            assertThat(banco.queryForObject(
+                            "select detalhe #>> '{conflitoTrimestral,dataReferencia}' from manifesto_coleta_fii where resultado='FALHA_GRAVACAO'",
+                            String.class))
+                    .isEqualTo(DATA.toString());
+            mvc.perform(get("/api/fundos/papel/KNCR11/conciliacao"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.situacao").value("FONTES_DIVERGENTES_OU_DESATUALIZADAS"))
+                    .andExpect(jsonPath("$.resumo").doesNotExist());
+            // Nem nova aprovação nem reimportação de bytes antigos resolve uma contradição já observada.
+            assertThatThrownBy(() -> tx.execute(status -> gate.revisar(
+                            fundo,
+                            DATA,
+                            g.conteudoSha256(),
+                            CsvCvm.sha256(zip),
+                            a.sha256(),
+                            "Parecer fictício repetido sem resolver a fonte",
+                            AGORA)))
+                    .isInstanceOf(IllegalStateException.class);
+            Files.write(fonte, zip);
+            comando.run(args);
+            mvc.perform(get("/api/fundos/papel/KNCR11/conciliacao"))
+                    .andExpect(jsonPath("$.situacao").value("FONTES_DIVERGENTES_OU_DESATUALIZADAS"))
+                    .andExpect(jsonPath("$.resumo").doesNotExist());
+        } finally {
+            admin.execute("drop schema " + schema + " cascade");
+        }
+    }
+
+    private static byte[] alterarZipKncr(byte[] original, boolean retificar) throws Exception {
+        var out = new ByteArrayOutputStream();
+        boolean alterado = false;
+        try (var in = new ZipInputStream(new ByteArrayInputStream(original));
+                var novo = new ZipOutputStream(out)) {
+            for (ZipEntry e; (e = in.getNextEntry()) != null; ) {
+                byte[] dados = in.readAllBytes();
+                boolean ativo = e.getName().equals("inf_trimestral_fii_ativo_2026.csv");
+                boolean geral = e.getName().equals("inf_trimestral_fii_geral_2026.csv");
+                if (ativo || (retificar && geral)) {
+                    var linhas = new String(dados, StandardCharsets.ISO_8859_1).split("\\r?\\n", -1);
+                    var colunas = List.of(linhas[0].split(";", -1));
+                    int cnpj = colunas.indexOf("CNPJ_Fundo_Classe");
+                    int data = colunas.indexOf("Data_Referencia");
+                    int valor = colunas.indexOf("Valor");
+                    int versao = colunas.indexOf("Versao");
+                    for (int n = 1; n < linhas.length; n++) {
+                        var campos = linhas[n].split(";", -1);
+                        if (campos.length == colunas.size()
+                                && CsvCvm.digitos(campos[cnpj]).equals(FundoConciliavel.KNCR11.cnpj)
+                                && campos[data].equals(DATA.toString())) {
+                            if (retificar) campos[versao] = "2";
+                            else
+                                campos[valor] = new java.math.BigDecimal(campos[valor])
+                                        .add(java.math.BigDecimal.ONE)
+                                        .toPlainString();
+                            linhas[n] = String.join(";", campos);
+                            alterado = true;
+                            if (!retificar) break;
+                        }
+                    }
+                    dados = String.join("\n", linhas).getBytes(StandardCharsets.ISO_8859_1);
+                }
+                novo.putNextEntry(new ZipEntry(e.getName()));
+                novo.write(dados);
+                novo.closeEntry();
+            }
+        }
+        assertThat(alterado).isTrue();
+        return out.toByteArray();
     }
 }
