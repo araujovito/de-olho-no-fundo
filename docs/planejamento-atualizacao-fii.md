@@ -53,8 +53,42 @@ conter a cópia congelada dos pares fornecidos explicitamente (sem links
 simbólicos para os ZIPs). O hash do arquivo local não certifica que seus
 bytes ainda correspondem aos bytes remotos anunciados. Arquivos acima de
 16 MiB, vazios ou catálogos malformados bloqueiam o plano; o formato/estrutura
-interna do ZIP permanece responsabilidade do importador. Metadados divergentes
-podem motivar coleta manual de nova cópia, sem classificação automática.
+interna do ZIP permanece responsabilidade do importador. Metadados divergentes exigem reconferência dos bytes, não classificação
+automática. Mesmo se o arquivo local antigo ainda tiver o hash da base,
+a mudança de mtime entre fotografias bloqueia argumentos de importação até
+o operador obter os bytes novamente e registrar a conferência.
+
+Após a obtenção manual autorizada, registre o SHA-256 observado dos bytes
+obtidos (não o mtime do arquivo local) e o horário real em que foram
+conferidos. Vincule o registro à fotografia atual e passe
+`--conferencia conferencia.json` ao planejador. Exemplo fictício:
+
+```json
+{
+  "formato": 1,
+  "catalogo_verificado_em": "2027-01-01T03:00:00Z",
+  "arquivos": [
+    {
+      "nome": "inf_mensal_fii_2026.zip",
+      "origem": "DOWNLOAD_MANUAL",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "conferido_em": "2027-01-01T03:10:00Z"
+    }
+  ]
+}
+```
+
+Ajuste `--avaliado-em` para instante não anterior à conferência.
+O registro deve ser posterior (ou no mesmo instante) à fotografia atual,
+não futuro em relação à execução, e o digest declarado deve corresponder
+aos bytes locais. Registro inválido para a fotografia falha explicitamente;
+digest que deixa de corresponder bloqueia o par. Isso é um vínculo auditável
+com a obtenção informada pelo operador, não uma prova criptográfica de origem
+oficial ou de que o arquivo remoto permaneceu estável após o download.
+Sem fotografia anterior não há comparação temporal de mtime; a análise
+então se restringe aos hashes locais e à base anual, não comprova que a cópia
+local corresponde ao catálogo atual. O formato v1 anterior do catálogo
+continua aceito; a conferência v1 é uma entrada separada e opcional.
 
 A saída contém uma entrada por ano e ticker, sempre incluindo o ano
 imediatamente anterior e o ano atual de São Paulo. A base comparável exige
@@ -66,6 +100,7 @@ substitui a base anual. Se existe falha posterior, ela permanece visível.
 |---|---|
 | `AINDA_NAO_LISTADO_ANO_INICIADO` | Janeiro ainda não terminou e ambos os arquivos do ano recém-iniciado não aparecem. Espera normal na fotografia; não é falha confirmada. |
 | `PAR_NAO_LISTADO` | Um ou ambos os nomes não aparecem; conferir completude da listagem. Sem importação de par incompleto. |
+| `RECONFERIR_BYTES_APOS_CATALOGO` | Mtime anunciado mudou e falta digest local confirmado após a fotografia; conservar a base anterior e não emitir argumentos. |
 | `CONFERIR_BYTES_LOCAIS` | Ambos aparecem na fotografia, mas falta a cópia local do par. |
 | `CARGA_ANUAL_SEM_BASE_COMPARAVEL` | Sem manifesto anual validado com os dois hashes; preparar revisão anual local. |
 | `REPROCESSAR_ANO_HASH_DIFERENTE` | Pelo menos um hash local difere da base anual, inclusive ano histórico; avaliar todo o ano, não somente último mês. Não afirma retificação. |
@@ -88,8 +123,9 @@ código 2 indica erro/entrada inválida.
 Na virada de 2026 para 2027, 2026 continua no escopo: dezembro recém-encerrado
 pode precisar nova avaliação de cobertura, inclusive se o ZIP ainda for igual.
 O novo catálogo não prova que dezembro foi publicado. Hash alterado em 2022
-a 2025 vai à fila anual. Hash igual de um ano histórico com mtime alterado
-não é prova de que haja alteração de conteúdo nem nova versão.
+a 2025 vai à fila anual. Hash igual de um ano histórico com mtime alterado não libera conclusão
+enquanto a nova cópia não for explicitamente conferida. Mesmo após reconferir
+hash igual, não há alteração de competência nem prova de nova versão.
 
 Testes com ZIPs sintéticos, sem rede, via entrypoint real:
 `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_planejar_atualizacao_fii.py -v`.

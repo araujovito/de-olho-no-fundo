@@ -21,6 +21,7 @@ class PlanejamentoTest(unittest.TestCase):
         self.cat = self.dir / "catalogo.json"
         self.cat_ant = self.dir / "anterior.json"
         self.mf = self.dir / "manifestos.jsonl"
+        self.conferencia = self.dir / "conferencia.json"
         self.arquivos = []
         self.manifestos = []
         for ano in (2022, 2023, 2024, 2025, 2026):
@@ -50,16 +51,18 @@ class PlanejamentoTest(unittest.TestCase):
         self.cat.write_text(json.dumps({"formato": 1, "verificado_em": quando, "arquivos": self.arquivos}))
         self.mf.write_text("\n".join(json.dumps(l) for l in self.manifestos))
 
-    def rodar(self, quando=AVALIADO, anterior=False):
+    def rodar(self, quando=AVALIADO, anterior=False, conferencia=False):
         cmd = [sys.executable, str(Path(p.__file__)), "--catalogo", str(self.cat),
                "--manifestos", str(self.mf), "--dir", str(self.dir), "--ticker", "KNCR11",
                "--ano-inicial", "2022", "--avaliado-em", quando]
         if anterior:
             cmd += ["--catalogo-anterior", str(self.cat_ant)]
+        if conferencia:
+            cmd += ["--conferencia", str(self.conferencia)]
         return subprocess.run(cmd, capture_output=True, text=True)
 
-    def plano(self, quando=AVALIADO, anterior=False):
-        res = self.rodar(quando, anterior)
+    def plano(self, quando=AVALIADO, anterior=False, conferencia=False):
+        res = self.rodar(quando, anterior, conferencia)
         self.assertEqual(0, res.returncode, res.stderr)
         d = json.loads(res.stdout)
         self.assertEqual("planejamento_offline_sem_execucao", d["modo"])
@@ -101,8 +104,55 @@ class PlanejamentoTest(unittest.TestCase):
         self.gravar()
         _, r = self.plano(anterior=True)
         self.assertTrue(r[2024]["arquivos"]["mensal"]["mtime_diferente_do_catalogo_anterior"])
+        self.assertEqual("RECONFERIR_BYTES_APOS_CATALOGO", r[2024]["situacao"])
+        self.assertFalse(r[2024]["fila_revisao"])
+        self.assertEqual(["mensal", "trimestral"], r[2024]["periodicidades_a_reconferir"])
+        self.assertEqual("2026-12-26", r[2024]["base_anual"]["data_avaliacao"])
+        self.assertFalse(r[2024]["arquivos"]["mensal"]["bytes_conferidos_apos_catalogo"])
+
+        # Confirmação explícita simulada de download da cópia após o catálogo,
+        # com digest que corresponde aos bytes locais, não mtime do arquivo.
+        confirmacoes = [{"nome": a["nome"], "origem": "DOWNLOAD_MANUAL",
+                         "sha256": hashlib.sha256((self.dir / a["nome"]).read_bytes()).hexdigest(),
+                         "conferido_em": AVALIADO} for a in self.arquivos]
+        self.conferencia.write_text(json.dumps({"formato": 1, "catalogo_verificado_em": AVALIADO,
+                                                "arquivos": confirmacoes}))
+        _, r = self.plano(anterior=True, conferencia=True)
         self.assertEqual("HASH_IGUAL_NA_BASE_ANUAL", r[2024]["situacao"])
         self.assertFalse(r[2024]["fila_revisao"])
+        self.assertTrue(r[2024]["arquivos"]["mensal"]["bytes_conferidos_apos_catalogo"])
+        self.assertEqual([], r[2024]["periodicidades_a_reconferir"])
+        self.assertEqual("2026-12-26", r[2024]["base_anual"]["data_avaliacao"])
+
+        # Digest da confirmação não bate mais com a cópia: não liberar CLI.
+        self.zip("inf_mensal_fii_2024.zip", "mudou depois da confirmação")
+        _, r = self.plano(anterior=True, conferencia=True)
+        self.assertEqual("RECONFERIR_BYTES_APOS_CATALOGO", r[2024]["situacao"])
+        self.assertEqual(["mensal"], r[2024]["periodicidades_a_reconferir"])
+
+        # Metadado anterior ao catálogo não é prova de conferência.
+        confirmacoes[0]["conferido_em"] = OLD
+        self.conferencia.write_text(json.dumps({"formato": 1, "catalogo_verificado_em": AVALIADO,
+                                                "arquivos": confirmacoes}))
+        self.assertEqual(2, self.rodar(anterior=True, conferencia=True).returncode)
+
+    def test_mtime_e_digest_novos_confirmados_entram_na_fila_anual(self):
+        self.cat_ant.write_text(json.dumps({"formato": 1, "verificado_em": OLD,
+                                            "arquivos": self.arquivos}))
+        nome = "inf_mensal_fii_2023.zip"
+        for a in self.arquivos:
+            if a["nome"] == nome:
+                a["modificado_em"] = "2026-12-28T10:00:00Z"
+        self.gravar()
+        digest = self.zip(nome, "bytes novos")
+        _, r = self.plano(anterior=True)
+        self.assertEqual("RECONFERIR_BYTES_APOS_CATALOGO", r[2023]["situacao"])
+        self.conferencia.write_text(json.dumps({"formato": 1, "catalogo_verificado_em": AVALIADO,
+            "arquivos": [{"nome": nome, "origem": "DOWNLOAD_MANUAL", "sha256": digest,
+                           "conferido_em": AVALIADO}]}))
+        _, r = self.plano(anterior=True, conferencia=True)
+        self.assertEqual("REPROCESSAR_ANO_HASH_DIFERENTE", r[2023]["situacao"])
+        self.assertIn("--fiis-papel.ano=2023", r[2023]["argumentos_cli_local"])
 
     def test_arquivo_local_ausente_sem_importar_par_parcial(self):
         (self.dir / "inf_mensal_fii_2024.zip").unlink()

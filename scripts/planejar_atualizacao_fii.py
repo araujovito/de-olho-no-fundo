@@ -35,6 +35,27 @@ def ler_catalogo(path):
     return verificado, arquivos
 
 
+def ler_conferencia(path, catalogo_verificado, agora):
+    """Registro explícito de bytes obtidos após a fotografia do catálogo."""
+    with path.open("rb") as f:
+        raw = f.read(LIMITE_CATALOGO + 1)
+    if len(raw) > LIMITE_CATALOGO:
+        raise ValueError("Conferência acima do limite")
+    d = json.loads(raw)
+    if (d["formato"] != 1 or instante(d["catalogo_verificado_em"]) != catalogo_verificado
+            or not isinstance(d["arquivos"], list)):
+        raise ValueError("Conferência não corresponde ao catálogo")
+    registros = {}
+    for item in d["arquivos"]:
+        nome, sha = item["nome"], item["sha256"]
+        observado = instante(item["conferido_em"])
+        if (not NOME.fullmatch(nome) or nome in registros or not SHA.fullmatch(sha)
+                or item["origem"] != "DOWNLOAD_MANUAL" or not catalogo_verificado <= observado <= agora):
+            raise ValueError("Registro de conferência inválido")
+        registros[nome] = {"sha256": sha, "conferido_em": observado.isoformat()}
+    return registros
+
+
 def hash_local(path):
     if path.is_symlink() or not path.is_file():
         return None
@@ -62,7 +83,7 @@ def args_importador(ticker, ano, diretorio):
             f"--fiis-papel.ticker={ticker}", f"--fiis-papel.ano={ano}", f"--fiis-papel.dir={diretorio}"]
 
 
-def plano(catalogo, anterior, manifestos, diretorio, tickers, inicio, agora):
+def plano(catalogo, anterior, manifestos, diretorio, tickers, inicio, agora, conferencia=None):
     verificado, listados = catalogo
     local_agora = agora.astimezone(ZoneInfo("America/Sao_Paulo"))
     ano_atual, mes_atual = local_agora.year, local_agora.strftime("%Y-%m")
@@ -83,9 +104,14 @@ def plano(catalogo, anterior, manifestos, diretorio, tickers, inicio, agora):
                 atual_mtime, antes_mtime = listados[nome], anterior[1][nome]
                 if atual_mtime is not None and antes_mtime is not None:
                     mudou = atual_mtime != antes_mtime
+            sha_local = hash_local(diretorio / nome) if presente else None
+            observacao = (conferencia or {}).get(nome)
+            confirmado = bool(sha_local and observacao and observacao["sha256"] == sha_local)
             arquivos[tipo] = {"nome": nome, "listado": presente, "modificado_em": listados.get(nome),
                                "mtime_diferente_do_catalogo_anterior": mudou,
-                               "sha256_local": hash_local(diretorio / nome) if presente else None}
+                               "sha256_local": sha_local,
+                               "bytes_conferidos_apos_catalogo": confirmado,
+                               "conferido_em": observacao["conferido_em"] if confirmado else None}
         for ticker in tickers:
             linhas = [l for l in manifestos if l["ano"] == ano and l["ticker"] == ticker
                       and instante(l["iniciado_em"]) <= agora]
@@ -101,12 +127,16 @@ def plano(catalogo, anterior, manifestos, diretorio, tickers, inicio, agora):
             ausentes_local = [t for t in TIPOS if arquivos[t]["sha256_local"] is None]
             mudou_hash = [t for t in TIPOS if base and arquivos[t]["sha256_local"] and
                           arquivos[t]["sha256_local"] != hash_manifesto(base, t)]
+            reconferir = [t for t in TIPOS if arquivos[t]["mtime_diferente_do_catalogo_anterior"]
+                          and not arquivos[t]["bytes_conferidos_apos_catalogo"]]
             if ausentes_catalogo:
                 # Na virada do ano ainda não terminou uma competência daquele ano;
                 # ausência de ambos os ZIPs atuais não é atraso confirmado.
                 situacao = ("AINDA_NAO_LISTADO_ANO_INICIADO" if ano == ano_atual
                             and local_agora.month == 1 and len(ausentes_catalogo) == 2
                             else "PAR_NAO_LISTADO")
+            elif reconferir:
+                situacao = "RECONFERIR_BYTES_APOS_CATALOGO"
             elif ausentes_local:
                 situacao = "CONFERIR_BYTES_LOCAIS"
             elif base is None:
@@ -128,6 +158,7 @@ def plano(catalogo, anterior, manifestos, diretorio, tickers, inicio, agora):
                                 "REVISAR_TENTATIVA_ANUAL_SEM_BASE"}
             registros.append({"ano": ano, "ticker": ticker, "situacao": situacao,
                               "arquivos": arquivos, "hashes_diferentes_da_base": mudou_hash,
+                              "periodicidades_a_reconferir": reconferir,
                               "base_anual": {"id": base["id"], "resultado": base["resultado"],
                                              "data_avaliacao": base["detalhe"]["dataAvaliacao"],
                                              "sha256": {t: hash_manifesto(base, t) for t in TIPOS}} if base else None,
@@ -148,6 +179,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--catalogo", required=True, type=Path)
     p.add_argument("--catalogo-anterior", type=Path)
+    p.add_argument("--conferencia", type=Path, help="Registro de digest de arquivos obtidos após o catálogo")
     p.add_argument("--manifestos", required=True, type=Path)
     p.add_argument("--dir", required=True, type=Path)
     p.add_argument("--ticker", action="append", required=True)
@@ -158,10 +190,11 @@ def main():
             not re.fullmatch(r"[A-Z]{4}\d{2}", t) for t in args.ticker):
         p.error("Seleção de ticker inválida")
     try:
-        resultado = plano(ler_catalogo(args.catalogo),
+        catalogo, agora = ler_catalogo(args.catalogo), instante(args.avaliado_em)
+        resultado = plano(catalogo,
                           ler_catalogo(args.catalogo_anterior) if args.catalogo_anterior else None,
                           ler_manifestos(args.manifestos), args.dir.resolve(), args.ticker, args.ano_inicial,
-                          instante(args.avaliado_em))
+                          agora, ler_conferencia(args.conferencia, catalogo[0], agora) if args.conferencia else None)
     except (ValueError, TypeError, KeyError, AttributeError, OverflowError, OSError) as exc:
         p.exit(2, f"Entrada/seleção inválida ({type(exc).__name__}); nenhum planejamento emitido\n")
     print(json.dumps(resultado, indent=2, ensure_ascii=False))
