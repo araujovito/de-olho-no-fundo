@@ -20,12 +20,16 @@ import { amostraFiisPapel } from './amostras-fiis-papel.mjs';
 import { amostraPecasPapel } from './amostras-fiis-papel-pecas.mjs';
 import { amostraPapelComparar } from './amostras-papel-comparar.mjs';
 import { amostraPecas2 } from './amostras-papel-pecas2.mjs';
+import { amostraHistoricoPapel } from './amostras-papel-historico.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const arquivo = nome => join(aqui, 'amostras', nome + '.json');
 
 /** Nome da amostra (ou o objeto pronto) que responde a cada caminho da API; null é 404. Exportada para o teste. */
-export function responder(caminho) {
+export function responder(caminho, consulta = '') {
+  // carteira trimestral por data dos FIIs de papel: a resposta depende da consulta (?dataReferencia=...)
+  const historico = amostraHistoricoPapel(caminho + consulta);
+  if (historico !== undefined) return historico;
   // radar de crédito e conciliação dos FIIs de papel: null é o 404 do contrato; undefined é "não é rota destas"
   const peca2 = amostraPecas2(caminho); if (peca2 !== undefined) return peca2;
   const peca = amostraPecasPapel(caminho);
@@ -60,8 +64,8 @@ export function responder(caminho) {
 }
 
 /** Corpo da resposta (texto JSON) ou null para 404. */
-export function corpo(caminho) {
-  const r = responder(caminho);
+export function corpo(caminho, consulta = '') {
+  const r = responder(caminho, consulta);
   if (typeof r !== 'string') return r ? JSON.stringify(r) : null;
   return existsSync(arquivo(r)) ? readFileSync(arquivo(r), 'utf8') : null;
 }
@@ -73,7 +77,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     // comparações alinhadas dos FIIs de papel: dependem da busca (?tickers=, ?dataReferencia=) e respondem 400
     const url = new URL(req.url, 'http://x'), comparar = amostraPapelComparar(url.pathname, url.searchParams);
     if (comparar) return res.writeHead(comparar.status, { 'content-type': 'application/json' }).end(JSON.stringify(comparar.corpo));
-    const texto = corpo(url.pathname);
+    const texto = corpo(url.pathname, url.search);
     res.writeHead(texto ? 200 : 404, { 'content-type': 'application/json' });
     res.end(texto ?? '{}');
   }).listen(porta, '127.0.0.1', () => console.log('API de amostras em http://127.0.0.1:' + porta));
