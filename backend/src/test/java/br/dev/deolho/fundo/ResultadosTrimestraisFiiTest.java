@@ -33,6 +33,24 @@ class ResultadosTrimestraisFiiTest {
                         eq(LocalDate.parse("2018-06-30")),
                         eq(cnpj)))
                 .thenReturn(List.of(literal, semResultado));
+        when(banco.queryForList(
+                        anyString(),
+                        eq(Boolean.class),
+                        eq(literal.dataReferencia()),
+                        eq(1),
+                        eq(0),
+                        eq(cnpj),
+                        eq(false)))
+                .thenReturn(List.of(false));
+        when(banco.queryForList(
+                        anyString(),
+                        eq(Boolean.class),
+                        eq(semResultado.dataReferencia()),
+                        eq(3),
+                        eq(0),
+                        eq(cnpj),
+                        eq(false)))
+                .thenReturn(List.of(false));
         var serie = servico.consultar("KNCR11", YearMonth.parse("2017-12"), YearMonth.parse("2018-06"));
         assertThat(serie.trimestres())
                 .containsExactly(
@@ -81,20 +99,10 @@ class ResultadosTrimestraisFiiTest {
                         any(LocalDate.class),
                         eq(cnpj)))
                 .thenReturn(List.of(original, contestado));
-        when(banco.queryForObject(
-                        anyString(),
-                        eq(Boolean.class),
-                        eq(cnpj),
-                        eq(2026),
-                        eq(setembro.toString()),
-                        eq(2),
-                        eq(setembro.toString()),
-                        eq(2),
-                        eq(setembro.toString()),
-                        eq(2),
-                        eq(false),
-                        eq(setembro.toString())))
-                .thenReturn(true);
+        when(banco.queryForList(anyString(), eq(Boolean.class), eq(junho), eq(1), eq(0), eq(cnpj), eq(false)))
+                .thenReturn(List.of(false));
+        when(banco.queryForList(anyString(), eq(Boolean.class), eq(setembro), eq(2), eq(0), eq(cnpj), eq(false)))
+                .thenReturn(List.of(true));
         var serie = servico.consultar("KNCR11", YearMonth.parse("2026-06"), YearMonth.parse("2026-09"));
         assertThat(serie.trimestres())
                 .containsExactly(
