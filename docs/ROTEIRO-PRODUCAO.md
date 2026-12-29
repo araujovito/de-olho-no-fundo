@@ -291,3 +291,55 @@ trimestre de setembro/2026, submetida à triagem sem pendência nesse
 recorte. Endpoint JMX não disponível via HTTP (404). Testes de cabeçalho,
 Node, Python e backend são registrados nesta rodada; nenhum critério de
 implantação foi promovido automaticamente.
+
+## Progresso — terceira entrega
+
+- [x] [Planejamento offline dos arquivos CVM](planejamento-atualizacao-fii.md):
+  conserva ano anterior e anos históricos no escopo, separa mudança do
+  catálogo, digest dos bytes, competência e tentativa de importação.
+  Teste 01/01/2027 à meia-noite em São Paulo: ausência dos dois arquivos
+  do ano recém-iniciado não vira uma falha de cobertura em massa; 2026
+  continua elegível e mudanças históricas entram na revisão anual. Alteração
+  de metadado sem reconferência dos bytes bloqueia a fila, sem aprovar
+  retificação. A ferramenta não baixa nem executa importações.
+- [x] [Executor e monitor independente de ciclos](runner-ciclos-coleta.md):
+  lock exclusivo local, timeout e interrupção de grupo POSIX, registro
+  atômico privado de início/fim, preservação do último sucesso do processo.
+  Processo ausente, crash, saturação de prazo e erro são estados diferentes.
+  11 testes com subprocessos reais de laboratório, sem banco/serviço
+  externo. Não é scheduler, não garante encerrar tarefas delegadas a
+  containers/daemons e código zero não certifica aplicação de dados.
+- [x] [Histórico privado de métricas](monitoramento-metricas-locais.md):
+  SQLite local, retenção, deltas de contadores, reinício/lacunas/erros,
+  limiares explícitos e códigos de saída diagnósticos. 11 testes e
+  serialização do MBean em Tomcat real; conexão entre JVMs via Attach
+  não pôde ser validada neste ambiente. Não habilitar JMX remoto para
+  contornar isso. Sem cron, envio de alertas ou metas de SLA adotadas.
+- [x] [Inventário de dependências](supply-chain-producao.md): coerência
+  dos manifestos Node, origem/versão/hash declarados no lockfile,
+  inventário Maven, referências de ações/imagens e inspeção de JAR.
+  Testados 150 registros npm, 13 dependências Maven diretas e 46 arquivos
+  JAR reais em montagem de ensaio, além de casos adversos. Novo passo CI
+  gera inventário de build; validar JAR real na CI. Não equivale a SBOM
+  completo, scanner de CVEs, fixação de digests ou atestação de proveniência.
+- [x] [Descoberta pública opt-in](descoberta-publica.md): sitemap somente
+  com URLs canônicas verificadas e robots configurável. Rodado Next.js local
+  com configuração desabilitada (0 URLs) e habilitada no domínio fictício
+  (14 URLs inicialmente; 15 após incluir a página de atualização); quatro testes de contrato. Não foi alterada a visibilidade
+  real nem submetido sitemap. Robots não é controle de acesso.
+- [ ] Homologar a cadeia completa da atualização: descoberta, download
+  controlado, registro de bytes conferidos, execução autorizada,
+  triagem de manifestos, retenção, alarmes independentes, supervisão e
+  recuperação após falhas. Nenhum processo automático ou produção ativado.
+- [ ] Avaliar digests e SHAs oficiais, SBOM completo, scanner de dependências
+  e imagens, verificação de segredos e política de exceções observáveis.
+- [ ] Definir janela, objetivos de serviço e alertas, políticas de
+  rastreamento e privacidade, retenção/backup independentes, homologação
+  com recursos representativos e promoção autorizada.
+- [x] [Atualização pública das fontes](atualizacao-fontes.md): página
+  dedicada a competência, coleta registrada, lacunas, contestação e
+  evidência não medida, sem adicionar consulta aos demais caminhos.
+  O contrato rejeita resposta incompatível; amostra real com os nove FIIs
+  aceita. Navegador local desktop/celular, estado vazio, erro HTTP e
+  JSON inválido testados, sem violações encontradas pelo axe nas telas
+  avaliadas. Não equivale a monitoramento em tempo real de toda a CVM.
