@@ -28,7 +28,7 @@ const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/risco', '/lookthr
   '/credito/CRA022007KK', '/historico', '/divergencias', '/comparador', '/carteira',
   '/fundos-papel', '/fundos-papel/KNCR11', '/fundos-papel/KNSC11', '/fundos-papel/MXRF11', '/fundos-papel/FICT11',
   // comparador de FIIs de papel: estado inicial e quatro fundos (um sem carteira e um fora do cadastro do frontend)
-  '/fundos-papel/comparar', '/fundos-papel/comparar?fundos=KNCR11,MXRF11,KNSC11,FICT11'];
+  '/fundos-papel/comparar', '/fundos-papel/comparar?fundos=KNCR11,MXRF11,KNSC11,FICT11', '/fundos-papel/comparar?fundos=HCTR11,KNCR11,MXRF11&data=2026-06-30&mes=2026-09'];
 const TELAS = [['computador', 1366, 900, false], ['celular', 375, 812, true]];
 const TABELAS_EM_BLOCOS = ['.z-blocos', '.z-tabela-devedores', '.z-quebra', '.z-matriz', '[class*="z-risco-"]', '[class*="z-lt-"]',
   '.z-devedor-meses'].map(c => `table${c}, ${c} table`).join(', ');

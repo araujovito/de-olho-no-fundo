@@ -30,7 +30,7 @@ const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/
   '/companhias', '/companhias/33000167000101', '/companhias/60746948000112',
   '/fundos-papel', '/fundos-papel/KNCR11', '/fundos-papel/KNSC11', '/fundos-papel/MXRF11', '/fundos-papel/FICT11',
   // comparador de FIIs de papel: estado inicial e quatro fundos (um sem carteira e um fora do cadastro do frontend)
-  '/fundos-papel/comparar', '/fundos-papel/comparar?fundos=KNCR11,MXRF11,KNSC11,FICT11'];
+  '/fundos-papel/comparar', '/fundos-papel/comparar?fundos=KNCR11,MXRF11,KNSC11,FICT11', '/fundos-papel/comparar?fundos=HCTR11,KNCR11,MXRF11&data=2026-06-30&mes=2026-09'];
 const firefox = process.env.NAVEGADOR === 'firefox';
 const navegador = await puppeteer.launch({ browser: firefox ? 'firefox' : 'chrome',
   executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium-browser', args: firefox ? [] : ['--no-sandbox', '--disable-gpu'] });

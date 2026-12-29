@@ -75,7 +75,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const porta = Number(process.argv[2] ?? 8797);
   createServer((req, res) => {
     // comparações alinhadas dos FIIs de papel: dependem da busca (?tickers=, ?dataReferencia=) e respondem 400
-    const url = new URL(req.url, 'http://x'), comparar = amostraPapelComparar(url.pathname, url.searchParams);
+    // A lista de datas (/carteira/competencias) tem DUAS amostras ainda não unificadas, com datas diferentes: a do
+    // comparador (três datas iguais para todos, coerentes com comparacao-carteira) e a da ficha (histórico de cada
+    // fundo). O pedido da ficha traz `pagina=`; o do comparador, não: é por aí que o servidor de teste separa os dois.
+    const url = new URL(req.url, 'http://x'), daFicha = url.pathname.endsWith('/carteira/competencias') && url.searchParams.has('pagina');
+    const comparar = daFicha ? null : amostraPapelComparar(url.pathname, url.searchParams);
     if (comparar) return res.writeHead(comparar.status, { 'content-type': 'application/json' }).end(JSON.stringify(comparar.corpo));
     const texto = corpo(url.pathname, url.search);
     res.writeHead(texto ? 200 : 404, { 'content-type': 'application/json' });
