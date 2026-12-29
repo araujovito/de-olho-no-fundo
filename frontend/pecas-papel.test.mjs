@@ -199,7 +199,9 @@ test('radar: enum desconhecido vira "não verificado" ou "não reconhecido", nun
   assert.deepEqual(r.porVinculo.at(-1), { chave: null, rotulo: 'Vínculo não reconhecido', textura: 'tracejada', posicoes: 1 });
   assert.match(r.lacunas.at(-1).frase, /não reconhecida/);
   const t = texto(render(RadarCredito, mudar(dados, d => { d.situacaoFundo = 'ADIMPLENTE'; }), ticker));
-  assert.match(t, /Situação do fundo Não verificado/);
+  // valor fora do contrato não é repetido na tela nem vira estado bom: é dito como não reconhecido
+  assert.match(t, /Situação do fundo Situação não reconhecida pela tela/);
+  assert.doesNotMatch(t, /ADIMPLENTE/);
   assert.doesNotMatch(t, /ADIMPLENTE(?!_)/, 'a situação do fundo é sempre "não verificado"');
   const palavras = [...Object.values(VINCULOS), ...Object.values(ESTADOS_DA_CLASSE), ...Object.values(ESTADOS_DO_LASTRO)];
   assert.ok(palavras.every(s => ['cheia', 'tracejada', 'hachura'].includes(s.textura) && !ALARME.test(s.rotulo)));

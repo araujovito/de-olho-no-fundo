@@ -85,7 +85,7 @@ export default function RadarCredito({ ticker, dados = null, modo }) {
     h('div', { className: 'peca-radar-corpo' },
       h('div', { className: 'peca-conciliacao-medida' },
         h('p', { className: 'peca-rotulo' }, 'Situação do fundo'),
-        h('p', null, h(Situacao, { textura: 'tracejada' }, 'Não verificado')),
+        h('p', null, h(Situacao, { textura: 'tracejada' }, r.situacao)),
         h('p', { className: 'peca-denominador' }, 'O radar não conclui nada sobre o fundo: nem perda, nem atraso, nem pagamento.'),
         h('p', { className: 'peca-rotulo' }, 'Cobertura da ligação'),
         // sem o lote de CRI a fonte manda fração zero: é ausência de cruzamento, não medida, e não vira número nem barra

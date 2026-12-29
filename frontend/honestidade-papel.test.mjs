@@ -145,3 +145,22 @@ test('distribuição: sem série, sem fonte ou com base desconhecida, nenhum nú
   assert.deepEqual(validarDistribuicao(outraBase, 'MXRF11', 'api'), { estado: 'invalido', motivo: 'base' });
   assert.equal(validarDistribuicao(api('KNCR11'), 'MXRF11', 'api').estado, 'invalido', 'resposta de outro fundo');
 });
+
+test('radar: a situação do fundo vem do campo da API; valor desconhecido não vira estado bom', async () => {
+  const dados = structuredClone(amostraPecasPapel('/api/fundos/papel/KNCR11/radar-credito'));
+  const render = d => texto(renderToStaticMarkup(h(RadarCredito, { ticker: 'KNCR11', dados: d, modo: 'api' })));
+  assert.match(render(dados), /Situação do fundo\s+Não verificado/);
+  dados.situacaoFundo = 'ESTADO_NOVO';
+  assert.match(render(dados), /Situação do fundo\s+Situação não reconhecida pela tela/);
+  assert.match(render(dados), /O radar não conclui nada sobre o fundo/);
+});
+
+test('catálogo: a lacuna "informe sem posições" da API vira ressalva no verbete', () => {
+  const f = kncr();
+  const { ativos, ...trimestral } = { ...f.trimestral };
+  const verbete = verbeteDoFundo({ ...f, trimestral, lacunas: ['INFORME_TRIMESTRAL_SEM_POSICOES'] }, true);
+  const item = verbete.grupos.find(g => g.tipo === 'trimestral').itens.find(i => i.rotulo === 'Posições declaradas');
+  assert.match(item.nota, /não prova carteira vazia/);
+  const semLacuna = verbeteDoFundo({ ...f, trimestral, lacunas: [] }, true);
+  assert.equal(semLacuna.grupos.find(g => g.tipo === 'trimestral').itens[0].nota, undefined);
+});

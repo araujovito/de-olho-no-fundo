@@ -28,3 +28,7 @@
   .papel table :is(th,td){white-space:normal;padding-inline:3px;overflow-wrap:anywhere}
   .papel .comparar-tabela th.fixa{position:static;width:auto}
 }
+/* Papel: a faixa de navegação e o índice "Nesta página" não saem na folha quando a página é de FIIs de papel */
+@media print{
+  body:has(.papel) :is(header.topo,.nesta-pagina,.nesta-pagina-lateral,.nesta-pagina-celular,.skip){display:none}
+}

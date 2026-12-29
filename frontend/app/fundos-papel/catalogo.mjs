@@ -81,7 +81,9 @@ export function verbeteDoFundo(fundo, comDados = true) {
       { rotulo: 'Cotistas', valor: inteiro(m?.numeroCotistas ?? null) }] },
     { tipo: 'trimestral', informe: fundo.trimestral ?? null, itens: [
       { rotulo: 'Posições declaradas', valor: inteiro(t?.posicoes ?? null),
-        ...(t?.posicoes === 0 && { nota: 'informe sem posições: não prova carteira vazia' }) },
+        // a API diz isso no campo lacunas; a contagem zero é a mesma informação quando o campo não vem
+        ...((t?.posicoes === 0 || (Array.isArray(fundo.lacunas) && fundo.lacunas.includes('INFORME_TRIMESTRAL_SEM_POSICOES')))
+          && { nota: 'informe sem posições: não prova carteira vazia' }) },
       { rotulo: 'Soma das posições', valor: milhoes(t?.valorTotal ?? null) }] },
   ] };
 }

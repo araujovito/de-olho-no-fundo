@@ -5,7 +5,7 @@
 //
 // Regras do contrato cumpridas aqui: as datas (trimestre do FII e competência mensal dos lotes de CRI e de CRA) saem juntas; `aviso`
 // é obrigatório; montantes do lastro são da EMISSÃO e nunca são somados nem viram percentual; "sem sinal" não é
-// adimplência; a situação do fundo é sempre "não verificado"; nada é agregado por emissor ou devedor; enum
+// adimplência; a situação do fundo vem do campo da API e só é escrita se for a do contrato ("não verificado"); nada é agregado por emissor ou devedor; enum
 // desconhecido vira "não verificado" ou "não reconhecido", nunca um estado bom.
 import { conferirConsulta, contagem, dataValida, instanteValido, sha256Valido, textoOuNulo, textosComuns, urlDe } from './fontes.mjs';
 
@@ -22,6 +22,12 @@ export const VINCULOS = Object.freeze({
 });
 export const VINCULO_NAO_RECONHECIDO = Object.freeze({ rotulo: 'Vínculo não reconhecido', textura: 'tracejada' });
 export const LIGADA = 'CONFIRMADO_CODIGO_CHAVE';
+/**
+ * Situação do fundo no radar (campo situacaoFundo). O contrato só tem NAO_VERIFICADO. Valor que a tela não conhece
+ * é dito como não reconhecido, com a mesma textura: nunca vira um estado bom por omissão.
+ */
+export const SITUACOES_DO_FUNDO = Object.freeze({ NAO_VERIFICADO: 'Não verificado' });
+export const situacaoDoFundo = v => SITUACOES_DO_FUNDO[v] ?? 'Situação não reconhecida pela tela';
 
 /** O que a securitizadora declarou sobre a classe do título. Declaração, não prova de pagamento ao fundo. */
 export const ESTADOS_DA_CLASSE = Object.freeze({
@@ -168,7 +174,7 @@ export function validarRadar(dados, ticker, modo) {
   if (!cobertura) return { estado: 'invalido', motivo: 'cobertura' };
   posicoes.sort((a, b) => a.ordem - b.ordem);
   const ligadas = posicoes.filter(p => p.vinculo === LIGADA), semVinculo = posicoes.filter(p => p.vinculo !== LIGADA);
-  return { estado: 'com-dados', aviso, lacunas, fonteFii, fonteCri, fonteCra, cobertura, posicoes, ligadas, semVinculo,
+  return { estado: 'com-dados', situacao: situacaoDoFundo(dados.situacaoFundo), aviso, lacunas, fonteFii, fonteCri, fonteCra, cobertura, posicoes, ligadas, semVinculo,
     porVinculo: contarPor(posicoes, p => p.vinculo, VINCULOS, VINCULO_NAO_RECONHECIDO),
     porClasse: contarPor(ligadas, p => p.evidencia.classe.estado, ESTADOS_DA_CLASSE),
     porLastro: contarPor(ligadas, p => p.evidencia.lastro.estado, ESTADOS_DO_LASTRO) };
