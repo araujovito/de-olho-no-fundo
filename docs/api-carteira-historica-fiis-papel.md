@@ -13,7 +13,7 @@ Use `pagina` a partir de zero e `tamanho` entre 1 e 200. Os valores padrão são
 GET /api/v1/fundos/papel/KNCR11/carteira?dataReferencia=2026-06-30&versao=1&tipo=CRI%2FCRA&pagina=0&tamanho=25
 ```
 
-A consulta de datas retorna `ticker`, `cnpjClasse`, `informes` e `lacunas`. `informes` usa o envelope de paginação `{pagina, tamanho, totalItens, temProxima, itens}`. Cada item contém data de referência, versão, data de entrega, nome informado, contagem e valor total do informe, URL, arquivos CSV, SHA-256 do ZIP e do conteúdo, e instante de coleta.
+A consulta de datas retorna `ticker`, `cnpjClasse`, `informes` e `lacunas`. `informes` usa o envelope de paginação `{pagina, tamanho, totalItens, temProxima, itens}`. Cada item contém data de referência, versão, data de entrega, nome informado, contagem e valor total do informe, URL, arquivos CSV, SHA-256 do ZIP e do conteúdo, instante de coleta e a flag aditiva `fonteContestada`. Essa flag avalia a evidência documental do recorte, não apaga a declaração. Versões antigas permanecem acessíveis.
 
 A consulta da carteira devolve `ticker`, `cnpjClasse`, `dataReferenciaSolicitada`, `versaoSolicitada`, `tipoSolicitado`, `moeda: "BRL"`, `informe`, `totaisPorTipo`, `coberturaCriCra`, `ativos` e `lacunas`:
 
@@ -32,6 +32,7 @@ A consulta da carteira devolve `ticker`, `cnpjClasse`, `dataReferenciaSolicitada
 | `INFORME_TRIMESTRAL_SEM_POSICOES` | Há um informe importado que não contém linhas de posições declaradas |
 | `POSICOES_DIVERGENTES_DO_INFORME` | A soma ou a quantidade das linhas disponíveis diverge da contagem ou do valor armazenado no informe. Os dois resultados ficam visíveis |
 | `CRI_CRA_SEM_CODIGO_IDENTIFICADO` | Pelo menos uma linha de CRI/CRA não tem código identificado |
+| `FONTE_TRIMESTRAL_CONTESTADA` | Manifesto de coleta observou divergência ou versão posterior na competência selecionada. Histórico e fonte importada permanecem; comparação suspensa. |
 | `POSICOES_SEM_REGISTRO_CSV` | Pelo menos uma linha está sem o número de registro da origem, como pode ocorrer com uma importação anterior à captura desse campo |
 
 Informe ausente e informe entregue sem posições são estados distintos de cobertura documental.
@@ -48,6 +49,6 @@ O comparador recebe uma data-base exata e dois a nove tickers distintos do catá
 
 A resposta inclui `dataReferencia`, `moeda`, `comparacaoDisponivel`, `fundosComparaveis` e `fundos`. Cada fundo traz `ticker`, `cnpjClasse`, `informe`, `metricas` e `lacunas`. As métricas consistem em `posicoesDeclaradas`, `valorDeclaradoReais`, `totaisPorTipo` e `coberturaCriCra`, com as mesmas definições da carteira histórica. Cada tipo preserva a classificação declarada no informe.
 
-Quando falta o informe da data-base, faltam posições declaradas ou há divergência entre as posições e o informe, as métricas desse fundo ficam nulas e a lacuna é indicada. A fonte permanece visível quando existe. A API indica `comparacaoDisponivel: true` com pelo menos dois fundos aptos. Os demais continuam na resposta com suas lacunas. A cobertura de código parcial é apresentada nas métricas do fundo.
+Quando falta o informe da data-base, faltam posições declaradas há divergência entre as posições e o informe, ou a fonte está contestada, as métricas desse fundo ficam nulas e a lacuna é indicada. A fonte permanece visível quando existe. A API indica `comparacaoDisponivel: true` com pelo menos dois fundos aptos. Os demais continuam na resposta com suas lacunas. A cobertura de código parcial é apresentada nas métricas do fundo.
 
 O [OpenAPI v1](openapi-carteira-fiis-papel.yaml) contém os tipos e um exemplo sintético de comparação com apenas um fundo apto.

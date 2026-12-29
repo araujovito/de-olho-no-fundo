@@ -245,6 +245,71 @@ class HistoricoCarteiraFiiPapelApiIT {
     }
 
     @Test
+    void fontesContestadasPreservamHistoricoSemCompararEIsolamCompetenciaClasse() throws Exception {
+        gravar(
+                "KNCR11",
+                trimestre("2026-06-30", 1, ativo(1, "CRI", "CRI 24A1234567", "50", 2)),
+                trimestre("2026-09-30", 1, ativo(1, "CRI", "CRI 24A1234567", "100", 3)));
+        gravar(
+                "KNSC11",
+                trimestre("2026-06-30", 1, ativo(1, "CRI", "CRI 24A1234567", "200", 4)),
+                trimestre("2026-09-30", 1, ativo(1, "CRI", "CRI 24A1234567", "300", 5)));
+        observar("{\"conflitosTrimestrais\":[{\"dataReferencia\":\"2026-09-30\",\"versao\":1}]}");
+        var rota = BASE + "KNCR11/carteira";
+        mvc.perform(get(rota)
+                        .param("dataReferencia", "2026-09-30")
+                        .param("tipo", "CRI")
+                        .param("tamanho", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.informe.fonteContestada").value(true))
+                .andExpect(jsonPath("$.informe.valorTotal").value(100))
+                .andExpect(jsonPath("$.informe.arquivoSha256").value(HASH))
+                .andExpect(jsonPath("$.ativos.itens[0].valor").value(100))
+                .andExpect(jsonPath("$.lacunas", org.hamcrest.Matchers.hasItem("FONTE_TRIMESTRAL_CONTESTADA")));
+        mvc.perform(get(rota + "/competencias").param("tamanho", "1"))
+                .andExpect(jsonPath("$.informes.itens[0].fonteContestada").value(true))
+                .andExpect(jsonPath("$.informes.temProxima").value(true));
+        mvc.perform(get(rota + "/competencias").param("tamanho", "1").param("pagina", "1"))
+                .andExpect(jsonPath("$.informes.itens[0].fonteContestada").value(false));
+        mvc.perform(get("/api/fundos/papel/KNCR11"))
+                .andExpect(jsonPath("$.trimestral.fonteContestada").value(true))
+                .andExpect(jsonPath("$.ativos[0].valor").value(100))
+                .andExpect(jsonPath("$.lacunas", org.hamcrest.Matchers.hasItem("FONTE_TRIMESTRAL_CONTESTADA")));
+        var comp = BASE + "comparacao-carteira";
+        mvc.perform(get(comp).param("tickers", "KNCR11,KNSC11").param("dataReferencia", "2026-09-30"))
+                .andExpect(jsonPath("$.comparacaoDisponivel").value(false))
+                .andExpect(jsonPath("$.fundosComparaveis").value(1))
+                .andExpect(jsonPath("$.fundos[0].metricas").isEmpty())
+                .andExpect(jsonPath("$.fundos[0].informe.valorTotal").value(100))
+                .andExpect(jsonPath("$.fundos[1].metricas.valorDeclaradoReais").value(300));
+        mvc.perform(get(comp).param("tickers", "KNCR11,KNSC11").param("dataReferencia", "2026-06-30"))
+                .andExpect(jsonPath("$.fundosComparaveis").value(2));
+        // A nova versão do mesmo trimestre supera a observação da versão inferior.
+        gravar("KNCR11", trimestre("2026-09-30", 2, ativo(1, "CRI", "CRI 24A1234567", "150", 6)));
+        mvc.perform(get(comp).param("tickers", "KNCR11,KNSC11").param("dataReferencia", "2026-09-30"))
+                .andExpect(jsonPath("$.fundosComparaveis").value(2));
+        observar("{\"coberturaTrimestral\":{\"informes\":[{\"competencia\":\"2026-09-30\",\"versao\":3}]}}");
+        mvc.perform(get(comp).param("tickers", "KNCR11,KNSC11").param("dataReferencia", "2026-09-30"))
+                .andExpect(jsonPath("$.fundosComparaveis").value(1))
+                .andExpect(jsonPath("$.fundos[0].informe.versao").value(2))
+                .andExpect(jsonPath("$.fundos[0].metricas").isEmpty());
+        // Versão posterior e competência posterior não são inventadas na leitura.
+        observar("{\"coberturaTrimestral\":{\"informes\":[{\"competencia\":\"2026-12-31\",\"versao\":1}]}}");
+        mvc.perform(get(rota).param("dataReferencia", "2026-12-31"))
+                .andExpect(jsonPath("$.informe").isEmpty());
+        mvc.perform(get(comp).param("tickers", "KNCR11,KNSC11").param("dataReferencia", "2026-06-30"))
+                .andExpect(jsonPath("$.fundosComparaveis").value(2));
+    }
+
+    private void observar(String detalhe) {
+        banco.update(
+                "insert into manifesto_coleta_fii(ticker,cnpj_classe,ano,iniciado_em,resultado,detalhe) values"
+                        + " ('KNCR11',?,2026,now(),'FALHA_GRAVACAO',?::jsonb)",
+                KNCR,
+                detalhe);
+    }
+
+    @Test
     void comparadorExigeSelecaoDistintaNoCatalogoEDataExata() throws Exception {
         var rota = BASE + "comparacao-carteira";
         for (String selecao : List.of("KNCR11", "KNCR11,kncr11", "KNCR11,KNIP11", "KNCR11,KNSC11,")) {

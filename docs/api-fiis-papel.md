@@ -44,8 +44,10 @@ código; significa que não foi identificado na linha importada. Não há concil
 - `SEM_INFORME_MENSAL_IMPORTADO`: `mensal: null`, não existem dados mensais importados para o piloto.
 - `SEM_INFORME_TRIMESTRAL_IMPORTADO`: `trimestral: null` e, na ficha, `ativos: []`.
 - `INFORME_TRIMESTRAL_SEM_POSICOES`: informe importado sem linhas de posições declaradas, não prova carteira vazia.
+- `FONTE_TRIMESTRAL_CONTESTADA`: manifesto de coleta apontou divergência, versão posterior ou competência posterior à última importada. Trimestral e respectivas posições continuam como declaração histórica, com `fonteContestada: true`; comparações e rankings deixam de usar o recorte.
+- `FONTE_MENSAL_CONTESTADA`: conflito ou versão posterior observada para a competência mensal exibida; a declaração importada fica disponível como histórico e não deve contar em rankings/indicadores comparáveis.
 
-`lacunas: []` indica somente que os dois tipos de informe foram carregados e o trimestral contém linhas.
+`lacunas: []` indica somente que os dois tipos de informe foram carregados, o trimestral contém linhas e nenhuma das divergências consultadas foi apontada pelos manifestos.
 Isso **não** demonstra cobertura completa do período, atualização perante a CVM, ausência de inadimplência ou risco,
 nem que todas as linhas foram conciliadas.
 

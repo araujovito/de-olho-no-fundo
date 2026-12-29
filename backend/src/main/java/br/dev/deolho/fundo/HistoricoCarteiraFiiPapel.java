@@ -40,7 +40,8 @@ class HistoricoCarteiraFiiPapel {
         INFORME_TRIMESTRAL_SEM_POSICOES,
         POSICOES_DIVERGENTES_DO_INFORME,
         CRI_CRA_SEM_CODIGO_IDENTIFICADO,
-        POSICOES_SEM_REGISTRO_CSV
+        POSICOES_SEM_REGISTRO_CSV,
+        FONTE_TRIMESTRAL_CONTESTADA
     }
 
     record Pagina(int pagina, int tamanho) {
@@ -111,8 +112,10 @@ class HistoricoCarteiraFiiPapel {
             CoberturaCriCra cobertura,
             List<Lacuna> lacunas) {
         MetricasComparacao metricasComparaveis() {
-            if (informe == null || posicoes == 0 || lacunas.contains(Lacuna.POSICOES_DIVERGENTES_DO_INFORME))
-                return null;
+            if (informe == null
+                    || posicoes == 0
+                    || informe.fonteContestada()
+                    || lacunas.contains(Lacuna.POSICOES_DIVERGENTES_DO_INFORME)) return null;
             return new MetricasComparacao(posicoes, informe.valorTotal(), totaisPorTipo, cobertura);
         }
     }
@@ -135,7 +138,7 @@ class HistoricoCarteiraFiiPapel {
         return Optional.of(new Competencias(
                 normalizado,
                 cnpj,
-                pagina.resultado(total, informes),
+                pagina.resultado(total, CatalogoFiiPapel.verificarTrimestrais(banco, cnpj, informes)),
                 total == 0 ? List.of(Lacuna.SEM_INFORMES_TRIMESTRAIS) : List.of()));
     }
 
@@ -197,6 +200,7 @@ class HistoricoCarteiraFiiPapel {
                 .orElse(null);
         if (informe == null)
             return new Recorte(null, 0, List.of(), null, List.of(Lacuna.SEM_INFORME_TRIMESTRAL_NO_RECORTE));
+        informe = CatalogoFiiPapel.verificarTrimestral(banco, cnpj, informe, false);
         var grupos = grupos(cnpj, informe);
         var cobertura = cobertura(grupos);
         long posicoes = grupos.stream().mapToLong(g -> g.total().posicoes()).sum();
@@ -272,6 +276,7 @@ class HistoricoCarteiraFiiPapel {
             lacunas.add(Lacuna.POSICOES_DIVERGENTES_DO_INFORME);
         if (cobertura.posicoesSemCodigo() > 0) lacunas.add(Lacuna.CRI_CRA_SEM_CODIGO_IDENTIFICADO);
         if (grupos.stream().anyMatch(g -> g.semRegistro() > 0)) lacunas.add(Lacuna.POSICOES_SEM_REGISTRO_CSV);
+        if (informe.fonteContestada()) lacunas.add(Lacuna.FONTE_TRIMESTRAL_CONTESTADA);
         return List.copyOf(lacunas);
     }
 }

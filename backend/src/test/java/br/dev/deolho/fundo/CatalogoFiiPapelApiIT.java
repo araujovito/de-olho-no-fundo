@@ -101,6 +101,31 @@ class CatalogoFiiPapelApiIT {
     InformesCriGuardados informesCri;
 
     @Test
+    void fonteMensalContestadaPreservaDeclaracaoSemContaminarOutroFundo() throws Exception {
+        gravarMensal("KNCR11", KNCR, mes("2026-11-01", 1, "Fundo fictício", "500", "5", 20, 100));
+        gravarMensal("KNSC11", KNSC, mes("2026-11-01", 1, "Outro fundo", "300", "3", 20, 100));
+        banco.update(
+                "insert into manifesto_coleta_fii(ticker,cnpj_classe,ano,iniciado_em,resultado,detalhe) values"
+                        + " ('KNCR11',?,2026,now(),'FALHA_GRAVACAO',?::jsonb)",
+                KNCR,
+                "{\"conflitosMensais\":[{\"competencia\":\"2026-11-01\",\"versao\":1}]}");
+        mvc.perform(get(API + "/KNCR11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mensal.patrimonioLiquido").value(500))
+                .andExpect(jsonPath("$.lacunas", org.hamcrest.Matchers.hasItem("FONTE_MENSAL_CONTESTADA")));
+        mvc.perform(get(API + "/KNSC11"))
+                .andExpect(jsonPath(
+                        "$.lacunas",
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("FONTE_MENSAL_CONTESTADA"))));
+        gravarMensal("KNCR11", KNCR, mes("2026-11-01", 2, "Fundo fictício", "600", "6", 20, 100));
+        mvc.perform(get(API + "/KNCR11"))
+                .andExpect(jsonPath("$.mensal.patrimonioLiquido").value(600))
+                .andExpect(jsonPath(
+                        "$.lacunas",
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("FONTE_MENSAL_CONTESTADA"))));
+    }
+
+    @Test
     void rotaMxrfPorCompetenciaSemAmostraImportada() throws Exception {
         mvc.perform(get(API + "/MXRF11/conciliacao/2026-06"))
                 .andExpect(status().isOk())
@@ -230,7 +255,8 @@ class CatalogoFiiPapelApiIT {
                 .andExpect(jsonPath(
                         "$.comparacao.linhas[?(@.codigo == '11F0042226')].estado", contains("LACUNA_DE_IDENTIFICACAO")))
                 .andExpect(jsonPath(
-                        "$.comparacao.linhas[?(@.codigo == '11F0042226')].indiciosAte.registrosInforme[*].registroInforme",
+                        "$.comparacao.linhas[?(@.codigo =="
+                                + " '11F0042226')].indiciosAte.registrosInforme[*].registroInforme",
                         contains(38578)))
                 .andExpect(jsonPath(
                         "$.comparacao.linhas[?(@.codigo == '23C2830001')].indiciosAte.mencoesRelatorio[*].pagina",

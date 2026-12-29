@@ -57,7 +57,8 @@ class CatalogoFiiPapel {
             String arquivosCsv,
             String arquivoSha256,
             OffsetDateTime coletadoEm,
-            String conteudoSha256) {}
+            String conteudoSha256,
+            boolean fonteContestada) {}
 
     public record Ativo(
             int ordem,
@@ -78,7 +79,9 @@ class CatalogoFiiPapel {
     public enum Lacuna {
         SEM_INFORME_MENSAL_IMPORTADO,
         SEM_INFORME_TRIMESTRAL_IMPORTADO,
-        INFORME_TRIMESTRAL_SEM_POSICOES
+        INFORME_TRIMESTRAL_SEM_POSICOES,
+        FONTE_TRIMESTRAL_CONTESTADA,
+        FONTE_MENSAL_CONTESTADA
     }
 
     public record Resumo(
@@ -147,11 +150,16 @@ class CatalogoFiiPapel {
     private Resumo resumo(String ticker) {
         String cnpj = InformesFiiPapel.CLASSES.get(ticker);
         var mensal = ultimoMensal(cnpj);
-        var trimestre = ultimoTrimestral(cnpj);
+        var trimestre = verificarTrimestral(banco, cnpj, ultimoTrimestral(cnpj), true);
         var lacunas = new ArrayList<Lacuna>();
         if (mensal == null) lacunas.add(Lacuna.SEM_INFORME_MENSAL_IMPORTADO);
+        else if (VigenciaInformeFii.evidenciaMensalDivergente(banco, cnpj, mensal.competencia(), mensal.versao()))
+            lacunas.add(Lacuna.FONTE_MENSAL_CONTESTADA);
         if (trimestre == null) lacunas.add(Lacuna.SEM_INFORME_TRIMESTRAL_IMPORTADO);
-        else if (trimestre.posicoes() == 0) lacunas.add(Lacuna.INFORME_TRIMESTRAL_SEM_POSICOES);
+        else {
+            if (trimestre.posicoes() == 0) lacunas.add(Lacuna.INFORME_TRIMESTRAL_SEM_POSICOES);
+            if (trimestre.fonteContestada()) lacunas.add(Lacuna.FONTE_TRIMESTRAL_CONTESTADA);
+        }
         // O nome usado no catálogo é conveniência: ambos os nomes declarados ficam disponíveis nos informes.
         String nome = mensal != null ? mensal.nomeInformado() : trimestre != null ? trimestre.nomeInformado() : null;
         return new Resumo(
@@ -227,7 +235,46 @@ class CatalogoFiiPapel {
                 rs.getString("arquivos_csv"),
                 rs.getString("arquivo_sha256"),
                 rs.getObject("coletado_em", OffsetDateTime.class),
-                rs.getString("conteudo_sha256"));
+                rs.getString("conteudo_sha256"),
+                false);
+    }
+
+    /** Preserva a declaração importada e marca somente a revisão documental da seleção. */
+    static Trimestral verificarTrimestral(JdbcTemplate banco, String cnpj, Trimestral informe, boolean ultimaData) {
+        if (informe == null
+                || !VigenciaInformeFii.evidenciaDivergente(
+                        banco, cnpj, informe.dataReferencia(), informe.versao(), ultimaData)) return informe;
+        return marcarContestada(informe);
+    }
+
+    static List<Trimestral> verificarTrimestrais(JdbcTemplate banco, String cnpj, List<Trimestral> informes) {
+        var flags = VigenciaInformeFii.evidenciasDivergentes(
+                banco,
+                cnpj,
+                informes.stream()
+                        .map(i -> new VigenciaInformeFii.RecorteTrimestral(i.dataReferencia(), i.versao()))
+                        .toList(),
+                false);
+        var resultado = new ArrayList<Trimestral>(informes.size());
+        for (int i = 0; i < informes.size(); i++)
+            resultado.add(flags.get(i) ? marcarContestada(informes.get(i)) : informes.get(i));
+        return List.copyOf(resultado);
+    }
+
+    private static Trimestral marcarContestada(Trimestral informe) {
+        return new Trimestral(
+                informe.dataReferencia(),
+                informe.versao(),
+                informe.dataEntrega(),
+                informe.nomeInformado(),
+                informe.posicoes(),
+                informe.valorTotal(),
+                informe.fonteUrl(),
+                informe.arquivosCsv(),
+                informe.arquivoSha256(),
+                informe.coletadoEm(),
+                informe.conteudoSha256(),
+                true);
     }
 
     static Ativo lerAtivo(ResultSet rs) throws SQLException {

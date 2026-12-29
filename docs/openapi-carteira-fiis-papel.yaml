@@ -144,6 +144,7 @@ components:
           - POSICOES_DIVERGENTES_DO_INFORME
           - CRI_CRA_SEM_CODIGO_IDENTIFICADO
           - POSICOES_SEM_REGISTRO_CSV
+          - FONTE_TRIMESTRAL_CONTESTADA
     InformeTrimestral:
       type: object
       required:
@@ -170,6 +171,7 @@ components:
         arquivoSha256: {type: string, pattern: '^[a-f0-9]{64}$'}
         coletadoEm: {type: string, format: date-time}
         conteudoSha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+        fonteContestada: {type: boolean, description: Divergência ou versão posterior observada para o recorte; não implica carteira vazia nem perda comprovada}
     InformeOpcional:
       anyOf:
         - $ref: '#/components/schemas/InformeTrimestral'

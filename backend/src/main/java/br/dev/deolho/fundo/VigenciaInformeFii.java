@@ -1,6 +1,9 @@
 package br.dev.deolho.fundo;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /** O rollback preserva a fonte antiga, mas não deve ocultar uma contradição já observada na coleta. */
@@ -45,42 +48,54 @@ final class VigenciaInformeFii {
                 versao));
     }
 
+    record RecorteTrimestral(LocalDate data, int versao) {}
+
     static boolean evidenciaDivergente(
             JdbcTemplate banco, String cnpj, LocalDate data, int versao, boolean considerarDataPosterior) {
-        return Boolean.TRUE.equals(banco.queryForObject(
-                """
+        return evidenciasDivergentes(banco, cnpj, List.of(new RecorteTrimestral(data, versao)), considerarDataPosterior)
+                .getFirst();
+    }
+
+    /** Uma ida ao banco por página, em vez de uma chamada por versão histórica. */
+    static List<Boolean> evidenciasDivergentes(
+            JdbcTemplate banco, String cnpj, List<RecorteTrimestral> recortes, boolean considerarDataPosterior) {
+        if (recortes.isEmpty()) return List.of();
+        var parametros = new ArrayList<Object>();
+        for (int i = 0; i < recortes.size(); i++) {
+            var r = recortes.get(i);
+            parametros.add(r.data());
+            parametros.add(r.versao());
+            parametros.add(i);
+        }
+        parametros.add(cnpj);
+        parametros.add(considerarDataPosterior);
+        String valores = String.join(",", Collections.nCopies(recortes.size(), "(?::date,?::int,?::int)"));
+        return banco.queryForList(
+                "with recortes(data,versao,ordem) as (values " + valores + ") "
+                        + """
                 select exists (
                     select 1 from manifesto_coleta_fii m
-                    where m.cnpj_classe=? and m.ano>=?
+                    where m.cnpj_classe=? and m.ano>=extract(year from r.data)::int
                       and (
-                        (m.detalhe #>> '{conflitoTrimestral,dataReferencia}' = ?
-                         and (m.detalhe #>> '{conflitoTrimestral,versao}')::int >= ?)
+                        (m.detalhe #>> '{conflitoTrimestral,dataReferencia}' = r.data::text
+                         and (m.detalhe #>> '{conflitoTrimestral,versao}')::int >= r.versao)
                         or exists (
                             select 1 from jsonb_array_elements(
-                                coalesce(m.detalhe->'conflitosTrimestrais', '[]'::jsonb)
+                                coalesce(nullif(m.detalhe->'conflitosTrimestrais', 'null'::jsonb), '[]'::jsonb)
                             ) c
-                            where c->>'dataReferencia'=? and (c->>'versao')::int>=?
+                            where c->>'dataReferencia'=r.data::text and (c->>'versao')::int>=r.versao
                         )
                         or exists (
                             select 1 from jsonb_array_elements(
-                                coalesce(m.detalhe #> '{coberturaTrimestral,informes}', '[]'::jsonb)
+                                coalesce(nullif(m.detalhe #> '{coberturaTrimestral,informes}', 'null'::jsonb), '[]'::jsonb)
                             ) i
-                            where (i->>'competencia' = ? and (i->>'versao')::int > ?)
-                               or (? and i->>'competencia' > ?)
+                            where (i->>'competencia' = r.data::text and (i->>'versao')::int > r.versao)
+                               or (? and i->>'competencia' > r.data::text)
                         )
                       )
-                )
+                ) from recortes r order by r.ordem
                 """,
                 Boolean.class,
-                cnpj,
-                data.getYear(),
-                data.toString(),
-                versao,
-                data.toString(),
-                versao,
-                data.toString(),
-                versao,
-                considerarDataPosterior,
-                data.toString()));
+                parametros.toArray());
     }
 }
