@@ -1,0 +1,190 @@
+{
+  "PCIP11": {
+    "baseResultado": "RESULTADO_DISTRIBUIVEL_PATRIA_REAIS",
+    "meses": [
+      {
+        "competencia": "2026-06",
+        "resultado": "18903779",
+        "distribuicao": "18202526",
+        "situacaoDistribuicao": "PAGAMENTO_REPORTADO_GESTOR",
+        "saldoResultadoPublicadoPorCota": "0.61",
+        "pagamentoReportadoEm": "2026-07-15",
+        "pagamentoReportadoPorCota": "1.07",
+        "receitaExtraordinariaReais": "-1125945",
+        "ganhoCapitalCreditoReais": null,
+        "ganhoCapitalFiiReais": null,
+        "contexto": "O gestor atribui impacto negativo de R$ 0,08 por cota à integralização com deságio da posição do CRI Cortel II A.",
+        "fonte": {
+          "documentoId": 1261593,
+          "versao": 1,
+          "dataEntrega": "2026-07-21",
+          "dataReferenciaDocumento": "2026-06-30",
+          "sha256": "407bd082f9035f108afbef306bc45929dd8723d176a1da1cc9535e8fac22115c",
+          "pagina": 8,
+          "paginaContexto": 5,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1261593#page=8",
+          "urlContexto": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1261593#page=5"
+        }
+      },
+      {
+        "competencia": "2026-09",
+        "resultado": "11071213",
+        "distribuicao": "11057610",
+        "situacaoDistribuicao": "PAGAMENTO_REPORTADO_GESTOR",
+        "saldoResultadoPublicadoPorCota": "0.72",
+        "pagamentoReportadoEm": "2026-10-16",
+        "pagamentoReportadoPorCota": "0.65",
+        "receitaExtraordinariaReais": "4470",
+        "ganhoCapitalCreditoReais": null,
+        "ganhoCapitalFiiReais": null,
+        "contexto": "O gestor atribui parte do resultado à menor correção monetária do mês.",
+        "fonte": {
+          "documentoId": 1356052,
+          "versao": 1,
+          "dataEntrega": "2026-10-21",
+          "dataReferenciaDocumento": "2026-09-30",
+          "sha256": "318c1db5ad10c6923ee80e270cfdcfc5c5bfdc9de46cb2f437db41c05b121a03",
+          "pagina": 10,
+          "paginaContexto": 8,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1356052#page=10",
+          "urlContexto": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1356052#page=8"
+        }
+      }
+    ]
+  },
+  "IRIM11": {
+    "baseResultado": "RESULTADO_DISTRIBUIVEL_IRIDIUM_POR_COTA",
+    "meses": [
+      {
+        "competencia": "2026-09",
+        "resultado": "0.66",
+        "distribuicao": "0.75",
+        "situacaoDistribuicao": "DISTRIBUICAO_REPORTADA_GESTOR",
+        "saldoResultadoPublicadoPorCota": "0.10",
+        "pagamentoReportadoEm": null,
+        "pagamentoReportadoPorCota": null,
+        "receitaExtraordinariaReais": null,
+        "ganhoCapitalCreditoReais": null,
+        "ganhoCapitalFiiReais": null,
+        "contexto": "Segundo o gestor, parte do ganho de capital não recorrente de agosto sustentou a distribuição de setembro. O valor consumido não foi isolado.",
+        "fonte": {
+          "documentoId": 1349876,
+          "versao": 1,
+          "dataEntrega": "2026-10-14",
+          "dataReferenciaDocumento": "2026-09-30",
+          "sha256": "25e23a7cb1fba7b2a28c84d0f459783f189578d91f041555bbaebcaf1dbbc885",
+          "pagina": 2,
+          "paginaContexto": 2,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1349876#page=2",
+          "urlContexto": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1349876#page=2"
+        }
+      }
+    ]
+  },
+  "MCCI11": {
+    "baseResultado": "RENDIMENTO_FINAL_MAUA_REAIS",
+    "meses": [
+      {
+        "competencia": "2026-07",
+        "resultado": "16204180",
+        "distribuicao": "16960024",
+        "situacaoDistribuicao": "DISTRIBUICAO_TABELA",
+        "saldoResultadoPublicadoPorCota": null,
+        "pagamentoReportadoEm": null,
+        "pagamentoReportadoPorCota": null,
+        "receitaExtraordinariaReais": null,
+        "ganhoCapitalCreditoReais": null,
+        "ganhoCapitalFiiReais": "1334511",
+        "contexto": "Edição de outubro; os números são da coluna mensal explicitamente identificada. O traço de ganho de capital não vira zero.",
+        "fonte": {
+          "documentoId": 1360873,
+          "versao": 1,
+          "dataEntrega": "2026-10-28",
+          "dataReferenciaDocumento": "2026-10-28",
+          "sha256": "d9e63792d5053d5ffbdbc8117a8fc62b8f535f1506b1183cd236f159c2e6f1bf",
+          "pagina": 7,
+          "paginaContexto": 7,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360873#page=7",
+          "urlContexto": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360873#page=7"
+        }
+      },
+      {
+        "competencia": "2026-08",
+        "resultado": "20619158",
+        "distribuicao": "16960024",
+        "situacaoDistribuicao": "DISTRIBUICAO_TABELA",
+        "saldoResultadoPublicadoPorCota": null,
+        "pagamentoReportadoEm": null,
+        "pagamentoReportadoPorCota": null,
+        "receitaExtraordinariaReais": null,
+        "ganhoCapitalCreditoReais": "6039374",
+        "ganhoCapitalFiiReais": "555188",
+        "contexto": "Edição de outubro; os números são da coluna mensal explicitamente identificada. O traço de ganho de capital não vira zero.",
+        "fonte": {
+          "documentoId": 1360873,
+          "versao": 1,
+          "dataEntrega": "2026-10-28",
+          "dataReferenciaDocumento": "2026-10-28",
+          "sha256": "d9e63792d5053d5ffbdbc8117a8fc62b8f535f1506b1183cd236f159c2e6f1bf",
+          "pagina": 7,
+          "paginaContexto": 7,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360873#page=7",
+          "urlContexto": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360873#page=7"
+        }
+      },
+      {
+        "competencia": "2026-09",
+        "resultado": "16868810",
+        "distribuicao": "16960024",
+        "situacaoDistribuicao": "DISTRIBUICAO_TABELA",
+        "saldoResultadoPublicadoPorCota": "0.25",
+        "pagamentoReportadoEm": null,
+        "pagamentoReportadoPorCota": null,
+        "receitaExtraordinariaReais": null,
+        "ganhoCapitalCreditoReais": "1083580",
+        "ganhoCapitalFiiReais": "2324220",
+        "contexto": "Edição de outubro; os números são da coluna mensal explicitamente identificada. O traço de ganho de capital não vira zero.",
+        "fonte": {
+          "documentoId": 1360873,
+          "versao": 1,
+          "dataEntrega": "2026-10-28",
+          "dataReferenciaDocumento": "2026-10-28",
+          "sha256": "d9e63792d5053d5ffbdbc8117a8fc62b8f535f1506b1183cd236f159c2e6f1bf",
+          "pagina": 7,
+          "paginaContexto": 7,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360873#page=7",
+          "urlContexto": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1360873#page=7"
+        }
+      }
+    ]
+  },
+  "RECR11": {
+    "baseResultado": "DISTRIBUICAO_PREVISTA_REC_POR_COTA",
+    "meses": [
+      {
+        "competencia": "2026-09",
+        "resultado": null,
+        "distribuicao": "0.6182",
+        "situacaoDistribuicao": "DISTRIBUICAO_PREVISTA",
+        "saldoResultadoPublicadoPorCota": null,
+        "pagamentoReportadoEm": null,
+        "pagamentoReportadoPorCota": null,
+        "receitaExtraordinariaReais": null,
+        "ganhoCapitalCreditoReais": null,
+        "ganhoCapitalFiiReais": null,
+        "contexto": "Distribuição prevista no relatório. Não há resultado gerado separado e comparável nessa página; pagamento não confirmado.",
+        "fonte": {
+          "documentoId": 1342523,
+          "versao": 1,
+          "dataEntrega": "2026-10-07",
+          "dataReferenciaDocumento": "2026-09-30",
+          "sha256": "09a54da9b2127e0210324aaa810823e08ccd4ece6c10d0324654f8f57e59f294",
+          "pagina": 2,
+          "paginaContexto": 2,
+          "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1342523#page=2",
+          "urlContexto": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1342523#page=2"
+        }
+      }
+    ]
+  }
+}

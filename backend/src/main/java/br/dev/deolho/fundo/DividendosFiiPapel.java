@@ -27,6 +27,7 @@ class DividendosFiiPapel {
             "SEM_ITENS_NAO_RECORRENTES_ISOLADOS");
     private final Map<YearMonth, Declaracao> mxrf;
     private final Map<String, EdicaoKinea> kinea;
+    private final Map<String, PerfilGestor> multigestor;
 
     record FonteRelatorio(
             long documentoId,
@@ -69,6 +70,35 @@ class DividendosFiiPapel {
             BigDecimal coberturaPorCotaPublicada,
             BigDecimal diferencaPorCotaPublicada) {}
 
+    record FonteGestor(
+            long documentoId,
+            int versao,
+            LocalDate dataEntrega,
+            LocalDate dataReferenciaDocumento,
+            String sha256,
+            int pagina,
+            int paginaContexto,
+            String url,
+            String urlContexto) {}
+
+    record DemonstrativoGestor(
+            YearMonth competencia,
+            BigDecimal resultado,
+            BigDecimal distribuicao,
+            String situacaoDistribuicao,
+            BigDecimal saldoResultadoPublicadoPorCota,
+            LocalDate pagamentoReportadoEm,
+            BigDecimal pagamentoReportadoPorCota,
+            BigDecimal receitaExtraordinariaReais,
+            BigDecimal ganhoCapitalCreditoReais,
+            BigDecimal ganhoCapitalFiiReais,
+            String contexto,
+            FonteGestor fonte) {}
+
+    record PerfilGestor(String baseResultado, List<DemonstrativoGestor> meses) {}
+
+    record AvaliacaoGestor(DemonstrativoGestor publicado, BigDecimal cobertura, BigDecimal diferenca) {}
+
     record Mes(
             YearMonth competencia,
             Declaracao declaradoNoRelatorio,
@@ -76,6 +106,7 @@ class DividendosFiiPapel {
             BigDecimal coberturaFinanceira,
             BigDecimal diferencaFinanceiraReais,
             AvaliacaoKinea porCotaKinea,
+            AvaliacaoGestor demonstrativoGestor,
             List<String> lacunas) {}
 
     record Serie(
@@ -111,7 +142,9 @@ class DividendosFiiPapel {
                 .allMatch(f -> f.mes() != null
                         && (f.mes().coberturaFinanceira() != null
                                 || f.mes().porCotaKinea() != null
-                                        && f.mes().porCotaKinea().coberturaPorCotaPublicada() != null));
+                                        && f.mes().porCotaKinea().coberturaPorCotaPublicada() != null
+                                || f.mes().demonstrativoGestor() != null
+                                        && f.mes().demonstrativoGestor().cobertura() != null));
         return new Comparacao(competencia, completo ? "COMPARAVEL" : "DADOS_INSUFICIENTES", base, fundos);
     }
 
@@ -122,6 +155,9 @@ class DividendosFiiPapel {
         }
         try (var entrada = new ClassPathResource("dividendos/kinea-2026-set.json").getInputStream()) {
             kinea = Map.copyOf(json.readValue(entrada, new TypeReference<Map<String, EdicaoKinea>>() {}));
+        }
+        try (var entrada = new ClassPathResource("dividendos/multigestor-2026.json").getInputStream()) {
+            multigestor = Map.copyOf(json.readValue(entrada, new TypeReference<Map<String, PerfilGestor>>() {}));
         }
     }
 
@@ -137,6 +173,10 @@ class DividendosFiiPapel {
         var declaracoesKinea = edicao == null
                 ? Map.<YearMonth, PorCotaKinea>of()
                 : edicao.meses().stream().collect(Collectors.toMap(PorCotaKinea::competencia, d -> d));
+        var perfilGestor = multigestor.get(ticker);
+        var demonstrativos = perfilGestor == null
+                ? Map.<YearMonth, DemonstrativoGestor>of()
+                : perfilGestor.meses().stream().collect(Collectors.toMap(DemonstrativoGestor::competencia, d -> d));
         var meses = new ArrayList<Mes>();
         var ausentes = new ArrayList<YearMonth>();
         long intervalo = ChronoUnit.MONTHS.between(de, ate);
@@ -146,11 +186,14 @@ class DividendosFiiPapel {
             var declaracaoKinea = declaracoesKinea.get(mes);
             if (declaracao != null) meses.add(avaliar(declaracao));
             else if (declaracaoKinea != null) meses.add(avaliarKinea(declaracaoKinea, edicao.fonte()));
+            else if (demonstrativos.containsKey(mes)) meses.add(avaliarGestor(demonstrativos.get(mes)));
             else ausentes.add(mes);
         }
         String base = "MXRF11".equals(ticker)
                 ? "RESULTADO_FINANCEIRO_GERENCIAL_REPORTADO"
-                : edicao == null ? null : "RESULTADO_GERENCIAL_KINEA_POR_COTA";
+                : edicao != null
+                        ? "RESULTADO_GERENCIAL_KINEA_POR_COTA"
+                        : perfilGestor == null ? null : perfilGestor.baseResultado();
         return new Serie(ticker, de, ate, base, List.copyOf(meses), List.copyOf(ausentes));
     }
 
@@ -178,7 +221,7 @@ class DividendosFiiPapel {
             cobertura = d.resultadoFinanceiroReais().divide(d.distribuicaoTabelaReais(), 8, RoundingMode.HALF_UP);
             diferenca = d.resultadoFinanceiroReais().subtract(d.distribuicaoTabelaReais());
         }
-        return new Mes(d.competencia(), d, resultadoPorCota, cobertura, diferenca, null, List.copyOf(lacunas));
+        return new Mes(d.competencia(), d, resultadoPorCota, cobertura, diferenca, null, null, List.copyOf(lacunas));
     }
 
     private static Mes avaliarKinea(PorCotaKinea d, FonteTabelaKinea fonte) {
@@ -202,6 +245,33 @@ class DividendosFiiPapel {
                 null,
                 null,
                 new AvaliacaoKinea(d, fonte, cobertura, diferenca),
+                null,
+                List.copyOf(lacunas));
+    }
+
+    private static Mes avaliarGestor(DemonstrativoGestor d) {
+        var lacunas = new ArrayList<>(LACUNAS);
+        // A observação da página gerencial não substitui aviso de rendimento, DFC ou saldo bancário.
+        lacunas.add("SEM_EVENTO_DE_PAGAMENTO_VERIFICADO");
+        if (d.saldoResultadoPublicadoPorCota() != null) lacunas.remove("SEM_RESERVAS_VERIFICADAS");
+        BigDecimal cobertura = null;
+        BigDecimal diferenca = null;
+        if (d.resultado() == null || "DISTRIBUICAO_PREVISTA".equals(d.situacaoDistribuicao())) {
+            lacunas.add("SEM_RESULTADO_GERENCIAL_COMPARAVEL");
+        } else if (d.distribuicao() == null || d.distribuicao().signum() <= 0) {
+            lacunas.add("SEM_DISTRIBUICAO_POSITIVA");
+        } else {
+            cobertura = d.resultado().divide(d.distribuicao(), 8, RoundingMode.HALF_UP);
+            diferenca = d.resultado().subtract(d.distribuicao());
+        }
+        return new Mes(
+                d.competencia(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                new AvaliacaoGestor(d, cobertura, diferenca),
                 List.copyOf(lacunas));
     }
 }
