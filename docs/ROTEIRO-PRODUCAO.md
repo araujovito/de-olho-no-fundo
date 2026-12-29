@@ -401,3 +401,25 @@ implantação foi promovido automaticamente.
   Parser verificou JSON real com nove fundos; browser desktop/mobile,
   teclado, axe, leitura e cenários legado/vazio/misto/inválido/503
   exercitados. A cobertura de eventos e dividendos continua não medida.
+
+## Progresso — quinta entrega
+
+- [x] Integração da revisão paralela: revogação de histórico quando a CDA
+  vigente não pode ser publicada, independentemente da disponibilidade do
+  relatório gerencial; links de fontes CVM validados por HTTPS; ensaio de
+  restauração em banco separado e upgrade V20→V36 com dados sintéticos.
+  Os arquivos integrados correspondem aos dos PRs #5, #6 e #8, cujo CI
+  passou antes da integração. README distingue demonstração e candidata.
+  A CI do novo SHA integrado é necessária; o Maven não resolveu as
+  dependências nesta sessão local. O ensaio sintético não certifica AWS.
+- [x] [Regressão de foco nas tabelas](qa-foco-tabelas.md): corrigidas 24
+  ocorrências em quatro rotas com coluna fixa (issue #9). Navegação com
+  teclado, ambas as direções de rolagem, telas de 375, 390 e 1366 px e
+  alternativa Z exercitadas em Chromium com dados de amostra; quatro
+  novos testes unitários. Próximo gate: CI completa do SHA e fumaça na
+  versão efetivamente publicada. Não equivale a auditoria WCAG completa.
+- [ ] Após homologação e publicação autorizada, executar o piloto de
+  cinco usuários ([issue #7](https://github.com/araujovito/de-olho-no-fundo/issues/7))
+  com três tarefas neutras e dados realmente disponíveis no produto.
+  Registrar apenas resultados agregados e corrigir as maiores fricções.
+  Não afirmar adoção antes da coleta, nem convidar para uma versão não publicada.
