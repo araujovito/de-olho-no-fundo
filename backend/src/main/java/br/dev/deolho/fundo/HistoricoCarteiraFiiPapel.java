@@ -1,12 +1,16 @@
 package br.dev.deolho.fundo;
 
 import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -174,11 +178,50 @@ class HistoricoCarteiraFiiPapel {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Comparacao comparar(List<String> tickers, LocalDate referencia) {
+        // O comparador agrega até nove classes à mesma data. Buscar informes e
+        // grupos em lote evita duas viagens por fundo, sem usar dados de outra
+        // competência/versão nem cache fora da transação.
+        var cnpjs = tickers.stream().map(InformesFiiPapel.CLASSES::get).toArray(String[]::new);
+        var informes = banco
+                .query(
+                        """
+                select distinct on (cnpj_classe) cnpj_classe,data_referencia,versao,data_entrega,nome_informado,
+                       posicoes,valor_total,fonte_url,arquivos_csv,arquivo_sha256,coletado_em,conteudo_sha256
+                from informe_trimestral_fii where cnpj_classe=any(?) and data_referencia=?
+                order by cnpj_classe,versao desc
+                """,
+                        (rs, i) -> Map.entry(rs.getString("cnpj_classe"), CatalogoFiiPapel.lerTrimestral(rs)),
+                        cnpjs,
+                        referencia)
+                .stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        var grupos = banco
+                .query(
+                        """
+                with vigentes as (
+                    select distinct on (cnpj_classe) cnpj_classe,data_referencia,versao
+                    from informe_trimestral_fii where cnpj_classe=any(?) and data_referencia=?
+                    order by cnpj_classe,versao desc
+                )
+                select a.cnpj_classe,a.tipo,count(*) as posicoes,sum(a.valor) as valor,
+                       count(a.codigo_titulo) as com_codigo,
+                       coalesce(sum(a.valor) filter (where a.codigo_titulo is not null),0) as valor_com_codigo,
+                       count(*) filter (where a.registro_csv is null) as sem_registro
+                from ativo_trimestral_fii a join vigentes v using(cnpj_classe,data_referencia,versao)
+                group by a.cnpj_classe,a.tipo order by a.cnpj_classe,a.tipo collate "C"
+                """,
+                        (rs, i) -> Map.entry(rs.getString("cnpj_classe"), lerGrupo(rs)),
+                        cnpjs,
+                        referencia)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toList())));
         var fundos = tickers.stream()
                 .sorted()
                 .map(ticker -> {
                     String cnpj = InformesFiiPapel.CLASSES.get(ticker);
-                    var recorte = recorte(cnpj, referencia, null);
+                    var informe = CatalogoFiiPapel.verificarTrimestral(banco, cnpj, informes.get(cnpj), false);
+                    var recorte = recorte(informe, grupos.getOrDefault(cnpj, List.of()));
                     return new LinhaComparacao(
                             ticker, cnpj, recorte.informe(), recorte.metricasComparaveis(), recorte.lacunas());
                 })
@@ -201,7 +244,12 @@ class HistoricoCarteiraFiiPapel {
         if (informe == null)
             return new Recorte(null, 0, List.of(), null, List.of(Lacuna.SEM_INFORME_TRIMESTRAL_NO_RECORTE));
         informe = CatalogoFiiPapel.verificarTrimestral(banco, cnpj, informe, false);
-        var grupos = grupos(cnpj, informe);
+        return recorte(informe, grupos(cnpj, informe));
+    }
+
+    private static Recorte recorte(CatalogoFiiPapel.Trimestral informe, List<Grupo> grupos) {
+        if (informe == null)
+            return new Recorte(null, 0, List.of(), null, List.of(Lacuna.SEM_INFORME_TRIMESTRAL_NO_RECORTE));
         var cobertura = cobertura(grupos);
         long posicoes = grupos.stream().mapToLong(g -> g.total().posicoes()).sum();
         return new Recorte(
@@ -221,14 +269,18 @@ class HistoricoCarteiraFiiPapel {
                        count(*) filter (where registro_csv is null) as sem_registro
                 """
                         + ATIVOS + " group by tipo order by tipo collate \"C\"",
-                (rs, i) -> new Grupo(
-                        new TotalTipo(rs.getString("tipo"), rs.getLong("posicoes"), rs.getBigDecimal("valor")),
-                        rs.getLong("com_codigo"),
-                        rs.getBigDecimal("valor_com_codigo"),
-                        rs.getLong("sem_registro")),
+                (rs, i) -> lerGrupo(rs),
                 cnpj,
                 informe.dataReferencia(),
                 informe.versao());
+    }
+
+    private static Grupo lerGrupo(ResultSet rs) throws SQLException {
+        return new Grupo(
+                new TotalTipo(rs.getString("tipo"), rs.getLong("posicoes"), rs.getBigDecimal("valor")),
+                rs.getLong("com_codigo"),
+                rs.getBigDecimal("valor_com_codigo"),
+                rs.getLong("sem_registro"));
     }
 
     private List<CatalogoFiiPapel.Ativo> listarAtivos(

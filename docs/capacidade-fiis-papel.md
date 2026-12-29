@@ -33,3 +33,19 @@ Porta pode variar; máximo de 12 clientes, 40 repetições por rota e quatro ní
 - Registrar CPU/RSS/GC, tamanho do banco/índices, conexões ativas/pendentes e espera do pool, locks, I/O, tempo SQL por fingerprint, latência HTTP e filas de importação. No radar, examinar planos e payloads, primeiro para os casos realmente frequentes. Preservar data, versão da fonte e classificação contestada em qualquer ajuste de índice/cache.
 - Planejar tamanho inicial de JVM e pool a partir de medições em ambiente equivalente; contar as conexões de cada réplica + jobs dentro do limite do banco e reservar conexões administrativas. Não aumentar pool/heap às cegas. Medir crescimento histórico, WAL e espaço temporário das importações para definir reserva de disco e backup.
 - Validar limite de página/recorte na API, timeouts e backpressure nos clientes/proxy e observar taxa de erros. Com dados validados, repetir benchmark e comparar latência e integridade após cada mudança. Não publicar SLA com base no loopback, nem inferir custo AWS, disponibilidade ou escalabilidade horizontal.
+
+## Primeira otimização: agrupamento das leituras do comparador
+
+O comparador executava até 3 consultas por fundo (informe vigente da competência, verificação de evidência conflitante, agregação de posições). Agora são duas consultas para todo o lote, mais uma verificação de vigência por fundo que possui informe: de 27 para 11 consultas no máximo ao comparar nove fundos completos (redução estrutural de 59%, não de latência). Para quatro fundos completos, de 12 para 6. As leituras permanecem em transação repeatable read, com agrupamento exclusivamente da maior versão de cada classe/competência solicitada; ausência e contestação mantêm as métricas indisponíveis. Não há cache de informação financeira ou alteração de contrato.
+
+Nova base descartável carregada e reimportada com os mesmos arquivos; novo processo JVM e mesma configuração, execução em ambiente compartilhado. Resultados da rodada após a mudança:
+
+| Clientes | GETs OK | GET/s | p50 total (ms) | p95 total (ms) | p50 comparador 9 (ms) | p95 comparador 9 (ms) | p95 radar KNCR (ms) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 96/96 | 38,95 | 14,23 | 101,19 | 13,78 | 442,81 | 65,46 |
+| 4 | 96/96 | 156,58 | 20,97 | 50,58 | 19,51 | 50,58 | 56,79 |
+| 8 | 96/96 | 253,61 | 25,09 | 50,23 | 23,74 | 46,26 | 53,97 |
+
+Sem falhas em 288 GETs. Com 4 e 8 clientes houve melhora observada de throughput e p95, mas o p95 do comparador sequencial piorou fortemente (uma cauda de 442,81 ms; n=16, p95 corresponde ao maior tempo). Mudanças entre execuções podem incluir JIT, caches e concorrência com outros trabalhos; não atribuir diferenças de rotas sem mudança de código à otimização. A redução de viagens SQL é confirmada pela estrutura do código; o benefício de latência da mudança precisa ser repetido em ambiente equivalentemente isolado antes de estabelecer um alvo de desempenho. Se a regressão sequencial for persistente, reavaliar o plano SQL e a própria alteração.
+
+Validação de integridade: sete testes de integração `HistoricoCarteiraFiiPapelApiIT` com PostgreSQL local passaram (incluindo versão, data, totais, ausência, contestação e isolamento por classe), e `qa_http_fiis_papel.py --repeticoes 1` passou em base oficial com nove fundos, 1.330 posições CRI/CRA, nove comparáveis em setembro/2026 e dois em dezembro/2016. A suíte de scripts teve 48 aprovados e 10 ignorados por fixtures opcionais (58 testes descobertos; os quatro novos passaram).
