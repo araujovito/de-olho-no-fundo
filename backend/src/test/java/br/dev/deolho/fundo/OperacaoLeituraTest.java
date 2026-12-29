@@ -41,6 +41,20 @@ class OperacaoLeituraTest {
     }
 
     @Test
+    void contagensNaoTransformamFonteLocalEmCoberturaCompleta() {
+        var vigente = VigenciaSecuritizacao.Situacao.VIGENTE;
+        assertThat(EvidenciasOperacionaisLocais.estadoRadar(vigente, 1, 1, 2, 2))
+                .isEqualTo(EvidenciasOperacionaisLocais.Estado.EVIDENCIA_LOCAL_PARCIAL);
+        assertThat(EvidenciasOperacionaisLocais.estadoRadar(vigente, 1, 0, 2, 2))
+                .isEqualTo(EvidenciasOperacionaisLocais.Estado.INCONSISTENTE_LOCAL);
+        for (var bloqueada : java.util.List.of(
+                VigenciaSecuritizacao.Situacao.FONTE_DIVERGENTE, VigenciaSecuritizacao.Situacao.FONTE_PENDENTE)) {
+            assertThat(EvidenciasOperacionaisLocais.estadoRadar(bloqueada, 1, 0, 2, 2))
+                    .isEqualTo(EvidenciasOperacionaisLocais.Estado.FONTE_CONTESTADA);
+        }
+    }
+
+    @Test
     void alvosPorMesPreservamDataLiteralEAtravessamAno() {
         assertThat(OperacaoLeitura.fechamentoAnteriorOuIgual(YearMonth.parse("2027-02")))
                 .isEqualTo(YearMonth.parse("2026-12"));

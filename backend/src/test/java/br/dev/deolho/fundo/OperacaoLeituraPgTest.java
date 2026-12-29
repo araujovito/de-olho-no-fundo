@@ -73,7 +73,16 @@ class OperacaoLeituraPgTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.situacao").value("SEM_DADOS"))
                     .andExpect(jsonPath("$.fundos", hasSize(9)))
-                    .andExpect(jsonPath("$.coberturaIntegralNaoVerificada").value(true));
+                    .andExpect(jsonPath("$.coberturaIntegralNaoVerificada").value(true))
+                    .andExpect(jsonPath("$.evidenciasLocais.coberturaExternaNaoVerificada")
+                            .value(true))
+                    .andExpect(jsonPath("$.evidenciasLocais.falhasAntesDeRegistroNaoMedidas")
+                            .value(true))
+                    .andExpect(jsonPath("$.evidenciasLocais.cri.estado").value("SEM_REGISTRO_LOCAL"))
+                    .andExpect(jsonPath("$.evidenciasLocais.eventos.estado").value("SEM_REGISTRO_LOCAL"))
+                    .andExpect(jsonPath("$.evidenciasLocais.eventos.eventosRegistrados")
+                            .value(0))
+                    .andExpect(jsonPath("$.evidenciasLocais.pdfsAlertas.estado").value("SEM_REGISTRO_LOCAL"));
 
             var mensal = Files.readAllBytes(Path.of(dados, "inf_mensal_fii_2026.zip"));
             var trimestral = Files.readAllBytes(Path.of(dados, "inf_trimestral_fii_2026.zip"));
@@ -108,6 +117,38 @@ class OperacaoLeituraPgTest {
                 assertThat(f.trimestral().dataReferencia()).isNotNull();
             });
 
+            // Cache sintético de PDFs de alertas: documento ativo ilegível, vazio,
+            // lido e verificado sem ocorrência e inativo. Nenhum significa janela completa.
+            for (int id = 1; id <= 4; id++) {
+                banco.update(
+                        """
+                        insert into alerta_documento(documento_id,origem,cnpj,categoria,tipo,data_entrega,
+                            versao,status,status_conferido_em,fonte_url,formato,arquivo_sha256,tamanho_bytes,
+                            texto,baixado_em,falha_na_leitura)
+                        values (?, 'fundo:123','00000000000000','categoria','tipo',now(),1,?,now(),
+                            'https://example.invalid', 'PDF', repeat('a',64),1,?, now(),?)
+                        """,
+                        id,
+                        id == 4 ? "IC" : "AC",
+                        id == 1 ? null : id == 2 ? "" : "TEXTO-PRIVADO-FIXTURE",
+                        id == 1 ? "FALHA-PRIVADA-FIXTURE" : null);
+            }
+            banco.update("insert into alerta_verificacao(documento_id,codigo,ocorrencias,verificado_em) "
+                    + "values (3,'CRA01234567',0,now())");
+            mvc.perform(get("/api/v1/operacao/qualidade"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.evidenciasLocais.pdfsAlertas.estado").value("EVIDENCIA_LOCAL_PARCIAL"))
+                    .andExpect(jsonPath("$.evidenciasLocais.pdfsAlertas.pdfsAtivosGuardados")
+                            .value(3))
+                    .andExpect(jsonPath("$.evidenciasLocais.pdfsAlertas.pdfsAtivosIlegiveis")
+                            .value(1))
+                    .andExpect(jsonPath("$.evidenciasLocais.pdfsAlertas.pdfsAtivosSemTextoExtraido")
+                            .value(1))
+                    .andExpect(jsonPath("$.evidenciasLocais.pdfsAlertas.pdfsAtivosSemNenhumaVerificacao")
+                            .value(2))
+                    .andExpect(content().string(not(containsString("PRIVADO-FIXTURE"))))
+                    .andExpect(content().string(not(containsString("PRIVADA-FIXTURE"))));
+
             // Manifesto sintético de conflito somente financeiro. A carteira ainda está na meta.
             banco.update(
                     """
@@ -139,7 +180,56 @@ class OperacaoLeituraPgTest {
                     var indicador = tipo == InformeCriCvm.Tipo.CRI ? qualidade.cri() : qualidade.cra();
                     assertThat(indicador.estado()).isEqualTo(OperacaoLeitura.Estado.DEFASADO);
                     assertThat(indicador.dataReferencia()).isEqualTo(LocalDate.parse("2026-09-01"));
+                    var evidencias = tipo == InformeCriCvm.Tipo.CRI
+                            ? qualidade.evidenciasLocais().cri()
+                            : qualidade.evidenciasLocais().cra();
+                    assertThat(evidencias.estado())
+                            .isEqualTo(EvidenciasOperacionaisLocais.Estado.EVIDENCIA_LOCAL_PARCIAL);
+                    assertThat(evidencias.vigenciaFonte()).isEqualTo(VigenciaSecuritizacao.Situacao.VIGENTE);
+                    assertThat(evidencias.emissoesDeclaradasNoLote()).isEqualTo(evidencias.emissoesPersistidas());
+                    assertThat(evidencias.classesDeclaradasNoLote()).isEqualTo(evidencias.classesPersistidas());
+                    assertThat(evidencias.emissoesPersistidas()).isPositive();
+                    assertThat(evidencias.classesPersistidas()).isPositive();
                 }
+            }
+            banco.update(
+                    """
+                insert into radar_fonte_observacao (tipo,competencia,sha_aceito,sha_observado,coletado_em,
+                    fonte_url,estado,sha_recorte_aceito)
+                select 'CRA', competencia, arquivo_sha256, repeat('f',64), now(), fonte_url,
+                    'PENDENTE_LEITURA', sha_recorte from radar_cra_lote
+                """);
+            mvc.perform(get("/api/v1/operacao/qualidade"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.cra.estado").value("FONTE_CONTESTADA"))
+                    .andExpect(jsonPath("$.evidenciasLocais.cra.estado").value("FONTE_CONTESTADA"))
+                    .andExpect(jsonPath("$.evidenciasLocais.cra.vigenciaFonte").value("FONTE_PENDENTE"))
+                    .andExpect(jsonPath("$.evidenciasLocais.cri.vigenciaFonte").value("VIGENTE"));
+
+            // Degradação local sintética: o contador declarado não é prova do persistido.
+            banco.update("delete from radar_cri_classe where registro_classe = (select min(registro_classe) from"
+                    + " radar_cri_classe)");
+            mvc.perform(get("/api/v1/operacao/qualidade"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.evidenciasLocais.cri.estado").value("INCONSISTENTE_LOCAL"))
+                    .andExpect(jsonPath("$.evidenciasLocais.coberturaExternaNaoVerificada")
+                            .value(true));
+            // Mesmo conjunto de privilégios de leitura dedicado usado no ensaio do perfil público.
+            String papel = "leitor_" + Long.toUnsignedString(System.nanoTime());
+            admin.execute("create role " + papel + " login noinherit");
+            try {
+                admin.execute("grant usage on schema " + schema + " to " + papel);
+                admin.execute("grant select on all tables in schema " + schema + " to " + papel);
+                var bancoLeitor =
+                        new JdbcTemplate(new DriverManagerDataSource(url + "?currentSchema=" + schema, papel, ""));
+                PerfilPublico.conferirPapel(bancoLeitor);
+                var leituraLeitor = new OperacaoLeitura(bancoLeitor, new CatalogoFiiPapel(bancoLeitor), hoje, 2, 2);
+                leituraLeitor.verificarProntidao();
+                assertThat(leituraLeitor.qualidade().evidenciasLocais())
+                        .isEqualTo(leitura.qualidade().evidenciasLocais());
+            } finally {
+                admin.execute("drop owned by " + papel);
+                admin.execute("drop role " + papel);
             }
         } finally {
             admin.execute("drop schema " + schema + " cascade");

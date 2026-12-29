@@ -68,6 +68,8 @@ class OperacaoLeitura {
             union all select 1::text from radar_evento_credito where false
             union all select 1::text from radar_evento_credito_versao where false
             union all select 1::text from radar_evento_fonte where false
+            union all select formato from alerta_documento where false
+            union all select 1::text from alerta_verificacao where false
             union all select 1::text from conciliacao_fii_papel_versao where false
             union all select 1::text from conciliacao_fii_papel_revisao_resumo where false
             union all select 1::text from conciliacao_mxrf_snapshot where false
@@ -116,7 +118,8 @@ class OperacaoLeitura {
             Indicador cri,
             Indicador cra,
             String coberturaEventos,
-            String coberturaDividendosGerenciais) {}
+            String coberturaDividendosGerenciais,
+            EvidenciasOperacionaisLocais.Inventario evidenciasLocais) {}
 
     /** Um snapshot coerente, restrito a metadados; nunca devolve valores da carteira, URLs, hashes ou erros. */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, timeout = 5)
@@ -130,16 +133,37 @@ class OperacaoLeitura {
         var fundos = catalogo.listar().stream()
                 .map(f -> fundo(f, hoje, mensalAlvo, trimestreAlvo))
                 .toList();
-        var cri = radar(InformeCriCvm.Tipo.CRI, Fonte.CVM_INFORME_CRI_MENSAL, hoje, mensalAlvo);
-        var cra = radar(InformeCriCvm.Tipo.CRA, Fonte.CVM_INFORME_CRA_MENSAL, hoje, mensalAlvo);
+        var leituraCri = radar(InformeCriCvm.Tipo.CRI, Fonte.CVM_INFORME_CRI_MENSAL, hoje, mensalAlvo);
+        var cri = leituraCri.indicador();
+        var leituraCra = radar(InformeCriCvm.Tipo.CRA, Fonte.CVM_INFORME_CRA_MENSAL, hoje, mensalAlvo);
+        var cra = leituraCra.indicador();
         var indicadores = new java.util.ArrayList<Indicador>();
         fundos.forEach(f -> indicadores.addAll(List.of(f.mensal(), f.trimestral(), f.resultadoTrimestral())));
         indicadores.addAll(List.of(cri, cra));
         String situacao = indicadores.stream().allMatch(i -> i.estado() == Estado.SEM_DADOS)
                 ? "SEM_DADOS"
                 : indicadores.stream().allMatch(i -> i.estado() == Estado.NA_META) ? "RECORTES_NA_META" : "ATENCAO";
+        var evidencias = new EvidenciasOperacionaisLocais.Inventario(
+                true,
+                true,
+                EvidenciasOperacionaisLocais.radar(
+                        banco, InformeCriCvm.Tipo.CRI, cri.dataReferencia(), leituraCri.vigencia()),
+                EvidenciasOperacionaisLocais.radar(
+                        banco, InformeCriCvm.Tipo.CRA, cra.dataReferencia(), leituraCra.vigencia()),
+                EvidenciasOperacionaisLocais.eventos(banco),
+                EvidenciasOperacionaisLocais.pdfsAlertas(banco));
         return new Qualidade(
-                hoje, atrasoMensal, atrasoTrimestral, situacao, true, fundos, cri, cra, "NAO_MEDIDA", "NAO_MEDIDA");
+                hoje,
+                atrasoMensal,
+                atrasoTrimestral,
+                situacao,
+                true,
+                fundos,
+                cri,
+                cra,
+                "NAO_MEDIDA",
+                "NAO_MEDIDA",
+                evidencias);
     }
 
     static YearMonth fechamentoAnteriorOuIgual(YearMonth limite) {
@@ -200,7 +224,9 @@ class OperacaoLeitura {
 
     private record Lote(LocalDate data, OffsetDateTime coleta) {}
 
-    private Indicador radar(InformeCriCvm.Tipo tipo, Fonte fonte, LocalDate hoje, YearMonth alvo) {
+    private record LeituraRadar(Indicador indicador, VigenciaSecuritizacao.Situacao vigencia) {}
+
+    private LeituraRadar radar(InformeCriCvm.Tipo tipo, Fonte fonte, LocalDate hoje, YearMonth alvo) {
         var lote = banco
                 .query(
                         "select competencia,coletado_em from " + tipo.tabela("lote")
@@ -209,16 +235,19 @@ class OperacaoLeitura {
                 .stream()
                 .findFirst()
                 .orElse(null);
-        var contestado = lote != null
-                && VigenciaSecuritizacao.situacao(banco, tipo, lote.data()).bloqueada();
-        return indicador(
-                fonte,
-                lote == null ? null : lote.data(),
-                lote == null ? null : lote.coleta(),
-                contestado,
-                false,
-                hoje,
-                alvo);
+        var vigencia = lote == null
+                ? VigenciaSecuritizacao.Situacao.SEM_LOTE
+                : VigenciaSecuritizacao.situacao(banco, tipo, lote.data());
+        return new LeituraRadar(
+                indicador(
+                        fonte,
+                        lote == null ? null : lote.data(),
+                        lote == null ? null : lote.coleta(),
+                        vigencia.bloqueada(),
+                        false,
+                        hoje,
+                        alvo),
+                vigencia);
     }
 
     static Indicador indicador(

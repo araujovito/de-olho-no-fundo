@@ -87,12 +87,25 @@ class RadarEventosCreditoApiIT {
     @Autowired
     EventosCreditoFiiPapel eventos;
 
+    @Autowired
+    org.springframework.jdbc.core.JdbcTemplate banco;
+
     @Test
     void versionaComNovoDocumentoEExibeSomenteExposicaoConfirmada() throws Exception {
         carregarIdentidadeSintetica();
         String previsto = "Esta previsto o resgate dos certificados desta classe.";
         var doc = pdf(1, previsto);
         eventos.arquivar(doc);
+        mvc.perform(get("/api/v1/operacao/qualidade"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.coberturaEventos").value("NAO_MEDIDA"))
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.estado").value("EVIDENCIA_LOCAL_PARCIAL"))
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.eventosRegistrados")
+                        .value(0))
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.arquivosFonteVersionados")
+                        .value(1))
+                .andExpect(jsonPath("$.evidenciasLocais.coberturaExternaNaoVerificada")
+                        .value(true));
         var d = new Declaracao(Categoria.RESGATE, BASE, Natureza.PREVISTO, Escopo.CLASSE, null);
         var trecho = new Trecho(1, previsto);
         var primeira = eventos.registrar(CRA, MES, d, trecho, doc);
@@ -142,6 +155,14 @@ class RadarEventosCreditoApiIT {
         var correcao = pdf(3, cancelado);
         eventos.arquivar(correcao);
         eventos.revisar(primeira.eventoId(), 2, Acao.CANCELAMENTO, null, new Trecho(1, cancelado), correcao);
+        mvc.perform(get("/api/v1/operacao/qualidade"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.eventosRegistrados")
+                        .value(1))
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.eventosUltimaVersaoCancelada")
+                        .value(1))
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.arquivosFonteVersionados")
+                        .value(3));
         mvc.perform(get(ATIVO))
                 .andExpect(jsonPath("$.eventos[0].evento.acao").value("CANCELAMENTO"))
                 .andExpect(jsonPath("$.lacunas", hasItem("SEM_EVENTO_VIGENTE_VERIFICADO_NO_RECORTE")));
@@ -164,6 +185,28 @@ class RadarEventosCreditoApiIT {
                 new Trecho(1, previsto),
                 doc);
         eventos.arquivar(pdf(10, "O mesmo documento agora traz outros bytes."));
+        mvc.perform(get("/api/v1/operacao/qualidade"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.estado").value("FONTE_CONTESTADA"))
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.eventosComPdfFonteDivergente")
+                        .value(1))
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.documentosFonteComMultiplosHashes")
+                        .value(1));
+        banco.update(
+                """
+                insert into radar_fonte_observacao (tipo,competencia,sha_aceito,sha_observado,coletado_em,
+                    fonte_url,estado,sha_recorte_aceito)
+                select 'CRA', competencia, arquivo_sha256, repeat('f',64), now(), fonte_url,
+                    'PENDENTE_LEITURA', sha_recorte from radar_cra_lote
+                """);
+        assertThat(VigenciaSecuritizacao.situacao(banco, Tipo.CRA, MES))
+                .isEqualTo(VigenciaSecuritizacao.Situacao.FONTE_PENDENTE);
+        mvc.perform(get("/api/v1/operacao/qualidade"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.evidenciasLocais.eventos.eventosComFonteMensalBloqueada")
+                        .value(1));
+        // O caso de PDF divergente abaixo isola a causa documental.
+        banco.update("delete from radar_fonte_observacao where tipo='CRA' and estado='PENDENTE_LEITURA'");
         mvc.perform(get(ATIVO))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.eventos[0].evento.verificabilidade").value("FONTE_DIVERGENTE"))
