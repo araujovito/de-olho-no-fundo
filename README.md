@@ -2,7 +2,45 @@
 
 Projeto de portfólio independente: entender de onde vem o risco de um fundo, com fontes públicas, data de referência e distinção entre preço negociado e valor patrimonial. O primeiro recorte é o FIAGRO RURA11. Não é recomendação de investimento.
 
-## Situação em 09/12/2026
+**Stack:** Java 21 · Spring Boot · PostgreSQL · Flyway · Next.js · Docker · GitHub Actions · AWS.
+
+## Candidatos de release e preparação para produção (29/12/2026)
+
+A demonstração registrada abaixo corresponde à versão anterior de RURA11.
+O [PR #3](https://github.com/araujovito/de-olho-no-fundo/pull/3) propõe a
+expansão de FIIs de papel. Esta branch de revisão incorpora a preparação
+para produção e as correções paralelas de sigilo, HTTPS e ensaio de
+upgrade. Nenhum desses candidatos foi promovido por esta revisão.
+
+- **Produto:** catálogo, ficha, comparador e histórico de nove FIIs de papel no
+  recorte auditado; ingestão de informes públicos, conciliação por competência,
+  radar documental de CRI/CRA e qualidade da distribuição.
+- **Engenharia:** versionamento e proveniência das fontes, reprocessamento
+  idempotente, migrações V21–V36, filtros, paginação e testes de integração
+  com PostgreSQL.
+- **Evidência:** o [fechamento técnico](docs/fechamento-etapas-fiis-papel-2026-12-29.md)
+  registra 1.449 testes locais aprovados na revisão inicial. A revisão de
+  preparação para produção chegou a 1.579 testes locais aprovados na ponta
+  anterior (0afcb54), além do [CI aprovado dessa ponta](https://github.com/araujovito/de-olho-no-fundo/actions/runs/52513429740).
+  São resultados históricos desses commits, não validação da integração atual.
+- **Reprodução:** [auditoria operacional](docs/qa-etapa7-fiis-papel.md),
+  [catálogo e API](docs/api-fiis-papel.md), [histórico](docs/api-carteira-historica-fiis-papel.md),
+  [radar](docs/api-radar-credito-fiis-papel.md) e [distribuição](docs/api-dividendos-fiis-papel.md).
+  O [roteiro de produção](docs/ROTEIRO-PRODUCAO.md) registra os portões
+  restantes, incluindo restauração, segurança, atualização de dados e
+  homologação.
+- **Limites:** cobertura documental não determina probabilidade de calote,
+  ausência de dados não equivale a zero, e os testes não representam todo
+  o mercado nem certificam produção. O upgrade V20–V36 em dados sintéticos
+  não substitui um ensaio autorizado representativo do ambiente-alvo.
+
+**English summary:** independent financial-data engineering project for
+traceable fund portfolio analysis. The historical RURA11 demonstration and the
+candidate expansion to nine audited paper real-estate funds are distinct;
+the production-preparation branch adds operational safeguards and is not
+a certified or deployed release.
+
+## Situação da produção — registro de 09/12/2026
 
 - **No ar:** <https://dtzljvdhpfcyx.cloudfront.net> (AWS, us-east-2: uma t3.small com o Compose atrás do CloudFront;
   só `/api/saude` da API é exposta, as páginas consultam a API pelo servidor Next). Último deploy em 09/12/2026, com
