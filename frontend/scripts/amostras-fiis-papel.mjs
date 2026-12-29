@@ -73,7 +73,7 @@ function ficha(f) {
   const trimestral = lista.length === 0 ? null : { dataReferencia: '2026-09-30', versao: 1, dataEntrega: '2026-10-01',
     posicoes: lista.length, valorTotal: lista.reduce((s, a) => s + a.valor, 0),
     fonteUrl: fonte + 'TRIMESTRAL/DADOS/inf_trimestral_fii_2026.zip',
-    arquivoSha256: fakeSha, arquivosCsv: 'amostra-ficticia-ativo.csv', coletadoEm };
+    arquivoSha256: fakeSha, conteudoSha256: 'b'.repeat(64), arquivosCsv: 'amostra-ficticia-ativo.csv', coletadoEm };
   // Identidade no formato do contrato (docs/api-fiis-papel.md), só no fundo que tem alias histórico de verdade: os
   // demais ficam sem o campo, para a tela ser testada nos dois casos. Datas e textos daqui são inventados.
   const identidade = f.ticker !== 'PCIP11' ? undefined : { cnpjClasse: f.cnpjClasse,

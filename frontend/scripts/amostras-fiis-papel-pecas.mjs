@@ -61,7 +61,7 @@ const LASTROS = {
 const SITUACAO_DECLARADA = { ADIMPLENTE_DECLARADO: 'Adimplente', EM_ATRASO_DECLARADO: 'Em atraso', NAO_VERIFICADO: null };
 
 function posicao(ordem, vinculo, valorFii, { classe = null, lastro = null, tipo = 'CRI/CRA', semCodigo = false } = {}) {
-  const codigo = semCodigo ? null : (tipo === 'CRA' ? 'CRA0990' : '99B') + String(1000000 + ordem).slice(1) + (tipo === 'CRA' ? '' : 'X');
+  const codigo = semCodigo ? null : tipo === 'CRA' ? 'CRA99' + String(ordem).padStart(6, '0') : '99B' + String(ordem).padStart(7, '0');
   const [nome, cnpj] = SECURITIZADORA;
   return { ordem, registroCsv: ordem + 1, codigo, tipo, emissor: codigo ? `${nome} (${codigo})` : nome, cnpjEmissor: cnpj,
     emissao: String(100 + ordem), serie: '1', valorFii, vinculo,

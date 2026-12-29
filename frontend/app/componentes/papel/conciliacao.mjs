@@ -41,7 +41,7 @@ function conferirResumo(r, ticker, dataReferencia) {
   const urlInforme = urlDe(r.informe?.url, 'dados.cvm.gov.br'), urlRelatorio = urlDe(r.relatorio?.url, 'fnet.bmfbovespa.com.br');
   if (!aviso || !urlInforme || !urlRelatorio) return null;
   if (!versao(r.versaoConciliacao) || !sha256Valido(r.conteudoSha256) || !instanteValido(r.revisadoEm)) return null;
-  if (!versao(r.informe.versao) || !sha256Valido(r.informe.sha256) || !instanteValido(r.informe.coletadoEm)) return null;
+  if (!versao(r.informe.versao) || !sha256Valido(r.informe.sha256) || !sha256Valido(r.informe.conteudoSha256) || !instanteValido(r.informe.coletadoEm)) return null;
   if (!versao(r.relatorio.versao) || !versao(r.relatorio.documentoId) || !sha256Valido(r.relatorio.sha256) || !instanteValido(r.relatorio.coletadoEm)) return null;
   const reais = [r.totalInformeReais, r.valorInformeLigadoReais, r.valorInformeNaoLigadoReais];
   const milhoes = [r.totalRelatorioMilhoes, r.valorLinhasAgrupadasMilhoes];
@@ -49,7 +49,8 @@ function conferirResumo(r, ticker, dataReferencia) {
   if (!Number.isFinite(r.fracaoInformeLigada) || r.fracaoInformeLigada < 0 || r.fracaoInformeLigada > 1) return null;
   // Coerência dentro da mesma unidade (reais do informe): as partes fecham o total e a fração bate com elas.
   if (Math.abs(r.valorInformeLigadoReais + r.valorInformeNaoLigadoReais - r.totalInformeReais) > 0.01) return null;
-  if (r.totalInformeReais > 0 && Math.abs(r.valorInformeLigadoReais / r.totalInformeReais - r.fracaoInformeLigada) > 1e-6) return null;
+  if (r.totalInformeReais <= 0 || Math.abs(r.valorInformeLigadoReais / r.totalInformeReais - r.fracaoInformeLigada) > 1e-6) return null;
+  if (r.valorLinhasAgrupadasMilhoes > r.totalRelatorioMilhoes) return null;
   if (![r.lotesLigados, r.lotesSemChave, r.lotesSemLinha, r.linhasAgrupadas].every(contagem)) return null;
   const mapa = r.tranchesPorClasse;
   if (!mapa || typeof mapa !== 'object' || Array.isArray(mapa) || !Object.values(mapa).every(contagem)) return null;
@@ -61,7 +62,7 @@ function conferirResumo(r, ticker, dataReferencia) {
   const naoReconhecidas = Object.keys(mapa).filter(k => !Object.hasOwn(CLASSES_DE_TRANCHE, k)).reduce((s, k) => s + mapa[k], 0);
   return {
     aviso, versaoConciliacao: r.versaoConciliacao, conteudoSha256: r.conteudoSha256, revisadoEm: r.revisadoEm,
-    informe: { url: urlInforme, versao: r.informe.versao, sha256: r.informe.sha256, coletadoEm: r.informe.coletadoEm },
+    informe: { url: urlInforme, versao: r.informe.versao, sha256: r.informe.sha256, conteudoSha256: r.informe.conteudoSha256, coletadoEm: r.informe.coletadoEm },
     relatorio: { url: urlRelatorio, documentoId: r.relatorio.documentoId, versao: r.relatorio.versao, sha256: r.relatorio.sha256, coletadoEm: r.relatorio.coletadoEm },
     totalInformeReais: r.totalInformeReais, valorInformeLigadoReais: r.valorInformeLigadoReais, valorInformeNaoLigadoReais: r.valorInformeNaoLigadoReais,
     fracaoInformeLigada: r.fracaoInformeLigada, totalRelatorioMilhoes: r.totalRelatorioMilhoes, valorLinhasAgrupadasMilhoes: r.valorLinhasAgrupadasMilhoes,
@@ -80,7 +81,7 @@ function conferirResumo(r, ticker, dataReferencia) {
  * - { estado: 'com-dados', situacao: 'REVISADO', rotulo, textura, dataReferencia, resumo }.
  * REVISADO com resumo ausente, de outro fundo, de outra data ou fora do formato → 'invalido' (nunca desenha número).
  */
-export function validarConciliacao(dados, ticker, modo) {
+export function validarConciliacao(dados, ticker, modo, ficha) {
   const semResposta = conferirConsulta(dados, ticker, modo);
   if (semResposta) return semResposta;
   const dataReferencia = dados.dataReferencia === null || dados.dataReferencia === undefined ? null : dados.dataReferencia;
@@ -91,6 +92,12 @@ export function validarConciliacao(dados, ticker, modo) {
   if (dados.situacao !== 'REVISADO') return { estado: 'sem-resumo', situacao: dados.situacao, ...s, dataReferencia };
   const resumo = dataReferencia ? conferirResumo(dados.resumo, ticker, dataReferencia) : null;
   if (!resumo) return { estado: 'invalido', motivo: 'resumo-fora-do-contrato' };
+  // O resumo revisado precisa pertencer à mesma versão da carteira mostrada nesta ficha.
+  if (ficha && (ficha.ticker !== ticker || !ficha.trimestral || dataReferencia !== ficha.trimestral.dataReferencia
+    || resumo.informe.versao !== ficha.trimestral.versao || resumo.informe.sha256 !== ficha.trimestral.arquivoSha256
+    || resumo.informe.conteudoSha256 !== ficha.trimestral.conteudoSha256
+    || resumo.informe.url !== urlDe(ficha.trimestral.fonteUrl, 'dados.cvm.gov.br')))
+    return { estado: 'invalido', motivo: 'fonte-da-ficha' };
   return { estado: 'com-dados', situacao: 'REVISADO', ...s, dataReferencia, resumo };
 }
 
@@ -99,6 +106,9 @@ export const O_QUE_E = 'Conciliação é a ligação de cada linha do relatório
 
 /** Texto dos estados sem números: { carimbo, paragrafos }. Nenhum deles mostra zero nem soa como "sem problemas". */
 export function textosDaConciliacao(resultado) {
+  if (resultado.motivo === 'fonte-da-ficha') return { carimbo: 'Informe diferente do exibido na ficha', paragrafos: [
+    'A conciliação retornou dados de outra referência ou versão da carteira exibida.',
+    'Isso pode ocorrer se o informe for atualizado entre as consultas. Nenhum número foi combinado. Atualize a página para conferir novamente.'] };
   if (resultado.estado === 'nao-disponivel') return { carimbo: 'Conciliação não disponível para este fundo', paragrafos: [
     'A conciliação da carteira não está disponível para este fundo.',
     'Ela depende de um leitor próprio para o relatório de cada gestor, que ainda não existe para este fundo.',

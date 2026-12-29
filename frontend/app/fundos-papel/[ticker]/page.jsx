@@ -248,10 +248,10 @@ export default async function Ficha({ params, searchParams }) {
           a qualidade do dividendo ainda não tem endpoint e mostra só o estado sem acompanhamento. */}
       {pecas && <>
         <Caderno id="credito" titulo="Radar de crédito">
-          <RadarCredito ticker={ticker} dados={radar.dados ?? null} modo={radar.modo} />
+          <RadarCredito ficha={f} ticker={ticker} dados={radar.dados ?? null} modo={radar.modo} />
         </Caderno>
         <Caderno id="conciliacao" titulo="Conciliação de carteira">
-          <ConciliacaoCarteira ticker={ticker} dados={conciliacao.dados ?? null} modo={conciliacao.modo} />
+          <ConciliacaoCarteira ficha={f} ticker={ticker} dados={conciliacao.dados ?? null} modo={conciliacao.modo} />
         </Caderno>
         <Caderno id="dividendos" titulo="Qualidade do dividendo">
           <QualidadeDividendo ticker={ticker} dados={null} />

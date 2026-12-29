@@ -20,8 +20,8 @@ function Divergencias({ itens }) {
  * @param {{ ticker: string, dados?: object|null, modo?: 'api'|'ausente'|'erro'|'sem-api' }} props `dados` é a resposta
  *   do endpoint; `modo` é o de consultar() (app/api.mjs). Sem `modo`, dados nulos valem como 'ausente' (404).
  */
-export default function ConciliacaoCarteira({ ticker, dados = null, modo }) {
-  const r = validarConciliacao(dados, ticker, modo);
+export default function ConciliacaoCarteira({ ticker, dados = null, modo, ficha }) {
+  const r = validarConciliacao(dados, ticker, modo, ficha);
   if (r.estado !== 'com-dados') return h(EstadoSemDados, { estado: r.estado, textos: textosDaConciliacao(r), textura: r.textura, intro: O_QUE_E });
   const c = r.resumo;
   return h('div', { className: 'peca-conciliacao', 'data-estado': r.estado },
