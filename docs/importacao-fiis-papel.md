@@ -337,3 +337,21 @@ evidência aos gates e radar com regressões de reordenação, retificação
 observada não aplicada e replay. Não bloquear por erro de rede nem substituir
 o lote aceito automaticamente. Esta é uma mudança de contrato mais ampla,
 não incluída nesta revisão. Nenhuma lacuna autoriza inferir risco ou devedores.
+
+### Observações mensais conflitantes (etapas finais)
+
+Além da observação trimestral, o manifesto registra `conflitosMensais` com a
+competência (primeiro dia do mês), versão, SHA do arquivo anterior e campos
+divergentes; o SHA recebido continua em `fonteMensal`. A comparação usa os
+mesmos campos e precisão decimal da gravação. Outra compactação do ZIP, por si
+só, não constitui conflito. Mesmo se a coleta trimestral falhar ou a transação
+anual for revertida, a tentativa registra toda divergência nos meses efetivamente
+interpretados. Um replay do arquivo anterior não apaga a evidência. Uma versão
+posterior observada mas ainda não aplicada também suspende a vigência da versão
+atual; uma versão posterior efetivamente aplicada supera evidências de versões
+inferiores. Ausência de mês ou falha de leitura não prova retificação.
+
+A consulta interna `VigenciaInformeFii.evidenciaMensalDivergente` usa a identidade
+da classe e a competência literal; uma observação não é propagada para um
+fundo ou mês diferente. Os manifestos anteriores continuam válidos. Nenhuma
+mudança estrutural de banco foi necessária para o novo campo aditivo.
