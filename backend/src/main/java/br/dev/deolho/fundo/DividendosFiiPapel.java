@@ -186,7 +186,8 @@ class DividendosFiiPapel {
             var declaracaoKinea = declaracoesKinea.get(mes);
             if (declaracao != null) meses.add(avaliar(declaracao));
             else if (declaracaoKinea != null) meses.add(avaliarKinea(declaracaoKinea, edicao.fonte()));
-            else if (demonstrativos.containsKey(mes)) meses.add(avaliarGestor(demonstrativos.get(mes)));
+            else if (demonstrativos.containsKey(mes))
+                meses.add(avaliarGestor(demonstrativos.get(mes), perfilGestor.baseResultado()));
             else ausentes.add(mes);
         }
         String base = "MXRF11".equals(ticker)
@@ -249,11 +250,14 @@ class DividendosFiiPapel {
                 List.copyOf(lacunas));
     }
 
-    private static Mes avaliarGestor(DemonstrativoGestor d) {
+    private static Mes avaliarGestor(DemonstrativoGestor d, String base) {
         var lacunas = new ArrayList<>(LACUNAS);
         // A observação da página gerencial não substitui aviso de rendimento, DFC ou saldo bancário.
         lacunas.add("SEM_EVENTO_DE_PAGAMENTO_VERIFICADO");
-        if (d.saldoResultadoPublicadoPorCota() != null) lacunas.remove("SEM_RESERVAS_VERIFICADAS");
+        // Apenas a tabela Pátria identifica a rubrica como reserva acumulada. O saldo de resultado do
+        // semestre ou resultado caixa não distribuído das outras gestoras não comprova reserva constituída.
+        if ("RESULTADO_DISTRIBUIVEL_PATRIA_REAIS".equals(base) && d.saldoResultadoPublicadoPorCota() != null)
+            lacunas.remove("SEM_RESERVAS_VERIFICADAS");
         BigDecimal cobertura = null;
         BigDecimal diferenca = null;
         if (d.resultado() == null || "DISTRIBUICAO_PREVISTA".equals(d.situacaoDistribuicao())) {

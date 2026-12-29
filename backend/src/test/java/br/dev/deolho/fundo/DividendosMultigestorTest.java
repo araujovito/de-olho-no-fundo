@@ -37,8 +37,10 @@ class DividendosMultigestorTest {
         assertThat(i.meses()).hasSize(1);
         assertThat(i.meses().getFirst().demonstrativoGestor().cobertura()).isEqualByComparingTo("0.88");
         assertThat(i.competenciasSemDados()).contains(jun);
+        assertThat(i.meses().getFirst().lacunas()).contains("SEM_RESERVAS_VERIFICADAS");
         var m = s.consultar("MCCI11", jun, set);
         assertThat(m.meses()).hasSize(3);
+        assertThat(m.meses().getLast().lacunas()).contains("SEM_RESERVAS_VERIFICADAS");
         var julho = m.meses().getFirst().demonstrativoGestor().publicado();
         assertThat(julho.ganhoCapitalCreditoReais()).isNull();
         assertThat(julho.fonte().dataReferenciaDocumento()).hasToString("2026-10-28");
