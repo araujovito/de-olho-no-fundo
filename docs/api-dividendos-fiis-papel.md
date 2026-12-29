@@ -103,10 +103,19 @@ de hash `7da4019cd15f285e1ce58b94cabc38ef83fc86e5c612061e64a00e57f09a0cfe`.
 
 O intervalo usa meses de fechamento (março, junho, setembro e dezembro) e
 aceita até 12 trimestres. O retorno `{ticker, unidade, trimestres}` usa BRL,
-ordem crescente e a versão mais recente conhecida para cada data. Cada item
+ordem crescente, um item por mês de fechamento e a versão mais recente
+conhecida para cada data literal. O início inclui o primeiro dia do mês.
+A data original da CVM é preservada (por exemplo, KNCR11 em 2017-12-29,
+registro 644), sem substituir por 2017-12-31. Cada item
 contém `dataReferencia`, `versao`, `situacao`, `valores` e `fonte`.
 `valores` e `fonte` são nulos em `SEM_INFORME` ou
-`SEM_RESULTADO_NA_VERSAO_VIGENTE`. Uma retificação sem o CSV correspondente
+`SEM_RESULTADO_NA_VERSAO_VIGENTE` ou `DATAS_DIVERGENTES_NO_MES`.
+Se houver mais de uma data vigente no mesmo mês, o item é uma lacuna
+`DATAS_DIVERGENTES_NO_MES`, sem versão, números ou fonte escolhida.
+As linhas e versões permanecem guardadas no banco; datas diferentes
+não são consideradas retificações entre si, e seus valores não são somados.
+Em `SEM_INFORME` e `DATAS_DIVERGENTES_NO_MES`, a data civil do último
+dia é apenas o marcador do mês, não uma data do informe. Uma retificação sem o CSV correspondente
 não reaproveita valores de uma versão anterior na resposta.
 
 ## Resultado e distribuição por cota da Kinea

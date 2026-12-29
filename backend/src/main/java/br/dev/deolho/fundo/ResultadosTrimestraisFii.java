@@ -7,9 +7,7 @@ import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -124,14 +122,23 @@ class ResultadosTrimestraisFii {
                                         rs.getInt("registro_csv"),
                                         rs.getObject("coletado_em", OffsetDateTime.class))),
                 cnpj,
-                de.atEndOfMonth(),
+                de.atDay(1),
                 ate.atEndOfMonth(),
                 cnpj);
-        Map<LocalDate, Trimestre> periodos = new LinkedHashMap<>();
-        linhas.forEach(l -> periodos.put(l.dataReferencia(), l));
+        // A CVM publicou referências em dias úteis anteriores ao último dia civil.
+        // A chave de retificação continua sendo a data literal (e a versão); o
+        // calendário só organiza a resposta. Datas distintas não são retificações
+        // uma da outra, mesmo quando pertencem ao mesmo mês.
+        var periodos = linhas.stream().collect(Collectors.groupingBy(l -> YearMonth.from(l.dataReferencia())));
         var resultado = java.util.stream.LongStream.rangeClosed(0, meses / 3)
-                .mapToObj(i -> de.plusMonths(i * 3).atEndOfMonth())
-                .map(data -> periodos.getOrDefault(data, new Trimestre(data, null, "SEM_INFORME", null, null)))
+                .mapToObj(i -> de.plusMonths(i * 3))
+                .map(mes -> {
+                    var candidatos = periodos.getOrDefault(mes, List.of());
+                    if (candidatos.size() == 1) return candidatos.getFirst();
+                    var situacao = candidatos.isEmpty() ? "SEM_INFORME" : "DATAS_DIVERGENTES_NO_MES";
+                    // Data civil é só o marcador do mês da lacuna, não uma data oficial.
+                    return new Trimestre(mes.atEndOfMonth(), null, situacao, null, null);
+                })
                 .toList();
         return new Serie(ticker, "BRL", resultado);
     }

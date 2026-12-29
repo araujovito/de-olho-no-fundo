@@ -137,7 +137,7 @@ test('trimestral: resposta malformada é recusada; trimestre sem arquivo oficial
   invalida(d => { d.trimestres = []; }, 'lista vazia');
   invalida(d => { d.trimestres = null; }, 'sem lista');
   invalida(d => { d.trimestres[0].dataReferencia = '2026-04-30'; }, 'mês que não fecha trimestre');
-  invalida(d => { d.trimestres[0].dataReferencia = '2026-03-30'; }, 'dia que não fecha o mês');
+  invalida(d => { d.trimestres[0].dataReferencia = '2026-02-30'; }, 'data inválida');
   invalida(d => { d.trimestres[1].dataReferencia = d.trimestres[0].dataReferencia; }, 'trimestre repetido');
   assert.equal(validarResultadoTrimestral(base, 'KNCR11').estado, 'invalido', 'resposta de outro fundo');
   assert.equal(validarResultadoTrimestral([base], 'MXRF11').estado, 'invalido');
@@ -153,6 +153,23 @@ test('trimestral: resposta malformada é recusada; trimestre sem arquivo oficial
   const html = render(ResultadoTrimestral, { ticker: 'MXRF11', dados: mudar(base, d => { d.trimestres[0].fonte.url = 'http://dados.cvm.gov.br/a.zip'; }) });
   assert.match(texto(html), /1 trimestre veio sem arquivo oficial ou fora do formato e não é mostrado\./);
   assert.doesNotMatch(texto(html), /9\.100\.000,55/);
+});
+
+test('trimestral: data de referência literal, colisão no mês recusada e lacuna ambígua sem números', () => {
+  const base = trimestral('MXRF11');
+  const literal = mudar(base, d => { d.trimestres[0].dataReferencia = '2026-03-30'; });
+  const r = validarResultadoTrimestral(literal, 'MXRF11');
+  assert.equal(r.estado, 'com-dados');
+  assert.equal(r.declarados[0].dataReferencia, '2026-03-30');
+  assert.match(texto(render(ResultadoTrimestral, { ticker: 'MXRF11', dados: literal })), /30\/03\/2026/);
+  const duplicado = mudar(literal, d => { d.trimestres[1].dataReferencia = '2026-03-31'; });
+  assert.equal(validarResultadoTrimestral(duplicado, 'MXRF11').estado, 'invalido');
+  const lacuna = mudar(base, d => { d.trimestres[0].situacao = 'DATAS_DIVERGENTES_NO_MES'; d.trimestres[0].versao = null; });
+  const l = validarResultadoTrimestral(lacuna, 'MXRF11');
+  assert.equal(l.lacunas[0].situacao, 'DATAS_DIVERGENTES_NO_MES');
+  assert.equal(l.lacunas[0].valores, undefined);
+  assert.match(l.lacunas[0].frase, /mais de uma data/);
+  assert.doesNotMatch(texto(render(ResultadoTrimestral, { ticker: 'MXRF11', dados: lacuna })), /9\.100\.000,55/);
 });
 
 test('trimestral: sem dado, nenhum número (404, erro, recusa e série só com lacunas)', () => {
@@ -184,7 +201,7 @@ test('trimestral: intervalo da consulta sem relógio, só em meses de fechamento
   assert.deepEqual(intervaloTrimestral('2026-03-31', 12), { de: '2023-06', ate: '2026-03' });
   for (const ruim of [['2026-13'], [null], ['2026-09', 0], ['2026-09', 13], ['2026-09', 2.5]]) assert.equal(intervaloTrimestral(...ruim), null);
   assert.equal(caminhoDoResultadoTrimestral('ABCD11', '2026-09-30', 4), '/api/v1/fundos/papel/ABCD11/dividendos/trimestral?de=2025-12&ate=2026-09');
-  assert.ok(fimDeTrimestre('2024-12-31') && !fimDeTrimestre('2024-12-30') && !fimDeTrimestre('2024-02-29'));
+  assert.ok(fimDeTrimestre('2024-12-31') && fimDeTrimestre('2024-12-30') && !fimDeTrimestre('2024-02-29'));
 });
 
 /* ------------------------------------------------------------------ eventos de crédito */

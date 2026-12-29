@@ -25,18 +25,16 @@ export const DECLARADO = 'DECLARADO';
 /** Situações sem número, em frase. Situação que a tela não conhece nunca é tratada como declarada. */
 export const LACUNAS_DO_TRIMESTRE = Object.freeze({
   SEM_INFORME: 'sem informe trimestral importado',
+  DATAS_DIVERGENTES_NO_MES: 'mais de uma data de referência no mês; nenhum resultado foi escolhido ou somado',
   SEM_RESULTADO_NA_VERSAO_VIGENTE: 'a versão vigente do informe não traz o resultado, e o de versão anterior não é reaproveitado',
 });
 export const SITUACAO_NAO_RECONHECIDA = 'situação não reconhecida pela tela; nenhum número é exibido';
 
 const versao = v => Number.isSafeInteger(v) && v > 0;
 const MESES_DE_FECHAMENTO = ['03', '06', '09', '12'];
-/** Último dia de março, junho, setembro ou dezembro: é a data de referência de um informe trimestral. */
+/** Data válida em março, junho, setembro ou dezembro; o dia publicado é preservado. */
 export function fimDeTrimestre(data) {
-  if (!dataValida(data) || !MESES_DE_FECHAMENTO.includes(data.slice(5, 7))) return false;
-  const seguinte = new Date(data + 'T00:00:00Z');
-  seguinte.setUTCDate(seguinte.getUTCDate() + 1);
-  return seguinte.getUTCDate() === 1;
+  return dataValida(data) && MESES_DE_FECHAMENTO.includes(data.slice(5, 7));
 }
 
 function conferirFonte(f) {
@@ -85,7 +83,7 @@ function conferirTrimestre(t) {
  *   declarado com arquivo oficial; a tela lista os trimestres e o motivo, sem número;
  * - { estado: 'com-dados', de, ate, declarados, lacunas, descartados, arquivos }.
  * `de` e `ate` são a primeira e a última data de referência que vieram (a resposta não repete o intervalo pedido).
- * Unidade diferente de BRL, lista vazia, data fora de fim de trimestre ou trimestre repetido → 'invalido'.
+ * Unidade diferente de BRL, lista vazia, data fora de mês de fechamento ou mês repetido → 'invalido'.
  */
 export function validarResultadoTrimestral(dados, ticker, modo) {
   const semResposta = conferirConsulta(dados, ticker, modo);
@@ -95,7 +93,7 @@ export function validarResultadoTrimestral(dados, ticker, modo) {
   if (!Array.isArray(dados.trimestres) || dados.trimestres.length === 0) return { estado: 'invalido', motivo: 'formato' };
   const conferidos = dados.trimestres.map(conferirTrimestre);
   if (conferidos.includes(null)) return { estado: 'invalido', motivo: 'trimestres' };
-  if (new Set(conferidos.map(t => t.dataReferencia)).size !== conferidos.length) return { estado: 'invalido', motivo: 'trimestres' };
+  if (new Set(conferidos.map(t => t.dataReferencia.slice(0, 7))).size !== conferidos.length) return { estado: 'invalido', motivo: 'trimestres' };
   conferidos.sort((a, b) => a.dataReferencia.localeCompare(b.dataReferencia));
   const declarados = conferidos.filter(t => t.tipo === 'declarado'), lacunas = conferidos.filter(t => t.tipo === 'lacuna');
   const intervalo = { de: conferidos[0].dataReferencia, ate: conferidos.at(-1).dataReferencia, lacunas,
