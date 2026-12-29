@@ -16,6 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class DividendosFiiPapel {
@@ -124,7 +126,8 @@ class DividendosFiiPapel {
 
     record Comparacao(YearMonth competencia, String situacao, String baseComum, List<FundoComparado> fundos) {}
 
-    Comparacao comparar(List<String> tickers, YearMonth competencia) {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Comparacao comparar(List<String> tickers, YearMonth competencia) {
         var fundos = tickers.stream()
                 .map(ticker -> {
                     var serie = consultar(ticker, competencia, competencia);
@@ -170,7 +173,8 @@ class DividendosFiiPapel {
         }
     }
 
-    Serie consultar(String ticker, YearMonth de, YearMonth ate) {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Serie consultar(String ticker, YearMonth de, YearMonth ate) {
         if (de == null && ate == null) {
             de = INICIO;
             ate = FIM;
