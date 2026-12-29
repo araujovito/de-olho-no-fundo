@@ -60,7 +60,9 @@ final class ResultadoFiiCvm {
         if (bytes == null) throw new IOException("CSV de resultados ausente: " + nome);
         var csv = CsvCvm.separar(CsvCvm.texto(bytes));
         if (csv.isEmpty()) throw new IOException("CSV de resultados vazio");
-        var cabecalho = csv.getFirst();
+        var cabecalho = csv.getFirst().stream()
+                .map(campo -> "CNPJ_Fundo".equals(campo) ? "CNPJ_Fundo_Classe" : campo)
+                .toList();
         if (Set.copyOf(cabecalho).size() != cabecalho.size() || !cabecalho.containsAll(CAMPOS))
             throw new IOException("Cabeçalho de resultados divergente");
         var indices = CAMPOS.stream().mapToInt(cabecalho::indexOf).toArray();

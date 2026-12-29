@@ -326,6 +326,23 @@ class CatalogoFiiPapelApiIT {
     }
 
     @Test
+    void resultadosOficiaisAnterioresAoRegimeDeClassesTambemPreservamVersoes() throws Exception {
+        String caminho = System.getenv("FUNDO_FIXTURE_CVM_FII_2016_2020_DIR");
+        assumeTrue(caminho != null && !caminho.isBlank(), "Arquivo histórico de 2016 opcional");
+        var comando = new ImportarResultadosFii(parser, resultadosTrimestrais);
+        comando.run(new DefaultApplicationArguments(
+                "--fiis-papel.ano=2016", "--fiis-papel.ticker=KNCR11,MXRF11", "--fiis-papel.dir=" + caminho));
+        mvc.perform(get("/api/v1/fundos/papel/MXRF11/dividendos/trimestral")
+                        .param("de", "2016-09")
+                        .param("ate", "2016-12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.trimestres[0].situacao").value("SEM_INFORME"))
+                .andExpect(jsonPath("$.trimestres[1].versao").value(2))
+                .andExpect(jsonPath("$.trimestres[1].fonte.arquivo")
+                        .value("inf_trimestral_fii_resultado_contabil_financeiro_2016.csv"));
+    }
+
+    @Test
     void dividendosMxrfDistingueResultadoPagamentoELacunasDocumentais() throws Exception {
         var rota = "/api/v1/fundos/papel/mxrf11/dividendos";
         mvc.perform(get(rota).param("de", "2026-05").param("ate", "2026-10"))
