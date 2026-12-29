@@ -11,6 +11,7 @@ import { paginaFundoPapel } from '../../fundos-papel.mjs';
 import { Caderno, NaoDivulgado } from '../pecas';
 import { barrasDaDataBase, enumerar, linhasDaCarteira, rotuloDaData, textosDaConsulta, textosDoMes } from '../comparar-alinhado.mjs';
 import { CompararBarras } from '../../graficos/papel/CompararBarras.mjs';
+import { Cabecalho, Celula, Corpo, Linha, TabelaLadoALado } from './tabela';
 
 const ROTA = '/fundos-papel/comparar';
 const Ticker = ({ t }) => <a className="ticker" href={paginaFundoPapel(t)}>{t}</a>;
@@ -53,27 +54,25 @@ function InformeDaData({ fundo }) {
   </>;
 }
 
+const colunasDosFundos = fundos => fundos.map(f => ({ chave: f.ticker, classe: 'numero', conteudo: <Ticker t={f.ticker} /> }));
+const Apontado = ({ lacunas }) => (lacunas.length ? lacunas.map(l => <span key={l.codigo}>{l.frase}</span>) : <span>nenhuma lacuna apontada</span>);
+
 function TabelaDaData({ r }) {
   const linhas = linhasDaCarteira(r);
-  return <div className="table-wrap comparar-tabela" tabIndex={0} role="region" aria-label={'Carteiras em ' + dataCurta(r.data) + ': métricas por fundo'}>
-    <table>
-      <caption className="so-leitor">Carteiras declaradas em {dataCurta(r.data)}: uma coluna por fundo, em ordem alfabética</caption>
-      <thead><tr><th scope="col" className="fixa">Métrica</th>
-        {r.fundos.map(f => <th scope="col" key={f.ticker} className="numero"><Ticker t={f.ticker} /></th>)}</tr></thead>
-      <tbody>
-        <tr className="linha-data"><th scope="row" className="fixa">Informe da data</th>
-          {r.fundos.map(f => <td key={f.ticker} className="numero"><InformeDaData fundo={f} /></td>)}</tr>
-        {linhas.map(l => <tr key={l.chave}>
-          <th scope="row" className="fixa">{l.rotulo}<small>{l.nota}</small></th>
-          {l.celulas.map(c => <td key={c.ticker} className="numero">
-            {c.estado === 'valor' ? c.texto : <NaoDivulgado>{c.texto}</NaoDivulgado>}{c.detalhe && <small>{c.detalhe}</small>}</td>)}
-        </tr>)}
-        <tr><th scope="row" className="fixa">O que a fonte dos dados aponta</th>
-          {r.fundos.map(f => <td key={f.ticker} className="prosa">{f.lacunas.length
-            ? f.lacunas.map(l => <span key={l.codigo}>{l.frase}</span>) : <span>nenhuma lacuna apontada</span>}</td>)}</tr>
-      </tbody>
-    </table>
-  </div>;
+  return <TabelaLadoALado rotulo={'Carteiras em ' + dataCurta(r.data) + ': métricas por fundo'}
+    legenda={'Carteiras declaradas em ' + dataCurta(r.data) + ': uma coluna por fundo, em ordem alfabética'}>
+    <Cabecalho fundos fixa="Métrica" colunas={colunasDosFundos(r.fundos)} />
+    <Corpo>
+      <Linha classe="linha-data" rotulo="Informe da data">
+        {r.fundos.map(f => <Celula key={f.ticker} de={f.ticker}><InformeDaData fundo={f} /></Celula>)}</Linha>
+      {linhas.map(l => <Linha key={l.chave} rotulo={<>{l.rotulo}<small>{l.nota}</small></>}>
+        {l.celulas.map(c => <Celula key={c.ticker} de={c.ticker}>
+          {c.estado === 'valor' ? c.texto : <NaoDivulgado>{c.texto}</NaoDivulgado>}{c.detalhe && <small>{c.detalhe}</small>}</Celula>)}
+      </Linha>)}
+      <Linha rotulo="O que a fonte dos dados aponta">
+        {r.fundos.map(f => <Celula key={f.ticker} de={f.ticker} classe="prosa"><Apontado lacunas={f.lacunas} /></Celula>)}</Linha>
+    </Corpo>
+  </TabelaLadoALado>;
 }
 
 /**
@@ -120,10 +119,10 @@ export function CarteirasNaMesmaData({ escolhidos, datas, data, r, mes }) {
     </Estado>}
     {r?.estado === 'com-resposta' && r.disponivel && <>
       <p className="comparar-datas" role="note">Mesma data-base: {dataCurta(r.data)}. {r.comparaveis} de {r.fundos.length} fundos com carteira comparável nessa data.
-        {r.comparaveis < r.fundos.length && ' A coluna de quem não tem diz o motivo.'}</p>
+        {r.comparaveis < r.fundos.length && ' O fundo que não tem leva o motivo no lugar de cada número.'}</p>
       <TabelaDaData r={r} />
       <p className="nota-rodape">Contagens, valores e códigos são os que a fonte dos dados calculou sobre o informe de cada fundo; o site não refaz a conta.
-        As colunas seguem a ordem alfabética. Código é o do título, escrito no próprio informe.</p>
+        Os fundos seguem a ordem alfabética. Código é o do título, escrito no próprio informe.</p>
       <div className="comparar-figuras">
         <CompararBarras titulo={'Valor declarado em ' + dataCurta(r.data)} metrica="valor declarado" unidadeEixo="R$ milhões"
           itens={barrasDaDataBase(r, 'valor')} eixo={v => numero(v / 1e6, 0)} cabecalho={cabecalho} fonte={fonte}
@@ -146,26 +145,22 @@ function TabelaDoMes({ r }) {
   const porCota = r.base === 'cota';
   const valor = porCota ? reaisPorCota : reais;
   const unidade = porCota ? 'R$ por cota' : 'R$';
-  const linha = (rotulo, nota, de) => <tr key={rotulo}><th scope="row" className="fixa">{rotulo}{nota && <small>{nota}</small>}</th>
-    {r.fundos.map(f => <td key={f.ticker} className="numero">{de(f.mes)}</td>)}</tr>;
-  return <div className="table-wrap comparar-tabela" tabIndex={0} role="region" aria-label={'Resultado e distribuição em ' + mesCurto(r.competencia) + ', por fundo'}>
-    <table>
-      <caption className="so-leitor">Resultado e distribuição em {mesCurto(r.competencia)}: uma coluna por fundo, na ordem escolhida</caption>
-      <thead><tr><th scope="col" className="fixa">Métrica</th>
-        {r.fundos.map(f => <th scope="col" key={f.ticker} className="numero"><Ticker t={f.ticker} /></th>)}</tr></thead>
-      <tbody>
-        <tr className="linha-data"><th scope="row" className="fixa">Documento do mês</th>
-          {r.fundos.map(f => <td key={f.ticker} className="numero"><Documento fonte={f.mes.fonte} ticker={f.ticker} /></td>)}</tr>
-        {linha('Resultado', unidade, m => valor(m.resultado))}
-        {linha('Distribuição', unidade, m => valor(m.distribuicao))}
-        {linha('Cobertura', 'calculada pela fonte dos dados', m => porcento(m.cobertura))}
-        {porCota && linha('Reserva publicada', 'R$ por cota', m => (m.reserva === null ? <NaoDivulgado /> : reaisPorCota(m.reserva)))}
-        <tr><th scope="row" className="fixa">O que a fonte dos dados aponta</th>
-          {r.fundos.map(f => <td key={f.ticker} className="prosa">{f.mes.lacunas.length
-            ? f.mes.lacunas.map(l => <span key={l.codigo}>{l.frase}</span>) : <span>nenhuma lacuna apontada</span>}</td>)}</tr>
-      </tbody>
-    </table>
-  </div>;
+  const linha = (rotulo, nota, de) => <Linha key={rotulo} rotulo={<>{rotulo}{nota && <small>{nota}</small>}</>}>
+    {r.fundos.map(f => <Celula key={f.ticker} de={f.ticker}>{de(f.mes)}</Celula>)}</Linha>;
+  return <TabelaLadoALado rotulo={'Resultado e distribuição em ' + mesCurto(r.competencia) + ', por fundo'}
+    legenda={'Resultado e distribuição em ' + mesCurto(r.competencia) + ': uma coluna por fundo, na ordem escolhida'}>
+    <Cabecalho fundos fixa="Métrica" colunas={colunasDosFundos(r.fundos)} />
+    <Corpo>
+      <Linha classe="linha-data" rotulo="Documento do mês">
+        {r.fundos.map(f => <Celula key={f.ticker} de={f.ticker}><Documento fonte={f.mes.fonte} ticker={f.ticker} /></Celula>)}</Linha>
+      {linha('Resultado', unidade, m => valor(m.resultado))}
+      {linha('Distribuição', unidade, m => valor(m.distribuicao))}
+      {linha('Cobertura', 'calculada pela fonte dos dados', m => porcento(m.cobertura))}
+      {porCota && linha('Reserva publicada', 'R$ por cota', m => (m.reserva === null ? <NaoDivulgado /> : reaisPorCota(m.reserva)))}
+      <Linha rotulo="O que a fonte dos dados aponta">
+        {r.fundos.map(f => <Celula key={f.ticker} de={f.ticker} classe="prosa"><Apontado lacunas={f.mes.lacunas} /></Celula>)}</Linha>
+    </Corpo>
+  </TabelaLadoALado>;
 }
 
 /**

@@ -48,6 +48,9 @@
 .papel .comparar-tabela td{white-space:nowrap}
 .papel .comparar-tabela td.numero{font-size:var(--tam-15)}
 .papel .comparar-tabela td small,.papel .comparar-tabela tbody th small{font-family:var(--fonte-sans);font-size:var(--tam-12)}
+/* A seção da carteira tem o id "carteira", o mesmo da ficha: a regra da ficha para as notas dos rótulos (ficha.css)
+   pegava esta tabela e deixava as notas dela diferentes das da tabela do informe mensal. */
+.papel.comparar #carteira tbody th small{font-family:var(--fonte-sans);letter-spacing:0;text-transform:none}
 .papel .comparar-tabela .linha-data td,.papel .comparar-tabela .linha-data th{border-bottom:1px solid var(--papel-fio)}
 .papel .comparar-tabela td.outra-comp{border-inline:1px dashed var(--cor-borda-controle);padding-left:calc(var(--esp-3) + 8px);
   background:var(--hachura) left/8px 100% no-repeat}
@@ -100,6 +103,48 @@
   .papel .comparar-escolha .botao{width:100%}
   .papel .comparar-fatos li{grid-template-columns:minmax(0,1fr)}
   .papel .comparar-tabela td.prosa{min-width:11em}
+}
+/* Abaixo de 620 px quatro colunas de fundo não cabem ao lado dos rótulos (a tabela pede uns 590 px) e a região
+   mostrava um ou dois fundos por vez. A tabela é desmontada em blocos: cada linha vira um bloco com o rótulo em cima
+   e uma linha de livro-razão por fundo, "código ........ valor", na ordem das colunas. Nada rola de lado e nada é
+   repetido no HTML: o código vem de data-rotulo, escrito pelo CSS com texto alternativo vazio, e os papéis de tabela
+   estão no HTML (comparar/tabela.jsx). O cabeçalho continua à vista como a linha dos fundos, com os links das fichas.
+   A primeira declaração de content é para o navegador que não aceita o texto alternativo. */
+@media(max-width:620px){
+  .papel .comparar-tabela{overflow:visible}
+  .papel .comparar-tabela :is(table,thead,tbody,tr,th,td){display:block}
+  /* o id entra no seletor porque o site.css dá largura mínima e linha única às tabelas de #carteira (as da página
+     inicial) abaixo de 540 px, e a seção da carteira do comparador tem esse id */
+  .papel .comparar-tabela table,.papel #carteira .comparar-tabela table{width:auto;min-width:0}
+  .papel .comparar-tabela thead.dos-fundos tr{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--esp-4);padding:var(--esp-1) 0;border-bottom:1px solid var(--papel-fio)}
+  .papel .comparar-tabela thead.dos-fundos tr::before{content:"Fundos";content:"Fundos" / "";flex-basis:100%;font-family:var(--fonte-mono);font-size:var(--tam-12);
+    letter-spacing:.05em;text-transform:uppercase;color:var(--cor-texto-2)}
+  .papel .comparar-tabela thead th{padding:0;border:0}
+  .papel .comparar-tabela :is(thead:not(.dos-fundos),thead th.fixa){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .papel .comparar-tabela thead th a{min-height:32px;line-height:32px}
+  .papel .comparar-tabela tbody tr{padding:var(--esp-3) 0 var(--esp-2);border-bottom:1px solid var(--cor-borda-controle)}
+  .papel .comparar-tabela tbody tr:last-child{border-bottom:0}
+  .papel .comparar-tabela tbody tr:hover,.papel .comparar-tabela tbody tr:hover .fixa{background:none}
+  .papel .comparar-tabela tbody th.fixa{position:static;width:auto;min-width:0;max-width:none;padding:0 0 var(--esp-1);border:0;box-shadow:none;
+    font-size:var(--tam-15);font-weight:var(--peso-forte)}
+  .papel .comparar-tabela tbody th.fixa small{display:inline;margin-left:var(--esp-2);font-weight:var(--peso-normal)}
+  .papel .comparar-tabela tbody th.fixa small+small::before{content:"· "}
+  .papel .comparar-tabela .linha-data :is(th,td){border-bottom:0}
+  .papel .comparar-tabela tbody td,.papel #carteira .comparar-tabela tbody td{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;
+    gap:0 var(--esp-2);min-height:28px;padding:var(--esp-1) 0;border:0;white-space:normal;text-align:right}
+  .papel .comparar-tabela tbody td::before{content:attr(data-rotulo);content:attr(data-rotulo) / "";order:-2;font-family:var(--fonte-mono);
+    font-size:var(--tam-13);letter-spacing:.02em;color:var(--cor-texto)}
+  .papel .comparar-tabela tbody td::after{content:"";order:-1;flex:1 1 2em;min-width:2em;align-self:stretch;background:var(--papel-pontos)}
+  .papel .comparar-tabela tbody td.numero{font-size:var(--tam-15)}
+  .papel .comparar-tabela tbody td small{flex-basis:100%;max-width:none;margin:0}
+  .papel .comparar-tabela td :is(.carimbo,.selo-outra){max-width:none;margin:0}
+  .papel .comparar-tabela td.outra-comp{padding-inline:calc(var(--esp-2) + 8px) var(--esp-2);border-inline:1px dashed var(--cor-borda-controle)}
+  .papel .comparar-tabela td.prosa{min-width:0;max-width:none;font-size:var(--tam-13)}
+  .papel .comparar-tabela td.prosa span{flex-basis:100%;text-align:left}
+  /* tabela das fontes: o bloco é o fundo; o nome do documento fica numa linha e o carimbo, as datas e o link, abaixo */
+  .papel .comparar-tabela td.celula-fonte{justify-content:flex-start;text-align:left;padding-bottom:var(--esp-2)}
+  .papel .comparar-tabela td.celula-fonte::before{flex-basis:100%;font-size:var(--tam-12);letter-spacing:.05em;text-transform:uppercase;color:var(--cor-texto-2)}
+  .papel .comparar-tabela td.celula-fonte::after{display:none}
 }
 @media print{.papel .comparar-seletor,.papel .comparar-escolhidos a,.papel .comparar-escolha{display:none}}
 

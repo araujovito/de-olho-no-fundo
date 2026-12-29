@@ -15,14 +15,15 @@ import { metadados } from '../../metadados.mjs';
 import { catalogoPapel, fichaPapel, fonteCvm, paginaFundoPapel } from '../../fundos-papel.mjs';
 import { MAXIMO_COMPARADOS, composicaoPorTipo, metricasDoFundo, selecaoDoComparador } from '../../papel-metricas.mjs';
 import { CabecalhoBoletim, Caderno, Carimbo, NaoDivulgado, mensagemModo } from '../pecas';
-import { GRUPOS, avisoDeCompetencias, barrasDaMetrica, carteirasDosFundos, composicaoEntreFundos, concentracaoDosFundos,
-  linhasDoGrupo, semOFundo } from '../comparar.mjs';
+import { GRUPOS, apontamentosDoGrupo, avisoDeCompetencias, barrasDaMetrica, carteirasDosFundos, composicaoEntreFundos, concentracaoDosFundos,
+  lacunasDoFundo, linhasDoGrupo, semOFundo } from '../comparar.mjs';
 import { CompararBarras } from '../../graficos/papel/CompararBarras.mjs';
 import { CompararComposicao } from '../../graficos/papel/CompararComposicao.mjs';
 import { CompararConcentracao } from '../../graficos/papel/CompararConcentracao.mjs';
 import { dataDaUrl, datasDosFundos, enderecoDoComparador, mesDaUrl, mesesDosFundos, rotaComparacaoCarteira, rotaComparacaoDividendos,
   rotaDatasDaCarteira, rotaSerieDeDividendos, validarComparacaoCarteira, validarComparacaoDividendos } from '../comparar-alinhado.mjs';
 import { CarteirasNaMesmaData, ResultadoNoMesmoMes } from './alinhado';
+import { Cabecalho, Celula, Corpo, Linha, TabelaLadoALado } from './tabela';
 
 export const dynamic = 'force-dynamic';
 export const metadata = metadados({ titulo: 'Comparar FIIs de papel',
@@ -41,27 +42,26 @@ function Tabela({ grupo, fundos, aviso }) {
   const linhas = linhasDoGrupo(grupo, fundos);
   const trimestral = grupo.chave === 'trimestral';
   const fora = ticker => aviso.fora.includes(ticker);
-  return <div className="table-wrap comparar-tabela" tabIndex={0} role="region" aria-label={grupo.titulo + ': métricas por fundo'}>
-    <table>
-      <caption className="so-leitor">{grupo.titulo}: uma coluna por fundo, na ordem escolhida</caption>
-      <thead><tr><th scope="col" className="fixa">Métrica</th>
-        {fundos.map(f => <th scope="col" key={f.ticker} className="numero"><a className="ticker" href={paginaFundoPapel(f.ticker)}>{f.ticker}</a></th>)}</tr></thead>
-      <tbody>
-        <tr className="linha-data"><th scope="row" className="fixa">Data do informe</th>
-          {fundos.map(f => <td key={f.ticker} className={fora(f.ticker) ? 'numero outra-comp' : 'numero'}>
-            {f.disponivel ? <Carimbo informe={f.metricas[grupo.chave]} trimestral={trimestral} />
-              : <span className="carimbo carimbo-ausente">indisponível agora</span>}
-            {fora(f.ticker) && <span className="selo-outra">outra competência</span>}</td>)}</tr>
-        {linhas.map(l => <tr key={l.chave}>
-          <th scope="row" className="fixa">{l.rotulo}{l.nota && <small>{l.nota}</small>}{l.calculo && <small>cálculo do site</small>}</th>
-          {l.celulas.map(c => c.estado === 'valor'
-            ? <td key={c.ticker} className={fora(c.ticker) ? 'numero outra-comp' : 'numero'}>{c.texto}{c.motivo && <small>{c.motivo}</small>}
-              {fora(c.ticker) && <small>de {aviso.datas[c.ticker]}<span className="so-leitor">, outra competência</span></small>}</td>
-            : <td key={c.ticker} className={fora(c.ticker) ? 'numero outra-comp' : 'numero'}><NaoDivulgado>{c.texto}</NaoDivulgado>{c.motivo && <small>{c.motivo}</small>}</td>)}
-        </tr>)}
-      </tbody>
-    </table>
-  </div>;
+  const classe = ticker => (fora(ticker) ? 'numero outra-comp' : 'numero');
+  return <TabelaLadoALado rotulo={grupo.titulo + ': métricas por fundo'} legenda={grupo.titulo + ': uma coluna por fundo, na ordem escolhida'}>
+    <Cabecalho fundos fixa="Métrica" colunas={fundos.map(f => ({ chave: f.ticker, classe: 'numero',
+      conteudo: <a className="ticker" href={paginaFundoPapel(f.ticker)}>{f.ticker}</a> }))} />
+    <Corpo>
+      <Linha classe="linha-data" rotulo="Data do informe">
+        {fundos.map(f => <Celula key={f.ticker} de={f.ticker} classe={classe(f.ticker)}>
+          {f.disponivel ? <Carimbo informe={f.metricas[grupo.chave]} trimestral={trimestral} />
+            : <span className="carimbo carimbo-ausente">indisponível agora</span>}
+          {fora(f.ticker) && <span className="selo-outra">outra competência</span>}</Celula>)}</Linha>
+      {linhas.map(l => <Linha key={l.chave} rotulo={<>{l.rotulo}{l.nota && <small>{l.nota}</small>}{l.calculo && <small>cálculo do site</small>}</>}>
+        {l.celulas.map(c => <Celula key={c.ticker} de={c.ticker} classe={classe(c.ticker)}>
+          {c.estado === 'valor' ? c.texto : <NaoDivulgado>{c.texto}</NaoDivulgado>}{c.motivo && <small>{c.motivo}</small>}
+          {c.estado === 'valor' && fora(c.ticker) && <small>de {aviso.datas[c.ticker]}<span className="so-leitor">, outra competência</span></small>}</Celula>)}
+      </Linha>)}
+      <Linha rotulo="O que a fonte dos dados aponta">
+        {apontamentosDoGrupo(grupo, fundos).map(a => <Celula key={a.ticker} de={a.ticker} classe="prosa">
+          {a.frases.map(frase => <span key={frase}>{frase}</span>)}</Celula>)}</Linha>
+    </Corpo>
+  </TabelaLadoALado>;
 }
 
 function Seletor({ itens, escolhidos, aberto, data, mes }) {
@@ -121,6 +121,7 @@ export default async function Comparar({ searchParams }) {
     const r = fichaPapel(ticker, respostas[i]);
     const disponivel = r.modo === 'api';
     return { ticker, disponivel, ficha: disponivel ? r.ficha : null, metricas: disponivel ? metricasDoFundo(r.ficha) : null,
+      lacunas: disponivel ? lacunasDoFundo(r.ficha.lacunas) : null,
       nome: (disponivel ? r.ficha.nome : null) ?? itens.find(f => f.ticker === ticker)?.nome ?? null };
   });
   const algumDisponivel = fundos.some(f => f.disponivel);
@@ -177,7 +178,7 @@ export default async function Comparar({ searchParams }) {
           <Datas aviso={avisoM} />
           <Tabela grupo={GRUPOS.mensal} fundos={fundos} aviso={avisoM} />
           <p className="nota-rodape">Cálculo do site: conta feita com dois campos do mesmo informe, e não um campo declarado.
-            Não divulgado: o informe não trouxe o campo.</p>
+            Não divulgado: o informe não trouxe o campo. Nenhuma lacuna apontada quer dizer só que o informe foi importado.</p>
           <div className="comparar-figuras">
             <CompararBarras titulo="Patrimônio líquido de cada fundo" metrica="patrimônio líquido" unidadeEixo="R$ milhões"
               itens={barrasDaMetrica(GRUPOS.mensal, 'patrimonioLiquido', fundos, avisoM)} eixo={v => numero(v / 1e6, 0)}
@@ -196,7 +197,8 @@ export default async function Comparar({ searchParams }) {
           <Datas aviso={avisoT} />
           <Tabela grupo={GRUPOS.trimestral} fundos={fundos} aviso={avisoT} />
           <p className="nota-rodape">Os percentuais das maiores posições usam a soma das posições como denominador.
-            Não se aplica: a carteira tem menos linhas que a faixa. Posição é uma linha do informe, não um devedor.</p>
+            Não se aplica: a carteira tem menos linhas que a faixa. Posição é uma linha do informe, não um devedor.
+            Nenhuma lacuna apontada quer dizer só que o informe foi importado e tem posições; não prova que a carteira está completa.</p>
           <div className="comparar-figuras">
             <CompararComposicao titulo="Composição da carteira por tipo de ativo"
               dados={composicaoEntreFundos(carteirasDosFundos(fundos, avisoT, composicaoPorTipo))}
@@ -218,19 +220,15 @@ export default async function Comparar({ searchParams }) {
 
       {comparando && algumDisponivel && <>
         <Caderno id="fontes" titulo="Fontes">
-          <p>Nas seções do informe mais recente, cada coluna vem de dois documentos do próprio fundo. A ficha de cada fundo traz o arquivo, a versão e as posições.</p>
-          <div className="table-wrap comparar-tabela" tabIndex={0} role="region" aria-label="Fontes de cada fundo">
-            <table>
-              <caption className="so-leitor">Documentos usados na comparação, por fundo</caption>
-              <thead><tr><th scope="col" className="fixa">Fundo</th><th scope="col">Informe mensal</th><th scope="col">Informe trimestral</th></tr></thead>
-              <tbody>{fundos.map(f => <tr key={f.ticker}>
-                <th scope="row" className="fixa"><a className="ticker" href={paginaFundoPapel(f.ticker)}>{f.ticker}</a></th>
-                {f.disponivel ? <><td><Fonte informe={f.ficha.mensal} ticker={f.ticker} /></td>
-                  <td><Fonte informe={f.ficha.trimestral} trimestral ticker={f.ticker} /></td></>
-                  : <td colSpan={2}><NaoDivulgado>dados indisponíveis agora</NaoDivulgado></td>}
-              </tr>)}</tbody>
-            </table>
-          </div>
+          <p>Nas seções do informe mais recente, os números de cada fundo vêm de dois documentos dele. A ficha de cada fundo traz o arquivo, a versão e as posições.</p>
+          <TabelaLadoALado rotulo="Fontes de cada fundo" legenda="Documentos usados na comparação, por fundo">
+            <Cabecalho fixa="Fundo" colunas={[{ chave: 'm', conteudo: 'Informe mensal' }, { chave: 't', conteudo: 'Informe trimestral' }]} />
+            <Corpo>{fundos.map(f => <Linha key={f.ticker} rotulo={<a className="ticker" href={paginaFundoPapel(f.ticker)}>{f.ticker}</a>}>
+              {f.disponivel ? <><Celula de="Informe mensal" classe="celula-fonte"><Fonte informe={f.ficha.mensal} ticker={f.ticker} /></Celula>
+                <Celula de="Informe trimestral" classe="celula-fonte"><Fonte informe={f.ficha.trimestral} trimestral ticker={f.ticker} /></Celula></>
+                : <Celula de="Informes" classe="celula-fonte" colSpan={2}><NaoDivulgado>dados indisponíveis agora</NaoDivulgado></Celula>}
+            </Linha>)}</Corpo>
+          </TabelaLadoALado>
         </Caderno>
       </>}
       <p className="nota-rodape"><a href="/fundos-papel">Voltar ao catálogo de FIIs de papel</a></p>
