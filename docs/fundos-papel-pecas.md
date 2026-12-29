@@ -75,7 +75,9 @@ const conciliacao = await consultar('/api/fundos/papel/' + ticker + '/conciliaca
 | `lacunas[]` | lista "Lacunas informadas pela fonte", uma frase por código; código desconhecido aparece dito como não reconhecido |
 | `cnpjClasse`, `dataReferenciaSolicitada`, `registroCsv`, `cnpjEmissor`, `emissao`, `serie`, `evidencia.certificado`, `.registroGeral`, `classe.codigoIsin`, `classe.situacaoDeclarada`, `fonteFii.arquivosCsv`, `fonteCri.emissoes`, `.classes` | não exibidos nesta versão |
 
-Evidência que venha numa posição não ligada é descartada. Posição ligada sem `fonteCri` → `invalido`.
+Evidência que venha numa posição não ligada é descartada. Posição ligada sem o lote mensal do seu tipo (`fonteCri` ou `fonteCra`, conforme `tipoInforme`) → `invalido`.
+
+Desde a evolução do backend (`feat/backend-fiis-papel-evolucao`): `fonteCra` tem o mesmo formato de `fonteCri` e a sua própria linha de data e de proveniência; `conciliacaoRevisada` (código comprovado pela conciliação revisada do fundo) aparece na coluna "Declaração" da tabela de ligadas, com página e linha do relatório; resposta com `paginacao` não nula é recorte e vira `invalido` (a peça pede sempre o informe inteiro, sem filtro).
 
 ### Palavras de cada enum (textura do carimbo)
 
@@ -83,7 +85,8 @@ Evidência que venha numa posição não ligada é descartada. Posição ligada 
 |---|---|---|
 | `CONFIRMADO_CODIGO_CHAVE` | Ligada por código e chave | cheia |
 | `SEM_CODIGO_DIRETO` | Sem código direto no informe | tracejada |
-| `FORA_ESCOPO_CRA` | Título do agronegócio, fora deste radar | tracejada |
+| `SEM_LOTE_CRA` | Sem informes de CRA importados no mês | tracejada |
+| `SEM_REGISTRO_CRA` | Código sem registro nos informes de CRA | tracejada |
 | `SEM_LOTE_CRI` | Sem informes de CRI importados no mês | tracejada |
 | `SEM_REGISTRO_CRI` | Código sem registro nos informes de CRI | tracejada |
 | `CODIGO_AMBIGUO` | Código em mais de um registro | hachura |

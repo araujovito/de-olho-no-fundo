@@ -163,13 +163,13 @@ test('radar: resposta fictícia no formato da API vira resumo, com as contagens 
   assert.deepEqual([r.fonteFii.dataReferencia, r.fonteCri.competencia], ['2026-09-30', '2026-09'], 'as duas datas saem juntas');
   assert.equal(r.aviso, AVISO_RADAR);
   assert.deepEqual(r.cobertura, { posicoes: 40, ligadas: 20, valorCriCra: dados.cobertura.valorCriCra, valorLigado: dados.cobertura.valorLigado, fracao: dados.cobertura.fracaoValorLigado });
-  assert.deepEqual(r.porVinculo.map(l => [l.chave, l.posicoes]), [['CONFIRMADO_CODIGO_CHAVE', 20], ['SEM_CODIGO_DIRETO', 4], ['FORA_ESCOPO_CRA', 4],
-    ['SEM_REGISTRO_CRI', 4], ['CODIGO_AMBIGUO', 4], ['IDENTIDADE_DIVERGENTE', 4]]);
+  assert.deepEqual(r.porVinculo.map(l => [l.chave, l.posicoes]), [['CONFIRMADO_CODIGO_CHAVE', 20], ['SEM_CODIGO_DIRETO', 4],
+    ['SEM_REGISTRO_CRI', 4], ['SEM_LOTE_CRA', 4], ['CODIGO_AMBIGUO', 4], ['IDENTIDADE_DIVERGENTE', 4]]);
   assert.deepEqual(r.porClasse.map(l => [l.chave, l.posicoes]), [['ADIMPLENTE_DECLARADO', 12], ['EM_ATRASO_DECLARADO', 4], ['NAO_VERIFICADO', 4]]);
   assert.deepEqual(r.porLastro.map(l => [l.chave, l.posicoes]), [['SINAL_DECLARADO', 4], ['SEM_SINAL_NOS_CAMPOS', 8], ['NAO_VERIFICADO', 4], ['NAO_VERIFICADO_DIVERGENCIA', 4]]);
   assert.equal(r.ligadas.length + r.semVinculo.length, 40);
   assert.ok(r.semVinculo.every(p => p.evidencia === null));
-  assert.deepEqual(r.lacunas.map(l => l.codigo), ['POSICOES_SEM_VINCULO_CONFIRMADO', 'DECLARACOES_COM_DADOS_LIMITADOS_OU_DIVERGENTES']);
+  assert.deepEqual(r.lacunas.map(l => l.codigo), ['SEM_LOTE_CRA_MES_CORRESPONDENTE', 'POSICOES_SEM_VINCULO_CONFIRMADO', 'DECLARACOES_COM_DADOS_LIMITADOS_OU_DIVERGENTES']);
 });
 
 test('radar: sem informe, sem código direto e sem informes de CRI do mês são estados diferentes', () => {
@@ -232,7 +232,7 @@ test('radar: resposta malformada é recusada sem desenhar número', () => {
 
 test('radar: a tela cumpre as regras do contrato', () => {
   const [ticker, dados] = RADAR.misto, html = render(RadarCredito, dados, ticker, 'api'), t = texto(html);
-  for (const trecho of ['Carteira do fundo Informe trimestral de 30/09/2026, versão 1', 'Declarações dos títulos Informes mensais de CRI de 09/2026',
+  for (const trecho of ['Carteira do fundo Informe trimestral de 30/09/2026, versão 1', 'Declarações dos CRI Informes mensais de CRI de 09/2026', 'Declarações dos CRA informes de CRA do mês não importados',
     'não são uma medição simultânea', AVISO_RADAR, 'Situação do fundo Não verificado', '79,42%', 'não medida de risco',
     'Posições em CRI e CRA 40', 'Posições com vínculo confirmado 20', 'R$ 2.885.416.666,66', 'R$ 2.291.666.666,66',
     'Ligada por código e chave 20', 'Identidade divergente entre os documentos 4', 'Declarada adimplente 12', 'Declarada em atraso 4',

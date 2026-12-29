@@ -65,7 +65,7 @@ function posicao(ordem, vinculo, valorFii, { classe = null, lastro = null, tipo 
   const codigo = semCodigo ? null : (tipo === 'CRA' ? 'CRA0990' : '99B') + String(1000000 + ordem).slice(1) + (tipo === 'CRA' ? '' : 'X');
   const [nome, cnpj] = SECURITIZADORA;
   return { ordem, registroCsv: ordem + 1, codigo, tipo, emissor: codigo ? `${nome} (${codigo})` : nome, cnpjEmissor: cnpj,
-    emissao: String(100 + ordem), serie: '1', valorFii, vinculo,
+    emissao: String(100 + ordem), serie: '1', valorFii, vinculo, tipoInforme: tipo === 'CRA' ? 'CRA' : 'CRI', conciliacaoRevisada: null,
     evidencia: vinculo !== 'CONFIRMADO_CODIGO_CHAVE' ? null : { cnpjEmissora: cnpj, certificado: 'CERT-FICTICIO-' + ordem, emissao: String(100 + ordem),
       serie: '1', versao: 1, dataEntrega: '2026-10-20', registroGeral: ordem + 10,
       classe: { estado: classe, situacaoDeclarada: SITUACAO_DECLARADA[classe], classe: 'Sênior', codigoIsin: 'BRFICT' + String(100000 + ordem), registroCsv: ordem + 20 },
@@ -76,13 +76,15 @@ function radar(ticker, cnpjClasse, posicoes, { cri = fonteCri, lacunas } = {}) {
   const ligadas = posicoes.filter(p => p.vinculo === 'CONFIRMADO_CODIGO_CHAVE');
   const soma = lista => Math.round(lista.reduce((s, p) => s + p.valorFii, 0) * 100) / 100;
   const total = soma(posicoes), ligado = soma(ligadas);
-  const faltas = [...(cri ? [] : ['SEM_LOTE_CRI_MES_CORRESPONDENTE']), ...(posicoes.length ? [] : ['SEM_POSICOES_CRI_CRA_NO_INFORME']),
+  const faltas = [...(cri ? [] : ['SEM_LOTE_CRI_MES_CORRESPONDENTE']),
+    ...(posicoes.some(p => p.tipoInforme === 'CRA') ? ['SEM_LOTE_CRA_MES_CORRESPONDENTE'] : []), ...(posicoes.length ? [] : ['SEM_POSICOES_CRI_CRA_NO_INFORME']),
     ...(ligadas.length < posicoes.length ? ['POSICOES_SEM_VINCULO_CONFIRMADO'] : []),
     ...(ligadas.some(p => /NAO_VERIFICADO/.test(p.evidencia.classe.estado + p.evidencia.lastro.estado)) ? ['DECLARACOES_COM_DADOS_LIMITADOS_OU_DIVERGENTES'] : [])];
-  return { ticker, cnpjClasse, dataReferenciaSolicitada: null, fonteFii, fonteCri: cri, situacaoFundo: 'NAO_VERIFICADO',
+  // fonteCra nulo: nenhuma amostra tem o lote de CRA importado (o recorte oficial conferido pelo backend também não trouxe ligação real)
+  return { ticker, cnpjClasse, dataReferenciaSolicitada: null, fonteFii, fonteCri: cri, fonteCra: null, situacaoFundo: 'NAO_VERIFICADO',
     cobertura: { posicoesCriCra: posicoes.length, posicoesLigadas: ligadas.length, valorCriCra: total, valorLigado: ligado,
       fracaoValorLigado: total > 0 ? Math.round(ligado / total * 1e8) / 1e8 : null },
-    posicoes, lacunas: lacunas ?? faltas, aviso: AVISO_RADAR };
+    posicoes, lacunas: lacunas ?? faltas, aviso: AVISO_RADAR, paginacao: null };
 }
 
 // Mistura de vínculos e de estados, em ordem fora de qualquer agrupamento (como no informe). Valores inventados.
@@ -95,7 +97,7 @@ const MISTURA = [
   ['CONFIRMADO_CODIGO_CHAVE', 130e6, { classe: 'NAO_VERIFICADO', lastro: 'NAO_VERIFICADO_DIVERGENCIA' }],
   ['CODIGO_AMBIGUO', 55e6],
   ['SEM_REGISTRO_CRI', 48e6],
-  ['FORA_ESCOPO_CRA', 12e6, { tipo: 'CRA' }],
+  ['SEM_LOTE_CRA', 12e6, { tipo: 'CRA' }],
   ['CONFIRMADO_CODIGO_CHAVE', 310e6, { classe: 'ADIMPLENTE_DECLARADO', lastro: 'SEM_SINAL_NOS_CAMPOS' }],
 ];
 // O caso misto repetido com valores decrescentes, para a lista passar de uma tela (40 posições).
@@ -109,8 +111,8 @@ const posicoesSemLote = () => [150e6, 80e6, 45e6].map((v, i) => posicao(i + 1, '
 function amostraRadar(fundo) {
   if (fundo.ticker === 'KNCR11') return radar(fundo.ticker, fundo.cnpjClasse, posicoesMistas());
   if (fundo.ticker === 'MXRF11') return radar(fundo.ticker, fundo.cnpjClasse, posicoesSemCodigo());
-  if (fundo.ticker === 'KNSC11') return { ticker: fundo.ticker, cnpjClasse: fundo.cnpjClasse, dataReferenciaSolicitada: null, fonteFii: null, fonteCri: null,
-    situacaoFundo: 'NAO_VERIFICADO', cobertura: null, posicoes: [], lacunas: ['SEM_INFORME_TRIMESTRAL_NA_REFERENCIA'], aviso: AVISO_RADAR };
+  if (fundo.ticker === 'KNSC11') return { ticker: fundo.ticker, cnpjClasse: fundo.cnpjClasse, dataReferenciaSolicitada: null, fonteFii: null, fonteCri: null, fonteCra: null,
+    situacaoFundo: 'NAO_VERIFICADO', cobertura: null, posicoes: [], lacunas: ['SEM_INFORME_TRIMESTRAL_NA_REFERENCIA'], aviso: AVISO_RADAR, paginacao: null };
   return radar(fundo.ticker, fundo.cnpjClasse, posicoesSemLote(), { cri: null });
 }
 

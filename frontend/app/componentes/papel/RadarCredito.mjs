@@ -35,6 +35,18 @@ function Lacunas({ lacunas }) {
  * O aviso do radar é texto do backend, reproduzido como veio. A linha do site, antes dele, diz isso e explica os dois
  * termos que o aviso usa sem explicar (a regra de leitura exige a explicação na primeira vez em que o termo aparece).
  */
+/**
+ * De onde saiu a declaração da posição ligada: informe mensal de CRI ou de CRA. Quando o código veio da conciliação
+ * revisada do fundo (o informe trimestral não imprime o código), a célula diz isso, com a página e a linha do relatório.
+ */
+function origemDaLigacao(p) {
+  const informe = 'Informe de ' + p.informe;
+  if (!p.revisada) return informe;
+  const onde = [p.revisada.pagina && 'página ' + p.revisada.pagina, p.revisada.linha && 'linha ' + p.revisada.linha].filter(Boolean).join(', ');
+  const texto = 'código da conciliação revisada' + (onde ? ' (' + onde + ' do relatório)' : '');
+  return h(Fragment, null, informe, h('small', null, p.revisada.url ? h('a', { href: p.revisada.url, rel: 'noopener noreferrer' }, texto) : texto));
+}
+
 function NotaDaFonte({ aviso }) {
   if (!aviso) return null;
   return h(Fragment, null,
@@ -52,19 +64,22 @@ export default function RadarCredito({ ticker, dados = null, modo }) {
   if (r.estado !== 'com-dados') return h(EstadoSemDados, { estado: r.estado, textos: textosDoRadar(r) },
     r.estado === 'sem-informe' ? h(NotaDaFonte, { aviso: r.aviso }) : null,
     r.estado === 'sem-informe' ? h(Lacunas, { lacunas: r.lacunas }) : null);
-  const { fonteFii: fii, fonteCri: cri, cobertura: c } = r;
+  const { fonteFii: fii, fonteCri: cri, fonteCra: cra, cobertura: c } = r;
+  const algumLote = Boolean(cri || cra);
+  const lote = (f, sigla) => f ? ['Informes mensais de ' + sigla + ' de ', h('time', { key: 't', dateTime: f.competencia }, mes(f.competencia))]
+    : h(NaoDivulgado, null, 'informes de ' + sigla + ' do mês não importados');
   return h('div', { className: 'peca-radar', 'data-estado': r.estado },
     h('p', { className: 'peca-intro' }, 'O radar cruza cada posição em certificados de recebíveis imobiliários (CRI) com a declaração do mesmo título. ',
-      'Essa declaração vem no informe mensal de CRI, entregue todo mês pela securitizadora, a empresa que emite o título. ',
-      'Os dois lados vêm da Comissão de Valores Mobiliários (CVM). Certificados de recebíveis do agronegócio (CRA) ficam fora do cruzamento.'),
+      'Faz o mesmo com os certificados de recebíveis do agronegócio (CRA). ',
+      'A declaração vem no informe mensal do título, entregue todo mês pela securitizadora, a empresa que emite o título. ',
+      'Os dois lados vêm da Comissão de Valores Mobiliários (CVM).'),
     h('dl', { className: 'peca-datas' },
       h('div', null, h('dt', null, 'Carteira do fundo'),
         h('dd', null, 'Informe trimestral de ', h('time', { dateTime: fii.dataReferencia }, dia(fii.dataReferencia)), ', versão ' + fii.versao)),
-      h('div', null, h('dt', null, 'Declarações dos títulos'),
-        h('dd', null, cri ? ['Informes mensais de CRI de ', h('time', { key: 't', dateTime: cri.competencia }, mes(cri.competencia))]
-          : h(NaoDivulgado, null, 'informes de CRI do mês não importados')))),
-    h('p', { className: 'peca-limite' }, cri
-      ? ['Os dois documentos são do mesmo mês, mas não são uma medição simultânea. ', 'A declaração do título não é a situação de hoje.']
+      h('div', null, h('dt', null, 'Declarações dos CRI'), h('dd', null, lote(cri, 'CRI'))),
+      h('div', null, h('dt', null, 'Declarações dos CRA'), h('dd', null, lote(cra, 'CRA')))),
+    h('p', { className: 'peca-limite' }, algumLote
+      ? ['Os documentos são do mesmo mês, mas não são uma medição simultânea. ', 'A declaração do título não é a situação de hoje.']
       : 'As declarações dos títulos desse mês não foram importadas. Sem elas o radar não cruza nada, e nenhuma posição foi conferida.'),
     h(NotaDaFonte, { aviso: r.aviso }),
     h('div', { className: 'peca-radar-corpo' },
@@ -74,8 +89,8 @@ export default function RadarCredito({ ticker, dados = null, modo }) {
         h('p', { className: 'peca-denominador' }, 'O radar não conclui nada sobre o fundo: nem perda, nem atraso, nem pagamento.'),
         h('p', { className: 'peca-rotulo' }, 'Cobertura da ligação'),
         // sem o lote de CRI a fonte manda fração zero: é ausência de cruzamento, não medida, e não vira número nem barra
-        !cri ? [h('p', { key: 'n' }, h(NaoDivulgado, null, 'não medida')),
-          h('p', { key: 'd', className: 'peca-denominador' }, 'Os informes de CRI do mês não foram importados.')]
+        !algumLote ? [h('p', { key: 'n' }, h(NaoDivulgado, null, 'não medida')),
+          h('p', { key: 'd', className: 'peca-denominador' }, 'Os informes de CRI e de CRA do mês não foram importados.')]
           : c.fracao === null ? h('p', null, h(NaoDivulgado, null, 'fração não calculada pela fonte'))
           : [h('p', { key: 'n', className: 'peca-numero-grande' }, porcento(c.fracao)),
             h('p', { key: 'd', className: 'peca-denominador' }, 'do valor das posições em CRI e CRA do informe trimestral tem vínculo confirmado. ',
@@ -95,11 +110,12 @@ export default function RadarCredito({ ticker, dados = null, modo }) {
         nota: 'Lastro são os créditos que pagam o título. Sem sinal nos campos não significa adimplência.' })),
     h(Lacunas, { lacunas: r.lacunas }),
     r.ligadas.length ? h(Recolhida, { resumo: 'Ver as ' + plural(r.ligadas.length, 'posição com vínculo confirmado', 'posições com vínculo confirmado'),
-      nota: 'Emissor informado não é devedor. O valor é o da posição do fundo no informe trimestral.' },
+      nota: 'Emissor informado não é devedor. O valor é o da posição do fundo no informe trimestral. '
+        + 'A coluna Declaração diz de qual informe mensal ela saiu.' },
       h(TabelaPeca, { legenda: 'Posições com vínculo confirmado e o que as declarações dizem',
         colunas: [{ titulo: 'Ordem no informe' }, { titulo: 'Código' }, { titulo: 'Emissor informado' }, { titulo: 'Valor no fundo (R$)', numero: true },
-          { titulo: 'Classe: declaração' }, { titulo: 'Lastro: campos' }],
-        linhas: r.ligadas.map(p => [inteiro(p.ordem), codigo(p), ou(p.emissor), reais(p.valorFii),
+          { titulo: 'Declaração' }, { titulo: 'Classe: declaração' }, { titulo: 'Lastro: campos' }],
+        linhas: r.ligadas.map(p => [inteiro(p.ordem), codigo(p), ou(p.emissor), reais(p.valorFii), origemDaLigacao(p),
           selo(ESTADOS_DA_CLASSE[p.evidencia.classe.estado]), selo(ESTADOS_DO_LASTRO[p.evidencia.lastro.estado])]) })) : null,
     r.ligadas.length ? h(Recolhida, { resumo: 'Ver os montantes declarados do lastro, por emissão',
       nota: 'Montantes da emissão inteira, em reais: não são do fundo nem da posição. Não se somam, e nenhum percentual é calculado.' },
@@ -115,8 +131,10 @@ export default function RadarCredito({ ticker, dados = null, modo }) {
           selo(p.vinculo ? VINCULOS[p.vinculo] : VINCULO_NAO_RECONHECIDO)]) })) : null,
     h('ul', { className: 'peca-fontes-lista' },
       h(Proveniencia, { rotulo: 'Carteira do fundo', titulo: 'informe trimestral de ' + dia(fii.dataReferencia), origem: 'Portal de Dados Abertos da CVM', fonte: fii }),
-      cri ? h(Proveniencia, { rotulo: 'Declarações dos títulos', titulo: 'informes mensais de CRI de ' + mes(cri.competencia),
-        origem: 'Portal de Dados Abertos da CVM', fonte: cri }) : null),
-    h('p', { className: 'nota-rodape' }, 'O radar não cobre títulos do agronegócio nem análise de devedores. ',
+      cri ? h(Proveniencia, { rotulo: 'Declarações dos CRI', titulo: 'informes mensais de CRI de ' + mes(cri.competencia),
+        origem: 'Portal de Dados Abertos da CVM', fonte: cri }) : null,
+      cra ? h(Proveniencia, { rotulo: 'Declarações dos CRA', titulo: 'informes mensais de CRA de ' + mes(cra.competencia),
+        origem: 'Portal de Dados Abertos da CVM', fonte: cra }) : null),
+    h('p', { className: 'nota-rodape' }, 'O radar não faz análise de devedores. ',
       'Posição fora da lista de ligadas não está confirmada como em dia.'));
 }
