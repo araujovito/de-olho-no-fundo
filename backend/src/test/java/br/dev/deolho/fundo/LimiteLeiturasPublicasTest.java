@@ -43,6 +43,24 @@ class LimiteLeiturasPublicasTest {
     }
 
     @Test
+    void marcaSobrecargaInternamenteSemConfiarEmCabecalho() throws Exception {
+        var limite = new LimiteLeiturasPublicas(1);
+        var admitida = new MockHttpServletRequest("GET", "/api/fundos/papel");
+        admitida.addHeader("carteira.sobrecarga", "true");
+        limite.doFilter(admitida, new MockHttpServletResponse(), (req, res) -> {
+            assertThat(req.getAttribute("carteira.sobrecarga")).isNull();
+            var concorrente = new MockHttpServletRequest("GET", "/api/fundos/papel");
+            concorrente.addHeader("carteira.sobrecarga", "false");
+            var rejeitada = new MockHttpServletResponse();
+            limite.doFilter(concorrente, rejeitada, (r, s) -> {
+                throw new AssertionError("requisição não deveria chegar ao handler");
+            });
+            assertThat(concorrente.getAttribute("carteira.sobrecarga")).isEqualTo(Boolean.TRUE);
+            assertThat(rejeitada.getStatus()).isEqualTo(503);
+        });
+    }
+
+    @Test
     void httpRealSaturaSemFilaMantemSondasERecuperaAposResposta() throws Exception {
         var iniciou = new CountDownLatch(1);
         var liberar = new CountDownLatch(1);

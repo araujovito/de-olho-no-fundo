@@ -48,6 +48,8 @@ class LimiteLeiturasPublicas extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         if (!permissoes.tryAcquire()) {
+            // Atributo interno para métricas, nunca derivado de cabeçalhos da requisição.
+            request.setAttribute("carteira.sobrecarga", Boolean.TRUE);
             response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
             response.setHeader(HttpHeaders.RETRY_AFTER, "1");
             response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
