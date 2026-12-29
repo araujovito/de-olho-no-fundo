@@ -153,7 +153,7 @@ class CatalogoFiiPapel {
         var trimestre = verificarTrimestral(banco, cnpj, ultimoTrimestral(cnpj), true);
         var lacunas = new ArrayList<Lacuna>();
         if (mensal == null) lacunas.add(Lacuna.SEM_INFORME_MENSAL_IMPORTADO);
-        else if (VigenciaInformeFii.evidenciaMensalDivergente(banco, cnpj, mensal.competencia(), mensal.versao()))
+        else if (VigenciaInformeFii.evidenciaMensalDivergente(banco, cnpj, mensal.competencia(), mensal.versao(), true))
             lacunas.add(Lacuna.FONTE_MENSAL_CONTESTADA);
         if (trimestre == null) lacunas.add(Lacuna.SEM_INFORME_TRIMESTRAL_IMPORTADO);
         else {

@@ -21,11 +21,17 @@ final class VigenciaInformeFii {
     }
 
     static boolean evidenciaMensalDivergente(JdbcTemplate banco, String cnpj, LocalDate data, int versao) {
+        return evidenciaMensalDivergente(banco, cnpj, data, versao, false);
+    }
+
+    /** Catálogo recente também considera competência posterior observada e ainda não importada. */
+    static boolean evidenciaMensalDivergente(
+            JdbcTemplate banco, String cnpj, LocalDate data, int versao, boolean considerarDataPosterior) {
         return Boolean.TRUE.equals(banco.queryForObject(
                 """
                 select exists (
                     select 1 from manifesto_coleta_fii m
-                    where m.cnpj_classe=? and m.ano=?
+                    where m.cnpj_classe=? and m.ano>=?
                       and (exists (
                             select 1 from jsonb_array_elements(
                                 coalesce(m.detalhe->'conflitosMensais', '[]'::jsonb)
@@ -35,7 +41,8 @@ final class VigenciaInformeFii {
                             select 1 from jsonb_array_elements(
                                 coalesce(nullif(m.detalhe #> '{coberturaMensal,informes}', 'null'::jsonb), '[]'::jsonb)
                             ) i
-                            where i->>'competencia'=? and (i->>'versao')::int>?
+                            where (i->>'competencia'=? and (i->>'versao')::int>?)
+                               or (? and i->>'competencia' > ?)
                         ))
                 )
                 """,
@@ -45,7 +52,9 @@ final class VigenciaInformeFii {
                 data.toString(),
                 versao,
                 data.toString(),
-                versao));
+                versao,
+                considerarDataPosterior,
+                data.toString()));
     }
 
     record RecorteTrimestral(LocalDate data, int versao) {}

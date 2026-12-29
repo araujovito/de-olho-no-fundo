@@ -126,6 +126,27 @@ class CatalogoFiiPapelApiIT {
     }
 
     @Test
+    void catalogoUltimoMensalSinalizaCompetenciaPosteriorObservadaSemInvalidarHistoricoExato() throws Exception {
+        gravarMensal("KNCR11", KNCR, mes("2026-11-01", 1, "Fundo fictício", "500", "5", 20, 100));
+        banco.update(
+                "insert into manifesto_coleta_fii(ticker,cnpj_classe,ano,iniciado_em,resultado,detalhe) values"
+                        + " ('KNCR11',?,2026,now(),'FALHA_GRAVACAO',?::jsonb)",
+                KNCR,
+                "{\"coberturaMensal\":{\"informes\":[{\"competencia\":\"2026-12-01\",\"versao\":1}]}}");
+        assertThat(VigenciaInformeFii.evidenciaMensalDivergente(banco, KNCR, LocalDate.parse("2026-11-01")))
+                .isFalse();
+        mvc.perform(get(API + "/KNCR11"))
+                .andExpect(jsonPath("$.mensal.competencia").value("2026-11-01"))
+                .andExpect(jsonPath("$.lacunas", org.hamcrest.Matchers.hasItem("FONTE_MENSAL_CONTESTADA")));
+        gravarMensal("KNCR11", KNCR, mes("2026-12-01", 1, "Fundo fictício", "600", "6", 20, 100));
+        mvc.perform(get(API + "/KNCR11"))
+                .andExpect(jsonPath("$.mensal.competencia").value("2026-12-01"))
+                .andExpect(jsonPath(
+                        "$.lacunas",
+                        org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("FONTE_MENSAL_CONTESTADA"))));
+    }
+
+    @Test
     void rotaMxrfPorCompetenciaSemAmostraImportada() throws Exception {
         mvc.perform(get(API + "/MXRF11/conciliacao/2026-06"))
                 .andExpect(status().isOk())
