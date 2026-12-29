@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Flow;
@@ -30,6 +31,7 @@ import java.util.concurrent.TimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -47,6 +49,9 @@ class ImportarFiisPapel implements ApplicationRunner {
     private final InformesFiiPapel banco;
     private final Fonte fonte;
     private final Clock relogio;
+
+    @Value("${fundo.reparar-precisao-fii:false}")
+    private boolean reparoAtivo;
 
     @Autowired
     ImportarFiisPapel(InformeFiiCvm parser, InformesFiiPapel banco) {
@@ -183,6 +188,8 @@ class ImportarFiisPapel implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
+        if (reparoAtivo || args.containsOption("fundo.reparar-precisao-fii"))
+            throw new IllegalArgumentException("Importação e reparo devem ser executados separadamente");
         // Todas as opções são validadas antes de baixar, abrir arquivos ou tocar no gravador.
         var pedido = Pedido.ler(args, YearMonth.now(relogio));
         if (pedido.diretorio() != null && !Files.isDirectory(pedido.diretorio()))
@@ -449,7 +456,16 @@ class ImportarFiisPapel implements ApplicationRunner {
                 .header("User-Agent", "de-olho-no-fundo")
                 .GET()
                 .build();
-        var futuro = http.sendAsync(req, info -> new CorpoLimitado(limite));
+        // Classificar o status pelo cabeçalho antes de ler o corpo de erro: uma página 429/503
+        // longa ou lenta não é um ZIP enorme, nem torna o Retry-After dispensável.
+        var futuro = http.sendAsync(
+                req,
+                info -> info.statusCode() == 200
+                        ? new CorpoLimitado(limite)
+                        : new CorpoRecusado(new RespostaHttp(
+                                info.statusCode(),
+                                url,
+                                info.headers().firstValue("Retry-After").orElse(null))));
         try {
             var resp = futuro.get(tempoMaximo.toMillis(), TimeUnit.MILLISECONDS);
             if (resp.statusCode() != 200)
@@ -468,6 +484,33 @@ class ImportarFiisPapel implements ApplicationRunner {
             futuro.cancel(true);
             throw e;
         }
+    }
+
+    private static final class CorpoRecusado implements HttpResponse.BodySubscriber<byte[]> {
+        private final CompletableFuture<byte[]> corpo;
+
+        CorpoRecusado(RespostaHttp resposta) {
+            corpo = CompletableFuture.failedFuture(resposta);
+        }
+
+        @Override
+        public CompletionStage<byte[]> getBody() {
+            return corpo;
+        }
+
+        @Override
+        public void onSubscribe(Flow.Subscription assinatura) {
+            assinatura.cancel();
+        }
+
+        @Override
+        public void onNext(List<ByteBuffer> blocos) {}
+
+        @Override
+        public void onError(Throwable erro) {}
+
+        @Override
+        public void onComplete() {}
     }
 
     private static final class CorpoLimitado implements HttpResponse.BodySubscriber<byte[]> {

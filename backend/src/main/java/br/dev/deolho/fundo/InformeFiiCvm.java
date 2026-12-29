@@ -177,7 +177,7 @@ class InformeFiiCvm {
                         "Cotas_Emitidas",
                         "Valor_Patrimonial_Cotas"));
         var complementos = compl.porChave();
-        var meses = new TreeMap<String, MesFii>();
+        var meses = new TreeMap<Chave, MesFii>();
         for (var g : geral.porChave().entrySet()) {
             var c = complementos.remove(g.getKey());
             if (c == null) throw new IOException("Competência sem linha no complemento: " + g.getKey());
@@ -193,7 +193,7 @@ class InformeFiiCvm {
                         r.get("Nome_Fundo_Classe"),
                         vazioNulo(r.get("Codigo_ISIN")),
                         new BigDecimal(c.get("Patrimonio_Liquido")).setScale(2),
-                        new BigDecimal(c.get("Valor_Patrimonial_Cotas")),
+                        decimalExato(c.get("Valor_Patrimonial_Cotas"), 16),
                         Integer.parseInt(c.get("Total_Numero_Cotistas")),
                         new BigDecimal(c.get("Cotas_Emitidas")),
                         c.get("Valor_Ativo").isEmpty() ? null : new BigDecimal(c.get("Valor_Ativo")).setScale(2),
@@ -268,9 +268,9 @@ class InformeFiiCvm {
                         "Data_Vencimento",
                         "Quantidade",
                         "Valor"));
-        var ativos = new HashMap<String, List<AtivoFii>>();
+        var ativos = new HashMap<Chave, List<AtivoFii>>();
         for (var r : ativo.linhas()) {
-            var chave = r.get("Data_Referencia") + " v" + r.get("Versao");
+            var chave = Chave.de(r, ativo.nome());
             var lista = ativos.computeIfAbsent(chave, k -> new ArrayList<>());
             try {
                 var informado = vazioNulo(r.get("CNPJ_Emissor"));
@@ -294,7 +294,7 @@ class InformeFiiCvm {
                         "Ativo do informe trimestral FII inválido em " + chave + ", linha " + (lista.size() + 1), e);
             }
         }
-        var trimestres = new TreeMap<String, TrimestreFii>();
+        var trimestres = new TreeMap<Chave, TrimestreFii>();
         for (var g : geral.porChave().entrySet()) {
             var r = g.getValue();
             try {
@@ -360,6 +360,12 @@ class InformeFiiCvm {
         return s.substring(12);
     }
 
+    private static BigDecimal decimalExato(String texto, int escala) {
+        var valor = new BigDecimal(texto);
+        valor.setScale(escala, java.math.RoundingMode.UNNECESSARY);
+        return valor;
+    }
+
     private static String vazioNulo(String s) {
         return s == null || s.isBlank() ? null : s;
     }
@@ -371,6 +377,31 @@ class InformeFiiCvm {
         if (!digitos.matches("[0-9]{14}") || !digitos.equals(cnpjCompleto(informado)))
             throw new IllegalArgumentException("CNPJ da classe inválido");
         return digitos;
+    }
+
+    /** A identidade entregue é data + versão numérica, não sua grafia no CSV. */
+    private record Chave(LocalDate referencia, int versao) implements Comparable<Chave> {
+        static Chave de(Map<String, String> linha, String arquivo) throws IOException {
+            try {
+                var versao = Integer.parseInt(linha.get("Versao"));
+                if (versao < 1) throw new IllegalArgumentException("Versão inválida");
+                return new Chave(LocalDate.parse(linha.get("Data_Referencia")), versao);
+            } catch (RuntimeException e) {
+                throw new IOException(
+                        "Data/versão inválida em " + arquivo + ", registro " + linha.get("__registroCsv"), e);
+            }
+        }
+
+        @Override
+        public int compareTo(Chave outra) {
+            int data = referencia.compareTo(outra.referencia);
+            return data == 0 ? Integer.compare(versao, outra.versao) : data;
+        }
+
+        @Override
+        public String toString() {
+            return referencia + " v" + versao;
+        }
     }
 
     /** CSV filtrado para uma única classe. O registro é a posição lógica no CSV completo (cabeçalho = 1). */
@@ -419,10 +450,10 @@ class InformeFiiCvm {
         }
 
         /** Chave "data vN"; duas linhas com a mesma chave recusam o arquivo, mesmo que iguais. */
-        Map<String, Map<String, String>> porChave() throws IOException {
-            var mapa = new TreeMap<String, Map<String, String>>();
+        Map<Chave, Map<String, String>> porChave() throws IOException {
+            var mapa = new TreeMap<Chave, Map<String, String>>();
             for (var l : linhas) {
-                var chave = l.get("Data_Referencia") + " v" + l.get("Versao");
+                var chave = Chave.de(l, nome);
                 if (mapa.put(chave, l) != null) throw new IOException("Linha repetida em " + nome + ": " + chave);
             }
             return mapa;
