@@ -29,3 +29,15 @@ Procedimento de piloto: gerar dump do banco de teste, restaurar em outro banco d
 - Piloto local/privado: CI completo aprovado para o SHA, stack representativa, datasets oficiais e recortes conferidos, teste de carga e replay, smoke com dados e prova de recuperação descartável. As lacunas legítimas e os gates internos devem continuar visíveis.
 - Antes de publicar: escolher e aprovar ambiente, confirmar orçamento, políticas de acesso, backup independente, observabilidade/alertas, janela de migração, plano de rollback e teste representativo de carga. Conferir fontes atualizadas, sem autorizar revisão documental pelo simples deploy. Não tratar uma conclusão de roteiro como autorização para produção.
 
+
+### Smoke de prontidão do recorte
+
+Com o frontend buildado apontando para uma API isolada e carregada, execute da pasta `frontend` (Chrome local, apontar `CHROME_PATH` quando necessário):
+
+```sh
+node scripts/smoke-piloto-fiis.mjs http://127.0.0.1:3000 2026-09-30 2026-09
+```
+
+Informe a data-base e o mês comparáveis esperados na amostra. O teste usa GET apenas, recusa endereços não locais, não abre fontes externas; testa saúde, catálogo confirmado (nove fundos esperados, qualificados de fora), uma ficha com carteira, radar/eventos, distribuição e histórico, e comparação renderizada. Não exige a existência de eventos positivos: `sem-eventos` é válido. Não muda o deploy.
+
+Verificação desta revisão: Chrome headless, build local Next e API de amostras. Cenário positivo executado com sucesso; no negativo, as rotas dos FIIs ficaram indisponíveis enquanto a antiga saúde e a página de contingência do catálogo ainda respondiam 200. O novo smoke falhou corretamente com "HCTR11: catálogo não confirmou fonte". A API de amostras não prova dados de produção.
