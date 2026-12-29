@@ -1,0 +1,40 @@
+package br.dev.deolho.fundo;
+
+import java.time.LocalDate;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/** O rollback preserva a fonte antiga, mas não deve ocultar uma contradição já observada na coleta. */
+final class VigenciaInformeFii {
+    private VigenciaInformeFii() {}
+
+    static boolean evidenciaDivergente(
+            JdbcTemplate banco, String cnpj, LocalDate data, int versao, boolean considerarDataPosterior) {
+        return Boolean.TRUE.equals(banco.queryForObject(
+                """
+                select exists (
+                    select 1 from manifesto_coleta_fii m
+                    where m.cnpj_classe=? and m.ano>=?
+                      and (
+                        (m.detalhe #>> '{conflitoTrimestral,dataReferencia}' = ?
+                         and (m.detalhe #>> '{conflitoTrimestral,versao}')::int >= ?)
+                        or exists (
+                            select 1 from jsonb_array_elements(
+                                coalesce(m.detalhe #> '{coberturaTrimestral,informes}', '[]'::jsonb)
+                            ) i
+                            where (i->>'competencia' = ? and (i->>'versao')::int > ?)
+                               or (? and i->>'competencia' > ?)
+                        )
+                      )
+                )
+                """,
+                Boolean.class,
+                cnpj,
+                data.getYear(),
+                data.toString(),
+                versao,
+                data.toString(),
+                versao,
+                considerarDataPosterior,
+                data.toString()));
+    }
+}
