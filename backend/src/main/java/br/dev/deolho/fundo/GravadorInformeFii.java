@@ -40,25 +40,9 @@ final class GravadorInformeFii {
         var cnpj = lote.cnpjClasse();
         int inseridas = 0;
         for (var m : lote.meses()) {
-            var atual = banco.queryForList(
-                    """
-                select data_entrega, isin_informado, patrimonio_liquido, valor_patrimonial_cota, numero_cotistas,
-                       cotas_emitidas, valor_ativo, data_informacao_cotistas
-                from informe_mensal_fii where cnpj_classe=? and competencia=? and versao=?
-                """,
-                    cnpj,
-                    m.competencia(),
-                    m.versao());
-            if (!atual.isEmpty()) {
-                var a = atual.getFirst();
-                if (!m.entrega().equals(data(a.get("data_entrega")))
-                        || !Objects.equals(m.isin(), a.get("isin_informado"))
-                        || !igual(m.pl(), a.get("patrimonio_liquido"))
-                        || !igual(m.vpc(), a.get("valor_patrimonial_cota"))
-                        || m.cotistas() != ((Number) a.get("numero_cotistas")).intValue()
-                        || !igual(m.cotasDeclaradas(), a.get("cotas_emitidas"))
-                        || !igual(m.valorAtivo(), a.get("valor_ativo"))
-                        || !Objects.equals(m.dataInformacaoCotistas(), data(a.get("data_informacao_cotistas"))))
+            var atual = mensalExistente(cnpj, m);
+            if (atual != null) {
+                if (conflitoMensal(m, atual) != null)
                     throw new IllegalStateException(
                             "Versão existente com valores diferentes: " + m.competencia() + " v" + m.versao());
                 continue;
@@ -88,6 +72,50 @@ final class GravadorInformeFii {
                     lote.coleta().atOffset(ZoneOffset.UTC));
         }
         return inseridas;
+    }
+
+    record ConflitoMensal(LocalDate competencia, int versao, String sha256ArquivoAnterior, String motivo) {}
+
+    /** Compara todo o recorte lido, mesmo se a transação falhou por outra competência ou fonte. */
+    List<ConflitoMensal> conflitosMensais(InformeFiiCvm.LoteMensal lote) {
+        var conflitos = new ArrayList<ConflitoMensal>();
+        for (var m : lote.meses()) {
+            var atual = mensalExistente(lote.cnpjClasse(), m);
+            if (atual == null) continue;
+            var conflito = conflitoMensal(m, atual);
+            if (conflito != null) conflitos.add(conflito);
+        }
+        return List.copyOf(conflitos);
+    }
+
+    private Map<String, Object> mensalExistente(String cnpj, InformeFiiCvm.MesFii m) {
+        var atuais = banco.queryForList(
+                """
+                select data_entrega, isin_informado, patrimonio_liquido, valor_patrimonial_cota, numero_cotistas,
+                       cotas_emitidas, valor_ativo, data_informacao_cotistas, arquivo_sha256
+                from informe_mensal_fii where cnpj_classe=? and competencia=? and versao=?
+                """,
+                cnpj,
+                m.competencia(),
+                m.versao());
+        return atuais.isEmpty() ? null : atuais.getFirst();
+    }
+
+    private static ConflitoMensal conflitoMensal(InformeFiiCvm.MesFii m, Map<String, Object> a) {
+        var motivos = new ArrayList<String>();
+        if (!m.entrega().equals(data(a.get("data_entrega")))) motivos.add("DATA_ENTREGA");
+        if (!Objects.equals(m.isin(), a.get("isin_informado"))) motivos.add("ISIN");
+        if (!igual(m.pl(), a.get("patrimonio_liquido"))) motivos.add("PATRIMONIO_LIQUIDO");
+        if (!igual(m.vpc(), a.get("valor_patrimonial_cota"))) motivos.add("VALOR_PATRIMONIAL_COTA");
+        if (m.cotistas() != ((Number) a.get("numero_cotistas")).intValue()) motivos.add("NUMERO_COTISTAS");
+        if (!igual(m.cotasDeclaradas(), a.get("cotas_emitidas"))) motivos.add("COTAS_EMITIDAS");
+        if (!igual(m.valorAtivo(), a.get("valor_ativo"))) motivos.add("VALOR_ATIVO");
+        if (!Objects.equals(m.dataInformacaoCotistas(), data(a.get("data_informacao_cotistas"))))
+            motivos.add("DATA_INFORMACAO_COTISTAS");
+        return motivos.isEmpty()
+                ? null
+                : new ConflitoMensal(
+                        m.competencia(), m.versao(), (String) a.get("arquivo_sha256"), String.join("+", motivos));
     }
 
     int gravarTrimestral(InformeFiiCvm.LoteTrimestral lote) {

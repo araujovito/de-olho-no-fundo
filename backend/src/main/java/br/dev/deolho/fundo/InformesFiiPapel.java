@@ -145,14 +145,21 @@ class InformesFiiPapel {
 
     @Transactional
     public void registrarColeta(ManifestoColetaFii.Resultado manifesto, String resultado, String erro, CargaAno carga) {
-        if (!"APLICADA".equals(resultado) && manifesto.loteTrimestral() != null) {
-            var lote = manifesto.loteTrimestral();
-            validar(manifesto.coleta().ticker(), lote.cnpjClasse());
+        if (!"APLICADA".equals(resultado) && (manifesto.loteTrimestral() != null || manifesto.loteMensal() != null)) {
+            var ticker = manifesto.coleta().ticker();
+            var cnpj = CLASSES.get(ticker);
+            if (manifesto.loteTrimestral() != null)
+                validar(ticker, manifesto.loteTrimestral().cnpjClasse());
+            if (manifesto.loteMensal() != null)
+                validar(ticker, manifesto.loteMensal().cnpjClasse());
             // Uma tentativa falha não cria fundo; compara todas as versões já existentes sob a mesma trava.
-            var classes = banco.queryForList(
-                    "select ticker from fundo where cnpj=? for update", String.class, lote.cnpjClasse());
+            var classes = banco.queryForList("select ticker from fundo where cnpj=? for update", String.class, cnpj);
             if (!classes.isEmpty()) {
-                manifesto = manifesto.comConflitos(new GravadorInformeFii(banco).conflitosTrimestrais(lote));
+                var gravador = new GravadorInformeFii(banco);
+                if (manifesto.loteTrimestral() != null)
+                    manifesto = manifesto.comConflitos(gravador.conflitosTrimestrais(manifesto.loteTrimestral()));
+                if (manifesto.loteMensal() != null)
+                    manifesto = manifesto.comConflitosMensais(gravador.conflitosMensais(manifesto.loteMensal()));
             }
         }
         banco.update(

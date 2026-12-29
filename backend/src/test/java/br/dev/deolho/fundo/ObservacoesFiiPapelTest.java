@@ -142,7 +142,45 @@ class ObservacoesFiiPapelTest {
                     .isTrue();
             assertThat(VigenciaInformeFii.evidenciaDivergente(banco, KNCR, SET, 1, false))
                     .isTrue();
+            assertThat(VigenciaInformeFii.evidenciaMensalDivergente(banco, KNCR, MAR.withDayOfMonth(1)))
+                    .isTrue();
+            assertThat(VigenciaInformeFii.evidenciaMensalDivergente(banco, KNCR, JUN.withDayOfMonth(1)))
+                    .isFalse();
+            assertThat(VigenciaInformeFii.evidenciaMensalDivergente(banco, KNSC, MAR.withDayOfMonth(1)))
+                    .isFalse();
+            assertThat(banco.queryForObject(
+                            """
+                            select detalhe #>> '{conflitosMensais,0,motivo}'
+                            from manifesto_coleta_fii where ticker='KNCR11' and resultado='FALHA_GRAVACAO'
+                            """,
+                            String.class))
+                    .isEqualTo("PATRIMONIO_LIQUIDO");
             banco.update("delete from manifesto_coleta_fii where resultado='FALHA_GRAVACAO'");
+            // Fonte trimestral indisponível: observar conflitos mensais de todas as competências.
+            Files.delete(trimestral);
+            byte[] conflitoMensal = alterar(m, Set.of("2026-03-01", "2026-09-01"), false, true);
+            Files.write(mensal, conflitoMensal);
+            assertThatThrownBy(() -> entrada.run(anual)).hasMessageContaining("Carga incompleta");
+            assertThat(banco.queryForList(
+                            """
+                        select c->>'competencia' from manifesto_coleta_fii m,
+                            jsonb_array_elements(m.detalhe->'conflitosMensais') c
+                        where m.ticker='KNCR11' and m.resultado='FALHA_COLETA' order by 1
+                        """,
+                            String.class))
+                    .containsExactly("2026-03-01", "2026-09-01");
+            assertThat(banco.queryForObject(
+                            """
+                        select detalhe #>> '{fonteMensal,sha256}' from manifesto_coleta_fii
+                        where ticker='KNCR11' and resultado='FALHA_COLETA'
+                        """,
+                            String.class))
+                    .isEqualTo(CsvCvm.sha256(conflitoMensal));
+            assertThat(VigenciaInformeFii.evidenciaMensalDivergente(banco, KNCR, SET.withDayOfMonth(1)))
+                    .isTrue();
+            assertThat(VigenciaInformeFii.evidenciaMensalDivergente(banco, KNCR, SET.withDayOfMonth(1), 2))
+                    .isFalse();
+            Files.write(trimestral, conflitoDois);
             // Recorte explícito não deve inventar evidência de março, nem ignorar setembro por faltar dezembro.
             Files.write(mensal, m);
             var recorte = new DefaultApplicationArguments(
@@ -167,6 +205,8 @@ class ObservacoesFiiPapelTest {
             assertThat(banco.queryForList(
                             "select * from ativo_trimestral_fii order by cnpj_classe,data_referencia,versao,ordem"))
                     .isEqualTo(ativos);
+            assertThat(VigenciaInformeFii.evidenciaMensalDivergente(banco, KNCR, SET.withDayOfMonth(1)))
+                    .isTrue();
             assertThat(banco.queryForList("select * from informe_mensal_fii order by cnpj_classe,competencia,versao"))
                     .isEqualTo(mensais);
         } finally {

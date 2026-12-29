@@ -58,6 +58,8 @@ record ManifestoColetaFii(
                 mensalLido ? cobertura(meses, false) : null,
                 trimestralLido ? cobertura(trimestres, true) : null,
                 lt,
+                List.of(),
+                lm,
                 List.of());
     }
 
@@ -88,17 +90,28 @@ record ManifestoColetaFii(
             String sha256ConteudoRecebido,
             String motivo) {}
 
+    record ConflitoMensal(String competencia, int versao, String sha256ArquivoAnterior, String motivo) {}
+
     record Resultado(
             ManifestoColetaFii coleta,
             Cobertura coberturaMensal,
             Cobertura coberturaTrimestral,
             InformeFiiCvm.LoteTrimestral loteTrimestral,
-            List<ConflitoTrimestral> conflitosTrimestrais) {
+            List<ConflitoTrimestral> conflitosTrimestrais,
+            InformeFiiCvm.LoteMensal loteMensal,
+            List<ConflitoMensal> conflitosMensais) {
         Resultado comConflito(GravadorInformeFii.ConflitoTrimestral conflito) {
             var lista = new ArrayList<>(conflitosTrimestrais);
             lista.add(new ConflitoTrimestral(
                     conflito.dataReferencia().toString(), conflito.versao(), null, null, null, "CONFLITO_NA_GRAVACAO"));
-            return new Resultado(coleta, coberturaMensal, coberturaTrimestral, loteTrimestral, List.copyOf(lista));
+            return new Resultado(
+                    coleta,
+                    coberturaMensal,
+                    coberturaTrimestral,
+                    loteTrimestral,
+                    List.copyOf(lista),
+                    loteMensal,
+                    conflitosMensais);
         }
 
         Resultado comConflitos(List<GravadorInformeFii.ConflitoObservado> observados) {
@@ -116,7 +129,31 @@ record ManifestoColetaFii(
             }
             lista.sort(java.util.Comparator.comparing(ConflitoTrimestral::dataReferencia)
                     .thenComparingInt(ConflitoTrimestral::versao));
-            return new Resultado(coleta, coberturaMensal, coberturaTrimestral, loteTrimestral, List.copyOf(lista));
+            return new Resultado(
+                    coleta,
+                    coberturaMensal,
+                    coberturaTrimestral,
+                    loteTrimestral,
+                    List.copyOf(lista),
+                    loteMensal,
+                    conflitosMensais);
+        }
+
+        Resultado comConflitosMensais(List<GravadorInformeFii.ConflitoMensal> observados) {
+            var lista = observados.stream()
+                    .map(c -> new ConflitoMensal(
+                            c.competencia().toString(), c.versao(), c.sha256ArquivoAnterior(), c.motivo()))
+                    .sorted(java.util.Comparator.comparing(ConflitoMensal::competencia)
+                            .thenComparingInt(ConflitoMensal::versao))
+                    .toList();
+            return new Resultado(
+                    coleta,
+                    coberturaMensal,
+                    coberturaTrimestral,
+                    loteTrimestral,
+                    conflitosTrimestrais,
+                    loteMensal,
+                    lista);
         }
 
         boolean temLacuna() {
@@ -147,6 +184,7 @@ record ManifestoColetaFii(
                 detalhe.set("conflitoTrimestral", JSON.valueToTree(conflitosTrimestrais.getFirst()));
                 detalhe.set("conflitosTrimestrais", JSON.valueToTree(conflitosTrimestrais));
             }
+            if (!conflitosMensais.isEmpty()) detalhe.set("conflitosMensais", JSON.valueToTree(conflitosMensais));
             return detalhe.toString();
         }
     }
