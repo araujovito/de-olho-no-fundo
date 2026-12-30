@@ -48,18 +48,21 @@ export function validarRaioX(entrada){
 }
 export function criarRaioX(entrada){
  let d;try{d=validarRaioX(entrada)}catch{d=null}
- return Object.freeze({consulta(c){
+ return Object.freeze({consulta(c,ticker,cnpjClasse){
    if(!d)return {status:503,corpo:{estado:'indisponivel'}};
    const meta={versaoContrato:d.versaoContrato,versaoAcervo:d.versaoAcervo,origem:d.origem,conferidoEm:d.conferidoEm};
-   if(c!==undefined&&!codigo(c))return {status:400,corpo:{estado:'entrada-invalida',...meta}};
-   if(c===undefined)return {status:200,corpo:{estado:'documentado',...meta,codigos:[...new Set(d.posicoes.map(p=>p.codigo))]}};
-   const posicoes=d.posicoes.filter(p=>p.codigo===c);
+   if((c!==undefined&&!codigo(c))||(ticker!==undefined&&(typeof ticker!=='string'||!/^[A-Z]{4}\d{2}$/.test(ticker)))||(cnpjClasse!==undefined&&(ticker===undefined||typeof cnpjClasse!=='string'||!/^\d{14}$/.test(cnpjClasse))))return {status:400,corpo:{estado:'entrada-invalida',...meta}};
+   const escopo=d.posicoes.filter(p=>(ticker===undefined||p.ticker===ticker)&&(cnpjClasse===undefined||p.cnpjClasse===cnpjClasse));
+   if(ticker!==undefined&&escopo.length===0)return {status:404,corpo:{estado:'fora-escopo',...meta}};
+   if(c===undefined)return {status:200,corpo:{estado:'documentado',...meta,codigos:[...new Set(escopo.map(p=>p.codigo))]}};
+   const posicoes=escopo.filter(p=>p.codigo===c);
    return posicoes.length?{status:200,corpo:{estado:'documentado',...meta,codigo:c,posicoes}}:{status:404,corpo:{estado:'sem-registro',...meta,codigo:c}};
  }});
 }
 export const raioX=criarRaioX(dados);
 export function respostaRaioX(request,c){
  const params=new URL(request.url).searchParams;
- const r=[...params.keys()].length?{status:400,corpo:{estado:'entrada-invalida'}}:raioX.consulta(c);
+ const tickers=params.getAll('ticker'),cnpjs=params.getAll('cnpjClasse');
+ const r=tickers.length>1||cnpjs.length>1||[...params.keys()].some(k=>!['ticker','cnpjClasse'].includes(k))?{status:400,corpo:{estado:'entrada-invalida'}}:raioX.consulta(c,tickers[0],cnpjs[0]);
  return Response.json(r.corpo,{status:r.status,headers:{'Cache-Control':'no-store'}});
 }

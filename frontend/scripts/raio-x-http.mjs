@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+const base=process.argv[2]??'http://127.0.0.1:3000';
+const root=base+'/api/raio-x-credito/';
+const get=async(path,status)=>{const r=await fetch(root+path);assert.equal(r.status,status,path);assert.equal(r.headers.get('cache-control'),'no-store');return r.json()};
+const lista=await get('',200);assert.equal(lista.versaoContrato,2);
+const d=await get('23H1250138',200);assert.deepEqual(d.posicoes.map(p=>[p.ticker,p.observacoes[0].valor]),[['KNCR11',142780],['KNSC11',6934]]);
+assert.equal((await get('23H1250138?ticker=KNSC11&cnpjClasse=35864448000138',200)).posicoes.length,1);
+await get('23H1250138?ticker=KNSC11&cnpjClasse=16706958000132',404);
+await get('26E4046156',200);await get('19E0311712',200);await get('19E0322333',404);await get('invalido',400);
+assert.equal((await fetch(root+'23H1250138',{method:'POST'})).status,405);
+const p=await fetch(base+'/fundos-papel/raio-x?codigo=23H1250138');assert.equal(p.status,200);const h=await p.text();
+for(const needle of ['KNCR11','KNSC11','142,8 milhões','6,9 milhões','Identidade jurídica não verificada'])assert.ok(h.includes(needle),needle);
+console.log('Raio-X HTTP real: índice, código, fundos separados, CNPJ, erro e HTML conferidos');

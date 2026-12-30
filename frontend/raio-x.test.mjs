@@ -34,3 +34,5 @@ for(const [nome,mutar] of [
  ['nota divergente',d=>d.posicoes[0].instrumento.fonte.localizador=1],
 ])test('acervo inteiro suspenso: '+nome,()=>{const d=structuredClone(dados);mutar(d);const r=criarRaioX(d).consulta('23H1250138');assert.deepEqual(r,{status:503,corpo:{estado:'indisponivel'}})});
 test('HTTP recusa troca de identidade e não permite cache',()=>{const r=respostaRaioX(new Request('http://localhost/api/raio-x-credito/23H1250138?cnpjClasse=16706958000132'),'23H1250138');assert.equal(r.status,400);assert.equal(r.headers.get('cache-control'),'no-store')});
+
+test('filtro exato por classe não mistura posições',()=>{const r=raioX.consulta('23H1250138','KNSC11','35864448000138');assert.equal(r.status,200);assert.equal(r.corpo.posicoes.length,1);assert.equal(r.corpo.posicoes[0].observacoes[0].valor,6934);assert.equal(raioX.consulta('23H1250138','KNSC11','16706958000132').status,404);assert.equal(raioX.consulta('26E4046156','KNSC11').status,404)});
