@@ -117,7 +117,7 @@ export default async function Rastreio({ params, searchParams }) {
         <ul><li>Conferir a execução da decisão e documentos posteriores de cada código, incluindo a data exata da sucessão.</li>
           <li>Conferir o informe trimestral do fundo da data selecionada antes de vincular qualquer valor declarado aqui à posição importada.</li>
           <li>Ampliar a investigação para os demais títulos, sem estimar vínculos ausentes.</li></ul>
-        <p><a href={ficha}>Voltar à ficha do fundo</a> · <a href="/fundos-papel/ranking">Descobrir carteiras por composição</a></p>
+        <p><a href={ficha}>Voltar à ficha do fundo</a> · <a href="/fundos-papel/ranking">Descobrir carteiras por composição</a> · <a href="/fundos-papel/raio-x">Raio-X entre fundos</a></p>
       </Caderno>
     </div>
   </Moldura>;

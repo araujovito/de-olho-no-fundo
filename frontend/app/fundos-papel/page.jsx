@@ -88,6 +88,7 @@ export default async function FundosPapel({ searchParams }) {
           Os dois informes têm datas próprias: cada número abaixo fica sob a data do documento de onde saiu.</p>
         <p className="legenda aviso-legal">Projeto independente. Não é recomendação de investimento, avaliação de
           crédito ou garantia de pagamento. A lista não representa todos os fundos do mercado.</p>
+        <p><strong><a href="/fundos-papel/raio-x">Raio-X por código do título</a></strong> · Consulte posições documentadas de diferentes fundos.</p>
         <p><strong><a href="/fundos-papel/ranking">Descobrir a composição das carteiras de crédito</a></strong> · Compare o que os fundos informaram para a mesma data.</p>
         <p className="aviso"><strong><a href="/atualizacao-fontes">Atualização das fontes</a></strong> · Consulte os períodos de referência, as datas de coleta e as lacunas dos documentos oficiais.</p>
       </CabecalhoBoletim>
