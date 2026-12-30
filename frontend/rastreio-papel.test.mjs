@@ -1,66 +1,120 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acervoRastreio, caminhoRastreio, selecionarRastreio, FONTES_RASTREIO } from './app/fundos-papel/rastreio.mjs';
-
-test('link exige ticker e CNPJ da classe; outro fundo ou CNPJ não herda evidência', () => {
+import dados from './app/dados/evidencias-credito.v1.json' with {type:'json'};
+import { validarAcervo, criarRepositorioEvidencias } from './app/fundos-papel/acervo-evidencias.mjs';
+import { acervoRastreio, caminhoRastreio, selecionarRastreio, respostaEvidencias, repositorioEvidencias } from './app/fundos-papel/rastreio.mjs';
+const a=()=>selecionarRastreio('KNCR11','26B4409996').corpo;
+const b=()=>selecionarRastreio('KNCR11','19E0322333').corpo;
+const novo=()=>structuredClone(dados);
+const req=url=>new Request('http://localhost'+url);
+test('contrato editorial versionado; identidade precisa incluir ticker e CNPJ',()=>{
+  const r=acervoRastreio('KNCR11');
+  assert.equal(r.status,200);assert.equal(r.corpo.versaoContrato,1);assert.equal(r.corpo.origem,'EDITORIAL_MANUAL');
+  assert.equal(r.corpo.relatos.length,2);assert.equal(r.corpo.relatos[0].observacoes,undefined);
   assert.equal(caminhoRastreio('KNCR11','16706958000132'),'/fundos-papel/KNCR11/rastreio');
   assert.equal(caminhoRastreio('KNCR11','11222333000181'),null);
-  assert.equal(caminhoRastreio('FICT11','16706958000132'),null);
-  assert.equal(selecionarRastreio('MXRF11','26B4409996').estado,'fora-escopo');
+  assert.equal(caminhoRastreio('KNCR11',undefined),null);
+  assert.equal(selecionarRastreio('MXRF11','26B4409996').status,404);
+  assert.equal(repositorioEvidencias.consulta('KNCR11','26B4409996','11222333000181').status,404);
 });
-
-test('código exato seleciona um único caso; vazio, repetido e nomes não herdam devedor', () => {
-  assert.equal(selecionarRastreio('KNCR11').relato.codigo,'26B4409996');
-  assert.equal(selecionarRastreio('KNCR11','26b4409996').relato.codigo,'26B4409996');
+test('seleção por código exato; nomes, repetições e código parecido não herdam dados',()=>{
+  assert.equal(selecionarRastreio('KNCR11').corpo.relato.codigo,'26B4409996');
+  assert.equal(selecionarRastreio('KNCR11','26b4409996').corpo.relato.codigo,'26B4409996');
   for(const p of ['', ['26B4409996','19E0322333'], 'JHSF Malls', '__proto__'])
-    assert.equal(selecionarRastreio('KNCR11',p).estado,'entrada-invalida');
-  const desconhecido=selecionarRastreio('KNCR11','26B4409997');
-  assert.equal(desconhecido.estado,'sem-registro');assert.equal(desconhecido.relato,null);
+    assert.equal(selecionarRastreio('KNCR11',p).status,400);
+  const r=selecionarRastreio('KNCR11','26B4409997');
+  assert.equal(r.status,404);assert.equal(r.corpo.estado,'sem-registro');assert.equal(r.corpo.relato,undefined);
 });
-
-test('posição de junho em reais e setembro gerencial são observações independentes',()=>{
-  const a=selecionarRastreio('KNCR11','26B4409996').relato;
-  assert.equal(a.junho.data,'2026-06-30');assert.equal(a.junho.valor,425261000);
-  assert.equal(a.setembro.periodo,'2026-09');assert.equal(a.setembro.valor,423800000);
-  assert.equal(a.setembro.percentualCarteira,3.9);assert.equal(a.setembro.data,undefined);
-  assert.equal(a.novembro.periodo,'2026-11');assert.equal(a.novembro.valor,417000000);assert.equal(a.novembro.percentualCarteira,3.3);
-  assert.equal(a.valorAtual,undefined);assert.equal(a.percentualPL,undefined);
-  assert.equal(a.instrumento.isin,'BRRBRACIR218');assert.equal(a.devedor.nome,'JHSF Malls S.A.');
-  assert.notEqual(a.devedor.nome,a.junho.emissor);
-  assert.match(a.devedor.fonte.url,/1329253#page=19$/);
+test('unidade original, datas e denominador distintos; sem posição atual ou percentual PL',()=>{
+  const r=a(),l=r.relato,[jun,set,nov]=l.observacoes;
+  assert.deepEqual([jun.dataReferencia,jun.unidade,jun.valor],['2026-06-30','BRL_MIL',425261]);
+  assert.deepEqual([set.periodo,set.unidade,set.valor,set.percentual,set.denominador],['2026-09','BRL_MILHOES',423.8,3.9,'CARTEIRA_CONFORME_GESTOR']);
+  assert.equal(set.dataReferencia,undefined);assert.match(r.fontes[set.fonteRessalva].url,/1345792#page=1$/);
+  assert.deepEqual([nov.periodo,nov.valor,nov.percentual],['2026-11',417,3.3]);
+  assert.equal(l.valorAtual,undefined);assert.equal(l.percentualPL,undefined);
+  assert.equal(l.instrumento.isin,'BRRBRACIR218');assert.equal(l.devedor.nome,'JHSF Malls S.A.');assert.equal(l.devedor.nota,1);assert.equal(jun.linha,1);
+  assert.notEqual(l.devedor.nome,jun.emissor);assert.match(r.fontes[l.devedor.fonte].url,/1329253#page=19$/);
 });
-
-test('emissor divergente conserva as duas declarações, sem transferência ou identidade atual presumida',()=>{
-  const b=selecionarRastreio('KNCR11','19E0322333').relato;
-  assert.equal(b.emissaoEstado,'sucessao-documentada-sem-data-exata');assert.equal(b.junho.emissor,'True Securitizadora S.A.');
-  assert.equal(b.setembro.emissor,'Opea');assert.equal(b.instrumento.isin,null);
-  assert.equal(b.emissorAtual,undefined);assert.equal(b.transferencia,undefined);
-  assert.equal(b.sucessao.dataSucessao,null);assert.equal(b.sucessao.dataDocumento,'2026-11-25');
-  assert.equal(b.sucessao.para,'Opea Securitizadora S.A.');assert.equal(b.sucessao.escopo,'Séries 181, 182 e 183 da 1ª emissão');
-  assert.equal(b.junho.valor,323241000);assert.equal(b.setembro.valor,315500000);
-  assert.equal(b.setembro.percentualCarteira,2.9);
-  assert.equal(b.novembro.valor,310000000);assert.equal(b.novembro.percentualCarteira,2.4);
-  assert.notEqual(b.codigo,selecionarRastreio('KNCR11').relato.codigo);
+test('sucessão histórica não transfere evento nem afirma data ou emissor atuais',()=>{
+  const r=b(),l=r.relato;
+  assert.equal(l.emissaoEstado,'sucessao-documentada-sem-data-exata');assert.equal(l.observacoes[0].emissor,'True Securitizadora S.A.');
+  assert.equal(l.observacoes[1].emissor,'Opea');assert.equal(l.instrumento.isin,null);assert.equal(l.devedor.nota,2);
+  assert.equal(l.sucessao.dataSucessao,null);assert.equal(l.sucessao.dataDocumento,'2026-11-25');
+  assert.equal(l.sucessao.para,'Opea Securitizadora S.A.');assert.equal(l.sucessao.escopo,'Séries 181, 182 e 183 da 1ª emissão');
+  assert.deepEqual(l.observacoes.map(o=>o.valor),[323241,315.5,310]);
+  assert.equal(l.eventos.estado,'nao-verificado');assert.deepEqual(l.eventos.registros,[]);
+  assert.equal(l.eventos.referenciaRelacionada.codigo,'26B4409996');
+  assert.equal(l.emissorAtual,undefined);assert.equal(l.devedor.total,undefined);
 });
-
-test('fontes primárias por página e registro, sem montante da emissão, evento ou agregação fabricados',()=>{
-  for(const f of Object.values(FONTES_RASTREIO)) assert.equal(new URL(f.url).protocol,'https:');
-  assert.match(FONTES_RASTREIO.saldoJunho.url,/1329253#page=15$/);
-  assert.match(FONTES_RASTREIO.saldoSetembro.url,/1345792#page=7$/);
-  assert.match(FONTES_RASTREIO.escopoSetembro.url,/1345792#page=1$/);
-  assert.match(FONTES_RASTREIO.emissao584.url,/26B4409996$/);
-  for(const r of acervoRastreio('KNCR11').relatos) {
-    assert.equal(r.instrumento.valorEmissao,undefined);
-    assert.equal(r.devedor.total,undefined);
+test('ata e código próprio, condições, data e fonte hash; sem efeito presumido',()=>{
+  const r=a(),l=r.relato,e=l.eventos.registros[0];
+  assert.equal(l.eventos.estado,'documentado');assert.equal(e.codigo,l.codigo);assert.equal(e.data,'2026-11-25');
+  assert.equal(e.estado,'aprovacao-documentada-eficacia-nao-verificada');assert.match(e.condicoes,/181, 182 e 183/);
+  assert.match(e.ressalva,/possível redução/);assert.match(r.fontes[e.fonte].sha256,/^[a-f0-9]{64}$/);
+  assert.equal(e.implementado,undefined);assert.equal(e.inadimplente,undefined);
+});
+test('acervo inválido é atomicamente indisponível, inclusive registros intactos',()=>{
+  const corruptores=[
+    x=>x.versaoContrato=2,
+    x=>x.versaoAcervo='2026-12-30X1',
+    x=>x.fundos[0].cnpjClasse='11222333000181',
+    x=>x.fundos[0].relatos.push(x.fundos[0].relatos[0]),
+    x=>x.fontes.saldoJunho.url='http://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329253#page=15',
+    x=>x.fontes.saldoJunho.url='https://fnet.bmfbovespa.com.br.evil.test/fnet/publico/exibirDocumento?id=1329253#page=15',
+    x=>x.fontes.saldoJunho.url='https://usuario@fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329253#page=15',
+    x=>x.fontes.saldoJunho.url='https://fnet.bmfbovespa.com.br/outro?id=1329253#page=15',
+    x=>x.fontes.ata584.sha256='x',
+    x=>x.fontes.ata584.codigo='19E0322333',
+    x=>x.fontes.saldoJunho.dataReferencia='2026-02-31',
+    x=>x.fontes.saldoSetembro.cnpjClasse='35864448000138',
+    x=>x.fundos[0].relatos[0].observacoes[1].periodo='2026-11',
+    x=>x.fundos[0].relatos[0].observacoes[0].dataReferencia='2026-06-29',
+    x=>x.fundos[0].relatos[0].observacoes[0].unidade='BRL',
+    x=>x.fundos[0].relatos[0].observacoes[1].denominador='PATRIMONIO_LIQUIDO',
+    x=>x.fundos[0].relatos[0].observacoes[1].percentual=101,
+    x=>x.fundos[0].relatos[0].observacoes[0].valor=-1,
+    x=>x.fundos[0].relatos[0].observacoes[1].valor=NaN,
+    x=>x.fundos[0].relatos[0].observacoes[0].fonte='fantasma',
+    x=>x.fundos[0].relatos[0].observacoes.push(x.fundos[0].relatos[0].observacoes[0]),
+    x=>x.fundos[0].relatos[0].devedor.fonte='saldoJunho',
+    x=>x.fundos[0].relatos[0].observacoes[0].linha=2,
+    x=>x.fundos[0].relatos[0].instrumento.nota=2,
+    x=>x.fundos[0].relatos[0].devedor.nota=2,
+    x=>x.fontes.saldoJunho.localizadores['26B4409996']=2,
+    x=>x.fundos[0].relatos[0].eventos.registros[0].codigo='19E0322333',
+    x=>x.fundos[0].relatos[0].eventos.registros[0].data='2026-11-24',
+    x=>x.fundos[0].relatos[0].eventos.registros[0].estado='eficacia-confirmada',
+    x=>x.fundos[0].relatos[0].eventos.registros[0].condicoes='',
+    x=>x.fundos[0].relatos[0].eventos.registros[0].implementado=true,
+    x=>x.fundos[0].relatos[1].eventos.estado='documentado',
+    x=>x.fundos[0].relatos[1].sucessao.dataSucessao='2026-09-30',
+    x=>x.fundos[0].relatos[1].eventos.referenciaRelacionada.codigo='26B4409997',
+  ];
+  for(const corromper of corruptores){
+    const d=novo();corromper(d);assert.throws(()=>validarAcervo(d));
+    const repo=criarRepositorioEvidencias(d);
+    for(const codigo of [undefined,'19E0322333','26B4409996','26B4409997']){
+      const r=repo.consulta('KNCR11',codigo);
+      assert.deepEqual(r,{status:503,corpo:{estado:'indisponivel'}});
+    }
   }
 });
-
-test('ata da 584 registra aprovação condicionada, não execução nem inadimplência; não herda evento para 181',()=>{
-  const a=selecionarRastreio('KNCR11','26B4409996').relato;
-  const b=selecionarRastreio('KNCR11','19E0322333').relato;
-  assert.equal(a.evento.codigo,a.codigo);assert.equal(a.evento.data,'2026-11-25');
-  assert.equal(a.evento.estado,'aprovacao-documentada-eficacia-nao-verificada');
-  assert.match(a.evento.condicoes,/181, 182 e 183/);assert.match(a.evento.ressalva,/possível redução/);
-  assert.equal(a.evento.implementado,undefined);assert.equal(a.evento.inadimplente,undefined);
-  assert.equal(b.evento,undefined);assert.equal(b.sucessao.fonte,FONTES_RASTREIO.ata584);
+test('validação cria registro imutável e não consome alteração de chamador',()=>{
+  const d=novo(),repo=criarRepositorioEvidencias(d);
+  d.fundos[0].relatos[0].rotulo='MUTADO';
+  const l=repo.consulta('KNCR11','26B4409996').corpo.relato;
+  assert.equal(l.rotulo,'JHSF Malls II');assert.throws(()=>l.rotulo='MUTADO');
+});
+test('resposta HTTP distinta para documentado, ausência, entrada inválida e corrupção; no-store',async()=>{
+  const ok=respostaEvidencias(req('/api'), 'KNCR11','26B4409996');
+  assert.equal(ok.status,200);assert.equal(ok.headers.get('cache-control'),'no-store');assert.deepEqual(await ok.json(),a());
+  for(const [r,status,estado] of [
+    [respostaEvidencias(req('/api'),'KNCR11','26B4409997'),404,'sem-registro'],
+    [respostaEvidencias(req('/api?cnpjClasse=11222333000181'),'KNCR11','26B4409996'),404,'fora-escopo'],
+    [respostaEvidencias(req('/api?cnpjClasse=x&cnpjClasse=y'),'KNCR11'),400,'entrada-invalida'],
+    [respostaEvidencias(req('/api?extra=1'),'KNCR11'),400,'entrada-invalida'],
+    [respostaEvidencias(req('/api'),'KNCR11','26B4409996',criarRepositorioEvidencias(null)),503,'indisponivel'],
+  ]) {
+    assert.equal(r.status,status);assert.equal((await r.json()).estado,estado);assert.equal(r.headers.get('cache-control'),'no-store');
+  }
 });
