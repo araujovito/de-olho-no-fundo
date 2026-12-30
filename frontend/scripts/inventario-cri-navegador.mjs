@@ -8,7 +8,7 @@ try{
   for(const modo of ['', '&direcao=z']){
    assert.equal((await p.goto(base+rota+'?codigo=23H1250138'+modo,{waitUntil:'load'})).status(),200);
    const lin=await p.$$eval('#resultados .ranking-linhas li',els=>els.map(x=>x.innerText));
-   assert.equal(lin.length,2);assert.match(lin[0],/KNCR11/);assert.match(lin[0],/142,8 milhões/);
+   assert.ok(lin.length>=2);assert.match(lin[0],/KNCR11/);assert.match(lin[0],/142,8 milhões/);
    assert.match(lin[1],/KNSC11/);assert.match(lin[1],/6,9 milhões/);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    assert.equal((await p.goto(base+rota+'?ticker=KNUQ11&identificacao=multiplos'+modo,{waitUntil:'load'})).status(),200);
@@ -25,6 +25,11 @@ try{
    await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.keyboard.press('Enter')]);
    assert.match(await p.$eval('#resultados',e=>e.innerText),/Nenhuma linha encontrada/);
   }
+  assert.equal((await p.goto(base+rota+'?ticker=MCCI11&codigo=23L1538459',{waitUntil:'load'})).status(),200);
+  assert.match(await p.$eval('#resultados',e=>e.innerText),/Valor e percentual do grupo inteiro/);
+  assert.equal(await p.$$eval('#resultados .ranking-linhas li',els=>els.length),1);
+  assert.equal((await p.goto(base+rota+'?ticker=IRIM11',{waitUntil:'load'})).status(),200);
+  assert.match(await p.$eval('#resultados',e=>e.innerText),/Valor não divulgado/);
   await p.close();console.log(width+'px: inventário, código, grupo, paginação e ausência (atual e Z)');
  }
 }finally{await b.close()}

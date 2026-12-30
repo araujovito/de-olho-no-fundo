@@ -10,8 +10,8 @@ await consultar('?ticker=KNSC11&cnpjClasse=16706958000132',404);
 await consultar('?ticker=KNIP11',404);await consultar('?codigo=TRX',400);
 assert.equal((await consultar('?codigo=AAAAAAAAAA')).estado,'sem-registro');
 assert.equal((await fetch(root,{method:'POST'})).status,405);
-for(const q of ['', '?codigo=23H1250138','?ticker=KNSC11&identificacao=multiplos','?codigo=AAAAAAAAAA','?pagina=10']){
+for(const q of ['', '?codigo=23H1250138','?ticker=KNSC11&identificacao=multiplos','?codigo=AAAAAAAAAA','?pagina=100']){
  const r=await fetch(base+'/fundos-papel/inventario'+q);assert.equal(r.status,200,q);
- const h=(await r.text()).replace(/<!--[^]*?-->/g,'');assert.ok(h.includes('Quais títulos o fundo declarou?'));if(!q)assert.match(h,/245\s+linhas declaradas/);else if(q.includes('AAAAAAAAAA'))assert.ok(h.includes('Nenhuma linha encontrada neste recorte'));else if(q.includes('pagina=10'))assert.ok(h.includes('Filtro ou página inválida'));else if(q.includes('23H1250138'))assert.ok(h.includes('142,8')&&h.includes('6,9'));else assert.match(h,/10\s+linhas declaradas/);
+ const h=(await r.text()).replace(/<!--[^]*?-->/g,'');assert.ok(h.includes('Quais títulos o fundo declarou?'));if(!q)assert.match(h,/886\s+linhas declaradas/);else if(q.includes('AAAAAAAAAA'))assert.ok(h.includes('Nenhuma linha encontrada neste recorte'));else if(q.includes('pagina=100'))assert.ok(h.includes('Filtro ou página inválida'));else if(q.includes('23H1250138'))assert.ok(h.includes('142,8')&&h.includes('6,9'));else assert.match(h,/10\s+linhas declaradas/);
 }
 console.log('Inventário HTTP: 245 linhas, identidade exata, lacunas, filtros e HTML conferidos');
