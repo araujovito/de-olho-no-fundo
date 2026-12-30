@@ -28,7 +28,7 @@ const TELAS = [['computador', 1366, 900, false], ['celular', 375, 812, true]];
 const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/devedor/hohl', '/divergencias', '/carteira', '/historico',
   '/lookthrough', '/comparador', '/risco', '/credito', '/credito/CRA022007KK', '/minha-lista', '/sobre', '/en/about',
   '/companhias', '/companhias/33000167000101', '/companhias/60746948000112',
-  '/fundos-papel', '/fundos-papel/ranking', '/atualizacao-fontes', '/fundos-papel/KNCR11', '/fundos-papel/KNSC11', '/fundos-papel/MXRF11', '/fundos-papel/FICT11',
+  '/fundos-papel', '/fundos-papel/ranking', '/atualizacao-fontes', '/fundos-papel/KNCR11', '/fundos-papel/KNCR11/rastreio', '/fundos-papel/KNCR11/rastreio?codigo=19E0322333', '/fundos-papel/KNSC11', '/fundos-papel/MXRF11', '/fundos-papel/FICT11',
   // comparador de FIIs de papel: estado inicial e quatro fundos (um sem carteira e um fora do cadastro do frontend)
   '/fundos-papel/comparar', '/fundos-papel/comparar?fundos=KNCR11,MXRF11,KNSC11,FICT11', '/fundos-papel/comparar?fundos=HCTR11,KNCR11,MXRF11&data=2026-06-30&mes=2026-09'];
 const firefox = process.env.NAVEGADOR === 'firefox';
