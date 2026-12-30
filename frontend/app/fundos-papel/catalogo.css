@@ -67,3 +67,8 @@
 
 /* Links do rastreio: espaço de acionamento sem ampliar o texto ou a largura do documento. */
 .papel .rastreio-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+
+/* Alvos da lista de códigos: área clicável, inclusive teclado e tela estreita. */
+.papel .raio-x-codigos{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:var(--esp-3) 0;padding:0}
+.papel .raio-x-codigos li{margin:0}
+.papel .raio-x-codigos a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:4px 12px;border:1px solid var(--papel-fio);border-radius:4px}

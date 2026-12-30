@@ -29,7 +29,7 @@ export default async function RaioX({searchParams}){
  {params.direcao==='z'&&<input type="hidden" name="direcao" value="z"/>}
  <div><label htmlFor="raio-x-codigo">Código do título</label><input id="raio-x-codigo" name="codigo" defaultValue={typeof selecionado==='string'?selecionado:''} maxLength={10}/></div><button className="botao" type="submit">Consultar</button>
  </form>
- <ul>{lista.corpo.codigos.map(c=><li key={c}><a href={'/fundos-papel/raio-x?codigo='+c+(params.direcao==='z'?'&direcao=z':'')+'#posicoes'}>{c}</a></li>)}</ul>
+ <ul className="raio-x-codigos">{lista.corpo.codigos.map(c=><li key={c}><a href={'/fundos-papel/raio-x?codigo='+c+(params.direcao==='z'?'&direcao=z':'')+'#posicoes'}>{c}</a></li>)}</ul>
  </>}
  </Caderno>
  <Caderno id="posicoes" titulo={r.estado==='documentado'?r.codigo+' — posições documentadas':'Resultado da consulta'}>
