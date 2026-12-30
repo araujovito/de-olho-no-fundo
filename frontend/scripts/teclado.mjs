@@ -23,7 +23,7 @@ import puppeteer from 'puppeteer-core';
 const [base = 'http://127.0.0.1:3000', lista] = process.argv.slice(2);
 const ROTAS = lista ? lista.split(',') : ['/', '/devedores', '/risco', '/lookthrough', '/devedor/hohl', '/devedor/dacalda',
   '/credito/CRA022007KK', '/historico', '/divergencias', '/comparador', '/carteira',
-  '/fundos-papel', '/fundos-papel/raio-x', '/fundos-papel/raio-x?codigo=19E0322333', '/fundos-papel/raio-x?codigo=26E4046156', '/atualizacao-fontes', '/fundos-papel/KNCR11', '/fundos-papel/KNSC11', '/fundos-papel/MXRF11', '/fundos-papel/FICT11',
+  '/fundos-papel', '/fundos-papel/inventario?codigo=23H1250138', '/fundos-papel/inventario?codigo=AAAAAAAAAA', '/fundos-papel/raio-x', '/fundos-papel/raio-x?codigo=19E0322333', '/fundos-papel/raio-x?codigo=26E4046156', '/atualizacao-fontes', '/fundos-papel/KNCR11', '/fundos-papel/KNSC11', '/fundos-papel/MXRF11', '/fundos-papel/FICT11',
   // comparador de FIIs de papel: estado inicial e quatro fundos (um sem carteira e um fora do cadastro do frontend)
   '/fundos-papel/comparar', '/fundos-papel/comparar?fundos=KNCR11,MXRF11,KNSC11,FICT11', '/fundos-papel/comparar?fundos=HCTR11,KNCR11,MXRF11&data=2026-06-30&mes=2026-09'];
 const TELAS = [['computador', 1366, 900, false], ['celular', 375, 812, true]];
