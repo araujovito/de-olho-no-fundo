@@ -28,7 +28,7 @@ export default async function Ranking({ searchParams }) {
         <p>Não é classificação de risco, qualidade ou retorno. A maior posição é uma linha declarada, não um devedor; emissor e devedor não são necessariamente a mesma pessoa.</p>
         <p>A parcela em CRI/CRA e a maior posição usam a soma dos valores das posições declaradas, não o patrimônio líquido. A parcela sem código informado usa apenas o valor de CRI/CRA declarado. Código informado não valida o título, não identifica necessariamente o devedor, nem prova qualidade de crédito.</p>
         <p>O universo é o catálogo do projeto, não todo o mercado. Só usamos o último informe de cada fundo: escolher uma data anterior não consulta a série histórica completa.</p>
-        <p><a href="/fundos-papel/comparar">Comparar fundos lado a lado</a> · <a href="/fundos-papel/raio-x">Raio-X por código</a> · <a href="/atualizacao-fontes">Atualização das fontes</a></p>
+        <p><a href="/fundos-papel/comparar">Comparar fundos lado a lado</a> · <a href="/fundos-papel/inventario">Inventário dos créditos declarados</a> · <a href="/fundos-papel/raio-x">Raio-X por código</a> · <a href="/atualizacao-fontes">Atualização das fontes</a></p>
       </CabecalhoBoletim>
       <Caderno id="ranking" titulo="Ranking por data-base" lado={<span className="data-base">{comDados ? r.linhas.length + ' de ' + r.universo + ' fundos' : 'Indisponível'}</span>}>
         {!comDados ? <Aviso>Ranking indisponível: o catálogo não pôde ser confirmado agora.</Aviso>
