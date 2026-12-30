@@ -64,3 +64,6 @@
 .papel .ranking-linhas small{flex-basis:100%}
 .papel .ranking-fora summary{cursor:pointer;min-height:44px}
 @media(max-width:760px){.papel .ranking-linhas strong{margin-left:0;flex-basis:100%}}
+
+/* Links do rastreio: espaço de acionamento sem ampliar o texto ou a largura do documento. */
+.papel .rastreio-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}

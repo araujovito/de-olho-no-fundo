@@ -41,7 +41,7 @@ export default async function Rastreio({ params, searchParams }) {
         <p>Não é uma análise de risco ou recomendação de investimento. Não há monitoramento em tempo real nesta página.</p>
       </CabecalhoBoletim>
       <Caderno id="escolha" titulo="Escolher um título" lado={<span className="data-base">{acervo.relatos.length} exemplos</span>}>
-        <ul>{acervo.relatos.map(a => <li key={a.codigo}><a href={rota + '?codigo=' + a.codigo + '#trilha'}>{a.codigo} — {a.rotulo}</a></li>)}</ul>
+        <ul>{acervo.relatos.map(a => <li key={a.codigo}><a className="rastreio-link" href={rota + '?codigo=' + a.codigo + '#trilha'}>{a.codigo} — {a.rotulo}</a></li>)}</ul>
         <form action={rota + '#trilha'} method="get" className="tools recorte" aria-label="Consultar código do título">
           {p.direcao === 'z' && <input type="hidden" name="direcao" value="z" />}
           <div><label htmlFor="rastreio-codigo">Código do título</label><input id="rastreio-codigo" name="codigo" maxLength={10} defaultValue={r.codigo} /></div>
@@ -58,7 +58,7 @@ export default async function Rastreio({ params, searchParams }) {
           <Fonte fonte={l.junho.fonte} />
           <Pontilhada itens={[
             { rotulo: 'Valor marcado a mercado no relatório de setembro', valor: milhoes(l.setembro.valor), nota: 'Valor que o gestor marcou a mercado, em milhões na fonte.' },
-            { rotulo: 'Percentual da carteira no relatório', valor: numeroFixo(l.setembro.percentualCarteira,1) + '%', nota: 'Percentual da carteira informado pelo gestor, não do patrimônio líquido.' },
+            { rotulo: 'Percentual da carteira no relatório', valor: numeroFixo(l.setembro.percentualCarteira,1) + '%', nota: 'Percentual da carteira conforme o gestor; não recalculado sobre o patrimônio líquido.' },
             { rotulo: 'Emissor informado em setembro', valor: l.setembro.emissor },
           ]} />
           <Fonte fonte={l.setembro.fonte} />
@@ -66,12 +66,12 @@ export default async function Rastreio({ params, searchParams }) {
           <Fonte fonte={FONTES_RASTREIO.escopoSetembro} />
           <Pontilhada itens={[
             { rotulo: 'Valor marcado a mercado no relatório de novembro/2026', valor: milhoes(l.novembro.valor) },
-            { rotulo: 'Percentual da carteira em novembro', valor: numeroFixo(l.novembro.percentualCarteira,1) + '%', nota: 'Percentual informado pelo gestor, não do patrimônio líquido.' },
+            { rotulo: 'Percentual da carteira em novembro', valor: numeroFixo(l.novembro.percentualCarteira,1) + '%', nota: 'Percentual da carteira conforme o gestor; não recalculado sobre o patrimônio líquido.' },
             { rotulo: 'Emissor informado em novembro', valor: l.novembro.emissor },
           ]} />
           <Fonte fonte={l.novembro.fonte} />
           <p>Novembro é o relatório mais recente conferido neste recorte, não a posição atual. Esses valores não permitem calcular compras, vendas, recebimentos ou perda do fundo.</p>
-          <p>Também não sabemos se a mudança dos valores tem relação com a assembleia abaixo.</p>
+          <p>Não inferimos o motivo da variação nem efeito da assembleia.</p>
 
           <h3>2. Identidade do instrumento</h3>
           {l.sucessao

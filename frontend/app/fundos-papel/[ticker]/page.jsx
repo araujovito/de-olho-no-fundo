@@ -149,7 +149,7 @@ export default async function Ficha({ params, searchParams }) {
           {f.nome ? ' O nome abaixo do código é o que o fundo declarou no informe.' : ' O nome declarado não está disponível agora.'}</p>
         <p className="legenda aviso-legal">Os dados descrevem posições informadas; não demonstram pagamento nem risco de calote. Emissor não é necessariamente o devedor.</p>
         <p className="acoes-ficha"><a href={paginaComparador([ticker])}>Comparar com outros fundos</a></p>
-        {rastreio && <p><a href={rastreio}>Investigar dois títulos em documentos históricos</a></p>}
+        {rastreio && <p><a className="rastreio-link" href={rastreio}>Investigar dois títulos em documentos históricos</a></p>}
       </CabecalhoBoletim>
 
       {mensalContestada && <Aviso bloco titulo="Fonte mensal contestada.">
