@@ -24,3 +24,7 @@ O catálogo exibe os **últimos informes trimestrais disponíveis por fundo**, n
 ### Primeira investigação de título
 
 A ficha do KNCR11 passa a ter [rastreio histórico de dois títulos](rastreio-credito-kncr11.md). A primeira entrega documenta identidade, devedor citado, posição histórica e divergência de emissor, com as fontes específicas. O radar existente continua separado; não há cobertura completa, saldo atual ou evento presumido.
+
+### Acervo reutilizável
+
+A trilha passa a ler um [acervo editorial JSON versionado e contrato de consulta](api-evidencias-credito.md). A mesma validação atende UI e rotas GET Next locais, com falha explícita. Mantemos sem implementação a ingestão automática, revisão de fontes/retificações, migração do contrato para Java/Spring e homologação do acesso público. Não misturamos as evidências do acervo com o informe trimestral importado ou radar.

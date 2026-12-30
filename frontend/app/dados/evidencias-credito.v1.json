@@ -1,0 +1,253 @@
+{
+  "versaoContrato": 1,
+  "versaoAcervo": "2026-12-30.1",
+  "origem": "EDITORIAL_MANUAL",
+  "conferidoEm": "2026-12-30",
+  "fontes": {
+    "saldoJunho": {
+      "titulo": "Demonstrações financeiras de junho/2026, p. 15",
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329253#page=15",
+      "tipo": "demonstracao-financeira",
+      "dataReferencia": "2026-06-30",
+      "conferidoEm": "2026-12-30",
+      "ticker": "KNCR11",
+      "cnpjClasse": "16706958000132",
+      "localizadores": {
+        "26B4409996": 1,
+        "19E0322333": 2
+      }
+    },
+    "notaJunho": {
+      "titulo": "Notas explicativas de junho/2026, p. 19",
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1329253#page=19",
+      "tipo": "nota-explicativa",
+      "dataReferencia": "2026-06-30",
+      "conferidoEm": "2026-12-30",
+      "ticker": "KNCR11",
+      "cnpjClasse": "16706958000132",
+      "localizadores": {
+        "26B4409996": 1,
+        "19E0322333": 2
+      }
+    },
+    "saldoSetembro": {
+      "titulo": "Relatório gerencial de setembro/2026, p. 7",
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345792#page=7",
+      "tipo": "relatorio-gerencial",
+      "periodo": "2026-09",
+      "conferidoEm": "2026-12-30",
+      "ticker": "KNCR11",
+      "cnpjClasse": "16706958000132",
+      "localizadores": {
+        "26B4409996": 1,
+        "19E0322333": 2
+      }
+    },
+    "escopoSetembro": {
+      "titulo": "Ressalva de período do relatório, p. 1",
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1345792#page=1",
+      "tipo": "ressalva-gerencial",
+      "periodo": "2026-09",
+      "conferidoEm": "2026-12-30",
+      "ticker": "KNCR11",
+      "cnpjClasse": "16706958000132"
+    },
+    "saldoNovembro": {
+      "titulo": "Relatório gerencial de novembro/2026, p. 7",
+      "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1407672#page=7",
+      "tipo": "relatorio-gerencial",
+      "periodo": "2026-11",
+      "conferidoEm": "2026-12-30",
+      "ticker": "KNCR11",
+      "cnpjClasse": "16706958000132",
+      "localizadores": {
+        "26B4409996": 1,
+        "19E0322333": 2
+      }
+    },
+    "emissao584": {
+      "titulo": "Portal Opea: registro do título 26B4409996",
+      "url": "https://app.opea.com.br/pt/emissoes/26B4409996",
+      "tipo": "registro-emissao",
+      "codigo": "26B4409996",
+      "conferidoEm": "2026-12-30"
+    },
+    "fiduciario584": {
+      "titulo": "Vórtx: operação 97009",
+      "url": "https://www.vortx.com.br/investidor/dcm/operacao?id=97009",
+      "tipo": "registro-fiduciario",
+      "codigo": "26B4409996",
+      "conferidoEm": "2026-12-30"
+    },
+    "ata584": {
+      "titulo": "Opea: Ata da Assembleia de 25/11/2026, pp. 2–4, itens 5(i), 7(i–ii) e 8.2",
+      "url": "https://app.opea.com.br/pt/emissoes/26B4409996",
+      "tipo": "ata-assembleia",
+      "codigo": "26B4409996",
+      "dataDocumento": "2026-11-25",
+      "arquivo": "CRI.584.CIA.1 AEI 20261125_Ocultado.pdf",
+      "sha256": "b1eef5ddca9fbd27f8854d701b08ebc3f16341f3cba6bf4f2457b57774eae0ef",
+      "conferidoEm": "2026-12-30"
+    }
+  },
+  "fundos": [
+    {
+      "ticker": "KNCR11",
+      "cnpjClasse": "16706958000132",
+      "relatos": [
+        {
+          "codigo": "26B4409996",
+          "rotulo": "JHSF Malls II",
+          "observacoes": [
+            {
+              "tipo": "demonstracao-financeira",
+              "dataReferencia": "2026-06-30",
+              "emissor": "Opea Securitizadora S.A.",
+              "valor": 425261,
+              "unidade": "BRL_MIL",
+              "fonte": "saldoJunho",
+              "linha": 1
+            },
+            {
+              "tipo": "relatorio-gerencial",
+              "periodo": "2026-09",
+              "emissor": "Opea",
+              "valor": 423.8,
+              "unidade": "BRL_MILHOES",
+              "percentual": 3.9,
+              "denominador": "CARTEIRA_CONFORME_GESTOR",
+              "fonte": "saldoSetembro",
+              "ressalva": "Relatório de setembro/2026, divulgado em outubro. Inclui algumas aquisições dos dois primeiros dias úteis de outubro. Não é saldo exato de 30/09.",
+              "fonteRessalva": "escopoSetembro",
+              "linha": 1
+            },
+            {
+              "tipo": "relatorio-gerencial",
+              "periodo": "2026-11",
+              "emissor": "Opea",
+              "valor": 417,
+              "unidade": "BRL_MILHOES",
+              "percentual": 3.3,
+              "denominador": "CARTEIRA_CONFORME_GESTOR",
+              "fonte": "saldoNovembro",
+              "ressalva": null,
+              "fonteRessalva": null,
+              "linha": 1
+            }
+          ],
+          "instrumento": {
+            "emissao": "584ª emissão, série única",
+            "isin": "BRRBRACIR218",
+            "emitidoEm": "2026-02-23",
+            "vencimento": "2036-02-29",
+            "fonte": "notaJunho",
+            "registro": "emissao584",
+            "fiduciario": "fiduciario584",
+            "nota": 1
+          },
+          "devedor": {
+            "nome": "JHSF Malls S.A.",
+            "descricao": "Nomeada como devedora na nota 1 da demonstração financeira.",
+            "fonte": "notaJunho",
+            "nota": 1
+          },
+          "emissaoEstado": "identidade-documentada",
+          "sucessao": null,
+          "eventos": {
+            "estado": "documentado",
+            "registros": [
+              {
+                "codigo": "26B4409996",
+                "data": "2026-11-25",
+                "estado": "aprovacao-documentada-eficacia-nao-verificada",
+                "titulo": "Aprovação de liberação parcial de recebíveis",
+                "descricao": "Os titulares aprovaram liberar parte dos recebíveis dados em garantia. A decisão alcança a fração da devedora em uma parcela mensal total de R$ 800 mil ligada à amortização de uma melhoria de loja.",
+                "condicoes": "A eficácia depende da aprovação das séries 181, 182 e 183 da 1ª emissão da Opea e da assinatura dos instrumentos pelas partes competentes.",
+                "ressalva": "O agente fiduciário alertou para possível redução das garantias e insuficiência em vencimento antecipado. Na assembleia, o risco não pôde ser mensurado.",
+                "fonte": "ata584"
+              }
+            ],
+            "referenciaRelacionada": null
+          }
+        },
+        {
+          "codigo": "19E0322333",
+          "rotulo": "JHSF Malls",
+          "observacoes": [
+            {
+              "tipo": "demonstracao-financeira",
+              "dataReferencia": "2026-06-30",
+              "emissor": "True Securitizadora S.A.",
+              "valor": 323241,
+              "unidade": "BRL_MIL",
+              "fonte": "saldoJunho",
+              "linha": 2
+            },
+            {
+              "tipo": "relatorio-gerencial",
+              "periodo": "2026-09",
+              "emissor": "Opea",
+              "valor": 315.5,
+              "unidade": "BRL_MILHOES",
+              "percentual": 2.9,
+              "denominador": "CARTEIRA_CONFORME_GESTOR",
+              "fonte": "saldoSetembro",
+              "ressalva": "Relatório de setembro/2026, divulgado em outubro. Inclui algumas aquisições dos dois primeiros dias úteis de outubro. Não é saldo exato de 30/09.",
+              "fonteRessalva": "escopoSetembro",
+              "linha": 2
+            },
+            {
+              "tipo": "relatorio-gerencial",
+              "periodo": "2026-11",
+              "emissor": "Opea",
+              "valor": 310,
+              "unidade": "BRL_MILHOES",
+              "percentual": 2.4,
+              "denominador": "CARTEIRA_CONFORME_GESTOR",
+              "fonte": "saldoNovembro",
+              "ressalva": null,
+              "fonteRessalva": null,
+              "linha": 2
+            }
+          ],
+          "instrumento": {
+            "emissao": "1ª emissão, 181ª série (conforme nota 2 de junho)",
+            "isin": null,
+            "emitidoEm": "2019-05-29",
+            "vencimento": "2035-03-28",
+            "fonte": "notaJunho",
+            "registro": null,
+            "fiduciario": null,
+            "nota": 2
+          },
+          "devedor": {
+            "nome": "JHSF Malls",
+            "descricao": "Citada como devedora na nota 2 de junho. Identidade jurídica completa não confirmada neste recorte.",
+            "fonte": "notaJunho",
+            "nota": 2
+          },
+          "emissaoEstado": "sucessao-documentada-sem-data-exata",
+          "sucessao": {
+            "dataDocumento": "2026-11-25",
+            "de": "True Securitizadora S.A.",
+            "para": "Opea Securitizadora S.A.",
+            "escopo": "Séries 181, 182 e 183 da 1ª emissão",
+            "dataSucessao": null,
+            "fonte": "ata584",
+            "descricao": "Junho informa True; setembro informa Opea. A ata descreve a Opea como sucessora legal da True para as séries 181 a 183 da 1ª emissão.",
+            "limite": "A nota de junho associa este código à série 181. Não identificamos a data exata da sucessão. Os dois códigos continuam sendo títulos distintos."
+          },
+          "eventos": {
+            "estado": "nao-verificado",
+            "registros": [],
+            "referenciaRelacionada": {
+              "codigo": "26B4409996",
+              "fonte": "ata584",
+              "descricao": "A ata do título 26B4409996 menciona a aprovação das séries 181 a 183 como condição. Não comprova uma deliberação desta série."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
