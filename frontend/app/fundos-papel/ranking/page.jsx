@@ -23,7 +23,8 @@ export default async function Ranking({ searchParams }) {
     <div className="papel catalogo">
       <CabecalhoBoletim expediente={<><a href="/fundos-papel">FIIs de papel</a> · composição</>}
         titulo="O que estou comprando?" subtitulo="Descubra as carteiras de crédito"
-        olho="Ordene fundos por composição e visibilidade das posições declaradas, em uma mesma data-base trimestral.">
+        olho="Ordene fundos por composição e visibilidade das posições declaradas, em uma mesma data-base trimestral (dia a que os números se referem).">
+        <p>Os fundos entregam os informes à Comissão de Valores Mobiliários (CVM). Entre os ativos estão certificados de recebíveis imobiliários (CRI) e certificados de recebíveis do agronegócio (CRA).</p>
         <p>Não é classificação de risco, qualidade ou retorno. A maior posição é uma linha declarada, não um devedor; emissor e devedor não são necessariamente a mesma pessoa.</p>
         <p>A parcela em CRI/CRA e a maior posição usam a soma dos valores das posições declaradas, não o patrimônio líquido. A parcela sem código informado usa apenas o valor de CRI/CRA declarado. Código informado não valida o título, não identifica necessariamente o devedor, nem prova qualidade de crédito.</p>
         <p>O universo é o catálogo do projeto, não todo o mercado. Só usamos o último informe de cada fundo: escolher uma data anterior não consulta a série histórica completa.</p>
