@@ -1,0 +1,291 @@
+{
+  "versaoContrato": 2,
+  "versaoAcervo": "2026-12-30.2",
+  "origem": "EDITORIAL_MANUAL",
+  "conferidoEm": "2026-12-30",
+  "posicoes": [
+    {
+      "ticker": "KNSC11",
+      "cnpjClasse": "35864448000138",
+      "codigo": "19E0311712",
+      "instrumento": {
+        "emissao": "1ª emissão, 182ª série",
+        "emitidoEm": "2019-05-29",
+        "vencimento": "2035-03-28",
+        "fonte": {
+          "documento": 1329256,
+          "pagina": 28,
+          "localizador": 26,
+          "ticker": "KNSC11",
+          "cnpjClasse": "35864448000138",
+          "codigo": "19E0311712",
+          "periodo": "2026-06-30",
+          "tipo": "nota-explicativa"
+        }
+      },
+      "devedor": {
+        "estado": "identificacao-gerencial",
+        "nome": "JHSF Malls",
+        "descricao": "O gestor identifica JHSF Malls; não confirmamos a identidade jurídica da parte devedora neste título.",
+        "fonte": null
+      },
+      "observacoes": [
+        {
+          "rotulo": "JHSF Malls",
+          "emissor": "True Securitizadora S.A.",
+          "valor": 25922,
+          "unidade": "BRL_MIL",
+          "percentual": null,
+          "denominador": null,
+          "fonte": {
+            "documento": 1329256,
+            "pagina": 21,
+            "localizador": 26,
+            "ticker": "KNSC11",
+            "cnpjClasse": "35864448000138",
+            "codigo": "19E0311712",
+            "periodo": "2026-06-30",
+            "tipo": "demonstracao-financeira"
+          }
+        },
+        {
+          "rotulo": "JHSF Malls",
+          "emissor": "Opea",
+          "valor": 26.5,
+          "unidade": "BRL_MILHOES",
+          "percentual": 1.3,
+          "denominador": "CARTEIRA_CONFORME_GESTOR",
+          "fonte": {
+            "documento": 1345803,
+            "pagina": 6,
+            "localizador": 21,
+            "ticker": "KNSC11",
+            "cnpjClasse": "35864448000138",
+            "codigo": "19E0311712",
+            "periodo": "2026-09",
+            "tipo": "relatorio-gerencial"
+          }
+        },
+        {
+          "rotulo": "JHSF Malls",
+          "emissor": "Opea",
+          "valor": 26,
+          "unidade": "BRL_MILHOES",
+          "percentual": 1.2,
+          "denominador": "CARTEIRA_CONFORME_GESTOR",
+          "fonte": {
+            "documento": 1407678,
+            "pagina": 6,
+            "localizador": 22,
+            "ticker": "KNSC11",
+            "cnpjClasse": "35864448000138",
+            "codigo": "19E0311712",
+            "periodo": "2026-11",
+            "tipo": "relatorio-gerencial"
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "KNCR11",
+      "cnpjClasse": "16706958000132",
+      "codigo": "23H1250138",
+      "instrumento": {
+        "emissao": "119ª emissão, série única",
+        "emitidoEm": "2023-08-10",
+        "vencimento": "2028-03-24",
+        "fonte": {
+          "documento": 1329253,
+          "pagina": 24,
+          "localizador": 20,
+          "ticker": "KNCR11",
+          "cnpjClasse": "16706958000132",
+          "codigo": "23H1250138",
+          "periodo": "2026-06-30",
+          "tipo": "nota-explicativa"
+        }
+      },
+      "devedor": {
+        "estado": "nao-verificado",
+        "nome": null,
+        "descricao": "A nota identifica a aquisição de torre corporativa, não nomeia a pessoa jurídica devedora.",
+        "fonte": null
+      },
+      "observacoes": [
+        {
+          "rotulo": "Edifício O Parque",
+          "emissor": "Opea Securitizadora S.A.",
+          "valor": 142780,
+          "unidade": "BRL_MIL",
+          "percentual": null,
+          "denominador": null,
+          "fonte": {
+            "documento": 1329253,
+            "pagina": 16,
+            "localizador": 20,
+            "ticker": "KNCR11",
+            "cnpjClasse": "16706958000132",
+            "codigo": "23H1250138",
+            "periodo": "2026-06-30",
+            "tipo": "demonstracao-financeira"
+          }
+        },
+        {
+          "rotulo": "Edifício O Parque",
+          "emissor": "Opea",
+          "valor": 142.8,
+          "unidade": "BRL_MILHOES",
+          "percentual": 1.1,
+          "denominador": "CARTEIRA_CONFORME_GESTOR",
+          "fonte": {
+            "documento": 1407672,
+            "pagina": 7,
+            "localizador": 22,
+            "ticker": "KNCR11",
+            "cnpjClasse": "16706958000132",
+            "codigo": "23H1250138",
+            "periodo": "2026-11",
+            "tipo": "relatorio-gerencial"
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "KNSC11",
+      "cnpjClasse": "35864448000138",
+      "codigo": "23H1250138",
+      "instrumento": {
+        "emissao": "119ª emissão, série única",
+        "emitidoEm": "2023-08-10",
+        "vencimento": "2028-03-24",
+        "fonte": {
+          "documento": 1329256,
+          "pagina": 33,
+          "localizador": 63,
+          "ticker": "KNSC11",
+          "cnpjClasse": "35864448000138",
+          "codigo": "23H1250138",
+          "periodo": "2026-06-30",
+          "tipo": "nota-explicativa"
+        }
+      },
+      "devedor": {
+        "estado": "nao-verificado",
+        "nome": null,
+        "descricao": "A nota indica a emissão e suas garantias, sem identificar a pessoa jurídica devedora.",
+        "fonte": null
+      },
+      "observacoes": [
+        {
+          "rotulo": "Edifício O Parque",
+          "emissor": "Opea Securitizadora S.A.",
+          "valor": 6934,
+          "unidade": "BRL_MIL",
+          "percentual": null,
+          "denominador": null,
+          "fonte": {
+            "documento": 1329256,
+            "pagina": 22,
+            "localizador": 63,
+            "ticker": "KNSC11",
+            "cnpjClasse": "35864448000138",
+            "codigo": "23H1250138",
+            "periodo": "2026-06-30",
+            "tipo": "demonstracao-financeira"
+          }
+        },
+        {
+          "rotulo": "Edifício O Parque",
+          "emissor": "Opea",
+          "valor": 6.9,
+          "unidade": "BRL_MILHOES",
+          "percentual": 0.3,
+          "denominador": "CARTEIRA_CONFORME_GESTOR",
+          "fonte": {
+            "documento": 1407678,
+            "pagina": 7,
+            "localizador": 75,
+            "ticker": "KNSC11",
+            "cnpjClasse": "35864448000138",
+            "codigo": "23H1250138",
+            "periodo": "2026-11",
+            "tipo": "relatorio-gerencial"
+          }
+        }
+      ]
+    },
+    {
+      "ticker": "KNCR11",
+      "cnpjClasse": "16706958000132",
+      "codigo": "26E4046156",
+      "instrumento": {
+        "emissao": "74ª emissão, série única",
+        "emitidoEm": "2026-05-29",
+        "vencimento": "2046-05-09",
+        "fonte": {
+          "documento": 1329253,
+          "pagina": 22,
+          "localizador": 14,
+          "ticker": "KNCR11",
+          "cnpjClasse": "16706958000132",
+          "codigo": "26E4046156",
+          "periodo": "2026-06-30",
+          "tipo": "nota-explicativa"
+        }
+      },
+      "devedor": {
+        "estado": "devedor-documentado",
+        "nome": "Sociedade Beneficente de Senhoras – Hospital Sírio-Libanês",
+        "descricao": "A nota 14 identifica a parte devedora dos créditos imobiliários. O nome no relatório não prova dívida de TRXF.",
+        "fonte": {
+          "documento": 1329253,
+          "pagina": 22,
+          "localizador": 14,
+          "ticker": "KNCR11",
+          "cnpjClasse": "16706958000132",
+          "codigo": "26E4046156",
+          "periodo": "2026-06-30",
+          "tipo": "nota-explicativa"
+        }
+      },
+      "observacoes": [
+        {
+          "rotulo": "TRX – Hospital Sírio-Libanês",
+          "emissor": "Barigui Securitizadora S.A.",
+          "valor": 173201,
+          "unidade": "BRL_MIL",
+          "percentual": null,
+          "denominador": null,
+          "fonte": {
+            "documento": 1329253,
+            "pagina": 16,
+            "localizador": 14,
+            "ticker": "KNCR11",
+            "cnpjClasse": "16706958000132",
+            "codigo": "26E4046156",
+            "periodo": "2026-06-30",
+            "tipo": "demonstracao-financeira"
+          }
+        },
+        {
+          "rotulo": "TRX - O Parque",
+          "emissor": "Bari",
+          "valor": 182.8,
+          "unidade": "BRL_MILHOES",
+          "percentual": 1.4,
+          "denominador": "CARTEIRA_CONFORME_GESTOR",
+          "fonte": {
+            "documento": 1407672,
+            "pagina": 7,
+            "localizador": 17,
+            "ticker": "KNCR11",
+            "cnpjClasse": "16706958000132",
+            "codigo": "26E4046156",
+            "periodo": "2026-11",
+            "tipo": "relatorio-gerencial"
+          }
+        }
+      ]
+    }
+  ]
+}
