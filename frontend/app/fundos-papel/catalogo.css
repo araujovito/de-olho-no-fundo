@@ -56,3 +56,11 @@
   .papel .comparar-barra .botao{width:100%}
 }
 @media print{.papel .marcar,.papel .comparar-barra{display:none}}
+
+/* Descoberta de carteiras, separada do comparador. */
+.papel .ranking-linhas{list-style:none;margin:var(--esp-3) 0;padding:0;border-top:1px solid var(--papel-fio)}
+.papel .ranking-linhas li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--esp-2) var(--esp-3);min-width:0;padding:var(--esp-3) 0;border-bottom:1px solid var(--papel-fio)}
+.papel .ranking-linhas strong{margin-left:auto;overflow-wrap:anywhere;font-family:var(--fonte-mono)}
+.papel .ranking-linhas small{flex-basis:100%}
+.papel .ranking-fora summary{cursor:pointer;min-height:44px}
+@media(max-width:760px){.papel .ranking-linhas strong{margin-left:0;flex-basis:100%}}
