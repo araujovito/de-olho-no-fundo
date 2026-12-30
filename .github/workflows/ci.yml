@@ -129,6 +129,7 @@ jobs:
           node scripts/raio-x-navegador.mjs http://127.0.0.1:3000
           node scripts/inventario-cri-http.mjs http://127.0.0.1:3000
           node scripts/inventario-cri-v2-http.mjs http://127.0.0.1:3000
+          node scripts/devedores-cvm-http.mjs http://127.0.0.1:3000
           node scripts/inventario-cri-navegador.mjs http://127.0.0.1:3000
           node scripts/axe.mjs http://127.0.0.1:3000
           node scripts/fiis-papel-navegador.mjs http://127.0.0.1:3000
