@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {cnpjValido} from './app/minha-lista.mjs';
 import dados from './app/dados/raio-x-credito.v2.json' with {type:'json'};
 import {criarRaioX,raioX,respostaRaioX,urlDocumento} from './app/fundos-papel/raio-x.mjs';
 test('mesmo código, valores e origem separados por fundo',()=>{
@@ -36,3 +37,15 @@ for(const [nome,mutar] of [
 test('HTTP recusa troca de identidade e não permite cache',()=>{const r=respostaRaioX(new Request('http://localhost/api/raio-x-credito/23H1250138?cnpjClasse=16706958000132'),'23H1250138');assert.equal(r.status,400);assert.equal(r.headers.get('cache-control'),'no-store')});
 
 test('filtro exato por classe não mistura posições',()=>{const r=raioX.consulta('23H1250138','KNSC11','35864448000138');assert.equal(r.status,200);assert.equal(r.corpo.posicoes.length,1);assert.equal(r.corpo.posicoes[0].observacoes[0].valor,6934);assert.equal(raioX.consulta('23H1250138','KNSC11','16706958000132').status,404);assert.equal(raioX.consulta('26E4046156','KNSC11').status,404)});
+
+test('classe KNIP11 não é aceita mesmo com CNPJ formalmente válido e fontes espelhadas',()=>{
+ const d=structuredClone(dados),p=d.posicoes[0];
+ const id='11222333000181';assert.equal(cnpjValido(id),true);
+ p.ticker='KNIP11';p.cnpjClasse=id;
+ for(const f of [p.instrumento.fonte,...p.observacoes.map(o=>o.fonte)]){f.ticker=p.ticker;f.cnpjClasse=id;}
+ assert.equal(criarRaioX(d).consulta('19E0311712').status,503);
+});
+test('estado jurídico não reconhecido suspende o acervo inteiro',()=>{
+ const d=structuredClone(dados);d.posicoes[1].devedor.estado='possivelmente-confirmado';
+ assert.deepEqual(criarRaioX(d).consulta('23H1250138'),{status:503,corpo:{estado:'indisponivel'}});
+});

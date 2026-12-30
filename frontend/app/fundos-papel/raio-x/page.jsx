@@ -17,9 +17,9 @@ export default async function RaioX({searchParams}){
  const selecionado=params.codigo===undefined?'23H1250138':typeof params.codigo==='string'?params.codigo.trim().toUpperCase():params.codigo;
  const consulta=raioX.consulta(selecionado), r=consulta.corpo;
  return <Moldura pagina="fundos-papel" direcao={direcao}><div className="papel catalogo">
- <CabecalhoBoletim expediente={<><a href="/fundos-papel">FIIs de papel</a> · acervo documental</>} titulo="Raio-X de crédito" subtitulo="Um título, posições independentes" olho="Procure pelo código exato e veja quais fundos têm posições documentadas neste recorte.">
+ <CabecalhoBoletim expediente={<><a href="/fundos-papel">Fundos de investimento imobiliário (FIIs) de papel</a> · acervo documental</>} titulo="Raio-X de crédito" subtitulo="Um título, posições independentes" olho="Procure pelo código exato e veja quais fundos têm posições documentadas neste recorte.">
  <p>Um certificado de recebíveis imobiliários (CRI) é um título de dívida. Um código pode aparecer em vários fundos. Cada carteira tem seu próprio valor e percentual.</p>
- <p>Nome semelhante não prova que dois títulos sejam iguais. Emissor, devedor e rótulo do relatório têm papéis distintos.</p>
+ <p>Nome semelhante não prova que dois títulos sejam iguais. A securitizadora é a empresa que emite o título. Emissor, devedor e rótulo do relatório têm papéis distintos.</p>
  <p>São exemplos históricos conferidos manualmente, não uma carteira vigente. Não é classificação de risco, recomendação ou prova de pagamento.</p>
  {lista.status===200&&<p className="linha-fonte">Acervo manual v{lista.corpo.versaoAcervo}. Conferido em {dataCurta(lista.corpo.conferidoEm)}.</p>}
  </CabecalhoBoletim>
@@ -34,7 +34,7 @@ export default async function RaioX({searchParams}){
  </Caderno>
  <Caderno id="posicoes" titulo={r.estado==='documentado'?r.codigo+' — posições documentadas':'Resultado da consulta'}>
  {r.estado!=='documentado'?<Aviso>{r.estado==='indisponivel'?'Acervo indisponível.':r.estado==='entrada-invalida'?'Informe um único código de 10 letras ou algarismos.':'Nenhuma posição documentada neste recorte.'} Isso não prova ausência da carteira ou falta de eventos.</Aviso>:<>
- <p>{r.posicoes.length} {r.posicoes.length===1?'fundo com posição documentada':'fundos com posições documentadas'} neste recorte. Não somamos percentuais nem calculamos a exposição do investidor.</p>
+ <p>{r.posicoes.length} {r.posicoes.length===1?'fundo com posição documentada':'fundos com posições documentadas'} neste recorte. Não somamos percentuais nem calculamos quanto o investidor tem aplicado.</p>
  {r.posicoes.map(p=><section key={p.cnpjClasse} className="papel-cartao"><h3><a href={'/fundos-papel/'+p.ticker}>{p.ticker}</a></h3>
  <p>Cadastro Nacional da Pessoa Jurídica (CNPJ) da classe: {p.cnpjClasse}</p>
  <h4>Posições e nomes nas fontes</h4>
