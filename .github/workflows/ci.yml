@@ -98,7 +98,8 @@ jobs:
   # privacidade da Minha lista no navegador (scripts/privacidade-lista.mjs).
   acessibilidade:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # A suíte completa de navegador já atingiu o limite de 10 minutos no CI.
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
