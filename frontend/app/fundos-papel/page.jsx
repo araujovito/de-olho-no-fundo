@@ -88,6 +88,7 @@ export default async function FundosPapel({ searchParams }) {
           Os dois informes têm datas próprias: cada número abaixo fica sob a data do documento de onde saiu.</p>
         <p className="legenda aviso-legal">Projeto independente. Não é recomendação de investimento, avaliação de
           crédito ou garantia de pagamento. A lista não representa todos os fundos do mercado.</p>
+        <p><strong><a href="/fundos-papel/devedores-declarados">Buscar devedores declarados</a></strong> · Identificações empresariais por código e mês.</p>
         <p><strong><a href="/fundos-papel/inventario">Inventário dos títulos declarados</a></strong> · Consulte códigos, valores e grupos nos relatórios cobertos.</p>
         <p><strong><a href="/fundos-papel/raio-x">Raio-X por código do título</a></strong> · Consulte posições documentadas de diferentes fundos.</p>
         <p><strong><a href="/fundos-papel/ranking">Descobrir a composição das carteiras de crédito</a></strong> · Compare o que os fundos informaram para a mesma data.</p>

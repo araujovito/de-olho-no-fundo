@@ -50,6 +50,6 @@ export default async function RaioX({searchParams}){
  </>}
  <p>Os percentuais usam o conceito de carteira de cada gestor. Não foram recalculados sobre o patrimônio líquido. Ausência de registro não significa posição zero.</p>
  </Caderno>
- <Caderno id="limites" titulo="Continue a investigação"><p><a href="/fundos-papel/KNCR11/rastreio">Rastreio detalhado dos dois títulos de JHSF no KNCR11</a> · <a href="/fundos-papel/ranking">Descobrir carteiras por composição</a></p><p>Este recorte não substitui os documentos de emissão nem cobre todos os títulos. A busca por nome jurídico e o histórico de eventos ainda estão em ampliação.</p><p><a href="/fundos-papel/inventario">Consultar o inventário mais amplo de títulos declarados</a></p></Caderno>
+ <Caderno id="limites" titulo="Continue a investigação"><p><a href="/fundos-papel/KNCR11/rastreio">Rastreio detalhado dos dois títulos de JHSF no KNCR11</a> · <a href="/fundos-papel/ranking">Descobrir carteiras por composição</a></p><p>Este recorte não substitui os documentos de emissão nem cobre todos os títulos. A busca por nome jurídico e o histórico de eventos ainda estão em ampliação.</p><p><a href="/fundos-papel/inventario">Consultar o inventário mais amplo de títulos declarados</a> · <a href="/fundos-papel/devedores-declarados">Buscar devedores declarados</a></p></Caderno>
  </div></Moldura>;
 }
