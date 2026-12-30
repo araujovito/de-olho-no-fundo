@@ -51,7 +51,7 @@ const MANIFESTO=Object.freeze({
     "periodo": "2026-10",
     "url": "https://fnet.bmfbovespa.com.br/fnet/publico/exibirDocumento?id=1397571",
     "linhas": 56,
-    "digest": "a6e39dfeb76083d545bf68d9d45470e6a7f36957cc85066e124190ef5d163a57"
+    "digest": "7a645ea109d22b34e53ec2644d29f8a94b23bd7ab9f02ac4f5ddd3d25f08aec8"
   }
 });
 const IDENTIFICACOES=Object.freeze(['codigo-declarado','multiplos','nao-informado']);
@@ -72,7 +72,7 @@ export function validarComplementar(entrada){
    exigir(l.codigosDeclarados.length===1?l.codigo===l.codigosDeclarados[0]&&l.codigoOriginal===l.codigo:l.codigo===null);
    if(l.codigosDeclarados.length>1)exigir(f.ticker==='MCCI11'&&JSON.stringify(l.codigoOriginal.split('/').map(c=>c.trim()))===JSON.stringify(l.codigosDeclarados));
    for(const c of l.codigosDeclarados){exigir(!codigos.has(c));codigos.add(c)}
-   exigir((l.valor===null&&l.unidade===null&&l.metodo===null&&f.ticker==='IRIM11')||(numero(l.valor)&&['BRL','BRL_MILHOES'].includes(l.unidade)&&['MTM','NAO_ESPECIFICADO','VOLUME_DECLARADO'].includes(l.metodo)));
+   exigir((l.valor===null&&l.unidade===null&&l.metodo===null&&f.ticker==='IRIM11')||(numero(l.valor)&&['BRL','BRL_MILHOES'].includes(l.unidade)&&['MTM','NAO_ESPECIFICADO','VOLUME_DECLARADO','VALOR_MERCADO_DECLARADO'].includes(l.metodo)));
    exigir(numero(l.percentual)&&l.percentual<=100&&['PL','ATIVO_TOTAL'].includes(l.denominador)&&localValido(l.localizador,f,false)&&localValido(l.localizadorPercentual,f,true));
    exigir(f.ticker==='PCIP11'?numero(l.fracaoOriginal)&&Math.abs(l.fracaoOriginal*100-l.percentual)<1e-9:l.fracaoOriginal===null);
    const loc=JSON.stringify(l.localizador);exigir(!locais.has(loc));locais.add(loc);

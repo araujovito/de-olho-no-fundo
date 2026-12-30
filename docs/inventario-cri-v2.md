@@ -19,7 +19,7 @@ diferentes. Não repetimos a carteira trimestral CDA de setembro.
 | MCCI11 | nov | 27 | [PDF gestor, edição dez](https://jivemaua.com.br/api/documents/fundos/mcci11/relatorio-mensal-12-2026.pdf), pp9–10 valor e pp12–20 percentual | milhões sem método explícito / patrimônio líquido |
 | PCIP11 | nov | 222 | [Planilha oficial, Carteira B7:Q236](https://filemanager-cdn.mziq.com/published/a49e77b8-0515-486d-80d7-ef7bb0ea4d32/6a4ac2ab-a7ae-4bb1-a5f0-474422fcf85d) | MTM milhões / patrimônio líquido |
 | MXRF11 | out | 88 | FNET 1399950 pp11–12 | volume milhões / patrimônio líquido |
-| HCTR11 | out | 56 | FNET 1397571 pp9–11 | valor mercado milhões / patrimônio líquido |
+| HCTR11 | out | 56 | FNET 1397571 pp9–11 | valor de mercado declarado em milhões / patrimônio líquido (sem presumir metodologia MTM) |
 
 ## Limites e proveniência
 - RECR: 99 operações mencionadas na p.2, 98 linhas identificadas; total
