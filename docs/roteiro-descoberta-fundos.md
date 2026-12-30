@@ -20,3 +20,7 @@ O catálogo exibe os **últimos informes trimestrais disponíveis por fundo**, n
 - As consultas de ficha ocorrem em lotes de quatro apenas nesta rota, até 40 fichas; se o limite for excedido, a classificação é suspensa em vez de omitir fundos arbitrariamente. A interface diz por que os demais fundos estão fora.
 - Testes unitários em `frontend/ranking-papel.test.mjs`; teste de navegador em `frontend/scripts/papel-ranking-navegador.mjs`. Executar contra a API local de amostras e o build, conforme instruções no README do frontend: `CHROME_PATH=/usr/bin/chromium node scripts/papel-ranking-navegador.mjs http://127.0.0.1:3000`. A suíte axe existente inclui a nova rota.
 - As amostras verificam o contrato, não a exposição atual de nenhum fundo. Antes de publicar dados em produção, homologar cobertura real das fontes oficiais.
+
+### Primeira investigação de título
+
+A ficha do KNCR11 passa a ter [rastreio histórico de dois títulos](rastreio-credito-kncr11.md). A primeira entrega documenta identidade, devedor citado, posição histórica e divergência de emissor, com as fontes específicas. O radar existente continua separado; não há cobertura completa, saldo atual ou evento presumido.
