@@ -58,7 +58,7 @@ export default async function DevedoresDeclarados({searchParams}){
  <small><a className="rastreio-link" href={l.fonteValor.url}>Fonte da linha {l.fonteValor.localizador.linhaPlanilha??l.fonteValor.localizador.linhaImpressa??l.fonteValor.localizador.ordemPagina}</a> · <a className="rastreio-link" href={'/fundos-papel/inventario?ticker='+l.ticker+'&periodo='+l.periodo+'&codigo='+l.codigosConsultados[0]}>Ver posição no inventário</a></small></li>)}</ol></>:<p>Não há posições para mostrar neste resultado.</p>}
  </Caderno>
  <Caderno id="fonte" titulo="Fonte e limites">
- <p>Dados derivados dos informes mensais de CRI da CVM. Arquivo de 2026, corte da pesquisa em 30/12/2026. A licença dos dados é separada da licença do código.</p>
+ <p>Dados derivados dos informes mensais de CRI, formulários entregues todo mês à CVM. Arquivo de 2026, corte da pesquisa em 30/12/2026. A licença dos dados é separada da licença do código.</p>
  <p><a className="rastreio-link" href={FONTE.url}>Arquivo oficial CVM</a> · <a className="rastreio-link" href={FONTE.urlLicenca}>Licença Open Database (ODbL 1.0)</a></p>
  <details><summary>Identificador do arquivo</summary><p className="mono">{FONTE.sha256}</p></details>
  <p>Linhas sem código e grupos sem lista individual não permitem identificar todas as entidades. Um conflito documental bloqueia a associação, mesmo se houver uma indicação aproximada.</p>
