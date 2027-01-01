@@ -9,5 +9,5 @@ export default function Pagina(){return <Moldura><article className="produto tex
  <h2>Primeira calculadora</h2><p>Simulação local no navegador, sem enviar valores pessoais. A taxa anual efetiva é convertida em taxa mensal; o aporte ocorre após a remuneração de cada mês. O modelo testa extremos e compara com uma simulação mensal independente.</p>
  <h2>Teste e operação</h2><p>As branches candidatas devem passar pelos testes de unidade, acessibilidade e integração antes da publicação. A configuração histórica usa CloudFront. Não há promessa de que esta calculadora, a expansão dos fundos ou o cadastro estejam no ar. O cadastro continua desabilitado neste incremento.</p>
  <p><a href="https://github.com/araujovito/de-olho-no-fundo/actions">Execuções de testes no GitHub</a> · <a href="/sobre">Método e limites documentais</a></p>
- <p><a href="/">Ficha RURA11</a> · <a href="/devedor/fiagroquatrogeracoes">Exemplo: dossiê de Quatro Gerações</a> · <a href="/calculadora">Abrir calculadora</a></p>
+ <p><a href="/">Ficha RURA11</a> · <a href="/devedor/copagri">Exemplo: dossiê de Copagri</a> · <a href="/calculadora">Abrir calculadora</a></p>
  </article></Moldura>}

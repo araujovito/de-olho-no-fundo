@@ -71,7 +71,7 @@ export default async function Fundo({ searchParams }) {
     : direcao === 'z' ? secoesZ : [['#panorama', 'Quem deve'], ...secoes.filter(([h]) => h !== '#devedores'), ['#notas', 'Notas de fonte']]}>
     <section aria-label="Começar pelo Carteira Aberta" style={{paddingBlock:'1rem'}}>
       <p>Entenda onde um fundo investe, quem aparece como devedor e de onde veio cada informação. Teste suas próprias premissas.</p>
-      <div style={{display:'flex',flexWrap:'wrap',gap:'0.5rem 1rem'}}>{[['/calculadora','Simular aportes e rendimentos'],['/devedor/fiagroquatrogeracoes','Abrir dossiê de Quatro Gerações'],['/como-foi-feito','Como foi feito'],['/fundos-papel','Explorar outros fundos']].map(([href,rotulo])=><a key={href} href={href} style={{display:'inline-flex',alignItems:'center',minHeight:44}}>{rotulo}</a>)}</div>
+      <div style={{display:'flex',flexWrap:'wrap',gap:'0.5rem 1rem'}}>{[['/calculadora','Simular aportes e rendimentos'],['/devedor/copagri','Abrir dossiê de Copagri (RURA11)'],['/como-foi-feito','Como foi feito'],['/fundos-papel','Explorar outros fundos']].map(([href,rotulo])=><a key={href} href={href} style={{display:'inline-flex',alignItems:'center',minHeight:44}}>{rotulo}</a>)}</div>
     </section>
     {ousada ? <Abertura exposicao={exposicao} informe={atual} modoInforme={modo} livro={livro} selos={selosPorDevedor(exposicao.competencia)}
       notas={notas} meses={devedores.meses} selecionada={devedores.selecionada} item={item} /> : <>
