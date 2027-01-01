@@ -157,9 +157,9 @@ resource "aws_security_group" "site" {
   description = "Entrada so do CloudFront, na porta 80"
 
   ingress {
-    description     = "HTTP vindo do CloudFront"
-    from_port       = 80
-    to_port         = 80
+    description     = var.origem_https ? "HTTPS vindo do CloudFront" : "HTTP vindo do CloudFront"
+    from_port       = var.origem_https ? 443 : 80
+    to_port         = var.origem_https ? 443 : 80
     protocol        = "tcp"
     prefix_list_ids = [data.aws_ec2_managed_prefix_list.cloudfront.id]
   }
@@ -239,11 +239,18 @@ resource "aws_cloudfront_distribution" "site" {
 
   origin {
     origin_id   = "instancia"
-    domain_name = aws_eip.site.public_dns
+    domain_name = var.origem_https ? var.dominio_origem : aws_eip.site.public_dns
+    dynamic "custom_header" {
+      for_each = var.origem_https ? [1] : []
+      content {
+        name  = "X-Carteira-Origin"
+        value = var.segredo_origem
+      }
+    }
     custom_origin_config {
       http_port              = 80
       https_port             = 443
-      origin_protocol_policy = "http-only"
+      origin_protocol_policy = var.origem_https ? "https-only" : "http-only"
       origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
@@ -257,7 +264,7 @@ resource "aws_cloudfront_distribution" "site" {
     # A página é dinâmica (lê a API a cada visita); esta política guarda só o que o Next
     # marca como cacheável (os arquivos de /_next/static).
     cache_policy_id          = data.aws_cloudfront_cache_policy.respeita_a_origem.id
-    origin_request_policy_id = data.aws_cloudfront_origin_request_policy.repassa_tudo.id
+    origin_request_policy_id = var.origem_https ? data.aws_cloudfront_origin_request_policy.sem_host[0].id : data.aws_cloudfront_origin_request_policy.repassa_tudo.id
 
     # 301 do *.cloudfront.net para o domínio próprio, quando ligado (var.redirecionar_para_dominio).
     dynamic "function_association" {
@@ -266,6 +273,37 @@ resource "aws_cloudfront_distribution" "site" {
         event_type   = "viewer-request"
         function_arn = function_association.value.arn
       }
+    }
+  }
+
+  # CloudFront só oferece métodos agrupados; a função restringe o caminho e o método.
+  dynamic "ordered_cache_behavior" {
+    for_each = var.habilitar_post_piloto ? [1] : []
+    content {
+      path_pattern             = "/participar"
+      target_origin_id         = "instancia"
+      viewer_protocol_policy   = "https-only"
+      allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+      cached_methods           = ["GET", "HEAD"]
+      cache_policy_id          = data.aws_cloudfront_cache_policy.sem_cache[0].id
+      origin_request_policy_id = aws_cloudfront_origin_request_policy.piloto[0].id
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.piloto[0].arn
+      }
+    }
+  }
+
+  web_acl_id = var.habilitar_post_piloto ? aws_wafv2_web_acl.piloto[0].arn : null
+
+  lifecycle {
+    precondition {
+      condition     = !var.origem_https || (var.dominio_origem != "" && var.dominio_origem != var.dominio && can(regex("^[a-z0-9]{64}$", var.segredo_origem)))
+      error_message = "HTTPS da origem requer nome DNS exclusivo e segredo de 64 caracteres alfanuméricos minúsculos."
+    }
+    precondition {
+      condition     = !var.habilitar_post_piloto || var.origem_https
+      error_message = "POST do piloto requer HTTPS até a origem."
     }
   }
 

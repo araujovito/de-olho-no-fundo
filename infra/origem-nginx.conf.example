@@ -1,0 +1,42 @@
+# Fragmento para contexto http de nginx na EC2, NÃO copiar sem substituir
+# marcadores e testar nginx -t. Arquivo do segredo: root:root 0600.
+# Não abrir portas por conta própria, nem habilitar coleta.
+map $http_x_carteira_origin $origem_autorizada {
+    default 0;
+    "__SEGREDO_ORIGEM_64_CARACTERES__" 1;
+}
+# Limitador defensivo global, sem confiar em IP encaminhado nem guardar IP do visitante.
+limit_req_zone $server_name zone=piloto_global:1m rate=2r/s;
+server {
+    listen 443 ssl;
+    server_name __DOMINIO_ORIGEM__;
+    ssl_certificate __CERTIFICADO_FULLCHAIN__;
+    ssl_certificate_key __CHAVE_PRIVADA__;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    access_log off;
+    error_log /var/log/nginx/carteira-origin-error.log crit;
+    if ($origem_autorizada = 0) { return 403; }
+    # Next não deve receber o segredo ou headers de encaminhamento do visitante.
+    proxy_set_header X-Carteira-Origin "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For "";
+    proxy_set_header X-Real-IP "";
+    location = /participar {
+        # Trocar 0 para 1 manualmente SÓ para homologação aprovada.
+        set $post_habilitado 0;
+        if ($post_habilitado = 0) { return 404; }
+        if ($request_method != POST) { return 405; }
+        if ($request_uri != /participar) { return 400; }
+        client_max_body_size 1k;
+        limit_req zone=piloto_global burst=5 nodelay;
+        limit_req_status 429;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "no-store" always;
+        proxy_pass http://127.0.0.1:3000;
+    }
+    location / {
+        if ($request_method !~ ^(GET|HEAD|OPTIONS)$) { return 405; }
+        proxy_pass http://127.0.0.1:3000;
+    }
+}
