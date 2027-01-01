@@ -14,6 +14,12 @@ try{
   assert.equal(await p.evaluate(()=>document.activeElement?.textContent?.trim()),'Buscar CNPJ');
   await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.keyboard.press('Enter')]);
   assert.match(await p.$eval('#vinculos',e=>e.innerText),/OPQ Fundo de Investimento Imobiliário/);
+  await p.focus('#devedor-cnpj');await p.keyboard.down('Control');await p.keyboard.press('KeyA');await p.keyboard.up('Control');
+  await p.keyboard.type('12.abc.345/01de-35');await p.keyboard.press('Tab');
+  await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.keyboard.press('Enter')]);
+  assert.match(await p.$eval('#vinculos',e=>e.innerText),/Nenhuma ligação encontrada/);
+  assert.equal(await p.$eval('#devedor-cnpj',e=>e.value),'12.ABC.345/01DE-35');
+  assert.equal(await p.$$eval('#posicoes .ranking-linhas li',els=>els.length),0);
   assert.equal((await p.goto(base+rota+'?periodo=2026-11&codigo=26C4369733',{waitUntil:'load'})).status(),200);
   assert.match(await p.$eval('#vinculos',e=>e.innerText),/associação suspensa/);
   assert.equal((await p.goto(base+rota+'?periodo=2026-10&codigo=23H1250138',{waitUntil:'load'})).status(),200);

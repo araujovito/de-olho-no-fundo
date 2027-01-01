@@ -16,7 +16,21 @@ const manifesto=Object.freeze({quantidade:748,estados:Object.freeze({CNPJ_unico:
 const nomeOPQ=Object.freeze({cnpj:'49152919000190',nome:'OPQ Fundo de Investimento Imobiliário',fonte:'https://fnet.bmfbovespa.com.br/fnet/publico/downloadDocumento?id=870513#page=21',limite:'Identidade do nome e número conferida na demonstração do PLT. Não confirma situação de pagamento ou obrigação atual.'});
 const codigo=x=>typeof x==='string'&&/^[A-Z0-9]{10}$/.test(x);
 const periodo=x=>['2026-10','2026-11'].includes(x);
-const cnpj=x=>typeof x==='string'&&/^\d{14}$/.test(x)&&cnpjValido(x);
+// Contrato do serviço/recorte: 14 caracteres ASCII canônicos, 2 DV numéricos.
+// A consulta aceita formato novo sem alterar a cobertura da extração congelada.
+const cnpj=x=>typeof x==='string'&&x.length===14&&cnpjValido(x);
+export function normalizarCnpjBusca(valor){
+ if(typeof valor!=='string')return null;
+ // Validar ASCII ANTES do uppercase: ß, ſ e caracteres visualmente parecidos não podem virar letras válidas.
+ const compacto=valor.length===14&&/^[0-9A-Za-z]{12}[0-9]{2}$/.test(valor);
+ const pontuado=valor.length===18&&/^[0-9A-Za-z]{2}\.[0-9A-Za-z]{3}\.[0-9A-Za-z]{3}\/[0-9A-Za-z]{4}-[0-9]{2}$/.test(valor);
+ if(!compacto&&!pontuado)return null;
+ const id=valor.replace(/[.\/-]/g,'').toUpperCase();
+ return cnpj(id)?id:null;
+}
+export function formatarCnpjBusca(valor){
+ return cnpj(valor)?valor.replace(/^([0-9A-Z]{2})([0-9A-Z]{3})([0-9A-Z]{3})([0-9A-Z]{4})([0-9]{2})$/,'$1.$2.$3/$4-$5'):valor;
+}
 const data=x=>typeof x==='string'&&/^2026-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const exigir=x=>{if(!x)throw Error('Recorte CVM inconsistente')};
 const congelar=x=>{if(x&&typeof x==='object'){Object.values(x).forEach(congelar);Object.freeze(x)}return x};

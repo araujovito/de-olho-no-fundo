@@ -69,3 +69,7 @@ obrigatório. 200 resultado ou sem-registro; 400 entrada inválida,
 Página /fundos-papel/devedores-declarados. Pesquisa por nome geral
 aguarda cadastro jurídico público verificado; não inferir por similaridade.
 Nenhum cálculo de exposição do investidor, inadimplência ou recomendação.
+
+### Suporte sintático a CNPJ alfanumérico
+
+A Receita Federal publicou o [manual de cálculo dos dígitos verificadores](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj/manual-dv-cnpj.pdf/%40%40download/file#page=3) com o exemplo 12.ABC.345/01DE-35, e [informou a primeira emissão alfanumérica em 31/07/2026](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/julho/receita-federal-gera-o-primeiro-cnpj-em-formato-alfanumerico). A busca da UI aceita o número compacto ou pontuado, em ASCII maiúsculo/minúsculo, e converte para 14 caracteres canônicos; a API continua exigindo esse formato canônico. O helper de DV já suporta os dois formatos. Caracteres Unicode visualmente parecidos, DV incorreto, múltiplos parâmetros e pontuação irregular são recusados. O exemplo do manual é apenas fixture de validação, não uma entidade real identificada: o resultado do recorte é sem-registro. O recorte original de 748 pares, seus hashes, as 886 linhas e suas classificações não mudaram. A coleta de origem do recorte foi numérica; aceitação sintática não comprova que o recorte inclui documentos alfanuméricos. Reauditar a origem antes de reclassificar qualquer lacuna.

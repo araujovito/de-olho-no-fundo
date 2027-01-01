@@ -13,3 +13,11 @@ for(const [q,t] of [['periodo=2026-11&codigo=23H1250138','OPQ Fundo de Investime
  const r=await fetch(base+'/fundos-papel/devedores-declarados?'+q);assert.equal(r.status,200);assert.ok((await r.text()).includes(t),q);
 }
 console.log('CVM HTTP: CNPJ, código/mês, conflito, ausência, grupo e UI conferidos');
+
+const novo=await get('periodo=2026-11&cnpj=12ABC34501DE35');assert.equal(novo.estado,'sem-registro');assert.deepEqual(novo.vinculos,[]);assert.deepEqual(novo.posicoes,[]);
+for(const id of ['12ABC34501DE36','12АBC34501DE35','12ABC34501DE35\n','12.abc.345/01de-35'])await get('periodo=2026-11&cnpj='+encodeURIComponent(id),400);
+for(const [id,mensagem] of [['12.abc.345/01de-35','Nenhuma ligação encontrada'],['12.abc.345/01de-36','Informe um mês e um código exato ou CNPJ válido.'],['12.Аbc.345/01de-35','Informe um mês e um código exato ou CNPJ válido.'],['49.152.919/0001-90','OPQ Fundo de Investimento Imobiliário']]){
+ const r=await fetch(base+'/fundos-papel/devedores-declarados?periodo=2026-11&cnpj='+encodeURIComponent(id));assert.equal(r.status,200);const h=await r.text();assert.ok(h.includes(mensagem),id);
+ if(id==='12.abc.345/01de-35')assert.ok(h.includes('value="12.ABC.345/01DE-35"'));
+}
+console.log('CVM HTTP: CNPJ alfanumérico, DV, Unicode, formato UI e legado conferidos');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import dados from './app/dados/cvm-cri-devedores.mjs';
-import {buscaDevedores,criarBuscaDevedores,respostaBuscaDevedores} from './app/fundos-papel/devedores-cvm.mjs';
+import {buscaDevedores,criarBuscaDevedores,respostaBuscaDevedores,normalizarCnpjBusca,formatarCnpjBusca} from './app/fundos-papel/devedores-cvm.mjs';
 test('OPQ: mesmo código e mês, duas posições próprias e nome fonte',()=>{
  const r=buscaDevedores.consulta({m:'2026-11',c:'23H1250138'});assert.equal(r.status,200);
  const v=r.corpo.vinculos[0];assert.equal(v.devedoresDeclarados[0].cnpj,'49152919000190');assert.equal(v.devedoresDeclarados[0].identidadeDocumentada.nome,'OPQ Fundo de Investimento Imobiliário');
@@ -27,4 +27,22 @@ test('filtros exatos; ausência não inventa resultado',()=>{
  for(const args of [{m:'2026-12',c:'23H1250138'},{m:'2026-11',c:'23h1250138'},{m:'2026-11',cnpj:'49152919000191'},{m:'2026-11',c:'23H1250138',cnpj:'49152919000190'}])assert.equal(buscaDevedores.consulta(args).status,400);
  assert.equal(buscaDevedores.consulta({m:'2026-11',c:'AAAAAAAAAA'}).corpo.estado,'sem-registro');
  const r=respostaBuscaDevedores(new Request('http://localhost/api/devedores-declarados?periodo=2026-11&codigo=23H1250138&codigo=23H1250138'));assert.equal(r.status,400);assert.equal(r.headers.get('cache-control'),'no-store');
+});
+
+// Fixture de cálculo do manual oficial da Receita Federal: exemplo, não entidade real identificada.
+test('CNPJ alfanumérico oficial: UI normaliza ASCII e mantém DV, API pesquisa canônico sem inventar entidade',()=>{
+ const fixture='12ABC34501DE35';
+ for(const entrada of [fixture,'12abc34501de35','12.ABC.345/01DE-35','12.abc.345/01de-35'])assert.equal(normalizarCnpjBusca(entrada),fixture);
+ assert.equal(formatarCnpjBusca(fixture),'12.ABC.345/01DE-35');
+ const r=buscaDevedores.consulta({m:'2026-11',cnpj:fixture});
+ assert.equal(r.status,200);assert.equal(r.corpo.estado,'sem-registro');assert.deepEqual(r.corpo.vinculos,[]);assert.deepEqual(r.corpo.posicoes,[]);
+ assert.equal(normalizarCnpjBusca('49.152.919/0001-90'),'49152919000190');
+ assert.equal(formatarCnpjBusca('49152919000190'),'49.152.919/0001-90');
+});
+test('CNPJ rejeita DV inválido, formato irregular, Unicode, LF e parâmetros duplicados',()=>{
+ for(const x of ['12ABC34501DE36','12.abc.345/01de-36','12ABC34501DE35\n','12АBC34501DE35','１２ABC34501DE35','12ABC34501DK35','12ABC34501DE3A','12-ABC.345/01DE.35','12ABC34501DE35 ' ,['12ABC34501DE35']]){
+   assert.equal(normalizarCnpjBusca(x),null,String(x));
+   assert.equal(buscaDevedores.consulta({m:'2026-11',cnpj:x}).status,400,String(x));
+ }
+ for(const x of ['12.abc.345/01de-35','12abc34501de35'])assert.equal(buscaDevedores.consulta({m:'2026-11',cnpj:x}).status,400);
 });
