@@ -5,7 +5,7 @@ import { amostraFiisPapel } from './amostras-fiis-papel.mjs';
 const base = process.argv[2] ?? 'http://127.0.0.1:3000';
 const navegador = await puppeteer.launch({executablePath: process.env.CHROME_PATH ?? '/usr/bin/chromium', args:['--no-sandbox','--disable-gpu']});
 try {
-  for (const [width, height] of [[1366,900],[390,844]]) {
+  for (const [width, height] of [[1366,900],[390,844],[320,640]]) {
     const p = await navegador.newPage();
     await p.setViewport({width,height});
     const ir = async path => (await p.goto(base+path,{waitUntil:'networkidle0'})).status();
@@ -36,7 +36,19 @@ try {
       assert.equal(await ir('/fundos-papel/'+ticker),200);
       assert.ok(await p.$eval('h1',(e,t)=>e.textContent.includes(t),ticker));
       assert.ok(await p.$eval('#patrimonio',e=>e.textContent.includes('11/2026')));
-      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      const largura = await p.evaluate(()=>document.documentElement.scrollWidth);
+      assert.ok(largura<=width+1, `${ticker}: página com ${largura}px em viewport de ${width}px`);
+      // Preserva a melhoria da revisão independente: falta de importação não é cobertura zero.
+      const medidaAusente = await p.$eval('#credito .peca-radar .peca-conciliacao-medida p > .nd', e=>({
+        texto: e.textContent, quebra: getComputedStyle(e).whiteSpace, direita: e.getBoundingClientRect().right,
+        explicacao: e.parentElement.nextElementSibling?.textContent,
+        barra: e.closest('.peca-conciliacao-medida').querySelector('[role="img"]') !== null,
+      }));
+      assert.equal(medidaAusente.texto,'não medida');
+      assert.match(medidaAusente.explicacao,/Os informes de CRI e de CRA do mês não foram importados/);
+      assert.equal(medidaAusente.quebra,'normal');
+      assert.ok(medidaAusente.direita<=width+1, `${ticker}: explicação sem medição fora da tela`);
+      assert.equal(medidaAusente.barra,false);
     }
     for (const ticker of ['KNIP11','KNHY11','CVBI11']) assert.equal(await ir('/fundos-papel/'+ticker),404);
     await p.close();
