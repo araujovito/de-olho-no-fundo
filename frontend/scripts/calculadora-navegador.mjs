@@ -50,6 +50,12 @@ for(const width of [320,360,390]){
  await set(p,'#calc-taxa',-2);assert.equal(await saldo(),expected(30,500,-.02));
  assert.match(await p.evaluate(()=>document.body.innerText),/perda/i);
  await p.$eval('.calc-acoes button',n=>n.focus());await p.keyboard.press('Enter');assert.equal(await saldo(),expected(30));
+ await open(p,'/fundos-papel/devedores-declarados'); await checkPage(p,'exportacao',width);
+ const exportLink='a[href="/api/devedores-declarados/exportar"]';
+ await p.waitForSelector(exportLink,{visible:true});
+ assert.match(await p.$eval(exportLink,n=>n.textContent),/748 pares.*ODbL/);
+ await p.$eval(exportLink,n=>n.focus());
+ assert.equal(await p.$eval(exportLink,n=>document.activeElement===n),true);
  assert.deepEqual(errors,[]);
  console.log(width,'fluxo e cenários OK (teclado Enter em compartilhar e restaurar)');
  await p.close();
