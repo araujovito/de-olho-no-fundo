@@ -453,3 +453,7 @@ svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity
 @media (max-width:600px){
   html:not([data-direcao="z"]) .table-wrap .fixa{max-width:38vw;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* Dossiê: notas documentais podem conter identificadores longos (CNPJ/locadores).
+   Permitir quebra sem alargar a página em 320px; manter o texto integral. */
+[data-dossie="disponivel"] [data-origem="api"] { overflow-wrap:anywhere; }
