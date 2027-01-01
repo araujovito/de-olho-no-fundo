@@ -1,0 +1,7 @@
+# Calculadora editorial (candidato local)
+
+Base local 2870653, árvore e8fc8aead9e98762c705f9d78a49937d6b5e4115 idêntica à publicação 86716a6. O ZIP MVP foi lido (três patches e guia); o patch de abertura cobre apenas a ficha padrão. Reaproveitamos seu conceito de navegação e página técnica, sem aplicar o patch de infraestrutura ou o de cadastro local. Cadastro permanece desligado; não há coleta de dados nem eventos.
+
+Rota /calculadora, acesso pela home em todas as direções, pelo exemplo RURA11 e por /como-foi-feito. Cálculo em JS puro compartilhado entre tela e testes, sem API Financeira ou histórico de ativos. Taxa efetiva anual em percentual, log1p/expm1 para estabilidade perto de zero. Prazo inteiro limitado a 50 anos e taxa maior que -100% até 100%. Aportes no final do mês; arredondamento visual. Taxa, saldo inicial, prazo e aporte são somente premissas hipotéticas; o compartilhamento aceita exclusivamente os quatro parâmetros e não guarda ou envia cadastros.
+
+Verificação: `cd frontend && node --test calculadora.test.mjs`; `npm test`; `npm run build`. O teste compara os números do EP02 e a sensibilidade com uma recorrência mensal independente. Prova de integração HTTP deve cobrir home, /calculadora?anos=10, link inválido e página técnica. Antes de publicação, testar navegador real, teclado, axe, leitor de tela, 320/360/390px e navegador interno do Instagram, monitorar risco de compartilhamento de premissas pessoais, homologar origem cifrada e definir armazenamento/privacidade de convites; não foi autorizado deploy nem cadastro.
