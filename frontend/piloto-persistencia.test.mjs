@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import { validar, configuracao } from './app/participar/piloto.mjs';
 import { POST } from './app/participar/route.js';
 const chave = 'a'.repeat(64);
@@ -36,6 +37,7 @@ test('rota fechada por padrão, valida origem e tamanho real',async()=>{
   delete process.env.CA_PILOTO_ATIVO;
   assert.equal((await POST(req(JSON.stringify(convite)))).status,503);
   Object.assign(process.env,env);
+  assert.equal((await POST(new Request(env.CA_ORIGEM+'/participar?x=1',{method:'POST'}))).status,400);
   assert.equal((await POST(req('{}',{origin:'https://externo.invalid'}))).status,403);
   assert.equal((await POST(req('{}',{'Content-Type':'text/plain'}))).status,415);
   assert.equal((await POST(req('x'.repeat(1025)))).status,413);
@@ -43,4 +45,11 @@ test('rota fechada por padrão, valida origem e tamanho real',async()=>{
   assert.equal((await POST(req('x'))).status,400);
   assert.equal((await POST(req('{}'))).status,400);
  }finally{for(const k in orig)orig[k]===undefined?delete process.env[k]:process.env[k]=orig[k];}
+});
+
+test('formulários sem hidratação fazem POST, nunca GET com contato/chave na URL', () => {
+ const source=readFileSync(new URL('./app/testar/FormularioPiloto.jsx',import.meta.url),'utf8');
+ const forms=source.match(/<form[^>]*>/g);
+ assert.equal(forms.length,2);
+ for (const form of forms) assert.match(form,/method="post" action="\/participar"/);
 });

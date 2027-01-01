@@ -61,3 +61,14 @@ Node testa a função CloudFront em VM JS (method/path/query e ausência de cach
 na rejeição), e guardas estáticos do proxy. Terraform test usa provedores mock
 e command=plan. Ainda exige executar em ambiente que permita RPC de plugins.
 Proxy real, AWS, WAF, propagação, certificado e DNS ainda não ensaiados.
+
+## Integração de persistência
+O aplicativo confirma o contrato: POST exato /participar (cadastro, exclusão e
+quatro eventos de métrica com consentimento separado); GET /testar é página
+dinâmica e 404 quando desligado. A rota usa CA_ORIGEM (endereço público do
+visitante, não o DNS da origem TLS), Content-Type application/json e até 1024
+bytes reais. O proxy/edge usam o mesmo limite e método. O formulário usa
+method=post e action=/participar mesmo sem hidratação JS, para nunca enviar
+e-mail ou chave pela URL; nesse fallback, formato não JSON é recusado.
+CA_PILOTO_ATIVO ausente e o transporte de escrita desativado preservam modo leitura.
+Não conectamos jornadas a métricas nem alteramos Java.

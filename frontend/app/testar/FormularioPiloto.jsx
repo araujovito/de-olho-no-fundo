@@ -34,14 +34,14 @@ export default function FormularioPiloto(){
   }
   return <>
     <p>O pedido é opcional. O e-mail será usado somente para um eventual convite ao teste, por até 30 dias. Nenhuma mensagem é enviada automaticamente. Contamos pedidos registrados por dia, sem e-mail na contagem. Você pode apagar o contato com a chave gerada no primeiro pedido. Não informe dados financeiros ou documentos pessoais.</p>
-    <form onSubmit={e=>enviar('cadastro',e)}>
+    <form method="post" action="/participar" onSubmit={e=>enviar('cadastro',e)}>
       <label>E-mail <input name="email" type="email" required maxLength={254} /></label>
       <label style={{display:'block',marginBlock:12}}><input required type="checkbox" name="consentimento"/> Autorizo guardar meu e-mail para o convite, conforme o aviso acima.</label>
       <button disabled={ocupado}>Pedir convite</button>
     </form>
     {chave&&<div><p>Chave de exclusão (copie e guarde; não é enviada por e-mail):</p><output style={{display:'block',overflowWrap:'anywhere'}}>{chave}</output></div>}
     <h2>Excluir contato</h2>
-    <form onSubmit={e=>enviar('exclusao',e)}>
+    <form method="post" action="/participar" onSubmit={e=>enviar('exclusao',e)}>
       <label>E-mail <input name="email" type="email" required maxLength={254}/></label>
       <label style={{display:'block',marginBlock:12}}>Chave <input name="chave" required pattern="[0-9a-f]{64}" minLength={64} maxLength={64} autoComplete="off"/></label>
       <button disabled={ocupado}>Solicitar exclusão</button>
