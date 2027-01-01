@@ -73,3 +73,39 @@ Nenhum cálculo de exposição do investidor, inadimplência ou recomendação.
 ### Suporte sintático a CNPJ alfanumérico
 
 A Receita Federal publicou o [manual de cálculo dos dígitos verificadores](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj/manual-dv-cnpj.pdf/%40%40download/file#page=3) com o exemplo 12.ABC.345/01DE-35, e [informou a primeira emissão alfanumérica em 31/07/2026](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/julho/receita-federal-gera-o-primeiro-cnpj-em-formato-alfanumerico). A busca da UI aceita o número compacto ou pontuado, em ASCII maiúsculo/minúsculo, e converte para 14 caracteres canônicos; a API continua exigindo esse formato canônico. O helper de DV já suporta os dois formatos. Caracteres Unicode visualmente parecidos, DV incorreto, múltiplos parâmetros e pontuação irregular são recusados. O exemplo do manual é apenas fixture de validação, não uma entidade real identificada: o resultado do recorte é sem-registro. O recorte original de 748 pares, seus hashes, as 886 linhas e suas classificações não mudaram. A coleta de origem do recorte foi numérica; aceitação sintática não comprova que o recorte inclui documentos alfanuméricos. Reauditar a origem antes de reclassificar qualquer lacuna.
+
+## Exportação da projeção CVM (local, candidata)
+Fonte e licença conferidas em 31/12/2026 no [catálogo da CVM filtrado por ODbL](https://dados.cvm.gov.br/dataset/?groups=securitizadoras&license_id=odc-odbl).
+A ODbL 1.0, seções 2.4, 4.2, 4.4 e 4.6, trata os direitos sobre a base e
+a oferta da base derivada em formato processável. Não autoriza por si só
+o conteúdo de terceiros ou dados pessoais.
+
+O GET sem parâmetros de `/api/devedores-declarados/exportar` oferece a projeção
+CVM em JSON versionado, gratuita, sem login; carrega a atribuição, a URI da
+licença, a fonte, o corte, as competências e o digest do ZIP original.
+`integridade.sha256` verifica o array `vinculos` serializado por
+`JSON.stringify` em UTF-8, sem quebra final. `Content-Digest` verifica
+o corpo inteiro. O contrato v1 contém 748 pares selecionados de código e mês;
+o denominador é uma contagem de consultas, não uma porcentagem do PL ou
+do mercado. Os 886 registros gerenciais originais não são exportados.
+Campos nulos e estados de conflito/ausência são preservados; não há rateio.
+O hash da projeção v1 é
+`f7c12ac56fbb5c0af3d45d588ac5789ff6388471444b3074d9d0f7167ed1dd2c`.
+O endpoint recusa query strings e falha com 503 sem baixar acervo inválido.
+O link aparece na seção Fonte e limites da pesquisa de devedores.
+
+Escopo: exportação apenas dos campos estruturados derivados do informe CVM,
+com CNPJ empresarial válido, sem CPF/nome de pessoa física, relatório PDF,
+rótulo de gestor, nomes ou fontes do caso OPQ, posições de fundo, saldos,
+percentuais, textos livres ou locadores gerenciais. A validação mantém
+o vínculo de proveniência com as 886 linhas localmente, não altera a
+lógica da consulta. A seleção por código/mês e a parte CVM são distintas
+dos documentos de gestores. Não licencia nem redistribui a base gerencial
+ou seus locadores; a revisão de direitos de qualquer conteúdo misto
+continua bloqueio de lançamento. Este incremento não representa parecer
+jurídico, autorização para publicação, ou garantia de conformidade de todo
+o produto com ODbL. Exigir aprovação e revisão antes de publicar.
+
+Teste isolado: `node --test exportacao-cvm.test.mjs devedores-cvm.test.mjs`
+na pasta frontend. Teste da aplicação executada:
+`node scripts/exportacao-cvm-http.mjs http://127.0.0.1:3000`.

@@ -65,7 +65,30 @@ export function validarVinculos(entrada,carteira){
 function documento(c){return {cnpjEmissora:c[0],identificadorCertificado:c[1],versao:c[2],identificadorClasse:c[3],serie:c[4],classe:c[5],emissao:c[6],entregueEm:c[7]}}
 export function criarBuscaDevedores(entrada,base=inventarioV2){
  let d;try{const b=base.consulta();exigir(b.status===200);d=validarVinculos(entrada,b.corpo)}catch{d=null}
- return Object.freeze({consulta({m,c,cnpj:identidade}={}){
+ return Object.freeze({
+ extrairCvm(){
+   if(!d)return {status:503,corpo:{estado:'indisponivel'}};
+   // Projeção explícita: não copiar referências a fundos, relatórios ou documentos de terceiros.
+   const vinculos=d.rows.map(([competencia,codigo,estado,,docs,devs,n])=>({
+     competencia,codigo,estado,documentos:docs.map(documento),
+     devedoresDeclarados:devs.map(cnpj=>({cnpj})),quantidadeLinhasDevedor:n
+   }));
+   return {status:200,corpo:{
+     versaoContrato:1,versaoRecorte:'2026-12-30-v1',fonte:FONTE,
+     avisoLicenca:'Base derivada do Informe Mensal de CRI da CVM, licenciada sob ODbL 1.0. Licença dos dados, não do aplicativo.',
+     cobertura:{competencias:['2026-10','2026-11'],denominador:'pares selecionados de codigo e competencia',quantidade:manifesto.quantidade,estados:manifesto.estados},
+     limites:[
+       'Recorte de consultas, não universo de CRIs nem posições de fundos; novembro parcial no corte.',
+       'Não confirma identidade contratual, solvência, risco, perda nem saldo ou exposição financeira.',
+       'Sem correspondência ou sem CNPJ válido não significa ausência de dívida.',
+       'Conflitos e duplicidades bloqueiam identificação; nenhum CNPJ de emissora substitui devedor.',
+       'Sem CPRs, CRAs, PDFs, nomes, CPF, valores, percentuais ou referências gerenciais. Não rateia grupos.',
+       'Campo quantidadeLinhasDevedor nulo significa desconhecido ou associação bloqueada; zero registra contagem de linhas no documento selecionado, não saldo zero.'
+     ],
+     integridade:{algoritmo:'SHA-256',serializacao:'JSON.stringify(vinculos), UTF-8, sem quebra final',sha256:hash(vinculos)},vinculos
+   }};
+ },
+ consulta({m,c,cnpj:identidade}={}){
    if(!d)return {status:503,corpo:{estado:'indisponivel'}};
    const meta={versaoContrato:1,fonte:FONTE};
    if(!periodo(m)||(c===undefined)===(identidade===undefined)||(c!==undefined&&!codigo(c))||(identidade!==undefined&&!cnpj(identidade)))return {status:400,corpo:{estado:'entrada-invalida',...meta}};
@@ -88,4 +111,20 @@ export function respostaBuscaDevedores(request){
  const q=new URL(request.url).searchParams,ks=['periodo','codigo','cnpj'];
  const r=[...q.keys()].some(k=>!ks.includes(k)||q.getAll(k).length!==1)?{status:400,corpo:{estado:'entrada-invalida'}}:buscaDevedores.consulta({m:q.get('periodo')??undefined,c:q.get('codigo')??undefined,cnpj:q.get('cnpj')??undefined});
  return Response.json(r.corpo,{status:r.status,headers:{'Cache-Control':'no-store'}});
+}
+
+// Endpoint de exportação apenas da projeção CVM. A base deve passar pela mesma
+// validação de integridade e proveniência aplicada à consulta individual.
+export function respostaExportacaoCvm(request,busca=buscaDevedores){
+ if([...new URL(request.url).searchParams].length)return Response.json({estado:'entrada-invalida'},{status:400,headers:{'Cache-Control':'no-store'}});
+ const r=busca.extrairCvm();
+ if(r.status!==200)return Response.json(r.corpo,{status:r.status,headers:{'Cache-Control':'no-store'}});
+ const corpo=JSON.stringify(r.corpo);
+ return new Response(corpo,{headers:{
+   'Content-Type':'application/json; charset=utf-8',
+   'Content-Disposition':'attachment; filename="cvm-cri-devedores-2026-12-30-v1.json"',
+   'Cache-Control':'no-store',
+   'X-Content-Type-Options':'nosniff',
+   'Content-Digest':'sha-256=:'+createHash('sha256').update(corpo).digest('base64')+':'
+ }});
 }

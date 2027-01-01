@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+const base=process.argv[2]??'http://127.0.0.1:3000';
+const rota=base+'/api/devedores-declarados/exportar';
+const r=await fetch(rota),s=await r.text(),v=JSON.parse(s);
+assert.equal(r.status,200);
+assert.equal(r.headers.get('content-disposition'),'attachment; filename="cvm-cri-devedores-2026-12-30-v1.json"');
+assert.equal(r.headers.get('content-digest'),'sha-256=:'+createHash('sha256').update(s).digest('base64')+':');
+assert.equal(v.vinculos.length,748);
+assert.equal(v.integridade.sha256,createHash('sha256').update(JSON.stringify(v.vinculos)).digest('hex'));
+assert.equal((await fetch(rota+'?periodo=2026-11')).status,400);
+assert.equal((await fetch(rota,{method:'POST'})).status,405);
+const page=await fetch(base+'/fundos-papel/devedores-declarados');
+assert.equal(page.status,200);
+assert.ok((await page.text()).includes('href="/api/devedores-declarados/exportar"'));
+console.log('Download CVM por HTTP: arquivo, digest, cardinalidade, link e rejeições OK');

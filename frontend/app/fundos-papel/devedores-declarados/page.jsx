@@ -60,6 +60,7 @@ export default async function DevedoresDeclarados({searchParams}){
  <Caderno id="fonte" titulo="Fonte e limites">
  <p>Dados derivados dos informes mensais de CRI, formulários entregues todo mês à CVM. Arquivo de 2026, corte da pesquisa em 30/12/2026. A licença dos dados é separada da licença do código.</p>
  <p><a className="rastreio-link" href={FONTE.url}>Arquivo oficial CVM</a> · <a className="rastreio-link" href={FONTE.urlLicenca}>Licença Open Database (ODbL 1.0)</a></p>
+ {r.status!==503&&<p><a className="rastreio-link" href="/api/devedores-declarados/exportar">Baixar recorte CVM (JSON, 748 pares, ODbL 1.0)</a>. Inclui documentos e estados declarados, sem dados de posição dos fundos, valores ou relatórios de gestores.</p>}
  <details><summary>Identificador do arquivo</summary><p className="mono">{FONTE.sha256}</p></details>
  <p>Linhas sem código e grupos sem lista individual não permitem identificar todas as entidades. Um conflito documental bloqueia a associação, mesmo se houver uma indicação aproximada.</p>
  </Caderno></div></Moldura>;
