@@ -29,6 +29,14 @@ import { selosPorDevedor } from './ousado/situacao.mjs';
 
 const RURA11 = FUNDOS_COBERTOS.find(f => f.rotulo === 'RURA11');
 
+function NavegacaoEditorial() {
+  return <nav className="navegacao-editorial" aria-label="Conheça o Carteira Aberta">
+    <p>Entenda onde um fundo investe, quem aparece como devedor e de onde veio cada informação.</p>
+    <div>{[['/devedor/copagri', 'Abrir dossiê de Copagri (RURA11)'], ['/como-foi-feito', 'Como foi feito'],
+      ['/fundos-papel', 'Explorar outros fundos']].map(([href, rotulo]) => <a key={href} href={href}>{rotulo}</a>)}</div>
+  </nav>;
+}
+
 export const dynamic = 'force-dynamic';
 
 export const metadata = metadados({
@@ -69,12 +77,9 @@ export default async function Fundo({ searchParams }) {
       : (l.slice(0, i + 1).filter(([x]) => x !== '#auditoria').length) + ' ' + r]);
   return <Moldura atualizacao={atualizacao} pagina="ficha" direcao={ousada ? direcao : null} secoes={!ousada ? secoes
     : direcao === 'z' ? secoesZ : [['#panorama', 'Quem deve'], ...secoes.filter(([h]) => h !== '#devedores'), ['#notas', 'Notas de fonte']]}>
-    <section aria-label="Começar pelo Carteira Aberta" style={{paddingBlock:'1rem'}}>
-      <p>Entenda onde um fundo investe, quem aparece como devedor e de onde veio cada informação. Teste suas próprias premissas.</p>
-      <div style={{display:'flex',flexWrap:'wrap',gap:'0.5rem 1rem'}}>{[['/calculadora','Simular aportes e rendimentos'],['/devedor/copagri','Abrir dossiê de Copagri (RURA11)'],['/como-foi-feito','Como foi feito'],['/fundos-papel','Explorar outros fundos']].map(([href,rotulo])=><a key={href} href={href} style={{display:'inline-flex',alignItems:'center',minHeight:44}}>{rotulo}</a>)}</div>
-    </section>
-    {ousada ? <Abertura exposicao={exposicao} informe={atual} modoInforme={modo} livro={livro} selos={selosPorDevedor(exposicao.competencia)}
-      notas={notas} meses={devedores.meses} selecionada={devedores.selecionada} item={item} /> : <>
+    <p className="legenda"><a className="calc-atalho" href="/calculadora">Simular aportes e rendimentos</a></p>
+    {ousada ? <><Abertura exposicao={exposicao} informe={atual} modoInforme={modo} livro={livro} selos={selosPorDevedor(exposicao.competencia)}
+      notas={notas} meses={devedores.meses} selecionada={devedores.selecionada} item={item} /><NavegacaoEditorial /></> : <>
     <section id="panorama" className="produto" aria-labelledby="titulo-panorama">
       <p className="tipo"><Sigla s="Fiagro" />: fundo do agronegócio com cotas em bolsa</p>
       <h1 id="titulo-panorama">RURA11<small>Itaú Asset Rural Fiagro</small></h1>
@@ -104,6 +109,7 @@ export default async function Fundo({ searchParams }) {
       <p className="legenda aviso-legal">Não é recomendação de investimento nem avaliação de crédito. O site mostra o que os
         documentos oficiais declaram, com a fonte; não dá nota de risco e não mostra preço de bolsa.</p>
     </section>
+    <NavegacaoEditorial />
     <Devedores estado={devedores.estado} exposicao={exposicao} livro={livro}
       meses={devedores.meses} selecionada={devedores.selecionada} sparklines={null} grafico={false} /></>}
     <Concentracao estado={devedores.estado} exposicao={exposicao} titulo={t.concentracao} />

@@ -28,6 +28,16 @@ for(const width of [320,360,390]){
  await p.setViewport({width,height:844,isMobile:true,hasTouch:true});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await open(p,'/'); await checkPage(p,'home',width);
+ const editorial=await p.evaluate(()=>{
+  const atalho=document.querySelector('main a.calc-atalho');
+  const grafico=[...document.querySelectorAll('main svg[role="img"]')].find(e=>e.getBoundingClientRect().height>0);
+  const links=document.querySelector('main .navegacao-editorial');
+  const r=atalho.getBoundingClientRect();
+  return {top:r.top,bottom:r.bottom,height:r.height,viewport:innerHeight,
+    grafico:grafico?.getBoundingClientRect().top,links:links.getBoundingClientRect().top};
+ });
+ assert.ok(editorial.top>=0&&editorial.bottom<=editorial.viewport&&editorial.height>=44, width+' atalho do simulador fora da tela ou pequeno');
+ assert.ok(editorial.grafico!=null&&editorial.links>editorial.grafico, width+' navegação secundária antes do gráfico');
  await click(p,'a[href="/devedor/copagri"]'); await checkPage(p,'dossie',width);
  const source=await p.evaluate(()=>[...document.querySelectorAll('a[href]')].map(a=>({href:a.href,text:a.innerText})).find(a=>a.href.includes('fnet.bmfbovespa.com.br')&&a.href.includes('id=')));
  assert.ok(source,'fonte FNET ausente'); console.log(width,'fonte',source);

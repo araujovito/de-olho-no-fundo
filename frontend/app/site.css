@@ -457,3 +457,9 @@ svg[data-dicas].gf-com-dica [data-marca][data-dica-grupo]:not(.gf-ativo){opacity
 /* Dossiê: notas documentais podem conter identificadores longos (CNPJ/locadores).
    Permitir quebra sem alargar a página em 320px; manter o texto integral. */
 [data-dossie="disponivel"] [data-origem="api"] { overflow-wrap:anywhere; }
+
+
+/* O atalho do simulador fica à vista sem empurrar o gráfico da ficha para fora da primeira tela. */
+.calc-atalho,.navegacao-editorial a{display:inline-flex;align-items:center;min-height:44px}
+.navegacao-editorial{padding-block:1rem}
+.navegacao-editorial div{display:flex;flex-wrap:wrap;gap:.5rem 1rem}

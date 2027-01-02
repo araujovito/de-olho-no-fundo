@@ -114,12 +114,16 @@ async function home(pagina, tela, largura, altura, movel) {
     const grafico = [...document.querySelectorAll('main svg[role="img"]')].find(visivel);
     const nota = document.querySelector('#auditoria');
     const main = document.querySelector('main');
+    const atalho = main.querySelector('.calc-atalho');
+    const editorial = main.querySelector('.navegacao-editorial');
     return {
       cabecalho: Math.round(document.querySelector('header.topo').getBoundingClientRect().height),
       conteudo: Math.round(main.getBoundingClientRect().top + scrollY),
       largura: document.documentElement.scrollWidth,
       altura: document.documentElement.scrollHeight,
       grafico: grafico ? Math.round(grafico.getBoundingClientRect().top + scrollY) : null,
+      atalho: atalho && { topo: atalho.getBoundingClientRect().top, fim: atalho.getBoundingClientRect().bottom, altura: atalho.getBoundingClientRect().height },
+      editorial: editorial ? Math.round(editorial.getBoundingClientRect().top + scrollY) : null,
       nota: nota ? Math.round(nota.getBoundingClientRect().height) : null,
       resumo: visivel(document.querySelector('#auditoria .nota-resumo')),
       recolhida: !!document.querySelector('#auditoria details') && !document.querySelector('#auditoria details[open]'),
@@ -152,6 +156,10 @@ async function home(pagina, tela, largura, altura, movel) {
   if (!m.resumo) falhar(`/ (${tela}): o resumo da nota da auditoria não está à vista`);
   if (!m.recolhida) falhar(`/ (${tela}): a nota da auditoria não começa recolhida`);
   if (movel && !(m.grafico !== null && m.grafico < altura)) falhar(`/ (${tela}): o gráfico principal não começa na primeira tela`);
+  if (movel && !(m.atalho && m.atalho.topo >= 0 && m.atalho.fim <= altura && m.atalho.altura >= 44))
+    falhar(`/ (${tela}): o atalho da calculadora precisa ficar visível na primeira tela e medir ao menos 44 px`);
+  if (m.grafico !== null && !(m.editorial !== null && m.editorial > m.grafico))
+    falhar(`/ (${tela}): os links editoriais secundários devem seguir o gráfico principal`);
   await pagina.goto(base + '/', { waitUntil: 'networkidle0' });
 }
 
